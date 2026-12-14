@@ -6,9 +6,24 @@
 <title>AutoDirector — Turn any idea into a cinematic trailer</title>
 <script>/* Chrome theme: restore the saved choice before first paint. Day (the J look) is the default. */
 try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"day"}catch(e){document.documentElement.dataset.theme="day"}</script>
+<style>
+/* Critical theater skeleton — inline on purpose. The theater's inner
+   layers (.pf-art / .th-poster) are absolutely positioned to fill their
+   frame (inset:0); they stay put ONLY because .th-frame is a positioned,
+   fixed-height, overflow-hidden box. If a stale cached styles.css is
+   ever served with this HTML (a mixed deploy), that one rule can go
+   missing and the layers escape over the whole viewport, painting the
+   dark poster gradient across the screen and swallowing every click.
+   These inline rules travel with the HTML, so the frame holds no
+   matter which stylesheet arrives. styles.css refines the look. */
+.theater{position:relative;height:100px;overflow:hidden}
+.th-frame{position:relative;height:88px;overflow:hidden}
+.player-frame{position:relative;overflow:hidden}
+#theater-full.hidden,#ad-sheet.hidden{display:none!important}
+</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=theater3">
 </head>
 <body>
 
@@ -347,6 +362,6 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
   <button data-nav="settings" class="tab" type="button">⚙️<span data-i18n="nav_settings">Settings</span></button>
 </nav>
 
-<script src="app.js"></script>
+<script src="app.js?v=theater3"></script>
 </body>
 </html>

@@ -857,7 +857,7 @@ async function runBrain(provider, task, input) {
   return callFn("brain", { provider, task, input });
 }
 
-function renderPackage(pkg) {
+function renderPackage(pkg, opts = {}) {
   currentPackage = pkg;
   const body = document.getElementById("result-body");
   const shots = (pkg.scenes || []).flatMap(sc => (sc.shots || []).map(sh => ({ scene: sc.name, ...sh })));
@@ -886,7 +886,7 @@ function renderPackage(pkg) {
   renderChain();
   renderCutRoom();
   renderJobCards();
-  go("result");
+  if (opts.navigate !== false) go("result");
 }
 
 document.getElementById("generate-btn").addEventListener("click", async () => {
@@ -2814,6 +2814,38 @@ document.getElementById("theme-toggle").addEventListener("click", () =>
 
 /* ==================== INIT ==================== */
 document.getElementById("master-text").textContent = MASTER_PROMPT;
+/* Theater safety net: whatever state the stylesheet arrived in, the
+   overlays start closed and the bar is clamped to its frame. If the
+   frame ever renders taller than its 88px design (a stale/mixed
+   stylesheet), pin it with inline styles so its absolutely-positioned
+   layers can never stretch over the page and block clicks. */
+(function theaterGuard() {
+  for (const id of ["theater-full", "ad-sheet"]) {
+    const o = document.getElementById(id);
+    if (o) o.classList.add("hidden");
+  }
+  document.body.style.overflow = "";
+  requestAnimationFrame(() => {
+    const fr = document.getElementById("th-frame");
+    if (fr && fr.getBoundingClientRect().height > 120) {
+      fr.style.setProperty("position", "relative", "important");
+      fr.style.setProperty("height", "88px", "important");
+      fr.style.setProperty("overflow", "hidden", "important");
+      const th = document.getElementById("theater");
+      if (th) {
+        th.style.setProperty("position", "relative", "important");
+        th.style.setProperty("height", "100px", "important");
+        th.style.setProperty("overflow", "hidden", "important");
+      }
+    }
+  });
+})();
+/* Default movie: a fresh browser (no sign-in, nothing generated yet)
+   opens with the built-in THE LAST ROSE sample package in place, so
+   the Package screen, the Render card, 💾 Save movie and the Budget
+   Calculator are all reachable and usable immediately. Generating a
+   real package replaces it. */
+if (!currentPackage) renderPackage(SAMPLE_PACKAGE, { navigate: false });
 applyLang();
 buildKeysList();
 buildSignIn();
