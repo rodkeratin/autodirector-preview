@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="day">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>AutoDirector — Turn any idea into a cinematic trailer</title>
-<script>/* Midnight Cinema theme: restore the saved choice before first paint. */
-try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<script>/* Chrome theme: restore the saved choice before first paint. Day (the J look) is the default. */
+try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"day"}catch(e){document.documentElement.dataset.theme="day"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -31,13 +31,21 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
 
   <!-- ============ SCREEN: HOME ============ -->
   <section class="screen active" id="screen-home">
-    <div class="film-hero" aria-hidden="true">
-      <div class="fh-stars"></div><div class="fh-moon"></div><div class="fh-mtn"></div><div class="fh-mtn2"></div>
-      <div class="fh-rec"><i></i>REC</div>
-      <div class="fh-tc">00:00:30:00</div>
-      <div class="fh-ttl"><div class="fh-k">FEATURE PRESENTATION</div><div class="fh-v">The Last Rose</div></div>
-      <div class="fh-fmt">2.39 : 1</div>
+    <!-- Home hero = the Studio Window preview player: the current
+         project's latest preview state, chrome-framed, one tap to play. -->
+    <div class="player" id="home-player">
+      <div class="player-frame">
+        <div class="pf-art poster-art"></div>
+        <div class="pf-poster">
+          <div class="pf-k">FEATURE PRESENTATION</div>
+          <div class="pf-v">THE LAST ROSE</div>
+          <div class="pf-s">30s · 8 shots · Elena Voss + Houston V.O.</div>
+        </div>
+        <button class="player-play" id="home-play" type="button" aria-label="Play preview">▶</button>
+        <div class="player-bar"><i id="home-bar-fill"></i></div>
+      </div>
     </div>
+    <div class="player-tag"><span data-i18n="home_preview">Latest preview</span> · Studio Window</div>
     <h1 class="hero-title" data-i18n="hero_title">Turn any idea into a cinematic trailer</h1>
     <p class="hero-sub" data-i18n="hero_sub">Type or dictate your idea. AutoDirector builds the full movie package.</p>
 
@@ -175,20 +183,54 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
   <section class="screen" id="screen-console">
     <h1 class="screen-title">🎛️ <span data-i18n="nav_console">Production Console</span></h1>
     <p class="hero-sub" data-i18n="console_sub">Watch every job, what it costs, and talk to the crew while it works. Any change that costs money asks you first.</p>
-    <div class="console-box">
-      <div class="console-head">
-        <span data-i18n="console_spent">Spent so far</span>: <strong id="console-spent">$0.00</strong>
-        <span class="dot-sep">·</span>
-        <span data-i18n="console_status">Status</span>: <strong id="console-state" data-i18n="console_idle">Idle</strong>
+
+    <!-- ============ STUDIO WINDOW ============ -->
+    <div class="studio-box">
+      <div class="studio-head">
+        <span class="studio-live"><i id="studio-dot" class="idle"></i><span data-i18n="studio_title">Studio Window</span></span>
+        <span class="studio-state" id="studio-state" data-i18n="console_idle">Idle</span>
       </div>
+
+      <div class="player" id="studio-player">
+        <div class="player-frame" id="studio-frame">
+          <div class="pf-art poster-art" id="pf-art"></div>
+          <div class="pf-poster" id="pf-poster">
+            <div class="pf-k">FEATURE PRESENTATION</div>
+            <div class="pf-v">THE LAST ROSE</div>
+            <div class="pf-s" data-i18n="studio_poster_s">Press ▶ Run demo job — watch it build here</div>
+          </div>
+          <div class="pf-num hidden" id="pf-num"></div>
+          <div class="pf-meta hidden" id="pf-meta"></div>
+          <div class="pf-action hidden" id="pf-action"></div>
+          <button class="player-play" id="studio-play" type="button" aria-label="Play preview">▶</button>
+          <div class="player-cap" id="pf-cap"></div>
+          <div class="player-bar"><i id="pf-bar-fill"></i></div>
+        </div>
+      </div>
+      <div class="filmstrip" id="studio-strip"></div>
+
+      <div class="studio-money">
+        <span data-i18n="console_spent">Spent so far</span>: <strong id="studio-spent">$0.00</strong>
+        <span class="dot-sep">·</span>
+        <span data-i18n="studio_planned">Planned total</span>: <strong id="studio-planned">$0.00</strong>
+      </div>
+
+      <div class="studio-controls">
+        <button id="studio-run" class="btn btn-gold" type="button">▶ <span data-i18n="studio_run">Run demo job</span></button>
+        <button id="studio-pause" class="btn" type="button" disabled>⏸ <span data-i18n="studio_pause">Pause</span></button>
+        <button id="studio-stop" class="btn" type="button" disabled>⏹ <span data-i18n="studio_stop">Stop</span></button>
+      </div>
+
+      <div id="studio-change-card" class="hidden"></div>
+
       <div id="console-feed" class="console-feed">
         <p class="hint" data-i18n="console_empty">No jobs yet. Jobs appear here when a production runs.</p>
       </div>
       <div class="row gap">
         <input id="console-input" type="text" data-i18n-ph="console_ph" placeholder="Tell the crew a change…">
-        <button id="console-send" class="btn btn-gold" type="button" data-i18n="send">Send</button>
+        <button id="console-send" class="btn btn-gold" type="button">✏️ <span data-i18n="send">Send</span></button>
       </div>
-      <p class="hint" data-i18n="console_note">Pass 1: the console shows the layout. Live job feed arrives with the render wiring in Pass 2.</p>
+      <p class="hint" data-i18n="studio_demo_note">Demo run — real jobs arrive with the render wiring.</p>
     </div>
 
     <h2 class="section-title">💰 <span data-i18n="money_guard">Money Guard</span></h2>
@@ -242,7 +284,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
 <nav class="tabbar">
   <button data-nav="home" class="tab active" type="button">🏠<span data-i18n="nav_home">Home</span></button>
   <button data-nav="prompt-editor" class="tab" type="button">✍️<span data-i18n="nav_prompt_editor">Prompt Editor</span></button>
-  <button data-nav="result" class="tab rec" type="button"><span class="rec-dot"></span><span data-i18n="nav_result">Package</span></button>
+  <button data-nav="result" class="tab" type="button">🎞️<span data-i18n="nav_result">Package</span></button>
   <button data-nav="console" class="tab" type="button">🎛️<span data-i18n="nav_console_short">Console</span></button>
   <button data-nav="settings" class="tab" type="button">⚙️<span data-i18n="nav_settings">Settings</span></button>
 </nav>

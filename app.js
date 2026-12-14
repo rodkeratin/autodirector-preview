@@ -219,6 +219,24 @@ en: {
   cut_save:"Save edit plan", cut_saved:"Edit plan saved ✓",
   cut_note:"Layouts and captions are saved into the plan and shown in the FREE preview. The final export that burns them into the video arrives with the render pass.",
   cut_pick_photo:"Pick a photo…",
+  studio_title:"Studio Window", studio_planned:"Planned total",
+  studio_run:"Run demo job", studio_pause:"Pause", studio_resume:"Resume", studio_stop:"Stop",
+  studio_running:"Running", studio_paused:"Paused", studio_done:"Done ✓", studio_stopped:"Stopped",
+  studio_demo_note:"Demo run — real jobs arrive with the render wiring.",
+  studio_poster_s:"Press ▶ Run demo job — watch it build here",
+  home_preview:"Latest preview",
+  studio_working:"working…", studio_step_done:"done",
+  step_script:"Script lock", why_script:"Master Lock on — faces, voices and captions locked before pictures cost a cent",
+  step_voice:"Voice — {name}", why_voice:"voice is made FIRST — the lips follow the voice",
+  step_shot:"Shot {n}", why_shot:"cheapest draft first — upgrade only the shots you love",
+  step_music:"Music", why_music:"free library track",
+  step_captions:"Captions", why_captions:"captions always ON — burned into every frame",
+  studio_all_done:"All steps done — the preview above is your movie so far. 🎬",
+  studio_run_stopped:"Run stopped — finished shots stay in the player.",
+  studio_no_shots:"No finished shots yet — run the demo job to build them.",
+  studio_change_applied:"Change applied", studio_change_cancelled:"Change cancelled — nothing spent.",
+  studio_change_free:"$0.00 — free, apply?", studio_change_paid:"≈ +{x} (est.) — OK?",
+  studio_apply:"Apply ✓", studio_cancel:"Cancel",
 },
 es: {
   hero_title:"Convierte cualquier idea en un tráiler de cine",
@@ -341,6 +359,24 @@ es: {
   cut_save:"Guardar plan de edición", cut_saved:"Plan de edición guardado ✓",
   cut_note:"Los diseños y subtítulos se guardan en el plan y se muestran en la vista previa GRATIS. La exportación final que los graba en el video llega con la fase de render.",
   cut_pick_photo:"Elige una foto…",
+  studio_title:"Ventana del Estudio", studio_planned:"Total planeado",
+  studio_run:"Correr trabajo demo", studio_pause:"Pausar", studio_resume:"Seguir", studio_stop:"Parar",
+  studio_running:"Corriendo", studio_paused:"Pausado", studio_done:"Listo ✓", studio_stopped:"Parado",
+  studio_demo_note:"Corrida demo — los trabajos reales llegan con la conexión de render.",
+  studio_poster_s:"Toca ▶ Correr trabajo demo — mira cómo se construye aquí",
+  home_preview:"Última previa",
+  studio_working:"trabajando…", studio_step_done:"listo",
+  step_script:"Guion bloqueado", why_script:"Master Lock activo — caras, voces y subtítulos se bloquean antes de gastar en imágenes",
+  step_voice:"Voz — {name}", why_voice:"la voz se hace PRIMERO — los labios siguen a la voz",
+  step_shot:"Toma {n}", why_shot:"borrador más barato primero — mejora solo las tomas que amas",
+  step_music:"Música", why_music:"pista de la biblioteca gratis",
+  step_captions:"Subtítulos", why_captions:"subtítulos siempre ACTIVOS — grabados en cada cuadro",
+  studio_all_done:"Todos los pasos listos — la previa de arriba es tu película hasta ahora. 🎬",
+  studio_run_stopped:"Corrida parada — las tomas listas se quedan en el reproductor.",
+  studio_no_shots:"Aún no hay tomas listas — corre el trabajo demo para construirlas.",
+  studio_change_applied:"Cambio aplicado", studio_change_cancelled:"Cambio cancelado — no se gastó nada.",
+  studio_change_free:"$0.00 — gratis, ¿aplicar?", studio_change_paid:"≈ +{x} (est.) — ¿OK?",
+  studio_apply:"Aplicar ✓", studio_cancel:"Cancelar",
 },
 pt: {
   hero_title:"Transforme qualquer ideia em um trailer de cinema",
@@ -463,6 +499,24 @@ pt: {
   cut_save:"Salvar plano de edição", cut_saved:"Plano de edição salvo ✓",
   cut_note:"Os layouts e as legendas ficam salvos no plano e aparecem na prévia GRÁTIS. A exportação final que grava tudo no vídeo chega com a fase de renderização.",
   cut_pick_photo:"Escolha uma foto…",
+  studio_title:"Janela do Estúdio", studio_planned:"Total planejado",
+  studio_run:"Rodar trabalho demo", studio_pause:"Pausar", studio_resume:"Continuar", studio_stop:"Parar",
+  studio_running:"Rodando", studio_paused:"Pausado", studio_done:"Pronto ✓", studio_stopped:"Parado",
+  studio_demo_note:"Rodada demo — os trabalhos reais chegam com a conexão de renderização.",
+  studio_poster_s:"Toque ▶ Rodar trabalho demo — veja construir aqui",
+  home_preview:"Última prévia",
+  studio_working:"trabalhando…", studio_step_done:"pronto",
+  step_script:"Roteiro travado", why_script:"Master Lock ativo — rostos, vozes e legendas travados antes de gastar com imagens",
+  step_voice:"Voz — {name}", why_voice:"a voz é feita PRIMEIRO — os lábios seguem a voz",
+  step_shot:"Cena {n}", why_shot:"rascunho mais barato primeiro — melhore só as cenas que você amar",
+  step_music:"Música", why_music:"faixa da biblioteca grátis",
+  step_captions:"Legendas", why_captions:"legendas sempre ATIVAS — gravadas em cada quadro",
+  studio_all_done:"Todos os passos prontos — a prévia acima é o seu filme até agora. 🎬",
+  studio_run_stopped:"Rodada parada — as cenas prontas ficam no player.",
+  studio_no_shots:"Ainda não há cenas prontas — rode o trabalho demo para construí-las.",
+  studio_change_applied:"Mudança aplicada", studio_change_cancelled:"Mudança cancelada — nada foi gasto.",
+  studio_change_free:"$0.00 — grátis, aplicar?", studio_change_paid:"≈ +{x} (est.) — OK?",
+  studio_apply:"Aplicar ✓", studio_cancel:"Cancelar",
 }};
 
 let LANG = localStorage.getItem("ad_lang") || "en";
@@ -614,7 +668,7 @@ function renderPackage(pkg) {
   const shots = (pkg.scenes || []).flatMap(sc => (sc.shots || []).map(sh => ({ scene: sc.name, ...sh })));
   body.innerHTML = `
     <div class="card">
-      <h3 style="font-family:'Unbounded',sans-serif;font-size:21px;letter-spacing:.01em">${pkg.title || ""}</h3>
+      <h3 style="font-family:'Syne',sans-serif;font-weight:800;font-size:21px;letter-spacing:.01em">${pkg.title || ""}</h3>
       <p class="meta">${pkg.logline || ""}</p>
       <p class="meta">${(pkg.characters || []).map(c => `<strong>${c.name}</strong> — ${c.desc || ""}`).join("<br>")}</p>
       <p class="meta">${(pkg.beats || []).map((b, i) => `${i + 1}. ${b}`).join("<br>")}</p>
@@ -914,18 +968,287 @@ function renderGauges() {
   if (cs) cs.textContent = money(spent);
 }
 
-/* ==================== CONSOLE (Pass 1 shell) ==================== */
-document.getElementById("console-send").addEventListener("click", () => {
-  const input = document.getElementById("console-input");
-  const feed = document.getElementById("console-feed");
-  if (!input.value.trim()) return;
+/* ==================== STUDIO WINDOW (Console upgrade) ====================
+   The Console is now a Studio Window: a chrome-framed preview player on
+   top, a live work feed under it (WHAT + WHY + provider + cost), and
+   controls that work. The DEMO RUN simulates a job building the active
+   package (or the built-in THE LAST ROSE sample) step by step: the
+   player fills shot by shot and "Spent so far" counts up from the real
+   step costs. Pause halts the ticking, Stop ends the run and keeps the
+   finished shots. A mid-run "change something" PAUSES the run and shows
+   the cost-warning card — nothing "spends" until the owner taps OK.
+   Honest label in the UI: "Demo run — real jobs arrive with the render
+   wiring." */
+
+const SAMPLE_PACKAGE = {
+  title: "THE LAST ROSE",
+  logline: "On the last night her flower shop is open, Elena receives one final order: a single rose, delivered at dawn, to the man who broke her heart.",
+  characters: [
+    { name: "Elena Voss", desc: "Florist, 40s — quiet strength, silver-streaked hair, owns the shop" },
+    { name: "Houston", desc: "V.O. narrator — warm, low voice-over, never on screen" },
+  ],
+  beats: ["Hook: a rose blooms in reverse", "The last order arrives", "Elena decides to deliver it herself", "The city at dawn", "The door opens", "One line, one rose, lights out"],
+  scenes: [
+    { name: "The Flower Shop — Night", shots: [
+      { duration: 4, action: "A red rose blooms in reverse — petals closing — over the dark shop window.", dialogue: "Some flowers only open once.", image_prompt: "cinematic close-up, red rose time-lapse in reverse, dark florist window, night", video_prompt: "slow push-in on the rose, petals folding closed", negative_prompt: "blurry, extra hands, text" },
+      { duration: 4, action: "Elena locks the register for the last time. The bell over the door rings.", dialogue: "", image_prompt: "woman florist in a dim flower shop at night, turning the key in a register", video_prompt: "static wide shot, bell swings gently", negative_prompt: "blurry, extra people, text" },
+      { duration: 4, action: "A phone buzzes on the counter: one order. One rose. Deliver at dawn.", dialogue: "One rose. Dawn. No card.", image_prompt: "phone lighting up on a wooden counter, single order on screen, night", video_prompt: "slow dolly toward the glowing phone", negative_prompt: "readable text, extra phones" },
+    ]},
+    { name: "The City — Dawn", shots: [
+      { duration: 4, action: "Elena walks the empty avenue at dawn, the wrapped rose in her hand.", dialogue: "", image_prompt: "woman walking an empty city avenue at dawn holding a wrapped rose", video_prompt: "tracking shot beside her, city waking up", negative_prompt: "crowds, cars, text" },
+      { duration: 3, action: "Street lights flicker off one by one as the sun rises behind the towers.", dialogue: "The city held its breath all night.", image_prompt: "sunrise over city towers, street lights switching off in sequence", video_prompt: "slow aerial rise toward the sunrise", negative_prompt: "blurry, text" },
+      { duration: 4, action: "She stops at a green door. Breathes. Raises her hand to knock.", dialogue: "", image_prompt: "woman before a green door at dawn, hand raised to knock, rose in the other hand", video_prompt: "slow push-in to the door", negative_prompt: "extra hands, text" },
+    ]},
+    { name: "The Door — Morning", shots: [
+      { duration: 4, action: "The door opens. Houston stands there — older, stunned, silent.", dialogue: "You kept the shop this long?", image_prompt: "older man opening a green door at dawn, stunned expression", video_prompt: "static two-shot, door swinging open", negative_prompt: "extra people, text" },
+      { duration: 3, action: "Elena holds out the rose. Lights of the city bloom behind her. Cut to black.", dialogue: "Some flowers only open once.", image_prompt: "woman offering a single red rose, dawn light blooming behind her", video_prompt: "slow push-in on the rose, fade to black", negative_prompt: "blurry, text" },
+    ]},
+  ],
+};
+
+const studio = {
+  mode: "idle",           // idle | running | paused | done | stopped
+  steps: [], idx: 0, spent: 0, planned: 0,
+  timer: null, pending: null,   // pending = { step, line } mid-flight
+  finished: 0,                // finished shots in the player
+  viewIdx: -1,                // frame currently shown (-1 = poster)
+  playing: false, playTimer: null, playIdx: 0,
+  change: null,               // pending owner change { text, est }
+};
+const studioPkg = () => currentPackage || SAMPLE_PACKAGE;
+const studioShots = () => flatShots(studioPkg());
+const $ = (id) => document.getElementById(id);
+
+function buildSteps() {
+  const pkg = studioPkg();
+  const steps = [{ icon: "🧠", label: t("step_script"), provider: "Claude", why: t("why_script"), cost: 0.06, shot: -1 }];
+  for (const c of (pkg.characters || [])) {
+    if (c && c.name) steps.push({ icon: "🎙️", label: t("step_voice").replace("{name}", c.name), provider: "MiniMax", why: t("why_voice"), cost: 0.04, shot: -1 });
+  }
+  studioShots().forEach((sh, i) => {
+    steps.push({ icon: "🎬", label: t("step_shot").replace("{n}", i + 1), provider: "ZZAI", why: t("why_shot"), cost: 0.09 + (i % 3) * 0.03, shot: i });
+  });
+  steps.push({ icon: "🎵", label: t("step_music"), provider: "Free library", why: t("why_music"), cost: 0, shot: -1 });
+  steps.push({ icon: "💬", label: t("step_captions"), provider: "AutoDirector", why: t("why_captions"), cost: 0, shot: -1 });
+  return steps;
+}
+
+function feedLine(html, cls) {
+  const feed = $("console-feed");
   if (feed.querySelector(".hint")) feed.innerHTML = "";
   const p = document.createElement("p");
-  p.textContent = "🧑 " + input.value;
+  if (cls) p.className = cls;
+  p.innerHTML = html;
   feed.appendChild(p);
-  input.value = "";
   feed.scrollTop = feed.scrollHeight;
-});
+  return p;
+}
+const stepLine = (s, tail) =>
+  `${s.icon} <strong>${esc(s.label)}</strong> · ${esc(s.provider)} · ${esc(s.why)} · <strong>${money(s.cost)}</strong>${tail ? " — " + tail : ""}`;
+
+function studioMoney() {
+  $("studio-spent").textContent = money(studio.spent);
+  $("studio-planned").textContent = money(studio.planned);
+}
+function studioControls() {
+  const active = studio.mode === "running" || studio.mode === "paused";
+  $("studio-run").disabled = active;
+  $("studio-pause").disabled = !active;
+  $("studio-stop").disabled = !active;
+  $("studio-pause").querySelector("span").textContent = studio.mode === "paused" ? t("studio_resume") : t("studio_pause");
+  $("studio-dot").classList.toggle("idle", studio.mode !== "running");
+  $("studio-state").textContent =
+    studio.mode === "running" ? t("studio_running") :
+    studio.mode === "paused" ? t("studio_paused") :
+    studio.mode === "done" ? t("studio_done") :
+    studio.mode === "stopped" ? t("studio_stopped") : t("console_idle");
+}
+
+/* ----- player ----- */
+const frameHue = (i) => 210 + i * 22;
+function showFrame(i) {
+  const shots = studioShots();
+  if (i < 0 || i >= shots.length) return;
+  const sh = shots[i];
+  studio.viewIdx = i;
+  $("pf-poster").classList.add("hidden");
+  $("pf-art").className = "pf-art";
+  $("pf-art").style.background =
+    `radial-gradient(70% 45% at 50% 108%, hsla(${frameHue(i)},70%,55%,.8), transparent 62%),` +
+    `linear-gradient(180deg, hsl(${frameHue(i)},48%,14%) 0%, hsl(${frameHue(i)},42%,30%) 55%, hsl(${frameHue(i) + 30},45%,20%) 100%)`;
+  const num = $("pf-num"), meta = $("pf-meta"), act = $("pf-action");
+  num.textContent = i + 1; num.classList.remove("hidden");
+  meta.textContent = `${t("step_shot").replace("{n}", i + 1)} · ${sh.scene || ""} · ${sh.duration || ""}s`;
+  meta.classList.remove("hidden");
+  act.textContent = sh.action || ""; act.classList.remove("hidden");
+  $("pf-cap").textContent = sh.dialogue ? "💬 " + sh.dialogue : "";
+  $("pf-bar-fill").style.width = ((i + 1) / shots.length * 100) + "%";
+  document.querySelectorAll("#studio-strip .cell").forEach((c, ci) => c.classList.toggle("now", ci === i));
+}
+function showPoster() {
+  studio.viewIdx = -1;
+  $("pf-poster").classList.remove("hidden");
+  $("pf-art").className = "pf-art poster-art";
+  $("pf-art").style.background = "";
+  for (const id of ["pf-num", "pf-meta", "pf-action"]) $(id).classList.add("hidden");
+  $("pf-cap").textContent = "";
+  $("pf-bar-fill").style.width = "0%";
+  document.querySelectorAll("#studio-strip .cell").forEach(c => c.classList.remove("now"));
+}
+function renderStrip() {
+  const shots = studioShots();
+  $("studio-strip").innerHTML = shots.map((sh, i) =>
+    i < studio.finished
+      ? `<div class="cell done" data-frame="${i}" style="background:linear-gradient(160deg, hsl(${frameHue(i)},45%,34%), hsl(${frameHue(i) + 30},45%,20%))">${i + 1}</div>`
+      : `<div class="cell">${i + 1}</div>`).join("");
+  $("studio-strip").querySelectorAll("[data-frame]").forEach(c =>
+    c.addEventListener("click", () => { stopPlayback(); showFrame(Number(c.dataset.frame)); }));
+}
+function stopPlayback() {
+  studio.playing = false;
+  clearInterval(studio.playTimer); studio.playTimer = null;
+  $("studio-play").textContent = "▶";
+}
+function playPreview() {
+  if (studio.playing) { stopPlayback(); return; }
+  const total = studioShots().length;
+  const upto = studio.finished > 0 ? studio.finished : total; // nothing built yet → full sample animatic
+  if (!total) return;
+  studio.playing = true;
+  $("studio-play").textContent = "⏸";
+  studio.playIdx = studio.viewIdx >= 0 && studio.viewIdx < upto ? studio.viewIdx : 0;
+  showFrame(studio.playIdx);
+  studio.playTimer = setInterval(() => {
+    studio.playIdx++;
+    if (studio.playIdx >= upto) { stopPlayback(); return; }
+    showFrame(studio.playIdx);
+  }, 1700);
+}
+
+/* ----- demo run engine ----- */
+function armStep() {
+  clearTimeout(studio.timer);
+  studio.timer = setTimeout(completeStep, 1200);
+}
+function tickStep() {
+  if (studio.idx >= studio.steps.length) {
+    studio.mode = "done"; studio.pending = null;
+    feedLine(t("studio_all_done"), "job-done");
+    studioControls();
+    return;
+  }
+  const step = studio.steps[studio.idx];
+  const line = feedLine(stepLine(step, t("studio_working")));
+  studio.pending = { step, line };
+  armStep();
+}
+function completeStep() {
+  const p = studio.pending;
+  if (!p) return;
+  studio.pending = null;
+  studio.spent += p.step.cost;
+  p.line.innerHTML = stepLine(p.step, "✅ " + t("studio_step_done"));
+  p.line.classList.add("job-done");
+  if (p.step.shot >= 0) {
+    studio.finished = Math.max(studio.finished, p.step.shot + 1);
+    renderStrip();
+    if (!studio.playing) showFrame(p.step.shot);
+  }
+  studio.idx++;
+  studioMoney();
+  if (studio.mode === "running") studio.timer = setTimeout(tickStep, 450);
+}
+function startDemo() {
+  stopPlayback();
+  studio.steps = buildSteps();
+  studio.idx = 0; studio.spent = 0; studio.finished = 0; studio.pending = null;
+  studio.planned = studio.steps.reduce((a, s) => a + s.cost, 0);
+  studio.mode = "running";
+  showPoster();
+  renderStrip();
+  studioMoney();
+  studioControls();
+  feedLine(`🎬 <strong>${esc(studioPkg().title || "")}</strong> · ${studio.steps.length} steps · ${money(studio.planned)}`);
+  tickStep();
+}
+function pauseDemo() {
+  if (studio.mode !== "running") return;
+  clearTimeout(studio.timer);
+  studio.mode = "paused";
+  studioControls();
+}
+function resumeDemo() {
+  if (studio.mode !== "paused") return;
+  studio.mode = "running";
+  studioControls();
+  if (studio.pending) armStep(); else tickStep();
+}
+function stopDemo() {
+  if (studio.mode !== "running" && studio.mode !== "paused") return;
+  clearTimeout(studio.timer);
+  if (studio.pending) {
+    studio.pending.line.innerHTML = stepLine(studio.pending.step, "⏹ " + t("studio_stopped"));
+    studio.pending = null;
+  }
+  studio.mode = "stopped";
+  feedLine(t("studio_run_stopped"), "job-warn");
+  studioControls();
+}
+
+/* ----- change something (cost-warning gate) ----- */
+const PAID_CHANGE = /voice|narrat|dub|render|regener|redo|again|music|song|translate|language|face|actor|voz|dobl|renderiz|regener|rehacer|música|traduc|idioma|cara|voz|dubl|renderiz|regener|refazer|música|traduz|idioma|rosto/i;
+function submitChange() {
+  const input = $("console-input");
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = "";
+  if (studio.mode !== "running" && studio.mode !== "paused") {
+    feedLine("🧑 " + esc(text));
+    return;
+  }
+  pauseDemo();
+  const paid = PAID_CHANGE.test(text);
+  const est = paid ? 0.30 : 0;
+  studio.change = { text, est };
+  const card = $("studio-change-card");
+  card.className = "change-card";
+  card.innerHTML = `
+    <div>✏️ <strong>${esc(text)}</strong></div>
+    <div class="cc-cost">${paid ? t("studio_change_paid").replace("{x}", money(est)) : t("studio_change_free")}</div>
+    <div class="row gap">
+      <button id="cc-apply" class="btn btn-gold small" type="button">${t("studio_apply")}</button>
+      <button id="cc-cancel" class="btn small" type="button">${t("studio_cancel")}</button>
+    </div>`;
+  $("cc-apply").addEventListener("click", applyChange);
+  $("cc-cancel").addEventListener("click", cancelChange);
+}
+function applyChange() {
+  const ch = studio.change;
+  if (!ch) return;
+  studio.change = null;
+  $("studio-change-card").className = "hidden";
+  $("studio-change-card").innerHTML = "";
+  if (ch.est > 0) { studio.spent += ch.est; studio.planned += ch.est; studioMoney(); }
+  feedLine(`✏️ <strong>${t("studio_change_applied")}</strong>: “${esc(ch.text)}” · ${money(ch.est)}`, "job-done");
+  if (studio.mode === "paused" && studio.idx < studio.steps.length) resumeDemo();
+}
+function cancelChange() {
+  studio.change = null;
+  $("studio-change-card").className = "hidden";
+  $("studio-change-card").innerHTML = "";
+  feedLine(t("studio_change_cancelled"), "job-warn");
+}
+
+$("studio-run").addEventListener("click", startDemo);
+$("studio-pause").addEventListener("click", () => studio.mode === "paused" ? resumeDemo() : pauseDemo());
+$("studio-stop").addEventListener("click", stopDemo);
+$("studio-play").addEventListener("click", playPreview);
+$("console-send").addEventListener("click", submitChange);
+$("console-input").addEventListener("keydown", (e) => { if (e.key === "Enter") submitChange(); });
+/* Home hero ▶ = the same Studio Window player: jump to the Console and play. */
+$("home-play").addEventListener("click", () => { go("console"); if (!studio.playing) playPreview(); });
+renderStrip();
+studioControls();
 
 /* Mic button — placeholder in Pass 1 (real dictation + red-word gate in Pass 2). */
 document.getElementById("mic-btn").addEventListener("click", () => {
@@ -1540,18 +1863,19 @@ function renderCutRoom() {
   });
 }
 
-/* ==================== THEME — Midnight Cinema (preview reskin) ====================
-   Dark is the default. The ☀️/🌙 header toggle flips data-theme on
-   <html>; every color in styles.css flows from CSS variables, so all
-   screens follow. The choice persists in localStorage ("ad_theme")
-   and the inline script in index.html restores it before first paint. */
+/* ==================== THEME — Chrome (design J reskin) ====================
+   Day (silver-white Chrome, the J look) is the default. The ☀️/🌙
+   header toggle flips data-theme on <html>; every color in styles.css
+   flows from CSS variables, so all screens follow in both modes. The
+   choice persists in localStorage ("ad_theme") and the inline script
+   in index.html restores it before first paint. */
 function applyTheme(name) {
   document.documentElement.dataset.theme = name;
   try { localStorage.setItem("ad_theme", name); } catch { /* private mode */ }
   const btn = document.getElementById("theme-toggle");
   if (btn) btn.textContent = name === "day" ? "🌙" : "☀️";
 }
-applyTheme(document.documentElement.dataset.theme === "day" ? "day" : "dark");
+applyTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "day");
 document.getElementById("theme-toggle").addEventListener("click", () =>
   applyTheme(document.documentElement.dataset.theme === "day" ? "dark" : "day"));
 
