@@ -237,6 +237,43 @@ en: {
   studio_change_applied:"Change applied", studio_change_cancelled:"Change cancelled — nothing spent.",
   studio_change_free:"$0.00 — free, apply?", studio_change_paid:"≈ +{x} (est.) — OK?",
   studio_apply:"Apply ✓", studio_cancel:"Cancel",
+  calc_title:"Budget Calculator",
+  calc_sub:"Type what you want to spend. AutoDirector makes the money work — engines, resolution and the look — before you spend a cent.",
+  calc_spend:"💰 I want to spend",
+  calc_length:"Movie length (seconds)",
+  calc_go:"Make my money work",
+  calc_plan_minutes:"Most minutes",
+  calc_plan_beauty:"Best looking",
+  calc_plan_balanced:"★ Balanced — AI Pick",
+  calc_total:"Total",
+  calc_brains:"Brains", calc_voices:"Voices", calc_images:"Images", calc_video:"Video", calc_faces:"Faces / lip sync",
+  calc_res:"Resolution",
+  calc_true:"true", calc_upscaled:"upscaled",
+  calc_youget:"You get",
+  calc_of_movie:"of movie",
+  calc_short:"Shorter than you asked — the money runs out here. The rest can ride the $0 free route.",
+  calc_verdict_no:"Honest answer: {b} can't buy {s} of paid video. The cheapest paid route for the whole movie is ≈ {x}.",
+  calc_opt_shorter:"Shorter paid movie: {s} for {b}",
+  calc_opt_free:"$0 free route: the whole {s} over ≈ {d} days of Google Flow free credits",
+  calc_opt_more:"Or raise the budget to ≈ {x} and the full movie is paid",
+  calc_see_look:"See the look",
+  calc_sample_scene:"Your Shot 1 at each tier — same scene, the fidelity is real",
+  calc_sample_free:"Sample photo: $0 — Magnific free route. Paid 4K images only when you tap for them.",
+  calc_next:"＋$2 more → {u}",
+  calc_next_extend:"{s} more of movie at this plan's quality",
+  calc_next_heroes:"hero shots {a} → {b}",
+  calc_next_all:"every shot {a} → {b}",
+  calc_next_voice:"voices upgrade to {v}",
+  calc_next_faces:"faces / lip sync for {s} of the movie",
+  calc_fuel_warn:"{p} pot has ≈ {x} left — this plan needs {y}",
+  calc_use:"Use this plan",
+  calc_used:"Plan in use ✓ — the Render button follows this plan",
+  calc_plan_active:"Budget plan",
+  calc_faces_no:"Not included at this budget (cheapest ≈ $1.00/min)",
+  calc_img_free:"Magnific free route",
+  calc_bridge:"Subscription bridge",
+  calc_heroes:"heroes",
+  calc_rest:"rest",
 },
 es: {
   hero_title:"Convierte cualquier idea en un tráiler de cine",
@@ -377,6 +414,43 @@ es: {
   studio_change_applied:"Cambio aplicado", studio_change_cancelled:"Cambio cancelado — no se gastó nada.",
   studio_change_free:"$0.00 — gratis, ¿aplicar?", studio_change_paid:"≈ +{x} (est.) — ¿OK?",
   studio_apply:"Aplicar ✓", studio_cancel:"Cancelar",
+  calc_title:"Calculadora de Presupuesto",
+  calc_sub:"Escribe lo que quieres gastar. AutoDirector hace rendir el dinero — motores, resolución y el look — antes de que gastes un centavo.",
+  calc_spend:"💰 Quiero gastar",
+  calc_length:"Duración de la película (segundos)",
+  calc_go:"Haz rendir mi dinero",
+  calc_plan_minutes:"Más minutos",
+  calc_plan_beauty:"Mejor imagen",
+  calc_plan_balanced:"★ Equilibrado — AI Pick",
+  calc_total:"Total",
+  calc_brains:"Cerebros", calc_voices:"Voces", calc_images:"Imágenes", calc_video:"Video", calc_faces:"Caras / lip sync",
+  calc_res:"Resolución",
+  calc_true:"real", calc_upscaled:"escalada",
+  calc_youget:"Obtienes",
+  calc_of_movie:"de película",
+  calc_short:"Más corta de lo pedido — el dinero se acaba aquí. El resto puede ir por la ruta gratis $0.",
+  calc_verdict_no:"Respuesta honesta: {b} no compran {s} de video pagado. La ruta pagada más barata para toda la película es ≈ {x}.",
+  calc_opt_shorter:"Película pagada más corta: {s} por {b}",
+  calc_opt_free:"Ruta gratis $0: los {s} completos en ≈ {d} días de créditos gratis de Google Flow",
+  calc_opt_more:"O sube el presupuesto a ≈ {x} y la película completa es pagada",
+  calc_see_look:"Mira el look",
+  calc_sample_scene:"Tu Toma 1 en cada nivel — misma escena, la fidelidad es real",
+  calc_sample_free:"Foto de muestra: $0 — ruta gratis de Magnific. Imágenes 4K pagadas solo cuando las pides.",
+  calc_next:"＋$2 más → {u}",
+  calc_next_extend:"{s} más de película con la calidad de este plan",
+  calc_next_heroes:"tomas héroe {a} → {b}",
+  calc_next_all:"todas las tomas {a} → {b}",
+  calc_next_voice:"voces mejoran a {v}",
+  calc_next_faces:"caras / lip sync para {s} de la película",
+  calc_fuel_warn:"El saldo de {p} tiene ≈ {x} — este plan necesita {y}",
+  calc_use:"Usar este plan",
+  calc_used:"Plan en uso ✓ — el botón Renderizar sigue este plan",
+  calc_plan_active:"Plan de presupuesto",
+  calc_faces_no:"No incluido con este presupuesto (lo más barato ≈ $1.00/min)",
+  calc_img_free:"Ruta gratis de Magnific",
+  calc_bridge:"Puente de suscripción",
+  calc_heroes:"héroes",
+  calc_rest:"resto",
 },
 pt: {
   hero_title:"Transforme qualquer ideia em um trailer de cinema",
@@ -517,6 +591,43 @@ pt: {
   studio_change_applied:"Mudança aplicada", studio_change_cancelled:"Mudança cancelada — nada foi gasto.",
   studio_change_free:"$0.00 — grátis, aplicar?", studio_change_paid:"≈ +{x} (est.) — OK?",
   studio_apply:"Aplicar ✓", studio_cancel:"Cancelar",
+  calc_title:"Calculadora de Orçamento",
+  calc_sub:"Digite quanto quer gastar. O AutoDirector faz o dinheiro render — motores, resolução e o visual — antes de você gastar um centavo.",
+  calc_spend:"💰 Quero gastar",
+  calc_length:"Duração do filme (segundos)",
+  calc_go:"Faça meu dinheiro render",
+  calc_plan_minutes:"Mais minutos",
+  calc_plan_beauty:"Melhor imagem",
+  calc_plan_balanced:"★ Equilibrado — AI Pick",
+  calc_total:"Total",
+  calc_brains:"Cérebros", calc_voices:"Vozes", calc_images:"Imagens", calc_video:"Vídeo", calc_faces:"Rostos / lip sync",
+  calc_res:"Resolução",
+  calc_true:"real", calc_upscaled:"ampliada",
+  calc_youget:"Você recebe",
+  calc_of_movie:"de filme",
+  calc_short:"Mais curto do que pediu — o dinheiro acaba aqui. O resto pode ir pela rota grátis $0.",
+  calc_verdict_no:"Resposta honesta: {b} não compram {s} de vídeo pago. A rota paga mais barata para o filme inteiro é ≈ {x}.",
+  calc_opt_shorter:"Filme pago mais curto: {s} por {b}",
+  calc_opt_free:"Rota grátis $0: os {s} completos em ≈ {d} dias de créditos grátis do Google Flow",
+  calc_opt_more:"Ou aumente o orçamento para ≈ {x} e o filme inteiro é pago",
+  calc_see_look:"Veja o visual",
+  calc_sample_scene:"Sua Cena 1 em cada nível — mesma cena, a fidelidade é real",
+  calc_sample_free:"Foto de amostra: $0 — rota grátis da Magnific. Imagens 4K pagas só quando você pede.",
+  calc_next:"＋$2 a mais → {u}",
+  calc_next_extend:"mais {s} de filme na qualidade deste plano",
+  calc_next_heroes:"cenas herói {a} → {b}",
+  calc_next_all:"todas as cenas {a} → {b}",
+  calc_next_voice:"vozes sobem para {v}",
+  calc_next_faces:"rostos / lip sync para {s} do filme",
+  calc_fuel_warn:"O saldo de {p} tem ≈ {x} — este plano precisa de {y}",
+  calc_use:"Usar este plano",
+  calc_used:"Plano em uso ✓ — o botão Renderizar segue este plano",
+  calc_plan_active:"Plano de orçamento",
+  calc_faces_no:"Não incluído neste orçamento (o mais barato ≈ $1.00/min)",
+  calc_img_free:"Rota grátis da Magnific",
+  calc_bridge:"Ponte de assinatura",
+  calc_heroes:"heróis",
+  calc_rest:"resto",
 }};
 
 let LANG = localStorage.getItem("ad_lang") || "en";
@@ -792,13 +903,16 @@ function renderJobCards() {
       <p class="meta">${FREE_MODE ? esc(FREE_ROUTES.brains.route) : "DeepSeek → Grok → Claude (API) · " + t("route_free") + ": " + esc(FREE_ROUTES.brains.route)}</p>
     </div>`;
   const rc = document.getElementById("jobcard-render");
+  const bp = loadBudgetPlan();
+  const renderEst = bp && !FREE_MODE ? bp.total : (JOB_ESTIMATES.render[dur] || JOB_ESTIMATES.render[30]);
   if (rc) rc.innerHTML = `<div class="jobcard ${FREE_MODE ? "free" : ""}">
-      <strong>🎬 ${t("job_render")}</strong> · ${priceLine(JOB_ESTIMATES.render[dur] || JOB_ESTIMATES.render[30])}
+      <strong>🎬 ${t("job_render")}</strong> · ${priceLine(renderEst)}
+      ${bp ? `<p class="meta">💰 ${t("calc_plan_active")}: <strong>${esc(bp.name)}</strong> · ${esc(bp.res)} · ${money(bp.total)}</p>` : ""}
       <p class="meta">${FREE_MODE ? t("render_d_free") : t("render_d_paid")}</p>
       <p class="meta">${t("free_voices")}: ${esc(FREE_ROUTES.voices.route)} · ${t("free_images")}: ${esc(FREE_ROUTES.images.route)} · ${t("free_music")}: ${esc(FREE_ROUTES.music.route)}</p>
       <p class="meta">${t("free_video")}: ${esc(FREE_ROUTES.video.route)} — ${t("quota_uses")} ${esc(FREE_ROUTES.video.quota)}, ${t("quota_resets_daily")}</p>
       <p class="nofree">${t("faces_step")} (${esc(FREE_ROUTES.faces.route)}): ${t("no_free")} ${esc(FREE_ROUTES.faces.cheapestPaid)}</p>
-      <div class="row gap"><button class="btn ${FREE_MODE ? "btn-gold" : "btn-ghost"} small" id="render-btn" type="button">🎬 ${t("render_btn")} ${FREE_MODE ? "· $0.00" : "≈ " + money(JOB_ESTIMATES.render[dur] || JOB_ESTIMATES.render[30])}</button></div>
+      <div class="row gap"><button class="btn ${FREE_MODE ? "btn-gold" : "btn-ghost"} small" id="render-btn" type="button">🎬 ${t("render_btn")} ${FREE_MODE ? "· $0.00" : "≈ " + money(renderEst)}</button></div>
       <p class="hint" id="render-status"></p>
     </div>`;
   const rb = document.getElementById("render-btn");
@@ -814,6 +928,7 @@ function renderJobCards() {
     rb.addEventListener("click", () => { document.getElementById("render-status").textContent = t("render_soon"); });
   }
   renderEatLine();
+  renderCalc();
 }
 
 /* Subscription bridge cards: copy the exact prompt (MASTER included)
@@ -966,6 +1081,434 @@ function renderGauges() {
   const spent = Number(localStorage.getItem("ad_spent_total") || 0);
   const cs = document.getElementById("console-spent");
   if (cs) cs.textContent = money(spent);
+}
+
+/* ==================== BUDGET CALCULATOR ====================
+   Lives on the Package screen, above the Render card. The owner types
+   what he wants to spend; the calculator makes the money work: THREE
+   plans (Most minutes / Best looking / ★ Balanced), each with the
+   engine per job, the honest resolution (an upscale is CALLED an
+   upscale, never sold as true), and a per-line breakdown whose total
+   never exceeds the typed budget. If the money honestly cannot buy
+   the movie, the verdict says so and shows the closest real options.
+   The sample scene is rendered on a canvas at each tier's real pixel
+   fidelity — the softness difference is real, not a filter label.
+   Photos in this feature cost $0: Magnific free route only.        */
+
+const CALC = {
+  brains: 0.20,                 // flat per movie — DeepSeek + Grok + Claude
+  zzai720: 1.50,                // ZZAI draft, $ per finished minute at 720p
+  resScale: { "480p": 0.6, "720p": 1, "1080p": 1.8, "2K": 2.6, "4K": 4 },
+  kling1080: 12,                // $/min at 1080p
+  veo1080: 35,                  // $/min at 1080p (kept for reference rates)
+  hailuo: 5,                    // $/min
+  dlgShare: 0.6,                // share of runtime that is dialogue
+  voiceRate: { eleven: 0.10, minimax: 0.03, cosy: 0 },  // $ per dialogue minute
+  heygen: 1.00,                 // faces / lip sync, $ per movie minute
+  heroShare: 0.25,              // hero shots ≈ first quarter of the runtime
+  freeSecsPerDay: 15,           // ≈50 Google Flow free credits ≈ 15s/day
+};
+const RES_TIERS = ["480p", "720p", "1080p", "2K", "4K"];
+/* Working pixel width used to render each tier's sample frame. */
+const TIER_PX = { "480p": 106, "720p": 240, "1080p": 480, "2K": 640, "4K": 960 };
+/* Tiers that are upscales for each engine — never presented as true. */
+const UPSCALED = { zzai: ["2K", "4K"], kling: ["4K"], veo: [], hailuo: ["2K", "4K"] };
+const VOICE_NAMES = { cosy: "CosyVoice / Piper", minimax: "MiniMax", eleven: "ElevenLabs" };
+
+const calcState = { budget: 5, seconds: 30, plans: null, verdict: null, selected: 2, tier: null, pkgKey: null, forB: 0, forS: 0 };
+const r2 = (n) => Math.round(n * 100) / 100;
+const fmtDur = (s) => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+const zzaiRate = (res) => CALC.zzai720 * CALC.resScale[res];
+const secsFit = (availUsd, perMin) => Math.max(0, Math.floor(availUsd / (perMin / 60)));
+const linesTotal = (lines) => r2(lines.reduce((a, l) => a + l.cost, 0));
+
+function loadBudgetPlan() {
+  try { return JSON.parse(localStorage.getItem("ad_budget_plan") || "null"); } catch { return null; }
+}
+
+/* Build the three plans for budget B (USD) and requested length S (sec).
+   Every plan's total is ≤ B by construction: when the full length does
+   not fit, the plan shortens the movie instead of breaking the budget. */
+function buildPlans(B, S) {
+  const M = S / 60, dlg = M * CALC.dlgShare;
+  const heroM = M * CALC.heroShare, restM = M - heroM;
+  /* A budget under the flat brain cost runs the brains on the $0
+     subscription bridge instead of pretending the math fits. */
+  const brainsCost = B >= CALC.brains ? CALC.brains : 0;
+  const L = {
+    brains: () => ({ k: "brains", detail: brainsCost > 0 ? "DeepSeek · Grok · Claude" : t("calc_bridge") + " · $0", cost: brainsCost }),
+    images: () => ({ k: "images", detail: t("calc_img_free"), cost: 0 }),
+    facesNo: () => ({ k: "faces", detail: t("calc_faces_no"), cost: 0 }),
+    voices: (v, cost) => ({ k: "voices", detail: VOICE_NAMES[v] + (cost === 0 ? " · $0" : ""), cost: r2(cost) }),
+    video: (detail, cost) => ({ k: "video", detail, cost: r2(cost) }),
+  };
+
+  /* ---- Most minutes: draft tier, free voices, longest result ---- */
+  const mm = (() => {
+    let res = "720p", out = S, cost = zzaiRate(res) * M;
+    if (brainsCost + cost > B) {
+      res = "480p"; cost = zzaiRate(res) * M;
+      if (brainsCost + cost > B) {
+        out = secsFit(B - brainsCost, zzaiRate(res));
+        cost = out / 60 * zzaiRate(res);
+      }
+    }
+    const lines = [L.brains(), L.voices("cosy", 0), L.images(),
+      L.video("ZZAI (Seedance) · " + res, cost), L.facesNo()];
+    return { id: "minutes", nameKey: "calc_plan_minutes", lines, total: linesTotal(lines), out,
+      res, baseTier: res, heroTier: res, engine: "zzai", voice: "cosy", faces: false,
+      draws: { zzai: r2(cost), anthropic: brainsCost } };
+  })();
+
+  /* ---- Best looking: hero shots upgraded, may shorten ---- */
+  const bl = (() => {
+    const vE = CALC.voiceRate.eleven * dlg, vM = CALC.voiceRate.minimax * dlg;
+    const cfgs = [
+      { res: "1080p", heroTier: "1080p", baseTier: "1080p", voice: "eleven", voiceCost: vE,
+        video: heroM * CALC.kling1080 + restM * zzaiRate("1080p"), zzaiCost: restM * zzaiRate("1080p"),
+        detail: "Kling " + t("calc_heroes") + " 1080p · ZZAI 1080p " + t("calc_rest") },
+      { res: "1080p", heroTier: "1080p", baseTier: "720p", voice: "eleven", voiceCost: vE,
+        video: heroM * CALC.kling1080 + restM * zzaiRate("720p"), zzaiCost: restM * zzaiRate("720p"),
+        detail: "Kling " + t("calc_heroes") + " 1080p · ZZAI 720p " + t("calc_rest") },
+      { res: "1080p", heroTier: "1080p", baseTier: "720p", voice: "eleven", voiceCost: vE,
+        video: heroM * zzaiRate("1080p") + restM * zzaiRate("720p"), zzaiCost: heroM * zzaiRate("1080p") + restM * zzaiRate("720p"),
+        detail: "ZZAI 1080p " + t("calc_heroes") + " · ZZAI 720p " + t("calc_rest") },
+      { res: "1080p", heroTier: "1080p", baseTier: "1080p", voice: "eleven", voiceCost: vE,
+        video: M * zzaiRate("1080p"), zzaiCost: M * zzaiRate("1080p"),
+        detail: "ZZAI (Seedance) · 1080p" },
+      { res: "720p", heroTier: "720p", baseTier: "720p", voice: "minimax", voiceCost: vM,
+        video: M * zzaiRate("720p"), zzaiCost: M * zzaiRate("720p"),
+        detail: "ZZAI (Seedance) · 720p" },
+    ];
+    let cfg = cfgs.find(c => brainsCost + c.video + c.voiceCost <= B);
+    let out = S;
+    if (!cfg) {
+      /* Shorten at the prettiest rate: ZZAI 1080p + ElevenLabs. */
+      const perMin = zzaiRate("1080p") + CALC.dlgShare * CALC.voiceRate.eleven;
+      out = secsFit(B - brainsCost, perMin);
+      const oM = out / 60;
+      cfg = { res: "1080p", heroTier: "1080p", baseTier: "1080p", voice: "eleven",
+        voiceCost: oM * CALC.dlgShare * CALC.voiceRate.eleven,
+        video: oM * zzaiRate("1080p"), zzaiCost: oM * zzaiRate("1080p"),
+        detail: "ZZAI (Seedance) · 1080p" };
+    }
+    const lines = [L.brains(), L.voices(cfg.voice, cfg.voiceCost), L.images(),
+      L.video(cfg.detail, cfg.video)];
+    let faces = false;
+    const faceCost = r2((out / 60) * CALC.heygen);
+    if (B >= 8 && linesTotal(lines) + faceCost <= B) {
+      lines.push({ k: "faces", detail: "HeyGen", cost: faceCost });
+      faces = true;
+    } else lines.push(L.facesNo());
+    return { id: "beauty", nameKey: "calc_plan_beauty", lines, total: linesTotal(lines), out,
+      res: cfg.res, baseTier: cfg.baseTier, heroTier: cfg.heroTier, engine: "kling",
+      voice: cfg.voice, faces,
+      draws: { zzai: r2(cfg.zzaiCost), anthropic: brainsCost,
+        ...(cfg.voice === "eleven" ? { elevenlabs: r2(cfg.voiceCost) } : {}) } };
+  })();
+
+  /* ---- ★ Balanced — AI Pick: drafts everywhere, heroes upgraded ---- */
+  const bal = (() => {
+    let video = M * zzaiRate("720p") + heroM * (zzaiRate("1080p") - zzaiRate("720p"));
+    let voice = "minimax", voiceCost = CALC.voiceRate.minimax * dlg;
+    let heroTier = "1080p", out = S, detail = "ZZAI 720p · " + t("calc_heroes") + " 1080p";
+    if (brainsCost + video + voiceCost > B) {
+      video = M * zzaiRate("720p"); heroTier = "720p"; detail = "ZZAI (Seedance) · 720p";
+    }
+    if (brainsCost + video + voiceCost > B) { voice = "cosy"; voiceCost = 0; }
+    if (brainsCost + video + voiceCost > B) {
+      const perMin = zzaiRate("720p") + CALC.dlgShare * CALC.voiceRate.minimax;
+      out = secsFit(B - brainsCost, perMin);
+      const oM = out / 60;
+      video = oM * zzaiRate("720p"); voice = "minimax";
+      voiceCost = oM * CALC.dlgShare * CALC.voiceRate.minimax;
+      heroTier = "720p"; detail = "ZZAI (Seedance) · 720p";
+    }
+    const lines = [L.brains(), L.voices(voice, voiceCost), L.images(),
+      L.video(detail, video), L.facesNo()];
+    return { id: "balanced", nameKey: "calc_plan_balanced", lines, total: linesTotal(lines), out,
+      res: "720p", baseTier: "720p", heroTier, engine: "zzai", voice, faces: false,
+      draws: { zzai: r2(video), anthropic: brainsCost,
+        ...(voice === "minimax" ? { minimax: r2(voiceCost) } : {}) } };
+  })();
+
+  return [mm, bl, bal];
+}
+
+/* The honest verdict: can B buy S seconds at all on the cheapest paid
+   route (ZZAI 480p drafts, free voices, free images, flat brains)? */
+function calcVerdict(B, S) {
+  const cheapest = r2(CALC.brains + (S / 60) * zzaiRate("480p"));
+  if (B >= cheapest) return null;
+  return { cheapest,
+    shorter: secsFit(B - CALC.brains, zzaiRate("480p")),
+    days: Math.ceil(S / CALC.freeSecsPerDay) };
+}
+
+/* What the NEXT $2 buys on a plan — the next rung of the ladder that
+   fits in $2, else more seconds at the plan's own rate. Resolution
+   rungs stop at 1080p: 2K/4K on these engines are upscales and are
+   never the suggested upgrade. */
+function nextUpgrade(p) {
+  const outM = p.out / 60, heroM = outM * CALC.heroShare, dlgM = outM * CALC.dlgShare;
+  const idx = RES_TIERS.indexOf(p.heroTier), cap = RES_TIERS.indexOf("1080p");
+  if (idx >= 0 && idx < cap && outM > 0) {
+    const next = RES_TIERS[idx + 1], diff = zzaiRate(next) - zzaiRate(p.heroTier);
+    if (heroM * diff <= 2) return t("calc_next_heroes").replace("{a}", p.heroTier).replace("{b}", next);
+    if (outM * diff <= 2) return t("calc_next_all").replace("{a}", p.heroTier).replace("{b}", next);
+  }
+  if (p.voice === "cosy" && dlgM > 0 && dlgM * CALC.voiceRate.minimax <= 2)
+    return t("calc_next_voice").replace("{v}", "MiniMax");
+  if (p.voice === "minimax" && dlgM > 0 && dlgM * (CALC.voiceRate.eleven - CALC.voiceRate.minimax) <= 2)
+    return t("calc_next_voice").replace("{v}", "ElevenLabs");
+  if (!p.faces) {
+    const secs = Math.min(p.out, Math.floor(2 / CALC.heygen * 60));
+    if (secs >= 10) return t("calc_next_faces").replace("{s}", fmtDur(secs));
+  }
+  const perSec = p.out > 0 && p.total > 0 ? p.total / p.out : zzaiRate("720p") / 60;
+  return t("calc_next_extend").replace("{s}", fmtDur(Math.floor(2 / perSec)));
+}
+
+/* Fuel Gauge check — USD pots only (ZZAI, Claude): if the plan draws
+   more than the pot holds, warn on the plan before anything starts. */
+function planFuelWarnings(p) {
+  const warns = [];
+  for (const id of ["zzai", "anthropic"]) {
+    const need = p.draws[id];
+    if (!need) continue;
+    const pot = fuelBalance(id);
+    if (need > pot) {
+      const spec = FUEL_SPECS.find(f => f.id === id);
+      warns.push(t("calc_fuel_warn")
+        .replace("{p}", spec ? spec.name : id)
+        .replace("{x}", money(pot)).replace("{y}", money(need)));
+    }
+  }
+  return warns;
+}
+
+/* ---------- sample scene: THE LAST ROSE, Shot 1, drawn once ---------- */
+let sceneMaster = null;
+function buildSceneMaster() {
+  if (sceneMaster) return sceneMaster;
+  const W = 960, H = 540;
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const x = cv.getContext("2d");
+  let seed = 42;
+  const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+  /* dusk sky */
+  const sky = x.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, "#060b22"); sky.addColorStop(.38, "#1b2a52");
+  sky.addColorStop(.62, "#4a3060"); sky.addColorStop(.8, "#9a4a52"); sky.addColorStop(1, "#241019");
+  x.fillStyle = sky; x.fillRect(0, 0, W, H);
+  /* stars */
+  for (let i = 0; i < 90; i++) {
+    x.globalAlpha = .25 + rnd() * .6; x.fillStyle = "#fff";
+    x.beginPath(); x.arc(rnd() * W, rnd() * H * .38, .3 + rnd() * 1.3, 0, 7); x.fill();
+  }
+  x.globalAlpha = 1;
+  /* moon + glow */
+  const mg = x.createRadialGradient(W * .74, H * .22, 8, W * .74, H * .22, 140);
+  mg.addColorStop(0, "rgba(240,244,255,.85)"); mg.addColorStop(.25, "rgba(200,214,255,.28)"); mg.addColorStop(1, "rgba(200,214,255,0)");
+  x.fillStyle = mg; x.fillRect(W * .74 - 150, H * .22 - 150, 300, 300);
+  x.fillStyle = "#eef2ff"; x.beginPath(); x.arc(W * .74, H * .22, 30, 0, 7); x.fill();
+  x.fillStyle = "rgba(190,200,225,.5)";
+  x.beginPath(); x.arc(W * .74 - 11, H * .22 - 6, 7, 0, 7); x.arc(W * .74 + 9, H * .22 + 12, 5, 0, 7); x.fill();
+  /* skyline — back layer, then a darker front layer with lit windows */
+  const horizon = H * .68;
+  const layer = (color, base, hMax, winAlpha) => {
+    let bx = 0;
+    const tops = [];
+    while (bx < W) {
+      const bw = 34 + rnd() * 62, bh = base + rnd() * hMax;
+      x.fillStyle = color; x.fillRect(bx, horizon - bh, bw, bh + (H - horizon));
+      tops.push([bx, bw, horizon - bh]);
+      bx += bw + 4;
+    }
+    if (winAlpha) for (const [tx0, tw, ty] of tops) {
+      for (let wy = ty + 10; wy < horizon - 8; wy += 15)
+        for (let wx = tx0 + 5; wx < tx0 + tw - 6; wx += 12)
+          if (rnd() > .55) { x.fillStyle = `rgba(255,196,110,${winAlpha * (0.4 + rnd() * 0.6)})`; x.fillRect(wx, wy, 4, 6); }
+    }
+  };
+  layer("#141d3d", 60, 120, 0);
+  layer("#0a0f22", 30, 90, .9);
+  /* street */
+  const st = x.createLinearGradient(0, horizon, 0, H);
+  st.addColorStop(0, "#1a1220"); st.addColorStop(1, "#05070e");
+  x.fillStyle = st; x.fillRect(0, horizon, W, H - horizon);
+  x.fillStyle = "rgba(255,170,120,.13)";
+  x.beginPath(); x.moveTo(W * .44, horizon); x.lineTo(W * .56, horizon); x.lineTo(W * .78, H); x.lineTo(W * .22, H); x.closePath(); x.fill();
+  /* Elena — silhouette with the wrapped rose, left of center */
+  x.fillStyle = "#04060c";
+  x.beginPath(); x.arc(W * .315, H * .585, 17, 0, 7); x.fill();
+  x.beginPath();
+  x.moveTo(W * .315, H * .60); x.quadraticCurveTo(W * .275, H * .70, W * .285, H * .90);
+  x.lineTo(W * .345, H * .90); x.quadraticCurveTo(W * .355, H * .70, W * .315, H * .60); x.fill();
+  /* the rose — glow, stem, petals, foreground center */
+  const rg = x.createRadialGradient(W * .52, H * .72, 4, W * .52, H * .72, 120);
+  rg.addColorStop(0, "rgba(255,70,80,.5)"); rg.addColorStop(1, "rgba(255,70,80,0)");
+  x.fillStyle = rg; x.fillRect(W * .52 - 130, H * .72 - 130, 260, 260);
+  x.strokeStyle = "#1d3a24"; x.lineWidth = 5; x.beginPath();
+  x.moveTo(W * .52, H * .99); x.quadraticCurveTo(W * .50, H * .86, W * .52, H * .745); x.stroke();
+  const petal = (dx, dy, rx, ry, rot, fill) => {
+    x.save(); x.translate(W * .52 + dx, H * .72 + dy); x.rotate(rot);
+    x.fillStyle = fill; x.beginPath(); x.ellipse(0, 0, rx, ry, 0, 0, 7); x.fill(); x.restore();
+  };
+  petal(-16, 4, 20, 13, -.5, "#a31c2c"); petal(16, 4, 20, 13, .5, "#a31c2c");
+  petal(-9, -9, 18, 12, -.25, "#d92b3a"); petal(9, -9, 18, 12, .25, "#d92b3a");
+  petal(0, -2, 14, 11, 0, "#ff5a68"); petal(0, -4, 8, 6, 0, "#7d1220");
+  /* vignette */
+  const vg = x.createRadialGradient(W / 2, H / 2, H * .35, W / 2, H / 2, H * .95);
+  vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.5)");
+  x.fillStyle = vg; x.fillRect(0, 0, W, H);
+  sceneMaster = cv;
+  return cv;
+}
+
+/* Render the sample at a tier's REAL fidelity: the master is drawn
+   into a canvas of the tier's working width and scaled back up, so a
+   480p frame is genuinely soft and a 4K frame genuinely sharp. */
+function drawSampleTier(tier) {
+  const cv = document.getElementById("calc-canvas");
+  if (!cv) return;
+  const master = buildSceneMaster();
+  const ctx = cv.getContext("2d");
+  const W = cv.width, H = cv.height;
+  const pw = TIER_PX[tier] || 480;
+  ctx.imageSmoothingEnabled = true;
+  try { ctx.imageSmoothingQuality = "high"; } catch { /* older engines */ }
+  if (pw >= W) { ctx.drawImage(master, 0, 0, W, H); return; }
+  const tmp = document.createElement("canvas");
+  tmp.width = pw; tmp.height = Math.round(pw * H / W);
+  const tx = tmp.getContext("2d");
+  tx.imageSmoothingEnabled = true;
+  try { tx.imageSmoothingQuality = "high"; } catch { /* older engines */ }
+  tx.drawImage(master, 0, 0, tmp.width, tmp.height);
+  ctx.clearRect(0, 0, W, H);
+  ctx.drawImage(tmp, 0, 0, W, H);
+}
+
+const tierTag = (plan, tier) =>
+  (UPSCALED[plan.engine] || []).includes(tier) ? t("calc_upscaled") : t("calc_true");
+
+function calcResultsHTML() {
+  const { plans, verdict, selected, forB: B, forS: S } = calcState;
+  const sel = plans[selected];
+  const stored = loadBudgetPlan();
+  const planCards = plans.map((p, i) => `
+    <div class="plan-card ${i === selected ? "sel" : ""}" data-plan="${i}">
+      <div class="plan-head"><strong>${t(p.nameKey)}</strong><span class="plan-total">${money(p.total)}</span></div>
+      <p class="meta">${t("calc_res")}: <strong>${esc(p.res)}</strong> <span class="badge">${tierTag(p, p.res)}</span>
+        · ${t("calc_youget")}: <strong>${fmtDur(p.out)}</strong> ${t("calc_of_movie")}</p>
+      ${p.out < S ? `<p class="plan-short">${t("calc_short")}</p>` : ""}
+      <div class="plan-lines">
+        ${p.lines.map(l => `<div class="plan-line"><span>${t("calc_" + l.k)} · ${esc(l.detail)}</span><strong>${money(l.cost)}</strong></div>`).join("")}
+        <div class="plan-line total"><span>${t("calc_total")}</span><strong>${money(p.total)}</strong></div>
+      </div>
+    </div>`).join("");
+  const verdictHTML = verdict ? `
+    <div class="banner warn">
+      <div>${t("calc_verdict_no").replace("{b}", money(B)).replace("{s}", fmtDur(S)).replace("{x}", money(verdict.cheapest))}</div>
+      <div>• ${t("calc_opt_shorter").replace("{s}", fmtDur(verdict.shorter)).replace("{b}", money(B))}</div>
+      <div>• ${t("calc_opt_free").replace("{s}", fmtDur(S)).replace("{d}", verdict.days)}</div>
+      <div>• ${t("calc_opt_more").replace("{x}", money(verdict.cheapest))}</div>
+    </div>` : "";
+  const warns = planFuelWarnings(sel);
+  const isUsed = stored && stored.name === t(sel.nameKey) && Math.abs(stored.total - sel.total) < 0.005;
+  return `
+    ${verdictHTML}
+    <div class="plan-cards">${planCards}</div>
+    <h3 class="calc-h">📸 ${t("calc_see_look")}</h3>
+    <p class="meta">${t("calc_sample_scene")}</p>
+    <canvas id="calc-canvas" class="calc-canvas" width="640" height="360"></canvas>
+    <div class="tier-row">
+      ${RES_TIERS.map(tr => `<button type="button" class="tier-chip ${tr === calcState.tier ? "sel" : ""}" data-tier="${tr}">${tr} <span>${tierTag(sel, tr)}</span></button>`).join("")}
+    </div>
+    <p class="hint">${t("calc_sample_free")}</p>
+    <p class="calc-next">${t("calc_next").replace("{u}", esc(nextUpgrade(sel)))}</p>
+    ${warns.map(w => `<p class="calc-fuel">⚠️ ${esc(w)}</p>`).join("")}
+    <div class="row gap"><button class="btn btn-gold" id="calc-use" type="button">💰 ${t("calc_use")} · ${t(sel.nameKey)} · ${money(sel.total)}</button></div>
+    ${isUsed ? `<p class="hint">${t("calc_used")}</p>` : ""}`;
+}
+
+function renderCalc() {
+  const wrap = document.getElementById("budget-calc");
+  if (!wrap) return;
+  /* A new package re-prefills the length — until the owner calculates. */
+  if (currentPackage && calcState.pkgKey !== projectKey()) {
+    calcState.pkgKey = projectKey();
+    if (!calcState.plans) {
+      const tot = flatShots(currentPackage).reduce((a, s) => a + (Number(s.duration) || 0), 0);
+      if (tot > 0) calcState.seconds = tot;
+    }
+  }
+  const presets = [1, 3, 5, 10].map(v =>
+    `<button type="button" class="chip ${calcState.budget === v ? "sel" : ""}" data-budget="${v}">$${v}</button>`).join("");
+  wrap.innerHTML = `
+    <div class="jobcard calc-card">
+      <strong>💰 ${t("calc_title")}</strong>
+      <p class="meta">${t("calc_sub")}</p>
+      <label class="field-label" for="calc-budget">${t("calc_spend")}</label>
+      <div class="calc-presets">${presets}</div>
+      <div class="calc-inputs">
+        <input type="number" id="calc-budget" min="0" step="any" value="${calcState.budget}">
+        <div>
+          <label class="field-label small" for="calc-seconds">${t("calc_length")}</label>
+          <input type="number" id="calc-seconds" min="5" step="5" value="${calcState.seconds}">
+        </div>
+      </div>
+      <div class="row gap"><button class="btn btn-gold" id="calc-go" type="button">🧮 ${t("calc_go")}</button></div>
+      <div id="calc-results">${calcState.plans ? calcResultsHTML() : ""}</div>
+    </div>`;
+  wrap.querySelectorAll("[data-budget]").forEach(ch => ch.addEventListener("click", () => {
+    calcState.budget = Number(ch.dataset.budget);
+    const inp = document.getElementById("calc-budget");
+    if (inp) inp.value = calcState.budget;
+    wrap.querySelectorAll("[data-budget]").forEach(c => c.classList.toggle("sel", c === ch));
+  }));
+  document.getElementById("calc-budget").addEventListener("input", (e) => {
+    calcState.budget = Math.max(0, Number(e.target.value) || 0);
+    wrap.querySelectorAll("[data-budget]").forEach(c =>
+      c.classList.toggle("sel", Number(c.dataset.budget) === calcState.budget));
+  });
+  document.getElementById("calc-seconds").addEventListener("input", (e) => {
+    calcState.seconds = Math.max(1, Number(e.target.value) || 0);
+  });
+  document.getElementById("calc-go").addEventListener("click", () => {
+    const B = Math.max(0, Number(document.getElementById("calc-budget").value) || 0);
+    const S = Math.max(1, Number(document.getElementById("calc-seconds").value) || 30);
+    calcState.budget = B; calcState.seconds = S;
+    calcState.forB = B; calcState.forS = S;
+    calcState.plans = buildPlans(B, S);
+    calcState.verdict = calcVerdict(B, S);
+    calcState.selected = 2;
+    calcState.tier = calcState.plans[2].heroTier;
+    renderCalc();
+  });
+  if (calcState.plans) {
+    drawSampleTier(calcState.tier || calcState.plans[calcState.selected].heroTier);
+    wrap.querySelectorAll("[data-plan]").forEach(card => card.addEventListener("click", () => {
+      calcState.selected = Number(card.dataset.plan);
+      calcState.tier = calcState.plans[calcState.selected].heroTier;
+      renderCalc();
+    }));
+    wrap.querySelectorAll("[data-tier]").forEach(ch => ch.addEventListener("click", () => {
+      calcState.tier = ch.dataset.tier;
+      wrap.querySelectorAll("[data-tier]").forEach(c => c.classList.toggle("sel", c === ch));
+      drawSampleTier(calcState.tier);
+    }));
+    const use = document.getElementById("calc-use");
+    if (use) use.addEventListener("click", () => {
+      const p = calcState.plans[calcState.selected];
+      localStorage.setItem("ad_budget_plan", JSON.stringify({
+        name: t(p.nameKey), total: p.total, res: p.res, out: p.out,
+        budget: calcState.forB, seconds: calcState.forS, ts: Date.now(),
+      }));
+      if (studio.mode === "idle") { studio.planned = p.total; studioMoney(); }
+      renderJobCards(); /* refreshes the Render card + this calculator */
+    });
+  }
 }
 
 /* ==================== STUDIO WINDOW (Console upgrade) ====================
@@ -1162,7 +1705,9 @@ function startDemo() {
   stopPlayback();
   studio.steps = buildSteps();
   studio.idx = 0; studio.spent = 0; studio.finished = 0; studio.pending = null;
-  studio.planned = studio.steps.reduce((a, s) => a + s.cost, 0);
+  studio.planned = Math.max(
+    studio.steps.reduce((a, s) => a + s.cost, 0),
+    (loadBudgetPlan() || {}).total || 0);
   studio.mode = "running";
   showPoster();
   renderStrip();
@@ -1887,6 +2432,7 @@ buildSignIn();
 renderBridges();
 applyFreeMode();
 renderGauges();
+{ const bp0 = loadBudgetPlan(); if (bp0) { studio.planned = bp0.total; studioMoney(); } }
 renderPrep();
 renderChain();
 renderCutRoom();

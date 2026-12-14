@@ -316,6 +316,49 @@ textarea{resize:vertical; line-height:1.5}
 .tab span{font-size:8.6px; font-weight:600}
 .tab.active{color:var(--cta-text); background:var(--cta-bg); box-shadow:0 6px 16px rgba(14,16,19,.3)}
 
+/* ---------- budget calculator ---------- */
+.calc-presets{display:flex; gap:8px; flex-wrap:wrap; margin-top:4px}
+.calc-presets .chip{
+  border:1px solid var(--border); background:var(--surface2); color:var(--text);
+  border-radius:999px; padding:8px 16px; font-size:15px; font-weight:700;
+  cursor:pointer; min-height:42px; box-shadow:var(--card-shadow);
+}
+.calc-presets .chip.sel{background:var(--cta-bg); color:var(--cta-text)}
+.calc-inputs{display:grid; grid-template-columns:1fr 1fr; gap:10px; align-items:end; margin-top:10px}
+.calc-inputs .field-label{margin:0 0 6px}
+.plan-cards{display:flex; flex-direction:column; gap:10px; margin-top:12px}
+.plan-card{
+  border:1px solid var(--border); border-radius:18px; padding:12px 14px;
+  background:var(--surface2); cursor:pointer; box-shadow:var(--card-shadow);
+}
+.plan-card.sel{border-color:var(--gold); outline:2px solid var(--gold)}
+.plan-head{display:flex; justify-content:space-between; align-items:baseline; gap:8px}
+.plan-head strong{font-size:15.5px}
+.plan-total{font-size:18px; font-weight:800; white-space:nowrap}
+.plan-card .meta{color:var(--muted); font-size:13px; margin:5px 0 0; line-height:1.5}
+.plan-card .meta strong{color:var(--text)}
+.plan-short{color:var(--gold-text); font-size:13px; margin:6px 0 0; line-height:1.5}
+.plan-lines{margin-top:8px}
+.plan-line{
+  display:flex; justify-content:space-between; gap:10px;
+  font-size:13px; color:var(--muted); padding:4px 0;
+  border-top:1px dashed var(--border); line-height:1.45;
+}
+.plan-line strong{color:var(--text); white-space:nowrap}
+.plan-line.total{font-size:14.5px; color:var(--text)}
+.calc-h{font-family:'Syne',sans-serif; font-size:16.5px; font-weight:800; margin:18px 0 4px}
+.calc-canvas{width:100%; height:auto; display:block; border-radius:16px; border:1px solid var(--border); background:#0b0d12; margin-top:8px}
+.tier-row{display:flex; gap:6px; flex-wrap:wrap; margin-top:9px}
+.tier-chip{
+  border:1px solid var(--border); background:var(--surface2); color:var(--text);
+  border-radius:999px; padding:7px 12px; font-size:13.5px; font-weight:700; cursor:pointer; min-height:38px;
+}
+.tier-chip span{font-size:10px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.08em}
+.tier-chip.sel{background:var(--cta-bg); color:var(--cta-text)}
+.tier-chip.sel span{color:inherit; opacity:.75}
+.calc-next{font-weight:700; font-size:15px; margin-top:14px; line-height:1.5}
+.calc-fuel{color:var(--danger); font-size:13.5px; font-weight:600; margin-top:6px; line-height:1.5}
+
 /* ---------- prep room / asset vault / zero-risk gate ---------- */
 .badge.warn{color:var(--gold-text); border-color:var(--gold)}
 .badge.bad{color:var(--danger); border-color:var(--danger)}
