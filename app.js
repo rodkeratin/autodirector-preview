@@ -274,6 +274,34 @@ en: {
   calc_bridge:"Subscription bridge",
   calc_heroes:"heroes",
   calc_rest:"rest",
+  calc_plan_free:"$0 FREE — Chain Mode",
+  calc_free_video:"Google Flow free credits · Chain Mode — {n} clips of ≤10s",
+  calc_free_chain:"Chain: {n} clips of ≤10s — the last frame of one becomes the first frame of the next, one voice track for the whole movie, faces locked.",
+  calc_free_days:"Needs ≈ {d} days of Google Flow free credits — free quality tops out at 720p.",
+  calc_free_days1:"Fits inside today's Google Flow free credits — free quality tops out at 720p.",
+  calc_free_cap:"Free tops out at 720p — this is the closest free. The higher quality you want needs a paid plan below.",
+  th_built:"built",
+  save_movie:"Save movie",
+  save_title:"Save your movie",
+  save_pick:"Pick the definition. At or below your render tier the file is the true render — above it, the Upgrade panel opens first. Nothing is ever upscaled silently.",
+  save_tier_now:"Your render tier",
+  save_size_note:"Estimated sizes: 480p ≈ 10 MB/min · 720p ≈ 22 MB/min · 1080p ≈ 45 MB/min · 2K ≈ 85 MB/min · 4K ≈ 160 MB/min.",
+  save_needs:"upgrade ⬆",
+  save_working:"Saving…",
+  save_done:"Saved ✓ — {tier} · {size}",
+  save_note:"Preview only: the real file export arrives with the render pass — nothing was downloaded.",
+  upg_title:"Upgrade quality",
+  upg_now:"Now",
+  upg_free_d:"A free upscale pass makes the file bigger and smoother — honestly tagged UPSCALED. No re-render, no charge.",
+  upg_free_btn:"Upgrade free · $0",
+  upg_paid_d:"Re-render on {engine} at {tier} — the real quality jump, not an upscale.",
+  upg_paid_line:"You paid {a} · Upgrade adds {b} · New total {c}",
+  upg_btn:"Upgrade",
+  upg_notnow:"Not now",
+  upg_working:"Upgrading…",
+  upg_done:"Upgraded ✓ — your movie is now {tier} ({tag}). The Save menu follows the new tier.",
+  upg_save_now:"Save now",
+  sheet_close:"Close",
 },
 es: {
   hero_title:"Convierte cualquier idea en un tráiler de cine",
@@ -451,6 +479,34 @@ es: {
   calc_bridge:"Puente de suscripción",
   calc_heroes:"héroes",
   calc_rest:"resto",
+  calc_plan_free:"$0 GRATIS — Modo Cadena",
+  calc_free_video:"Créditos gratis de Google Flow · Modo Cadena — {n} clips de ≤10s",
+  calc_free_chain:"Cadena: {n} clips de ≤10s — el último fotograma de uno es el primero del siguiente, una sola pista de voz para toda la película, rostros bloqueados.",
+  calc_free_days:"Necesita ≈ {d} días de créditos gratis de Google Flow — la calidad gratis llega hasta 720p.",
+  calc_free_days1:"Cabe en los créditos gratis de hoy de Google Flow — la calidad gratis llega hasta 720p.",
+  calc_free_cap:"Lo gratis llega hasta 720p — esto es lo gratis más cercano. La calidad mayor que quieres necesita un plan pagado abajo.",
+  th_built:"construidos",
+  save_movie:"Guardar película",
+  save_title:"Guarda tu película",
+  save_pick:"Elige la definición. En tu nivel de render o por debajo, el archivo es el render real — por encima, primero se abre el panel de Mejora. Nada se escala en silencio.",
+  save_tier_now:"Tu nivel de render",
+  save_size_note:"Tamaños estimados: 480p ≈ 10 MB/min · 720p ≈ 22 MB/min · 1080p ≈ 45 MB/min · 2K ≈ 85 MB/min · 4K ≈ 160 MB/min.",
+  save_needs:"mejora ⬆",
+  save_working:"Guardando…",
+  save_done:"Guardada ✓ — {tier} · {size}",
+  save_note:"Solo vista previa: la exportación real del archivo llega con la fase de render — no se descargó nada.",
+  upg_title:"Mejorar calidad",
+  upg_now:"Ahora",
+  upg_free_d:"Un pase de escalado gratis hace el archivo más grande y suave — etiquetado con honestidad como ESCALADA. Sin re-render, sin cobro.",
+  upg_free_btn:"Mejorar gratis · $0",
+  upg_paid_d:"Re-render en {engine} a {tier} — el salto de calidad real, no un escalado.",
+  upg_paid_line:"Pagaste {a} · La mejora suma {b} · Nuevo total {c}",
+  upg_btn:"Mejorar",
+  upg_notnow:"Ahora no",
+  upg_working:"Mejorando…",
+  upg_done:"Mejorada ✓ — tu película ahora es {tier} ({tag}). El menú Guardar sigue el nuevo nivel.",
+  upg_save_now:"Guardar ahora",
+  sheet_close:"Cerrar",
 },
 pt: {
   hero_title:"Transforme qualquer ideia em um trailer de cinema",
@@ -628,6 +684,34 @@ pt: {
   calc_bridge:"Ponte de assinatura",
   calc_heroes:"heróis",
   calc_rest:"resto",
+  calc_plan_free:"$0 GRÁTIS — Modo Corrente",
+  calc_free_video:"Créditos grátis do Google Flow · Modo Corrente — {n} clipes de ≤10s",
+  calc_free_chain:"Corrente: {n} clipes de ≤10s — o último quadro de um vira o primeiro do próximo, uma só faixa de voz para o filme inteiro, rostos travados.",
+  calc_free_days:"Precisa de ≈ {d} dias de créditos grátis do Google Flow — a qualidade grátis vai até 720p.",
+  calc_free_days1:"Cabe nos créditos grátis de hoje do Google Flow — a qualidade grátis vai até 720p.",
+  calc_free_cap:"O grátis vai até 720p — este é o grátis mais próximo. A qualidade maior que você quer precisa de um plano pago abaixo.",
+  th_built:"construídos",
+  save_movie:"Salvar filme",
+  save_title:"Salve seu filme",
+  save_pick:"Escolha a definição. No seu nível de renderização ou abaixo, o arquivo é o render real — acima, o painel de Melhoria abre primeiro. Nada é ampliado em silêncio.",
+  save_tier_now:"Seu nível de renderização",
+  save_size_note:"Tamanhos estimados: 480p ≈ 10 MB/min · 720p ≈ 22 MB/min · 1080p ≈ 45 MB/min · 2K ≈ 85 MB/min · 4K ≈ 160 MB/min.",
+  save_needs:"melhoria ⬆",
+  save_working:"Salvando…",
+  save_done:"Salvo ✓ — {tier} · {size}",
+  save_note:"Apenas prévia: a exportação real do arquivo chega com a fase de renderização — nada foi baixado.",
+  upg_title:"Melhorar qualidade",
+  upg_now:"Agora",
+  upg_free_d:"Um passe de ampliação grátis deixa o arquivo maior e mais suave — etiquetado com honestidade como AMPLIADA. Sem re-render, sem cobrança.",
+  upg_free_btn:"Melhorar grátis · $0",
+  upg_paid_d:"Re-render no {engine} em {tier} — o salto de qualidade real, não uma ampliação.",
+  upg_paid_line:"Você pagou {a} · A melhoria soma {b} · Novo total {c}",
+  upg_btn:"Melhorar",
+  upg_notnow:"Agora não",
+  upg_working:"Melhorando…",
+  upg_done:"Melhorado ✓ — seu filme agora é {tier} ({tag}). O menu Salvar segue o novo nível.",
+  upg_save_now:"Salvar agora",
+  sheet_close:"Fechar",
 }};
 
 let LANG = localStorage.getItem("ad_lang") || "en";
@@ -640,7 +724,7 @@ function applyLang() {
   document.documentElement.lang = LANG;
 }
 document.querySelectorAll(".lang-btn").forEach(b =>
-  b.addEventListener("click", () => { LANG = b.dataset.lang; localStorage.setItem("ad_lang", LANG); applyLang(); buildKeysList(); renderBridges(); applyFreeMode(); renderGauges(); renderPrep(); renderChain(); renderCutRoom(); }));
+  b.addEventListener("click", () => { LANG = b.dataset.lang; localStorage.setItem("ad_lang", LANG); applyLang(); buildKeysList(); renderBridges(); applyFreeMode(); renderGauges(); renderPrep(); renderChain(); renderCutRoom(); paintTheater(); }));
 
 /* ============================ NAV ============================ */
 function go(screen) {
@@ -796,6 +880,8 @@ function renderPackage(pkg) {
   /* A new package re-opens the whole downstream flow: Prep Room slots,
      the Zero-Risk Gate on the Render button, the Chain map, the Cut Room. */
   cutState = null; cutSelectedPos = 0;
+  /* A new project starts at its plan's tier — drop any old upgrade. */
+  try { localStorage.removeItem("ad_render_tier"); } catch { /* private mode */ }
   renderPrep();
   renderChain();
   renderCutRoom();
@@ -885,9 +971,11 @@ const money = (n) => "$" + Number(n || 0).toFixed(2);
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
 function priceLine(estUsd) {
-  /* FREE MODE OFF: both prices side by side. ON: free route only, $0.00. */
+  /* FREE-FIRST (standing rule): wherever both routes appear, the FREE
+     route is named FIRST, the paid AI Pick second. FREE MODE ON: the
+     free route only, $0.00. */
   if (FREE_MODE) return `<span class="price free">${t("route_free")} $0.00</span>`;
-  return `<span class="price">${t("route_aipick")} ≈ ${money(estUsd)}</span> · <span class="price free">${t("route_free")} $0</span>`;
+  return `<span class="price free">${t("route_free")} $0</span> · <span class="price">${t("route_aipick")} ≈ ${money(estUsd)}</span>`;
 }
 
 function renderJobCards() {
@@ -912,7 +1000,7 @@ function renderJobCards() {
       <p class="meta">${t("free_voices")}: ${esc(FREE_ROUTES.voices.route)} · ${t("free_images")}: ${esc(FREE_ROUTES.images.route)} · ${t("free_music")}: ${esc(FREE_ROUTES.music.route)}</p>
       <p class="meta">${t("free_video")}: ${esc(FREE_ROUTES.video.route)} — ${t("quota_uses")} ${esc(FREE_ROUTES.video.quota)}, ${t("quota_resets_daily")}</p>
       <p class="nofree">${t("faces_step")} (${esc(FREE_ROUTES.faces.route)}): ${t("no_free")} ${esc(FREE_ROUTES.faces.cheapestPaid)}</p>
-      <div class="row gap"><button class="btn ${FREE_MODE ? "btn-gold" : "btn-ghost"} small" id="render-btn" type="button">🎬 ${t("render_btn")} ${FREE_MODE ? "· $0.00" : "≈ " + money(renderEst)}</button></div>
+      <div class="row gap"><button class="btn ${FREE_MODE ? "btn-gold" : "btn-ghost"} small" id="render-btn" type="button">🎬 ${t("render_btn")} ${FREE_MODE ? "· $0.00" : "≈ " + money(renderEst)}</button><button class="btn btn-ghost small" id="save-btn" type="button">💾 ${t("save_movie")}</button></div>
       <p class="hint" id="render-status"></p>
     </div>`;
   const rb = document.getElementById("render-btn");
@@ -927,6 +1015,8 @@ function renderJobCards() {
     }
     rb.addEventListener("click", () => { document.getElementById("render-status").textContent = t("render_soon"); });
   }
+  const sb = document.getElementById("save-btn");
+  if (sb) sb.addEventListener("click", openSaveMenu);
   renderEatLine();
   renderCalc();
 }
@@ -1112,7 +1202,7 @@ const RES_TIERS = ["480p", "720p", "1080p", "2K", "4K"];
 /* Working pixel width used to render each tier's sample frame. */
 const TIER_PX = { "480p": 106, "720p": 240, "1080p": 480, "2K": 640, "4K": 960 };
 /* Tiers that are upscales for each engine — never presented as true. */
-const UPSCALED = { zzai: ["2K", "4K"], kling: ["4K"], veo: [], hailuo: ["2K", "4K"] };
+const UPSCALED = { zzai: ["2K", "4K"], kling: ["4K"], veo: [], hailuo: ["2K", "4K"], flow: ["1080p", "2K", "4K"] };
 const VOICE_NAMES = { cosy: "CosyVoice / Piper", minimax: "MiniMax", eleven: "ElevenLabs" };
 
 const calcState = { budget: 5, seconds: 30, plans: null, verdict: null, selected: 2, tier: null, pkgKey: null, forB: 0, forS: 0 };
@@ -1124,6 +1214,35 @@ const linesTotal = (lines) => r2(lines.reduce((a, l) => a + l.cost, 0));
 
 function loadBudgetPlan() {
   try { return JSON.parse(localStorage.getItem("ad_budget_plan") || "null"); } catch { return null; }
+}
+
+/* FREE-FIRST (Rodrigo's standing order): the $0 Chain Mode plan leads
+   EVERY calculator result. Google Flow free credits make ≤10s clips
+   at up to 720p; Chain Mode stitches them — last frame of one clip
+   becomes the first frame of the next, one voice track for the whole
+   movie — into the full requested length. The only cost is time:
+   ≈15s of finished movie per day of free credits. When a paid plan
+   in the same result beats the 720p free ceiling, the card says so
+   plainly instead of pretending free can do everything. */
+function buildFreePlan(S, paid) {
+  const clips = Math.max(1, Math.ceil(S / 10));
+  const days = Math.ceil(S / CALC.freeSecsPerDay);
+  const cap = paid.some(p => RES_TIERS.indexOf(p.res) > RES_TIERS.indexOf("720p"));
+  return {
+    id: "free", nameKey: "calc_plan_free",
+    lines: [
+      { k: "brains", detail: t("calc_bridge") + " · $0", cost: 0 },
+      { k: "voices", detail: VOICE_NAMES.cosy + " · $0", cost: 0 },
+      { k: "images", detail: t("calc_img_free"), cost: 0 },
+      { k: "video", detail: t("calc_free_video").replace("{n}", clips), cost: 0 },
+      { k: "faces", detail: t("calc_faces_no"), cost: 0 },
+    ],
+    total: 0, out: S, res: "720p", baseTier: "720p", heroTier: "720p",
+    engine: "flow", voice: "cosy", faces: false, draws: {},
+    chainNote: t("calc_free_chain").replace("{n}", clips),
+    daysNote: days <= 1 ? t("calc_free_days1") : t("calc_free_days").replace("{d}", days),
+    capNote: cap ? t("calc_free_cap") : "",
+  };
 }
 
 /* Build the three plans for budget B (USD) and requested length S (sec).
@@ -1232,7 +1351,8 @@ function buildPlans(B, S) {
         ...(voice === "minimax" ? { minimax: r2(voiceCost) } : {}) } };
   })();
 
-  return [mm, bl, bal];
+  const paid = [mm, bl, bal];
+  return [buildFreePlan(S, paid), ...paid];
 }
 
 /* The honest verdict: can B buy S seconds at all on the cheapest paid
@@ -1369,8 +1489,7 @@ function buildSceneMaster() {
 /* Render the sample at a tier's REAL fidelity: the master is drawn
    into a canvas of the tier's working width and scaled back up, so a
    480p frame is genuinely soft and a 4K frame genuinely sharp. */
-function drawSampleTier(tier) {
-  const cv = document.getElementById("calc-canvas");
+function drawTierInto(cv, tier) {
   if (!cv) return;
   const master = buildSceneMaster();
   const ctx = cv.getContext("2d");
@@ -1388,6 +1507,7 @@ function drawSampleTier(tier) {
   ctx.clearRect(0, 0, W, H);
   ctx.drawImage(tmp, 0, 0, W, H);
 }
+function drawSampleTier(tier) { drawTierInto(document.getElementById("calc-canvas"), tier); }
 
 const tierTag = (plan, tier) =>
   (UPSCALED[plan.engine] || []).includes(tier) ? t("calc_upscaled") : t("calc_true");
@@ -1397,10 +1517,11 @@ function calcResultsHTML() {
   const sel = plans[selected];
   const stored = loadBudgetPlan();
   const planCards = plans.map((p, i) => `
-    <div class="plan-card ${i === selected ? "sel" : ""}" data-plan="${i}">
+    <div class="plan-card ${i === selected ? "sel" : ""}${p.id === "free" ? " free-plan" : ""}" data-plan="${i}">
       <div class="plan-head"><strong>${t(p.nameKey)}</strong><span class="plan-total">${money(p.total)}</span></div>
       <p class="meta">${t("calc_res")}: <strong>${esc(p.res)}</strong> <span class="badge">${tierTag(p, p.res)}</span>
         · ${t("calc_youget")}: <strong>${fmtDur(p.out)}</strong> ${t("calc_of_movie")}</p>
+      ${p.id === "free" ? `<p class="meta">🔗 ${esc(p.chainNote)}</p><p class="meta">🗓️ ${esc(p.daysNote)}</p>${p.capNote ? `<p class="plan-short">${esc(p.capNote)}</p>` : ""}` : ""}
       ${p.out < S ? `<p class="plan-short">${t("calc_short")}</p>` : ""}
       <div class="plan-lines">
         ${p.lines.map(l => `<div class="plan-line"><span>${t("calc_" + l.k)} · ${esc(l.detail)}</span><strong>${money(l.cost)}</strong></div>`).join("")}
@@ -1482,8 +1603,9 @@ function renderCalc() {
     calcState.forB = B; calcState.forS = S;
     calcState.plans = buildPlans(B, S);
     calcState.verdict = calcVerdict(B, S);
-    calcState.selected = 2;
-    calcState.tier = calcState.plans[2].heroTier;
+    calcState.selected = calcState.plans.findIndex(p => p.id === "balanced");
+    if (calcState.selected < 0) calcState.selected = 0;
+    calcState.tier = calcState.plans[calcState.selected].heroTier;
     renderCalc();
   });
   if (calcState.plans) {
@@ -1505,6 +1627,8 @@ function renderCalc() {
         name: t(p.nameKey), total: p.total, res: p.res, out: p.out,
         budget: calcState.forB, seconds: calcState.forS, ts: Date.now(),
       }));
+      /* A new plan redefines the render tier — drop any upgrade override. */
+      try { localStorage.removeItem("ad_render_tier"); } catch { /* private mode */ }
       if (studio.mode === "idle") { studio.planned = p.total; studioMoney(); }
       renderJobCards(); /* refreshes the Render card + this calculator */
     });
@@ -1609,6 +1733,9 @@ function studioControls() {
 
 /* ----- player ----- */
 const frameHue = (i) => 210 + i * 22;
+const frameArt = (i) =>
+  `radial-gradient(70% 45% at 50% 108%, hsla(${frameHue(i)},70%,55%,.8), transparent 62%),` +
+  `linear-gradient(180deg, hsl(${frameHue(i)},48%,14%) 0%, hsl(${frameHue(i)},42%,30%) 55%, hsl(${frameHue(i) + 30},45%,20%) 100%)`;
 function showFrame(i) {
   const shots = studioShots();
   if (i < 0 || i >= shots.length) return;
@@ -1616,9 +1743,7 @@ function showFrame(i) {
   studio.viewIdx = i;
   $("pf-poster").classList.add("hidden");
   $("pf-art").className = "pf-art";
-  $("pf-art").style.background =
-    `radial-gradient(70% 45% at 50% 108%, hsla(${frameHue(i)},70%,55%,.8), transparent 62%),` +
-    `linear-gradient(180deg, hsl(${frameHue(i)},48%,14%) 0%, hsl(${frameHue(i)},42%,30%) 55%, hsl(${frameHue(i) + 30},45%,20%) 100%)`;
+  $("pf-art").style.background = frameArt(i);
   const num = $("pf-num"), meta = $("pf-meta"), act = $("pf-action");
   num.textContent = i + 1; num.classList.remove("hidden");
   meta.textContent = `${t("step_shot").replace("{n}", i + 1)} · ${sh.scene || ""} · ${sh.duration || ""}s`;
@@ -1627,6 +1752,7 @@ function showFrame(i) {
   $("pf-cap").textContent = sh.dialogue ? "💬 " + sh.dialogue : "";
   $("pf-bar-fill").style.width = ((i + 1) / shots.length * 100) + "%";
   document.querySelectorAll("#studio-strip .cell").forEach((c, ci) => c.classList.toggle("now", ci === i));
+  paintTheater();
 }
 function showPoster() {
   studio.viewIdx = -1;
@@ -1637,6 +1763,7 @@ function showPoster() {
   $("pf-cap").textContent = "";
   $("pf-bar-fill").style.width = "0%";
   document.querySelectorAll("#studio-strip .cell").forEach(c => c.classList.remove("now"));
+  paintTheater();
 }
 function renderStrip() {
   const shots = studioShots();
@@ -1646,11 +1773,13 @@ function renderStrip() {
       : `<div class="cell">${i + 1}</div>`).join("");
   $("studio-strip").querySelectorAll("[data-frame]").forEach(c =>
     c.addEventListener("click", () => { stopPlayback(); showFrame(Number(c.dataset.frame)); }));
+  renderStripFull();
+  paintTheater();
 }
 function stopPlayback() {
   studio.playing = false;
   clearInterval(studio.playTimer); studio.playTimer = null;
-  $("studio-play").textContent = "▶";
+  setPlayGlyphs();
 }
 function playPreview() {
   if (studio.playing) { stopPlayback(); return; }
@@ -1658,7 +1787,7 @@ function playPreview() {
   const upto = studio.finished > 0 ? studio.finished : total; // nothing built yet → full sample animatic
   if (!total) return;
   studio.playing = true;
-  $("studio-play").textContent = "⏸";
+  setPlayGlyphs();
   studio.playIdx = studio.viewIdx >= 0 && studio.viewIdx < upto ? studio.viewIdx : 0;
   showFrame(studio.playIdx);
   studio.playTimer = setInterval(() => {
@@ -1794,6 +1923,265 @@ $("console-input").addEventListener("keydown", (e) => { if (e.key === "Enter") s
 $("home-play").addEventListener("click", () => { go("console"); if (!studio.playing) playPreview(); });
 renderStrip();
 studioControls();
+
+/* ==================== THEATER TOP + SAVE MENU + UPGRADE PANEL ====================
+   THEATER TOP: a slim chrome-framed player pinned in the sticky top
+   stack, present on EVERY screen. It is a mirror of the Studio Window
+   player — both read and write the same `studio` state, so a shot
+   that finishes in the Console appears up top at the same moment, and
+   ▶ up top plays the same animatic. Tap the frame → full-screen
+   theater (filmstrip + captions + Save). paintTheater() is the single
+   mirror function; showFrame/showPoster/renderStrip call it.
+
+   SAVE MENU: definition picker (480p→4K) with estimated file sizes
+   and honest TRUE / UPSCALED tags against the project's render tier
+   (the chosen Budget plan's tier, default 720p, plus any upgrade the
+   owner applied). At-or-below the tier → simulated save. Above the
+   tier → the Upgrade panel. Nothing is ever silently upscaled, and
+   this preview fakes no download: the export arrives with the render
+   pass and the sheet says so.
+
+   UPGRADE PANEL: free first, always. A free upscale pass exists when
+   the target is ≤1080p from a master of ≥720p (or the single step
+   480p→720p); it is shown first with a $0 badge and honestly tagged
+   UPSCALED. Otherwise the paid route is a re-render on ZZAI priced
+   from the calculator's rate table: (rate(target) − rate(current))
+   × minutes, shown as paid A · adds B · new total A+B. */
+
+function setPlayGlyphs() {
+  const g = studio.playing ? "⏸" : "▶";
+  for (const id of ["studio-play", "th-play", "tf-play"]) {
+    const b = $(id);
+    if (b) b.textContent = g;
+  }
+}
+/* A function declaration, not a const: paintTheater() is already
+   called during the Studio Window's init (via renderStrip), which
+   runs before this section — a const would still be in its TDZ. */
+function builtSecs() {
+  return studioShots().slice(0, studio.finished).reduce((a, s) => a + (Number(s.duration) || 0), 0);
+}
+
+function paintTheater() {
+  const pkg = studioPkg(), shots = studioShots();
+  const title = pkg.title || "";
+  const i = studio.viewIdx, showing = i >= 0 && i < shots.length;
+  const set = (id, txt) => { const el = $(id); if (el) el.textContent = txt; };
+  set("th-title", title);
+  set("tf-title", "🎬 " + title);
+  set("tf-poster-v", title);
+  set("th-built", "🎬 " + title + " · " + fmtDur(builtSecs()) + " " + t("th_built"));
+  const totalSecs = shots.reduce((a, s) => a + (Number(s.duration) || 0), 0);
+  set("tf-poster-s", fmtDur(totalSecs) + " · " + shots.length + " " + t("chain_shots_lbl") + " · " +
+    (pkg.characters || []).map(c => c.name).join(" + "));
+  for (const p of ["th", "tf"]) {
+    const art = $(p + "-art"), poster = $(p + "-poster"), num = $(p + "-num"),
+          cap = $(p + "-cap"), fill = $(p + "-bar-fill");
+    if (!art) continue;
+    const meta = $(p + "-meta"), act = $(p + "-action");
+    if (showing) {
+      const sh = shots[i];
+      poster.classList.add("hidden");
+      art.className = "pf-art";
+      art.style.background = frameArt(i);
+      if (num) { num.textContent = i + 1; num.classList.remove("hidden"); }
+      if (meta) {
+        meta.textContent = `${t("step_shot").replace("{n}", i + 1)} · ${sh.scene || ""} · ${sh.duration || ""}s`;
+        meta.classList.remove("hidden");
+      }
+      if (act) { act.textContent = sh.action || ""; act.classList.remove("hidden"); }
+      if (cap) cap.textContent = sh.dialogue ? "💬 " + sh.dialogue : "";
+      if (fill) fill.style.width = ((i + 1) / shots.length * 100) + "%";
+    } else {
+      poster.classList.remove("hidden");
+      art.className = "pf-art poster-art";
+      art.style.background = "";
+      if (num) num.classList.add("hidden");
+      if (meta) meta.classList.add("hidden");
+      if (act) act.classList.add("hidden");
+      if (cap) cap.textContent = "";
+      if (fill) fill.style.width = "0%";
+    }
+  }
+  document.querySelectorAll("#tf-strip .cell").forEach((c, ci) => c.classList.toggle("now", ci === i));
+  setPlayGlyphs();
+}
+
+function renderStripFull() {
+  const strip = $("tf-strip");
+  if (!strip) return;
+  const shots = studioShots();
+  strip.innerHTML = shots.map((sh, i) =>
+    i < studio.finished
+      ? `<div class="cell done" data-tframe="${i}" style="background:linear-gradient(160deg, hsl(${frameHue(i)},45%,34%), hsl(${frameHue(i) + 30},45%,20%))">${i + 1}</div>`
+      : `<div class="cell">${i + 1}</div>`).join("");
+  strip.querySelectorAll("[data-tframe]").forEach(c =>
+    c.addEventListener("click", () => { stopPlayback(); showFrame(Number(c.dataset.tframe)); }));
+}
+
+function openTheaterFull() {
+  $("theater-full").classList.remove("hidden");
+  document.body.style.overflow = "hidden";
+  renderStripFull();
+  paintTheater();
+}
+function closeTheaterFull() {
+  const o = $("theater-full");
+  if (o && !o.classList.contains("hidden")) {
+    o.classList.add("hidden");
+    document.body.style.overflow = "";
+  }
+}
+$("th-frame").addEventListener("click", openTheaterFull);
+$("th-play").addEventListener("click", (e) => { e.stopPropagation(); playPreview(); });
+$("tf-close").addEventListener("click", closeTheaterFull);
+$("tf-play").addEventListener("click", playPreview);
+$("tf-save").addEventListener("click", openSaveMenu);
+
+/* ----- sheet plumbing (Save menu + Upgrade panel share it) ----- */
+function openSheet(html) {
+  const body = $("sheet-body");
+  body.innerHTML = html;
+  $("ad-sheet").classList.remove("hidden");
+  document.body.style.overflow = "hidden";
+  body.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", closeSheet));
+}
+function closeSheet() {
+  const s = $("ad-sheet");
+  if (!s || s.classList.contains("hidden")) return;
+  s.classList.add("hidden");
+  $("sheet-body").innerHTML = "";
+  if ($("theater-full").classList.contains("hidden")) document.body.style.overflow = "";
+}
+$("ad-sheet").addEventListener("click", (e) => { if (e.target === e.currentTarget) closeSheet(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeSheet(); closeTheaterFull(); } });
+
+/* ----- render tier / money already in / movie length ----- */
+function renderTier() {
+  let o = null;
+  try { o = localStorage.getItem("ad_render_tier"); } catch { /* private mode */ }
+  if (o && RES_TIERS.includes(o)) return o;
+  const bp = loadBudgetPlan();
+  return (bp && RES_TIERS.includes(bp.res)) ? bp.res : "720p";
+}
+function paidAmount() {
+  const bp = loadBudgetPlan();
+  if (bp) return bp.total;
+  const dur = (document.getElementById("dur-select") || {}).value || "30";
+  return JOB_ESTIMATES.render[dur] || JOB_ESTIMATES.render[30];
+}
+function movieSeconds() {
+  const tot = studioShots().reduce((a, s) => a + (Number(s.duration) || 0), 0);
+  return tot > 0 ? tot : 30;
+}
+
+/* ----- Save menu ----- */
+/* Estimated delivery sizes (H.264, typical streaming bitrates):
+   480p ≈ 10 MB/min · 720p ≈ 22 MB/min · 1080p ≈ 45 MB/min ·
+   2K ≈ 85 MB/min · 4K ≈ 160 MB/min. Shown in the sheet itself. */
+const SAVE_MB_MIN = { "480p": 10, "720p": 22, "1080p": 45, "2K": 85, "4K": 160 };
+const fmtSize = (mb) => mb >= 1024 ? (mb / 1024).toFixed(1) + " GB" : Math.max(1, Math.round(mb)) + " MB";
+
+function openSaveMenu() {
+  const cur = renderTier(), secs = movieSeconds(), ci = RES_TIERS.indexOf(cur);
+  const rows = RES_TIERS.map(tier => {
+    const isTrue = RES_TIERS.indexOf(tier) <= ci;
+    return `<button type="button" class="save-row" data-save-tier="${tier}">
+      <span class="sr-tier">${tier}</span>
+      <span class="badge ${isTrue ? "ok" : "warn"}">${isTrue ? t("calc_true") : t("calc_upscaled")}</span>
+      <span class="sr-size">≈ ${fmtSize(SAVE_MB_MIN[tier] * secs / 60)}</span>
+      <span class="sr-act">${isTrue ? "💾" : t("save_needs")}</span>
+    </button>`;
+  }).join("");
+  openSheet(`
+    <div class="sheet-head"><strong>💾 ${t("save_title")}</strong><button class="sheet-x" data-close type="button" aria-label="${t("sheet_close")}">✕</button></div>
+    <p class="meta">${t("save_pick")}</p>
+    <p class="meta">${t("save_tier_now")}: <strong>${cur}</strong> · ${fmtDur(secs)}</p>
+    <div class="save-rows">${rows}</div>
+    <div id="save-status"></div>
+    <p class="hint">${t("save_size_note")}</p>`);
+  document.querySelectorAll("[data-save-tier]").forEach(b => b.addEventListener("click", () => {
+    const tier = b.dataset.saveTier;
+    if (RES_TIERS.indexOf(tier) <= RES_TIERS.indexOf(renderTier())) simulateSave(tier);
+    else openUpgrade(tier);
+  }));
+}
+
+function simulateSave(tier) {
+  const st = $("save-status");
+  if (!st) return;
+  document.querySelectorAll("[data-save-tier]").forEach(b => { b.disabled = true; });
+  const size = fmtSize(SAVE_MB_MIN[tier] * movieSeconds() / 60);
+  st.innerHTML = `<p class="meta">${t("save_working")}</p><div class="bar"><i id="save-bar" style="width:0%"></i></div>`;
+  let w = 0;
+  const iv = setInterval(() => {
+    w += 9 + Math.random() * 14;
+    const bar = $("save-bar");
+    if (!bar) { clearInterval(iv); return; }
+    if (w >= 100) {
+      clearInterval(iv);
+      st.innerHTML = `<p class="save-done">${t("save_done").replace("{tier}", tier).replace("{size}", size)}</p><p class="hint">${t("save_note")}</p>`;
+    } else bar.style.width = w + "%";
+  }, 110);
+}
+
+/* ----- Upgrade panel ----- */
+function freeUpgradeOK(cur, tgt) {
+  const ci = RES_TIERS.indexOf(cur), ti = RES_TIERS.indexOf(tgt);
+  if (ti <= ci) return false;
+  if (ti <= RES_TIERS.indexOf("1080p") && ci >= RES_TIERS.indexOf("720p")) return true;
+  if (cur === "480p" && tgt === "720p") return true;
+  return false;
+}
+const upgradeAddCost = (cur, tgt) =>
+  r2(Math.max(0, (zzaiRate(tgt) - zzaiRate(cur)) * movieSeconds() / 60));
+const targetTag = (tgt, free) => free ? t("calc_upscaled")
+  : ((UPSCALED.zzai || []).includes(tgt) ? t("calc_upscaled") : t("calc_true"));
+
+function openUpgrade(target) {
+  const cur = renderTier();
+  const free = freeUpgradeOK(cur, target);
+  const A = paidAmount(), B = upgradeAddCost(cur, target);
+  const tag = targetTag(target, free);
+  openSheet(`
+    <div class="sheet-head"><strong>⬆️ ${t("upg_title")} — ${target}</strong><button class="sheet-x" data-close type="button" aria-label="${t("sheet_close")}">✕</button></div>
+    <div class="upg-vs">
+      <figure><canvas id="upg-cv-cur" width="480" height="270"></canvas><figcaption>${t("upg_now")} · ${cur} · ${t("calc_true")}</figcaption></figure>
+      <figure><canvas id="upg-cv-tgt" width="480" height="270"></canvas><figcaption>${target} · ${tag}</figcaption></figure>
+    </div>
+    ${free
+      ? `<div class="banner"><strong>$0 — FREE</strong> · ${t("upg_free_d")}</div>
+         <button class="btn btn-gold big" id="upg-go" type="button">${t("upg_free_btn")}</button>`
+      : `<p class="meta">${t("upg_paid_d").replace("{engine}", "ZZAI (Seedance)").replace("{tier}", target)}</p>
+         <p class="upg-line">${t("upg_paid_line").replace("{a}", money(A)).replace("{b}", money(B)).replace("{c}", money(r2(A + B)))}</p>
+         <button class="btn btn-gold big" id="upg-go" type="button">⬆️ ${t("upg_btn")} · +${money(B)}</button>`}
+    <div class="row gap"><button class="btn" id="upg-no" type="button">${t("upg_notnow")}</button></div>
+    <div id="upg-status"></div>`);
+  drawTierInto($("upg-cv-cur"), cur);
+  drawTierInto($("upg-cv-tgt"), target);
+  $("upg-no").addEventListener("click", closeSheet);
+  $("upg-go").addEventListener("click", () => runUpgrade(target, tag));
+}
+
+function runUpgrade(target, tag) {
+  const st = $("upg-status"), go = $("upg-go");
+  if (go) go.disabled = true;
+  if (st) st.innerHTML = `<p class="meta">${t("upg_working")}</p><div class="bar"><i id="upg-bar" style="width:0%"></i></div>`;
+  let w = 0;
+  const iv = setInterval(() => {
+    w += 8 + Math.random() * 13;
+    const bar = $("upg-bar");
+    if (!bar) { clearInterval(iv); return; }
+    if (w >= 100) {
+      clearInterval(iv);
+      try { localStorage.setItem("ad_render_tier", target); } catch { /* private mode */ }
+      if (st) st.innerHTML = `<p class="save-done">${t("upg_done").replace("{tier}", target).replace("{tag}", tag)}</p>
+        <div class="row gap"><button class="btn btn-gold small" id="upg-save" type="button">💾 ${t("upg_save_now")}</button></div>`;
+      const sv = $("upg-save");
+      if (sv) sv.addEventListener("click", openSaveMenu);
+    } else bar.style.width = w + "%";
+  }, 120);
+}
 
 /* Mic button — placeholder in Pass 1 (real dictation + red-word gate in Pass 2). */
 document.getElementById("mic-btn").addEventListener("click", () => {

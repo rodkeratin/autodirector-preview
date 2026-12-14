@@ -401,3 +401,103 @@ textarea{resize:vertical; line-height:1.5}
 .stage.shrink .stage-main{flex:.45}
 .stage.pip .stage-photo{position:absolute; right:8px; bottom:32px; width:34%; aspect-ratio:16/9; border:1px solid var(--gold); border-radius:8px; background:#05070c; padding:0}
 .stage-caption{position:absolute; left:0; right:0; bottom:0; background:rgba(0,0,0,.72); color:#fff; font-size:13px; text-align:center; padding:5px 8px; line-height:1.4}
+
+/* ---------- theater top + fullscreen + sheets ----------
+   The Theater Top is pinned with the top bar (one sticky stack) so
+   the preview is present on EVERY screen. The sheet hosts the Save
+   menu and the Upgrade panel. */
+.top-stack{
+  position:sticky; top:0; z-index:40;
+  background:var(--topbar-bg); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+}
+.top-stack .topbar{position:relative; background:transparent; backdrop-filter:none; -webkit-backdrop-filter:none}
+.theater{max-width:760px; margin:0 auto; padding:2px 16px 10px; cursor:pointer}
+.th-frame{
+  position:relative; height:88px; border-radius:16px; overflow:hidden;
+  background:#0b0d12; color:#fff;
+  border:1px solid rgba(255,255,255,.65);
+  box-shadow:0 10px 22px rgba(70,80,100,.28), inset 0 0 0 3px rgba(185,192,202,.55);
+}
+[data-theme="dark"] .th-frame{border-color:rgba(255,255,255,.16); box-shadow:0 10px 22px rgba(0,0,0,.5), inset 0 0 0 3px rgba(70,78,92,.6)}
+.th-poster{position:absolute; left:12px; top:54%; transform:translateY(-50%)}
+.th-k{font-size:8px; letter-spacing:.3em; font-weight:700; color:rgba(255,255,255,.7)}
+.th-v{font-family:'Syne',sans-serif; font-weight:800; font-size:16px; text-shadow:0 2px 10px rgba(0,0,0,.5)}
+.th-num{
+  position:absolute; right:58px; top:-4px; font-family:'Syne',sans-serif; font-weight:800;
+  font-size:58px; line-height:1; color:rgba(255,255,255,.14);
+}
+.th-meta{
+  position:absolute; left:10px; top:8px; max-width:72%;
+  font-family:'JetBrains Mono',monospace; font-size:9.5px; font-weight:700; letter-spacing:.1em;
+  color:rgba(255,255,255,.95); background:rgba(0,0,0,.45); padding:3px 8px; border-radius:99px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.th-cap{
+  position:absolute; left:10px; right:58px; bottom:8px; font-size:11.5px; color:#fff;
+  text-shadow:0 1px 6px rgba(0,0,0,.85); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.th-cap:empty{display:none}
+.th-play{
+  position:absolute; right:10px; top:50%; transform:translateY(-50%);
+  width:42px; height:42px; border-radius:50%; border:1px solid rgba(255,255,255,.95); cursor:pointer;
+  background:rgba(255,255,255,.92); color:#14161a; font-size:15px; line-height:1; padding-left:3px;
+  box-shadow:0 8px 18px rgba(10,12,16,.4);
+  display:flex; align-items:center; justify-content:center;
+}
+.th-play:active{transform:translateY(-50%) scale(.95)}
+.th-bar{position:absolute; left:0; right:0; bottom:0; height:3px; background:rgba(255,255,255,.25)}
+.th-bar>i{display:block; height:100%; width:0; background:#fff; transition:width .3s}
+
+/* full-screen theater */
+.tf-overlay{
+  position:fixed; inset:0; z-index:60; overflow-y:auto;
+  background:var(--bg); background-image:var(--bg-grad); background-attachment:fixed;
+  padding:16px 16px calc(22px + env(safe-area-inset-bottom));
+}
+.tf-inner{max-width:760px; margin:0 auto}
+.tf-head{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px}
+.tf-title{font-family:'Syne',sans-serif; font-weight:800; font-size:17px}
+.tf-close{
+  width:40px; height:40px; flex:none; border-radius:50%; cursor:pointer; font-size:15px;
+  border:1px solid var(--border); background:var(--surface); color:var(--text); box-shadow:var(--card-shadow);
+}
+
+/* bottom sheet — save menu + upgrade panel */
+.sheet-overlay{
+  position:fixed; inset:0; z-index:70; background:rgba(6,8,12,.55);
+  display:flex; align-items:flex-end; justify-content:center;
+}
+.sheet{
+  background:var(--surface); border:1px solid var(--border); border-bottom:none;
+  border-radius:26px 26px 0 0; width:100%; max-width:760px; max-height:88vh; overflow-y:auto;
+  padding:18px 16px calc(20px + env(safe-area-inset-bottom));
+  box-shadow:0 -18px 40px rgba(20,25,35,.3); color:var(--text);
+  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+}
+.sheet-head{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:4px}
+.sheet-head strong{font-family:'Syne',sans-serif; font-size:17px; font-weight:800}
+.sheet-x{
+  width:36px; height:36px; flex:none; border-radius:50%; cursor:pointer; font-size:14px;
+  border:1px solid var(--border); background:var(--surface2); color:var(--text);
+}
+.sheet .meta{color:var(--muted); font-size:13.5px; line-height:1.5; margin:6px 0}
+.sheet .meta strong{color:var(--text)}
+.save-rows{display:flex; flex-direction:column; gap:8px; margin-top:12px}
+.save-row{
+  display:flex; align-items:center; gap:10px; width:100%; text-align:left; cursor:pointer;
+  border:1px solid var(--border); background:var(--surface2); color:var(--text);
+  border-radius:16px; padding:12px 14px; min-height:52px; box-shadow:var(--card-shadow);
+  font-size:14px;
+}
+.save-row:disabled{opacity:.5; cursor:wait}
+.sr-tier{font-family:'Syne',sans-serif; font-weight:800; font-size:16px; min-width:52px}
+.sr-size{color:var(--muted); font-size:13.5px}
+.sr-act{margin-left:auto; font-weight:700; color:var(--gold-text); font-size:13px; white-space:nowrap}
+.save-done{font-weight:700; color:var(--ok); font-size:15px; margin-top:12px; line-height:1.5}
+#save-status .bar, #upg-status .bar{margin-top:8px}
+.upg-vs{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px}
+.upg-vs figure{margin:0}
+.upg-vs canvas{width:100%; height:auto; display:block; border-radius:14px; border:1px solid var(--border); background:#0b0d12}
+.upg-vs figcaption{font-size:12px; color:var(--muted); margin-top:5px; text-align:center; font-weight:600}
+.upg-line{font-weight:700; font-size:15px; margin-top:10px; line-height:1.5}
+.plan-card.free-plan{border-color:var(--ok); outline:1px solid var(--ok)}

@@ -12,6 +12,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
 </head>
 <body>
 
+<div class="top-stack">
 <header class="topbar">
   <div class="brand">
     <span class="brand-mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="14" rx="3.5"/><path d="M3 9.5h18M7.5 5l2.5 4.5M13 5l2.5 4.5M18 5l2 3.6" stroke-linecap="round"/></svg></span>
@@ -26,6 +27,27 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
     </div>
   </div>
 </header>
+
+  <!-- ============ THEATER TOP ============
+       The preview lives at the TOP of the app, on every screen: what
+       you created, playable on the spot. It mirrors the Studio Window
+       player frame for frame (same studio state). Tap the frame to
+       open the full-screen theater; tap ▶ to play right here. -->
+  <div class="theater" id="theater">
+    <div class="th-frame" id="th-frame">
+      <div class="pf-art poster-art" id="th-art"></div>
+      <div class="th-poster" id="th-poster">
+        <div class="th-k">FEATURE PRESENTATION</div>
+        <div class="th-v" id="th-title">THE LAST ROSE</div>
+      </div>
+      <div class="th-num hidden" id="th-num"></div>
+      <div class="th-meta" id="th-built">🎬 THE LAST ROSE · 0:00 built</div>
+      <div class="th-cap" id="th-cap"></div>
+      <button class="th-play" id="th-play" type="button" aria-label="Play preview">▶</button>
+      <div class="th-bar"><i id="th-bar-fill"></i></div>
+    </div>
+  </div>
+</div>
 
 <main id="app">
 
@@ -281,6 +303,41 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
   </section>
 
 </main>
+
+<!-- ============ THEATER — FULL SCREEN ============ -->
+<div id="theater-full" class="tf-overlay hidden">
+  <div class="tf-inner">
+    <div class="tf-head">
+      <span class="tf-title" id="tf-title">🎬 THE LAST ROSE</span>
+      <button id="tf-close" class="tf-close" type="button" aria-label="Close">✕</button>
+    </div>
+    <div class="player">
+      <div class="player-frame">
+        <div class="pf-art poster-art" id="tf-art"></div>
+        <div class="pf-poster" id="tf-poster">
+          <div class="pf-k">FEATURE PRESENTATION</div>
+          <div class="pf-v" id="tf-poster-v">THE LAST ROSE</div>
+          <div class="pf-s" id="tf-poster-s"></div>
+        </div>
+        <div class="pf-num hidden" id="tf-num"></div>
+        <div class="pf-meta hidden" id="tf-meta"></div>
+        <div class="pf-action hidden" id="tf-action"></div>
+        <button class="player-play" id="tf-play" type="button" aria-label="Play preview">▶</button>
+        <div class="player-cap" id="tf-cap"></div>
+        <div class="player-bar"><i id="tf-bar-fill"></i></div>
+      </div>
+    </div>
+    <div class="filmstrip" id="tf-strip"></div>
+    <div class="row gap wrap">
+      <button class="btn btn-gold" id="tf-save" type="button">💾 <span data-i18n="save_movie">Save movie</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SHEET — Save menu / Upgrade panel ============ -->
+<div id="ad-sheet" class="sheet-overlay hidden">
+  <div class="sheet" id="sheet-body"></div>
+</div>
 
 <nav class="tabbar">
   <button data-nav="home" class="tab active" type="button">🏠<span data-i18n="nav_home">Home</span></button>
