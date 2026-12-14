@@ -118,6 +118,7 @@ main{max-width:760px; margin:0 auto; padding:16px}
 [data-theme="dark"] .player{border-color:rgba(255,255,255,.18); box-shadow:0 24px 44px rgba(0,0,0,.6), inset 0 1px 3px rgba(255,255,255,.25), inset 0 -6px 12px rgba(0,0,0,.5)}
 .player-frame{
   position:relative; border-radius:19px; overflow:hidden; aspect-ratio:16/9;
+  contain:layout paint; clip-path:inset(0 round 19px);
   background:#0b0d12; color:#fff;
 }
 .pf-art{position:absolute; inset:0}
@@ -408,14 +409,29 @@ textarea{resize:vertical; line-height:1.5}
    menu and the Upgrade panel. */
 .top-stack{
   position:sticky; top:0; z-index:40;
-  background:var(--topbar-bg); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  /* OPAQUE, and no backdrop-filter, on purpose. Two failure modes met
+     here: (1) a sticky element that samples its backdrop re-paints it
+     every scroll frame, and in GPU Chrome that path can stamp the
+     theater's dark art outside its clip at intermediate positions;
+     (2) a translucent stack lets scrolled-under content show through
+     as a ghost over the bar. So the stack paints the page's own
+     background — solid color + the same viewport-fixed gradient the
+     body uses — which hides everything beneath it and still blends
+     seamlessly with the page. */
+  background-color:var(--bg); background-image:var(--bg-grad); background-attachment:fixed;
 }
 .top-stack .topbar{position:relative; background:transparent; backdrop-filter:none; -webkit-backdrop-filter:none}
 .theater{max-width:760px; margin:0 auto; padding:2px 16px 10px; cursor:pointer;
-  position:relative; height:100px; overflow:hidden; flex:none}
+  position:relative; height:100px; overflow:hidden; flex:none;
+  contain:layout paint}
 .th-frame{
   position:relative; height:88px; border-radius:16px; overflow:hidden;
   contain:layout paint; isolation:isolate;
+  /* Compositor-level hard clip: even if a child layer is composited
+     separately (the sticky-scroll escape), the whole subtree is cut
+     to this rounded rect in the final composite. overflow:hidden
+     alone only clips at layout/paint time. */
+  clip-path:inset(0 round 16px);
   background:#0b0d12; color:#fff;
   border:1px solid rgba(255,255,255,.65);
   box-shadow:0 10px 22px rgba(70,80,100,.28), inset 0 0 0 3px rgba(185,192,202,.55);
@@ -424,7 +440,10 @@ textarea{resize:vertical; line-height:1.5}
    take clicks themselves — the frame (open) and the ▶ button do. */
 .th-frame .pf-art, .th-frame .th-poster{pointer-events:none}
 [data-theme="dark"] .th-frame{border-color:rgba(255,255,255,.16); box-shadow:0 10px 22px rgba(0,0,0,.5), inset 0 0 0 3px rgba(70,78,92,.6)}
-.th-poster{position:absolute; left:12px; top:54%; transform:translateY(-50%)}
+/* Centered with flex, NOT transform: a translateY here promotes this
+   layer, and a promoted layer inside the sticky stack is what escaped
+   the frame's clip mid-scroll. No transforms inside the theater bar. */
+.th-poster{position:absolute; left:12px; top:0; bottom:0; display:flex; flex-direction:column; justify-content:center}
 .th-k{font-size:8px; letter-spacing:.3em; font-weight:700; color:rgba(255,255,255,.7)}
 .th-v{font-family:'Syne',sans-serif; font-weight:800; font-size:16px; text-shadow:0 2px 10px rgba(0,0,0,.5)}
 .th-num{
@@ -443,13 +462,16 @@ textarea{resize:vertical; line-height:1.5}
 }
 .th-cap:empty{display:none}
 .th-play{
-  position:absolute; right:10px; top:50%; transform:translateY(-50%);
+  /* top:50% + negative margin instead of translateY(-50%): same
+     no-transform rule as .th-poster — nothing inside the bar may be
+     layer-promoted, so nothing can be composited outside the clip. */
+  position:absolute; right:10px; top:50%; margin-top:-21px;
   width:42px; height:42px; border-radius:50%; border:1px solid rgba(255,255,255,.95); cursor:pointer;
   background:rgba(255,255,255,.92); color:#14161a; font-size:15px; line-height:1; padding-left:3px;
   box-shadow:0 8px 18px rgba(10,12,16,.4);
   display:flex; align-items:center; justify-content:center;
 }
-.th-play:active{transform:translateY(-50%) scale(.95)}
+.th-play:active{filter:brightness(.93)}
 .th-bar{position:absolute; left:0; right:0; bottom:0; height:3px; background:rgba(255,255,255,.25)}
 .th-bar>i{display:block; height:100%; width:0; background:#fff; transition:width .3s}
 
