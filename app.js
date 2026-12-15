@@ -2702,7 +2702,8 @@ function renderStrip() {
    listening, every Listen button becomes Stop — tapping any of them stops the
    stepping and the speech at once. The honest note in the UI says
    the real ElevenLabs / MiniMax voices plug into this same button
-   with the render wiring. Voice choice is language-match only. */
+   with the render wiring. Voice choice: male voice for the
+   language when one exists (theater23 rule, see pickMaleVoice). */
 const listen = { active: false, timer: null, idx: 0, upto: 0 };
 const LISTEN_LANG = { en: "en-US", es: "es-US", pt: "pt-BR" };
 
@@ -2717,10 +2718,9 @@ function setListenGlyphs() {
   }
 }
 function listenVoice() {
-  if (!("speechSynthesis" in window) || !speechSynthesis.getVoices) return null;
-  const want = (LISTEN_LANG[LANG] || "en-US").slice(0, 2);
-  const vs = speechSynthesis.getVoices() || [];
-  return vs.find(v => (v.lang || "").toLowerCase().replace("_", "-").startsWith(want)) || null;
+  /* theater23: same male-voice rule as EZ's answers (pickMaleVoice,
+     defined with the EZ block below — hoisted, called at runtime). */
+  return pickMaleVoice(LISTEN_LANG[LANG] || "en-US");
 }
 function stopListen() {
   if (!listen.active) return;
@@ -7749,12 +7749,12 @@ function ezEarLang() {
 /* theater18: TRANSPARENT portraits (ez-*-clear.png) — the black
    square is gone; CSS drop-shadows ground him on any background. */
 const EZ_FACES = {
-  idle: "ez-sleepy-clear.png",
-  listening: "ez-hero-clear.png",
-  thinking: "ez-thinking-clear.png",
-  speaking: "ez-happy-clear.png",
-  happy: "ez-celebrating-clear.png",
-  pointing: "ez-hero-clear.png"
+  idle: "ez-sleepy-clear.png?v=ezfix1",
+  listening: "ez-hero-clear.png?v=ezfix1",
+  thinking: "ez-thinking-clear.png?v=ezfix1",
+  speaking: "ez-happy-clear.png?v=ezfix1",
+  happy: "ez-celebrating-clear.png?v=ezfix1",
+  pointing: "ez-hero-clear.png?v=ezfix1"
 };
 for (const f of new Set(Object.values(EZ_FACES))) { const im = new Image(); im.src = f; }
 function ezOrb(state) {
@@ -7765,6 +7765,26 @@ function ezOrb(state) {
   const fab = document.getElementById("ez-fab");
   if (fab) fab.classList.toggle("listening", s === "listening");
 }
+/* theater23 (Rodrigo's rule, 2026-12-15): any device speech still
+   used in the app (EZ's spoken answers, the Listen player) must be
+   a MALE voice for the active language when one exists — never the
+   first, usually female, voice the browser happens to offer. */
+const MALE_VOICE_HINTS = ["male", "david", "daniel", "alex", "fred", "tom", "aaron", "arthur", "albert", "bruce", "junior", "ralph", "reed", "lee", "martin", "gordon", "george", "roger", "ryan", "brian", "guy", "christopher", "mark", "james", "jorge", "diego", "carlos", "juan", "enrique", "fernando", "manuel", "pedro", "luis", "oscar", "nicolas", "andres", "felipe", "rafael", "antonio", "joao", "ricardo", "paulo", "hugo"];
+const FEMALE_VOICE_HINTS = ["female", "zira", "samantha", "victoria", "karen", "moira", "fiona", "tessa", "catherine", "aria", "jenny", "joana", "francisca", "luciana", "maria", "camila", "paulina", "paula", "elena", "laura", "sofia", "ana", "alice", "amy", "emma", "ivy", "joanna", "kimberly", "salli", "nicole", "susan", "heather", "julie", "veena", "amelie", "audrey", "aurelie", "chantal", "celine", "virginie", "clara", "vitoria", "monica", "alexandra"];
+function pickMaleVoice(langCode) {
+  if (!("speechSynthesis" in window) || !speechSynthesis.getVoices) return null;
+  const want = (langCode || "en-US").toLowerCase().replace("_", "-");
+  const pfx = want.slice(0, 2);
+  const vs = (speechSynthesis.getVoices() || []).filter(v => (v.lang || "").toLowerCase().replace("_", "-").startsWith(pfx));
+  if (!vs.length) return null;
+  const nm = v => (v.name || "").toLowerCase();
+  const knownFemale = v => FEMALE_VOICE_HINTS.some(h => nm(v).includes(h));
+  const male = v => MALE_VOICE_HINTS.some(h => nm(v).includes(h)) && !knownFemale(v);
+  return vs.find(v => (v.lang || "").toLowerCase().replace("_", "-") === want && male(v))
+      || vs.find(male)
+      || vs.find(v => !knownFemale(v))
+      || null;
+}
 function ezSpeak(text, after) {
   ezOrb("speaking");
   let done = false;
@@ -7772,6 +7792,8 @@ function ezSpeak(text, after) {
   try {
     const u = new SpeechSynthesisUtterance(text);
     u.lang = LANG === "es" ? "es-US" : LANG === "pt" ? "pt-BR" : "en-US";
+    const mv = pickMaleVoice(u.lang);
+    if (mv) u.voice = mv;
     u.rate = 1.02;
     u.onend = finish; u.onerror = finish;
     speechSynthesis.cancel();
@@ -7781,13 +7803,16 @@ function ezSpeak(text, after) {
     setTimeout(finish, 1800 + text.length * 110);
   } catch { setTimeout(finish, 900); }
 }
-/* Greeting audio: the parent drops Rodrigo's cloned-voice files
-   (ez-greet-en/es/pt.mp3) into the repo root later. Probe once per
-   language; file present -> play it, absent -> device speech. The
-   Settings voice line follows the probe result, so "device voice
-   until your clone lands" only shows while no file exists. */
+/* Greeting audio: Rodrigo's cloned-voice files
+   (ez-greet-en/es/pt.mp3) live in the repo root. Probe once per
+   language; file present -> play it. THEATER23 — Rodrigo's rule:
+   EZ greets with HIS voice or not at all. Absent or unplayable ->
+   he wakes SILENTLY (face + ring only), never a device voice.
+   (The old fallback spoke the greeting with speechSynthesis —
+   on his phone that was a woman's voice saying the line. Gone.) */
 const EZ_GREET_FILES = { en: "ez-greet-en.mp3", es: "ez-greet-es.mp3", pt: "ez-greet-pt.mp3" };
 const ezGreetFile = {};
+const ezGreetProbed = {};
 function ezProbeGreet() {
   ezUpdateVoiceLine();
   const f = EZ_GREET_FILES[LANG];
@@ -7795,27 +7820,43 @@ function ezProbeGreet() {
   ezGreetFile[LANG] = false;
   try {
     fetch(f, { method: "HEAD" })
-      .then(r => { ezGreetFile[LANG] = !!r.ok; ezUpdateVoiceLine(); })
-      .catch(() => { ezGreetFile[LANG] = false; ezUpdateVoiceLine(); });
-  } catch { ezGreetFile[LANG] = false; }
+      .then(r => { ezGreetFile[LANG] = !!r.ok; ezGreetProbed[LANG] = true; ezUpdateVoiceLine(); })
+      .catch(() => { ezGreetFile[LANG] = false; ezGreetProbed[LANG] = true; ezUpdateVoiceLine(); });
+  } catch { ezGreetFile[LANG] = false; ezGreetProbed[LANG] = true; }
 }
 function ezUpdateVoiceLine() {
   const el = document.getElementById("ez-voice-line");
   if (el) el.textContent = ezGreetFile[LANG] ? t("ez_voice_clone_note") : t("ez_voice_note");
 }
+function ezGreetSilent(after) {
+  /* No clone greeting for this language: EZ wakes with face + ring
+     only — a short speaking-face beat, no sound at all. */
+  ezOrb("speaking");
+  setTimeout(() => { ezOrb("idle"); if (after) after(); }, 900);
+}
 function ezGreetSpeak(after) {
-  const text = t("ez_name_hi");
+  /* Probe still in flight? Wait for it (max ~3s) instead of
+     guessing — guessing wrong is how the device voice slipped in. */
+  if (!ezGreetProbed[LANG]) {
+    ezProbeGreet();
+    let tries = 0;
+    const waitProbe = setInterval(() => {
+      tries++;
+      if (ezGreetProbed[LANG] || tries >= 12) { clearInterval(waitProbe); ezGreetSpeak(after); }
+    }, 250);
+    return;
+  }
   if (ezGreetFile[LANG]) {
     ezOrb("speaking");
     let settled = false;
-    const viaSpeech = () => { if (settled) return; settled = true; ezSpeak(text, after); };
+    const viaSilent = () => { if (settled) return; settled = true; ez.greetAudio = null; ezOrb("idle"); if (after) after(); };
     try {
       const au = new Audio(EZ_GREET_FILES[LANG]);
       ez.greetAudio = au;
       au.onended = () => { if (settled) return; settled = true; ez.greetAudio = null; ezOrb("idle"); if (after) after(); };
-      au.onerror = viaSpeech;
+      au.onerror = viaSilent;
       const pr = au.play();
-      if (pr && pr.catch) pr.catch(viaSpeech);
+      if (pr && pr.catch) pr.catch(viaSilent);
       /* theater22: Rodrigo's chosen PT greeting is ~44s long — the
          old fixed 15s safety timer settled early and opened the
          ear over his own voice. Safety now follows the file's
@@ -7827,9 +7868,9 @@ function ezGreetSpeak(after) {
         safety = setTimeout(() => { if (!settled) { settled = true; ezOrb("idle"); if (after) after(); } }, au.duration * 1000 + 2500);
       };
       return;
-    } catch { viaSpeech(); return; }
+    } catch { viaSilent(); return; }
   }
-  ezSpeak(text, after);
+  ezGreetSilent(after);
 }
 function ezListen(onHeard) {
   if (!ez.awake) return;
@@ -8085,7 +8126,7 @@ function ezFabLoad() {
 function ezFabPlace() {
   const fab = document.getElementById("ez-fab"); if (!fab) return;
   const w = fab.offsetWidth || 115, h = fab.offsetHeight || 230;
-  if (ezPos.x === null) { ezPos.x = window.innerWidth - w - 14; ezPos.y = window.innerHeight - h - 86; }
+  if (ezPos.x === null) { ezPos.x = window.innerWidth - w - 14; ezPos.y = window.innerHeight - h - 118; }
   ezPos.x = Math.max(0, Math.min(window.innerWidth - w, ezPos.x));
   ezPos.y = Math.max(6, Math.min(window.innerHeight - h - 6, ezPos.y));
   fab.style.left = ezPos.x + "px"; fab.style.top = ezPos.y + "px";
@@ -8253,7 +8294,7 @@ en: {
   ez_name_hi: "Hey Rod, what's up?",
   ez_remind_1: "Rod — your {project} is waiting. Want to finish it?",
   ez_remind_2: "Rod — your {project} is still there. Shall we finish it?",
-  ez_voice_note: "Device voice for now — your own cloned voice lands here soon.",
+  ez_voice_note: "No device voice, ever — EZ greets you silently until your own cloned voice lands here.",
   ez_voice_clone_note: "That's your own cloned voice greeting you.",
   ez_wake_note: "On some browsers EZ wakes by tap, not by voice — yet.",
   ez_menu_help: "How to move EZ",
@@ -8292,7 +8333,7 @@ es: {
   ez_name_hi: "¿Qué pasa, Rod?",
   ez_remind_1: "Rod — tu {proyecto} te espera. ¿Lo terminamos?",
   ez_remind_2: "Rod — tu {proyecto} sigue ahí. ¿Lo terminamos?",
-  ez_voice_note: "Por ahora, la voz del dispositivo — tu voz clonada llega pronto.",
+  ez_voice_note: "Nunca la voz del dispositivo — EZ te saluda en silencio hasta que llegue tu voz clonada.",
   ez_voice_clone_note: "Esa es tu propia voz clonada saludándote.",
   ez_wake_note: "En algunos navegadores EZ despierta con un toque, no con la voz — todavía.",
   ez_menu_help: "Cómo mover a EZ",
@@ -8331,7 +8372,7 @@ pt: {
   ez_name_hi: "Qual é a boa, Rod?",
   ez_remind_1: "Rod — seu {projeto} está te esperando. Vamos terminar?",
   ez_remind_2: "Rod — seu {projeto} ainda está lá. Vamos terminar?",
-  ez_voice_note: "Por enquanto, a voz do aparelho — sua voz clonada chega em breve.",
+  ez_voice_note: "Nunca a voz do aparelho — o EZ te saúda em silêncio até sua voz clonada chegar.",
   ez_voice_clone_note: "Essa é a sua própria voz clonada te cumprimentando.",
   ez_wake_note: "Em alguns navegadores o EZ acorda com um toque, não com a voz — ainda.",
   ez_menu_help: "Como mover o EZ",
