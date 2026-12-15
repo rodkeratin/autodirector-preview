@@ -9935,6 +9935,7 @@ function boardHTML(pkg) {
     </div>
     <div class="board-changebar">
       <p class="board-reply" data-board-reply></p>
+      ${(typeof sbSession === "function" && !sbSession()) ? `<p class="hint">${t("brain_hint")}</p>` : ""}
       <div class="cb-row">
         <input type="text" data-board-input placeholder="${t("t25b_change_ph")}">
       </div>
@@ -10079,6 +10080,14 @@ function boardSend(root) {
   const replyHere = root.querySelector("[data-board-reply]");
   const text = input ? input.value : "";
   if (!text.trim()) return;
+  /* Round B: signed in → EZ's full brain answers (boardSendBrain, in the
+     Round B module at the end of this file). Not signed in → the local
+     intent engine below, exactly as before. */
+  if (typeof sbSession === "function" && sbSession() && currentPackage) {
+    if (input) input.value = "";
+    boardSendBrain(root, text.trim());
+    return;
+  }
   const section = root.closest("section");
   const res = boardApplyChange(text);
   if (input) input.value = "";
@@ -10500,3 +10509,240 @@ document.querySelectorAll(".lang-btn").forEach(b => b.addEventListener("click", 
    applyLang() pass — so run one more pass now to translate the
    +18 screen title on first load. */
 applyLang();
+
+/* =====================================================================
+   ROUND B — EZ'S FULL BRAIN (Supabase sign-in + ez-chat endpoint)
+   ---------------------------------------------------------------------
+   Same auth the real app uses: Supabase Auth REST (no SDK), session in
+   sessionStorage under "ad_session". The publishable key below is the
+   PUBLIC project key — safe to ship; it is NOT a provider key. All
+   provider keys stay server-side in the vault; the ez-chat edge
+   function verifies this session's JWT before it spends a single cent.
+
+   Behavior contract:
+   - Signed in  → the board change bar talks to the brain; returned
+     actions are applied to the draft and bump its version, exactly
+     like local edits (afterDraftEdit).
+   - Signed out → everything behaves exactly as before (local intent
+     engine), and the change bar shows the honest hint.
+   ===================================================================== */
+
+const I18N_BRAIN = {
+en: {
+  brain_title: "EZ's full brain",
+  brain_d: "Sign in with your Easy Prompt account and EZ stops guessing from a phrase list — he thinks with the real brain (DeepSeek drafts, Claude directs), remembers the conversation, and can edit any shot you name. Your keys never leave the server vault.",
+  brain_email_ph: "Email", brain_pass_ph: "Password",
+  brain_signin: "Sign in", brain_signout: "Sign out",
+  brain_on: "Full brain AWAKE — signed in as {email}. Talk to EZ in the draft board's change bar.",
+  brain_hint: "Sign in to wake my full brain — Settings → EZ's full brain. Until then I answer with my local ears.",
+  brain_thinking: "EZ is thinking…",
+  brain_err: "My brain didn't answer ({e}). Nothing was changed.",
+  brain_session_over: "Session expired — signed out. That change used my local ears instead.",
+  brain_signing: "Signing in…", brain_bad: "Sign-in failed: {e}",
+  brain_cost: "brain ${c}",
+},
+es: {
+  brain_title: "El cerebro completo de EZ",
+  brain_d: "Inicia sesión con tu cuenta de Easy Prompt y EZ deja de adivinar con una lista de frases: piensa con el cerebro real (DeepSeek redacta, Claude dirige), recuerda la conversación y puede editar cualquier toma que nombres. Tus claves nunca salen del cofre del servidor.",
+  brain_email_ph: "Correo", brain_pass_ph: "Contraseña",
+  brain_signin: "Iniciar sesión", brain_signout: "Cerrar sesión",
+  brain_on: "Cerebro completo DESPIERTO — sesión de {email}. Habla con EZ en la barra de cambios del tablero.",
+  brain_hint: "Inicia sesión para despertar mi cerebro completo — Ajustes → El cerebro completo de EZ. Hasta entonces respondo con mis oídos locales.",
+  brain_thinking: "EZ está pensando…",
+  brain_err: "Mi cerebro no respondió ({e}). No se cambió nada.",
+  brain_session_over: "Sesión vencida — cerrada. Ese cambio usó mis oídos locales.",
+  brain_signing: "Iniciando sesión…", brain_bad: "Inicio fallido: {e}",
+  brain_cost: "cerebro ${c}",
+},
+pt: {
+  brain_title: "O cérebro completo do EZ",
+  brain_d: "Entre com sua conta Easy Prompt e o EZ para de adivinhar com uma lista de frases — ele pensa com o cérebro de verdade (DeepSeek rascunha, Claude dirige), lembra da conversa e edita qualquer cena que você nomear. Suas chaves nunca saem do cofre do servidor.",
+  brain_email_ph: "E-mail", brain_pass_ph: "Senha",
+  brain_signin: "Entrar", brain_signout: "Sair",
+  brain_on: "Cérebro completo ACORDADO — você entrou como {email}. Fale com o EZ na barra de mudanças do quadro.",
+  brain_hint: "Entre para acordar meu cérebro completo — Ajustes → O cérebro completo do EZ. Até lá eu respondo com meus ouvidos locais.",
+  brain_thinking: "EZ está pensando…",
+  brain_err: "Meu cérebro não respondeu ({e}). Nada foi mudado.",
+  brain_session_over: "Sessão expirada — você saiu. Essa mudança usou meus ouvidos locais.",
+  brain_signing: "Entrando…", brain_bad: "Falha ao entrar: {e}",
+  brain_cost: "cérebro ${c}",
+},
+};
+for (const L of Object.keys(I18N_BRAIN)) { if (I18N[L]) Object.assign(I18N[L], I18N_BRAIN[L]); }
+
+const SB_URL = "https://ordijvueaamwzzipdicv.supabase.co";
+const SB_ANON = "sb_publishable_hQ3FKNIbMn6SjDVGVaIDfw_EZObxHbe";
+
+function sbSession() {
+  try {
+    const s = JSON.parse(sessionStorage.getItem("ad_session") || "null");
+    if (!s || !s.access_token) return null;
+    if (s.expires_at && Date.now() / 1000 > s.expires_at - 30) return null;
+    return s;
+  } catch { return null; }
+}
+function sbClearSession() { try { sessionStorage.removeItem("ad_session"); } catch { /* ignore */ } }
+
+async function sbSignIn(email, password) {
+  const res = await fetch(`${SB_URL}/auth/v1/token?grant_type=password`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "apikey": SB_ANON },
+    body: JSON.stringify({ email, password }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error_description || data.msg || "sign-in failed");
+  sessionStorage.setItem("ad_session", JSON.stringify(data));
+  return data;
+}
+
+function renderBrainCard() {
+  const card = document.getElementById("ez-brain-card");
+  if (!card) return;
+  const s = sbSession();
+  if (s) {
+    const email = (s.user && s.user.email) || "";
+    card.innerHTML = `
+      <h3>${t("brain_title")}</h3>
+      <p class="hint">${t("brain_on").replace("{email}", esc(email))}</p>
+      <div class="row gap"><button class="btn btn-ghost small" type="button" id="brain-signout">${t("brain_signout")}</button></div>`;
+    const out = card.querySelector("#brain-signout");
+    if (out) out.addEventListener("click", () => { sbClearSession(); brainHistory.length = 0; renderBrainCard(); if (currentPackage) renderBoard(); });
+  } else {
+    card.innerHTML = `
+      <h3>${t("brain_title")}</h3>
+      <p class="hint">${t("brain_d")}</p>
+      <div class="row gap wrap">
+        <input type="email" id="brain-email" autocomplete="username" placeholder="${t("brain_email_ph")}">
+        <input type="password" id="brain-pass" autocomplete="current-password" placeholder="${t("brain_pass_ph")}">
+        <button class="btn btn-gold small" type="button" id="brain-signin">${t("brain_signin")}</button>
+      </div>
+      <p class="hint" id="brain-status"></p>`;
+    const btn = card.querySelector("#brain-signin");
+    if (btn) btn.addEventListener("click", async () => {
+      const st = card.querySelector("#brain-status");
+      const em = (card.querySelector("#brain-email").value || "").trim();
+      const pw = card.querySelector("#brain-pass").value || "";
+      if (!em || !pw) return;
+      if (st) st.textContent = t("brain_signing");
+      try {
+        await sbSignIn(em, pw);
+        renderBrainCard();
+        if (currentPackage) renderBoard();
+      } catch (e) {
+        if (st) st.textContent = t("brain_bad").replace("{e}", String(e.message || e));
+      }
+    });
+  }
+}
+/* Render when Settings is opened (the nav is wired elsewhere; this is a
+   capture-phase tap listener so the card is never stale). */
+document.addEventListener("click", (e) => {
+  const nav = e.target && e.target.closest ? e.target.closest('[data-nav="settings"]') : null;
+  if (nav) setTimeout(renderBrainCard, 60);
+}, true);
+setTimeout(renderBrainCard, 300);
+
+/* ----- the conversation ----- */
+const brainHistory = [];
+
+function brainProjectContext() {
+  const pkg = currentPackage;
+  if (!pkg) return null;
+  const shots = flatShots(pkg);
+  return {
+    title: pkg.title || "",
+    logline: pkg.logline || "",
+    duration_total_s: shots.reduce((a, sh) => a + (Number(sh.duration) || 0), 0),
+    characters: (pkg.characters || []).map((c) => ({ name: c.name || "", wardrobe_lock: charWardrobe(c) })),
+    storyboard: shots.map((sh, i) => {
+      const pv = previsShot(pkg, sh, i);
+      return {
+        cut: i + 1,
+        duration_s: Number(sh.duration) || 0,
+        lens_mm: pv.lens_mm,
+        shot_type: pv.size,
+        camera_movement: pv.move,
+        action: sh.action || "",
+        dialogue: sh.dialogue || "",
+      };
+    }),
+  };
+}
+
+/* Apply validated brain actions to the draft. Returns how many landed.
+   One version bump per message (afterDraftEdit), like a local edit. */
+function boardApplyBrainActions(actions) {
+  let applied = 0;
+  for (const a of (actions || [])) {
+    const at = shotAtFlat(Number(a.cut) - 1);
+    if (!at) continue;
+    const sh = at.sh;
+    sh.director = sh.director || { cam: "push", lens: "35mm", end: "AI Pick" };
+    if (a.type === "set_dialogue") { sh.dialogue = String(a.value); applied++; }
+    else if (a.type === "set_duration") { sh.duration = Number(a.value); applied++; }
+    else if (a.type === "set_camera") { sh.director.cam = String(a.value); applyDirector(sh); applied++; }
+    else if (a.type === "set_lens") { sh.director.lens = String(a.value); applyDirector(sh); applied++; }
+    else if (a.type === "set_action") { sh.action = String(a.value); applied++; }
+    else if (a.type === "reroll_image") {
+      const st = sceneGet(Number(a.cut) - 1);
+      setSceneState(Number(a.cut) - 1, { ...st, src: "ai", seed: (st.seed || 0) + 1, picked: true, approved: true });
+      applied++;
+    }
+  }
+  if (applied > 0) afterDraftEdit();
+  return applied;
+}
+
+async function boardSendBrain(root, text) {
+  const section = root.closest("section");
+  const replyHere = root.querySelector("[data-board-reply]");
+  if (replyHere) replyHere.textContent = "EZ: " + t("brain_thinking");
+  brainHistory.push({ role: "user", content: text });
+  while (brainHistory.length > 12) brainHistory.shift();
+  const s = sbSession();
+  try {
+    const res = await fetch(`${SB_URL}/functions/v1/ez-chat`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SB_ANON,
+        "Authorization": `Bearer ${s.access_token}`,
+      },
+      body: JSON.stringify({ messages: brainHistory, projectContext: brainProjectContext(), lang: LANG }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      if (res.status === 401 || res.status === 403 || /session|token/i.test(String(data.error || ""))) {
+        /* Session died mid-flight: sign out honestly and let the local
+           ears handle THIS message, clearly labeled. */
+        sbClearSession();
+        renderBrainCard();
+        brainHistory.pop();
+        const note = t("brain_session_over");
+        const r2 = boardApplyChange(text);
+        if (r2.ok) {
+          refreshDraftUI();
+          const fresh = section ? section.querySelector("[data-board-reply]") : replyHere;
+          if (fresh) fresh.textContent = "EZ: " + note + " " + r2.reply;
+        } else if (replyHere) {
+          replyHere.textContent = "EZ: " + note;
+        }
+        return;
+      }
+      throw new Error(data.error || ("HTTP " + res.status));
+    }
+    const reply = String(data.reply || "");
+    brainHistory.push({ role: "assistant", content: reply });
+    const applied = boardApplyBrainActions(data.actions || []);
+    if (applied > 0) refreshDraftUI();
+    const fresh = section ? section.querySelector("[data-board-reply]") : replyHere;
+    const costNote = data.cost_usd ? " · " + t("brain_cost").replace("{c}", Number(data.cost_usd).toFixed(3)) : "";
+    if (fresh) fresh.textContent = "EZ: " + reply + costNote;
+    if (typeof ez !== "undefined" && ez.awake && typeof ezSpeak === "function" && reply) {
+      try { ezSpeak(reply); } catch { /* voice is a bonus, never a blocker */ }
+    }
+  } catch (e) {
+    brainHistory.pop();
+    if (replyHere) replyHere.textContent = "EZ: " + t("brain_err").replace("{e}", String((e && e.message) || e));
+  }
+}
