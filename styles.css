@@ -1022,12 +1022,25 @@ html[data-theme="day"] .viewfinder{background:#e8ecf4}
    from every portrait. JS (ezFabInit) owns left/top; the CSS
    right/bottom below is only the pre-JS default. He is
    draggable (touch-action:none), snaps to an edge on release,
-   and parks mostly off-screen — a 20px sliver stays tappable. */
+   and parks mostly off-screen.
+   theater24: the parked sliver was invisible on a real phone —
+   now parking CLIPS him to a 38px center strip (his head +
+   shoulder + chest mark, the recognizable part) sitting exactly
+   at the screen edge, with a soft cyan glow that breathes on a
+   2.4s cycle. Parked right, he is mirrored so his face/pose
+   looks INTO the screen. No label, ever. Tap the peek and he
+   slides back to his pre-park spot (JS behaviour unchanged). */
 #ez-fab{position:fixed;right:14px;bottom:118px;z-index:60;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;padding:0;outline:none;box-shadow:none;cursor:pointer;touch-action:none;animation:ezBob 3.2s ease-in-out infinite;transition:left .25s ease,top .25s ease,transform .3s ease}
 #ez-fab.dragging{animation:none;transition:none}
-#ez-fab.parked-l,#ez-fab.parked-r{animation:none}
-#ez-fab.parked-l{transform:translateX(calc(-100% + 20px))}
-#ez-fab.parked-r{transform:translateX(calc(100% - 20px))}
+#ez-fab.parked-l,#ez-fab.parked-r{animation:none;clip-path:inset(0 33.9% 0 33%)}
+#ez-fab.parked-l{transform:translateX(-42px)}
+#ez-fab.parked-r{transform:translateX(43px)}
+#ez-fab.parked-l .ez-face.ez-body,#ez-fab.parked-r .ez-face.ez-body{filter:drop-shadow(0 0 9px rgba(53,196,255,.6)) drop-shadow(0 6px 8px rgba(0,0,0,.45))}
+#ez-fab.parked-r .ez-face.ez-body{scale:-1 1}
+#ez-fab.parked-l::after,#ez-fab.parked-r::after{content:"";position:absolute;left:33%;width:34%;top:2%;height:46%;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at center,rgba(53,196,255,.55),rgba(53,196,255,0) 70%);filter:blur(4px);animation:ezParkPulse 2.4s ease-in-out infinite}
+@keyframes ezParkPulse{0%,100%{opacity:.45}50%{opacity:.95}}
+@media (prefers-reduced-motion: reduce){#ez-fab.parked-l::after,#ez-fab.parked-r::after{animation:none;opacity:.7}}
 .ez-face.ez-body{width:115px;height:auto;object-fit:cover;object-position:50% 50%;border-radius:0;border:none;outline:none;box-shadow:none;background:none;
   filter:drop-shadow(0 12px 12px rgba(0,0,0,.5)) drop-shadow(0 0 10px rgba(53,196,255,.22));-webkit-user-drag:none;user-select:none}
 @keyframes ezBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
