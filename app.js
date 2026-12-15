@@ -10212,3 +10212,291 @@ renderRoad();
 renderContinue();
 renderConsoleBadge();
 renderConsoleFF();
+
+/* ================= theater26: +18 PRIVATE =================
+   A locked room of Rodrigo's own. Rules locked with the build:
+   - The PIN is invented by Rodrigo INSIDE the app on first entry.
+     Only a SHA-256 hash of it is stored on this device
+     (localStorage "ad18_pin_hash") — the PIN itself is never
+     stored anywhere, in any form.
+   - +18 projects live in their OWN library (localStorage
+     "ad18_library"). They are never written to ad_library, never
+     shown on Home, the Studio Board or the normal Library, and
+     EZ never names them outside this screen.
+   - Leaving the +18 screen locks it again (session-only unlock).
+   - Engine honesty: Higgsfield bans +18 content (its Terms), so
+     the permanent note in this room routes +18 productions to
+     Rodrigo's private rented-GPU lane. No explicit generation is
+     wired here — structure, lock, library and routing labels. */
+const I18N_T26 = {
+en: {
+  t26_title:"Private +18",
+  t26_note:"Higgsfield does not allow +18 content. +18 productions route to your private rented-GPU lane.",
+  t26_create_t:"Create your +18 PIN", t26_create_d:"First time here. Invent a 4-digit PIN — you choose it. Only a scrambled hash of it is stored on this device, never the PIN itself.",
+  t26_confirm_t:"Repeat the PIN", t26_enter_t:"Enter your +18 PIN", t26_enter_d:"This room and its library stay locked until your PIN opens them.",
+  t26_wrong:"Wrong PIN. Try again.", t26_nomatch:"The two PINs do not match. Start again.", t26_pin_set:"PIN created. Welcome in.", t26_clear:"Clear",
+  t26_newproj:"New +18 project", t26_f_title:"Project title", t26_f_title_ph:"Name this +18 project…",
+  t26_f_idea:"Idea / prompt", t26_f_idea_ph:"The idea for this +18 production…",
+  t26_f_video:"Video link (optional)", t26_f_video_ph:"Paste a finished video URL to keep it here…",
+  t26_route_free:"FREE — $0 route first", t26_route_paid:"SUPERPOWER — paid route",
+  t26_save:"Save to +18 Library", t26_saved:"Saved — it lives only inside +18.", t26_need:"Give the project a title or an idea first.",
+  t26_lib_t:"Your +18 library", t26_empty:"Nothing here yet. Projects you save inside +18 appear only here — never in the normal Library.",
+  t26_watch:"Watch", t26_hide:"Hide", t26_open:"Open", t26_delete:"Delete", t26_delete2:"Tap again to delete",
+  t26_save_pkg:"Save current studio package to +18", t26_no_pkg:"No studio package is open right now — build one in the studio, then save it here.", t26_pkg_saved:"Package saved to +18.",
+  t26_lock:"Lock +18 now", t26_change:"Change PIN",
+  t26_change_warn:"Changing the PIN changes only the code — it wipes nothing. Your +18 library stays exactly as it is.",
+  t26_change_new:"Enter the NEW PIN", t26_changed:"PIN changed.", t26_cancel:"Cancel",
+},
+es: {
+  t26_title:"Privado +18",
+  t26_note:"Higgsfield no permite contenido +18. Las producciones +18 van a tu carril privado de GPU alquilada.",
+  t26_create_t:"Crea tu PIN +18", t26_create_d:"Primera vez aquí. Inventa un PIN de 4 dígitos — tú lo eliges. En este dispositivo solo se guarda una versión cifrada (hash), nunca el PIN.",
+  t26_confirm_t:"Repite el PIN", t26_enter_t:"Escribe tu PIN +18", t26_enter_d:"Esta sala y su biblioteca quedan bloqueadas hasta que tu PIN las abra.",
+  t26_wrong:"PIN incorrecto. Inténtalo de nuevo.", t26_nomatch:"Los dos PIN no coinciden. Empieza de nuevo.", t26_pin_set:"PIN creado. Bienvenido.", t26_clear:"Borrar",
+  t26_newproj:"Nuevo proyecto +18", t26_f_title:"Título del proyecto", t26_f_title_ph:"Nombra este proyecto +18…",
+  t26_f_idea:"Idea / prompt", t26_f_idea_ph:"La idea de esta producción +18…",
+  t26_f_video:"Enlace de video (opcional)", t26_f_video_ph:"Pega la URL de un video terminado para guardarlo aquí…",
+  t26_route_free:"GRATIS — ruta $0 primero", t26_route_paid:"SUPERPOWER — ruta pagada",
+  t26_save:"Guardar en la Biblioteca +18", t26_saved:"Guardado — vive solo dentro de +18.", t26_need:"Ponle primero un título o una idea al proyecto.",
+  t26_lib_t:"Tu biblioteca +18", t26_empty:"Nada aquí todavía. Los proyectos que guardes dentro de +18 aparecen solo aquí — nunca en la Biblioteca normal.",
+  t26_watch:"Ver", t26_hide:"Ocultar", t26_open:"Abrir", t26_delete:"Borrar", t26_delete2:"Toca otra vez para borrar",
+  t26_save_pkg:"Guardar el paquete actual del estudio en +18", t26_no_pkg:"No hay ningún paquete del estudio abierto ahora — crea uno en el estudio y luego guárdalo aquí.", t26_pkg_saved:"Paquete guardado en +18.",
+  t26_lock:"Bloquear +18 ahora", t26_change:"Cambiar PIN",
+  t26_change_warn:"Cambiar el PIN solo cambia el código — no borra nada. Tu biblioteca +18 queda exactamente igual.",
+  t26_change_new:"Escribe el PIN NUEVO", t26_changed:"PIN cambiado.", t26_cancel:"Cancelar",
+},
+pt: {
+  t26_title:"Privado +18",
+  t26_note:"A Higgsfield não permite conteúdo +18. As produções +18 vão para a sua faixa privada de GPU alugada.",
+  t26_create_t:"Crie seu PIN +18", t26_create_d:"Primeira vez aqui. Invente um PIN de 4 dígitos — você escolhe. Neste aparelho fica guardado só um hash embaralhado dele, nunca o PIN.",
+  t26_confirm_t:"Repita o PIN", t26_enter_t:"Digite seu PIN +18", t26_enter_d:"Esta sala e a biblioteca dela ficam trancadas até o seu PIN abrir.",
+  t26_wrong:"PIN errado. Tente de novo.", t26_nomatch:"Os dois PINs não batem. Comece de novo.", t26_pin_set:"PIN criado. Bem-vindo.", t26_clear:"Limpar",
+  t26_newproj:"Novo projeto +18", t26_f_title:"Título do projeto", t26_f_title_ph:"Nome deste projeto +18…",
+  t26_f_idea:"Ideia / prompt", t26_f_idea_ph:"A ideia desta produção +18…",
+  t26_f_video:"Link do vídeo (opcional)", t26_f_video_ph:"Cole a URL de um vídeo pronto para guardar aqui…",
+  t26_route_free:"GRÁTIS — rota $0 primeiro", t26_route_paid:"SUPERPOWER — rota paga",
+  t26_save:"Salvar na Biblioteca +18", t26_saved:"Salvo — vive só dentro do +18.", t26_need:"Dê primeiro um título ou uma ideia ao projeto.",
+  t26_lib_t:"Sua biblioteca +18", t26_empty:"Nada aqui ainda. Os projetos que você salvar dentro do +18 aparecem só aqui — nunca na Biblioteca normal.",
+  t26_watch:"Assistir", t26_hide:"Ocultar", t26_open:"Abrir", t26_delete:"Apagar", t26_delete2:"Toque de novo para apagar",
+  t26_save_pkg:"Salvar o pacote atual do estúdio no +18", t26_no_pkg:"Nenhum pacote do estúdio está aberto agora — crie um no estúdio e depois salve aqui.", t26_pkg_saved:"Pacote salvo no +18.",
+  t26_lock:"Trancar o +18 agora", t26_change:"Trocar o PIN",
+  t26_change_warn:"Trocar o PIN muda só o código — não apaga nada. Sua biblioteca +18 fica exatamente como está.",
+  t26_change_new:"Digite o PIN NOVO", t26_changed:"PIN trocado.", t26_cancel:"Cancelar",
+},
+};
+for (const L of Object.keys(I18N_T26)) { if (I18N[L]) Object.assign(I18N[L], I18N_T26[L]); }
+
+const A18_PIN_KEY = "ad18_pin_hash";
+const A18_LIB_KEY = "ad18_library";
+let a18Unlocked = false;       /* session only — a reload locks the room */
+let a18Entry = "";
+let a18Stage = null;            /* null | create1 | create2 | unlock | change1 | change2 */
+let a18First = "";
+let a18Msg = "", a18MsgKind = "";
+let a18Route = "free";
+let a18WatchId = null;
+let a18DelArm = null;
+let a18FormMsg = "", a18FormKind = "";
+let a18Draft = { title: "", idea: "", video: "" };
+function a18CaptureDraft() {
+  const ti = document.getElementById("a18-title"), id = document.getElementById("a18-idea"), vi = document.getElementById("a18-video");
+  if (ti) a18Draft = { title: ti.value, idea: id ? id.value : "", video: vi ? vi.value : "" };
+}
+
+async function a18Hash(pin) {
+  const data = new TextEncoder().encode("ez18::" + String(pin));
+  if (window.crypto && crypto.subtle) {
+    const buf = await crypto.subtle.digest("SHA-256", data);
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+  let h1 = 0x811c9dc5; const s = "ez18::" + String(pin);
+  for (let i = 0; i < s.length; i++) { h1 ^= s.charCodeAt(i); h1 = Math.imul(h1, 0x01000193) >>> 0; }
+  return "fnv" + h1.toString(16);
+}
+function a18PinHashStored() { try { return localStorage.getItem(A18_PIN_KEY) || ""; } catch { return ""; } }
+function a18Items() { try { return JSON.parse(localStorage.getItem(A18_LIB_KEY) || "[]"); } catch { return []; } }
+function a18SaveItems(list) { try { localStorage.setItem(A18_LIB_KEY, JSON.stringify(list.slice(0, 40))); } catch { /* quota */ } }
+function a18StageNow() { if (a18Stage) return a18Stage; return a18PinHashStored() ? "unlock" : "create1"; }
+function a18Lock() { a18Unlocked = false; a18Entry = ""; a18Stage = null; a18First = ""; a18WatchId = null; a18DelArm = null; renderAdult(); }
+
+function a18PadHTML() {
+  return `<div class="a18-dots">${[0, 1, 2, 3].map(i => `<span class="a18-dot${a18Entry.length > i ? " on" : ""}"></span>`).join("")}</div>
+  <div class="a18-pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button class="a18-key" type="button" data-a18key="${n}">${n}</button>`).join("")}
+    <button class="a18-key fn" type="button" data-a18key="clear">${esc(t("t26_clear"))}</button>
+    <button class="a18-key" type="button" data-a18key="0">0</button>
+    <button class="a18-key fn" type="button" data-a18key="back">&#9003;</button></div>
+  <p class="a18-msg ${a18MsgKind}">${esc(a18Msg)}</p>`;
+}
+function a18WirePad(root) {
+  root.querySelectorAll("[data-a18key]").forEach(b => b.addEventListener("click", () => a18Key(b.dataset.a18key)));
+}
+function a18Key(k) {
+  if (k === "clear") a18Entry = "";
+  else if (k === "back") a18Entry = a18Entry.slice(0, -1);
+  else if (/^\d$/.test(k) && a18Entry.length < 4) { a18Entry += k; a18Msg = ""; a18MsgKind = ""; }
+  renderAdult();
+  if (a18Entry.length === 4) setTimeout(a18PadDone, 140);
+}
+async function a18PadDone() {
+  const stage = a18StageNow();
+  const pin = a18Entry;
+  if (stage === "create1" || stage === "change1") {
+    a18First = pin; a18Entry = ""; a18Stage = stage === "create1" ? "create2" : "change2"; a18Msg = ""; a18MsgKind = "";
+    renderAdult(); return;
+  }
+  if (stage === "create2" || stage === "change2") {
+    if (pin === a18First) {
+      try { localStorage.setItem(A18_PIN_KEY, await a18Hash(pin)); } catch { /* private mode */ }
+      a18Unlocked = true; a18Entry = ""; a18First = ""; a18Stage = null;
+      a18Msg = ""; a18FormMsg = t(stage === "create2" ? "t26_pin_set" : "t26_changed"); a18FormKind = "ok";
+    } else {
+      a18Entry = ""; a18First = ""; a18Stage = stage === "create2" ? "create1" : "change1";
+      a18Msg = t("t26_nomatch"); a18MsgKind = "err";
+    }
+    renderAdult(); return;
+  }
+  /* unlock */
+  const ok = (await a18Hash(pin)) === a18PinHashStored();
+  if (ok) {
+    a18Unlocked = true; a18Entry = ""; a18Stage = null; a18Msg = ""; a18MsgKind = "";
+    renderAdult();
+  } else {
+    a18Msg = t("t26_wrong"); a18MsgKind = "err";
+    const card = document.getElementById("a18-lockcard");
+    if (card) {
+      card.classList.add("a18-shake");
+      const msgEl = card.querySelector(".a18-msg");
+      if (msgEl) { msgEl.textContent = a18Msg; msgEl.className = "a18-msg err"; }
+    }
+    setTimeout(() => { a18Entry = ""; renderAdult(); }, 390);
+  }
+}
+
+function renderAdult() {
+  const root = document.getElementById("adult-root");
+  if (!root) return;
+  const note = `<div class="a18-note"><strong>+18</strong> &middot; ${esc(t("t26_note"))}</div>`;
+  const stage = a18StageNow();
+  if (!a18Unlocked || stage === "change1" || stage === "change2") {
+    let head;
+    if (stage === "create1") head = [t("t26_create_t"), t("t26_create_d")];
+    else if (stage === "create2") head = [t("t26_confirm_t"), t("t26_create_d")];
+    else if (stage === "change1") head = [t("t26_change_new"), t("t26_change_warn")];
+    else if (stage === "change2") head = [t("t26_confirm_t"), t("t26_change_warn")];
+    else head = [t("t26_enter_t"), t("t26_enter_d")];
+    root.innerHTML = note + `<div class="a18-lockcard" id="a18-lockcard">
+      <h3>${ic("lock")} ${esc(head[0])}</h3><p class="hero-sub">${esc(head[1])}</p>
+      ${a18PadHTML()}
+      ${(stage === "change1" || stage === "change2") ? `<div class="row gap"><button class="btn btn-ghost" type="button" id="a18-cancel">${esc(t("t26_cancel"))}</button></div>` : ""}
+    </div>`;
+    a18WirePad(root);
+    const cancel = document.getElementById("a18-cancel");
+    if (cancel) cancel.addEventListener("click", () => { a18Stage = null; a18Entry = ""; a18First = ""; a18Msg = ""; renderAdult(); });
+    return;
+  }
+  /* ---- unlocked: create + separate library ---- */
+  const items = a18Items();
+  const cards = items.length ? items.map(rec => {
+    const date = new Date(rec.ts || Date.now()).toLocaleDateString();
+    const watching = a18WatchId === rec.id && rec.video;
+    return `<div class="card lib-card a18-libcard">
+      <h3><span class="a18-badge">+18</span> ${esc(rec.title || "")}</h3>
+      ${rec.idea ? `<p class="meta">${esc(rec.idea.slice(0, 140))}</p>` : ""}
+      ${rec.logline ? `<p class="meta">${esc(rec.logline)}</p>` : ""}
+      <p class="meta">${date} &middot; ${rec.route === "paid" ? esc(t("t26_route_paid")) : esc(t("t26_route_free"))}</p>
+      <div class="row gap">
+        ${rec.video ? `<button class="btn btn-gold small" type="button" data-a18watch="${rec.id}">${ic("film")} ${esc(t(watching ? "t26_hide" : "t26_watch"))}</button>` : ""}
+        ${rec.pkg ? `<button class="btn btn-ghost small" type="button" data-a18open="${rec.id}">${ic("arrowR")} ${esc(t("t26_open"))}</button>` : ""}
+        <button class="btn btn-ghost small" type="button" data-a18del="${rec.id}">${esc(t(a18DelArm === rec.id ? "t26_delete2" : "t26_delete"))}</button>
+      </div>
+      ${watching ? `<video controls playsinline src="${esc(rec.video)}"></video>` : ""}
+    </div>`;
+  }).join("") : `<p class="hint">${esc(t("t26_empty"))}</p>`;
+  root.innerHTML = note + `
+  <div class="a18-card">
+    <h3>${ic("lock")} ${esc(t("t26_newproj"))}</h3>
+    <label class="field-label" for="a18-title">${esc(t("t26_f_title"))}</label>
+    <input id="a18-title" type="text" placeholder="${esc(t("t26_f_title_ph"))}" value="${esc(a18Draft.title)}">
+    <label class="field-label" for="a18-idea">${esc(t("t26_f_idea"))}</label>
+    <textarea id="a18-idea" rows="3" placeholder="${esc(t("t26_f_idea_ph"))}">${esc(a18Draft.idea)}</textarea>
+    <label class="field-label" for="a18-video">${esc(t("t26_f_video"))}</label>
+    <input id="a18-video" type="url" placeholder="${esc(t("t26_f_video_ph"))}" value="${esc(a18Draft.video)}">
+    <div class="a18-route">
+      <button class="chip${a18Route === "free" ? " sel" : ""}" type="button" data-a18route="free">${esc(t("t26_route_free"))}</button>
+      <button class="chip${a18Route === "paid" ? " sel" : ""}" type="button" data-a18route="paid">${esc(t("t26_route_paid"))}</button>
+    </div>
+    <div class="row gap">
+      <button class="btn btn-gold" type="button" id="a18-save">${ic("save")} ${esc(t("t26_save"))}</button>
+      <button class="btn btn-ghost" type="button" id="a18-savepkg">${ic("film")} ${esc(t("t26_save_pkg"))}</button>
+    </div>
+    <p class="a18-msg ${a18FormKind}" style="text-align:left">${esc(a18FormMsg)}</p>
+  </div>
+  <h2 class="section-title">${ic("lock")} ${esc(t("t26_lib_t"))}</h2>
+  <div class="cards">${cards}</div>
+  <div class="a18-card">
+    <div class="row gap wrap">
+      <button class="btn btn-ghost" type="button" id="a18-change">${ic("lock")} ${esc(t("t26_change"))}</button>
+      <button class="btn btn-ghost" type="button" id="a18-locknow">${ic("lock")} ${esc(t("t26_lock"))}</button>
+    </div>
+    <p class="hint">${esc(t("t26_change_warn"))}</p>
+  </div>`;
+  root.querySelectorAll("[data-a18route]").forEach(b => b.addEventListener("click", () => { a18CaptureDraft(); a18Route = b.dataset.a18route; renderAdult(); }));
+  document.getElementById("a18-save").addEventListener("click", () => {
+    a18CaptureDraft();
+    const title = a18Draft.title.trim();
+    const idea = a18Draft.idea.trim();
+    const video = a18Draft.video.trim();
+    if (!title && !idea) { a18FormMsg = t("t26_need"); a18FormKind = "err"; renderAdult(); return; }
+    const list = a18Items();
+    list.unshift({ id: hashId(title + "|" + idea + "|" + Date.now()), kind: "project",
+      title: title || idea.slice(0, 60), idea, video, route: a18Route, ts: Date.now() });
+    a18SaveItems(list);
+    a18Draft = { title: "", idea: "", video: "" };
+    a18FormMsg = t("t26_saved"); a18FormKind = "ok";
+    renderAdult();
+  });
+  document.getElementById("a18-savepkg").addEventListener("click", () => {
+    if (typeof currentPackage === "undefined" || !currentPackage || !currentPackage.title) {
+      a18FormMsg = t("t26_no_pkg"); a18FormKind = "err"; renderAdult(); return;
+    }
+    const list = a18Items();
+    list.unshift({ id: hashId(currentPackage.title + "|" + Date.now()), kind: "script",
+      title: currentPackage.title || "", logline: currentPackage.logline || "",
+      pkg: JSON.parse(JSON.stringify(currentPackage)),
+      route: (typeof journey !== "undefined" && journey.route) || a18Route, ts: Date.now() });
+    a18SaveItems(list);
+    a18FormMsg = t("t26_pkg_saved"); a18FormKind = "ok";
+    renderAdult();
+  });
+  root.querySelectorAll("[data-a18watch]").forEach(b => b.addEventListener("click", () => {
+    a18WatchId = a18WatchId === b.dataset.a18watch ? null : b.dataset.a18watch; renderAdult();
+  }));
+  root.querySelectorAll("[data-a18open]").forEach(b => b.addEventListener("click", () => {
+    const rec = a18Items().find(r => r.id === b.dataset.a18open);
+    if (!rec || !rec.pkg) return;
+    a18Lock();
+    renderPackage(JSON.parse(JSON.stringify(rec.pkg)), { navigate: false, library: false });
+    go("script");
+  }));
+  root.querySelectorAll("[data-a18del]").forEach(b => b.addEventListener("click", () => {
+    if (a18DelArm !== b.dataset.a18del) { a18DelArm = b.dataset.a18del; renderAdult(); return; }
+    a18SaveItems(a18Items().filter(r => r.id !== b.dataset.a18del));
+    a18DelArm = null; renderAdult();
+  }));
+  document.getElementById("a18-change").addEventListener("click", () => {
+    a18Stage = "change1"; a18Entry = ""; a18First = ""; a18Msg = ""; renderAdult();
+  });
+  document.getElementById("a18-locknow").addEventListener("click", () => { a18Lock(); renderAdult(); });
+}
+
+/* Entering the room renders the lock; leaving it locks the room. */
+document.querySelectorAll("[data-nav]").forEach(el => el.addEventListener("click", () => {
+  if (el.dataset.nav === "adult") setTimeout(renderAdult, 0);
+  else if (a18Unlocked || a18Stage) a18Lock();
+}));
+document.querySelectorAll(".lang-btn").forEach(b => b.addEventListener("click", () =>
+  setTimeout(() => { if (currentScreen === "adult") renderAdult(); }, 0)));
+/* The T26 keys merge at the end of this file — after the first
+   applyLang() pass — so run one more pass now to translate the
+   +18 screen title on first load. */
+applyLang();
