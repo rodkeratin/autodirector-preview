@@ -1728,11 +1728,11 @@ html[data-theme="day"] .cmd-answer { color:#0b6ea8; }
 .qk-boom{width:100%;margin-top:2px}
 /* --- The Build Screen --- */
 .qk-build{display:flex;flex-direction:column;align-items:stretch;padding-top:8px}
-.qk-ez{width:168px;height:auto;align-self:center;filter:drop-shadow(0 10px 26px rgba(0,0,0,.45))}
+.qk-ez{width:138px;height:auto;align-self:center;filter:drop-shadow(0 10px 26px rgba(0,0,0,.45))}
 .qk-build-t{font-family:'Syne',sans-serif;font-weight:800;font-size:21px;text-align:center;margin:10px 0 2px}
 .qk-build .qk-build-t + .meta, #qk-build-sub{text-align:center}
 .qk-stages{list-style:none;margin:14px 0 6px;padding:0;display:flex;flex-direction:column;gap:7px}
-.qk-stage{display:flex;align-items:center;gap:10px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:10px 12px;opacity:.45;transition:opacity .3s}
+.qk-stage{display:flex;align-items:center;gap:10px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:8px 12px;opacity:.45;transition:opacity .3s}
 .qk-stage.active{opacity:1;border-color:var(--accent);box-shadow:0 0 12px var(--accent-glow)}
 .qk-stage.active .qk-stage-ic{animation:qkpulse 1s ease-in-out infinite}
 .qk-stage.done{opacity:1}

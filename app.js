@@ -15704,6 +15704,7 @@ async function qkRevealPreview(pkg, seq) {
   if (!shots.length) return;
   slot.innerHTML = `<p class="ba-lbl">${ic("play")} ${t("t33q_prev_t")}</p>
     <div class="qk-prev"><img id="qk-prev-img" src="${sceneStillURL(0)}" alt=""><span class="badge gold qk-prev-badge">${t("t33q_prev_badge")}</span></div>`;
+  slot.scrollIntoView({ block: "nearest", behavior: "smooth" });
   const img = document.getElementById("qk-prev-img");
   const n = Math.min(3, shots.length);
   for (let i = 1; i < n; i++) {
@@ -15724,6 +15725,7 @@ function qkFinishScreen() {
   if (slot) {
     slot.innerHTML = `<button class="btn btn-gold big qk-watch" type="button" data-qk-watch>${ic("play")} ${t("t33q_watch")}</button>`;
     slot.querySelector("[data-qk-watch]").addEventListener("click", () => { qkState.building = false; go("console"); });
+    slot.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }
 }
 /* BOOM — the driver. Stage by stage, the real build in the middle:
@@ -15749,6 +15751,7 @@ async function qkRunBuild(seq, srcKind, pkgPromise, text) {
   if (!alive()) { qkDriverOn = false; return; }
   if (!pkg) { qkDriverOn = false; qkState.building = false; qkRender(); return; }
   qkFinishState();
+  window.scrollTo({ top: 0 });
   await qkRevealScript(pkg, seq);
   if (!alive()) { qkDriverOn = false; return; }
   qkStage(1, "done", t(brain ? "t33q_tag_brain" : "t33q_tag_template"));
@@ -15775,6 +15778,9 @@ function qkBoom() {
   const srcKind = qkState.photo ? "photo" : "text";
   qkRender();
   const pkgPromise = srcKind === "text" ? qkTextPackage(text) : Promise.resolve(null);
+  /* renderPackage's cascade likes to scroll the page (in the normal
+     flow go() resets it) — the Build Screen stays anchored on EZ. */
+  window.scrollTo({ top: 0 });
   qkRunBuild(seq, srcKind, pkgPromise, text);
 }
 
