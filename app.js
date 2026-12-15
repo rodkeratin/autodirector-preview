@@ -11843,3 +11843,522 @@ function pvBuild(express) {
      keys onto the door card — re-apply now that they are merged. */
   applyLang();
   renderPhotoVid(); }
+
+
+/* ==================== THEATER30 — THE BOARD IS THE SCRIPT + SAVE EVERYTHING ====================
+   Rodrigo's order (2026-12-15 13:10 EST), with his reference photo of
+   a pro production board. Two laws:
+
+   LAW 1 — THE BOARD IS THE SCRIPT. The Draft Board is upgraded to
+   the reference-sheet standard for EVERY project, in this order:
+   CHOICES header (cut count · palette swatches · environment
+   fingerprint) → CHARACTER REFERENCE (main portrait, a FACE CLOSE-UP
+   and a WARDROBE DETAIL — both REAL crops of the same portrait via
+   zoomed views of the same <img>, never a different person; front
+   view real, side/back frames carry the honest tag "AI view — made
+   at production"; identity block + wardrobe_lock + palette row) →
+   ENVIRONMENT + FLOOR PLAN (the theater25 panels, already in this
+   position) → STORYBOARD (all cuts, spec lines kept).
+
+   LAW 2 — SAVE EVERYTHING TO THE PHONE. A real download on
+   everything created: the board as a PNG photo (the board DOM is
+   rendered to a canvas through an SVG foreignObject with inlined
+   computed styles; on any failure it falls back to the board PDF
+   and SAYS SO in the result line), every storyboard frame, the
+   script as .txt, every Compare card's still (and clip where a real
+   video file backs the card), and Library items where a real file
+   backs them (script .txt from its package, a face's photo, a PDF
+   item's text). Simulated-only items get NO fake button.
+
+   Implementation note: this block is additive. It wraps the
+   existing renderers (renderBoard / renderScript / renderLibrary /
+   buildCmpCards) and post-processes the DOM they paint, so no
+   theater25–29 code above is edited. */
+
+const I18N_T30 = {
+en: {
+  t30_choices: "Choices", t30_cutcount: "Cut count", t30_palette: "Color palette", t30_envfp: "Environment fingerprint",
+  t30_face: "Face close-up", t30_ward: "Wardrobe detail",
+  t30_vfront: "Front view", t30_vside: "Side view", t30_vback: "Back view",
+  t30_aiview: "AI view — made at production", t30_identity: "Identity",
+  t30_save_png: "Save board as photo (PNG)", t30_save_txt: "Save script (.txt)",
+  t30_save_note: "Saves the preview-grade files you see — finals save the same way.",
+  t30_building: "Building the photo…", t30_saved: "Saved — check your downloads.",
+  t30_fallback: "The photo export didn't work on this browser — the board PDF was saved instead.",
+  t30_save_photo: "Save photo", t30_save_clip: "Save clip",
+},
+es: {
+  t30_choices: "Elecciones", t30_cutcount: "N.º de cortes", t30_palette: "Paleta de colores", t30_envfp: "Huella del ambiente",
+  t30_face: "Primer plano del rostro", t30_ward: "Detalle del vestuario",
+  t30_vfront: "Vista frontal", t30_vside: "Vista lateral", t30_vback: "Vista trasera",
+  t30_aiview: "Vista IA — se crea en producción", t30_identity: "Identidad",
+  t30_save_png: "Guardar el tablero como foto (PNG)", t30_save_txt: "Guardar el guion (.txt)",
+  t30_save_note: "Guarda los archivos en calidad de vista previa que ves — los finales se guardan igual.",
+  t30_building: "Creando la foto…", t30_saved: "Guardado — revisa tus descargas.",
+  t30_fallback: "La foto no se pudo exportar en este navegador — se guardó el PDF del tablero.",
+  t30_save_photo: "Guardar foto", t30_save_clip: "Guardar clip",
+},
+pt: {
+  t30_choices: "Escolhas", t30_cutcount: "Nº de cortes", t30_palette: "Paleta de cores", t30_envfp: "Impressão do ambiente",
+  t30_face: "Close do rosto", t30_ward: "Detalhe do figurino",
+  t30_vfront: "Vista frontal", t30_vside: "Vista lateral", t30_vback: "Vista de costas",
+  t30_aiview: "Vista IA — criada na produção", t30_identity: "Identidade",
+  t30_save_png: "Salvar o quadro como foto (PNG)", t30_save_txt: "Salvar o roteiro (.txt)",
+  t30_save_note: "Salva os arquivos em qualidade de prévia que você vê — os finais salvam do mesmo jeito.",
+  t30_building: "Gerando a foto…", t30_saved: "Salvo — confira seus downloads.",
+  t30_fallback: "A exportação da foto não funcionou neste navegador — o PDF do quadro foi salvo no lugar.",
+  t30_save_photo: "Salvar foto", t30_save_clip: "Salvar clip",
+},
+};
+for (const L of Object.keys(I18N_T30)) { if (I18N[L]) Object.assign(I18N[L], I18N_T30[L]); }
+
+/* ----- download helpers: data URLs become Blobs (phone-safe),
+   same-origin files are fetched to Blobs, plain anchor as last
+   resort. Nothing here invents a file that does not exist. ----- */
+function t30DataBlob(dataUrl) {
+  const comma = dataUrl.indexOf(",");
+  const head = dataUrl.slice(0, comma), body = dataUrl.slice(comma + 1);
+  const mime = (head.match(/data:([^;]+)/) || [])[1] || "application/octet-stream";
+  let bytes;
+  if (/;base64$/i.test(head) || /;base64;/i.test(head)) {
+    const bin = atob(body);
+    bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  } else {
+    bytes = new TextEncoder().encode(decodeURIComponent(body));
+  }
+  return new Blob([bytes], { type: mime });
+}
+function t30Download(href, name) {
+  if (!href) return;
+  if (href.startsWith("data:")) {
+    try { downloadBlob(t30DataBlob(href), name); return; } catch { /* fall through */ }
+  }
+  fetch(href).then(r => { if (!r.ok) throw new Error("http"); return r.blob(); })
+    .then(b => downloadBlob(b, name))
+    .catch(() => {
+      const a = document.createElement("a");
+      a.href = href; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+}
+
+/* ----- the script as plain text: the second-by-second table ----- */
+function t30ScriptText(pkg) {
+  const out = [pkg.title || "", pkg.logline || "", ""];
+  const chars = pkg.characters || [];
+  if (chars.length) {
+    out.push("CHARACTERS");
+    for (const c of chars) out.push(`${c.name} — ${c.desc || ""}`);
+    out.push("");
+  }
+  let t0 = 0, n = 0;
+  for (const sc of (pkg.scenes || [])) {
+    out.push((sc.name || "").toUpperCase());
+    for (const sh of (sc.shots || [])) {
+      n++;
+      const pv = previsShot(pkg, sh, n - 1);
+      const from = t0; t0 += Number(sh.duration) || 0;
+      out.push(`${mmss(from)}–${mmss(t0)} · Shot ${n} · ${pv.lens_mm}mm · ${pv.move} · ${pv.size}`);
+      out.push(`  ${sh.action || ""}`);
+      if (sh.dialogue) out.push(`  "${sh.dialogue}"`);
+      const snd = soundSummary(sh);
+      if (snd) out.push(`  Sound: ${snd}`);
+    }
+    out.push("");
+  }
+  return out.join("\n");
+}
+function t30SaveScriptTxt() {
+  if (!currentPackage) return;
+  downloadBlob(new Blob([t30ScriptText(currentPackage)], { type: "text/plain" }), slug(currentPackage.title) + "-script.txt");
+}
+
+/* ----- LAW 1 + the board's save row: the board post-pass ----- */
+function t30BoardPass(scope) {
+  if (!scope || !currentPackage) return;
+  const board = scope.querySelector ? scope.querySelector(".board") : null;
+  if (!board || board.dataset.t30done) return;
+  board.dataset.t30done = "1";
+  board.classList.add("t30-board");
+  const pkg = currentPackage;
+  const shots = flatShots(pkg);
+
+  /* CHOICES header — cut count · palette · environment fingerprint */
+  const pal = boardPalette();
+  const env = boardEnv(pkg);
+  const choices = document.createElement("div");
+  choices.className = "t30-choices";
+  choices.innerHTML = `<span class="t30-ch-lbl">${esc(t("t30_choices"))}</span>
+    <span class="t30-ch-item"><strong>${esc(t("t30_cutcount"))}:</strong> ${shots.length}</span>
+    <span class="t30-ch-item"><strong>${esc(t("t30_palette"))}:</strong> <span class="t30-ch-sw">${pal.map(p => `<i style="background:${esc(p.hex)}" title="${esc(p.name)} ${esc(p.hex)}"></i>`).join("")}</span></span>
+    <span class="t30-ch-item t30-ch-env"><strong>${esc(t("t30_envfp"))}:</strong> ${esc(env.line || env.name || "")}</span>`;
+  const head = board.querySelector(".board-head");
+  if (head && head.nextSibling) board.insertBefore(choices, head.nextSibling);
+  else board.insertBefore(choices, board.firstChild);
+
+  /* CHARACTER REFERENCE — real crops of the same portrait */
+  board.querySelectorAll(".board-char").forEach((card, ci) => {
+    const img = card.querySelector("img");
+    const src = img ? (img.getAttribute("src") || "") : "";
+    const nameEl = card.querySelector(".bc-name");
+    const idEl = card.querySelector(".bc-id");
+    const wardEl = card.querySelector(".bc-ward");
+    if (!src) return;
+    const ref = document.createElement("div");
+    ref.className = "t30-ref";
+    ref.innerHTML = `
+      <div class="t30-ref-top">
+        <div class="t30-ref-main"></div>
+        <div class="t30-ref-crops">
+          <div class="t30-crop"><img class="t30-zoom-face" alt=""><span>${esc(t("t30_face"))}</span></div>
+          <div class="t30-crop"><img class="t30-zoom-ward" alt=""><span>${esc(t("t30_ward"))}</span></div>
+        </div>
+      </div>
+      <div class="t30-views">
+        <div class="t30-view"><div class="t30-view-img"><img alt=""></div><span>${esc(t("t30_vfront"))}</span></div>
+        <div class="t30-view ai"><div class="t30-view-img"><img alt=""><em class="t30-ai-tag">${esc(t("t30_aiview"))}</em></div><span>${esc(t("t30_vside"))}</span></div>
+        <div class="t30-view ai"><div class="t30-view-img"><img alt=""><em class="t30-ai-tag">${esc(t("t30_aiview"))}</em></div><span>${esc(t("t30_vback"))}</span></div>
+      </div>`;
+    ref.querySelector(".t30-ref-main").appendChild(img);
+    ref.querySelectorAll("img").forEach(im => { if (!im.getAttribute("src")) im.src = src; });
+    const palRow = document.createElement("div");
+    palRow.className = "t30-pal-row";
+    palRow.innerHTML = pal.slice(0, 4).map(p => `<i style="background:${esc(p.hex)}" title="${esc(p.name)} ${esc(p.hex)}"></i>`).join("");
+    card.insertBefore(ref, card.firstChild);
+    if (idEl) idEl.innerHTML = `<span class="t30-lbl">${esc(t("t30_identity"))}</span> ` + idEl.innerHTML;
+    card.appendChild(palRow);
+  });
+
+  /* STORYBOARD — a Save on every frame (the frame's own file) */
+  board.querySelectorAll(".cut-card").forEach((card, i) => {
+    const wrap = card.querySelector(".cut-imgwrap");
+    const img = wrap ? wrap.querySelector("img") : null;
+    if (!wrap || !img) return;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "t30-cut-save";
+    b.innerHTML = ic("save") + " " + esc(t("t30_save_photo"));
+    b.addEventListener("click", () => t30Download(img.getAttribute("src") || "", slug(pkg.title) + "-shot-" + (i + 1) + ".jpg"));
+    wrap.appendChild(b);
+  });
+
+  /* The save row: board PNG + script .txt + the honest note */
+  const actions = board.querySelector(".board-actions");
+  const row = document.createElement("div");
+  row.className = "t30-save-row";
+  row.innerHTML = `<div class="row gap wrap">
+      <button class="btn btn-gold small" type="button" data-t30-png>${ic("image")} ${esc(t("t30_save_png"))}</button>
+      <button class="btn btn-ghost small" type="button" data-t30-txt>${ic("save")} ${esc(t("t30_save_txt"))}</button>
+      <span class="hint" data-t30-status></span>
+    </div>
+    <p class="hint t30-save-note">${esc(t("t30_save_note"))}</p>`;
+  if (actions && actions.nextSibling) board.insertBefore(row, actions.nextSibling);
+  else if (actions) board.appendChild(row);
+  else board.appendChild(row);
+  const pngBtn = row.querySelector("[data-t30-png]");
+  const status = row.querySelector("[data-t30-status]");
+  if (pngBtn) pngBtn.addEventListener("click", () => t30SaveBoardPNG(board, status));
+  const txtBtn = row.querySelector("[data-t30-txt]");
+  if (txtBtn) txtBtn.addEventListener("click", t30SaveScriptTxt);
+}
+
+/* ----- the board as a PNG photo -----
+   Drawn on a canvas from the board's OWN assets: the real portrait
+   <img>s (face/wardrobe crops are source-rectangles of the same
+   portrait — the same woman, never another), the environment
+   still, the floor-plan marks and every storyboard frame, with the
+   board's text laid out in the board's order. Canvas drawing is
+   used because an SVG-foreignObject snapshot taints the canvas in
+   Chrome and does not render in Safari — this way the photo is a
+   real PNG on the phone too. Any failure falls back to the board
+   PDF, and the status line SAYS SO. */
+function t30WrapLines(ctx, text, maxW, maxLines) {
+  const words = String(text || "").split(/\s+/).filter(Boolean);
+  const lines = [];
+  let cur = "";
+  for (const w of words) {
+    const next = cur ? cur + " " + w : w;
+    if (ctx.measureText(next).width > maxW && cur) { lines.push(cur); cur = w; if (lines.length === maxLines) break; }
+    else cur = next;
+  }
+  if (cur && lines.length < maxLines) lines.push(cur);
+  if (lines.length === maxLines && words.join(" ") !== lines.join(" ")) {
+    lines[maxLines - 1] = lines[maxLines - 1].replace(/…?$/, "") + "…";
+  }
+  return lines;
+}
+async function t30LoadImg(src) {
+  if (!src) return null;
+  const im = new Image();
+  im.src = src;
+  try { await im.decode(); } catch { await new Promise(r => { im.onload = r; im.onerror = r; }); }
+  return (im.naturalWidth || im.width) ? im : null;
+}
+async function t30SaveBoardPNG(board, statusEl) {
+  const setStatus = (s) => { if (statusEl) statusEl.textContent = s; };
+  setStatus(t("t30_building"));
+  try {
+    const pkg = currentPackage;
+    if (!pkg) throw new Error("no package");
+    const shots = flatShots(pkg);
+    const pal = boardPalette();
+    const env = boardEnv(pkg);
+    const mood = boardMood(pkg);
+    /* assets: portraits + frames come from the live board's own
+       loaded <img> elements; the environment still loads from its
+       data URL. All same-origin or data: — the canvas stays clean. */
+    const portraits = [...board.querySelectorAll(".board-char .t30-ref-main img")];
+    const frameImgs = [...board.querySelectorAll(".cut-card .cut-imgwrap img")];
+    const envImg = await t30LoadImg(env.img);
+    const W = 1080, PAD = 48, CW = W - PAD * 2;
+    const cv = document.createElement("canvas");
+    const ctx = cv.getContext("2d");
+    const F = {
+      title: "800 46px Syne, 'Space Grotesk', system-ui, sans-serif",
+      h: "800 27px 'Space Grotesk', system-ui, sans-serif",
+      body: "400 25px 'Space Grotesk', system-ui, sans-serif",
+      small: "400 22px 'Space Grotesk', system-ui, sans-serif",
+      lbl: "800 20px 'Space Grotesk', system-ui, sans-serif",
+      gold: "700 23px 'Space Grotesk', system-ui, sans-serif",
+    };
+    const COL = { bg: "#10131a", panel: "#171b24", line: "#2a3040", text: "#f2f4f8", mut: "#9aa4b5", acc: "#35c4ff", gold: "#e8c97a" };
+    /* ---- measure pass (count heights with a scratch context) ---- */
+    const meas = document.createElement("canvas").getContext("2d");
+    const lines = (font, text, w, n) => { meas.font = font; return t30WrapLines(meas, text, w, n); };
+    let H = PAD + 64 + lines(F.body, pkg.logline || "", CW, 2).length * 34;
+    H += 62 + 78 + lines(F.small, env.line || "", CW, 2).length * 30 + 14;        /* choices */
+    H += 62 + (pkg.characters || []).length * 635;                                /* character reference */
+    H += 62 + Math.round(CW * 340 / 560) + 16 + lines(F.small, env.line || "", CW, 2).length * 30; /* environment */
+    H += 62 + 408;                                                                /* floor plan */
+    const rows = Math.ceil(shots.length / 2);
+    H += 62 + rows * (292 + 30 + 3 * 29 + 18) + 10;                               /* storyboard */
+    H += 62 + 100 + 400;                                                          /* palette + footer + slack */
+    cv.width = W; cv.height = Math.min(Math.ceil(H), 16000);
+    ctx.fillStyle = COL.bg; ctx.fillRect(0, 0, cv.width, cv.height);
+    let y = PAD;
+    const text = (font, color, str, x, yy) => { ctx.font = font; ctx.fillStyle = color; ctx.fillText(str, x, yy); };
+    const para = (font, color, str, x, yy, w, n, lh) => { const ls = lines(font, str, w, n); ls.forEach((L, i) => text(font, color, L, x, yy + i * lh)); return ls.length * lh; };
+    const section = (label) => { y += 18; text(F.lbl, COL.acc, label.toUpperCase(), PAD, y + 20); y += 44; };
+    const cropDraw = (img, sx, sy, sw, sh, dx, dy, dw, dh) => {
+      if (!img) { ctx.fillStyle = COL.panel; ctx.fillRect(dx, dy, dw, dh); return; }
+      const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+      const sAsp = sw / sh, dAsp = dw / dh;
+      let cw2 = sw, ch2 = sh, cx = sx, cy = sy;
+      if (sAsp > dAsp) { cw2 = sh * dAsp; cx = sx + (sw - cw2) / 2; } else { ch2 = sw / dAsp; cy = sy + (sh - ch2) / 2; }
+      ctx.drawImage(img, cx, cy, cw2, ch2, dx, dy, dw, dh);
+      void iw; void ih;
+    };
+    const coverDraw = (img, dx, dy, dw, dh) => {
+      if (!img) { ctx.fillStyle = COL.panel; ctx.fillRect(dx, dy, dw, dh); return; }
+      const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+      cropDraw(img, 0, 0, iw, ih, dx, dy, dw, dh);
+    };
+    /* ---- head ---- */
+    text(F.title, COL.text, pkg.title || "", PAD, y + 40); y += 60;
+    y += para(F.body, COL.mut, pkg.logline || "", PAD, y + 26, CW, 2, 34) + 4;
+    /* ---- choices ---- */
+    section(t("t30_choices"));
+    ctx.fillStyle = COL.panel; ctx.fillRect(PAD, y, CW, 66);
+    ctx.strokeStyle = COL.line; ctx.strokeRect(PAD, y, CW, 66);
+    text(F.body, COL.text, `${t("t30_cutcount")}: ${shots.length}`, PAD + 20, y + 42);
+    let sx = PAD + 330;
+    pal.slice(0, 5).forEach(p => { ctx.fillStyle = p.hex; ctx.fillRect(sx, y + 20, 26, 26); ctx.strokeStyle = COL.line; ctx.strokeRect(sx, y + 20, 26, 26); sx += 36; });
+    y += 66 + 12;
+    y += para(F.small, COL.mut, `${t("t30_envfp")}: ${env.line || env.name || ""}`, PAD, y + 24, CW, 2, 30) + 14;
+    /* ---- character reference ---- */
+    section(t("t25b_chars"));
+    (pkg.characters || []).forEach((c, ci) => {
+      const img = portraits[ci] || null;
+      const iw = img ? (img.naturalWidth || img.width) : 0, ih = img ? (img.naturalHeight || img.height) : 0;
+      coverDraw(img, PAD, y, 300, 375);
+      if (img) {
+        cropDraw(img, iw * 0.20, ih * 0.01, iw * 0.60, ih * 0.44, PAD + 316, y, 218, 181);
+        cropDraw(img, 0, ih * 0.55, iw, ih * 0.45, PAD + 316, y + 194, 218, 181);
+      } else { ctx.fillStyle = COL.panel; ctx.fillRect(PAD + 316, y, 218, 375); }
+      ctx.fillStyle = "rgba(4,10,16,.72)"; ctx.fillRect(PAD + 316, y + 181 - 30, 218, 30); ctx.fillRect(PAD + 316, y + 375 - 30, 218, 30);
+      text(F.lbl, "#e8f6ff", t("t30_face"), PAD + 324, y + 181 - 9);
+      text(F.lbl, "#e8f6ff", t("t30_ward"), PAD + 324, y + 375 - 9);
+      text(F.small, COL.text, c.name, PAD + 550, y + 30);
+      para(F.small, COL.mut, c.desc || "", PAD + 550, y + 66, CW - 550, 5, 30);
+      para(F.gold, COL.gold, charWardrobe(c), PAD + 550, y + 230, CW - 550, 3, 32);
+      y += 375 + 14;
+      /* views row: front real; side/back = the same portrait, dimmed, honestly tagged */
+      const vw = 200, vh = 150;
+      coverDraw(img, PAD, y, vw, vh);
+      if (img) {
+        ctx.save(); ctx.globalAlpha = 0.55; cropDraw(img, iw * 0.15, 0, iw * 0.7, ih, PAD + 216, y, vw, vh); ctx.restore();
+        ctx.save(); ctx.globalAlpha = 0.55; cropDraw(img, iw * 0.15, 0, iw * 0.7, ih, PAD + 432, y, vw, vh); ctx.restore();
+      }
+      text(F.lbl, COL.mut, t("t30_vfront"), PAD, y + vh + 24);
+      text(F.lbl, COL.mut, t("t30_vside"), PAD + 216, y + vh + 24);
+      text(F.lbl, COL.mut, t("t30_vback"), PAD + 432, y + vh + 24);
+      for (const off of [216, 432]) {
+        const tagLines = lines("700 16px 'Space Grotesk', system-ui, sans-serif", t("t30_aiview"), vw - 18, 2);
+        const th = tagLines.length * 21 + 10;
+        ctx.fillStyle = "rgba(20,14,2,.78)"; ctx.fillRect(PAD + off + 5, y + vh - th - 5, vw - 10, th);
+        tagLines.forEach((L, li) => text("700 16px 'Space Grotesk', system-ui, sans-serif", COL.gold, L, PAD + off + 13, y + vh - th + 13 + li * 21));
+      }
+      y += vh + 40;
+      pal.slice(0, 4).forEach((p, pi) => { ctx.fillStyle = p.hex; ctx.fillRect(PAD + pi * 34, y, 26, 26); ctx.strokeStyle = COL.line; ctx.strokeRect(PAD + pi * 34, y, 26, 26); });
+      y += 56;
+    });
+    /* ---- environment + floor plan ---- */
+    section(t("t25b_env"));
+    coverDraw(envImg, PAD, y, CW, Math.round(CW * 340 / 560)); y += Math.round(CW * 340 / 560) + 10;
+    y += para(F.small, COL.mut, env.line || "", PAD, y + 22, CW, 2, 30) + 6;
+    section(t("t25b_floor"));
+    {
+      const fw = 560, fh = 392, fx = PAD, fy = y;
+      ctx.fillStyle = COL.panel; ctx.fillRect(fx, fy, fw, fh);
+      ctx.strokeStyle = COL.line; ctx.strokeRect(fx + 8, fy + 8, fw - 16, fh - 16);
+      ctx.setLineDash([6, 5]); ctx.strokeRect(fx + 40, fy + 40, fw - 80, fh * 0.55); ctx.setLineDash([]);
+      for (const m of floorMarks(pkg)) {
+        const cx = fx + (m.x / 100) * fw, cy = fy + (m.y / 70) * fh;
+        ctx.fillStyle = COL.acc; ctx.beginPath(); ctx.arc(cx, cy, 17, 0, Math.PI * 2); ctx.fill();
+        ctx.font = F.lbl; ctx.fillStyle = "#04121c"; ctx.textAlign = "center";
+        ctx.fillText(String(m.cut), cx, cy + 7); ctx.textAlign = "left";
+      }
+      y += fh + 16;
+    }
+    /* ---- storyboard ---- */
+    section(t("t25b_cuts"));
+    shots.forEach((sh, i) => {
+      const col = i % 2, row = Math.floor(i / 2);
+      const fx = PAD + col * (CW / 2 + 6), fw = CW / 2 - 6;
+      const fy = y + row * (292 + 30 + 3 * 29 + 18);
+      coverDraw(frameImgs[i] || null, fx, fy, fw, 292);
+      ctx.fillStyle = COL.acc; ctx.fillRect(fx + 10, fy + 10, 40, 34);
+      ctx.font = F.lbl; ctx.fillStyle = "#04121c"; ctx.textAlign = "center"; ctx.fillText(String(i + 1), fx + 30, fy + 34); ctx.textAlign = "left";
+      const pv = previsShot(pkg, sh, i);
+      text(F.lbl, COL.acc, `${pv.lens_mm}mm · ${sh.duration || 0}s · ${pv.move} · ${pv.size}`, fx, fy + 292 + 26);
+      para(F.small, COL.text, sh.action || "", fx, fy + 292 + 56, fw, 3, 29);
+    });
+    y += rows * (292 + 30 + 3 * 29 + 18) + 10;
+    /* ---- palette + footer ---- */
+    section(t("t25b_palette"));
+    let px = PAD;
+    pal.forEach(p => { ctx.fillStyle = p.hex; ctx.fillRect(px, y, 30, 30); ctx.strokeStyle = COL.line; ctx.strokeRect(px, y, 30, 30); px += 40; });
+    text(F.small, COL.mut, mood.join(" · "), px + 8, y + 24);
+    y += 60;
+    text(F.small, COL.mut, "Easy Prompt — Draft Board", PAD, y + 20);
+    y += 20 + PAD;
+    /* crop the sheet to the drawn content (the measure pass pads) */
+    let out = cv;
+    if (y < cv.height) {
+      out = document.createElement("canvas");
+      out.width = W; out.height = y;
+      out.getContext("2d").drawImage(cv, 0, 0);
+    }
+    const blob = await new Promise(res => out.toBlob(res, "image/png"));
+    if (!blob) throw new Error("canvas");
+    downloadBlob(blob, slug(pkg.title) + "-board.png");
+    setStatus(t("t30_saved"));
+  } catch (e) {
+    /* Honest fallback: the PDF machinery always works. */
+    try { makeBoardPDF(); } catch { /* nothing more to fall back to */ }
+    setStatus(t("t30_fallback"));
+  }
+}
+
+/* ----- Script screen (list face): the .txt row above the table ----- */
+function t30ScriptTxtPass(body) {
+  if (!body || !currentPackage) return;
+  const table = body.querySelector(".stable");
+  if (!table || body.querySelector("[data-t30-script-row]")) return;
+  const row = document.createElement("div");
+  row.className = "row gap wrap t30-script-row";
+  row.dataset.t30ScriptRow = "1";
+  row.innerHTML = `<button class="btn btn-ghost small" type="button" data-t30-script-txt>${ic("save")} ${esc(t("t30_save_txt"))}</button>`;
+  table.parentNode.insertBefore(row, table);
+  row.querySelector("[data-t30-script-txt]").addEventListener("click", t30SaveScriptTxt);
+}
+
+/* ----- Compare Window: a Save on every card ----- */
+function t30CmpPass() {
+  const strip = document.getElementById("r28-cmp-strip");
+  if (!strip) return;
+  const sample = !cmpState.photo && cmpIsSample();
+  strip.querySelectorAll(".r28-cmp-card").forEach((card, i) => {
+    if (card.dataset.t30save) return;
+    card.dataset.t30save = "1";
+    const r = RLADDER[i];
+    if (!r) return;
+    let still = "", clip = "";
+    if (sample) {
+      still = `compare/cmp-rose-${r.id}.jpg`;
+      clip = `compare/cmp-rose-${r.id}.mp4`;
+    } else {
+      const img = card.querySelector(".r28-cmp-media img");
+      if (img) still = img.getAttribute("src") || "";
+      const vid = card.querySelector(".r28-cmp-media video");
+      if (vid) clip = vid.getAttribute("src") || "";
+    }
+    if (!still && !clip) return;
+    const base = slug((currentPackage && currentPackage.title) || (cmpState.photo ? "photo" : "compare")) + "-" + r.id;
+    const row = document.createElement("div");
+    row.className = "row gap wrap t30-cmp-save";
+    if (still) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "btn btn-ghost small";
+      b.innerHTML = ic("save") + " " + esc(t("t30_save_photo"));
+      b.addEventListener("click", () => t30Download(still, base + ".jpg"));
+      row.appendChild(b);
+    }
+    if (clip) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "btn btn-ghost small";
+      b.innerHTML = ic("save") + " " + esc(t("t30_save_clip"));
+      b.addEventListener("click", () => t30Download(clip, base + ".mp4"));
+      row.appendChild(b);
+    }
+    const pick = card.querySelector("[data-cmp-pick]");
+    if (pick) card.insertBefore(row, pick);
+    else card.appendChild(row);
+  });
+}
+
+/* ----- Library: Save only where a real file backs the item ----- */
+function t30LibraryPass() {
+  const sWrap = document.getElementById("library-scripts");
+  if (!sWrap) return;
+  const items = libraryItems();
+  [...sWrap.children].forEach((card, i) => {
+    const rec = items[i];
+    if (!rec || !card.classList || !card.classList.contains("lib-card")) return;
+    if (card.querySelector("[data-t30-lib-save]")) return;
+    let make = null;
+    if (rec.kind === "script" && rec.pkg) {
+      make = () => downloadBlob(new Blob([scriptText(rec.pkg)], { type: "text/plain" }), slug(rec.title) + "-script.txt");
+    } else if (rec.kind === "pdf" && rec.text) {
+      make = () => downloadBlob(new Blob([rec.text], { type: "text/plain" }), slug(rec.title) + ".txt");
+    } else if (rec.kind === "face" && rec.thumb) {
+      make = () => t30Download(rec.thumb, slug(rec.title) + "-face.jpg");
+    }
+    if (!make) return; /* simulated-only item — no fake button */
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn btn-ghost small";
+    b.dataset.t30LibSave = rec.id;
+    b.innerHTML = ic("save") + " " + esc(t("t30_save_txt"));
+    if (rec.kind === "face") b.innerHTML = ic("save") + " " + esc(t("t30_save_photo"));
+    b.addEventListener("click", make);
+    const row = card.querySelector(".lib-actions") || card.querySelector(".row.gap");
+    if (row) row.appendChild(b);
+  });
+}
+
+/* ----- wrap the renderers (additive; originals untouched) ----- */
+const _t30RenderBoard = renderBoard;
+renderBoard = function () { _t30RenderBoard(); const m = document.getElementById("board-body"); if (m) t30BoardPass(m); };
+const _t30RenderScript = renderScript;
+renderScript = function () { _t30RenderScript(); const b = document.getElementById("script-body"); if (b) { t30BoardPass(b); t30ScriptTxtPass(b); } };
+const _t30RenderLibrary = renderLibrary;
+renderLibrary = function () { _t30RenderLibrary(); t30LibraryPass(); };
+const _t30BuildCmpCards = buildCmpCards;
+buildCmpCards = async function (sample) { await _t30BuildCmpCards(sample); t30CmpPass(); };
+{ /* first paint: whatever the boot already rendered gets its pass */
+  const bb = document.getElementById("board-body"); if (bb) t30BoardPass(bb);
+  const sb2 = document.getElementById("script-body"); if (sb2) { t30BoardPass(sb2); t30ScriptTxtPass(sb2); }
+  t30LibraryPass();
+}

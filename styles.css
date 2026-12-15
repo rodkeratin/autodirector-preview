@@ -1460,3 +1460,46 @@ html,body{overflow-x:clip}
 .pv-machine{margin:8px 0}
 .pv-machine summary{cursor:pointer; font-size:12px; font-weight:700; color:var(--accent-text); letter-spacing:.03em}
 .pv-machine-txt{white-space:pre-wrap; margin-top:6px}
+
+
+/* ===== theater30: the board is the script + save everything ===== */
+/* Choices header */
+.t30-choices{display:flex; gap:8px 16px; flex-wrap:wrap; align-items:center; margin-top:12px; padding:9px 11px; background:var(--surface2); border:1px solid var(--border); border-radius:11px; font-size:12px}
+.t30-ch-lbl{font-weight:900; letter-spacing:.08em; text-transform:uppercase; color:var(--accent-text); font-size:11px}
+.t30-ch-item{color:var(--muted); display:inline-flex; align-items:center; gap:6px; min-width:0}
+.t30-ch-item strong{color:var(--text); font-weight:800}
+.t30-ch-sw{display:inline-flex; gap:4px}
+.t30-ch-sw i{width:15px; height:15px; border-radius:5px; border:1px solid var(--border); display:inline-block}
+.t30-ch-env{flex:1 1 220px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+/* Character reference sheet */
+.t30-board .board-chars{flex-wrap:wrap; overflow-x:visible}
+.t30-board .board-char{flex:1 1 300px; max-width:520px}
+.t30-ref-top{display:flex; gap:8px}
+.t30-ref-main{flex:1 1 55%; min-width:0}
+.t30-ref-main img{width:100%; aspect-ratio:256/320; object-fit:cover; border-radius:8px; display:block; background:#0a0c10}
+.t30-ref-crops{flex:1 1 45%; display:flex; flex-direction:column; gap:8px; min-width:0}
+.t30-crop{position:relative; flex:1; border-radius:8px; overflow:hidden; background:#0a0c10; min-height:64px}
+.t30-crop img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block}
+.t30-crop img.t30-zoom-face{transform:scale(2.8); transform-origin:50% 12%}
+.t30-crop img.t30-zoom-ward{transform:scale(2.1); transform-origin:50% 92%}
+.t30-crop span{position:absolute; left:0; right:0; bottom:0; padding:2px 6px; font-size:9.5px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:#e8f6ff; background:linear-gradient(transparent, rgba(4,10,16,.82)); z-index:2}
+.t30-views{display:flex; gap:8px; margin-top:8px}
+.t30-view{flex:1; min-width:0; text-align:center}
+.t30-view-img{position:relative; border-radius:8px; overflow:hidden; background:#0a0c10; aspect-ratio:4/3}
+.t30-view-img img{width:100%; height:100%; object-fit:cover; object-position:50% 18%; display:block}
+.t30-view.ai .t30-view-img img{filter:grayscale(.65) brightness(.72)}
+.t30-view > span{display:block; margin-top:3px; font-size:10px; font-weight:700; color:var(--muted)}
+.t30-ai-tag{position:absolute; left:4px; right:4px; bottom:4px; font-style:normal; font-size:8.5px; font-weight:800; line-height:1.25; color:#ffe9a8; background:rgba(20,14,2,.72); border:1px solid rgba(255,214,110,.45); border-radius:6px; padding:2px 4px}
+.t30-lbl{font-weight:900; letter-spacing:.05em; text-transform:uppercase; font-size:9.5px; color:var(--accent-text)}
+.t30-pal-row{display:flex; gap:5px; margin-top:8px}
+.t30-pal-row i{width:16px; height:16px; border-radius:6px; border:1px solid var(--border); display:inline-block}
+/* Storyboard frame save */
+.t30-cut-save{position:absolute; right:6px; bottom:6px; display:inline-flex; align-items:center; gap:5px; padding:6px 9px; font-size:11px; font-weight:800; color:#eaf7ff; background:rgba(5,14,22,.78); border:1px solid rgba(53,196,255,.5); border-radius:9px; cursor:pointer; backdrop-filter:blur(4px)}
+.t30-cut-save .ic{width:13px; height:13px}
+.t30-cut-save:active{transform:scale(.97)}
+/* Board save row + script row + compare/library saves */
+.t30-save-row{margin-top:12px}
+.t30-save-note{margin-top:7px}
+.t30-script-row{margin:10px 0 4px}
+.t30-cmp-save{margin:8px 0 2px}
+.lib-actions [data-t30-lib-save]{white-space:nowrap}
