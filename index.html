@@ -162,6 +162,46 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
     <p class="hero-sub" data-i18n="hero_sub">Type or dictate your idea. Easy Prompt builds the full movie package.</p>
     <p class="ez-greet"><img class="ez-face sm" src="ez-hero-clear.png?v=ezfix1" alt="" aria-hidden="true"> <span data-i18n="ez_greet">EZ here — tell me the idea, and I'll line up the engines, the faces and the free fuel.</span></p>
 
+    <!-- DEEP RESEARCH (owner order 2026-12-15): one universal bar on
+         Home — type or paste a question/link, paste or attach a photo,
+         paste a video link or attach a video (with a where-did-it-come-
+         from origin check). Two routes, DeepSeek locked as THE brain:
+         FREE bridge (default, $0 — copy the prompt into DeepSeek's own
+         free chat, paste the answer back) and the API route (uses his
+         DeepSeek balance when there is one). Wired at the end of
+         app.js (theater "rs"). -->
+    <section class="rs-wrap" id="research-wrap">
+      <h2 class="section-title" data-i18n="rs_title" style="margin-top:22px">Deep Research</h2>
+      <p class="hero-sub rs-sub" data-i18n="rs_sub">Ask anything, paste a link, a photo or a video — the brain digs deep and answers with a full report.</p>
+      <div class="rs-bar" id="rs-bar">
+        <div class="rs-modes" role="group" aria-label="Route">
+          <button type="button" class="btn btn-gold small" id="rs-mode-bridge"></button>
+          <button type="button" class="btn btn-ghost small" id="rs-mode-api"></button>
+        </div>
+        <textarea id="rs-input" rows="3" data-i18n-ph="rs_placeholder"
+          placeholder="Ask anything or paste a link — e.g. analyze the Instagram @…: why doesn't it monetize?"></textarea>
+        <div class="rs-chips" id="rs-chips"></div>
+        <div class="row gap wrap" style="margin-top:10px">
+          <button id="rs-photo-btn" class="btn btn-ghost small" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4.5 17.5 4.7-3.8 3.6 3 2.9-2.4 3.8 3.2"/></svg> <span data-i18n="rs_photo">Photo</span></button>
+          <button id="rs-video-btn" class="btn btn-ghost small" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10.5 5-2.8v8.6l-5-2.8"/></svg> <span data-i18n="rs_video">Video</span></button>
+          <button id="rs-mic-btn" class="btn btn-ghost small" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.8" width="6" height="11" rx="3"/><path d="M5.8 11.2a6.2 6.2 0 0 0 12.4 0"/><path d="M12 17.4V21"/><path d="M8.8 21h6.4"/></svg> <span data-i18n="rs_dictate">Dictate</span></button>
+          <label class="field-label small" for="rs-depth" data-i18n="rs_depth">Depth</label>
+          <select id="rs-depth">
+            <option value="quick" data-i18n="rs_quick">Quick</option>
+            <option value="deep" selected data-i18n="rs_deep">Deep</option>
+          </select>
+          <button id="rs-go" class="btn btn-gold" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.8 4.8"/></svg> <span data-i18n="rs_go">Research</span></button>
+        </div>
+        <input type="file" id="rs-photo-file" accept="image/*" hidden>
+        <input type="file" id="rs-video-file" accept="video/*" hidden>
+        <p class="hint" id="rs-status"></p>
+        <p class="hint" data-i18n="rs_honest">Origin checks use the link, the file data and video frames — the best identification possible, never a guess presented as fact.</p>
+        <div id="rs-bridge"></div>
+      </div>
+      <div id="rs-result"></div>
+      <div id="rs-saved"></div>
+    </section>
+
     <!-- Step 0 — CREATE PICKER (theater11): one tap picks what this
          journey makes; the pick shapes the package (shot lengths,
          aspect) and is saved with the project. "Image / Photo Only"

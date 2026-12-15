@@ -1797,3 +1797,30 @@ body.t35-lock{overflow:hidden}
 .t35-reel-layer[hidden]{display:none}
 .t35-reel-layer video{display:block; width:100%; height:100%; object-fit:contain; background:#000}
 .t35-reel-badge{position:absolute; top:10px; left:10px; z-index:3; pointer-events:none; font-size:9.5px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:#eaf7ff; background:rgba(4,10,16,.72); border:1px solid rgba(53,196,255,.5); padding:4px 8px; border-radius:999px}
+
+/* Deep Research bar (owner order 2026-12-15) — universal input on Home:
+   text/link, photo paste+attach, video link/file with origin check.
+   Two routes (FREE DeepSeek-chat bridge default / DeepSeek API). */
+.rs-wrap{margin:6px 0 10px}
+.rs-sub{margin-top:2px}
+.rs-bar{border:1px solid var(--border); background:var(--surface2); border-radius:16px; padding:12px}
+.rs-bar.rs-over{border-color:var(--accent); box-shadow:0 0 0 2px var(--accent-glow)}
+.rs-bar textarea{width:100%}
+.rs-modes{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px}
+.rs-chips{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px}
+.rs-chips:empty{margin-top:0}
+.rs-chip{display:flex; align-items:center; gap:8px; border:1px solid var(--border); border-radius:12px; padding:6px 8px; background:rgba(255,255,255,.04); max-width:100%}
+.rs-chip img{width:42px; height:42px; object-fit:cover; border-radius:8px; flex:none}
+.rs-chip .rs-chip-ic{width:42px; height:42px; flex:none; display:flex; align-items:center; justify-content:center; color:var(--muted)}
+.rs-chip .rs-chip-ic .ic{width:24px; height:24px}
+.rs-chip-tx{font-size:12px; line-height:1.35; color:var(--text); word-break:break-all}
+.rs-chip-x{flex:none; width:28px; height:28px; border-radius:50%; border:1px solid var(--border); background:transparent; color:var(--text); cursor:pointer; font-size:14px; line-height:1; padding:0}
+.rs-result{margin-top:12px}
+.rs-report{white-space:pre-wrap; font-size:15px; line-height:1.6; color:var(--text)}
+.rs-think{display:flex; gap:12px; align-items:center}
+.rs-think img{width:58px; height:58px; object-fit:contain; flex:none}
+.rs-err{border:1px solid var(--danger); border-radius:12px; padding:10px 12px; color:var(--text)}
+.rs-saved-row{display:flex; align-items:center; gap:10px; width:100%; text-align:left; margin-top:8px; cursor:pointer}
+.rs-saved-row .rs-saved-tx{flex:1; min-width:0}
+.rs-saved-row .rs-saved-q{display:block; font-size:14px; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.rs-saved-row .rs-saved-m{display:block; font-size:12px; color:var(--muted)}

@@ -16170,3 +16170,470 @@ applyLang = function () {
   t35HomeCard();
   t35RefreshReel();
 };
+
+/* =====================================================================
+   DEEP RESEARCH (owner order 2026-12-15) — one universal bar on Home.
+   Type/paste a question or a link, paste/attach a PHOTO, paste a video
+   link or attach a VIDEO file (frames + file data ride along for the
+   where-did-it-come-from origin check).
+   THE BRAIN IS LOCKED: DeepSeek only (owner's order — no Grok, no
+   silent fallback). Two routes:
+   - FREE bridge (DEFAULT, $0, zero API balance): the app builds the
+     full research prompt; he copies it into DeepSeek's own free chat
+     (chat.deepseek.com), pastes the whole answer back, and the pasted
+     answer renders + saves exactly like an API answer. Same pattern
+     as the AI Smart subscription bridge (renderBridges / usePasted).
+   - API route (optional): runBrain("deepseek", "deep_research", …)
+     for when his DeepSeek account HAS balance. A real provider error
+     (e.g. "deepseek: Insufficient Balance") is shown as-is and the UI
+     offers the FREE route — never a silent switch to another brain.
+   Reports save to localStorage "ad_researches" (My researches).
+   ===================================================================== */
+const I18N_RS = {
+en: {
+  rs_title: "Deep Research",
+  rs_sub: "Ask anything, paste a link, a photo or a video — the brain digs deep and answers with a full report.",
+  rs_placeholder: "Ask anything or paste a link — e.g. analyze the Instagram @…: why doesn't it monetize?",
+  rs_photo: "Photo", rs_video: "Video", rs_dictate: "Dictate",
+  rs_depth: "Depth", rs_quick: "Quick", rs_deep: "Deep",
+  rs_go: "Research",
+  rs_mode_free: "FREE route — DeepSeek chat ($0)",
+  rs_mode_api: "API route — uses your DeepSeek balance",
+  rs_bridge_d: "Copy the full research prompt, paste it into DeepSeek's free chat, then paste the whole answer back here. If you attached a photo or a video, attach the same file in that chat too.",
+  rs_open_ds: "Open DeepSeek chat",
+  rs_thinking: "EZ is researching…",
+  rs_honest: "Origin checks use the link, the file data and video frames — the best identification possible, never a guess presented as fact.",
+  rs_report_t: "Research report",
+  rs_provider_bridge: "DeepSeek chat (FREE bridge)",
+  rs_save: "Save", rs_saved_ok: "Saved to My researches",
+  rs_saved_t: "My researches", rs_remove: "Remove",
+  rs_error_t: "The research did not run",
+  rs_use_free: "Use the FREE route instead",
+  rs_err_hint: "The API route answers only when your DeepSeek account has balance. The FREE route always works — $0.",
+  rs_need: "Write a question or attach a photo/video first.",
+  rs_need_paste: "Paste the chat answer first.",
+  rs_listening: "Listening…",
+},
+es: {
+  rs_title: "Investigación Profunda",
+  rs_sub: "Pregunta lo que sea, pega un enlace, una foto o un video — el cerebro investiga a fondo y responde con un informe completo.",
+  rs_placeholder: "Pregunta lo que sea o pega un enlace — ej.: analiza el Instagram @…: ¿por qué no monetiza?",
+  rs_photo: "Foto", rs_video: "Video", rs_dictate: "Dictar",
+  rs_depth: "Profundidad", rs_quick: "Rápida", rs_deep: "Profunda",
+  rs_go: "Investigar",
+  rs_mode_free: "Ruta GRATIS — chat de DeepSeek ($0)",
+  rs_mode_api: "Ruta API — usa tu saldo de DeepSeek",
+  rs_bridge_d: "Copia el prompt de investigación completo, pégalo en el chat gratuito de DeepSeek y pega aquí la respuesta entera. Si adjuntaste una foto o un video, adjunta el mismo archivo también en ese chat.",
+  rs_open_ds: "Abrir el chat de DeepSeek",
+  rs_thinking: "EZ está investigando…",
+  rs_honest: "La verificación de origen usa el enlace, los datos del archivo y los fotogramas del video — la mejor identificación posible, nunca una suposición presentada como un hecho.",
+  rs_report_t: "Informe de investigación",
+  rs_provider_bridge: "Chat de DeepSeek (puente GRATIS)",
+  rs_save: "Guardar", rs_saved_ok: "Guardado en Mis investigaciones",
+  rs_saved_t: "Mis investigaciones", rs_remove: "Quitar",
+  rs_error_t: "La investigación no se ejecutó",
+  rs_use_free: "Usar la ruta GRATIS",
+  rs_err_hint: "La ruta API responde solo cuando tu cuenta de DeepSeek tiene saldo. La ruta GRATIS siempre funciona — $0.",
+  rs_need: "Primero escribe una pregunta o adjunta una foto/video.",
+  rs_need_paste: "Primero pega la respuesta del chat.",
+  rs_listening: "Escuchando…",
+},
+pt: {
+  rs_title: "Pesquisa Profunda",
+  rs_sub: "Pergunte qualquer coisa, cole um link, uma foto ou um vídeo — o cérebro pesquisa a fundo e responde com um relatório completo.",
+  rs_placeholder: "Pergunte qualquer coisa ou cole um link — ex.: analise o Instagram @…: por que não monetiza?",
+  rs_photo: "Foto", rs_video: "Vídeo", rs_dictate: "Ditar",
+  rs_depth: "Profundidade", rs_quick: "Rápida", rs_deep: "Profunda",
+  rs_go: "Pesquisar",
+  rs_mode_free: "Rota GRÁTIS — chat do DeepSeek ($0)",
+  rs_mode_api: "Rota API — usa seu saldo do DeepSeek",
+  rs_bridge_d: "Copie o prompt de pesquisa completo, cole no chat grátis do DeepSeek e cole a resposta inteira de volta aqui. Se você anexou uma foto ou um vídeo, anexe o mesmo arquivo nesse chat também.",
+  rs_open_ds: "Abrir o chat do DeepSeek",
+  rs_thinking: "EZ está pesquisando…",
+  rs_honest: "A checagem de origem usa o link, os dados do arquivo e os quadros do vídeo — a melhor identificação possível, nunca um palpite apresentado como fato.",
+  rs_report_t: "Relatório da pesquisa",
+  rs_provider_bridge: "Chat do DeepSeek (ponte GRÁTIS)",
+  rs_save: "Salvar", rs_saved_ok: "Salvo em Minhas pesquisas",
+  rs_saved_t: "Minhas pesquisas", rs_remove: "Remover",
+  rs_error_t: "A pesquisa não rodou",
+  rs_use_free: "Usar a rota GRÁTIS",
+  rs_err_hint: "A rota API só responde quando sua conta DeepSeek tem saldo. A rota GRÁTIS sempre funciona — $0.",
+  rs_need: "Escreva uma pergunta ou anexe uma foto/vídeo primeiro.",
+  rs_need_paste: "Cole primeiro a resposta do chat.",
+  rs_listening: "Ouvindo…",
+},
+};
+for (const L of Object.keys(I18N_RS)) { if (I18N[L]) Object.assign(I18N[L], I18N_RS[L]); }
+
+/* The research system prompt — shared word-for-word by BOTH routes:
+   the bridge copies it into DeepSeek's free chat; the API route sends
+   it inside the runBrain payload (the brain function prepends its own
+   MASTER system prompt server-side, so the research contract rides in
+   the input, exactly like every other task's instructions do). */
+const RS_INSTRUCTIONS = `DEEP RESEARCH — answer like a senior analyst, in the LANGUAGE named below.
+Structure every answer as a report:
+1) DIAGNOSIS — the hard facts and numbers. Use only numbers the owner gave or that follow from them. NEVER invent statistics, prices or facts you cannot know.
+2) WHAT IS RIGHT — what already works.
+3) WHAT IS WRONG — the problems, in order of impact.
+4) STEP-BY-STEP PLAN — numbered, in the order to do them, naming exact settings, buttons and tools when the topic is an app or a platform.
+5) WHAT TO CHECK NEXT — the few numbers or facts to verify after acting.
+If the question includes a LINK: analyze what the link itself reveals (platform, account name, IDs inside the URL) and say plainly what cannot be verified from a link alone.
+If a PHOTO is attached or described: identify what it shows, read any visible text, give context and its likely origin. If you cannot actually see the image, say so instead of inventing details.
+If a VIDEO is in question (a link or an attached file): identify its likely ORIGIN — creator, platform, original post — from the link, the file data and the frames. State your confidence (high / medium / low) and what would confirm it. Never present a guess as a fact.
+DEPTH "quick" = essentials only, short. DEPTH "deep" = the full report.
+Plain language. No jargon without a one-line explanation in the same breath.`;
+
+let rsMode = "bridge"; /* "bridge" = FREE route (default) · "api" = DeepSeek API */
+let rsAttachments = []; /* {id, kind:"photo"|"video", name, dataUrl?, thumb?, w?, h?, duration?, sizeMB?, type?, frames?[]} */
+let rsCurrent = null;   /* the report on screen {id?, ts, query, depth, mode, provider, text} */
+let rsBusy = false;
+let rsBridgeOpen = false;
+
+const rsEl = (id) => document.getElementById(id);
+const rsLangName = () => (LANG === "pt" ? "Portuguese" : LANG === "es" ? "Spanish" : "English");
+function rsSetStatus(msg) { const s = rsEl("rs-status"); if (s) s.textContent = msg || ""; }
+
+/* ---------- attachments: context lines (bridge) + payload (API) ---------- */
+function rsAttachmentLines() {
+  return rsAttachments.map(a => a.kind === "photo"
+    ? `[PHOTO attached in the app: "${a.name}", ${a.w}x${a.h}px — if you need to see it, the owner can attach the same file in this chat]`
+    : `[VIDEO attached in the app: "${a.name}", ${a.duration || "?"}s, ${a.sizeMB} MB, ${a.type || "video"} — ORIGIN CHECK requested: identify where this video most likely came from (creator, platform, original post), using its file data and frames]`);
+}
+function rsPayloadAttachments() {
+  return rsAttachments.map(a => a.kind === "photo"
+    ? { kind: "photo", name: a.name, width: a.w, height: a.h, data_url: a.dataUrl }
+    : { kind: "video", name: a.name, type: a.type, duration_s: a.duration, size_mb: a.sizeMB, frames: a.frames || [] });
+}
+function rsBuildPrompt() {
+  const q = (rsEl("rs-input").value || "").trim();
+  const lines = rsAttachmentLines();
+  return RS_INSTRUCTIONS +
+    "\n\nLANGUAGE: " + rsLangName() + "\nDEPTH: " + rsEl("rs-depth").value +
+    "\n\nQUESTION:\n" + (q || "(no written question — analyze the attachment)") +
+    (lines.length ? "\n\nATTACHMENTS:\n" + lines.join("\n") : "");
+}
+function rsBuildPayload() {
+  return {
+    query: (rsEl("rs-input").value || "").trim(),
+    depth: rsEl("rs-depth").value,
+    language: LANG,
+    instructions: RS_INSTRUCTIONS,
+    attachments: rsPayloadAttachments(),
+  };
+}
+
+/* ---------- attachment intake: picker, paste, drag & drop ---------- */
+function rsHandleFiles(files) {
+  for (const f of files || []) {
+    if (f.type && f.type.startsWith("image/")) rsAddPhoto(f);
+    else if (f.type && f.type.startsWith("video/")) rsAddVideo(f);
+  }
+}
+function rsAddPhoto(file) {
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const w = img.naturalWidth, h = img.naturalHeight;
+        const sc = Math.min(1, 768 / Math.max(w, h));
+        const c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(w * sc)); c.height = Math.max(1, Math.round(h * sc));
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        let du = c.toDataURL("image/jpeg", 0.62);
+        if (du.length > 150000) du = c.toDataURL("image/jpeg", 0.45);
+        rsAttachments.push({ id: "rs" + Date.now() + Math.floor(Math.random() * 1e4), kind: "photo",
+          name: file.name || "photo", w: c.width, h: c.height, dataUrl: du, thumb: du });
+        renderRsChips();
+      } catch { /* unreadable image — no chip, no fake attach */ }
+      try { URL.revokeObjectURL(url); } catch { /* noop */ }
+      resolve();
+    };
+    img.onerror = () => { try { URL.revokeObjectURL(url); } catch { /* noop */ } resolve(); };
+    img.src = url;
+  });
+}
+function rsAddVideo(file) {
+  return new Promise((resolve) => {
+    const att = { id: "rs" + Date.now() + Math.floor(Math.random() * 1e4), kind: "video",
+      name: file.name || "video", type: file.type || "", sizeMB: Math.round(file.size / 104857.6) / 10,
+      duration: 0, frames: [], thumb: "" };
+    const url = URL.createObjectURL(file);
+    const v = document.createElement("video");
+    v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = url;
+    let done = false;
+    const finish = () => {
+      if (done) return; done = true;
+      try { URL.revokeObjectURL(url); } catch { /* noop */ }
+      rsAttachments.push(att); renderRsChips(); resolve();
+    };
+    v.addEventListener("error", finish);
+    setTimeout(finish, 6000); /* never hang the bar on a bad file */
+    v.addEventListener("loadedmetadata", () => {
+      att.duration = Math.round(v.duration || 0);
+      if (!att.duration || !v.videoWidth) { finish(); return; }
+      const at = [0.1, 0.5, 0.9].map(f => Math.min(Math.max(att.duration * f, 0), Math.max(att.duration - 0.1, 0)));
+      let i = 0;
+      const grab = () => { if (i >= at.length) { finish(); return; } try { v.currentTime = at[i]; } catch { finish(); } };
+      v.addEventListener("seeked", () => {
+        try {
+          const c = document.createElement("canvas");
+          const sc = 384 / (v.videoWidth || 384);
+          c.width = 384; c.height = Math.max(1, Math.round((v.videoHeight || 216) * sc));
+          c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
+          const du = c.toDataURL("image/jpeg", 0.6);
+          att.frames.push(du); if (!att.thumb) att.thumb = du;
+        } catch { /* frame grab blocked — the file data still rides */ }
+        i++; grab();
+      });
+      grab();
+    });
+  });
+}
+function renderRsChips() {
+  const wrap = rsEl("rs-chips");
+  if (!wrap) return;
+  wrap.innerHTML = rsAttachments.map(a => `
+    <span class="rs-chip">
+      ${a.thumb ? `<img src="${a.thumb}" alt="">` : `<span class="rs-chip-ic">${ic(a.kind === "photo" ? "image" : "film")}</span>`}
+      <span class="rs-chip-tx">${esc(a.name)}${a.kind === "video" ? `<br>${a.duration || "?"}s · ${a.sizeMB} MB` : ""}</span>
+      <button class="rs-chip-x" type="button" data-rs-x="${a.id}" aria-label="${esc(t("rs_remove"))}">✕</button>
+    </span>`).join("");
+  wrap.querySelectorAll("[data-rs-x]").forEach(b => b.addEventListener("click", () => {
+    rsAttachments = rsAttachments.filter(x => x.id !== b.dataset.rsX);
+    renderRsChips();
+  }));
+}
+
+/* ---------- dictation (same SpeechRecognition pattern as the EZ command bar) ---------- */
+let rsRecog = null;
+function rsListen() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const mic = rsEl("rs-mic-btn");
+  if (!SR) { rsSetStatus(t("cmd_nomike")); return; }
+  if (rsRecog) { try { rsRecog.stop(); } catch { /* already stopped */ } rsRecog = null; if (mic) mic.classList.remove("listening"); return; }
+  try {
+    const r = new SR();
+    rsRecog = r;
+    r.lang = (typeof ezEarLang === "function") ? ezEarLang() : (LANG === "es" ? "es-US" : LANG === "pt" ? "pt-BR" : "en-US");
+    r.interimResults = false;
+    let got = false;
+    if (mic) mic.classList.add("listening");
+    rsSetStatus(t("rs_listening"));
+    r.onresult = (e) => {
+      got = true;
+      const txt = (e.results[0] && e.results[0][0] && e.results[0][0].transcript) || "";
+      rsRecog = null;
+      if (mic) mic.classList.remove("listening");
+      if (txt) {
+        const inp = rsEl("rs-input");
+        inp.value = (inp.value ? inp.value.replace(/\s*$/, " ") : "") + txt;
+        rsSetStatus("");
+      }
+    };
+    r.onend = () => { if (!got) { rsRecog = null; if (mic) mic.classList.remove("listening"); } };
+    r.onerror = () => { rsRecog = null; if (mic) mic.classList.remove("listening"); };
+    r.start();
+  } catch { rsRecog = null; rsSetStatus(t("cmd_nomike")); }
+}
+
+/* ---------- modes ---------- */
+function renderRsModes() {
+  const b = rsEl("rs-mode-bridge"), a = rsEl("rs-mode-api");
+  if (!b || !a) return;
+  b.textContent = t("rs_mode_free");
+  a.textContent = t("rs_mode_api");
+  b.className = "btn small " + (rsMode === "bridge" ? "btn-gold" : "btn-ghost");
+  a.className = "btn small " + (rsMode === "api" ? "btn-gold" : "btn-ghost");
+}
+function rsSetMode(m) { rsMode = m; renderRsModes(); }
+
+/* ---------- FREE bridge panel (mirrors renderBridges / usePasted) ---------- */
+function renderRsBridge() {
+  rsBridgeOpen = true;
+  const box = rsEl("rs-bridge");
+  if (!box) return;
+  box.innerHTML = `
+    <div class="card bridge-card" style="margin-top:12px">
+      <h3>${ic("bridge")} ${esc(t("rs_mode_free"))}</h3>
+      <p class="meta">${esc(t("rs_bridge_d"))}</p>
+      <div class="row gap wrap">
+        <button class="btn btn-gold small" id="rs-bridge-copy" type="button">${ic("copy")} ${esc(t("copy_prompt_chat"))}</button>
+        <a class="btn btn-ghost small" href="https://chat.deepseek.com" target="_blank" rel="noopener">${esc(t("rs_open_ds"))}</a>
+      </div>
+      <textarea rows="4" id="rs-bridge-paste" placeholder="${esc(t("paste_back_ph"))}"></textarea>
+      <div class="row gap">
+        <button class="btn btn-gold small" id="rs-bridge-use" type="button">${ic("arrowR")} ${esc(t("use_pasted"))}</button>
+        <span class="hint" id="rs-bridge-status"></span>
+      </div>
+    </div>`;
+  rsEl("rs-bridge-copy").addEventListener("click", async (ev) => {
+    await copyTextOK(rsBuildPrompt(), ev.currentTarget);
+    const st = rsEl("rs-bridge-status");
+    if (st) st.textContent = t("copied");
+  });
+  rsEl("rs-bridge-use").addEventListener("click", rsUsePasted);
+  box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+function rsUsePasted() {
+  const box = rsEl("rs-bridge-paste");
+  const st = rsEl("rs-bridge-status");
+  const raw = (box && box.value || "").trim();
+  if (!raw) { if (st) st.textContent = t("rs_need_paste"); return; }
+  if (st) st.textContent = t("paste_ok");
+  rsShowReport({ ts: Date.now(), query: (rsEl("rs-input").value || "").trim(), depth: rsEl("rs-depth").value,
+    mode: "bridge", provider: t("rs_provider_bridge"), text: raw });
+}
+
+/* ---------- report render + save (My researches) ---------- */
+function rsShowReport(rep) {
+  rsCurrent = rep;
+  const host = rsEl("rs-result");
+  if (!host) return;
+  host.innerHTML = `
+    <div class="card" style="margin-top:12px">
+      <div class="row gap wrap" style="justify-content:space-between;margin-top:0">
+        <h3>${esc(t("rs_report_t"))}</h3>
+        <span class="badge">${esc(rep.provider)}</span>
+      </div>
+      <p class="meta">${esc(new Date(rep.ts).toLocaleString())} · ${esc(rep.depth === "quick" ? t("rs_quick") : t("rs_deep"))}${rep.query ? " · " + esc(rep.query.slice(0, 90)) : ""}</p>
+      <div class="rs-report">${esc(rep.text)}</div>
+      <div class="row gap wrap" style="margin-top:10px">
+        <button class="btn btn-ghost small" id="rs-copy" type="button">${ic("copy")} ${esc(t("copy"))}</button>
+        ${rep.id ? "" : `<button class="btn btn-gold small" id="rs-save" type="button">${esc(t("rs_save"))}</button>`}
+        <span class="hint" id="rs-report-status"></span>
+      </div>
+    </div>`;
+  rsEl("rs-copy").addEventListener("click", (ev) => copyTextOK(rep.text, ev.currentTarget));
+  const sv = rsEl("rs-save");
+  if (sv) sv.addEventListener("click", rsSaveCurrent);
+  host.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+function rsLoadSaved() {
+  try { return JSON.parse(localStorage.getItem("ad_researches") || "[]"); } catch { return []; }
+}
+function rsSaveCurrent() {
+  if (!rsCurrent) return;
+  const rec = { id: "rs" + Date.now(), ts: rsCurrent.ts, query: rsCurrent.query, depth: rsCurrent.depth,
+    mode: rsCurrent.mode, provider: rsCurrent.provider, text: rsCurrent.text,
+    attachments: rsAttachments.map(a => ({ kind: a.kind, name: a.name })) };
+  const list = rsLoadSaved();
+  list.unshift(rec);
+  try { localStorage.setItem("ad_researches", JSON.stringify(list.slice(0, 30))); } catch { /* storage full/blocked */ }
+  rsCurrent.id = rec.id;
+  const st = rsEl("rs-report-status");
+  if (st) st.textContent = t("rs_saved_ok");
+  const sv = rsEl("rs-save");
+  if (sv) sv.remove();
+  renderRsSaved();
+}
+function renderRsSaved() {
+  const wrap = rsEl("rs-saved");
+  if (!wrap) return;
+  const list = rsLoadSaved();
+  if (!list.length) { wrap.innerHTML = ""; return; }
+  wrap.innerHTML = `<h3 class="tpl-title">${esc(t("rs_saved_t"))}</h3>` + list.map(r => `
+    <div class="card rs-saved-row" data-rs-open="${r.id}">
+      <span class="rs-saved-tx">
+        <span class="rs-saved-q">${esc(r.query || (r.text || "").slice(0, 60))}</span>
+        <span class="rs-saved-m">${esc(new Date(r.ts).toLocaleString())} · ${esc(r.provider || "")}</span>
+      </span>
+      <button class="rs-chip-x" type="button" data-rs-del="${r.id}" aria-label="${esc(t("rs_remove"))}">✕</button>
+    </div>`).join("");
+  wrap.querySelectorAll("[data-rs-open]").forEach(el => el.addEventListener("click", (e) => {
+    if (e.target.closest("[data-rs-del]")) return;
+    const r = rsLoadSaved().find(x => x.id === el.dataset.rsOpen);
+    if (r) rsShowReport(r);
+  }));
+  wrap.querySelectorAll("[data-rs-del]").forEach(b => b.addEventListener("click", () => {
+    try { localStorage.setItem("ad_researches", JSON.stringify(rsLoadSaved().filter(x => x.id !== b.dataset.rsDel))); } catch { /* noop */ }
+    renderRsSaved();
+  }));
+}
+
+/* ---------- errors: the REAL provider error, never a fake report ---------- */
+function rsShowError(msg) {
+  const host = rsEl("rs-result");
+  if (!host) return;
+  host.innerHTML = `
+    <div class="card" style="margin-top:12px">
+      <h3>${esc(t("rs_error_t"))}</h3>
+      <div class="rs-err">${esc(msg)}</div>
+      <div class="row gap wrap" style="margin-top:10px">
+        <button class="btn btn-gold small" id="rs-err-free" type="button">${esc(t("rs_use_free"))}</button>
+      </div>
+      <p class="hint">${esc(t("rs_err_hint"))}</p>
+    </div>`;
+  rsEl("rs-err-free").addEventListener("click", () => { rsSetMode("bridge"); renderRsBridge(); });
+}
+
+/* ---------- submit ---------- */
+async function rsSubmit() {
+  const query = (rsEl("rs-input").value || "").trim();
+  if (!query && !rsAttachments.length) { rsSetStatus(t("rs_need")); return; }
+  rsSetStatus("");
+  if (rsMode === "bridge") { renderRsBridge(); return; }
+  if (rsBusy) return;
+  rsBusy = true;
+  rsEl("rs-result").innerHTML = `
+    <div class="card" style="margin-top:12px"><div class="rs-think">
+      <img src="ez-thinking.webp" alt="" aria-hidden="true">
+      <p class="meta">${esc(t("rs_thinking"))}</p>
+    </div></div>`;
+  try {
+    const r = await runBrain("deepseek", "deep_research", rsBuildPayload());
+    if (r && r.status === "not_wired_yet") throw new Error(r.note || "not_wired_yet");
+    const text = (r && r.text || "").trim();
+    if (!text) throw new Error("deepseek: empty answer");
+    rsShowReport({ ts: Date.now(), query, depth: rsEl("rs-depth").value, mode: "api",
+      provider: "DeepSeek · " + (r.model || "deepseek-chat"), text });
+  } catch (e) {
+    rsShowError(String((e && e.message) || e));
+  }
+  rsBusy = false;
+}
+
+/* ---------- wiring ---------- */
+(function wireResearch() {
+  const bar = rsEl("rs-bar");
+  if (!bar) return;
+  rsEl("rs-mode-bridge").addEventListener("click", () => rsSetMode("bridge"));
+  rsEl("rs-mode-api").addEventListener("click", () => rsSetMode("api"));
+  rsEl("rs-go").addEventListener("click", rsSubmit);
+  rsEl("rs-photo-btn").addEventListener("click", () => rsEl("rs-photo-file").click());
+  rsEl("rs-video-btn").addEventListener("click", () => rsEl("rs-video-file").click());
+  rsEl("rs-photo-file").addEventListener("change", (e) => { rsHandleFiles([...(e.target.files || [])]); e.target.value = ""; });
+  rsEl("rs-video-file").addEventListener("change", (e) => { rsHandleFiles([...(e.target.files || [])]); e.target.value = ""; });
+  rsEl("rs-mic-btn").addEventListener("click", rsListen);
+  rsEl("rs-input").addEventListener("paste", (e) => {
+    const files = [...((e.clipboardData && e.clipboardData.files) || [])];
+    if (files.length) { e.preventDefault(); rsHandleFiles(files); }
+  });
+  bar.addEventListener("dragover", (e) => { e.preventDefault(); bar.classList.add("rs-over"); });
+  bar.addEventListener("dragleave", () => bar.classList.remove("rs-over"));
+  bar.addEventListener("drop", (e) => {
+    e.preventDefault(); bar.classList.remove("rs-over");
+    rsHandleFiles([...((e.dataTransfer && e.dataTransfer.files) || [])]);
+  });
+  renderRsModes();
+  renderRsChips();
+  renderRsSaved();
+})();
+
+/* Language switch re-renders the dynamic research bits (the static
+   labels ride data-i18n through the base applyLang). */
+const _rsApplyLang = applyLang;
+applyLang = function () {
+  _rsApplyLang();
+  renderRsModes();
+  renderRsChips();
+  renderRsSaved();
+  if (rsBridgeOpen) {
+    const paste = rsEl("rs-bridge-paste");
+    if (!paste || !paste.value) renderRsBridge();
+  }
+};
+
+/* The rs strings merge at the end of this file — after the boot-time
+   applyLang() already ran — so re-apply once now that they exist. */
+applyLang();
