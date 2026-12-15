@@ -1633,7 +1633,7 @@ function applyLang() {
   document.documentElement.lang = LANG;
 }
 document.querySelectorAll(".lang-btn").forEach(b =>
-  b.addEventListener("click", () => { LANG = b.dataset.lang; localStorage.setItem("ad_lang", LANG); applyLang(); buildKeysList(); renderBridges(); renderFreeTeam(); renderStyle(); applyFreeMode(); renderGauges(); renderPrep(); renderChain(); renderCutRoom(); paintTheater(); renderCategoryPicker(); renderTemplates(); renderRoad(); renderContinue(); renderScript(); renderRoute(); renderLibrary(); renderImageResult(); renderConsoleFF(); renderFreeGaugeBoard(); renderIdeaVars(); renderPreviewPanel(); renderSavedPanel(); }));
+  b.addEventListener("click", () => { LANG = b.dataset.lang; localStorage.setItem("ad_lang", LANG); applyLang(); buildKeysList(); renderBridges(); renderFreeTeam(); renderStyle(); applyFreeMode(); renderGauges(); renderPrep(); renderChain(); renderCutRoom(); paintTheater(); renderCategoryPicker(); renderTemplates(); renderRoad(); renderContinue(); renderScript(); renderRoute(); renderLibrary(); renderImageResult(); renderConsoleFF(); renderFreeGaugeBoard(); renderIdeaVars(); renderPreviewPanel(); renderSavedPanel(); renderPhotoVid(); }));
 
 /* ============================ NAV ============================ */
 let currentScreen = "home";
@@ -1643,7 +1643,7 @@ function go(screen) {
   /* Script, Route, Prep Room and Cut Room belong to the Package flow —
      keep its tab lit. The Image result belongs to the Home road. */
   const tabFor = (screen === "prep" || screen === "cutroom" || screen === "script" || screen === "route") ? "result"
-    : screen === "image" ? "home" : screen;
+    : (screen === "image" || screen === "photovid") ? "home" : screen;
   document.querySelectorAll(".tab").forEach(tb => tb.classList.toggle("active", tb.dataset.nav === tabFor));
   window.scrollTo({ top: 0 });
   renderRoad();
@@ -4205,7 +4205,7 @@ const ROAD_LABELS = { prompt: "road_prompt", script: "road_script", route: "road
 const STEP_ALIAS = { prompt: "idea", enhance: "idea", route: "script", options: "script",
   cast: "scenes", produce: "preview", watch: "preview", result: "saved" };
 const aliasStep = (s) => journeyMode() === "video" ? (STEP_ALIAS[s] || s) : s;
-const JOURNEY_SCREENS = ["home", "prompt-editor", "script", "route", "prep", "result", "console", "cutroom", "image", "deck-options", "deck"];
+const JOURNEY_SCREENS = ["home", "prompt-editor", "script", "route", "prep", "result", "console", "cutroom", "image", "deck-options", "deck", "photovid"];
 let homePending = null;   // { original, enhanced } awaiting the owner's OK
 let pePending = false;    // Prompt Editor winner awaiting the owner's OK
 
@@ -9971,7 +9971,7 @@ function boardEnv(pkg) {
   const slot = slots.find(s => s.id === "place:" + name);
   const link = slot ? prepState()[slot.id] : null;
   const asset = link && link.assetId ? vaultAssets().find(a => a.id === link.assetId) : null;
-  const img = asset ? asset.dataUrl : downscaleCanvas(aiArtCanvas({ kind: "place", seed: "place:" + name + "|board", w: 560, h: 340 }), 560);
+  const img = asset ? asset.dataUrl : (pkg.seedPhoto || downscaleCanvas(aiArtCanvas({ kind: "place", seed: "place:" + name + "|board", w: 560, h: 340 }), 560));
   const first = shots.find(sh => sh.scene === name);
   const line = pkg.environment_fingerprint || `${name} — ${((first && first.action) || "").slice(0, 90)}`;
   return { name, img, line };
@@ -10014,7 +10014,9 @@ function boardHTML(pkg) {
     const slot = slots.find(s => s.id === "char:" + c.name);
     const link = slot ? st8[slot.id] : null;
     const asset = link && link.assetId ? vaultAssets().find(a => a.id === link.assetId) : null;
-    const img = asset ? asset.dataUrl : downscaleCanvas(aiArtCanvas({ kind: "character", seed: "char:" + c.name + "|board", w: 256, h: 320 }), 256);
+    /* theater29: a character born from his photo shows THE PHOTO —
+       faces locked from the photo itself beat any cast asset. */
+    const img = (c.fromPhoto && pkg.seedPhoto) ? pkg.seedPhoto : asset ? asset.dataUrl : downscaleCanvas(aiArtCanvas({ kind: "character", seed: "char:" + c.name + "|board", w: 256, h: 320 }), 256);
     return { c, img };
   });
   const env = boardEnv(pkg);
@@ -11304,3 +11306,540 @@ async function boardSendBrain(root, text) {
     if (replyHere) replyHere.textContent = "EZ: " + t("brain_err").replace("{e}", String((e && e.message) || e));
   }
 }
+
+
+/* ================= theater29: VIDEO FROM A PHOTO =================
+   Rodrigo's order (2026-12-15, expanded same day): a front-menu
+   door that starts from photos he already has — a SCENE ALBUM with
+   no limit (1, 5, 10, 15+). Every photo carries an editable ROLE
+   (Opening frame · Character reference · The place · Detail /
+   wardrobe · Mood — tap the chip to cycle it), a scene-order number
+   and a remove ×. The scenario card reads the whole album; the
+   PROMPT step then offers two layers — his PLAIN prompt (his words,
+   his language, editable) and the collapsed MACHINE prompt
+   (English, auto-built from his words + the album roles) — with
+   "Use my prompt" and "Create the prompt for me" (FREE, template).
+   The Enhance gate treats the album as a set (Before/After on the
+   first photo, the same filter on all). The story pick is the
+   standing Two-Ideas rule + "Use my own". The pick seeds a normal
+   project package: album photos become the Board's anchor frames
+   in album order (scene fills 1..N, pre-approved; later cuts are
+   AI frames as before) and the only character is "From your
+   photos" — faces locked from the photos themselves. He lands on
+   the normal 5-step road at Step 2; the Express Lane still uses
+   the FIRST photo and jumps straight to Step 4 Preview. FREE first
+   everywhere: the route is set to FREE on both builds.
+   Honesty: EZ does not really "see" uploaded photos in this
+   preview — the scenario card says so in plain words and stays
+   editable; the example salon album carries its TRUE reading. */
+const I18N_T29 = {
+en: {
+  t29_door_t: "VIDEO FROM A PHOTO", t29_door_d: "Start from one photo you already have",
+  t29_title: "Video from a photo",
+  t29_sub: "Your photos become a movie. EZ reads the album, writes the story, and walks the same 5 steps — FREE first.",
+  t29_pick_t: "Build your scene album",
+  t29_example: "Use the example", t29_example_d: "The salon album — 3 photos, ready to go",
+  t29_upload: "Upload my photos", t29_lib: "Pick from Library", t29_add_more: "Add more photos",
+  t29_remove: "Remove",
+  t29_role_opening: "Opening frame", t29_role_character: "Character reference", t29_role_place: "The place", t29_role_detail: "Detail / wardrobe", t29_role_mood: "Mood",
+  t29_scen_t: "What is in these photos?",
+  t29_scen_d: "EZ writes the prompt from your album — tap to edit",
+  t29_scen_album: "An elegant beauty salon — the stylist, the client, the place. Warm mirror bulbs, marble and chrome, soft window light.",
+  t29_scen_example: "An elegant beauty salon. A stylist finishes a seated client's glossy dark hair. Round mirror with warm bulbs, marble and chrome, soft window light.",
+  t29_scen_upload: "EZ will read your photos when the brain is wired — or describe them here in your words.",
+  t29_enh_t: "Enhance the photos?",
+  t29_enh_d: "A cleaner, brighter pass — your photos, polished. Nothing is replaced, nobody new appears.",
+  t29_enh_all: "Applies to all {n} photos in the album.",
+  t29_before: "Before", t29_after: "After — enhanced",
+  t29_use_enh: "Use enhanced", t29_keep_orig: "Keep original", t29_skip: "Skip",
+  t29_enh_on: "Enhanced version locked in.", t29_orig_on: "Originals kept — no filter on them.",
+  t29_prompt_t: "Your prompt",
+  t29_prompt_d: "Write it in your words — or let EZ create it from your photos, the smart way.",
+  t29_machine: "Machine prompt (English)", t29_made: "Made from your words + your photos",
+  t29_use_prompt: "Use my prompt", t29_make_prompt: "Create the prompt for me",
+  t29_prompt_locked: "Your prompt is locked in — the movie is built from it.",
+  t29_prompt_made: "A short film that starts from my photos — {roles}. The scene: {scen} Same faces, same clothes, same place in every shot.",
+  t29_express_t: "Just bring it alive — one tap",
+  t29_express_d: "The first photo moves: a gentle push-in and natural motion. One shot, straight to the Preview. FREE first.",
+  t29_express_btn: "Bring it alive",
+  t29_story_t: "Pick the story",
+  t29_idea_a_t: "Bring this moment alive",
+  t29_idea_a_p: "The first photo opens the film and the scene keeps going — the moment continues, same faces, same place: {s}",
+  t29_idea_b_t: "The story behind these photos",
+  t29_idea_b_p: "Start one minute before the first photo — what was about to happen — and land exactly on these frames: {s}",
+  t29_own_ph: "Write your own story for these photos…",
+  t29_build: "Build my video",
+  t29_people: "From your photos",
+  t29_identity: "The people in the seed photos — same faces, same clothes, same place. Faces locked from your photos themselves.",
+  t29_wardrobe: "Locked from the photos — same clothes, same place:",
+  t29_scene1: "The Photos, Alive", t29_scene2: "What Happens Next",
+  t29_sh1: "The first photo itself comes alive — the moment starts to move, exactly as framed: {s}",
+  t29_sh2: "Closer: the details of the photos breathe — hands, faces, light. Nothing changes; everything lives.",
+  t29_sh3: "The camera drifts a little wider: the place around the photos opens up, same light, same mood.",
+  t29_sh4: "The story continues from the photos — the next natural beat, a few seconds later.",
+  t29_sh5: "The moment deepens: one small gesture changes the feeling of the whole scene.",
+  t29_sh6: "The film lands back on the first photo's exact frame — and holds it. Cut to black.",
+  t29_shb1: "One minute before the first photo: the same place, the same people — the moment has not happened yet. It is coming.",
+  t29_shb6: "The film lands exactly on the photos — these frames, held. Cut to black.",
+  t29_dlg1: "It started with a photo.", t29_dlg6: "And now it moves.",
+  t29_alive_sh: "The photo comes alive: a gentle push-in, natural motion, the moment breathes — same faces, same place: {s}",
+  t29_beat1: "The photos, alive", t29_beat2: "The moment continues", t29_beat3: "The story turns", t29_beat4: "Back to the frame",
+},
+es: {
+  t29_door_t: "VIDEO DESDE UNA FOTO", t29_door_d: "Empieza con una foto que ya tienes",
+  t29_title: "Video desde una foto",
+  t29_sub: "Tus fotos se convierten en película. EZ lee el álbum, escribe la historia y camina los mismos 5 pasos — GRATIS primero.",
+  t29_pick_t: "Arma tu álbum de escenas",
+  t29_example: "Usa el ejemplo", t29_example_d: "El álbum del salón — 3 fotos, listo para usar",
+  t29_upload: "Subir mis fotos", t29_lib: "Elegir de la Biblioteca", t29_add_more: "Agregar más fotos",
+  t29_remove: "Quitar",
+  t29_role_opening: "Cuadro inicial", t29_role_character: "Referencia de personaje", t29_role_place: "El lugar", t29_role_detail: "Detalle / vestuario", t29_role_mood: "Ambiente",
+  t29_scen_t: "¿Qué hay en estas fotos?",
+  t29_scen_d: "EZ escribe el prompt desde tu álbum — toca para editar",
+  t29_scen_album: "Un elegante salón de belleza — la estilista, la clienta, el lugar. Bombillas cálidas en el espejo, mármol y cromo, luz suave de ventana.",
+  t29_scen_example: "Un elegante salón de belleza. Una estilista termina el cabello oscuro y brillante de una clienta sentada. Espejo redondo con bombillas cálidas, mármol y cromo, luz suave de ventana.",
+  t29_scen_upload: "EZ leerá tus fotos cuando el cerebro esté conectado — o descríbelas aquí con tus palabras.",
+  t29_enh_t: "¿Mejorar las fotos?",
+  t29_enh_d: "Un pase más limpio y luminoso — tus fotos, pulidas. Nada se reemplaza, nadie nuevo aparece.",
+  t29_enh_all: "Se aplica a las {n} fotos del álbum.",
+  t29_before: "Antes", t29_after: "Después — mejorada",
+  t29_use_enh: "Usar la mejorada", t29_keep_orig: "Quedarme con la original", t29_skip: "Saltar",
+  t29_enh_on: "Versión mejorada fijada.", t29_orig_on: "Originales conservadas — sin filtro.",
+  t29_prompt_t: "Tu prompt",
+  t29_prompt_d: "Escríbelo con tus palabras — o deja que EZ lo cree desde tus fotos, de la forma inteligente.",
+  t29_machine: "Prompt de máquina (inglés)", t29_made: "Hecho de tus palabras + tus fotos",
+  t29_use_prompt: "Usar mi prompt", t29_make_prompt: "Crea el prompt por mí",
+  t29_prompt_locked: "Tu prompt quedó fijado — la película se construye desde él.",
+  t29_prompt_made: "Una película corta que nace de mis fotos — {roles}. La escena: {scen} Mismos rostros, misma ropa, mismo lugar en cada toma.",
+  t29_express_t: "Solo dale vida — un toque",
+  t29_express_d: "La primera foto se mueve: un acercamiento suave y movimiento natural. Una toma, directo a la Vista previa. GRATIS primero.",
+  t29_express_btn: "Dale vida",
+  t29_story_t: "Elige la historia",
+  t29_idea_a_t: "Dale vida a este momento",
+  t29_idea_a_p: "La primera foto abre la película y la escena sigue — el momento continúa, mismos rostros, mismo lugar: {s}",
+  t29_idea_b_t: "La historia detrás de estas fotos",
+  t29_idea_b_p: "Empieza un minuto antes de la primera foto — lo que estaba por pasar — y aterriza exactamente en estos cuadros: {s}",
+  t29_own_ph: "Escribe tu propia historia para estas fotos…",
+  t29_build: "Crear mi video",
+  t29_people: "De tus fotos",
+  t29_identity: "Las personas de las fotos semilla — mismos rostros, misma ropa, mismo lugar. Rostros fijados desde tus propias fotos.",
+  t29_wardrobe: "Fijado desde las fotos — misma ropa, mismo lugar:",
+  t29_scene1: "Las fotos, vivas", t29_scene2: "Lo que pasa después",
+  t29_sh1: "La primera foto cobra vida — el momento empieza a moverse, exactamente como está encuadrado: {s}",
+  t29_sh2: "Más cerca: los detalles de las fotos respiran — manos, rostros, luz. Nada cambia; todo vive.",
+  t29_sh3: "La cámara se abre un poco: el lugar alrededor de las fotos se revela, misma luz, mismo ambiente.",
+  t29_sh4: "La historia continúa desde las fotos — el siguiente latido natural, unos segundos después.",
+  t29_sh5: "El momento se profundiza: un gesto pequeño cambia el sentimiento de toda la escena.",
+  t29_sh6: "La película vuelve al cuadro exacto de la primera foto — y lo sostiene. Corte a negro.",
+  t29_shb1: "Un minuto antes de la primera foto: el mismo lugar, las mismas personas — el momento aún no pasó. Está llegando.",
+  t29_shb6: "La película aterriza exactamente en las fotos — estos cuadros, sostenidos. Corte a negro.",
+  t29_dlg1: "Empezó con una foto.", t29_dlg6: "Y ahora se mueve.",
+  t29_alive_sh: "La foto cobra vida: un acercamiento suave, movimiento natural, el momento respira — mismos rostros, mismo lugar: {s}",
+  t29_beat1: "Las fotos, vivas", t29_beat2: "El momento continúa", t29_beat3: "La historia gira", t29_beat4: "De vuelta al cuadro",
+},
+pt: {
+  t29_door_t: "VÍDEO DE UMA FOTO", t29_door_d: "Comece de uma foto que você já tem",
+  t29_title: "Vídeo de uma foto",
+  t29_sub: "Suas fotos viram filme. O EZ lê o álbum, escreve a história e caminha os mesmos 5 passos — GRÁTIS primeiro.",
+  t29_pick_t: "Monte seu álbum de cenas",
+  t29_example: "Usar o exemplo", t29_example_d: "O álbum do salão — 3 fotos, pronto pra usar",
+  t29_upload: "Enviar minhas fotos", t29_lib: "Escolher da Biblioteca", t29_add_more: "Adicionar mais fotos",
+  t29_remove: "Remover",
+  t29_role_opening: "Quadro inicial", t29_role_character: "Referência de personagem", t29_role_place: "O lugar", t29_role_detail: "Detalhe / figurino", t29_role_mood: "Clima",
+  t29_scen_t: "O que tem nestas fotos?",
+  t29_scen_d: "O EZ escreve o prompt do seu álbum — toque pra editar",
+  t29_scen_album: "Um elegante salão de beleza — a cabeleireira, a cliente, o lugar. Lâmpadas quentes no espelho, mármore e cromo, luz suave da janela.",
+  t29_scen_example: "Um elegante salão de beleza. Uma cabeleireira finaliza o cabelo escuro e brilhante de uma cliente sentada. Espelho redondo com lâmpadas quentes, mármore e cromo, luz suave da janela.",
+  t29_scen_upload: "O EZ vai ler suas fotos quando o cérebro estiver ligado — ou descreva aqui com suas palavras.",
+  t29_enh_t: "Melhorar as fotos?",
+  t29_enh_d: "Um passe mais limpo e claro — suas fotos, polidas. Nada é trocado, ninguém novo aparece.",
+  t29_enh_all: "Vale pras {n} fotos do álbum.",
+  t29_before: "Antes", t29_after: "Depois — melhorada",
+  t29_use_enh: "Usar a melhorada", t29_keep_orig: "Ficar com a original", t29_skip: "Pular",
+  t29_enh_on: "Versão melhorada travada.", t29_orig_on: "Originais mantidas — sem filtro.",
+  t29_prompt_t: "Seu prompt",
+  t29_prompt_d: "Escreva com suas palavras — ou deixe o EZ criar a partir das suas fotos, do jeito inteligente.",
+  t29_machine: "Prompt de máquina (inglês)", t29_made: "Feito das suas palavras + suas fotos",
+  t29_use_prompt: "Usar meu prompt", t29_make_prompt: "Cria o prompt pra mim",
+  t29_prompt_locked: "Seu prompt ficou travado — o filme é construído a partir dele.",
+  t29_prompt_made: "Um filme curto que nasce das minhas fotos — {roles}. A cena: {scen} Mesmos rostos, mesma roupa, mesmo lugar em cada tomada.",
+  t29_express_t: "Só dar vida — um toque",
+  t29_express_d: "A primeira foto se mexe: um push-in suave e movimento natural. Uma tomada, direto pra Prévia. GRÁTIS primeiro.",
+  t29_express_btn: "Dar vida",
+  t29_story_t: "Escolha a história",
+  t29_idea_a_t: "Dê vida a este momento",
+  t29_idea_a_p: "A primeira foto abre o filme e a cena continua — o momento segue, mesmos rostos, mesmo lugar: {s}",
+  t29_idea_b_t: "A história por trás destas fotos",
+  t29_idea_b_p: "Comece um minuto antes da primeira foto — o que estava prestes a acontecer — e pouse exatamente nestes quadros: {s}",
+  t29_own_ph: "Escreva sua própria história pra estas fotos…",
+  t29_build: "Criar meu vídeo",
+  t29_people: "Das suas fotos",
+  t29_identity: "As pessoas das fotos semente — mesmos rostos, mesma roupa, mesmo lugar. Rostos travados das suas próprias fotos.",
+  t29_wardrobe: "Travado das fotos — mesma roupa, mesmo lugar:",
+  t29_scene1: "As fotos, vivas", t29_scene2: "O que acontece depois",
+  t29_sh1: "A primeira foto ganha vida — o momento começa a se mexer, exatamente como enquadrado: {s}",
+  t29_sh2: "Mais perto: os detalhes das fotos respiram — mãos, rostos, luz. Nada muda; tudo vive.",
+  t29_sh3: "A câmera abre um pouco: o lugar ao redor das fotos se revela, mesma luz, mesmo clima.",
+  t29_sh4: "A história continua a partir das fotos — o próximo batimento natural, alguns segundos depois.",
+  t29_sh5: "O momento aprofunda: um gesto pequeno muda o sentimento da cena inteira.",
+  t29_sh6: "O filme volta ao quadro exato da primeira foto — e segura. Corte pra preto.",
+  t29_shb1: "Um minuto antes da primeira foto: o mesmo lugar, as mesmas pessoas — o momento ainda não aconteceu. Está chegando.",
+  t29_shb6: "O filme pousa exatamente nas fotos — estes quadros, segurados. Corte pra preto.",
+  t29_dlg1: "Começou com uma foto.", t29_dlg6: "E agora se mexe.",
+  t29_alive_sh: "A foto ganha vida: um push-in suave, movimento natural, o momento respira — mesmos rostos, mesmo lugar: {s}",
+  t29_beat1: "As fotos, vivas", t29_beat2: "O momento continua", t29_beat3: "A história vira", t29_beat4: "De volta ao quadro",
+},
+};
+for (const L of Object.keys(I18N_T29)) { if (I18N[L]) Object.assign(I18N[L], I18N_T29[L]); }
+
+const PV_EXAMPLE_SET = [
+  { src: "compare/cmp-rose-plan3.jpg", role: "opening" },
+  { src: "compare/salon-closeup.jpg", role: "detail" },
+  { src: "compare/salon-wide.jpg", role: "place" },
+];
+const PV_ROLES = ["opening", "character", "place", "detail", "mood"];
+const PV_ROLE_CYCLE = ["character", "place", "detail", "mood", "opening"];
+const PV_IDENTITY = "The people in the seed photos — same faces, same clothes, same place. Faces locked from your photos themselves.";
+let pvState = { photos: [], edited: false, scenario: "", enhanced: null, pick: "a", own: "",
+  prompt: "", promptEdited: false, promptLocked: false };
+try {
+  const s = JSON.parse(localStorage.getItem("ad_pv29") || "null");
+  if (s) {
+    if (Array.isArray(s.photos) && s.photos.length) pvState = Object.assign(pvState, s);
+    else if (s.photo) { /* v1 single-photo state migrates into the album */
+      pvState = Object.assign(pvState, s, { photos: [{ src: s.photo, role: "opening", origin: s.src || "upload" }] });
+      delete pvState.photo; delete pvState.src;
+    }
+  }
+} catch { /* fresh */ }
+function pvSave() { try { localStorage.setItem("ad_pv29", JSON.stringify(pvState)); } catch { /* quota — the in-memory state still works */ } }
+const pvFirst = () => (pvState.photos[0] || {}).src || null;
+function pvAllExample() {
+  return pvState.photos.length > 0 && pvState.photos.every(p => p.origin === "example");
+}
+function pvScenario() {
+  if (pvState.edited) return pvState.scenario || "";
+  if (pvAllExample()) return pvState.photos.length > 1 ? t("t29_scen_album") : t("t29_scen_example");
+  return t("t29_scen_upload");
+}
+function pvPromptText() {
+  return pvState.promptEdited ? (pvState.prompt || "") : pvScenario();
+}
+function pvRolesLine() {
+  return pvState.photos.map((p, i) => `${i + 1}. ${t("t29_role_" + (p.role || "mood"))}`).join(" · ");
+}
+function pvMachinePrompt() {
+  const plain = pvPromptText().trim();
+  return `${PV_IDENTITY} Album: ${pvState.photos.map((p, i) => `photo ${i + 1} = ${p.role || "mood"}`).join(", ")}. ${plain}`;
+}
+function pvAutoRole(origin, src) {
+  const n = pvState.photos.length;
+  if (n === 0) return "opening";
+  if (origin === "example") {
+    const ex = PV_EXAMPLE_SET.find(e => e.src === src);
+    if (ex) return ex.role;
+  }
+  return PV_ROLE_CYCLE[(n - 1) % PV_ROLE_CYCLE.length];
+}
+function pvAddPhotos(list, origin) {
+  let changed = false;
+  for (const src of list) {
+    if (!src || pvState.photos.some(p => p.src === src)) continue;
+    pvState.photos.push({ src, role: pvAutoRole(origin, src), origin });
+    changed = true;
+  }
+  if (changed) { pvSave(); renderPhotoVid(); }
+}
+function pvHandleUpload(files) {
+  const arr = Array.from(files || []);
+  if (!arr.length) return;
+  let pending = arr.length;
+  const collected = [];
+  arr.forEach((file, idx) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, 900 / (img.width || 900));
+      const cv = document.createElement("canvas");
+      cv.width = Math.round((img.width || 900) * scale);
+      cv.height = Math.round((img.height || 600) * scale);
+      cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+      URL.revokeObjectURL(url);
+      collected[idx] = cv.toDataURL("image/jpeg", 0.85);
+      if (--pending === 0) pvAddPhotos(collected.filter(Boolean), "upload");
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); if (--pending === 0) pvAddPhotos(collected.filter(Boolean), "upload"); };
+    img.src = url;
+  });
+}
+function pvMic(btn, input, statusEl) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { if (statusEl) statusEl.textContent = "EZ: " + t("t25b_mic_na"); return; }
+  try {
+    const rec = new SR();
+    rec.lang = LISTEN_LANG[LANG] || "en-US";
+    rec.interimResults = false;
+    btn.classList.add("listening");
+    rec.onresult = (e) => {
+      const txt = (e.results[0][0].transcript || "").trim();
+      if (txt) { input.value = txt; pvState.scenario = txt; pvState.edited = true; pvSave(); }
+    };
+    rec.onend = () => btn.classList.remove("listening");
+    rec.onerror = () => btn.classList.remove("listening");
+    rec.start();
+  } catch { if (statusEl) statusEl.textContent = "EZ: " + t("t25b_mic_na"); }
+}
+function pvSourcesHTML() {
+  const lib = libraryItems().filter(r => r.kind === "image" && r.thumb);
+  return `<div class="pv-srcs">
+    <button type="button" class="pv-src" data-pv-example>
+      <img src="compare/cmp-rose-plan3.jpg" alt=""><span>${t("t29_example")}</span><span class="pv-src-d">${t("t29_example_d")}</span>
+    </button>
+    <label class="pv-src file-btn">${ic("upload")}<span>${pvState.photos.length ? t("t29_add_more") : t("t29_upload")}</span><input type="file" accept="image/*" multiple data-pv-upload hidden></label>
+  </div>
+  ${lib.length ? `<p class="ba-lbl">${t("t29_lib")}</p><div class="pv-librow">${lib.map(r => `<button type="button" class="pv-lib ${pvState.photos.some(p => p.src === r.thumb) ? "sel" : ""}" data-pv-lib="${esc(r.id)}"><img src="${r.thumb}" alt=""><span>${esc((r.title || "").slice(0, 26))}</span></button>`).join("")}</div>` : ""}`;
+}
+function pvAlbumHTML() {
+  if (!pvState.photos.length) return "";
+  const enhCls = pvState.enhanced === true ? " pv-enhanced" : "";
+  return `<div class="pv-album">${pvState.photos.map((p, i) => `
+    <figure class="pv-cell">
+      <img class="${enhCls.trim()}" src="${p.src}" alt="">
+      <span class="pv-num">${i + 1}</span>
+      <button type="button" class="pv-x" data-pv-remove="${i}" aria-label="${t("t29_remove")}">${ic("x")}</button>
+      <button type="button" class="pv-role" data-pv-role="${i}">${t("t29_role_" + (p.role || "mood"))}</button>
+    </figure>`).join("")}</div>`;
+}
+function renderPhotoVid() {
+  const mount = document.getElementById("photovid-body");
+  if (!mount) return;
+  if (!pvState.photos.length) {
+    mount.innerHTML = `<h3 class="pv-h">${t("t29_pick_t")}</h3>${pvSourcesHTML()}`;
+    wirePhotoVid(mount);
+    return;
+  }
+  const scen = pvScenario();
+  const prompt = pvPromptText();
+  const snipSrc = prompt.trim() || scen;
+  const snip = snipSrc.length > 110 ? snipSrc.slice(0, 110) + "…" : snipSrc;
+  const enh = pvState.enhanced;
+  const first = pvFirst();
+  mount.innerHTML = `
+    <h3 class="pv-h">${t("t29_pick_t")}</h3>
+    ${pvAlbumHTML()}
+    ${pvSourcesHTML()}
+    <div class="card pv-card">
+      <h3>${ic("edit")} ${t("t29_scen_t")}</h3>
+      <p class="meta">${t("t29_scen_d")}</p>
+      <textarea id="pv-scenario" rows="4">${esc(scen)}</textarea>
+      <div class="row gap wrap">
+        <button class="btn btn-ghost small" type="button" id="pv-mic">${ic("mic")} ${t("dictate")}</button>
+        <span class="hint" id="pv-mic-status"></span>
+      </div>
+    </div>
+    <div class="card pv-card">
+      <h3>${ic("wand")} ${t("t29_enh_t")}</h3>
+      <p class="meta">${t("t29_enh_d")} ${t("t29_enh_all").replace("{n}", pvState.photos.length)}</p>
+      <div class="pv-ba">
+        <figure><img src="${first}" alt=""><figcaption>${t("t29_before")}</figcaption></figure>
+        <figure><img class="pv-enhanced" src="${first}" alt=""><figcaption>${t("t29_after")}</figcaption></figure>
+      </div>
+      <div class="row gap wrap">
+        <button class="btn ${enh === true ? "btn-gold" : "btn-ghost"} small" type="button" data-pv-enh="1">${ic("check")} ${t("t29_use_enh")}</button>
+        <button class="btn ${enh === false ? "btn-gold" : "btn-ghost"} small" type="button" data-pv-enh="0">${t("t29_keep_orig")}</button>
+        <button class="btn btn-ghost small" type="button" data-pv-enh="skip">${t("t29_skip")}</button>
+      </div>
+      ${enh === true ? `<p class="save-done">${ic("check")} ${t("t29_enh_on")}</p>` : enh === false ? `<p class="hint">${t("t29_orig_on")}</p>` : ""}
+    </div>
+    <div class="card pv-card">
+      <h3>${ic("edit")} ${t("t29_prompt_t")}</h3>
+      <p class="meta">${t("t29_prompt_d")}</p>
+      <textarea id="pv-prompt" rows="4">${esc(prompt)}</textarea>
+      <details class="pv-machine">
+        <summary>${t("t29_machine")}</summary>
+        <p class="meta pv-machine-txt">${esc(pvMachinePrompt())}</p>
+        <p class="hint">${t("t29_made")}</p>
+      </details>
+      <div class="row gap wrap">
+        <button class="btn ${pvState.promptLocked ? "btn-gold" : "btn-ghost"} small" type="button" id="pv-use-prompt">${ic("check")} ${t("t29_use_prompt")}</button>
+        <button class="btn btn-ghost small" type="button" id="pv-make-prompt">${ic("spark")} ${t("t29_make_prompt")}</button>
+      </div>
+      ${pvState.promptLocked ? `<p class="save-done">${ic("check")} ${t("t29_prompt_locked")}</p>` : ""}
+    </div>
+    <div class="card pv-card pv-express">
+      <h3>${ic("play")} ${t("t29_express_t")}</h3>
+      <p class="meta">${t("t29_express_d")}</p>
+      <div class="row gap wrap"><span class="badge ok">${t("t28_cost_free")}</span>
+      <button class="btn btn-gold" type="button" id="pv-express">${ic("spark")} ${t("t29_express_btn")}</button></div>
+    </div>
+    <h3 class="pv-h">${t("t29_story_t")}</h3>
+    <div class="var-grid">
+      <div class="var-card ${pvState.pick === "a" ? "sel" : ""}">
+        <div class="row gap wrap"><strong>${t("t29_idea_a_t")}</strong><span class="badge rec">${ic("spark")} ${t("ez_rec")}</span>
+        ${pvState.pick === "a" ? `<span class="badge ok">${ic("check")} ${t("t25_chosen")}</span>` : ""}</div>
+        <p class="var-pitch">${esc(t("t29_idea_a_p").replace("{s}", snip))}</p>
+        <div class="row gap"><button class="btn ${pvState.pick === "a" ? "btn-gold" : "btn-ghost"} small" type="button" data-pv-pick="a">${ic("check")} ${t("t25_choose")}</button></div>
+      </div>
+      <div class="var-card ${pvState.pick === "b" ? "sel" : ""}">
+        <div class="row gap wrap"><strong>${t("t29_idea_b_t")}</strong>
+        ${pvState.pick === "b" ? `<span class="badge ok">${ic("check")} ${t("t25_chosen")}</span>` : ""}</div>
+        <p class="var-pitch">${esc(t("t29_idea_b_p").replace("{s}", snip))}</p>
+        <div class="row gap"><button class="btn ${pvState.pick === "b" ? "btn-gold" : "btn-ghost"} small" type="button" data-pv-pick="b">${ic("check")} ${t("t25_choose")}</button></div>
+      </div>
+      <div class="var-card own ${pvState.pick === "own" ? "sel" : ""}">
+        <div class="row gap wrap"><strong>${t("t25_own")}</strong>
+        ${pvState.pick === "own" ? `<span class="badge ok">${ic("check")} ${t("t25_chosen")}</span>` : ""}</div>
+        <textarea id="pv-own" rows="3" placeholder="${t("t29_own_ph")}">${esc(pvState.own || "")}</textarea>
+        <div class="row gap"><button class="btn ${pvState.pick === "own" ? "btn-gold" : "btn-ghost"} small" type="button" data-pv-pick="own">${ic("check")} ${t("t25_choose")}</button></div>
+      </div>
+    </div>
+    <button class="btn btn-gold big" type="button" id="pv-build" style="margin-top:12px">${ic("clapper")} ${t("t29_build")}</button>`;
+  wirePhotoVid(mount);
+}
+function wirePhotoVid(mount) {
+  mount.querySelectorAll("[data-pv-example]").forEach(b => b.addEventListener("click", () =>
+    pvAddPhotos(PV_EXAMPLE_SET.map(e => e.src), "example")));
+  mount.querySelectorAll("[data-pv-upload]").forEach(inp => inp.addEventListener("change", () => { if (inp.files && inp.files.length) pvHandleUpload(inp.files); }));
+  mount.querySelectorAll("[data-pv-lib]").forEach(b => b.addEventListener("click", () => {
+    const r = libraryItems().find(x => x.id === b.dataset.pvLib);
+    if (r && r.thumb) pvAddPhotos([r.thumb], "lib");
+  }));
+  mount.querySelectorAll("[data-pv-remove]").forEach(b => b.addEventListener("click", () => {
+    pvState.photos.splice(Number(b.dataset.pvRemove), 1);
+    if (pvState.photos.length && pvState.photos[0].role !== "opening") pvState.photos[0].role = "opening";
+    pvSave(); renderPhotoVid();
+  }));
+  mount.querySelectorAll("[data-pv-role]").forEach(b => b.addEventListener("click", () => {
+    const p = pvState.photos[Number(b.dataset.pvRole)];
+    if (!p) return;
+    const order = ["opening", ...PV_ROLE_CYCLE];
+    p.role = order[(order.indexOf(p.role || "mood") + 1) % order.length];
+    pvSave(); renderPhotoVid();
+  }));
+  const scen = mount.querySelector("#pv-scenario");
+  if (scen) {
+    scen.addEventListener("input", () => { pvState.scenario = scen.value; pvState.edited = true; pvSave(); });
+    scen.addEventListener("change", () => renderPhotoVid());
+  }
+  const mic = mount.querySelector("#pv-mic");
+  if (mic && scen) mic.addEventListener("click", () => pvMic(mic, scen, mount.querySelector("#pv-mic-status")));
+  mount.querySelectorAll("[data-pv-enh]").forEach(b => b.addEventListener("click", () => {
+    const v = b.dataset.pvEnh;
+    pvState.enhanced = v === "1" ? true : v === "0" ? false : pvState.enhanced;
+    pvSave();
+    renderPhotoVid();
+  }));
+  const pr = mount.querySelector("#pv-prompt");
+  if (pr) pr.addEventListener("input", () => { pvState.prompt = pr.value; pvState.promptEdited = true; pvState.promptLocked = false; pvSave(); });
+  const useP = mount.querySelector("#pv-use-prompt");
+  if (useP) useP.addEventListener("click", () => {
+    if (pr) { pvState.prompt = pr.value; pvState.promptEdited = true; }
+    pvState.promptLocked = true; pvSave(); renderPhotoVid();
+  });
+  const makeP = mount.querySelector("#pv-make-prompt");
+  if (makeP) makeP.addEventListener("click", () => {
+    pvState.prompt = t("t29_prompt_made").replace("{roles}", pvRolesLine()).replace("{scen}", pvScenario().trim());
+    pvState.promptEdited = true; pvState.promptLocked = false; pvSave(); renderPhotoVid();
+  });
+  const own = mount.querySelector("#pv-own");
+  if (own) own.addEventListener("input", () => { pvState.own = own.value; pvSave(); });
+  mount.querySelectorAll("[data-pv-pick]").forEach(b => b.addEventListener("click", () => {
+    pvState.pick = b.dataset.pvPick; pvSave(); renderPhotoVid();
+  }));
+  const ex = mount.querySelector("#pv-express");
+  if (ex) ex.addEventListener("click", () => pvBuild(true));
+  const bd = mount.querySelector("#pv-build");
+  if (bd) bd.addEventListener("click", () => pvBuild(false));
+}
+function pvShot(action, dialogue, dur, video) {
+  const scen = (pvPromptText().trim() || pvScenario().trim());
+  return { duration: dur, action, dialogue: dialogue || "",
+    image_prompt: `${PV_IDENTITY} ${scen} ${action}`,
+    video_prompt: video, negative_prompt: NEG_BASE,
+    director: { cam: "push", lens: "35mm", end: "AI Pick" } };
+}
+function pvBuild(express) {
+  const first = pvFirst();
+  if (!first) return;
+  const scen = pvScenario().trim();
+  const base = (pvPromptText().trim() || scen);
+  const snip = base.length > 110 ? base.slice(0, 110) + "…" : base;
+  const pick = express ? "a" : (pvState.pick || "a");
+  const ownText = (pvState.own || "").trim();
+  const ideaText = express ? t("t29_idea_a_p").replace("{s}", snip)
+    : pick === "own" && ownText ? ownText
+    : t(pick === "b" ? "t29_idea_b_p" : "t29_idea_a_p").replace("{s}", snip);
+  const { title } = deriveTitle(ideaText);
+  const charObj = { name: t("t29_people"), desc: t("t29_identity"),
+    wardrobe_lock: `${t("t29_wardrobe")} ${scen}`, fromPhoto: true };
+  let scenes;
+  if (express) {
+    scenes = [{ name: t("t29_scene1"), shots: [
+      pvShot(t("t29_alive_sh").replace("{s}", snip), "", 5, "gentle push-in, natural motion — the photo breathes, faces locked"),
+    ]}];
+  } else if (pick === "b") {
+    scenes = [
+      { name: t("t29_scene2"), shots: [
+        pvShot(t("t29_shb1"), t("t29_dlg1"), 5, "slow push-in, one clear action, locked character faces"),
+        pvShot(t("t29_sh2"), "", 4, "slow push-in, one clear action, locked character faces"),
+        pvShot(t("t29_sh3"), "", 4, "gentle drift wider, locked character faces"),
+      ]},
+      { name: t("t29_scene1"), shots: [
+        pvShot(t("t29_sh4"), "", 4, "slow push-in, one clear action, locked character faces"),
+        pvShot(t("t29_sh5"), "", 4, "slow push-in, one clear action, locked character faces"),
+        pvShot(t("t29_shb6"), "", 3, "settle onto the photos' exact frames and hold, fade to black"),
+      ]},
+    ];
+  } else {
+    scenes = [
+      { name: t("t29_scene1"), shots: [
+        pvShot(t("t29_sh1").replace("{s}", snip), t("t29_dlg1"), 5, "the first photo comes alive — gentle push-in, natural motion, faces locked"),
+        pvShot(t("t29_sh2"), "", 4, "slow push-in, one clear action, locked character faces"),
+        pvShot(t("t29_sh3"), "", 4, "gentle drift wider, locked character faces"),
+      ]},
+      { name: t("t29_scene2"), shots: [
+        pvShot(t("t29_sh4"), "", 4, "slow push-in, one clear action, locked character faces"),
+        pvShot(t("t29_sh5"), "", 4, "slow push-in, one clear action, locked character faces"),
+        pvShot(t("t29_sh6"), t("t29_dlg6"), 3, "return to the first photo's exact frame and hold, fade to black"),
+      ]},
+    ];
+  }
+  const pkg = {
+    title, logline: (SIM_LOGLINE[LANG] || SIM_LOGLINE.en)(snip),
+    characters: [charObj],
+    beats: [t("t29_beat1"), t("t29_beat2"), t("t29_beat3"), t("t29_beat4")],
+    scenes, category: journey.category, aspect: "16:9",
+    seedPhoto: first, seedPhotos: pvState.photos.map(p => p.src),
+    seedRoles: pvState.photos.map(p => p.role || "mood"),
+    seedScenario: scen, seedPrompt: base, seedMachinePrompt: pvMachinePrompt(),
+    seedEnhanced: pvState.enhanced === true,
+    fromPhoto: true, environment_fingerprint: scen,
+  };
+  lastIdeaText = ideaText;
+  journey.step = express ? "preview" : "script";
+  journey.route = "free";
+  saveJourney();
+  renderPackage(pkg, { navigate: false });
+  /* The album becomes the Board's anchor frames IN ORDER: scene
+     fills 1..N point at the album photos (pre-approved, like every
+     theater25 scene); cuts beyond the album stay AI frames. */
+  const total = flatShots(pkg).length;
+  pvState.photos.slice(0, total).forEach((p, i) => {
+    setSceneState(i, { ...sceneGet(i), src: "photo", custom: p.src, approved: true });
+  });
+  /* renderPackage already painted the Board/Scenes/Script with
+     procedural stills — repaint now that the fills are the photos. */
+  renderPrep();
+  renderScript();
+  renderRoad();
+  renderPreviewPanel();
+  renderConsoleFF();
+  go(express ? "console" : "script");
+}
+{ const doorBtn = document.getElementById("photovid-door");
+  if (doorBtn) doorBtn.addEventListener("click", () => { renderPhotoVid(); go("photovid"); });
+  /* This block loads after the boot sequence, so the boot-time
+     applyLang() ran before the t29 keys existed and stamped the raw
+     keys onto the door card — re-apply now that they are merged. */
+  applyLang();
+  renderPhotoVid(); }
