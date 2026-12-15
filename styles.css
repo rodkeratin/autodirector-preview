@@ -736,6 +736,20 @@ h3 .ic{width:16px; height:16px; vertical-align:-3px}
 .create-card.sel .ic{color:var(--accent-text); filter:drop-shadow(0 0 6px var(--accent-glow))}
 .create-card .create-aspect{font-size:9px; font-weight:700; color:var(--muted); letter-spacing:.08em}
 .create-card.sel .create-aspect{color:var(--accent-text)}
+/* theater17: every choice explains itself — sub-lines + EZ's tag */
+.create-card .create-sub{font-size:9.5px; font-weight:500; color:var(--muted); line-height:1.3}
+.ez-rec{display:inline-block; font-size:8.5px; font-weight:800; letter-spacing:.05em; text-transform:uppercase;
+  color:var(--accent-text); border:1px solid var(--accent); border-radius:999px; padding:1px 6px; white-space:nowrap; vertical-align:1px}
+.fuel-insight{font-size:12px; color:var(--muted); margin-top:2px; line-height:1.35}
+.thermo-renew{flex-basis:100%; font-size:11px; font-weight:600; color:var(--accent-text); line-height:1.35}
+.lad-insights{flex-basis:100%; margin-top:6px}
+.lad-ins{font-size:11px; color:var(--muted); line-height:1.45}
+.lad-ins.on{color:var(--text); font-weight:600}
+.chip-sub{display:block; font-size:9.5px; font-weight:500; opacity:.78; line-height:1.3; margin-top:2px}
+.what-chip{text-align:left}
+.len-insight{margin:2px 0 6px}
+#console-ff{margin-top:8px}
+#console-ff .ff-strip{margin-top:0}
 
 /* Three big doors (Video / Photo / Presentation) */
 .door-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:10px}
@@ -1000,8 +1014,20 @@ html[data-theme="day"] .viewfinder{background:#e8ecf4}
 .ez-face.sm{width:30px;height:30px;border-radius:50%}
 .ez-face.big{width:46px;height:46px;border-radius:50%}
 .ez-face.xl{width:118px;height:158px;border-radius:20px;object-position:50% 8%}
-#ez-fab{position:fixed;right:14px;bottom:86px;z-index:60;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;cursor:pointer;animation:ezBob 3.2s ease-in-out infinite}
-.ez-fab-lbl{font-size:.62rem;font-weight:700;color:var(--cyan);letter-spacing:.04em}
+/* theater17: the floating EZ is FULL BODY — the tall portrait
+   shown whole as a rounded card (its black background reads as
+   the card) with a soft shadow. JS (ezFabInit) owns left/top;
+   the CSS right/bottom below is only the pre-JS default. He is
+   draggable (touch-action:none), snaps to an edge on release,
+   and parks mostly off-screen — a 20px sliver stays tappable. */
+#ez-fab{position:fixed;right:14px;bottom:86px;z-index:60;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;cursor:pointer;touch-action:none;animation:ezBob 3.2s ease-in-out infinite;transition:left .25s ease,top .25s ease,transform .3s ease}
+#ez-fab.dragging{animation:none;transition:none}
+#ez-fab.parked-l,#ez-fab.parked-r{animation:none}
+#ez-fab.parked-l{transform:translateX(calc(-100% + 20px))}
+#ez-fab.parked-r{transform:translateX(calc(100% - 20px))}
+.ez-face.ez-body{width:96px;height:auto;object-fit:cover;object-position:50% 50%;border-radius:16px;
+  box-shadow:0 10px 28px rgba(0,0,0,.55),0 0 0 1.5px rgba(53,196,255,.55),0 0 14px rgba(53,196,255,.25);-webkit-user-drag:none;user-select:none}
+.ez-fab-lbl{font-size:.62rem;font-weight:700;color:var(--cyan);letter-spacing:.04em;background:rgba(0,0,0,.45);padding:1px 7px;border-radius:999px}
 @keyframes ezBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 .ez-face[data-state="thinking"]{animation:ezPulse 0.9s ease-in-out infinite}
 .ez-face[data-state="listening"]{animation:ezPulse 0.6s ease-in-out infinite;box-shadow:0 0 0 2px rgba(53,196,255,.9),0 0 18px rgba(53,196,255,.55)}

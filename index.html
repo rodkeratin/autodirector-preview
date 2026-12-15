@@ -77,7 +77,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=theater16">
+<link rel="stylesheet" href="styles.css?v=theater17">
 </head>
 <body>
 
@@ -201,17 +201,25 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
     <div class="row gap" id="fmt-row">
       <label class="field-label small" for="fmt-select" data-i18n="format">Format</label>
       <select id="fmt-select">
-        <option value="trailer">Trailer</option>
-        <option value="short">Short film</option>
-        <option value="ad">Ad / Commercial</option>
+        <option value="trailer" data-i18n="cat_trailer">Movie Trailer</option>
+        <option value="short" data-i18n="cat_short">Short Film</option>
+        <option value="scene" data-i18n="cat_scene">Full Movie Scene</option>
+        <option value="animation" data-i18n="cat_animation">Animation / Cartoon</option>
+        <option value="social" data-i18n="cat_social">Social Media Video</option>
+        <option value="ad" data-i18n="cat_ad">Marketing / Ad</option>
+        <option value="music" data-i18n="cat_music">Music Video</option>
+        <option value="explainer" data-i18n="cat_explainer">Explainer / Tutorial</option>
       </select>
       <label class="field-label small" for="dur-select" data-i18n="duration">Duration</label>
       <select id="dur-select">
-        <option value="30">30s</option>
+        <option value="15">15s</option>
+        <option value="30" selected>30s</option>
         <option value="60">60s</option>
-        <option value="90">90s</option>
+        <option value="120">2 min</option>
+        <option value="300">5 min</option>
       </select>
     </div>
+    <p class="hint" id="dur-insight" style="margin:2px 0 0"></p>
 
     <label class="toggle-row">
       <input type="checkbox" id="captions-toggle" checked>
@@ -453,6 +461,10 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
         <span class="dot-sep">·</span>
         <span data-i18n="studio_planned">Planned total</span>: <strong id="studio-planned">$0.00</strong>
       </div>
+      <!-- theater17: the at-use free-fuel gauge — on the FREE route
+           the engines this production drinks from, re-rendered the
+           moment a step consumes one. -->
+      <div id="console-ff"></div>
 
       <div class="studio-controls">
         <button id="studio-run" class="btn btn-gold" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.2 5.4v13.2c0 .8.9 1.3 1.6.9l10-6.6c.6-.4.6-1.4 0-1.8l-10-6.6c-.7-.4-1.6.1-1.6.9Z" fill="currentColor" stroke="none"/></svg> <span data-i18n="studio_run">Run demo job</span></button>
@@ -653,9 +665,12 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
 <!-- theater15: EZ — the chrome-orb host. Floats over Home and the
      Create flow; tap opens his voice sheet. theater16: his real
      portrait (ez-*.webp) replaces the CSS orb — ezOrb() in app.js
-     swaps the face per state (sleepy/hero/thinking/happy/celebrating). -->
+     swaps the face per state (sleepy/hero/thinking/happy/celebrating).
+     theater17: the floating EZ is FULL BODY and movable — drag him
+     anywhere, he snaps to an edge, and parks mostly off-screen
+     when pushed fully to a side (ezFabInit in app.js). -->
 <button id="ez-fab" type="button" aria-label="EZ">
-  <img class="ez-face big" id="ez-orb-fab" src="ez-sleepy.webp" alt="" aria-hidden="true">
+  <img class="ez-face ez-body" id="ez-orb-fab" src="ez-sleepy.webp" alt="" aria-hidden="true" draggable="false">
   <span class="ez-fab-lbl" data-i18n="ez_open">Ask EZ</span>
 </button>
 <div id="ez-sheet" class="hidden" role="dialog" aria-label="EZ">
@@ -693,6 +708,6 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
   <button data-nav="settings" class="tab" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 19.5 7.5v9L12 20.8 4.5 16.5v-9L12 3.2Z"/><circle cx="12" cy="12" r="3.1"/></svg><span data-i18n="nav_settings">Settings</span></button>
 </nav>
 
-<script src="app.js?v=theater16"></script>
+<script src="app.js?v=theater17"></script>
 </body>
 </html>

@@ -102,10 +102,11 @@ const FUEL_SPECS = [
   { id: "xai",        name: "Grok",            fuel: "fuel_api_usd",       perMovie: 0.01, perMovieLabel: "≈ $0.01" },
   { id: "elevenlabs", name: "ElevenLabs",      fuel: "fuel_chars",         perMovie: 750,  perMovieLabel: "≈ 750" },
   { id: "minimax",    name: "MiniMax",         fuel: "fuel_credits_chars", perMovie: 750,  perMovieLabel: "≈ 750" },
+  { id: "heygen",     name: "HeyGen",          fuel: "fuel_credits",       perMovie: 1,    perMovieLabel: "≈ 1" },
   { id: "zzai",       name: "ZZAI (Seedance)", fuel: "fuel_yen",           perMovie: 0.75, perMovieLabel: "≈ ¥4.50 ≈ $0.75", note: "¥110 ≈ $15" },
   { id: "magnific",   name: "Magnific",        fuel: "fuel_credits",       perMovie: 520,  perMovieLabel: "≈ 520" },
 ];
-const FUEL_DEFAULTS = { deepseek: 5, anthropic: 10, xai: 10, elevenlabs: 100000, minimax: 0, zzai: 15, magnific: 0 };
+const FUEL_DEFAULTS = { deepseek: 5, anthropic: 10, xai: 10, elevenlabs: 100000, minimax: 0, heygen: 0, zzai: 15, magnific: 0 };
 
 let FREE_MODE = localStorage.getItem("ad_free_mode") === "1";
 /* Actual logged spend of the last generated package, per provider, in
@@ -280,7 +281,7 @@ en: {
   calc_sample_free:"Sample photo: $0 — Magnific free route. Paid 4K images only when you tap for them.",
   calc_next:"＋$2 more → {u}",
   calc_next_extend:"{s} more of movie at this plan's quality",
-  calc_next_heroes:"hero shots {a} → {b}",
+  calc_next_heroes:"Plan 3 shots {a} → {b}",
   calc_next_all:"every shot {a} → {b}",
   calc_next_voice:"voices upgrade to {v}",
   calc_next_faces:"faces / lip sync for {s} of the movie",
@@ -291,7 +292,7 @@ en: {
   calc_faces_no:"Not included at this budget (cheapest ≈ $1.00/min)",
   calc_img_free:"Dreamina free (≈120 credits/day) · Magnific free route",
   calc_bridge:"Subscription bridge",
-  calc_heroes:"heroes",
+  calc_heroes:"Plan 3",
   calc_rest:"rest",
   calc_plan_free:"$0 FREE — Chain Mode",
   calc_free_video:"Google Flow free credits · Chain Mode — {n} clips of ≤10s",
@@ -487,7 +488,7 @@ es: {
   calc_sample_free:"Foto de muestra: $0 — ruta gratis de Magnific. Imágenes 4K pagadas solo cuando las pides.",
   calc_next:"＋$2 más → {u}",
   calc_next_extend:"{s} más de película con la calidad de este plan",
-  calc_next_heroes:"tomas héroe {a} → {b}",
+  calc_next_heroes:"tomas Plan 3 {a} → {b}",
   calc_next_all:"todas las tomas {a} → {b}",
   calc_next_voice:"voces mejoran a {v}",
   calc_next_faces:"caras / lip sync para {s} de la película",
@@ -498,7 +499,7 @@ es: {
   calc_faces_no:"No incluido con este presupuesto (lo más barato ≈ $1.00/min)",
   calc_img_free:"Dreamina gratis (≈120 créditos/día) · Ruta gratis de Magnific",
   calc_bridge:"Puente de suscripción",
-  calc_heroes:"héroes",
+  calc_heroes:"Plan 3",
   calc_rest:"resto",
   calc_plan_free:"$0 GRATIS — Modo Cadena",
   calc_free_video:"Créditos gratis de Google Flow · Modo Cadena — {n} clips de ≤10s",
@@ -694,7 +695,7 @@ pt: {
   calc_sample_free:"Foto de amostra: $0 — rota grátis da Magnific. Imagens 4K pagas só quando você pede.",
   calc_next:"＋$2 a mais → {u}",
   calc_next_extend:"mais {s} de filme na qualidade deste plano",
-  calc_next_heroes:"cenas herói {a} → {b}",
+  calc_next_heroes:"cenas Plano 3 {a} → {b}",
   calc_next_all:"todas as cenas {a} → {b}",
   calc_next_voice:"vozes sobem para {v}",
   calc_next_faces:"rostos / lip sync para {s} do filme",
@@ -705,7 +706,7 @@ pt: {
   calc_faces_no:"Não incluído neste orçamento (o mais barato ≈ $1.00/min)",
   calc_img_free:"Dreamina grátis (≈120 créditos/dia) · Rota grátis da Magnific",
   calc_bridge:"Ponte de assinatura",
-  calc_heroes:"heróis",
+  calc_heroes:"Plano 3",
   calc_rest:"resto",
   calc_plan_free:"$0 GRÁTIS — Modo Corrente",
   calc_free_video:"Créditos grátis do Google Flow · Modo Corrente — {n} clipes de ≤10s",
@@ -759,7 +760,7 @@ en: {
   route_title:"Free or Paid?", route_sub:"Same script, two roads. Free is ready to go — tap Paid only if you want the best-looking version.",
   route_free_name:"FREE", route_paid_name:"PAID — Best quality",
   route_free_look:"Clean draft look, up to 720p, built from short chained clips. Slower (daily free credits), costs nothing.",
-  route_paid_look:"The best-looking version: true 1080p hero shots, premium voices, fastest render.",
+  route_paid_look:"The best-looking version: true 1080p Plan 3 shots, premium voices, fastest render.",
   route_pick_sel:"Selected", route_pick_tap:"Tap to choose",
   route_cont_free:"Continue — FREE $0", route_cont_paid:"Continue — PAID ≈ {x}",
   route_badge_free:"FREE $0", route_badge_paid:"PAID ≈ {x}", route_bridge_short:"Subscription bridge",
@@ -806,7 +807,7 @@ es: {
   route_title:"¿Gratis o Pagado?", route_sub:"El mismo guion, dos caminos. Gratis ya está listo — toca Pagado solo si quieres la versión más bonita.",
   route_free_name:"GRATIS", route_paid_name:"PAGADO — Mejor calidad",
   route_free_look:"Aspecto de borrador limpio, hasta 720p, hecho con clips cortos encadenados. Más lento (créditos gratis diarios), cuesta cero.",
-  route_paid_look:"La versión más bonita: tomas héroe en 1080p real, voces premium, render más rápido.",
+  route_paid_look:"La versión más bonita: tomas Plan 3 en 1080p real, voces premium, render más rápido.",
   route_pick_sel:"Seleccionado", route_pick_tap:"Toca para elegir",
   route_cont_free:"Continuar — GRATIS $0", route_cont_paid:"Continuar — PAGADO ≈ {x}",
   route_badge_free:"GRATIS $0", route_badge_paid:"PAGADO ≈ {x}", route_bridge_short:"Puente de suscripción",
@@ -853,7 +854,7 @@ pt: {
   route_title:"Grátis ou Pago?", route_sub:"O mesmo roteiro, dois caminhos. O grátis já está pronto — toque em Pago só se quiser a versão mais bonita.",
   route_free_name:"GRÁTIS", route_paid_name:"PAGO — Melhor qualidade",
   route_free_look:"Visual de rascunho limpo, até 720p, feito de clipes curtos encadeados. Mais lento (créditos grátis diários), custa zero.",
-  route_paid_look:"A versão mais bonita: cenas hero em 1080p real, vozes premium, render mais rápido.",
+  route_paid_look:"A versão mais bonita: cenas Plano 3 em 1080p real, vozes premium, render mais rápido.",
   route_pick_sel:"Selecionado", route_pick_tap:"Toque para escolher",
   route_cont_free:"Continuar — GRÁTIS $0", route_cont_paid:"Continuar — PAGO ≈ {x}",
   route_badge_free:"GRÁTIS $0", route_badge_paid:"PAGO ≈ {x}", route_bridge_short:"Ponte de assinatura",
@@ -1523,7 +1524,7 @@ en: {
   cutfx_t:"cut-fx — 559 transitions", cutfx_d:"Python library of 559 named transitions — morph, dissolve and more — GPU-accelerated.", cutfx_use:"Machine Room — the Cut Room's transition pack.",
   gmic_t:"G'MIC — image framework + morphs", gmic_d:"Open-source image framework; its morph_video command streams morphing between two videos.", gmic_use:"Machine Room — morphs between clips, local.",
   opendirector_t:"OpenDirector — local video harness", opendirector_d:"Local-first multimodal video harness: assets, versions, timeline and MP4 export.", opendirector_use:"Machine Room — reference harness, study for our Cut Room.",
-  hunyuan15_t:"HunyuanVideo 1.5 — local hero model", hunyuan15_d:"Top-quality open video model for local generation, from Tencent.", hunyuan15_use:"Machine Room — local hero shots on your GPU.",
+  hunyuan15_t:"HunyuanVideo 1.5 — local top model", hunyuan15_d:"Top-quality open video model for local generation, from Tencent.", hunyuan15_use:"Machine Room — local best shots on your GPU.",
   ltx23_t:"LTX-2.3 Transition LoRA", ltx23_d:"Transition model for first-to-last-frame transformations — the clip ends exactly where the next begins.", ltx23_use:"Machine Room — first frame to last frame, clean joins.",
 },
 es: {
@@ -1533,7 +1534,7 @@ es: {
   cutfx_t:"cut-fx — 559 transiciones", cutfx_d:"Librería Python de 559 transiciones con nombre — morph, disolvencia y más — acelerada por GPU.", cutfx_use:"Sala de máquinas — el pack de transiciones del Cut Room.",
   gmic_t:"G'MIC — framework de imagen + morphs", gmic_d:"Framework de imagen open-source; su comando morph_video genera morphing en flujo entre dos videos.", gmic_use:"Sala de máquinas — morphs entre clips, local.",
   opendirector_t:"OpenDirector — harness de video local", opendirector_d:"Harness de video multimodal local primero: activos, versiones, línea de tiempo y exportación MP4.", opendirector_use:"Sala de máquinas — harness de referencia, estudio para nuestro Cut Room.",
-  hunyuan15_t:"HunyuanVideo 1.5 — modelo héroe local", hunyuan15_d:"Modelo de video abierto de máxima calidad para generación local, de Tencent.", hunyuan15_use:"Sala de máquinas — tomas héroe locales en tu GPU.",
+  hunyuan15_t:"HunyuanVideo 1.5 — modelo top local", hunyuan15_d:"Modelo de video abierto de máxima calidad para generación local, de Tencent.", hunyuan15_use:"Sala de máquinas — las mejores tomas locales en tu GPU.",
   ltx23_t:"LTX-2.3 Transition LoRA", ltx23_d:"Modelo de transición para transformaciones de primer a último frame — el clip termina exactamente donde empieza el siguiente.", ltx23_use:"Sala de máquinas — del primer frame al último, uniones limpias.",
 },
 pt: {
@@ -1543,7 +1544,7 @@ pt: {
   cutfx_t:"cut-fx — 559 transições", cutfx_d:"Biblioteca Python de 559 transições nomeadas — morph, dissolve e mais — acelerada por GPU.", cutfx_use:"Sala de máquinas — o pack de transições do Cut Room.",
   gmic_t:"G'MIC — framework de imagem + morphs", gmic_d:"Framework de imagem open-source; seu comando morph_video gera morphing em fluxo entre dois vídeos.", gmic_use:"Sala de máquinas — morphs entre clipes, local.",
   opendirector_t:"OpenDirector — harness de vídeo local", opendirector_d:"Harness de vídeo multimodal local primeiro: ativos, versões, linha do tempo e exportação MP4.", opendirector_use:"Sala de máquinas — harness de referência, estudo para o nosso Cut Room.",
-  hunyuan15_t:"HunyuanVideo 1.5 — modelo herói local", hunyuan15_d:"Modelo de vídeo aberto de máxima qualidade para geração local, da Tencent.", hunyuan15_use:"Sala de máquinas — cenas herói locais na sua GPU.",
+  hunyuan15_t:"HunyuanVideo 1.5 — modelo top local", hunyuan15_d:"Modelo de vídeo aberto de máxima qualidade para geração local, da Tencent.", hunyuan15_use:"Sala de máquinas — as melhores cenas locais na sua GPU.",
   ltx23_t:"LTX-2.3 Transition LoRA", ltx23_d:"Modelo de transição para transformações do primeiro ao último frame — o clipe termina exatamente onde o próximo começa.", ltx23_use:"Sala de máquinas — do primeiro frame ao último, junções limpas.",
 },
 };
@@ -1559,7 +1560,7 @@ function applyLang() {
   document.documentElement.lang = LANG;
 }
 document.querySelectorAll(".lang-btn").forEach(b =>
-  b.addEventListener("click", () => { LANG = b.dataset.lang; localStorage.setItem("ad_lang", LANG); applyLang(); buildKeysList(); renderBridges(); renderFreeTeam(); renderStyle(); applyFreeMode(); renderGauges(); renderPrep(); renderChain(); renderCutRoom(); paintTheater(); renderCategoryPicker(); renderTemplates(); renderRoad(); renderContinue(); renderScript(); renderRoute(); renderLibrary(); renderImageResult(); }));
+  b.addEventListener("click", () => { LANG = b.dataset.lang; localStorage.setItem("ad_lang", LANG); applyLang(); buildKeysList(); renderBridges(); renderFreeTeam(); renderStyle(); applyFreeMode(); renderGauges(); renderPrep(); renderChain(); renderCutRoom(); paintTheater(); renderCategoryPicker(); renderTemplates(); renderRoad(); renderContinue(); renderScript(); renderRoute(); renderLibrary(); renderImageResult(); renderConsoleFF(); renderFreeGaugeBoard(); }));
 
 /* ============================ NAV ============================ */
 let currentScreen = "home";
@@ -1978,6 +1979,17 @@ for (const id of ["free-toggle", "free-toggle-settings"]) {
   if (el) el.addEventListener("change", () => setFreeMode(el.checked));
 }
 document.getElementById("dur-select").addEventListener("change", renderJobCards);
+document.getElementById("dur-select").addEventListener("change", renderDurInsight);
+/* theater17: the Format dropdown IS the type picker — all 8 types
+   live there too, and picking one drives the same category state
+   as the Create cards. */
+document.getElementById("fmt-select").addEventListener("change", (e) => {
+  const c = CATEGORIES.find(x => x.id === e.target.value);
+  if (!c) return;
+  journey.category = c.id; saveJourney();
+  const dur = document.getElementById("dur-select"); if (dur) dur.value = String(c.dur);
+  renderCategoryPicker(); renderJobCards();
+});
 
 /* ==================== CREDIT FUEL GAUGE ==================== */
 function fuelBalance(id) {
@@ -2013,6 +2025,7 @@ function renderGauge(wrap, editable) {
     const left = bal > 0 ? Math.floor(bal / f.perMovie) : 0;
     return `<div class="fuel-row">
       <span class="fname">${f.name}</span> <span class="badge">${t(f.fuel)}</span>${f.note ? ` <span class="badge gold">${f.note}</span>` : ""}
+      <div class="fuel-insight">${t("fueld_" + f.id)}</div>
       <div class="cols">
         <span>${t("fuel_per_movie")}: <strong>${f.perMovieLabel}</strong></span>
         <span>${t("fuel_pct")}: <strong>${pct === null ? "—" : pct.toFixed(pct < 1 ? 2 : 1) + "%"}</strong></span>
@@ -2840,6 +2853,7 @@ function startDemo() {
   showPoster();
   renderStrip();
   studioMoney();
+  renderConsoleFF();
   studioControls();
   feedLine(`${ic("clapper")} <strong>${esc(studioPkg().title || "")}</strong> · ${studio.steps.length} steps · ${money(studio.planned)}`);
   tickStep();
@@ -3980,7 +3994,7 @@ const DOORS = [
 const CATEGORIES = [
   { id: "trailer",   icon: "clapper", fmt: "trailer", dur: 30, aspect: "16:9", shot: [3, 4], scenes: [3, 3, 2] },
   { id: "short",     icon: "film",    fmt: "short",   dur: 60, aspect: "16:9", shot: [4, 6], scenes: [3, 3, 3] },
-  { id: "scene",     icon: "camera",  fmt: "short",   dur: 90, aspect: "16:9", shot: [5, 8], scenes: [4, 4, 3] },
+  { id: "scene",     icon: "camera",  fmt: "short",   dur: 120, aspect: "16:9", shot: [5, 8], scenes: [4, 4, 3] },
   { id: "animation", icon: "spark",   fmt: "short",   dur: 30, aspect: "16:9", shot: [3, 4], scenes: [3, 3, 2], style: "animated" },
   { id: "social",    icon: "phone",   fmt: "short",   dur: 30, aspect: "9:16", shot: [2, 3], scenes: [3, 3, 3] },
   { id: "ad",        icon: "mega",    fmt: "ad",      dur: 30, aspect: "16:9", shot: [3, 4], scenes: [3, 2, 2] },
@@ -4579,12 +4593,12 @@ function renderCategoryPicker() {
   wrap.innerHTML = `<div class="door-grid">${DOORS.map(dr =>
     `<button type="button" class="door-card ${d === dr.id ? "sel" : ""}" data-door="${dr.id}">${ic(dr.icon)}<span>${t("door_" + dr.id)}</span></button>`).join("")}</div>` +
     (d === "video" ? `<div class="create-grid">${CATEGORIES.map(c =>
-      `<button type="button" class="create-card ${journey.category === c.id ? "sel" : ""}" data-cat="${c.id}">${ic(c.icon)}<span>${t("cat_" + c.id)}</span><span class="create-aspect">${c.aspect}</span></button>`).join("")}</div>` : "");
+      `<button type="button" class="create-card ${journey.category === c.id ? "sel" : ""}" data-cat="${c.id}">${ic(c.icon)}<span>${t("cat_" + c.id)}</span><span class="create-sub">${t("catd_" + c.id)}</span><span class="create-aspect">${c.aspect}</span>${c.id === ezRecType() ? ezRecTag() : ""}</button>`).join("")}</div>` : "");
   wrap.querySelectorAll("[data-door]").forEach(b => b.addEventListener("click", () => switchDoor(b.dataset.door)));
   wrap.querySelectorAll("[data-cat]").forEach(b => b.addEventListener("click", () => {
     journey.category = b.dataset.cat; saveJourney();
     const cat = catDef();
-    const fmt = document.getElementById("fmt-select"); if (fmt) fmt.value = cat.fmt;
+    const fmt = document.getElementById("fmt-select"); if (fmt) fmt.value = cat.id;
     const dur = document.getElementById("dur-select"); if (dur) dur.value = String(cat.dur);
     renderCategoryPicker(); renderJobCards();
   }));
@@ -4592,6 +4606,7 @@ function renderCategoryPicker() {
   if (fmtRow) fmtRow.style.display = d === "video" ? "" : "none";
   const genSpan = document.querySelector("#generate-btn span");
   if (genSpan) genSpan.textContent = d === "photo" ? t("img_create") : d === "presentation" ? t("deck_continue") : t("generate");
+  renderDurInsight();
   renderBrief();
   renderFixSection();
 }
@@ -4607,9 +4622,9 @@ function deriveTitle(idea) {
   return { title: (tw.join(" ") || "The Moment").toUpperCase(), kw: words[0] || "the moment", words };
 }
 const SIM_LOGLINE = {
-  en: (s) => `One idea, fully staged: "${s}" — a hero, a turn, and a final image nobody forgets.`,
-  es: (s) => `Una idea, puesta en escena por completo: "${s}" — un héroe, un giro y una imagen final que nadie olvida.`,
-  pt: (s) => `Uma ideia, encenada por completo: "${s}" — um herói, uma virada e uma imagem final que ninguém esquece.`,
+  en: (s) => `One idea, fully staged: "${s}" — a lead, a turn, and a final image nobody forgets.`,
+  es: (s) => `Una idea, puesta en escena por completo: "${s}" — un protagonista, un giro y una imagen final que nadie olvida.`,
+  pt: (s) => `Uma ideia, encenada por completo: "${s}" — um protagonista, uma virada e uma imagem final que ninguém esquece.`,
 };
 function simulatePackage(idea) {
   const cat = catDef();
@@ -4901,6 +4916,7 @@ function renderRoute() {
     <div class="route-card free ${sel === "free" ? "sel" : ""}" data-route-pick="free" role="button" tabindex="0">
       <div class="route-head"><span class="route-name">${t("route_free_name")}</span><span class="route-price">$0.00</span></div>
       <p class="route-look">${t("route_free_look")}</p>
+      <p class="route-look qual-insight"><strong>${t("lad_better")} · 720p</strong> — ${t("qd_better")}</p>
       <label class="field-label">${t("route_tools_h")}</label>
       <div class="route-lines">
         ${line(t("cat_image"), t("calc_img_free"))}
@@ -4916,6 +4932,7 @@ function renderRoute() {
     </div>
     <div class="route-card paid ${sel === "paid" ? "sel" : ""}" data-route-pick="paid" role="button" tabindex="0">
       <div class="route-head"><span class="route-name">${t("route_final_name")}</span><span class="route-price">≈ ${money(est)}</span></div>
+      <p class="route-look qual-insight"><strong>${t("lad_hero")} · 1080p–4K</strong> — ${t("qd_hero")}</p>
       <p class="route-look">${t("route_final_rates")}</p>
       <p class="route-look">${t("route_final_note")}</p>
       <label class="field-label">${t("route_tools_h")}</label>
@@ -5201,6 +5218,7 @@ function renderImageResult() {
       <label class="field-label" style="margin-top:0">${t("img_prompt_used")}</label>
       <p class="image-prompt-used">${esc(currentImage.prompt || "")}</p>
       <p class="meta">${currentImage.route === "paid" ? t("route_badge_paid").replace("{x}", money(IMG_PAID_COST)) : t("route_badge_free")} · ${t("img_saved")}</p>
+      ${currentImage.route === "paid" ? "" : ffStrip(["pollinations", "dreamina"])}
     </div>`;
 }
 
@@ -5899,7 +5917,7 @@ function applyTemplate(id) {
   if (tp.cat) {
     journey.category = tp.cat; saveJourney();
     const cat = catDef();
-    const fmt = document.getElementById("fmt-select"); if (fmt) fmt.value = cat.fmt;
+    const fmt = document.getElementById("fmt-select"); if (fmt) fmt.value = cat.id;
     const dur = document.getElementById("dur-select"); if (dur) dur.value = String(cat.dur);
   }
   /* A template is a fresh start for that door: its own idea text,
@@ -6062,11 +6080,13 @@ function freeUse(id, n) {
   else if (s.period === "d30") {
     const stale = !r.start || ((Date.parse(ffDayKey()) - Date.parse(r.start)) / 86400000) >= 30;
     if (stale) { r.start = ffDayKey(); r.used = 0; }
-  } else if (s.period === "pool" || s.period === "starter") { /* persistent pool — no daily reset */ }
+  } else if (s.period === "pool" || s.period === "starter") { /* persistent pool — no daily reset */
+    if (s.period === "pool" && !r.start) r.start = ffDayKey(); /* theater17: anchor the 90-day renewal date */
+  }
   else if (r.d !== ffDayKey()) { r.d = ffDayKey(); r.used = 0; }
   r.used = (r.used || 0) + n;
   try { localStorage.setItem("ad_freeuse_" + id, JSON.stringify(r)); } catch { /* quota */ }
-  renderFreeTeam(); renderRoute(); renderJobCards();
+  renderFreeTeam(); renderRoute(); renderJobCards(); renderConsoleFF();
 }
 function ffState(id) {
   const s = FREE_FUEL[id]; if (!s) return null;
@@ -6094,6 +6114,41 @@ function ffNote(id) {
   if (s.kind === "machine") return t("ff_machine_note");
   return t("ff_counted");
 }
+/* theater17 — the renewal line, computed from the engine's real
+   cycle on the New York calendar: daily engines renew tomorrow
+   at midnight, monthly engines on the 1st, the rolling 30-day
+   window counts down from its start, the 90-day pool names its
+   renewal date, starter pools never renew, and uncapped engines
+   are always full. Tier-only engines publish no cycle — no line. */
+function ffFmtDate(y, m, d) {
+  const loc = LANG === "es" ? "es-ES" : LANG === "pt" ? "pt-BR" : "en-US";
+  return new Intl.DateTimeFormat(loc, { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(y, m - 1, d)));
+}
+function ffRenewText(id) {
+  const s = FREE_FUEL[id]; if (!s) return "";
+  const st = ffState(id);
+  if (st.mode === "tier") return "";
+  if (st.mode !== "cap") return t("ff_renews_nocap");
+  const [y, m, d] = ffDayKey().split("-").map(Number);
+  if (s.period === "month") return t("ff_renews_month").replace("{date}", ffFmtDate(m === 12 ? y + 1 : y, m === 12 ? 1 : m + 1, 1));
+  if (s.period === "d30") {
+    const r = ffRead(id);
+    let n = 30;
+    if (r && r.start) {
+      const el = Math.floor((Date.parse(ffDayKey()) - Date.parse(r.start)) / 86400000);
+      if (el >= 0 && el < 30) n = 30 - el;
+    }
+    return t(n === 1 ? "ff_renews_d30_1" : "ff_renews_d30").replace("{n}", n);
+  }
+  if (s.period === "pool") {
+    const r = ffRead(id);
+    const base = (r && r.start) ? Date.parse(r.start) : Date.parse(ffDayKey());
+    const dt = new Date(base + 90 * 86400000);
+    return t("ff_renews_pool").replace("{date}", ffFmtDate(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate()));
+  }
+  if (s.period === "starter") return t("ff_renews_starter");
+  return t("ff_renews_day");
+}
 function freeThermoHTML(id, size) {
   const s = FREE_FUEL[id]; if (!s) return "";
   const st = ffState(id);
@@ -6103,15 +6158,26 @@ function freeThermoHTML(id, size) {
   const low = st.mode === "cap" && pct < 25;
   const extras = [s.note ? t(s.note) : "", s.period === "pool" ? t("ff_qwen_pool") : ""].filter(Boolean).join(" · ");
   const miniNote = [s.micro ? t(s.micro) : "", extras].filter(Boolean).join(" · ");
+  const renew = ffRenewText(id);
   return `<div class="thermo ${mini ? "mini" : ""}">
     <span class="thermo-bulb"></span>
     <span class="thermo-track"><i class="${low ? "low" : ""}" style="width:${pct}%"></i></span>
     <span class="thermo-txt">${esc(ffLeftText(id))}</span>
     ${mini ? (miniNote ? `<span class="thermo-note">${esc(miniNote)}</span>` : "") : `<span class="thermo-note">${esc(ffNote(id))}${extras ? " · " + esc(extras) : ""}</span>`}
+    ${renew ? `<span class="thermo-renew">${esc(renew)}</span>` : ""}
   </div>`;
 }
 function ffStrip(ids) {
   return `<div class="ff-strip">${ids.map(id => `<div class="ff-strip-row"><span class="ff-strip-name"><span>${esc(FREE_FUEL[id].name)}</span>${licBadge(id)}</span>${freeThermoHTML(id, "mini")}</div>`).join("")}</div>`;
+}
+/* theater17: the at-use gauge on the Produce console — on the
+   FREE route the engines this production drinks from sit under
+   the studio money, and freeUse() re-renders this strip the
+   moment a step consumes one, so he watches the bar move. */
+function renderConsoleFF() {
+  const el = document.getElementById("console-ff");
+  if (!el) return;
+  el.innerHTML = journeyRoute() === "free" ? ffStrip(["pollinations", "pixverse", "edgetts"]) : "";
 }
 function renderFreeGaugeBoard() {
   const el = document.getElementById("free-gauge-board");
@@ -6212,7 +6278,7 @@ function commitBrief() {
   if (b.money === "hero") { journey.route = "paid"; journey.imgRoute = "paid"; }
   journey.category = b.what; saveJourney();
   const dur = document.getElementById("dur-select");
-  if (dur && [15, 30, 60].includes(Number(b.len))) dur.value = String(b.len);
+  if (dur && LEN_OPTIONS.includes(Number(b.len))) dur.value = String(b.len);
   /* the submitted brief saves to the Prompts shelf as a Brief */
   const list = savedPrompts();
   if (!list.some(p => p.text === b.preview)) {
@@ -6259,7 +6325,7 @@ function renderBrief() {
       <p class="ba-lbl">${t("brief_f_money")}${aiB("money")}</p>${moneySeg}`
     : `
       <p class="ba-lbl">${t("brief_f_what")}${aiB("what")}</p>
-      <div class="brief-chips">${CATEGORIES.map(c => chip("what", c.id, t("cat_" + c.id), b.what === c.id)).join("")}</div>
+      <div class="brief-chips what-chips">${CATEGORIES.map(c => `<button type="button" class="brief-chip what-chip ${b.what === c.id ? "sel" : ""}" data-brief="what:${c.id}"><span class="chip-name">${t("cat_" + c.id)}${c.id === ezRecType() ? " " + ezRecTag() : ""}</span><small class="chip-sub">${t("catd_" + c.id)}</small></button>`).join("")}</div>
       <p class="ba-lbl">${t("brief_f_who")}${aiB("who")}</p>
       <div class="brief-seg">
         ${chip("whoMode", "aipick", t("brief_who_ai_b"), b.whoMode === "aipick")}
@@ -6275,10 +6341,11 @@ function renderBrief() {
       <p class="ba-lbl">${t("brief_f_look")}${aiB("style")}</p>${styleChips}
       <div class="row gap wrap">
         <span class="brief-mini">${t("brief_len")}${aiB("len")}</span>
-        ${[15, 30, 60].map(n => chip("len", n, n + "s", Number(b.len) === n)).join("")}${chip("len", "custom", t("brief_len_custom"), ![15, 30, 60].includes(Number(b.len)))}
+        ${LEN_OPTIONS.map(n => `<button type="button" class="brief-chip ${Number(b.len) === n ? "sel" : ""}" data-brief="len:${n}">${lenLabel(n)}${n === ezRecLen(b.what) ? " " + ezRecTag() : ""}</button>`).join("")}${chip("len", "custom", t("brief_len_custom"), !LEN_OPTIONS.includes(Number(b.len)))}
         <span class="brief-mini">${t("brief_size")}${aiB("size")}</span>
-        ${["9:16", "16:9", "1:1"].map(s => chip("size", s, s, b.size === s)).join("")}
+        ${["9:16", "16:9", "1:1"].map(s => `<button type="button" class="brief-chip ${b.size === s ? "sel" : ""}" data-brief="size:${s}">${s}${b.what === "ad" && s === "9:16" ? " " + ezRecTag() : ""}</button>`).join("")}
       </div>
+      ${LEN_OPTIONS.includes(Number(b.len)) ? `<p class="hint len-insight">${Number(b.len) === ezRecLen(b.what) ? ezRecTag() + " " : ""}${esc(t("lend_" + Number(b.len)))}</p>` : ""}
       <p class="ba-lbl">${t("brief_f_lang")}${aiB("lang")}</p>
       <div class="row gap wrap">${["en", "es", "pt"].map(l => chip("lang", l, l.toUpperCase(), b.lang === l)).join("")}
         <span class="cap-lock">${ic("lock")} ${t("cap_on_locked")}</span></div>
@@ -6296,7 +6363,7 @@ function renderBrief() {
   </div>`;
   syncBriefToIdea(b);
   wrap.querySelectorAll("[data-brief]").forEach(btn => btn.addEventListener("click", () => {
-    const [k, v] = btn.dataset.brief.split(":");
+    const ci = btn.dataset.brief.indexOf(":"); const k = btn.dataset.brief.slice(0, ci), v = btn.dataset.brief.slice(ci + 1);
     if (k === "len") { if (v !== "custom") { b.len = Number(v); b.ai.len = false; } }
     else if (k === "whoMode") { b.whoMode = v; b.ai.who = false; }
     else { b[k] = v; if (b.ai[k] !== undefined) b.ai[k] = false; }
@@ -6367,7 +6434,7 @@ const I18N_T14 = {
 en: {
   chain_t:"Chain frames — each clip starts from the last frame of the clip before it", chain_step:"Chain frame", chain_why:"starts from the last frame of Shot {n}",
   order_t:"THE ORDER — which engine, when", order_best:"BEST QUALITY", order_test:"FOR TESTS", order_backup:"BACKUP", order_free:"free",
-  route_final_name:"FINAL RENDER — pay per second, hero shots only",
+  route_final_name:"PLAN 3 · SUPERPOWER — pay per second, best shots only",
   route_final_rates:"HeyGen Video / Grok Imagine Lite from ~$0.02/s (480p) · Kling v3 Standard ~$0.084/s (720p) · Seedance 2.0 — top-rated for consistency",
   route_final_note:"Drafts stay free. Paid renders only the approved final.",
   chg_free_first:"Do this change FREE with {e} first",
@@ -6403,7 +6470,7 @@ en: {
 es: {
   chain_t:"Encadenar frames — cada clip empieza en el último frame del clip anterior", chain_step:"Frame encadenado", chain_why:"empieza en el último frame de la toma {n}",
   order_t:"EL ORDEN — qué motor, cuándo", order_best:"MEJOR CALIDAD", order_test:"PARA PRUEBAS", order_backup:"RESPALDO", order_free:"gratis",
-  route_final_name:"RENDER FINAL — pago por segundo, solo tomas héroe",
+  route_final_name:"PLAN 3 · SUPERPODER — pago por segundo, solo las mejores tomas",
   route_final_rates:"HeyGen Video / Grok Imagine Lite desde ~$0.02/s (480p) · Kling v3 Standard ~$0.084/s (720p) · Seedance 2.0 — el mejor en consistencia",
   route_final_note:"Los borradores siguen gratis. El pago renderiza solo el final aprobado.",
   chg_free_first:"Haz este cambio GRATIS primero con {e}",
@@ -6439,7 +6506,7 @@ es: {
 pt: {
   chain_t:"Encadear frames — cada clipe começa no último frame do clipe anterior", chain_step:"Frame encadeado", chain_why:"começa no último frame da cena {n}",
   order_t:"A ORDEM — qual motor, quando", order_best:"MELHOR QUALIDADE", order_test:"PARA TESTES", order_backup:"RESERVA", order_free:"grátis",
-  route_final_name:"RENDER FINAL — pago por segundo, só cenas herói",
+  route_final_name:"PLANO 3 · SUPERPODER — pago por segundo, só as melhores cenas",
   route_final_rates:"HeyGen Video / Grok Imagine Lite desde ~$0.02/s (480p) · Kling v3 Standard ~$0.084/s (720p) · Seedance 2.0 — o melhor em consistência",
   route_final_note:"Os rascunhos continuam grátis. O pago renderiza só o final aprovado.",
   chg_free_first:"Faça esta mudança GRÁTIS primeiro com {e}",
@@ -6520,8 +6587,8 @@ en: {
   brief_who_ph:"e.g. a woman stylist, 30s, warm smile", brief_story_ph:"e.g. a rose that blooms in reverse while the city sleeps",
   brief_st_cinematic:"Cinematic", brief_st_warm:"Warm light", brief_st_neon:"Neon night", brief_st_docu:"Documentary", brief_st_luxury:"Luxury gold", brief_st_clean:"Clean bright",
   brief_len:"Length", brief_len_custom:"Custom", brief_size:"Size",
-  brief_money_free:"FREE", brief_money_hero:"HERO", brief_money_both:"Show me both",
-  brief_m_free:"Route: FREE only.", brief_m_hero:"Route: HERO — best quality, pay per second.", brief_m_both:"Route: show me both.",
+  brief_money_free:"FREE", brief_money_hero:"SUPERPOWER", brief_money_both:"Show me both",
+  brief_m_free:"Route: FREE only.", brief_m_hero:"Route: SUPERPOWER — best quality, pay per second.", brief_m_both:"Route: show me both.",
   brief_ai:"EZ picked this for you", brief_preview_t:"YOUR COMMAND — the sentence that runs (edit it if you want)", brief_reset:"Rebuild from the fields",
   brief_badge:"BRIEF", brief_saved:"Submitting saves this Brief to your Prompts shelf.",
 },
@@ -6534,8 +6601,8 @@ es: {
   brief_who_ph:"ej. una estilista, 30 años, sonrisa cálida", brief_story_ph:"ej. una rosa que florece al revés mientras la ciudad duerme",
   brief_st_cinematic:"Cinematográfico", brief_st_warm:"Luz cálida", brief_st_neon:"Noche neón", brief_st_docu:"Documental", brief_st_luxury:"Oro de lujo", brief_st_clean:"Limpio y brillante",
   brief_len:"Duración", brief_len_custom:"Personalizado", brief_size:"Tamaño",
-  brief_money_free:"GRATIS", brief_money_hero:"HÉROE", brief_money_both:"Muéstrame ambos",
-  brief_m_free:"Ruta: solo GRATIS.", brief_m_hero:"Ruta: HÉROE — mejor calidad, pago por segundo.", brief_m_both:"Ruta: muéstrame ambas.",
+  brief_money_free:"GRATIS", brief_money_hero:"SUPERPODER", brief_money_both:"Muéstrame ambos",
+  brief_m_free:"Ruta: solo GRATIS.", brief_m_hero:"Ruta: SUPERPODER — mejor calidad, pago por segundo.", brief_m_both:"Ruta: muéstrame ambas.",
   brief_ai:"EZ lo eligió para ti", brief_preview_t:"TU COMANDO — la frase que se ejecuta (edítala si quieres)", brief_reset:"Reconstruir desde los campos",
   brief_badge:"BRIEF", brief_saved:"Al enviar, este Brief se guarda en tu estante de Prompts.",
 },
@@ -6548,8 +6615,8 @@ pt: {
   brief_who_ph:"ex. uma cabeleireira, 30 anos, sorriso quente", brief_story_ph:"ex. uma rosa que floresce ao contrário enquanto a cidade dorme",
   brief_st_cinematic:"Cinematográfico", brief_st_warm:"Luz quente", brief_st_neon:"Noite neon", brief_st_docu:"Documentário", brief_st_luxury:"Ouro de luxo", brief_st_clean:"Limpo e brilhante",
   brief_len:"Duração", brief_len_custom:"Personalizado", brief_size:"Tamanho",
-  brief_money_free:"GRÁTIS", brief_money_hero:"HERÓI", brief_money_both:"Me mostre os dois",
-  brief_m_free:"Rota: só GRÁTIS.", brief_m_hero:"Rota: HERÓI — melhor qualidade, pago por segundo.", brief_m_both:"Rota: me mostre as duas.",
+  brief_money_free:"GRÁTIS", brief_money_hero:"SUPERPODER", brief_money_both:"Me mostre os dois",
+  brief_m_free:"Rota: só GRÁTIS.", brief_m_hero:"Rota: SUPERPODER — melhor qualidade, pago por segundo.", brief_m_both:"Rota: me mostre as duas.",
   brief_ai:"EZ escolheu para você", brief_preview_t:"SEU COMANDO — a frase que roda (edite se quiser)", brief_reset:"Reconstruir dos campos",
   brief_badge:"BRIEF", brief_saved:"Ao enviar, este Brief salva na sua prateleira de Prompts.",
 },
@@ -7508,9 +7575,69 @@ function ezWalkNext() {
   }
   ezWalkAsk();
 }
+/* theater17: EZ is FULL BODY and MOVABLE. The floating EZ shows
+   his whole figure (the tall portrait, presented as a rounded
+   card — the black portrait background reads as the card). He
+   can be dragged anywhere on screen; on release he SNAPS to the
+   nearest side edge, and if he was pushed fully to an edge he
+   PARKS — sliding mostly off-screen with a slim sliver showing.
+   A tap on the sliver brings him back; a tap anywhere else on
+   him (movement under the drag threshold) opens his voice sheet.
+   His spot persists in localStorage ad_ez_pos. */
+const ezPos = { x: null, y: null, side: "right", parked: false };
+function ezFabSave() { try { localStorage.setItem("ad_ez_pos", JSON.stringify(ezPos)); } catch { /* ignore */ } }
+function ezFabLoad() {
+  try { const p = JSON.parse(localStorage.getItem("ad_ez_pos") || "null"); if (p && typeof p.x === "number") Object.assign(ezPos, p); } catch { /* fresh */ }
+}
+function ezFabPlace() {
+  const fab = document.getElementById("ez-fab"); if (!fab) return;
+  const w = fab.offsetWidth || 96, h = fab.offsetHeight || 208;
+  if (ezPos.x === null) { ezPos.x = window.innerWidth - w - 14; ezPos.y = window.innerHeight - h - 86; }
+  ezPos.x = Math.max(0, Math.min(window.innerWidth - w, ezPos.x));
+  ezPos.y = Math.max(6, Math.min(window.innerHeight - h - 6, ezPos.y));
+  fab.style.left = ezPos.x + "px"; fab.style.top = ezPos.y + "px";
+  fab.style.right = "auto"; fab.style.bottom = "auto";
+  fab.classList.toggle("parked-l", !!(ezPos.parked && ezPos.side === "left"));
+  fab.classList.toggle("parked-r", !!(ezPos.parked && ezPos.side !== "left"));
+}
+function ezFabInit() {
+  const fab = document.getElementById("ez-fab"); if (!fab) return;
+  ezFabLoad(); ezFabPlace();
+  let drag = null;
+  fab.addEventListener("pointerdown", (e) => {
+    drag = { sx: e.clientX, sy: e.clientY, ox: ezPos.x, oy: ezPos.y, moved: false };
+    try { fab.setPointerCapture(e.pointerId); } catch { /* mouse fine without */ }
+  });
+  fab.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+    if (!drag.moved && Math.hypot(dx, dy) < 9) return;
+    if (!drag.moved) { drag.moved = true; fab.classList.add("dragging"); fab.classList.remove("parked-l", "parked-r"); }
+    const w = fab.offsetWidth, h = fab.offsetHeight;
+    ezPos.x = Math.max(-w * 0.4, Math.min(window.innerWidth - w * 0.6, drag.ox + dx));
+    ezPos.y = Math.max(4, Math.min(window.innerHeight - h - 4, drag.oy + dy));
+    fab.style.left = ezPos.x + "px"; fab.style.top = ezPos.y + "px";
+  });
+  fab.addEventListener("pointerup", (e) => {
+    if (!drag) return;
+    const wasDrag = drag.moved; drag = null;
+    fab.classList.remove("dragging");
+    if (!wasDrag) {
+      if (ezPos.parked) { ezPos.parked = false; ezFabPlace(); ezFabSave(); }
+      else if (ez.open) ezClose(); else ezOpen();
+      return;
+    }
+    const w = fab.offsetWidth;
+    ezPos.side = (ezPos.x + w / 2) < window.innerWidth / 2 ? "left" : "right";
+    ezPos.parked = e.clientX <= 26 || e.clientX >= window.innerWidth - 26;
+    ezPos.x = ezPos.side === "left" ? 4 : window.innerWidth - w - 4;
+    ezFabPlace(); ezFabSave();
+  });
+  fab.addEventListener("pointercancel", () => { drag = null; fab.classList.remove("dragging"); ezFabPlace(); });
+  window.addEventListener("resize", () => ezFabPlace());
+}
 function wireEZ() {
-  const fab = document.getElementById("ez-fab");
-  if (fab) fab.addEventListener("click", () => { ez.open ? ezClose() : ezOpen(); });
+  ezFabInit();
   const close = document.getElementById("ez-close");
   if (close) close.addEventListener("click", ezClose);
   const stop = document.getElementById("ez-stop");
@@ -7540,8 +7667,8 @@ en: {
   rules_t:"Director's Rules — your standing orders", rules_chip:"Rules: {x}/8 applied", rules_all:"All 8 rules applied", rules_off_q:"This breaks a Director's Rule. Turn it off anyway?",
   rule_captions:"Captions always on", rule_voicefirst:"Voice first, lips follow", rule_oneface:"One face per character", rule_hook3:"Hook in the first 3 seconds", rule_dlgfit:"Dialogue fits the shot", rule_freefirst:"Free first — price before spend", rule_noautosend:"No auto-send (tap-to-send)", rule_licence:"Show the licence badge",
   recipe_rules:"Director's Rules",
-  qc_t:"Auto-QC", qc_face:"Face match", qc_lip:"Lip-sync", qc_dlg:"Dialogue fits", qc_hook:"Hook timing", qc_lic:"Licence safe", qc_pass:"PASS", qc_fail:"FAIL", qc_reroll_free:"Re-roll — FREE", qc_reroll_hero:"Re-roll — Hero", qc_fixed:"Re-rolled with {e} — QC pass", qc_summary:"Auto-QC: {a}/{b} shots pass every check",
-  lad_t:"Quality ladder", lad_draft:"DRAFT", lad_better:"BETTER", lad_hero:"HERO", lad_cur:"current",
+  qc_t:"Auto-QC", qc_face:"Face match", qc_lip:"Lip-sync", qc_dlg:"Dialogue fits", qc_hook:"Hook timing", qc_lic:"Licence safe", qc_pass:"PASS", qc_fail:"FAIL", qc_reroll_free:"Re-roll — FREE", qc_reroll_hero:"Re-roll — Superpower", qc_fixed:"Re-rolled with {e} — QC pass", qc_summary:"Auto-QC: {a}/{b} shots pass every check",
+  lad_t:"Quality plans", lad_draft:"PLAN 1 — Free Draft", lad_better:"PLAN 2 — Better", lad_hero:"PLAN 3 — SUPERPOWER", lad_cur:"current",
   dir_t:"Director", dir_cam:"Camera", dir_lens:"Lens", dir_end:"End frame", dir_ai:"AI Pick",
   cam_static:"Static", cam_push:"Slow push-in", cam_orbit:"Orbit", cam_whip:"Whip pan", cam_crane:"Crane up", cam_hand:"Handheld", cam_dolly:"Dolly zoom",
   fix_t:"Upload-and-Fix", fix_d:"Bring real footage. Pick the fixes. A 'Fixed' copy lands in your Library with its Recipe.", fix_pick:"Choose a video file", fix_loaded:"Loaded: {n}", fix_go:"Fix it", fix_working:"Working — cleaning, relighting, repairing…", fix_done:"Fixed copy saved to your Library.", fix_sim:"Preview simulation — real processing arrives with wiring.",
@@ -7555,7 +7682,7 @@ en: {
   ez_open:"Ask EZ", ez_stop:"Stop", ez_type:"type instead", ez_listening:"Listening…", ez_speaking:"Speaking…", ez_heard_none:"No mic in this preview — tap a chip, or use 'type instead'.", ez_title:"EZ — your director's assistant", ez_ph:"Ask EZ…", ez_send:"Send", ez_start:"Start a creation with EZ", ez_voice_note:"EZ's free device voice — his studio voice (ElevenLabs) arrives with wiring.", ez_listen:"Listen", ez_thinking:"EZ is thinking…",
   ez_hi_home:"You're on Home — the doors are all here. Want me to walk the Brief with you?", ez_hi_script:"You're in the Script — I can check your shots, sound and captions.", ez_hi_prep:"You're in the Cast step — faces and voices lock here. Want a QC pass before Produce?", ez_hi_console:"You're in Produce — I'm watching every shot's QC as it lands.", ez_hi_cut:"You're in the Cut Room — want me to check your shots?", ez_hi_lib:"You're in the Library — everything you made, with Recipes. Want to REDO one?", ez_hi_set:"You're in Settings — your rules, keys and free fuel live here.", ez_hi_gen:"Tell me the screen or the job — I'll point you at the next step.",
   ez_sug_brief:"Walk the Brief with me", ez_sug_qc:"Check my shots", ez_sug_free:"What's free today?", ez_sug_next:"What's my next step?",
-  ez_a_qc:"QC law: face match, lip-sync, dialogue fits (seconds x 2.5), hook by second 3, licence safe. Failures re-roll FREE first — always.", ez_a_free:"Your free fuel is on the Settings board — Dreamina, PixVerse, Pollinations and the whole Free Team, counted by the app, refilled daily.", ez_a_next:"Next step: finish the Brief, approve the script, pick the FREE route, and let Auto-QC watch the shots. Hero money only touches the approved final.", ez_a_def:"Good call. Say it in one line — what are we making, who's in it, and free or hero money? Or tap 'Start a creation with EZ' and I'll ask you step by step.",
+  ez_a_qc:"QC law: face match, lip-sync, dialogue fits (seconds x 2.5), hook by second 3, licence safe. Failures re-roll FREE first — always.", ez_a_free:"Your free fuel is on the Settings board — Dreamina, PixVerse, Pollinations and the whole Free Team, counted by the app, refilled daily.", ez_a_next:"Next step: finish the Brief, approve the script, pick the FREE route, and let Auto-QC watch the shots. Plan 3 money only touches the approved final.", ez_a_def:"Good call. Say it in one line — what are we making, who's in it, and free or superpower money? Or tap 'Start a creation with EZ' and I'll ask you step by step.",
   ez_q_what:"First — WHAT are we making?", ez_q_who:"WHO is in it?", ez_q_story:"The STORY — one line. This is the only one you must answer.", ez_q_look:"The LOOK — pick a style.", ez_q_lang:"LANGUAGE for the voices and captions?", ez_q_money:"MONEY — how do we pay for this one?", ez_done_brief:"Done — your command is assembled below, in the Brief. Review it, then hit Generate.",
 },
 es: {
@@ -7563,8 +7690,8 @@ es: {
   rules_t:"Reglas del Director — tus órdenes permanentes", rules_chip:"Reglas: {x}/8 aplicadas", rules_all:"Las 8 reglas aplicadas", rules_off_q:"Esto rompe una Regla del Director. ¿Apagarla igual?",
   rule_captions:"Subtítulos siempre activos", rule_voicefirst:"Voz primero, labios después", rule_oneface:"Un rostro por personaje", rule_hook3:"Gancho en los primeros 3 segundos", rule_dlgfit:"El diálogo cabe en la toma", rule_freefirst:"Gratis primero — precio antes de gastar", rule_noautosend:"Sin envío automático (tocar para enviar)", rule_licence:"Mostrar la insignia de licencia",
   recipe_rules:"Reglas del Director",
-  qc_t:"Auto-QC", qc_face:"Rostro coincide", qc_lip:"Lip-sync", qc_dlg:"Diálogo cabe", qc_hook:"Tiempo del gancho", qc_lic:"Licencia segura", qc_pass:"PASA", qc_fail:"FALLA", qc_reroll_free:"Rehacer — GRATIS", qc_reroll_hero:"Rehacer — Héroe", qc_fixed:"Rehecho con {e} — QC pasa", qc_summary:"Auto-QC: {a}/{b} tomas pasan todo",
-  lad_t:"Escalera de calidad", lad_draft:"BORRADOR", lad_better:"MEJOR", lad_hero:"HÉROE", lad_cur:"actual",
+  qc_t:"Auto-QC", qc_face:"Rostro coincide", qc_lip:"Lip-sync", qc_dlg:"Diálogo cabe", qc_hook:"Tiempo del gancho", qc_lic:"Licencia segura", qc_pass:"PASA", qc_fail:"FALLA", qc_reroll_free:"Rehacer — GRATIS", qc_reroll_hero:"Rehacer — Superpoder", qc_fixed:"Rehecho con {e} — QC pasa", qc_summary:"Auto-QC: {a}/{b} tomas pasan todo",
+  lad_t:"Planes de calidad", lad_draft:"PLAN 1 — Borrador gratis", lad_better:"PLAN 2 — Mejor", lad_hero:"PLAN 3 — SUPERPODER", lad_cur:"actual",
   dir_t:"Director", dir_cam:"Cámara", dir_lens:"Lente", dir_end:"Frame final", dir_ai:"AI Pick",
   cam_static:"Estática", cam_push:"Push-in lento", cam_orbit:"Órbita", cam_whip:"Whip pan", cam_crane:"Grúa arriba", cam_hand:"Cámara en mano", cam_dolly:"Dolly zoom",
   fix_t:"Subir y Arreglar", fix_d:"Trae footage real. Elige los arreglos. Una copia 'Arreglada' llega a tu Biblioteca con su Receta.", fix_pick:"Elige un archivo de video", fix_loaded:"Cargado: {n}", fix_go:"Arreglarlo", fix_working:"Trabajando — limpiando, reiluminando, reparando…", fix_done:"Copia arreglada guardada en tu Biblioteca.", fix_sim:"Simulación de preview — el procesamiento real llega con el cableado.",
@@ -7578,7 +7705,7 @@ es: {
   ez_open:"Pregunta a EZ", ez_stop:"Parar", ez_type:"escribir en vez", ez_listening:"Escuchando…", ez_speaking:"Hablando…", ez_heard_none:"Sin micrófono en este preview — toca un chip, o usa 'escribir en vez'.", ez_title:"EZ — tu asistente de director", ez_ph:"Pregunta a EZ…", ez_send:"Enviar", ez_start:"Crear con EZ", ez_voice_note:"La voz gratis de dispositivo de EZ — su voz de estudio (ElevenLabs) llega con el cableado.", ez_listen:"Escuchar", ez_thinking:"EZ está pensando…",
   ez_hi_home:"Estás en Inicio — todas las puertas están aquí. ¿Recorremos el Brief juntos?", ez_hi_script:"Estás en el Guión — puedo revisar tus tomas, sonido y subtítulos.", ez_hi_prep:"Estás en el paso de Reparto — rostros y voces se fijan aquí. ¿Un pase QC antes de Producir?", ez_hi_console:"Estás en Producir — vigilo el QC de cada toma cuando llega.", ez_hi_cut:"Estás en el Cut Room — ¿reviso tus tomas?", ez_hi_lib:"Estás en la Biblioteca — todo lo que hiciste, con Recetas. ¿REHACEMOS uno?", ez_hi_set:"Estás en Ajustes — tus reglas, claves y combustible gratis viven aquí.", ez_hi_gen:"Dime la pantalla o el trabajo — te apunto al siguiente paso.",
   ez_sug_brief:"Recorrer el Brief conmigo", ez_sug_qc:"Revisa mis tomas", ez_sug_free:"¿Qué hay gratis hoy?", ez_sug_next:"¿Cuál es mi siguiente paso?",
-  ez_a_qc:"Ley QC: rostro coincide, lip-sync, diálogo que cabe (segundos x 2.5), gancho al segundo 3, licencia segura. Los fallos se rehacen GRATIS primero — siempre.", ez_a_free:"Tu combustible gratis está en el tablero de Ajustes — Dreamina, PixVerse, Pollinations y todo el Equipo Gratis, contado por la app, recargado a diario.", ez_a_next:"Siguiente paso: termina el Brief, aprueba el guión, elige la ruta GRATIS, y deja que Auto-QC vigile las tomas. El dinero héroe solo toca el final aprobado.", ez_a_def:"Buena decisión. Dilo en una línea — ¿qué hacemos, quién aparece, y dinero gratis o héroe? O toca 'Crear con EZ' y te pregunto paso a paso.",
+  ez_a_qc:"Ley QC: rostro coincide, lip-sync, diálogo que cabe (segundos x 2.5), gancho al segundo 3, licencia segura. Los fallos se rehacen GRATIS primero — siempre.", ez_a_free:"Tu combustible gratis está en el tablero de Ajustes — Dreamina, PixVerse, Pollinations y todo el Equipo Gratis, contado por la app, recargado a diario.", ez_a_next:"Siguiente paso: termina el Brief, aprueba el guión, elige la ruta GRATIS, y deja que Auto-QC vigile las tomas. El dinero Plan 3 solo toca el final aprobado.", ez_a_def:"Buena decisión. Dilo en una línea — ¿qué hacemos, quién aparece, y dinero gratis o superpoder? O toca 'Crear con EZ' y te pregunto paso a paso.",
   ez_q_what:"Primero — ¿QUÉ vamos a hacer?", ez_q_who:"¿QUIÉN aparece?", ez_q_story:"La HISTORIA — una línea. Es la única obligatoria.", ez_q_look:"El LOOK — elige un estilo.", ez_q_lang:"¿IDIOMA para voces y subtítulos?", ez_q_money:"DINERO — ¿cómo pagamos esta?",
   ez_done_brief:"Listo — tu comando está armado abajo, en el Brief. Revísalo y toca Generar.",
 },
@@ -7587,8 +7714,8 @@ pt: {
   rules_t:"Regras do Diretor — suas ordens permanentes", rules_chip:"Regras: {x}/8 aplicadas", rules_all:"As 8 regras aplicadas", rules_off_q:"Isso quebra uma Regra do Diretor. Desligar mesmo assim?",
   rule_captions:"Legendas sempre ligadas", rule_voicefirst:"Voz primeiro, lábios depois", rule_oneface:"Um rosto por personagem", rule_hook3:"Gancho nos primeiros 3 segundos", rule_dlgfit:"A fala cabe na cena", rule_freefirst:"Grátis primeiro — preço antes de gastar", rule_noautosend:"Sem envio automático (tocar para enviar)", rule_licence:"Mostrar o selo de licença",
   recipe_rules:"Regras do Diretor",
-  qc_t:"Auto-QC", qc_face:"Rosto confere", qc_lip:"Lip-sync", qc_dlg:"Fala cabe", qc_hook:"Tempo do gancho", qc_lic:"Licença segura", qc_pass:"PASSA", qc_fail:"FALHA", qc_reroll_free:"Refazer — GRÁTIS", qc_reroll_hero:"Refazer — Herói", qc_fixed:"Refeito com {e} — QC passa", qc_summary:"Auto-QC: {a}/{b} cenas passam em tudo",
-  lad_t:"Escada de qualidade", lad_draft:"RASCUNHO", lad_better:"MELHOR", lad_hero:"HERÓI", lad_cur:"atual",
+  qc_t:"Auto-QC", qc_face:"Rosto confere", qc_lip:"Lip-sync", qc_dlg:"Fala cabe", qc_hook:"Tempo do gancho", qc_lic:"Licença segura", qc_pass:"PASSA", qc_fail:"FALHA", qc_reroll_free:"Refazer — GRÁTIS", qc_reroll_hero:"Refazer — Superpoder", qc_fixed:"Refeito com {e} — QC passa", qc_summary:"Auto-QC: {a}/{b} cenas passam em tudo",
+  lad_t:"Planos de qualidade", lad_draft:"PLANO 1 — Rascunho grátis", lad_better:"PLANO 2 — Melhor", lad_hero:"PLANO 3 — SUPERPODER", lad_cur:"atual",
   dir_t:"Diretor", dir_cam:"Câmera", dir_lens:"Lente", dir_end:"Frame final", dir_ai:"AI Pick",
   cam_static:"Estática", cam_push:"Push-in lento", cam_orbit:"Órbita", cam_whip:"Whip pan", cam_crane:"Grua para cima", cam_hand:"Câmera na mão", cam_dolly:"Dolly zoom",
   fix_t:"Enviar e Corrigir", fix_d:"Traga footage real. Escolha as correções. Uma cópia 'Corrigida' cai na sua Biblioteca com a Receita.", fix_pick:"Escolha um arquivo de vídeo", fix_loaded:"Carregado: {n}", fix_go:"Corrigir", fix_working:"Trabalhando — limpando, reiluminando, reparando…", fix_done:"Cópia corrigida salva na sua Biblioteca.", fix_sim:"Simulação de preview — o processamento real chega com a fiação.",
@@ -7602,12 +7729,153 @@ pt: {
   ez_open:"Pergunte ao EZ", ez_stop:"Parar", ez_type:"digitar em vez", ez_listening:"Ouvindo…", ez_speaking:"Falando…", ez_heard_none:"Sem microfone neste preview — toque num chip, ou use 'digitar em vez'.", ez_title:"EZ — seu assistente de diretor", ez_ph:"Pergunte ao EZ…", ez_send:"Enviar", ez_start:"Criar com o EZ", ez_voice_note:"A voz grátis de dispositivo do EZ — a voz de estúdio dele (ElevenLabs) chega com a fiação.", ez_listen:"Ouvir", ez_thinking:"EZ está pensando…",
   ez_hi_home:"Você está no Início — todas as portas estão aqui. Quer percorrer o Brief comigo?", ez_hi_script:"Você está no Roteiro — posso checar suas cenas, som e legendas.", ez_hi_prep:"Você está no passo de Elenco — rostos e vozes travam aqui. Um passe de QC antes de Produzir?", ez_hi_console:"Você está em Produzir — eu vigio o QC de cada cena quando ela chega.", ez_hi_cut:"Você está no Cut Room — quer que eu cheque suas cenas?", ez_hi_lib:"Você está na Biblioteca — tudo que você fez, com Receitas. Quer REFAZER um?", ez_hi_set:"Você está em Ajustes — suas regras, chaves e combustível grátis moram aqui.", ez_hi_gen:"Me diga a tela ou o trabalho — eu aponto o próximo passo.",
   ez_sug_brief:"Percorrer o Brief comigo", ez_sug_qc:"Cheque minhas cenas", ez_sug_free:"O que tem grátis hoje?", ez_sug_next:"Qual é meu próximo passo?",
-  ez_a_qc:"Lei do QC: rosto confere, lip-sync, fala que cabe (segundos x 2.5), gancho no segundo 3, licença segura. Falhas refazem GRÁTIS primeiro — sempre.", ez_a_free:"Seu combustível grátis está no painel de Ajustes — Dreamina, PixVerse, Pollinations e todo o Time Grátis, contado pelo app, recarregado todo dia.", ez_a_next:"Próximo passo: termine o Brief, aprove o roteiro, escolha a rota GRÁTIS, e deixe o Auto-QC vigiar as cenas. O dinheiro herói só toca o final aprovado.", ez_a_def:"Boa decisão. Diga em uma linha — o que vamos fazer, quem aparece, e dinheiro grátis ou herói? Ou toque 'Criar com o EZ' e eu pergunto passo a passo.",
+  ez_a_qc:"Lei do QC: rosto confere, lip-sync, fala que cabe (segundos x 2.5), gancho no segundo 3, licença segura. Falhas refazem GRÁTIS primeiro — sempre.", ez_a_free:"Seu combustível grátis está no painel de Ajustes — Dreamina, PixVerse, Pollinations e todo o Time Grátis, contado pelo app, recarregado todo dia.", ez_a_next:"Próximo passo: termine o Brief, aprove o roteiro, escolha a rota GRÁTIS, e deixe o Auto-QC vigiar as cenas. O dinheiro Plano 3 só toca o final aprovado.", ez_a_def:"Boa decisão. Diga em uma linha — o que vamos fazer, quem aparece, e dinheiro grátis ou superpoder? Ou toque 'Criar com o EZ' e eu pergunto passo a passo.",
   ez_q_what:"Primeiro — O QUÊ vamos fazer?", ez_q_who:"QUEM aparece?", ez_q_story:"A HISTÓRIA — uma linha. É a única obrigatória.", ez_q_look:"O VISUAL — escolha um estilo.", ez_q_lang:"IDIOMA para as vozes e legendas?", ez_q_money:"DINHEIRO — como pagamos esta?",
   ez_done_brief:"Pronto — seu comando está montado abaixo, no Brief. Revise e toque Gerar.",
 },
 };
 for (const L of Object.keys(I18N_T15)) { if (I18N[L]) Object.assign(I18N[L], I18N_T15[L]); }
+
+/* ================= THEATER17 — INSIGHT LINES + THERMOMETER LAW =================
+   Rodrigo's order from his Fuel Gauge screenshot: every choice in
+   the app explains itself in one plain line — what it is, what it
+   is for, and which one EZ recommends. And every FREE engine's
+   thermometer shows three things wherever the engine appears:
+   the bar, "X left" in the engine's own units, and the RENEWAL in
+   plain words, computed from the engine's real cycle. */
+const I18N_T17 = {
+en: {
+  ez_rec:"EZ recommends",
+  catd_trailer:"30–90s · Sells a movie — finished or not",
+  catd_short:"1–10 min · A complete little story",
+  catd_scene:"1–5 min · One scene, acted fully",
+  catd_animation:"Any length · Drawn worlds, any style",
+  catd_social:"15–60s · Vertical, for TikTok/Reels/Shorts",
+  catd_ad:"15–60s · Sells a product or business",
+  catd_music:"1–4 min · A song, visualized",
+  catd_explainer:"30s–3 min · Teaches one idea, clearly",
+  lend_15:"≈3 shots · one idea, one punch · easy free",
+  lend_30:"≈6 shots · the classic ad/trailer · easy free",
+  lend_60:"≈12 shots · a full story beat · free with the relay",
+  lend_120:"≈24 shots · short film territory · free across engines",
+  lend_300:"≈60 shots · plan it in scenes · free = patience, Plan 3 = budget",
+  qd_draft:"Fast and free — check the idea",
+  qd_better:"Clean for social — free engines reach here",
+  qd_hero:"Final Render, per-second — only for shots that earn it",
+  fueld_deepseek:"Research + first drafts — cheapest brain",
+  fueld_anthropic:"The director — judges, merges, final prompts",
+  fueld_xai:"Angles and hooks — the wild ideas",
+  fueld_elevenlabs:"Studio voices",
+  fueld_minimax:"Voices + music",
+  fueld_heygen:"Faces that talk",
+  fueld_zzai:"Video engine — workhorse clips",
+  fueld_magnific:"Image polish (login, no key)",
+  ff_renews_day:"Renews tomorrow · 12:00 AM",
+  ff_renews_month:"Renews {date}",
+  ff_renews_d30:"Renews in {n} days",
+  ff_renews_d30_1:"Renews in 1 day",
+  ff_renews_pool:"Pool renews {date}",
+  ff_renews_starter:"Starter credits — do not renew",
+  ff_renews_nocap:"No cap — always full",
+},
+es: {
+  ez_rec:"EZ recomienda",
+  catd_trailer:"30–90s · Vende una película — terminada o no",
+  catd_short:"1–10 min · Una historia pequeña y completa",
+  catd_scene:"1–5 min · Una escena, actuada entera",
+  catd_animation:"Cualquier duración · Mundos dibujados, cualquier estilo",
+  catd_social:"15–60s · Vertical, para TikTok/Reels/Shorts",
+  catd_ad:"15–60s · Vende un producto o negocio",
+  catd_music:"1–4 min · Una canción, visualizada",
+  catd_explainer:"30s–3 min · Enseña una idea, con claridad",
+  lend_15:"≈3 tomas · una idea, un golpe · gratis fácil",
+  lend_30:"≈6 tomas · el anuncio/tráiler clásico · gratis fácil",
+  lend_60:"≈12 tomas · un arco completo · gratis con el relevo",
+  lend_120:"≈24 tomas · territorio de cortometraje · gratis entre motores",
+  lend_300:"≈60 tomas · planifícalo en escenas · gratis = paciencia, Plan 3 = presupuesto",
+  qd_draft:"Rápido y gratis — prueba la idea",
+  qd_better:"Limpio para redes — los motores gratis llegan aquí",
+  qd_hero:"Render final, por segundo — solo para tomas que lo merecen",
+  fueld_deepseek:"Investigación + primeros borradores — el cerebro más barato",
+  fueld_anthropic:"El director — juzga, fusiona, prompts finales",
+  fueld_xai:"Ángulos y ganchos — las ideas locas",
+  fueld_elevenlabs:"Voces de estudio",
+  fueld_minimax:"Voces + música",
+  fueld_heygen:"Rostros que hablan",
+  fueld_zzai:"Motor de video — clips de trabajo",
+  fueld_magnific:"Pulido de imagen (login, sin clave)",
+  ff_renews_day:"Se renueva mañana · 12:00 AM",
+  ff_renews_month:"Se renueva el {date}",
+  ff_renews_d30:"Se renueva en {n} días",
+  ff_renews_d30_1:"Se renueva en 1 día",
+  ff_renews_pool:"El fondo se renueva el {date}",
+  ff_renews_starter:"Créditos de bienvenida — no se renuevan",
+  ff_renews_nocap:"Sin límite — siempre lleno",
+},
+pt: {
+  ez_rec:"EZ recomenda",
+  catd_trailer:"30–90s · Vende um filme — pronto ou não",
+  catd_short:"1–10 min · Uma historinha completa",
+  catd_scene:"1–5 min · Uma cena, atuada por inteiro",
+  catd_animation:"Qualquer duração · Mundos desenhados, qualquer estilo",
+  catd_social:"15–60s · Vertical, para TikTok/Reels/Shorts",
+  catd_ad:"15–60s · Vende um produto ou negócio",
+  catd_music:"1–4 min · Uma música, visualizada",
+  catd_explainer:"30s–3 min · Ensina uma ideia, com clareza",
+  lend_15:"≈3 cenas · uma ideia, um golpe · grátis fácil",
+  lend_30:"≈6 cenas · o anúncio/trailer clássico · grátis fácil",
+  lend_60:"≈12 cenas · um arco completo · grátis com o revezamento",
+  lend_120:"≈24 cenas · território de curta · grátis entre motores",
+  lend_300:"≈60 cenas · planeje em cenas · grátis = paciência, Plano 3 = orçamento",
+  qd_draft:"Rápido e grátis — teste a ideia",
+  qd_better:"Limpo para redes — os motores grátis chegam aqui",
+  qd_hero:"Render final, por segundo — só para cenas que merecem",
+  fueld_deepseek:"Pesquisa + primeiros rascunhos — o cérebro mais barato",
+  fueld_anthropic:"O diretor — julga, funde, prompts finais",
+  fueld_xai:"Ângulos e ganchos — as ideias malucas",
+  fueld_elevenlabs:"Vozes de estúdio",
+  fueld_minimax:"Vozes + música",
+  fueld_heygen:"Rostos que falam",
+  fueld_zzai:"Motor de vídeo — clipes de trabalho",
+  fueld_magnific:"Polimento de imagem (login, sem chave)",
+  ff_renews_day:"Renova amanhã · 12:00 AM",
+  ff_renews_month:"Renova em {date}",
+  ff_renews_d30:"Renova em {n} dias",
+  ff_renews_d30_1:"Renova em 1 dia",
+  ff_renews_pool:"O fundo renova em {date}",
+  ff_renews_starter:"Créditos iniciais — não renovam",
+  ff_renews_nocap:"Sem limite — sempre cheio",
+},
+};
+for (const L of Object.keys(I18N_T17)) { if (I18N[L]) Object.assign(I18N[L], I18N_T17[L]); }
+
+/* theater17: picker helpers — the length menu, EZ's recommended
+   length per type, and his recommended type read from the idea's
+   own words (simple keyword logic, always visible as a tag). */
+const LEN_OPTIONS = [15, 30, 60, 120, 300];
+const EZ_REC_LEN = { trailer: 30, ad: 30, social: 30, short: 120, scene: 120, animation: 30, music: 60, explainer: 60 };
+const ezRecLen = (catId) => EZ_REC_LEN[catId] || 30;
+const lenLabel = (n) => n >= 120 ? (n / 60) + " min" : n + "s";
+const ezRecTag = () => `<span class="ez-rec">${t("ez_rec")}</span>`;
+function ezRecType() {
+  let txt = "";
+  try { txt = ((document.getElementById("idea-input") || {}).value || "") + " " + (briefFor(door()).story || ""); } catch { /* fresh */ }
+  const s = txt.toLowerCase();
+  if (/song|music|canción|música|musica|canção/.test(s)) return "music";
+  if (/tiktok|reel|shorts|vertical/.test(s)) return "social";
+  if (/cartoon|animation|animación|animação|desenho|anime/.test(s)) return "animation";
+  if (/teach|how to|how-to|tutorial|enseña|ensina|explica/.test(s)) return "explainer";
+  if (/ad|advert|product|salon|business|sell|producto|negocio|produto|negócio|vende|loja|store/.test(s)) return "ad";
+  return "trailer";
+}
+function renderDurInsight() {
+  const el = document.getElementById("dur-insight");
+  const sel = document.getElementById("dur-select");
+  if (!el || !sel) return;
+  const n = Number(sel.value);
+  if (!LEN_OPTIONS.includes(n)) { el.innerHTML = ""; return; }
+  el.innerHTML = `${n === ezRecLen(journey.category) ? ezRecTag() + " " : ""}${esc(t("lend_" + n))}`;
+}
 
 /* ----- A) Director's Rules ----- */
 const RULES = ["captions", "voicefirst", "oneface", "hook3", "dlgfit", "freefirst", "noautosend", "licence"];
@@ -7675,12 +7943,18 @@ const LADDER = [
   { id: "better", engine: "SkyReels", free: true },
   { id: "hero", engine: "Seedance 2.0", free: false },
 ];
+const LAD_RES = ["480p", "720p", "1080p–4K"];
 function ladderHTML(pkg, sh, idx) {
   const key = hashId((pkg.title || "") + "|" + (pkg.logline || ""));
   const cur = ladderGet(key, idx);
   const heroCost = "$" + (0.084 * (Number(sh.duration) || 4)).toFixed(2);
+  /* theater17: EZ's recommended rung — Plan 1 on the FREE route,
+     Plan 2 on the paid route — tagged, with a plain insight line
+     under every rung. */
+  const rec = journeyRoute() === "paid" ? 1 : 0;
   return `<div class="lad-row"><span class="snd-lbl">${t("lad_t")}</span>
-    ${LADDER.map((r, ri) => `<button type="button" class="brief-chip ${cur === ri ? "sel" : ""}" data-lad="${idx}:${ri}">${t("lad_" + r.id)} · ${r.engine}${r.free ? " · $0" : " · " + heroCost}${cur === ri ? " · " + t("lad_cur") : ""}</button>`).join("")}
+    ${LADDER.map((r, ri) => `<button type="button" class="brief-chip ${cur === ri ? "sel" : ""}" data-lad="${idx}:${ri}">${t("lad_" + r.id)} · ${r.engine}${r.free ? " · $0" : " · " + heroCost}${cur === ri ? " · " + t("lad_cur") : ""}${ri === rec ? " · " + t("ez_rec") : ""}</button>`).join("")}
+    <div class="lad-insights">${LADDER.map((r, ri) => `<div class="lad-ins ${cur === ri ? "on" : ""}">${t("lad_" + r.id)} · ${LAD_RES[ri]} — ${t("qd_" + r.id)}</div>`).join("")}</div>
   </div>`;
 }
 function ladderSummary(pkg) {
@@ -7732,3 +8006,4 @@ renderDeck();
 renderRoad();
 renderContinue();
 renderConsoleBadge();
+renderConsoleFF();
