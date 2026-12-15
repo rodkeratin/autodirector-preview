@@ -19,7 +19,9 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
    theater5 adds clip-path to the skeleton: a compositor-level hard
    clip, so the art cannot paint outside the bar even mid-scroll in
    GPU browsers (where overflow:hidden alone let a promoted layer
-   escape the sticky stack). No transforms inside the bar, either. */
+   escape the sticky stack). No transforms inside the bar, either.
+   theater6: app.js-only fix — players rewind to frame 1 at natural
+   end so ▶ / 🔊 replay instead of freezing on the last frame. */
 .theater{position:relative;height:100px;overflow:hidden;contain:layout paint}
 .th-frame{position:relative;height:88px;overflow:hidden;clip-path:inset(0 round 16px)}
 .player-frame{position:relative;overflow:hidden;clip-path:inset(0 round 19px)}
@@ -27,7 +29,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=theater5">
+<link rel="stylesheet" href="styles.css?v=theater6">
 </head>
 <body>
 
@@ -371,6 +373,6 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
   <button data-nav="settings" class="tab" type="button">⚙️<span data-i18n="nav_settings">Settings</span></button>
 </nav>
 
-<script src="app.js?v=theater5"></script>
+<script src="app.js?v=theater6"></script>
 </body>
 </html>

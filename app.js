@@ -1834,7 +1834,16 @@ function playListen() {
 function listenStep() {
   if (!listen.active) return;
   const shots = studioShots();
-  if (listen.idx >= listen.upto || listen.idx >= shots.length) { stopListen(); return; }
+  if (listen.idx >= listen.upto || listen.idx >= shots.length) {
+    /* Natural end: rewind to the first frame. stopListen() alone left
+       viewIdx on the last frame, and playListen() seeds from viewIdx —
+       so the next 🔊 tap restarted at the final shot and the player
+       looked frozen until reload. */
+    stopListen();
+    listen.idx = 0;
+    if (shots.length) showFrame(0);
+    return;
+  }
   const i = listen.idx, sh = shots[i];
   showFrame(i);
   let advanced = false;
@@ -1879,7 +1888,16 @@ function playPreview() {
   showFrame(studio.playIdx);
   studio.playTimer = setInterval(() => {
     studio.playIdx++;
-    if (studio.playIdx >= upto) { stopPlayback(); return; }
+    if (studio.playIdx >= upto) {
+      /* Natural end: rewind to the first frame (same fix as listen).
+         playPreview() seeds from viewIdx, which stopPlayback() leaves
+         on the last frame — the next ▶ tap would show that frame and
+         stop on its first tick. */
+      stopPlayback();
+      studio.playIdx = 0;
+      showFrame(0);
+      return;
+    }
     showFrame(studio.playIdx);
   }, 1700);
 }
