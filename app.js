@@ -108,7 +108,11 @@ const FUEL_SPECS = [
 ];
 const FUEL_DEFAULTS = { deepseek: 5, anthropic: 10, xai: 10, elevenlabs: 100000, minimax: 0, heygen: 0, zzai: 15, magnific: 0 };
 
-let FREE_MODE = localStorage.getItem("ad_free_mode") === "1";
+/* theater22 (Rodrigo, 2026-12-15): everything he does in the app is
+   FREE by default. FREE MODE starts ON; only an explicit switch-off
+   (stored "0") turns it off. Paid stays behind PLAN 3 SUPERPOWER,
+   chosen per job with the price shown first. */
+let FREE_MODE = localStorage.getItem("ad_free_mode") !== "0";
 /* Actual logged spend of the last generated package, per provider, in
    USD — filled from the brain functions' cost_usd results (which the
    server also writes to spend_log). Powers "This movie will eat". */
@@ -7692,7 +7696,56 @@ function openProject(id) {
    one honest line. A long-press opens the only menu: move help +
    "type instead". The Brief interview runs the same voice loop
    and writes into the same brief state the form uses. */
-const ez = { awake: false, walk: null, recog: null, pendingText: null, greetAudio: null, walkOpts: [] };
+const ez = { awake: false, walk: null, recog: null, pendingText: null, greetAudio: null, walkOpts: [], micDenied: false, listening: false, listenTimer: null };
+/* theater22: EZ FOLLOWS RODRIGO'S MOUTH, NOT THE LANGUAGE BUTTON.
+   He never picks a language for EZ: the language of what he SAYS
+   is the language EZ answers in, and the app UI follows with it.
+   Detection is keyword scoring over PT/ES/EN (wake verbs weigh
+   most, PT/ES diacritics are decisive). A tie or no signal keeps
+   the current language — never a coin flip. The recognizer can
+   only listen in ONE language at a time, so it listens in the
+   last language Rodrigo actually spoke (persisted); when he
+   switches mid-conversation, the first sentence re-teaches EZ
+   and the ear switches for the next turn. */
+function ezDetectLang(txt) {
+  const s = " " + String(txt || "").toLowerCase().replace(/[^a-záéíóúàâêôãõçñ ]/gi, " ").replace(/\s+/g, " ") + " ";
+  if (s.trim().length < 2) return null;
+  const score = { pt: 0, es: 0, en: 0 };
+  const hit = (lang, words, w) => { for (const word of words) if (s.includes(" " + word + " ")) score[lang] += w; };
+  hit("pt", ["acorda", "desperta", "português", "portugues"], 4);
+  hit("pt", ["quero", "você", "voce", "obrigado", "obrigada", "comigo", "fala", "qual", "boa", "isso", "agora", "não", "nao", "bom", "dia", "faz", "pra", "meu", "minha"], 1);
+  hit("es", ["despierta", "español", "espanol"], 4);
+  hit("es", ["quiero", "gracias", "hola", "conmigo", "habla", "esto", "ahora", "buenos", "días", "dias", "haz", "para", "mi", "qué", "que"], 1);
+  hit("en", ["wake", "english"], 4);
+  hit("en", ["hello", "please", "thanks", "thank", "what", "make", "movie", "talk", "with", "now", "good", "morning", "my", "the", "you"], 1);
+  if (/[ãõç]/.test(s)) score.pt += 3;
+  if (/ñ/.test(s)) score.es += 3;
+  const ranked = Object.entries(score).sort((a, b) => b[1] - a[1]);
+  if (!ranked[0][1] || ranked[0][1] === ranked[1][1]) return null;
+  return ranked[0][0];
+}
+function ezFollowSpeechLang(txt) {
+  const detected = ezDetectLang(txt);
+  if (!detected) return LANG;
+  try { localStorage.setItem("ad_ez_lang", detected); } catch { /* private mode */ }
+  if (detected !== LANG) {
+    LANG = detected;
+    try { localStorage.setItem("ad_lang", LANG); } catch { /* private mode */ }
+    /* Route through the real language button so every dynamic
+       panel re-renders in the new language, not just static
+       labels. Fall back to applyLang if the button is absent. */
+    const btn = document.querySelector('.lang-btn[data-lang="' + detected + '"]');
+    if (btn) btn.click(); else applyLang();
+    ezProbeGreet();
+  }
+  return LANG;
+}
+function ezEarLang() {
+  let saved = null;
+  try { saved = localStorage.getItem("ad_ez_lang"); } catch { /* private mode */ }
+  const l = ["en", "es", "pt"].includes(saved) ? saved : LANG;
+  return l === "es" ? "es-US" : l === "pt" ? "pt-BR" : "en-US";
+}
 /* theater18: TRANSPARENT portraits (ez-*-clear.png) — the black
    square is gone; CSS drop-shadows ground him on any background. */
 const EZ_FACES = {
@@ -7723,7 +7776,9 @@ function ezSpeak(text, after) {
     u.onend = finish; u.onerror = finish;
     speechSynthesis.cancel();
     speechSynthesis.speak(u);
-    setTimeout(finish, Math.min(14000, 1800 + text.length * 95));
+    /* theater22: no 14s cap — the cap started the ear while EZ was
+       still talking on long lines. ~10 chars/sec + slack. */
+    setTimeout(finish, 1800 + text.length * 110);
   } catch { setTimeout(finish, 900); }
 }
 /* Greeting audio: the parent drops Rodrigo's cloned-voice files
@@ -7761,7 +7816,16 @@ function ezGreetSpeak(after) {
       au.onerror = viaSpeech;
       const pr = au.play();
       if (pr && pr.catch) pr.catch(viaSpeech);
-      setTimeout(() => { if (!settled) { settled = true; ezOrb("idle"); if (after) after(); } }, 15000);
+      /* theater22: Rodrigo's chosen PT greeting is ~44s long — the
+         old fixed 15s safety timer settled early and opened the
+         ear over his own voice. Safety now follows the file's
+         real duration (60s until metadata says otherwise). */
+      let safety = setTimeout(() => { if (!settled) { settled = true; ezOrb("idle"); if (after) after(); } }, 60000);
+      au.onloadedmetadata = () => {
+        if (!isFinite(au.duration) || au.duration <= 0) return;
+        clearTimeout(safety);
+        safety = setTimeout(() => { if (!settled) { settled = true; ezOrb("idle"); if (after) after(); } }, au.duration * 1000 + 2500);
+      };
       return;
     } catch { viaSpeech(); return; }
   }
@@ -7775,12 +7839,17 @@ function ezListen(onHeard) {
     try {
       const r = new SR();
       ez.recog = r;
-      r.lang = LANG === "es" ? "es-US" : LANG === "pt" ? "pt-BR" : "en-US";
+      ez.listening = true;
+      r.lang = ezEarLang();
       r.interimResults = false;
       let got = false;
-      r.onresult = (e) => { got = true; const txt = (e.results[0] && e.results[0][0].transcript) || ""; ezOrb("thinking"); onHeard(txt); };
-      r.onend = () => { if (!got) { ezOrb("idle"); onHeard(null); } };
-      r.onerror = () => { if (!got) { got = true; ezOrb("idle"); onHeard(null); } };
+      r.onresult = (e) => { got = true; ez.listening = false; const txt = (e.results[0] && e.results[0][0].transcript) || ""; ezOrb("thinking"); onHeard(txt); };
+      r.onend = () => { ez.listening = false; if (!got) { ezOrb("idle"); onHeard(null); } };
+      r.onerror = (e) => {
+        ez.listening = false;
+        if (e && (e.error === "not-allowed" || e.error === "service-not-allowed")) ez.micDenied = true;
+        if (!got) { got = true; ezOrb("idle"); onHeard(null); }
+      };
       r.start();
       return;
     } catch { /* fall through to the honest ear */ }
@@ -7809,9 +7878,23 @@ function ezAnswer(text) {
 }
 function ezHeard(txt) {
   if (!ez.awake) return;
+  if (txt) ezFollowSpeechLang(txt);
   if (txt && ezIsStop(txt)) { ezSleep(); return; }
   if (ez.walk) { ezWalkHeard(txt); return; }
-  if (!txt) return;
+  if (!txt) {
+    /* theater22: "he always stays alive." Silence used to kill
+       the ear — EZ stayed awake on screen but stopped listening.
+       Now, while the app is open, silence just reopens the ear.
+       Two honest stops: no SpeechRecognition in this browser
+       (tap/type is the path), or the mic was denied (never
+       hammer a denied permission). */
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SR && !ez.micDenied && !document.hidden) {
+      clearTimeout(ez.listenTimer);
+      ez.listenTimer = setTimeout(() => { if (ez.awake && !ez.walk) ezListen(ezHeard); }, 700);
+    }
+    return;
+  }
   const s = String(txt).toLowerCase();
   if (/(brief|create|crear|criar|make a|start a|new movie|nueva|novo)/.test(s)) { ezStartWalk(); return; }
   ezAnswer(txt);
@@ -7851,7 +7934,8 @@ function ezWake() {
   });
 }
 function ezSleep() {
-  ez.awake = false; ez.walk = null; ez.walkOpts = []; ez.pendingText = null;
+  ez.awake = false; ez.walk = null; ez.walkOpts = []; ez.pendingText = null; ez.listening = false;
+  clearTimeout(ez.listenTimer);
   try { speechSynthesis.cancel(); } catch { /* no speech here */ }
   if (ez.greetAudio) { try { ez.greetAudio.pause(); } catch { /* done */ } ez.greetAudio = null; }
   try { if (ez.recog) ez.recog.stop(); } catch { /* already stopped */ }
@@ -7865,7 +7949,11 @@ function ezSleep() {
    gesture first). Any "not-allowed" disarms it for the session. */
 let ezWakeRecog = null, ezWakeArmed = false;
 function ezWakeMatch(txt) {
-  const s = " " + String(txt || "").toLowerCase().replace(/[^a-záéíóúàâêôãõçñ ]/gi, " ") + " ";
+  const s = " " + String(txt || "").toLowerCase().replace(/[^a-záéíóúàâêôãõçñ ]/gi, " ").replace(/\s+/g, " ") + " ";
+  /* theater22: his exact calls — "Easy, acorda", "Easy, wake up",
+     "Easy, desperta" (+ ES "despierta") — and plain "Easy"/"EZ"
+     still wakes him, as before. */
+  if (/ (ez|easy) (acorda|desperta|despierta|levanta|wake up) /.test(s)) return true;
   return / ez /.test(s) || s.includes(" hey ez ") || / easy /.test(s) || s.includes(" ei ez ") || s.includes(" hey easy ");
 }
 function ezWakeStart() {
@@ -7875,11 +7963,11 @@ function ezWakeStart() {
     const r = new SR();
     ezWakeRecog = r;
     r.continuous = true; r.interimResults = true;
-    r.lang = LANG === "es" ? "es-US" : LANG === "pt" ? "pt-BR" : "en-US";
+    r.lang = ezEarLang();
     r.onresult = (e) => {
       for (let i = e.resultIndex; i < e.results.length; i++) {
         const tx = (e.results[i][0] && e.results[i][0].transcript) || "";
-        if (ezWakeMatch(tx)) { ezWakeStop(); ezWake(); return; }
+        if (ezWakeMatch(tx)) { ezFollowSpeechLang(tx); ezWakeStop(); ezWake(); return; }
       }
     };
     r.onend = () => { ezWakeRecog = null; if (ezWakeArmed && !ez.awake && !document.hidden) setTimeout(ezWakeStart, 600); };
@@ -8070,7 +8158,12 @@ function wireEZ() {
   });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) ezWakeStop();
-    else ezWakeStart();
+    else if (ez.awake) {
+      /* theater22: back in the app, EZ is still alive — if the
+         ear died while hidden, reopen it (never over his voice,
+         never after a mic denial). */
+      if (!ez.listening && !ez.greetAudio && !ez.micDenied && !ez.walk) ezListen(ezHeard);
+    } else ezWakeStart();
   });
   document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => setTimeout(() => { ezProbeGreet(); }, 0)));
 }
