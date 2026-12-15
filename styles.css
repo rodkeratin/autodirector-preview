@@ -147,6 +147,16 @@ main{max-width:760px; margin:0 auto; padding:16px}
   display:flex; align-items:center; justify-content:center;
 }
 .player-play:active{transform:translate(-50%,-58%) scale(.96)}
+/* Listen button on the big player frames (Studio Window + full-screen
+   theater): right-center, clear of the centered ▶ and the caption bar. */
+.player-listen{
+  position:absolute; right:12px; top:50%; transform:translateY(-50%);
+  width:46px; height:46px; border-radius:50%; border:1px solid rgba(255,255,255,.65); cursor:pointer;
+  background:rgba(10,12,16,.55); color:#fff; font-size:19px; line-height:1; padding:0;
+  box-shadow:0 10px 22px rgba(10,12,16,.4);
+  display:flex; align-items:center; justify-content:center; z-index:3;
+}
+.player-listen:active{transform:translateY(-50%) scale(.95)}
 .player-cap{
   position:absolute; left:8px; right:8px; bottom:8px; border-radius:0 0 19px 19px;
   background:rgba(0,0,0,.72); color:#fff; font-size:13.5px; text-align:center;
@@ -457,7 +467,7 @@ textarea{resize:vertical; line-height:1.5}
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
 }
 .th-cap{
-  position:absolute; left:10px; right:58px; bottom:8px; font-size:11.5px; color:#fff;
+  position:absolute; left:10px; right:110px; bottom:8px; font-size:11.5px; color:#fff;
   text-shadow:0 1px 6px rgba(0,0,0,.85); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
 }
 .th-cap:empty{display:none}
@@ -472,6 +482,17 @@ textarea{resize:vertical; line-height:1.5}
   display:flex; align-items:center; justify-content:center;
 }
 .th-play:active{filter:brightness(.93)}
+/* Listen sits on the frame, left of ▶ — same no-transform centering
+   rule as .th-play (top:50% + negative margin), so nothing inside
+   the bar is ever layer-promoted. */
+.th-listen{
+  position:absolute; right:60px; top:50%; margin-top:-21px;
+  width:42px; height:42px; border-radius:50%; border:1px solid rgba(255,255,255,.65); cursor:pointer;
+  background:rgba(10,12,16,.55); color:#fff; font-size:17px; line-height:1; padding:0;
+  box-shadow:0 8px 18px rgba(10,12,16,.4);
+  display:flex; align-items:center; justify-content:center;
+}
+.th-listen:active{filter:brightness(1.25)}
 .th-bar{position:absolute; left:0; right:0; bottom:0; height:3px; background:rgba(255,255,255,.25)}
 .th-bar>i{display:block; height:100%; width:0; background:#fff; transition:width .3s}
 

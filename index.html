@@ -16,7 +16,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
    dark poster gradient across the screen and swallowing every click.
    These inline rules travel with the HTML, so the frame holds no
    matter which stylesheet arrives. styles.css refines the look.
-   theater4 adds clip-path to the skeleton: a compositor-level hard
+   theater5 adds clip-path to the skeleton: a compositor-level hard
    clip, so the art cannot paint outside the bar even mid-scroll in
    GPU browsers (where overflow:hidden alone let a promoted layer
    escape the sticky stack). No transforms inside the bar, either. */
@@ -27,7 +27,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=theater4">
+<link rel="stylesheet" href="styles.css?v=theater5">
 </head>
 <body>
 
@@ -63,6 +63,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
       <div class="th-meta" id="th-built">🎬 THE LAST ROSE · 0:00 built</div>
       <div class="th-cap" id="th-cap"></div>
       <button class="th-play" id="th-play" type="button" aria-label="Play preview">▶</button>
+      <button class="th-listen" id="th-listen" type="button" aria-label="Listen">🔊</button>
       <div class="th-bar"><i id="th-bar-fill"></i></div>
     </div>
   </div>
@@ -245,6 +246,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
           <div class="pf-meta hidden" id="pf-meta"></div>
           <div class="pf-action hidden" id="pf-action"></div>
           <button class="player-play" id="studio-play" type="button" aria-label="Play preview">▶</button>
+          <button class="player-listen" id="studio-listen" type="button" aria-label="Listen">🔊</button>
           <div class="player-cap" id="pf-cap"></div>
           <div class="player-bar"><i id="pf-bar-fill"></i></div>
         </div>
@@ -273,6 +275,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
         <button id="console-send" class="btn btn-gold" type="button">✏️ <span data-i18n="send">Send</span></button>
       </div>
       <p class="hint" data-i18n="studio_demo_note">Demo run — real jobs arrive with the render wiring.</p>
+      <p class="hint" data-i18n="listen_note">Sound today: your phone's built-in voice reading the lines. Your real voices (ElevenLabs / MiniMax) plug into this same button with the render wiring.</p>
     </div>
 
     <h2 class="section-title">💰 <span data-i18n="money_guard">Money Guard</span></h2>
@@ -342,6 +345,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
         <div class="pf-meta hidden" id="tf-meta"></div>
         <div class="pf-action hidden" id="tf-action"></div>
         <button class="player-play" id="tf-play" type="button" aria-label="Play preview">▶</button>
+        <button class="player-listen" id="tf-listen" type="button" aria-label="Listen">🔊</button>
         <div class="player-cap" id="tf-cap"></div>
         <div class="player-bar"><i id="tf-bar-fill"></i></div>
       </div>
@@ -350,6 +354,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
     <div class="row gap wrap">
       <button class="btn btn-gold" id="tf-save" type="button">💾 <span data-i18n="save_movie">Save movie</span></button>
     </div>
+    <p class="hint" data-i18n="listen_note">Sound today: your phone's built-in voice reading the lines. Your real voices (ElevenLabs / MiniMax) plug into this same button with the render wiring.</p>
   </div>
 </div>
 
@@ -366,6 +371,6 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
   <button data-nav="settings" class="tab" type="button">⚙️<span data-i18n="nav_settings">Settings</span></button>
 </nav>
 
-<script src="app.js?v=theater4"></script>
+<script src="app.js?v=theater5"></script>
 </body>
 </html>

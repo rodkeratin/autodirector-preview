@@ -237,6 +237,8 @@ en: {
   studio_change_applied:"Change applied", studio_change_cancelled:"Change cancelled — nothing spent.",
   studio_change_free:"$0.00 — free, apply?", studio_change_paid:"≈ +{x} (est.) — OK?",
   studio_apply:"Apply ✓", studio_cancel:"Cancel",
+  listen:"Listen", listen_stop:"Stop listening",
+  listen_note:"Sound today: your phone's built-in voice reading the lines. Your real voices (ElevenLabs / MiniMax) plug into this same button with the render wiring.",
   calc_title:"Budget Calculator",
   calc_sub:"Type what you want to spend. AutoDirector makes the money work — engines, resolution and the look — before you spend a cent.",
   calc_spend:"💰 I want to spend",
@@ -442,6 +444,8 @@ es: {
   studio_change_applied:"Cambio aplicado", studio_change_cancelled:"Cambio cancelado — no se gastó nada.",
   studio_change_free:"$0.00 — gratis, ¿aplicar?", studio_change_paid:"≈ +{x} (est.) — ¿OK?",
   studio_apply:"Aplicar ✓", studio_cancel:"Cancelar",
+  listen:"Escuchar", listen_stop:"Parar de escuchar",
+  listen_note:"Sonido hoy: la voz integrada de tu teléfono leyendo las líneas. Tus voces reales (ElevenLabs / MiniMax) se conectan a este mismo botón con la conexión de render.",
   calc_title:"Calculadora de Presupuesto",
   calc_sub:"Escribe lo que quieres gastar. AutoDirector hace rendir el dinero — motores, resolución y el look — antes de que gastes un centavo.",
   calc_spend:"💰 Quiero gastar",
@@ -647,6 +651,8 @@ pt: {
   studio_change_applied:"Mudança aplicada", studio_change_cancelled:"Mudança cancelada — nada foi gasto.",
   studio_change_free:"$0.00 — grátis, aplicar?", studio_change_paid:"≈ +{x} (est.) — OK?",
   studio_apply:"Aplicar ✓", studio_cancel:"Cancelar",
+  listen:"Ouvir", listen_stop:"Parar de ouvir",
+  listen_note:"Som hoje: a voz integrada do seu telefone lendo as falas. Suas vozes reais (ElevenLabs / MiniMax) se conectam a este mesmo botão com a conexão de renderização.",
   calc_title:"Calculadora de Orçamento",
   calc_sub:"Digite quanto quer gastar. O AutoDirector faz o dinheiro render — motores, resolução e o visual — antes de você gastar um centavo.",
   calc_spend:"💰 Quero gastar",
@@ -1776,12 +1782,93 @@ function renderStrip() {
   renderStripFull();
   paintTheater();
 }
+/* ----- listen (watch + hear) -----
+   🔊 plays the same animatic WITH SOUND: frames step exactly like
+   ▶, but each shot's dialogue is spoken aloud by the device's
+   built-in speechSynthesis voice, in the app's current language.
+   Speech drives the stepping (utterance end → next shot); a shot
+   with no dialogue is held in silence for its own duration. A
+   fallback timer steps anyway if an utterance never ends. While
+   listening, every 🔊 becomes ⏹ — tapping any of them stops the
+   stepping and the speech at once. The honest note in the UI says
+   the real ElevenLabs / MiniMax voices plug into this same button
+   with the render wiring. Voice choice is language-match only. */
+const listen = { active: false, timer: null, idx: 0, upto: 0 };
+const LISTEN_LANG = { en: "en-US", es: "es-US", pt: "pt-BR" };
+
+function setListenGlyphs() {
+  const on = listen.active;
+  for (const id of ["studio-listen", "th-listen", "tf-listen"]) {
+    const b = $(id);
+    if (b) {
+      b.textContent = on ? "⏹" : "🔊";
+      b.setAttribute("aria-label", t(on ? "listen_stop" : "listen"));
+    }
+  }
+}
+function listenVoice() {
+  if (!("speechSynthesis" in window) || !speechSynthesis.getVoices) return null;
+  const want = (LISTEN_LANG[LANG] || "en-US").slice(0, 2);
+  const vs = speechSynthesis.getVoices() || [];
+  return vs.find(v => (v.lang || "").toLowerCase().replace("_", "-").startsWith(want)) || null;
+}
+function stopListen() {
+  if (!listen.active) return;
+  listen.active = false;
+  clearTimeout(listen.timer); listen.timer = null;
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  setListenGlyphs();
+}
+function playListen() {
+  if (listen.active) { stopListen(); return; }
+  const total = studioShots().length;
+  const upto = studio.finished > 0 ? studio.finished : total; // nothing built yet → full sample animatic
+  if (!total) return;
+  stopPlayback();
+  listen.active = true;
+  listen.upto = upto;
+  listen.idx = studio.viewIdx >= 0 && studio.viewIdx < upto ? studio.viewIdx : 0;
+  setListenGlyphs();
+  listenStep();
+}
+function listenStep() {
+  if (!listen.active) return;
+  const shots = studioShots();
+  if (listen.idx >= listen.upto || listen.idx >= shots.length) { stopListen(); return; }
+  const i = listen.idx, sh = shots[i];
+  showFrame(i);
+  let advanced = false;
+  const advance = () => {
+    if (advanced || !listen.active) return;
+    advanced = true;
+    clearTimeout(listen.timer);
+    listen.idx++;
+    listenStep();
+  };
+  const dlg = (sh.dialogue || "").trim();
+  const holdMs = Math.max((Number(sh.duration) || 3) * 1000, 1200);
+  if (dlg && "speechSynthesis" in window) {
+    const u = new SpeechSynthesisUtterance(dlg);
+    u.lang = LISTEN_LANG[LANG] || "en-US";
+    const v = listenVoice();
+    if (v) u.voice = v;
+    u.onend = advance;
+    u.onerror = advance;
+    speechSynthesis.speak(u);
+    listen.timer = setTimeout(advance, Math.max(holdMs, dlg.split(/\s+/).length * 450 + 1500));
+  } else {
+    listen.timer = setTimeout(advance, holdMs);
+  }
+}
+
 function stopPlayback() {
   studio.playing = false;
   clearInterval(studio.playTimer); studio.playTimer = null;
+  stopListen();
   setPlayGlyphs();
 }
 function playPreview() {
+  if (listen.active) stopListen();
   if (studio.playing) { stopPlayback(); return; }
   const total = studioShots().length;
   const upto = studio.finished > 0 ? studio.finished : total; // nothing built yet → full sample animatic
@@ -2036,6 +2123,10 @@ $("th-frame").addEventListener("click", openTheaterFull);
 $("th-play").addEventListener("click", (e) => { e.stopPropagation(); playPreview(); });
 $("tf-close").addEventListener("click", closeTheaterFull);
 $("tf-play").addEventListener("click", playPreview);
+for (const id of ["studio-listen", "th-listen", "tf-listen"]) {
+  const b = $(id);
+  if (b) b.addEventListener("click", (e) => { e.stopPropagation(); playListen(); });
+}
 $("tf-save").addEventListener("click", openSaveMenu);
 
 /* ----- sheet plumbing (Save menu + Upgrade panel share it) ----- */
