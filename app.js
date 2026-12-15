@@ -13308,3 +13308,110 @@ t31GaugePass();
 if (typeof ezUpdateVoiceLine === "function") ezUpdateVoiceLine();
 applyLang();
 t31LightTabs(currentScreen);
+
+/* =====================================================================
+   THEATER31FIX1 — KEYS STATUS FROM THE SERVER (keys-status endpoint)
+   ---------------------------------------------------------------------
+   The vault is service-role only, so the browser can never read
+   provider_keys directly. The keys-status edge function (DEPLOYED
+   LIVE) answers POST /functions/v1/keys-status with
+   { ok:true, keys:[{provider,last4}] } for the signed-in owner — it
+   NEVER returns key material, only provider + last4.
+
+   This pass runs: on app load when a session exists, after a
+   successful sign-in (both sign-in cards), and after a key is saved
+   through the app's own save flow. The server result WINS over the
+   device-local ad_last4_* markers: a provider the server does NOT
+   list does not show Connected from this pass. On any failure the
+   cards are left exactly as they were. Nothing from the response is
+   stored — it lives in memory (serverKeyLast4) and in the DOM chips.
+   ===================================================================== */
+
+const I18N_T31FIX = {
+en: { key_connected: "Connected ····" },
+es: { key_connected: "Conectada ····" },
+pt: { key_connected: "Conectada ····" },
+};
+for (const L of Object.keys(I18N_T31FIX)) { if (I18N[L]) Object.assign(I18N[L], I18N_T31FIX[L]); }
+
+/* In-memory only — never persisted, never more than last4. */
+let serverKeyLast4 = null;
+
+function keyCardBadge(provider) {
+  const input = document.querySelector(`[data-key-input="${provider}"]`);
+  const card = input ? input.closest(".key-row") : null;
+  return card ? card.querySelector(".badge") : null;
+}
+
+function applyKeyStatus() {
+  if (!serverKeyLast4) return;
+  for (const p of PROVIDERS) {
+    const badge = keyCardBadge(p.id);
+    if (!badge) continue;
+    const last4 = serverKeyLast4[p.id];
+    if (last4) {
+      badge.className = "badge ok";
+      badge.innerHTML = ic("check") + " " + t("key_connected") + last4;
+    } else {
+      badge.className = "badge";
+      badge.textContent = t("key_notset");
+    }
+  }
+}
+
+async function refreshKeyStatus() {
+  /* The JWT is read exactly the way the brain code reads it:
+     sbSession() over the stored ad_session (access_token + expiry). */
+  const s = (typeof sbSession === "function") ? sbSession() : null;
+  if (!s || !s.access_token) return; /* signed out → do nothing, no fetch */
+  try {
+    const res = await fetch(`${SB_URL}/functions/v1/keys-status`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SB_ANON,
+        "Authorization": `Bearer ${s.access_token}`,
+      },
+      body: JSON.stringify({}),
+    });
+    if (!res.ok) return; /* failure honesty: cards stay exactly as they were */
+    const data = await res.json().catch(() => null);
+    if (!data || data.ok !== true || !Array.isArray(data.keys)) return;
+    const map = {};
+    for (const k of data.keys) {
+      /* slice(-4): even a malformed answer can never put more than
+         the last 4 on screen. */
+      if (k && k.provider && k.last4) map[String(k.provider)] = String(k.last4).slice(-4);
+    }
+    serverKeyLast4 = map;
+    applyKeyStatus();
+  } catch (e) {
+    console.info("keys-status: no answer — key cards left as-is.", e && e.message ? e.message : e);
+  }
+}
+
+/* Re-apply the server state whenever the cards are re-rendered
+   (language switches rebuild the list from the local markers). */
+const _t31fixBuildKeysList = buildKeysList;
+buildKeysList = function () { _t31fixBuildKeysList(); applyKeyStatus(); };
+
+/* Refresh after the app's own save flow lands a key. */
+const _t31fixSaveKey = saveKey;
+saveKey = async function (provider) { await _t31fixSaveKey(provider); refreshKeyStatus(); };
+
+/* Refresh after a successful sign-in — both sign-in cards. (The
+   Settings card reloads the page right after signing in, so the
+   on-load pass below is the one that lands there; the brain card
+   stays on the page, so this refresh lands immediately.) */
+const _t31fixSignIn = signIn;
+signIn = async function (email, password) { const d = await _t31fixSignIn(email, password); refreshKeyStatus(); return d; };
+const _t31fixSbSignIn = sbSignIn;
+sbSignIn = async function (email, password) { const d = await _t31fixSbSignIn(email, password); refreshKeyStatus(); return d; };
+
+/* Signing out drops the in-memory server state too — the cards fall
+   back to the device-local markers, as they rendered before. */
+const _t31fixSbClearSession = sbClearSession;
+sbClearSession = function () { serverKeyLast4 = null; _t31fixSbClearSession(); };
+
+/* On load: one pass if a live session exists. */
+refreshKeyStatus();
