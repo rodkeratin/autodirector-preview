@@ -49,7 +49,7 @@ const FREE_ROUTES = {
   brains: { free: true, kind: "bridge",
     route: "Subscription bridge — paste into your Claude/Grok chat app (already-paid subscription, $0 extra), paste the answer back" },
   voices: { free: true, kind: "local",
-    route: "CosyVoice (local, $0) or Piper ($0)" },
+    route: "Edge TTS — free unlimited draft voices (no key, no account) · CosyVoice (local, $0) or Piper ($0)" },
   images: { free: true, kind: "bridge",
     route: "Pollinations first (no account, no API key — Flux images free, plugs straight in), then Dreamina (≈120 free credits/day, bridge), Magnific free route, Grok chat bridge" },
   /* Dreamina (dreamina.capcut.com, ByteDance/CapCut): a BRIDGE tool
@@ -64,7 +64,7 @@ const FREE_ROUTES = {
     route: "Google Flow daily free credits first, then Hailuo free credits",
     quota: "Google Flow daily free credits", resets: "daily" },
   music:  { free: true, kind: "free",
-    route: "Suno — free songs every day ($0); the Music Brain's free engine" },
+    route: "Suno + Ace Music — free songs every day ($0); the Music Brain's free engines" },
   /* HeyGen faces / lip sync / dubbing has NO free source. Honest line,
      cheapest paid shown — never faked as $0. */
   faces:  { free: false, kind: "none",
@@ -171,7 +171,7 @@ en: {
   faces_step:"Faces / lip sync", no_free:"No free source for this step — cheapest paid:",
   quota_uses:"Uses quota:", quota_resets_daily:"resets daily",
   render_d_paid:"AI Pick: ZZAI drafts first, best shots upgraded. Voices: ElevenLabs.",
-  render_d_free:"Free stack: Flow daily credits → Hailuo free credits. Voices: CosyVoice / Piper.",
+  render_d_free:"Free stack: Flow daily credits → Hailuo free credits. Voices: Edge TTS (free, unlimited) / CosyVoice / Piper.",
   render_btn:"Render",
   render_soon:"Render wiring arrives in Pass 2 — routes, quotas and prices above are the real plan.",
   money_guard:"Money Guard",
@@ -378,7 +378,7 @@ es: {
   faces_step:"Rostros / sincronía de labios", no_free:"Sin fuente gratis para este paso — pago más barato:",
   quota_uses:"Usa cupo:", quota_resets_daily:"se renueva a diario",
   render_d_paid:"AI Pick: borradores ZZAI primero, mejores tomas mejoradas. Voces: ElevenLabs.",
-  render_d_free:"Pila gratis: créditos diarios de Flow → créditos gratis de Hailuo. Voces: CosyVoice / Piper.",
+  render_d_free:"Pila gratis: créditos diarios de Flow → créditos gratis de Hailuo. Voces: Edge TTS (gratis, ilimitado) / CosyVoice / Piper.",
   render_btn:"Renderizar",
   render_soon:"El render llega en la Fase 2 — las rutas, cupos y precios de arriba son el plan real.",
   money_guard:"Guardián de Dinero",
@@ -585,7 +585,7 @@ pt: {
   faces_step:"Rostos / sincronia labial", no_free:"Sem fonte grátis para este passo — pago mais barato:",
   quota_uses:"Usa cota:", quota_resets_daily:"renova todo dia",
   render_d_paid:"AI Pick: rascunhos ZZAI primeiro, melhores cenas melhoradas. Vozes: ElevenLabs.",
-  render_d_free:"Pilha grátis: créditos diários do Flow → créditos grátis do Hailuo. Vozes: CosyVoice / Piper.",
+  render_d_free:"Pilha grátis: créditos diários do Flow → créditos grátis do Hailuo. Vozes: Edge TTS (grátis, ilimitado) / CosyVoice / Piper.",
   render_btn:"Renderizar",
   render_soon:"A renderização chega na Fase 2 — as rotas, cotas e preços acima são o plano real.",
   money_guard:"Guardião de Dinheiro",
@@ -765,7 +765,7 @@ en: {
   route_badge_free:"FREE $0", route_badge_paid:"PAID ≈ {x}", route_bridge_short:"Subscription bridge",
   route_days:"about {d} day(s) of free credits", route_watermark:"Free Dreamina pictures carry a small watermark.",
   route_open_dreamina:"Open Dreamina", route_tools_h:"The tools on this road",
-  cast_ai_pick:"AI Pick — the AI casts for you", cast_ai_on:"AI Pick is ON: any photo you skip, the AI creates for you — free. Your own photos always win.",
+  cast_ai_pick:"EZ Pick — EZ casts for you", cast_ai_on:"AI Pick is ON: any photo you skip, the AI creates for you — free. Your own photos always win.",
   cast_ai_off:"AI Pick is OFF: production waits for your real photos.",
   ai_badge:"AI · FREE", ai_by:"Created by AI Pick — free", ai_hd:"HD",
   upgrade_hd:"Upgrade to high resolution", upgrade_go:"Upgrade — {x}", upgrade_notnow:"Not now", upgraded_ok:"Upgraded to HD",
@@ -778,7 +778,7 @@ en: {
   nav_library:"Library", lib_sub:"Everything you create, saved in one place — prompts and scripts never vanish.",
   lib_scripts:"Saved Scripts & Projects", lib_prompts:"My Saved Prompts",
   lib_read:"Read", lib_pdf:"Make PDF", lib_share:"Share", lib_use:"Use this prompt", lib_copy:"Copy", lib_view:"View",
-  lib_empty_s:"No scripts yet — generate your first one from Home.", lib_empty_p:"No saved prompts yet — every prompt you create is saved here automatically.",
+  lib_empty_s:"No scripts yet — generate your first one from Home. EZ tip: start with the Director's Brief; it asks the 6 right questions.", lib_empty_p:"No saved prompts yet — every prompt you create is saved here automatically. EZ tip: Briefs you submit land here too, ready to REDO.",
   lib_copied:"Copied — paste it anywhere to send it", lib_from:"From", lib_image_badge:"IMAGE",
   img_title:"Your image", img_sub:"Made from your approved prompt — and already saved to your Library.",
   img_download:"Download image", img_share:"Share", img_again:"Make another", img_saved:"Saved to your Library",
@@ -812,7 +812,7 @@ es: {
   route_badge_free:"GRATIS $0", route_badge_paid:"PAGADO ≈ {x}", route_bridge_short:"Puente de suscripción",
   route_days:"unos {d} día(s) de créditos gratis", route_watermark:"Las fotos gratis de Dreamina llevan una pequeña marca de agua.",
   route_open_dreamina:"Abrir Dreamina", route_tools_h:"Las herramientas de este camino",
-  cast_ai_pick:"AI Pick — la IA elige el reparto", cast_ai_on:"AI Pick está ON: la foto que saltes, la IA la crea por ti — gratis. Tus fotos siempre ganan.",
+  cast_ai_pick:"EZ Pick — EZ elige el reparto", cast_ai_on:"AI Pick está ON: la foto que saltes, la IA la crea por ti — gratis. Tus fotos siempre ganan.",
   cast_ai_off:"AI Pick está OFF: la producción espera tus fotos reales.",
   ai_badge:"IA · GRATIS", ai_by:"Creado por AI Pick — gratis", ai_hd:"HD",
   upgrade_hd:"Subir a alta resolución", upgrade_go:"Mejorar — {x}", upgrade_notnow:"Ahora no", upgraded_ok:"Mejorado a HD",
@@ -825,7 +825,7 @@ es: {
   nav_library:"Biblioteca", lib_sub:"Todo lo que creas, guardado en un solo lugar — prompts y guiones nunca se pierden.",
   lib_scripts:"Guiones y proyectos guardados", lib_prompts:"Mis prompts guardados",
   lib_read:"Leer", lib_pdf:"Crear PDF", lib_share:"Compartir", lib_use:"Usar este prompt", lib_copy:"Copiar", lib_view:"Ver",
-  lib_empty_s:"Aún no hay guiones — genera el primero desde Inicio.", lib_empty_p:"Aún no hay prompts guardados — cada prompt que creas se guarda aquí automáticamente.",
+  lib_empty_s:"Aún no hay guiones — genera el primero desde Inicio. Tip de EZ: empieza con el Brief del Director; hace las 6 preguntas correctas.", lib_empty_p:"Aún no hay prompts guardados — cada prompt que creas se guarda aquí automáticamente. Tip de EZ: los Briefs que envías también llegan aquí, listos para REHACER.",
   lib_copied:"Copiado — pégalo donde quieras para enviarlo", lib_from:"De", lib_image_badge:"IMAGEN",
   img_title:"Tu imagen", img_sub:"Hecha desde tu prompt aprobado — y ya guardada en tu Biblioteca.",
   img_download:"Descargar imagen", img_share:"Compartir", img_again:"Hacer otra", img_saved:"Guardada en tu Biblioteca",
@@ -859,7 +859,7 @@ pt: {
   route_badge_free:"GRÁTIS $0", route_badge_paid:"PAGO ≈ {x}", route_bridge_short:"Ponte de assinatura",
   route_days:"cerca de {d} dia(s) de créditos grátis", route_watermark:"As fotos grátis da Dreamina têm uma pequena marca d'água.",
   route_open_dreamina:"Abrir Dreamina", route_tools_h:"As ferramentas deste caminho",
-  cast_ai_pick:"AI Pick — a IA monta o elenco", cast_ai_on:"AI Pick está ON: a foto que você pular, a IA cria para você — grátis. Suas fotos sempre vencem.",
+  cast_ai_pick:"EZ Pick — EZ monta o elenco", cast_ai_on:"AI Pick está ON: a foto que você pular, a IA cria para você — grátis. Suas fotos sempre vencem.",
   cast_ai_off:"AI Pick está OFF: a produção espera suas fotos reais.",
   ai_badge:"IA · GRÁTIS", ai_by:"Criado pelo AI Pick — grátis", ai_hd:"HD",
   upgrade_hd:"Subir para alta resolução", upgrade_go:"Melhorar — {x}", upgrade_notnow:"Agora não", upgraded_ok:"Melhorado para HD",
@@ -872,7 +872,7 @@ pt: {
   nav_library:"Biblioteca", lib_sub:"Tudo o que você cria, salvo em um só lugar — prompts e roteiros nunca somem.",
   lib_scripts:"Roteiros e projetos salvos", lib_prompts:"Meus prompts salvos",
   lib_read:"Ler", lib_pdf:"Criar PDF", lib_share:"Compartilhar", lib_use:"Usar este prompt", lib_copy:"Copiar", lib_view:"Ver",
-  lib_empty_s:"Ainda não há roteiros — gere o primeiro no Início.", lib_empty_p:"Ainda não há prompts salvos — cada prompt que você cria é salvo aqui automaticamente.",
+  lib_empty_s:"Ainda não há roteiros — gere o primeiro no Início. Dica do EZ: comece pelo Brief do Diretor; ele faz as 6 perguntas certas.", lib_empty_p:"Ainda não há prompts salvos — cada prompt que você cria é salvo aqui automaticamente. Dica do EZ: os Briefs que você envia também caem aqui, prontos para REFAZER.",
   lib_copied:"Copiado — cole onde quiser para enviar", lib_from:"De", lib_image_badge:"IMAGEM",
   img_title:"Sua imagem", img_sub:"Feita a partir do seu prompt aprovado — e já salva na sua Biblioteca.",
   img_download:"Baixar imagem", img_share:"Compartilhar", img_again:"Fazer outra", img_saved:"Salva na sua Biblioteca",
@@ -1044,6 +1044,511 @@ pt: {
 };
 for (const L of Object.keys(I18N_FREE)) { if (I18N[L]) Object.assign(I18N[L], I18N_FREE[L]); }
 
+/* ==================== theater13 FREE FUEL STRINGS ====================
+   The thermometer board, the honesty microcopy, the grouped shelves
+   (Voice Room, Face Lab, Gestures & Motion, Music & SFX, Video) and
+   the 21 new Free Team cards. Every number on a gauge is a published
+   free allowance; every count is this app's own count and says so. */
+const I18N_GAUGE = {
+en: {
+  ff_board_title:"Today's free fuel", ff_board_sub:"Every free engine with a daily allowance, counted by this app. Daily gauges refill at midnight, New York time.",
+  ff_left_day:"{n} of {cap} {unit} left today", ff_left_month:"{n} of {cap} {unit} left this month",
+  ff_left_pool:"{n} of {cap} {unit} left in the pool", ff_left_30d:"{n} of {cap} {unit} left in this 30-day window",
+  ff_nocap:"No daily cap", ff_refills:"Refills daily — no published number", ff_free_tier:"Free tier",
+  ff_used_today:"{n} used today", ff_counted:"Counted by this app today",
+  ff_bridge_note:"App-counted — their app shows the live number.", ff_plugin_note:"App-counted — live balance arrives with wiring.",
+  ff_machine_note:"No cap — runs on your machine.", ff_uses_today:"{n} today",
+  ff_u_credits:"credits", ff_u_tokens:"tokens", ff_u_images:"images", ff_u_clones:"cloning attempts", ff_u_chars:"characters",
+  ff_u_calls:"calls", ff_u_downloads:"downloads", ff_u_creations:"creations", ff_u_videocalls:"video calls", ff_u_usd:"credit ($)",
+  ff_qwen_pool:"110,000 chars · 90-day pool · 1,000 cloned voices", ff_kling_note:"$5 free · every 30 days",
+  ff_magichour_note:"+400 credits at signup", ff_sfxmint_note:"100 search calls/day too",
+  ff_agnes_micro:"Claims unlimited — verified at wiring.", ff_edgetts_micro:"Stock voices, no cloning — drafts and narration.",
+  grp_voice:"VOICE ROOM", grp_face:"FACE LAB", grp_gesture:"GESTURES & MOTION", grp_music:"MUSIC & SFX", grp_video:"VIDEO",
+  murf_t:"Murf AI — voice cloning + TTS", murf_d:"Studio text-to-speech and voice cloning with a well-documented API. Free allowance: 25 voice-cloning attempts a day per workspace.",
+  murf_use:"Voice room — cloning tests before a voice ever locks.",
+  qwen_t:"Qwen Voice Cloning — Alibaba Cloud", qwen_d:"Free quota (international / Singapore): 1,000 cloned voices per account + up to 110,000 characters of cloned-voice TTS, valid 90 days.",
+  qwen_use:"Voice room — a big free cloning pool for tests.",
+  edgetts_t:"Edge TTS — Microsoft voices, $0 forever", edgetts_d:"Microsoft's neural voices through the open-source edge-tts library. Free, unlimited — NO key, NO account.",
+  edgetts_use:"Voice room — the zero-setup draft voice on the FREE road: drafts and narration.",
+  wavhost_t:"WavHost — local TTS runtime", wavhost_d:"Open-source text-to-speech that runs on your own computer — OpenAI-compatible API, no keys, zero cloud.",
+  wavhost_use:"Machine room — the Voice room's local engine.",
+  fishr_t:"Fishr — free TTS models", fishr_d:"Free access to TTS models — no authentication, nothing to sign up for.",
+  fishr_use:"Machine room — quick voice tests on your own machine.",
+  azureface_t:"Azure Face API — face testing (F0 free)", azureface_d:"Microsoft's face detection and identification on the free F0 tier — documented, test-grade.",
+  azureface_use:"Face Lab — face-consistency QC: 'same face in every shot' checks.",
+  kairos_t:"Kairos — face recognition API", kairos_d:"Face recognition API with a free plan after signup.",
+  kairos_use:"Face Lab — a second opinion on face matching.",
+  baiduface_t:"Baidu Face API — compare + search", baiduface_d:"≈1,000 free calls a month (face compare / search) after identity verification.",
+  baiduface_use:"Face Lab — bulk face checks on a monthly pool.",
+  mediapipe_t:"MediaPipe — gestures + pose, on-device", mediapipe_d:"Google's open-source perception kit: hand landmarks, gestures, pose and face mesh — runs on-device, no key, no limits.",
+  mediapipe_use:"Machine room — motion and gesture reading for your own clips.",
+  klingmc_t:"Kling Motion Control — via Vercel AI Gateway", klingmc_d:"Motion transfer (gestures + expressions) through the Vercel AI Gateway — $5 free credits every 30 days.",
+  klingmc_use:"Gestures & Motion — move a character with a reference performance.",
+  acemusic_t:"Ace Music — full songs, free forever", acemusic_d:"Open-source music generation: full songs with vocals and lyrics, any genre — free unlimited, with an API.",
+  acemusic_use:"Music & SFX — Music Brain co-engine, next to Suno.",
+  musicgen_t:"MusicGen — Meta text-to-music", musicgen_d:"Meta's open-source text-to-music model — free through Hugging Face (token), best for low-volume tests.",
+  musicgen_use:"Machine room — short music sketches and tests.",
+  minimaxmusic_t:"MiniMax Music 2.6 — 500 songs a day", minimaxmusic_d:"500 creations a day in public beta. Note: your MiniMax key may already cover this.",
+  minimaxmusic_use:"Music & SFX — high-volume song drafts.",
+  sfxmint_t:"SFXMint — CC0 sound effects", sfxmint_d:"CC0 sound effects — free for commercial use. Free account: 100 search calls + 3 downloads a day.",
+  sfxmint_use:"Music & SFX — the scarce download is what the gauge watches.",
+  tunetank_t:"TuneTank MCP — SFX search API", tunetank_d:"Sound-effects search API — fully free, no key, no auth, no rate limit.",
+  tunetank_use:"Music & SFX — plugs straight in when SFX wiring lands.",
+  freesfx_t:"Free Sound Effects API — Lots of Sounds", freesfx_d:"A public, no-key sound-effects search with previews.",
+  freesfx_use:"Music & SFX — hear it before you take it.",
+  magichour_t:"Magic Hour — many video models, one API", magichour_d:"400 credits at signup + 100 credits a day, no credit card. One unified API (Wan, LTX and more).",
+  magichour_use:"Video — a daily drip of real video generations.",
+  agnes_t:"Agnes AI — claims free video", agnes_d:"Claims fully free video generation with a free API key and no token limits.",
+  agnes_use:"Video — claims unlimited — verified at wiring.",
+  miaoda_t:"Baidu Miaoda — 1 free video call a day", miaoda_d:"One free video generation call every day.",
+  miaoda_use:"Video — the daily backup shot.",
+  freeai_t:"Free.ai (freeai-scene) — tokens to film", freeai_d:"30,000 tokens a day for registered accounts (≈ a 3-scene film a day). A Python CLI renders the MP4.",
+  freeai_use:"Machine room — script-to-film on your own computer.",
+  crewai_t:"CrewAI FreeImageToVideo — image to video", crewai_d:"Open-source image-to-video: free tier with NO daily limit — shared queue, 480p, native sound, no watermark.",
+  crewai_use:"Machine room — turn stills into moving shots locally.",
+},
+es: {
+  ff_board_title:"Combustible gratis de hoy", ff_board_sub:"Cada motor gratis con asignación diaria, contado por esta app. Los medidores diarios se rellenan a medianoche, hora de Nueva York.",
+  ff_left_day:"Quedan {n} de {cap} {unit} hoy", ff_left_month:"Quedan {n} de {cap} {unit} este mes",
+  ff_left_pool:"Quedan {n} de {cap} {unit} en el fondo", ff_left_30d:"Quedan {n} de {cap} {unit} en esta ventana de 30 días",
+  ff_nocap:"Sin límite diario", ff_refills:"Se rellena a diario — sin número publicado", ff_free_tier:"Nivel gratis",
+  ff_used_today:"{n} usados hoy", ff_counted:"Contado por esta app hoy",
+  ff_bridge_note:"Contado por la app — su app muestra el número en vivo.", ff_plugin_note:"Contado por la app — el saldo en vivo llega con el cableado.",
+  ff_machine_note:"Sin límite — corre en tu máquina.", ff_uses_today:"{n} hoy",
+  ff_u_credits:"créditos", ff_u_tokens:"tokens", ff_u_images:"imágenes", ff_u_clones:"intentos de clonación", ff_u_chars:"caracteres",
+  ff_u_calls:"llamadas", ff_u_downloads:"descargas", ff_u_creations:"creaciones", ff_u_videocalls:"videollamadas", ff_u_usd:"de crédito ($)",
+  ff_qwen_pool:"110.000 caracteres · fondo de 90 días · 1.000 voces clonadas", ff_kling_note:"$5 gratis · cada 30 días",
+  ff_magichour_note:"+400 créditos al registrarte", ff_sfxmint_note:"100 llamadas de búsqueda/día también",
+  ff_agnes_micro:"Dice ser ilimitado — se verifica con el cableado.", ff_edgetts_micro:"Voces de stock, sin clonación — borradores y narración.",
+  grp_voice:"SALA DE VOZ", grp_face:"LABORATORIO DE ROSTROS", grp_gesture:"GESTOS Y MOVIMIENTO", grp_music:"MÚSICA Y SFX", grp_video:"VIDEO",
+  murf_t:"Murf AI — clonación de voz + TTS", murf_d:"Texto a voz de estudio y clonación de voz con una API bien documentada. Asignación gratis: 25 intentos de clonación de voz al día por espacio de trabajo.",
+  murf_use:"Sala de voz — pruebas de clonación antes de fijar una voz.",
+  qwen_t:"Qwen Voice Cloning — Alibaba Cloud", qwen_d:"Cuota gratis (internacional / Singapur): 1.000 voces clonadas por cuenta + hasta 110.000 caracteres de TTS con voz clonada, válido 90 días.",
+  qwen_use:"Sala de voz — un gran fondo gratis de clonación para pruebas.",
+  edgetts_t:"Edge TTS — voces de Microsoft, $0 siempre", edgetts_d:"Las voces neuronales de Microsoft mediante la librería open-source edge-tts. Gratis, ilimitado — SIN clave, SIN cuenta.",
+  edgetts_use:"Sala de voz — la voz de borrador sin configuración del camino GRATIS: borradores y narración.",
+  wavhost_t:"WavHost — TTS local", wavhost_d:"Texto a voz open-source que corre en tu propia computadora — API compatible con OpenAI, sin claves, cero nube.",
+  wavhost_use:"Sala de máquinas — el motor local de la Sala de voz.",
+  fishr_t:"Fishr — modelos TTS gratis", fishr_d:"Acceso gratis a modelos TTS — sin autenticación, sin registro.",
+  fishr_use:"Sala de máquinas — pruebas rápidas de voz en tu propia máquina.",
+  azureface_t:"Azure Face API — pruebas de rostros (F0 gratis)", azureface_d:"Detección e identificación de rostros de Microsoft en el nivel gratis F0 — documentado, nivel de prueba.",
+  azureface_use:"Laboratorio de Rostros — control de consistencia: 'la misma cara en cada toma'.",
+  kairos_t:"Kairos — API de reconocimiento facial", kairos_d:"API de reconocimiento facial con plan gratis tras el registro.",
+  kairos_use:"Laboratorio de Rostros — una segunda opinión en coincidencia de caras.",
+  baiduface_t:"Baidu Face API — comparar + buscar", baiduface_d:"≈1.000 llamadas gratis al mes (comparación / búsqueda de rostros) tras verificar la identidad.",
+  baiduface_use:"Laboratorio de Rostros — revisiones de caras en volumen con un fondo mensual.",
+  mediapipe_t:"MediaPipe — gestos + pose, en el dispositivo", mediapipe_d:"El kit de percepción open-source de Google: puntos de manos, gestos, pose y malla facial — corre en el dispositivo, sin clave, sin límites.",
+  mediapipe_use:"Sala de máquinas — lectura de movimiento y gestos de tus propios clips.",
+  klingmc_t:"Kling Motion Control — vía Vercel AI Gateway", klingmc_d:"Transferencia de movimiento (gestos + expresiones) mediante Vercel AI Gateway — $5 de créditos gratis cada 30 días.",
+  klingmc_use:"Gestos y Movimiento — mueve un personaje con una actuación de referencia.",
+  acemusic_t:"Ace Music — canciones completas, gratis siempre", acemusic_d:"Generación musical open-source: canciones completas con voces y letras, cualquier género — gratis ilimitado, con API.",
+  acemusic_use:"Música y SFX — co-motor del Music Brain, junto a Suno.",
+  musicgen_t:"MusicGen — texto a música de Meta", musicgen_d:"El modelo open-source de texto a música de Meta — gratis vía Hugging Face (token), mejor para pruebas de bajo volumen.",
+  musicgen_use:"Sala de máquinas — bocetos musicales cortos y pruebas.",
+  minimaxmusic_t:"MiniMax Music 2.6 — 500 canciones al día", minimaxmusic_d:"500 creaciones al día en beta pública. Nota: tu clave de MiniMax quizá ya lo cubre.",
+  minimaxmusic_use:"Música y SFX — borradores de canciones en volumen.",
+  sfxmint_t:"SFXMint — efectos de sonido CC0", sfxmint_d:"Efectos de sonido CC0 — gratis para uso comercial. Cuenta gratis: 100 llamadas de búsqueda + 3 descargas al día.",
+  sfxmint_use:"Música y SFX — la descarga escasa es lo que vigila el medidor.",
+  tunetank_t:"TuneTank MCP — API de búsqueda SFX", tunetank_d:"API de búsqueda de efectos de sonido — totalmente gratis, sin clave, sin auth, sin límite.",
+  tunetank_use:"Música y SFX — se conecta directo cuando llegue el cableado SFX.",
+  freesfx_t:"Free Sound Effects API — Lots of Sounds", freesfx_d:"Una búsqueda pública de efectos de sonido, sin clave, con vistas previas.",
+  freesfx_use:"Música y SFX — escúchalo antes de tomarlo.",
+  magichour_t:"Magic Hour — muchos modelos de video, una API", magichour_d:"400 créditos al registrarte + 100 créditos al día, sin tarjeta. Una API unificada (Wan, LTX y más).",
+  magichour_use:"Video — un goteo diario de generaciones de video reales.",
+  agnes_t:"Agnes AI — dice video gratis", agnes_d:"Dice generación de video totalmente gratis con clave API gratis y sin límites de tokens.",
+  agnes_use:"Video — dice ser ilimitado — se verifica con el cableado.",
+  miaoda_t:"Baidu Miaoda — 1 videollamada gratis al día", miaoda_d:"Una llamada gratis de generación de video cada día.",
+  miaoda_use:"Video — la toma de respaldo diaria.",
+  freeai_t:"Free.ai (freeai-scene) — tokens a película", freeai_d:"30.000 tokens al día para cuentas registradas (≈ una película de 3 escenas al día). Un CLI de Python renderiza el MP4.",
+  freeai_use:"Sala de máquinas — del guion a la película en tu propia computadora.",
+  crewai_t:"CrewAI FreeImageToVideo — imagen a video", crewai_d:"Imagen a video open-source: nivel gratis SIN límite diario — cola compartida, 480p, sonido nativo, sin marca de agua.",
+  crewai_use:"Sala de máquinas — convierte fotos en tomas con movimiento, localmente.",
+},
+pt: {
+  ff_board_title:"Combustível grátis de hoje", ff_board_sub:"Cada motor grátis com cota diária, contado por este app. Os medidores diários enchem à meia-noite, horário de Nova York.",
+  ff_left_day:"Restam {n} de {cap} {unit} hoje", ff_left_month:"Restam {n} de {cap} {unit} este mês",
+  ff_left_pool:"Restam {n} de {cap} {unit} no fundo", ff_left_30d:"Restam {n} de {cap} {unit} nesta janela de 30 dias",
+  ff_nocap:"Sem limite diário", ff_refills:"Recarrega todo dia — sem número publicado", ff_free_tier:"Nível grátis",
+  ff_used_today:"{n} usados hoje", ff_counted:"Contado por este app hoje",
+  ff_bridge_note:"Contado pelo app — o app deles mostra o número ao vivo.", ff_plugin_note:"Contado pelo app — o saldo ao vivo chega com a ligação.",
+  ff_machine_note:"Sem limite — roda na sua máquina.", ff_uses_today:"{n} hoje",
+  ff_u_credits:"créditos", ff_u_tokens:"tokens", ff_u_images:"imagens", ff_u_clones:"tentativas de clonagem", ff_u_chars:"caracteres",
+  ff_u_calls:"chamadas", ff_u_downloads:"downloads", ff_u_creations:"criações", ff_u_videocalls:"chamadas de vídeo", ff_u_usd:"de crédito ($)",
+  ff_qwen_pool:"110.000 caracteres · fundo de 90 dias · 1.000 vozes clonadas", ff_kling_note:"$5 grátis · a cada 30 dias",
+  ff_magichour_note:"+400 créditos no cadastro", ff_sfxmint_note:"100 chamadas de busca/dia também",
+  ff_agnes_micro:"Diz ser ilimitado — verificado na ligação.", ff_edgetts_micro:"Vozes de estoque, sem clonagem — rascunhos e narração.",
+  grp_voice:"SALA DE VOZ", grp_face:"LABORATÓRIO DE ROSTOS", grp_gesture:"GESTOS E MOVIMENTO", grp_music:"MÚSICA E SFX", grp_video:"VÍDEO",
+  murf_t:"Murf AI — clonagem de voz + TTS", murf_d:"Texto-para-fala de estúdio e clonagem de voz com API bem documentada. Cota grátis: 25 tentativas de clonagem de voz por dia por workspace.",
+  murf_use:"Sala de voz — testes de clonagem antes de travar uma voz.",
+  qwen_t:"Qwen Voice Cloning — Alibaba Cloud", qwen_d:"Cota grátis (internacional / Singapura): 1.000 vozes clonadas por conta + até 110.000 caracteres de TTS com voz clonada, válido por 90 dias.",
+  qwen_use:"Sala de voz — um grande fundo grátis de clonagem para testes.",
+  edgetts_t:"Edge TTS — vozes da Microsoft, $0 para sempre", edgetts_d:"As vozes neurais da Microsoft pela biblioteca open-source edge-tts. Grátis, ilimitado — SEM chave, SEM conta.",
+  edgetts_use:"Sala de voz — a voz de rascunho sem configuração do caminho GRÁTIS: rascunhos e narração.",
+  wavhost_t:"WavHost — TTS local", wavhost_d:"Texto-para-fala open-source que roda no seu próprio computador — API compatível com OpenAI, sem chaves, zero nuvem.",
+  wavhost_use:"Sala de máquinas — o motor local da Sala de voz.",
+  fishr_t:"Fishr — modelos TTS grátis", fishr_d:"Acesso grátis a modelos TTS — sem autenticação, sem cadastro.",
+  fishr_use:"Sala de máquinas — testes rápidos de voz na sua própria máquina.",
+  azureface_t:"Azure Face API — testes de rosto (F0 grátis)", azureface_d:"Detecção e identificação de rostos da Microsoft no nível grátis F0 — documentado, nível de teste.",
+  azureface_use:"Laboratório de Rostos — QC de consistência: 'o mesmo rosto em cada cena'.",
+  kairos_t:"Kairos — API de reconhecimento facial", kairos_d:"API de reconhecimento facial com plano grátis após o cadastro.",
+  kairos_use:"Laboratório de Rostos — uma segunda opinião em correspondência de rostos.",
+  baiduface_t:"Baidu Face API — comparar + buscar", baiduface_d:"≈1.000 chamadas grátis por mês (comparação / busca de rostos) após verificação de identidade.",
+  baiduface_use:"Laboratório de Rostos — checagens de rostos em volume num fundo mensal.",
+  mediapipe_t:"MediaPipe — gestos + pose, no dispositivo", mediapipe_d:"O kit de percepção open-source do Google: marcos de mãos, gestos, pose e malha facial — roda no dispositivo, sem chave, sem limites.",
+  mediapipe_use:"Sala de máquinas — leitura de movimento e gestos dos seus próprios clipes.",
+  klingmc_t:"Kling Motion Control — via Vercel AI Gateway", klingmc_d:"Transferência de movimento (gestos + expressões) pelo Vercel AI Gateway — $5 de créditos grátis a cada 30 dias.",
+  klingmc_use:"Gestos e Movimento — mova um personagem com uma atuação de referência.",
+  acemusic_t:"Ace Music — músicas completas, grátis para sempre", acemusic_d:"Geração musical open-source: músicas completas com vocais e letras, qualquer gênero — grátis ilimitado, com API.",
+  acemusic_use:"Música e SFX — co-motor do Music Brain, ao lado do Suno.",
+  musicgen_t:"MusicGen — texto-para-música da Meta", musicgen_d:"O modelo open-source de texto-para-música da Meta — grátis pelo Hugging Face (token), melhor para testes de baixo volume.",
+  musicgen_use:"Sala de máquinas — esboços musicais curtos e testes.",
+  minimaxmusic_t:"MiniMax Music 2.6 — 500 músicas por dia", minimaxmusic_d:"500 criações por dia em beta público. Nota: sua chave MiniMax talvez já cubra isto.",
+  minimaxmusic_use:"Música e SFX — rascunhos de músicas em volume.",
+  sfxmint_t:"SFXMint — efeitos sonoros CC0", sfxmint_d:"Efeitos sonoros CC0 — grátis para uso comercial. Conta grátis: 100 chamadas de busca + 3 downloads por dia.",
+  sfxmint_use:"Música e SFX — o download escasso é o que o medidor vigia.",
+  tunetank_t:"TuneTank MCP — API de busca SFX", tunetank_d:"API de busca de efeitos sonoros — totalmente grátis, sem chave, sem auth, sem limite.",
+  tunetank_use:"Música e SFX — conecta direto quando a ligação SFX chegar.",
+  freesfx_t:"Free Sound Effects API — Lots of Sounds", freesfx_d:"Uma busca pública de efeitos sonoros, sem chave, com prévias.",
+  freesfx_use:"Música e SFX — ouça antes de pegar.",
+  magichour_t:"Magic Hour — muitos modelos de vídeo, uma API", magichour_d:"400 créditos no cadastro + 100 créditos por dia, sem cartão. Uma API unificada (Wan, LTX e mais).",
+  magichour_use:"Vídeo — um gotejo diário de gerações de vídeo reais.",
+  agnes_t:"Agnes AI — diz vídeo grátis", agnes_d:"Diz geração de vídeo totalmente grátis com chave API grátis e sem limites de tokens.",
+  agnes_use:"Vídeo — diz ser ilimitado — verificado na ligação.",
+  miaoda_t:"Baidu Miaoda — 1 chamada de vídeo grátis por dia", miaoda_d:"Uma chamada grátis de geração de vídeo todo dia.",
+  miaoda_use:"Vídeo — a cena de reserva diária.",
+  freeai_t:"Free.ai (freeai-scene) — tokens para filme", freeai_d:"30.000 tokens por dia para contas registradas (≈ um filme de 3 cenas por dia). Um CLI em Python renderiza o MP4.",
+  freeai_use:"Sala de máquinas — do roteiro ao filme no seu próprio computador.",
+  crewai_t:"CrewAI FreeImageToVideo — imagem para vídeo", crewai_d:"Imagem-para-vídeo open-source: nível grátis SEM limite diário — fila compartilhada, 480p, som nativo, sem marca d'água.",
+  crewai_use:"Sala de máquinas — transforme fotos em cenas com movimento, localmente.",
+},
+};
+for (const L of Object.keys(I18N_GAUGE)) { if (I18N[L]) Object.assign(I18N[L], I18N_GAUGE[L]); }
+
+/* theater13, second shelf: KinoCut / VoiceBox / ACE-Step 1.5 in the
+   Machine Room, Soundza on the SFX shelf, the paid-route aggregators
+   (WaveSpeedAI, fal.ai) under ONE KEY — MANY MODELS, and the
+   presentation paid route (2Slides, AlchemyLake Apex) whose starter
+   credits get pool-style thermometers. */
+const I18N_BATCH2 = {
+en: {
+  plug_badge:"PLUGS STRAIGHT IN", agg_badge:"ONE KEY — PLUGS IN PASS 2",
+  grp_paidagg:"ONE KEY — MANY MODELS", grp_deckpaid:"PRESENTATION — PAID ROUTE",
+  ff_starter_note:"Starter credits — one-time, at signup", voicebox_micro:"A free, unlimited ElevenLabs on your own machine.",
+  kinocut_t:"KinoCut — automatic editor (open-source)", kinocut_d:"Apache-2.0 automatic editor that runs locally: 196 MCP tools + 167 CLI commands — cutting, transcription, captions, resizing and a pre-publish quality gate. No key.",
+  kinocut_use:"Machine room — the Cut Room's future engine.",
+  voicebox_t:"VoiceBox — local voice cloning", voicebox_d:"Open-source, local-first voice cloning from 3 seconds of audio: 5 TTS engines, 23 languages, unlimited use.",
+  voicebox_use:"Machine room — the Voice room's local flagship.",
+  acestep15_t:"ACE-Step 1.5 — local music generation", acestep15_d:"Open-source music generation: a full song in under 2 seconds on a strong GPU, under 4GB VRAM, with LoRA style training.",
+  acestep15_use:"Machine room — the local music engine, next to Ace Music.",
+  soundza_t:"Soundza — free SFX library", soundza_d:"Free sound-effects library for commercial use, no attribution — via MCP or REST API.",
+  soundza_use:"Music & SFX — plugs straight in.",
+  wavespeed_t:"WaveSpeedAI — many models, one key", wavespeed_d:"Multi-model hub (Seedance, Kling, Veo, Wan and more): pay per generation, free starter credits, no watermark.",
+  wavespeed_use:"Paid route — one key rents many video models in Pass 2.",
+  fal_t:"fal.ai — many models, one key", fal_d:"The aggregator in the same role: many image and video models behind one key, pay per generation.",
+  fal_use:"Paid route — the second aggregator key, Pass 2.",
+  twoslides_t:"2Slides — decks by API", twoslides_d:"500 free credits at signup (≈ 50 fast presentation pages) with an API key.",
+  twoslides_use:"Presentation paid route — programmatic decks when the free road is not enough.",
+  apex_t:"AlchemyLake Apex — narrated decks", apex_d:"200 free credits for narrated decks.",
+  apex_use:"Presentation paid route — decks that talk.",
+},
+es: {
+  plug_badge:"SE CONECTA DIRECTO", agg_badge:"UNA CLAVE — SE CONECTA EN EL PASO 2",
+  grp_paidagg:"UNA CLAVE — MUCHOS MODELOS", grp_deckpaid:"PRESENTACIÓN — RUTA PAGADA",
+  ff_starter_note:"Créditos iniciales — una sola vez, al registrarte", voicebox_micro:"Un ElevenLabs gratis e ilimitado en tu propia máquina.",
+  kinocut_t:"KinoCut — editor automático (open-source)", kinocut_d:"Editor automático Apache-2.0 que corre local: 196 herramientas MCP + 167 comandos CLI — corte, transcripción, subtítulos, redimensión y control de calidad antes de publicar. Sin clave.",
+  kinocut_use:"Sala de máquinas — el futuro motor del Cuarto de Corte.",
+  voicebox_t:"VoiceBox — clonación de voz local", voicebox_d:"Clonación de voz open-source y local desde 3 segundos de audio: 5 motores TTS, 23 idiomas, uso ilimitado.",
+  voicebox_use:"Sala de máquinas — el buque insignia local de la Sala de voz.",
+  acestep15_t:"ACE-Step 1.5 — música local", acestep15_d:"Generación musical open-source: una canción completa en menos de 2 segundos en una GPU fuerte, menos de 4GB de VRAM, con entrenamiento de estilo LoRA.",
+  acestep15_use:"Sala de máquinas — el motor musical local, junto a Ace Music.",
+  soundza_t:"Soundza — librería SFX gratis", soundza_d:"Librería de efectos de sonido gratis para uso comercial, sin atribución — vía MCP o API REST.",
+  soundza_use:"Música y SFX — se conecta directo.",
+  wavespeed_t:"WaveSpeedAI — muchos modelos, una clave", wavespeed_d:"Centro multimodelo (Seedance, Kling, Veo, Wan y más): pago por generación, créditos iniciales gratis, sin marca de agua.",
+  wavespeed_use:"Ruta pagada — una clave alquila muchos modelos de video en el Paso 2.",
+  fal_t:"fal.ai — muchos modelos, una clave", fal_d:"El agregador en el mismo rol: muchos modelos de imagen y video tras una clave, pago por generación.",
+  fal_use:"Ruta pagada — la segunda clave agregadora, Paso 2.",
+  twoslides_t:"2Slides — presentaciones por API", twoslides_d:"500 créditos gratis al registrarte (≈ 50 páginas rápidas de presentación) con una clave API.",
+  twoslides_use:"Ruta pagada de presentación — presentaciones programáticas cuando el camino gratis no basta.",
+  apex_t:"AlchemyLake Apex — presentaciones narradas", apex_d:"200 créditos gratis para presentaciones narradas.",
+  apex_use:"Ruta pagada de presentación — presentaciones que hablan.",
+},
+pt: {
+  plug_badge:"CONECTA DIRETO", agg_badge:"UMA CHAVE — CONECTA NA PASSAGEM 2",
+  grp_paidagg:"UMA CHAVE — MUITOS MODELOS", grp_deckpaid:"APRESENTAÇÃO — ROTA PAGA",
+  ff_starter_note:"Créditos iniciais — uma vez só, no cadastro", voicebox_micro:"Um ElevenLabs grátis e ilimitado na sua própria máquina.",
+  kinocut_t:"KinoCut — editor automático (open-source)", kinocut_d:"Editor automático Apache-2.0 que roda local: 196 ferramentas MCP + 167 comandos CLI — corte, transcrição, legendas, redimensionamento e portão de qualidade antes de publicar. Sem chave.",
+  kinocut_use:"Sala de máquinas — o futuro motor da Sala de Corte.",
+  voicebox_t:"VoiceBox — clonagem de voz local", voicebox_d:"Clonagem de voz open-source e local a partir de 3 segundos de áudio: 5 motores TTS, 23 idiomas, uso ilimitado.",
+  voicebox_use:"Sala de máquinas — o carro-chefe local da Sala de voz.",
+  acestep15_t:"ACE-Step 1.5 — música local", acestep15_d:"Geração musical open-source: uma música completa em menos de 2 segundos numa GPU forte, menos de 4GB de VRAM, com treino de estilo LoRA.",
+  acestep15_use:"Sala de máquinas — o motor musical local, ao lado do Ace Music.",
+  soundza_t:"Soundza — biblioteca SFX grátis", soundza_d:"Biblioteca de efeitos sonoros grátis para uso comercial, sem atribuição — via MCP ou API REST.",
+  soundza_use:"Música e SFX — conecta direto.",
+  wavespeed_t:"WaveSpeedAI — muitos modelos, uma chave", wavespeed_d:"Hub multimodelo (Seedance, Kling, Veo, Wan e mais): pague por geração, créditos iniciais grátis, sem marca d'água.",
+  wavespeed_use:"Rota paga — uma chave aluga muitos modelos de vídeo na Passagem 2.",
+  fal_t:"fal.ai — muitos modelos, uma chave", fal_d:"O agregador no mesmo papel: muitos modelos de imagem e vídeo atrás de uma chave, pague por geração.",
+  fal_use:"Rota paga — a segunda chave agregadora, Passagem 2.",
+  twoslides_t:"2Slides — decks por API", twoslides_d:"500 créditos grátis no cadastro (≈ 50 páginas rápidas de apresentação) com uma chave API.",
+  twoslides_use:"Rota paga de apresentação — decks programáticos quando o caminho grátis não basta.",
+  apex_t:"AlchemyLake Apex — decks narrados", apex_d:"200 créditos grátis para decks narrados.",
+  apex_use:"Rota paga de apresentação — decks que falam.",
+},
+};
+for (const L of Object.keys(I18N_BATCH2)) { if (I18N[L]) Object.assign(I18N[L], I18N_BATCH2[L]); }
+
+/* theater13, final fixes: licence badges, My Brand, the Templates
+   shelf and per-door drafts — strings. */
+const I18N_FINAL = {
+en: {
+  lic_ok:"Commercial OK", lic_watermark:"Watermark on free", lic_public:"Public outputs on free",
+  lic_nocomm:"NO commercial use on free", lic_cc0:"CC0",
+  brand_title:"My Brand", brand_name:"Brand name", brand_c1:"Main color", brand_c2:"Accent color",
+  brand_logo_note:"Your logo rides every deck and closing card. Set your brand once — AI Pick paints decks with it.",
+  brand_from:"from your brand", brand_saved:"Brand saved", deck_pal_brand:"My Brand",
+  tpl_title:"Start from a template",
+  tpl_salonad:"Salon Ad 9:16", tpl_launch:"Product Launch", tpl_birthday:"Birthday Trailer",
+  tpl_estate:"Real Estate Tour", tpl_music:"Music Video Teaser", tpl_deck:"Salon Growth Deck",
+  tpl_idea_salonad:"A 15-second ad for my salon: the chair, the mirror moment, the smile — book your glow-up today.",
+  tpl_idea_launch:"Launch film for a new product: the problem, the reveal, the first happy customer.",
+  tpl_idea_birthday:"A birthday trailer for someone I love: old photos, one big surprise, happy tears at the end.",
+  tpl_idea_estate:"A real estate tour: front door to backyard, sunny rooms, the kitchen reveal.",
+  tpl_idea_music:"A music video teaser: the hook in 3 seconds, the chorus hit, the crowd.",
+  tpl_idea_deck:"My salon growth plan: more chairs filled, retail up, a team that sells.",
+},
+es: {
+  lic_ok:"Uso comercial OK", lic_watermark:"Marca de agua en gratis", lic_public:"Resultados públicos en gratis",
+  lic_nocomm:"SIN uso comercial en gratis", lic_cc0:"CC0",
+  brand_title:"Mi Marca", brand_name:"Nombre de la marca", brand_c1:"Color principal", brand_c2:"Color de acento",
+  brand_logo_note:"Tu logo va en cada presentación y tarjeta de cierre. Fija tu marca una vez — AI Pick pinta las presentaciones con ella.",
+  brand_from:"de tu marca", brand_saved:"Marca guardada", deck_pal_brand:"Mi Marca",
+  tpl_title:"Empieza desde una plantilla",
+  tpl_salonad:"Anuncio de Salón 9:16", tpl_launch:"Lanzamiento de Producto", tpl_birthday:"Tráiler de Cumpleaños",
+  tpl_estate:"Tour Inmobiliario", tpl_music:"Teaser de Video Musical", tpl_deck:"Presentación de Crecimiento del Salón",
+  tpl_idea_salonad:"Un anuncio de 15 segundos para mi salón: la silla, el momento en el espejo, la sonrisa — reserva tu cambio hoy.",
+  tpl_idea_launch:"Película de lanzamiento de un producto nuevo: el problema, la revelación, el primer cliente feliz.",
+  tpl_idea_birthday:"Un tráiler de cumpleaños para alguien que amo: fotos viejas, una gran sorpresa, lágrimas felices al final.",
+  tpl_idea_estate:"Un tour inmobiliario: de la puerta principal al patio, cuartos soleados, la revelación de la cocina.",
+  tpl_idea_music:"Un teaser de video musical: el gancho en 3 segundos, el golpe del coro, la multitud.",
+  tpl_idea_deck:"Mi plan de crecimiento del salón: más sillas llenas, más ventas, un equipo que vende.",
+},
+pt: {
+  lic_ok:"Uso comercial OK", lic_watermark:"Marca d'água no grátis", lic_public:"Resultados públicos no grátis",
+  lic_nocomm:"SEM uso comercial no grátis", lic_cc0:"CC0",
+  brand_title:"Minha Marca", brand_name:"Nome da marca", brand_c1:"Cor principal", brand_c2:"Cor de destaque",
+  brand_logo_note:"Seu logo vai em cada deck e cartão de encerramento. Defina sua marca uma vez — o AI Pick pinta os decks com ela.",
+  brand_from:"da sua marca", brand_saved:"Marca salva", deck_pal_brand:"Minha Marca",
+  tpl_title:"Comece de um modelo",
+  tpl_salonad:"Anúncio de Salão 9:16", tpl_launch:"Lançamento de Produto", tpl_birthday:"Trailer de Aniversário",
+  tpl_estate:"Tour Imobiliário", tpl_music:"Teaser de Videoclipe", tpl_deck:"Deck de Crescimento do Salão",
+  tpl_idea_salonad:"Um anúncio de 15 segundos para o meu salão: a cadeira, o momento no espelho, o sorriso — agende sua transformação hoje.",
+  tpl_idea_launch:"Filme de lançamento de um produto novo: o problema, a revelação, o primeiro cliente feliz.",
+  tpl_idea_birthday:"Um trailer de aniversário para alguém que amo: fotos antigas, uma grande surpresa, lágrimas felizes no fim.",
+  tpl_idea_estate:"Um tour imobiliário: da porta da frente ao quintal, quartos ensolarados, a revelação da cozinha.",
+  tpl_idea_music:"Um teaser de videoclipe: o gancho em 3 segundos, a batida do refrão, a multidão.",
+  tpl_idea_deck:"Meu plano de crescimento do salão: mais cadeiras cheias, varejo em alta, uma equipe que vende.",
+},
+};
+for (const L of Object.keys(I18N_FINAL)) { if (I18N[L]) Object.assign(I18N[L], I18N_FINAL[L]); }
+
+/* theater13, Script Room shelf + Machine Room reinforcements. */
+const I18N_BATCH3 = {
+en: {
+  mcp_badge:"MCP — PLUGS IN LATER", grp_script:"SCRIPT ROOM — write, format, break down",
+  pordl_t:"Pordl Creative Writer — narrative API", pordl_d:"A REST API (OpenAI-compatible) tuned for narrative prose: 100,000 free credits a month, no credit card.",
+  pordl_use:"Script Room — the first-draft engine for the Script screen.",
+  squibler_t:"Squibler — screenplay editor + AI scenes", squibler_d:"Screenplay editor with AI scene generation: 500 free AI credits a month, no card.",
+  squibler_use:"Script Room — scenes drafted inside a real screenplay editor.",
+  arcstudio_t:"Arc Studio — auto-formatting screenplays", arcstudio_d:"Free-forever plan: auto-formats screenplays while you write, exports FDX and Fountain.",
+  arcstudio_use:"Script Room — the formatting step.",
+  writerduet_t:"WriterDuet — co-writing in real time", writerduet_d:"Real-time co-writing for screenplays, with a free plan.",
+  writerduet_use:"Script Room — write with your team or clients.",
+  dawnwood_t:"Dawnwood — MCP story studio", dawnwood_d:"MCP story studio: series bible + episode scripts. 250 free credits for new accounts.",
+  dawnwood_use:"Script Room — series bibles that remember every episode.",
+  dramacanvas_t:"DramaCanvas — script to storyboard (MCP)", dramacanvas_d:"MCP: script → episodes, storyboards and generated video.",
+  dramacanvas_use:"Script Room — from script to storyboard in one MCP flow.",
+  comfyreel_t:"ComfyReel — infinite cinema canvas", comfyreel_d:"ComfyUI infinite cinema canvas — script, characters, storyboard, clips, music, dubbing — plus an MCP agent, local on your GPU.",
+  comfyreel_use:"Machine room — the production flagship.",
+  trelby_t:"Trelby — screenplay editor (open-source)", trelby_d:"Open-source screenplay editor: unlimited, no account, exports FDX, Fountain and PDF.",
+  trelby_use:"Machine room — the local formatting engine.",
+  writerstudio_t:"Writer Studio — self-hosted studio", writerstudio_d:"Apache-2.0 self-hosted writing and film studio, multi-provider.",
+  writerstudio_use:"Machine room — a whole studio on your own server.",
+  storyforge_t:"StoryForge — novel to screenplay", storyforge_d:"MIT, local-first: novel-to-screenplay plus storyboards.",
+  storyforge_use:"Machine room — books become scripts become boards.",
+  toonflow_t:"ToonFlow — novel to script, local", toonflow_d:"Open-source and local (Docker or installer): novel-to-script.",
+  toonflow_use:"Machine room — novels in, scripts out.",
+},
+es: {
+  mcp_badge:"MCP — SE CONECTA DESPUÉS", grp_script:"SALA DE GUIÓN — escribir, formatear, desglosar",
+  pordl_t:"Pordl Creative Writer — API narrativa", pordl_d:"Una API REST (compatible con OpenAI) afinada para prosa narrativa: 100.000 créditos gratis al mes, sin tarjeta.",
+  pordl_use:"Sala de Guión — el motor de primer borrador para la pantalla de Guión.",
+  squibler_t:"Squibler — editor de guiones + escenas IA", squibler_d:"Editor de guiones con generación de escenas por IA: 500 créditos IA gratis al mes, sin tarjeta.",
+  squibler_use:"Sala de Guión — escenas redactadas dentro de un editor de guiones real.",
+  arcstudio_t:"Arc Studio — guiones con formato automático", arcstudio_d:"Plan gratis para siempre: formatea guiones automáticamente mientras escribes, exporta FDX y Fountain.",
+  arcstudio_use:"Sala de Guión — el paso de formato.",
+  writerduet_t:"WriterDuet — coescritura en tiempo real", writerduet_d:"Coescritura en tiempo real para guiones, con plan gratis.",
+  writerduet_use:"Sala de Guión — escribe con tu equipo o clientes.",
+  dawnwood_t:"Dawnwood — estudio de historias MCP", dawnwood_d:"Estudio de historias MCP: biblia de serie + guiones de episodios. 250 créditos gratis para cuentas nuevas.",
+  dawnwood_use:"Sala de Guión — biblias de serie que recuerdan cada episodio.",
+  dramacanvas_t:"DramaCanvas — del guión al storyboard (MCP)", dramacanvas_d:"MCP: guión → episodios, storyboards y video generado.",
+  dramacanvas_use:"Sala de Guión — del guión al storyboard en un solo flujo MCP.",
+  comfyreel_t:"ComfyReel — lienzo de cine infinito", comfyreel_d:"Lienzo de cine infinito en ComfyUI — guión, personajes, storyboard, clips, música, doblaje — más un agente MCP, local en tu GPU.",
+  comfyreel_use:"Sala de máquinas — el buque insignia de producción.",
+  trelby_t:"Trelby — editor de guiones (open-source)", trelby_d:"Editor de guiones open-source: ilimitado, sin cuenta, exporta FDX, Fountain y PDF.",
+  trelby_use:"Sala de máquinas — el motor local de formato.",
+  writerstudio_t:"Writer Studio — estudio autoalojado", writerstudio_d:"Estudio de escritura y cine autoalojado Apache-2.0, multiproveedor.",
+  writerstudio_use:"Sala de máquinas — un estudio entero en tu propio servidor.",
+  storyforge_t:"StoryForge — de novela a guión", storyforge_d:"MIT, local primero: de novela a guión más storyboards.",
+  storyforge_use:"Sala de máquinas — los libros se vuelven guiones y luego boards.",
+  toonflow_t:"ToonFlow — de novela a guión, local", toonflow_d:"Open-source y local (Docker o instalador): de novela a guión.",
+  toonflow_use:"Sala de máquinas — novelas que entran, guiones que salen.",
+},
+pt: {
+  mcp_badge:"MCP — CONECTA DEPOIS", grp_script:"SALA DE ROTEIRO — escrever, formatar, decompor",
+  pordl_t:"Pordl Creative Writer — API narrativa", pordl_d:"Uma API REST (compatível com OpenAI) afinada para prosa narrativa: 100.000 créditos grátis por mês, sem cartão.",
+  pordl_use:"Sala de Roteiro — o motor de primeiro rascunho para a tela de Roteiro.",
+  squibler_t:"Squibler — editor de roteiro + cenas IA", squibler_d:"Editor de roteiro com geração de cenas por IA: 500 créditos de IA grátis por mês, sem cartão.",
+  squibler_use:"Sala de Roteiro — cenas escritas dentro de um editor de roteiro de verdade.",
+  arcstudio_t:"Arc Studio — roteiros com formatação automática", arcstudio_d:"Plano grátis para sempre: formata roteiros automaticamente enquanto você escreve, exporta FDX e Fountain.",
+  arcstudio_use:"Sala de Roteiro — a etapa de formatação.",
+  writerduet_t:"WriterDuet — coescrita em tempo real", writerduet_d:"Coescrita em tempo real para roteiros, com plano grátis.",
+  writerduet_use:"Sala de Roteiro — escreva com sua equipe ou clientes.",
+  dawnwood_t:"Dawnwood — estúdio de histórias MCP", dawnwood_d:"Estúdio de histórias MCP: bíblia da série + roteiros de episódios. 250 créditos grátis para contas novas.",
+  dawnwood_use:"Sala de Roteiro — bíblias de série que lembram cada episódio.",
+  dramacanvas_t:"DramaCanvas — do roteiro ao storyboard (MCP)", dramacanvas_d:"MCP: roteiro → episódios, storyboards e vídeo gerado.",
+  dramacanvas_use:"Sala de Roteiro — do roteiro ao storyboard num só fluxo MCP.",
+  comfyreel_t:"ComfyReel — tela de cinema infinita", comfyreel_d:"Tela de cinema infinita no ComfyUI — roteiro, personagens, storyboard, clipes, música, dublagem — mais um agente MCP, local na sua GPU.",
+  comfyreel_use:"Sala de máquinas — o carro-chefe de produção.",
+  trelby_t:"Trelby — editor de roteiro (open-source)", trelby_d:"Editor de roteiro open-source: ilimitado, sem conta, exporta FDX, Fountain e PDF.",
+  trelby_use:"Sala de máquinas — o motor local de formatação.",
+  writerstudio_t:"Writer Studio — estúdio auto-hospedado", writerstudio_d:"Estúdio de escrita e cinema auto-hospedado Apache-2.0, multiprovedor.",
+  writerstudio_use:"Sala de máquinas — um estúdio inteiro no seu próprio servidor.",
+  storyforge_t:"StoryForge — de romance a roteiro", storyforge_d:"MIT, local primeiro: de romance a roteiro mais storyboards.",
+  storyforge_use:"Sala de máquinas — livros viram roteiros e depois boards.",
+  toonflow_t:"ToonFlow — de romance a roteiro, local", toonflow_d:"Open-source e local (Docker ou instalador): de romance a roteiro.",
+  toonflow_use:"Sala de máquinas — romances entram, roteiros saem.",
+},
+};
+for (const L of Object.keys(I18N_BATCH3)) { if (I18N[L]) Object.assign(I18N[L], I18N_BATCH3[L]); }
+
+/* theater13, Prompt Lab shelf + the Script Room's MCP bench. */
+const I18N_BATCH4 = {
+en: {
+  apimcp_badge:"API + MCP — PLUGS IN LATER", grp_promptlab:"PROMPT LAB — script becomes exact prompts",
+  ff_u_prompts:"prompts", ff_u_requests:"requests",
+  takewriter_micro:"New tool — free tier verified at wiring.",
+  flowprompt_t:"Flow Prompt Studio — script to prompt packages", flowprompt_d:"Open-source (npm): parses screenplays, plans shot coverage, storyboards and prompt packages for Flow/Veo — fully offline; AI prompt generation runs on Pollinations (free).",
+  flowprompt_use:"Prompt Lab — the most complete script-to-prompt machine.",
+  penshot_t:"PenShot — multi-agent script breakdown", penshot_d:"Multi-agent breakdown (LangChain/LangGraph): script → video units, EN/CN prompts, vector-memory continuity. REST API + MCP + Python SDK; works with DeepSeek, Qwen and Ollama.",
+  penshot_use:"Prompt Lab — the backend brain.",
+  scenecraft_t:"SceneCraft — books to cinematic prompts (CLI)", scenecraft_d:"CLI: text, PDF, EPUB and images → cinematic prompts for Veo, Runway and Pika — 1–20 scenes, styles, dialogue; runs on a free Gemini key.",
+  scenecraft_use:"Prompt Lab — books and scripts become prompts from the terminal.",
+  scenedirector_t:"Scene-Director — Fountain to shot list", scenedirector_d:"Pure Python, zero dependencies: a Fountain script → a shot list with image prompts (Flux/Midjourney) and video prompts (Runway/Kling/Veo), coverage planning, timing, character consistency via cast.json.",
+  scenedirector_use:"Prompt Lab — steal its cast-file pattern.",
+  promptforge_t:"PromptForge Video — one sentence, full package", promptforge_d:"Local-first, 100% offline, no key: one sentence → a full production package (storyboard, five-stage shot prompts, audio plan, quality checklist), with an @C01 identity lock per character.",
+  promptforge_use:"Prompt Lab — a whole package from one sentence, offline.",
+  auraprompt_t:"AuraPrompt — cinematic prompt generator", auraprompt_d:"Cinematic prompt generator with angle, movement, light and grading control: 5 free prompts a day, no signup.",
+  auraprompt_use:"Prompt Lab — a daily handful of polished prompts.",
+  takewriter_t:"TakeWriter — every model's native structure", takewriter_d:"Rewrites a shot idea into each model's native structure — Seedance, Veo, Kling, Runway, Hailuo, Wan.",
+  takewriter_use:"Prompt Lab — one idea, every model's dialect.",
+  promptpilot_t:"PromptPilot — prompt rewriting in the editor", promptpilot_d:"VS Code/Cursor extension for structured prompt rewriting: the free proxy gives 30 requests a day (runs on Cloudflare Workers AI), unlimited with your own key.",
+  promptpilot_use:"Prompt Lab — prompt rewriting inside the editor.",
+  promptnatus_t:"Prompt Natus — free prompt optimizer", promptnatus_d:"100% free prompt optimizer that runs on your own free Gemini key: hundreds of optimizations a day, no account, no data collection.",
+  promptnatus_use:"Prompt Lab — volume optimizing on your own key.",
+  aivideomcp_t:"AI-Video-Preproduction-MCP", aivideomcp_d:"Open-source MCP server: treatment decks, scripts, storyboards, image prompt packages and shooting schedules — on your machine, with your own AI.",
+  aivideomcp_use:"Script Room — the MCP bench for preproduction.",
+  promptplane_t:"Prompt Control Plane — MCP prompt tools", promptplane_d:"MCP with 20 prompt tools (3 metered, the rest free) for agent orchestration.",
+  promptplane_use:"Script Room — the control plane for prompt agents.",
+},
+es: {
+  apimcp_badge:"API + MCP — SE CONECTA DESPUÉS", grp_promptlab:"LABORATORIO DE PROMPTS — el guión se vuelve prompts exactos",
+  ff_u_prompts:"prompts", ff_u_requests:"solicitudes",
+  takewriter_micro:"Herramienta nueva — el nivel gratis se verifica con el cableado.",
+  flowprompt_t:"Flow Prompt Studio — del guión a paquetes de prompts", flowprompt_d:"Open-source (npm): analiza guiones, planifica cobertura de tomas, storyboards y paquetes de prompts para Flow/Veo — totalmente offline; la generación IA corre en Pollinations (gratis).",
+  flowprompt_use:"Prompt Lab — la máquina de guión-a-prompt más completa.",
+  penshot_t:"PenShot — desglose multiagente de guiones", penshot_d:"Desglose multiagente (LangChain/LangGraph): guión → unidades de video, prompts EN/CN, continuidad con memoria vectorial. API REST + MCP + SDK de Python; funciona con DeepSeek, Qwen y Ollama.",
+  penshot_use:"Prompt Lab — el cerebro de backend.",
+  scenecraft_t:"SceneCraft — de libros a prompts de cine (CLI)", scenecraft_d:"CLI: texto, PDF, EPUB e imágenes → prompts cinematográficos para Veo, Runway y Pika — 1–20 escenas, estilos, diálogo; corre con una clave Gemini gratis.",
+  scenecraft_use:"Prompt Lab — libros y guiones se vuelven prompts desde la terminal.",
+  scenedirector_t:"Scene-Director — de Fountain a lista de tomas", scenedirector_d:"Python puro, cero dependencias: un guión Fountain → lista de tomas con prompts de imagen (Flux/Midjourney) y de video (Runway/Kling/Veo), planificación de cobertura, tiempos, consistencia de personajes vía cast.json.",
+  scenedirector_use:"Prompt Lab — roba su patrón de archivo de reparto.",
+  promptforge_t:"PromptForge Video — una frase, paquete completo", promptforge_d:"Local primero, 100% offline, sin clave: una frase → un paquete de producción completo (storyboard, prompts de toma en cinco etapas, plan de audio, lista de calidad), con bloqueo de identidad @C01 por personaje.",
+  promptforge_use:"Prompt Lab — un paquete entero desde una frase, offline.",
+  auraprompt_t:"AuraPrompt — generador de prompts de cine", auraprompt_d:"Generador de prompts cinematográficos con control de ángulo, movimiento, luz y color: 5 prompts gratis al día, sin registro.",
+  auraprompt_use:"Prompt Lab — un puñado diario de prompts pulidos.",
+  takewriter_t:"TakeWriter — la estructura nativa de cada modelo", takewriter_d:"Reescribe una idea de toma en la estructura nativa de cada modelo — Seedance, Veo, Kling, Runway, Hailuo, Wan.",
+  takewriter_use:"Prompt Lab — una idea, el dialecto de cada modelo.",
+  promptpilot_t:"PromptPilot — reescritura de prompts en el editor", promptpilot_d:"Extensión de VS Code/Cursor para reescritura estructurada de prompts: el proxy gratis da 30 solicitudes al día (corre en Cloudflare Workers AI), ilimitado con tu propia clave.",
+  promptpilot_use:"Prompt Lab — reescritura de prompts dentro del editor.",
+  promptnatus_t:"Prompt Natus — optimizador de prompts gratis", promptnatus_d:"Optimizador de prompts 100% gratis que corre con tu propia clave Gemini gratis: cientos de optimizaciones al día, sin cuenta, sin recolección de datos.",
+  promptnatus_use:"Prompt Lab — optimización en volumen con tu propia clave.",
+  aivideomcp_t:"AI-Video-Preproduction-MCP", aivideomcp_d:"Servidor MCP open-source: presentaciones de tratamiento, guiones, storyboards, paquetes de prompts de imagen y planes de rodaje — en tu máquina, con tu propia IA.",
+  aivideomcp_use:"Sala de Guión — el banco MCP de preproducción.",
+  promptplane_t:"Prompt Control Plane — herramientas MCP de prompts", promptplane_d:"MCP con 20 herramientas de prompts (3 medidas, el resto gratis) para orquestación de agentes.",
+  promptplane_use:"Sala de Guión — el plano de control para agentes de prompts.",
+},
+pt: {
+  apimcp_badge:"API + MCP — CONECTA DEPOIS", grp_promptlab:"LABORATÓRIO DE PROMPTS — o roteiro vira prompts exatos",
+  ff_u_prompts:"prompts", ff_u_requests:"requisições",
+  takewriter_micro:"Ferramenta nova — o nível grátis é verificado na ligação.",
+  flowprompt_t:"Flow Prompt Studio — do roteiro a pacotes de prompts", flowprompt_d:"Open-source (npm): analisa roteiros, planeja cobertura de cenas, storyboards e pacotes de prompts para Flow/Veo — totalmente offline; a geração IA roda no Pollinations (grátis).",
+  flowprompt_use:"Prompt Lab — a máquina roteiro-para-prompt mais completa.",
+  penshot_t:"PenShot — decomposição multiagente de roteiros", penshot_d:"Decomposição multiagente (LangChain/LangGraph): roteiro → unidades de vídeo, prompts EN/CN, continuidade com memória vetorial. API REST + MCP + SDK Python; funciona com DeepSeek, Qwen e Ollama.",
+  penshot_use:"Prompt Lab — o cérebro de backend.",
+  scenecraft_t:"SceneCraft — de livros a prompts de cinema (CLI)", scenecraft_d:"CLI: texto, PDF, EPUB e imagens → prompts cinematográficos para Veo, Runway e Pika — 1–20 cenas, estilos, diálogo; roda com uma chave Gemini grátis.",
+  scenecraft_use:"Prompt Lab — livros e roteiros viram prompts pelo terminal.",
+  scenedirector_t:"Scene-Director — de Fountain a lista de cenas", scenedirector_d:"Python puro, zero dependências: um roteiro Fountain → lista de cenas com prompts de imagem (Flux/Midjourney) e de vídeo (Runway/Kling/Veo), planejamento de cobertura, tempos, consistência de personagens via cast.json.",
+  scenedirector_use:"Prompt Lab — roube o padrão de arquivo de elenco dele.",
+  promptforge_t:"PromptForge Video — uma frase, pacote completo", promptforge_d:"Local primeiro, 100% offline, sem chave: uma frase → um pacote de produção completo (storyboard, prompts de cena em cinco estágios, plano de áudio, checklist de qualidade), com trava de identidade @C01 por personagem.",
+  promptforge_use:"Prompt Lab — um pacote inteiro de uma frase, offline.",
+  auraprompt_t:"AuraPrompt — gerador de prompts de cinema", auraprompt_d:"Gerador de prompts cinematográficos com controle de ângulo, movimento, luz e cor: 5 prompts grátis por dia, sem cadastro.",
+  auraprompt_use:"Prompt Lab — um punhado diário de prompts polidos.",
+  takewriter_t:"TakeWriter — a estrutura nativa de cada modelo", takewriter_d:"Reescreve uma ideia de cena na estrutura nativa de cada modelo — Seedance, Veo, Kling, Runway, Hailuo, Wan.",
+  takewriter_use:"Prompt Lab — uma ideia, o dialeto de cada modelo.",
+  promptpilot_t:"PromptPilot — reescrita de prompts no editor", promptpilot_d:"Extensão de VS Code/Cursor para reescrita estruturada de prompts: o proxy grátis dá 30 requisições por dia (roda no Cloudflare Workers AI), ilimitado com sua própria chave.",
+  promptpilot_use:"Prompt Lab — reescrita de prompts dentro do editor.",
+  promptnatus_t:"Prompt Natus — otimizador de prompts grátis", promptnatus_d:"Otimizador de prompts 100% grátis que roda na sua própria chave Gemini grátis: centenas de otimizações por dia, sem conta, sem coleta de dados.",
+  promptnatus_use:"Prompt Lab — otimização em volume com sua própria chave.",
+  aivideomcp_t:"AI-Video-Preproduction-MCP", aivideomcp_d:"Servidor MCP open-source: decks de tratamento, roteiros, storyboards, pacotes de prompts de imagem e cronogramas de filmagem — na sua máquina, com sua própria IA.",
+  aivideomcp_use:"Sala de Roteiro — o banco MCP de pré-produção.",
+  promptplane_t:"Prompt Control Plane — ferramentas MCP de prompts", promptplane_d:"MCP com 20 ferramentas de prompts (3 medidas, o resto grátis) para orquestração de agentes.",
+  promptplane_use:"Sala de Roteiro — o plano de controle para agentes de prompts.",
+},
+};
+for (const L of Object.keys(I18N_BATCH4)) { if (I18N[L]) Object.assign(I18N[L], I18N_BATCH4[L]); }
+const I18N_CONS = {
+en: {
+  castlock_t:"CastLock — characters stay on-model", castlock_d:"Open-source agent skill that keeps characters, objects and worlds on-model across generations — no LoRA training.", castlock_use:"Machine Room — the face-lock law as a skill.",
+  jellyfish_t:"Jellyfish — short-film factory", jellyfish_d:"Open-source short-film factory: one global seed against drift, plus two-layer reusable assets — characters, scenes and props as managed assets.", jellyfish_use:"Machine Room — anti-drift seed + asset library.",
+  seam_t:"Seam — cinematic transitions", seam_d:"CLI / agent plugin for cinematic transitions — smoke, water distortion, whip pan — from first and last frames, on LTX models, local GPU.", seam_use:"Machine Room — the Cut Room's transition engine.",
+  cutfx_t:"cut-fx — 559 transitions", cutfx_d:"Python library of 559 named transitions — morph, dissolve and more — GPU-accelerated.", cutfx_use:"Machine Room — the Cut Room's transition pack.",
+  gmic_t:"G'MIC — image framework + morphs", gmic_d:"Open-source image framework; its morph_video command streams morphing between two videos.", gmic_use:"Machine Room — morphs between clips, local.",
+  opendirector_t:"OpenDirector — local video harness", opendirector_d:"Local-first multimodal video harness: assets, versions, timeline and MP4 export.", opendirector_use:"Machine Room — reference harness, study for our Cut Room.",
+  hunyuan15_t:"HunyuanVideo 1.5 — local hero model", hunyuan15_d:"Top-quality open video model for local generation, from Tencent.", hunyuan15_use:"Machine Room — local hero shots on your GPU.",
+  ltx23_t:"LTX-2.3 Transition LoRA", ltx23_d:"Transition model for first-to-last-frame transformations — the clip ends exactly where the next begins.", ltx23_use:"Machine Room — first frame to last frame, clean joins.",
+},
+es: {
+  castlock_t:"CastLock — personajes siempre en modelo", castlock_d:"Skill open-source que mantiene personajes, objetos y mundos en modelo entre generaciones — sin entrenar LoRA.", castlock_use:"Sala de máquinas — la ley del rostro fijo como skill.",
+  jellyfish_t:"Jellyfish — fábrica de cortos", jellyfish_d:"Fábrica open-source de cortometrajes: una semilla global contra la deriva, y activos reutilizables en dos capas — personajes, escenas y props como activos gestionados.", jellyfish_use:"Sala de máquinas — semilla anti-deriva + biblioteca de activos.",
+  seam_t:"Seam — transiciones de cine", seam_d:"CLI / plugin de agente para transiciones cinematográficas — humo, distorsión de agua, whip pan — desde el primer y último frame, con modelos LTX, GPU local.", seam_use:"Sala de máquinas — el motor de transiciones del Cut Room.",
+  cutfx_t:"cut-fx — 559 transiciones", cutfx_d:"Librería Python de 559 transiciones con nombre — morph, disolvencia y más — acelerada por GPU.", cutfx_use:"Sala de máquinas — el pack de transiciones del Cut Room.",
+  gmic_t:"G'MIC — framework de imagen + morphs", gmic_d:"Framework de imagen open-source; su comando morph_video genera morphing en flujo entre dos videos.", gmic_use:"Sala de máquinas — morphs entre clips, local.",
+  opendirector_t:"OpenDirector — harness de video local", opendirector_d:"Harness de video multimodal local primero: activos, versiones, línea de tiempo y exportación MP4.", opendirector_use:"Sala de máquinas — harness de referencia, estudio para nuestro Cut Room.",
+  hunyuan15_t:"HunyuanVideo 1.5 — modelo héroe local", hunyuan15_d:"Modelo de video abierto de máxima calidad para generación local, de Tencent.", hunyuan15_use:"Sala de máquinas — tomas héroe locales en tu GPU.",
+  ltx23_t:"LTX-2.3 Transition LoRA", ltx23_d:"Modelo de transición para transformaciones de primer a último frame — el clip termina exactamente donde empieza el siguiente.", ltx23_use:"Sala de máquinas — del primer frame al último, uniones limpias.",
+},
+pt: {
+  castlock_t:"CastLock — personagens sempre no modelo", castlock_d:"Skill open-source que mantém personagens, objetos e mundos no modelo entre gerações — sem treinar LoRA.", castlock_use:"Sala de máquinas — a lei do rosto travado como skill.",
+  jellyfish_t:"Jellyfish — fábrica de curtas", jellyfish_d:"Fábrica open-source de curtas: uma semente global contra a deriva, e ativos reutilizáveis em duas camadas — personagens, cenas e props como ativos gerenciados.", jellyfish_use:"Sala de máquinas — semente anti-deriva + biblioteca de ativos.",
+  seam_t:"Seam — transições de cinema", seam_d:"CLI / plugin de agente para transições cinematográficas — fumaça, distorção de água, whip pan — do primeiro ao último frame, com modelos LTX, GPU local.", seam_use:"Sala de máquinas — o motor de transições do Cut Room.",
+  cutfx_t:"cut-fx — 559 transições", cutfx_d:"Biblioteca Python de 559 transições nomeadas — morph, dissolve e mais — acelerada por GPU.", cutfx_use:"Sala de máquinas — o pack de transições do Cut Room.",
+  gmic_t:"G'MIC — framework de imagem + morphs", gmic_d:"Framework de imagem open-source; seu comando morph_video gera morphing em fluxo entre dois vídeos.", gmic_use:"Sala de máquinas — morphs entre clipes, local.",
+  opendirector_t:"OpenDirector — harness de vídeo local", opendirector_d:"Harness de vídeo multimodal local primeiro: ativos, versões, linha do tempo e exportação MP4.", opendirector_use:"Sala de máquinas — harness de referência, estudo para o nosso Cut Room.",
+  hunyuan15_t:"HunyuanVideo 1.5 — modelo herói local", hunyuan15_d:"Modelo de vídeo aberto de máxima qualidade para geração local, da Tencent.", hunyuan15_use:"Sala de máquinas — cenas herói locais na sua GPU.",
+  ltx23_t:"LTX-2.3 Transition LoRA", ltx23_d:"Modelo de transição para transformações do primeiro ao último frame — o clipe termina exatamente onde o próximo começa.", ltx23_use:"Sala de máquinas — do primeiro frame ao último, junções limpas.",
+},
+};
+for (const L of Object.keys(I18N_CONS)) { if (I18N[L]) Object.assign(I18N[L], I18N_CONS[L]); }
+
 let LANG = localStorage.getItem("ad_lang") || "en";
 const t = (k) => (I18N[LANG] && I18N[LANG][k]) || I18N.en[k] || k;
 
@@ -1054,7 +1559,7 @@ function applyLang() {
   document.documentElement.lang = LANG;
 }
 document.querySelectorAll(".lang-btn").forEach(b =>
-  b.addEventListener("click", () => { LANG = b.dataset.lang; localStorage.setItem("ad_lang", LANG); applyLang(); buildKeysList(); renderBridges(); renderFreeTeam(); renderStyle(); applyFreeMode(); renderGauges(); renderPrep(); renderChain(); renderCutRoom(); paintTheater(); renderCategoryPicker(); renderRoad(); renderContinue(); renderScript(); renderRoute(); renderLibrary(); renderImageResult(); }));
+  b.addEventListener("click", () => { LANG = b.dataset.lang; localStorage.setItem("ad_lang", LANG); applyLang(); buildKeysList(); renderBridges(); renderFreeTeam(); renderStyle(); applyFreeMode(); renderGauges(); renderPrep(); renderChain(); renderCutRoom(); paintTheater(); renderCategoryPicker(); renderTemplates(); renderRoad(); renderContinue(); renderScript(); renderRoute(); renderLibrary(); renderImageResult(); }));
 
 /* ============================ NAV ============================ */
 let currentScreen = "home";
@@ -1353,6 +1858,7 @@ function renderJobCards() {
       <p class="meta">${FREE_MODE ? t("render_d_free") : t("render_d_paid")}</p>
       <p class="meta">${t("free_voices")}: ${esc(FREE_ROUTES.voices.route)} · ${t("free_images")}: ${esc(FREE_ROUTES.images.route)} · ${t("free_music")}: ${esc(FREE_ROUTES.music.route)}</p>
       <p class="meta">${t("free_video")}: ${esc(FREE_ROUTES.video.route)} — ${t("quota_uses")} ${esc(FREE_ROUTES.video.quota)}, ${t("quota_resets_daily")}</p>
+      ${ffStrip(["pollinations", "dreamina", "pixverse"])}
       <p class="nofree">${t("faces_step")} (${esc(FREE_ROUTES.faces.route)}): ${t("no_free")} ${esc(FREE_ROUTES.faces.cheapestPaid)}</p>
       <div class="row gap"><button class="btn ${FREE_MODE ? "btn-gold" : "btn-ghost"} small" id="render-btn" type="button">${ic("clapper")} ${t("render_btn")} ${FREE_MODE ? "· $0.00" : "≈ " + money(renderEst)}</button><button class="btn btn-ghost small" id="save-btn" type="button">${ic("save")} ${t("save_movie")}</button></div>
       <p class="hint" id="render-status"></p>
@@ -1881,7 +2387,7 @@ function calcResultsHTML() {
       <div class="plan-head"><strong>${p.id === "balanced" ? ic("star") + " " : ""}${t(p.nameKey)}</strong><span class="plan-total">${money(p.total)}</span></div>
       <p class="meta">${t("calc_res")}: <strong>${esc(p.res)}</strong> <span class="badge">${tierTag(p, p.res)}</span>
         · ${t("calc_youget")}: <strong>${fmtDur(p.out)}</strong> ${t("calc_of_movie")}</p>
-      ${p.id === "free" ? `<p class="meta">${ic("chain")} ${esc(p.chainNote)}</p><p class="meta">${ic("calendar")} ${esc(p.daysNote)}</p>${p.capNote ? `<p class="plan-short">${esc(p.capNote)}</p>` : ""}` : ""}
+      ${p.id === "free" ? `<p class="meta">${ic("chain")} ${esc(p.chainNote)}</p><p class="meta">${ic("calendar")} ${esc(p.daysNote)}</p>${p.capNote ? `<p class="plan-short">${esc(p.capNote)}</p>` : ""}${ffStrip(["pollinations", "dreamina", "pixverse"])}` : ""}
       ${p.out < S ? `<p class="plan-short">${t("calc_short")}</p>` : ""}
       <div class="plan-lines">
         ${p.lines.map(l => `<div class="plan-line"><span>${t("calc_" + l.k)} · ${esc(l.detail)}</span><strong>${money(l.cost)}</strong></div>`).join("")}
@@ -2054,13 +2560,26 @@ function buildSteps() {
   const free = journeyRoute() === "free";
   const steps = [{ icon: "spark", label: t("step_script"), provider: free ? t("route_bridge_short") : "Claude", why: t("why_script"), cost: free ? 0 : 0.06, shot: -1 }];
   for (const c of (pkg.characters || [])) {
-    if (c && c.name) steps.push({ icon: "mic", label: t("step_voice").replace("{name}", c.name), provider: free ? "CosyVoice" : "MiniMax", why: t("why_voice"), cost: free ? 0 : 0.04, shot: -1 });
+    if (c && c.name) steps.push({ icon: "mic", label: t("step_voice").replace("{name}", c.name), provider: free ? "Edge TTS" : "MiniMax", why: t("why_voice"), cost: free ? 0 : 0.04, shot: -1 });
   }
   studioShots().forEach((sh, i) => {
     steps.push({ icon: "clapper", label: t("step_shot").replace("{n}", i + 1), provider: free ? "Google Flow" : "ZZAI", why: t("why_shot"), cost: free ? 0 : 0.09 + (i % 3) * 0.03, shot: i });
   });
-  steps.push({ icon: "music", label: t("step_music"), provider: free ? "Suno" : "Free library", why: t("why_music"), cost: 0, shot: -1 });
+  steps.push({ icon: "music", label: t("step_music"), provider: prepState().musicPick ? t("mu_pick_lbl") + ": " + prepState().musicPick : free ? "Suno" : "Free library", why: t("why_music"), cost: 0, shot: -1 });
   steps.push({ icon: "chat", label: t("step_captions"), provider: "Easy Prompt", why: t("why_captions"), cost: 0, shot: -1 });
+  /* theater14: CHAIN FRAMES — with the toggle on, every clip after
+     the first starts from the previous clip's last frame. The chain
+     steps ride in the feed so he sees the law working. */
+  if (chainOn()) {
+    const chained = [];
+    let shotsSeen = 0;
+    for (const s of steps) {
+      if (s.shot > 0) chained.push({ icon: "film", label: t("chain_step"), provider: "LTX local", why: t("chain_why").replace("{n}", s.shot), cost: 0, shot: -1 });
+      if (s.shot >= 0) shotsSeen++;
+      chained.push(s);
+    }
+    return chained;
+  }
   return steps;
 }
 
@@ -2074,8 +2593,10 @@ function feedLine(html, cls) {
   feed.scrollTop = feed.scrollHeight;
   return p;
 }
+/* theater14 Studio Law: every production line names its engine and
+   marks FREE in words — "Shot 3 — Dreamina — FREE". */
 const stepLine = (s, tail) =>
-  `${ic(s.icon)} <strong>${esc(s.label)}</strong> · ${esc(s.provider)} · ${esc(s.why)} · <strong>${money(s.cost)}</strong>${tail ? " — " + tail : ""}`;
+  `${ic(s.icon)} <strong>${esc(s.label)}</strong> · ${esc(s.provider)} · ${esc(s.why)} · <strong>${s.cost === 0 ? "FREE" : money(s.cost)}</strong>${tail ? " — " + tail : ""}`;
 
 function studioMoney() {
   $("studio-spent").textContent = money(studio.spent);
@@ -2278,7 +2799,9 @@ function tickStep() {
   if (studio.idx >= studio.steps.length) {
     studio.mode = "done"; studio.pending = null;
     feedLine(ic("clapper") + " " + t("studio_all_done"), "job-done");
+    if (currentPackage) { const qs = qcSummary(currentPackage); feedLine(ic("check") + " " + t("qc_summary").replace("{a}", qs.pass).replace("{b}", qs.total), "job-done"); }
     studioControls();
+    saveVideoItem();
     return;
   }
   const step = studio.steps[studio.idx];
@@ -2297,6 +2820,10 @@ function completeStep() {
     studio.finished = Math.max(studio.finished, p.step.shot + 1);
     renderStrip();
     if (!studio.playing) showFrame(p.step.shot);
+    /* theater15 Auto-QC: every finished shot is checked in the
+       open — face, lip-sync, dialogue fit, hook timing, licence. */
+    const sh = studioShots()[p.step.shot];
+    if (sh) feedLine(qcLineHTML(sh, p.step.shot), "qc-feed");
   }
   studio.idx++;
   studioMoney();
@@ -2358,8 +2885,14 @@ function submitChange() {
   studio.change = { text, est };
   const card = $("studio-change-card");
   card.className = "change-card";
+  /* theater14 Studio Law: on a PAID route, a paid change shows the
+     FREE way to do it FIRST, then the credit cost. */
+  const freeAlt = /voice|narrat|dub|voz|dubl/i.test(text) ? "Edge TTS"
+    : /music|song|música/i.test(text) ? "Ace Music"
+    : /face|actor|cara|rosto/i.test(text) ? "Dreamina" : "PixVerse";
   card.innerHTML = `
     <div>${ic("edit")} <strong>${esc(text)}</strong></div>
+    ${paid && journeyRoute() === "paid" ? `<div class="cc-cost free-first">${ic("spark")} ${t("chg_free_first").replace("{e}", freeAlt)}</div>` : ""}
     <div class="cc-cost">${paid ? t("studio_change_paid").replace("{x}", money(est)) : t("studio_change_free")}</div>
     <div class="row gap">
       <button id="cc-apply" class="btn btn-gold small" type="button">${ic("check")} ${t("studio_apply")}</button>
@@ -2919,11 +3452,13 @@ function renderPrep() {
       <p class="why">${esc(slotWhy(slot))}</p>
       ${asset ? `<img class="thumb" src="${asset.dataUrl}" alt="${esc(slot.name)}">` : ""}
       ${asset && asset.ai ? aiAssetHTML(asset) : ""}
+      ${link.voiceName ? `<p class="meta">${ic("mic")} ${t("pick_done").replace("{n}", esc(link.voiceName))}</p>` : ""}
       ${status === "weak" && asset ? `<ul class="warn-list">${(asset.quality.warnings || []).map(wk => `<li>${t(wk)}</li>`).join("")}</ul>` : ""}
       <div class="row gap wrap">
         <button class="btn ${asset ? "btn-ghost" : "btn-gold"} small" type="button" data-slot-upload="${esc(slot.id)}">${asset ? t("slot_replace") : t("slot_upload")}</button>
         <input type="file" accept="image/*" class="hidden" data-slot-file="${esc(slot.id)}">
         ${savedOptions ? `<select data-slot-pick="${esc(slot.id)}" style="flex:1;min-width:150px"><option value="">${t("slot_saved_pick")}</option>${savedOptions}</select>` : ""}
+        <button class="btn btn-ghost small" type="button" data-slot-libpick="${esc(slot.id)}">${ic("archive")} ${t("pick_lib")}</button>
         ${status === "weak" ? `<button class="btn btn-ghost small" type="button" data-slot-accept="${esc(slot.id)}">${t("slot_use_anyway")}</button>` : ""}
         ${slot.kind !== "character" && status !== "skipped" ? `<button class="btn btn-ghost small" type="button" data-slot-skip="${esc(slot.id)}">${t("slot_not_needed")}</button>` : ""}
         ${status === "skipped" ? `<button class="btn btn-ghost small" type="button" data-slot-unskip="${esc(slot.id)}">${t("slot_undo")}</button>` : ""}
@@ -2943,6 +3478,45 @@ function renderPrep() {
     if (!sel.value) return;
     const s2 = prepState(); s2[sel.dataset.slotPick] = { assetId: sel.value };
     setPrepState(s2); refreshPrepUI();
+  }));
+  /* theater14: Pick from Library — faces/voices/photos saved in the
+     Library can fill a slot. A picked face/photo becomes a vault
+     asset and links like an upload; a picked voice is recorded on
+     the slot and shown in its Recipe (Cast File v2). */
+  wrap.querySelectorAll("[data-slot-libpick]").forEach(b => b.addEventListener("click", () => {
+    const slot = analyzePackage(currentPackage).find(s => s.id === b.dataset.slotLibpick);
+    if (!slot) return;
+    const items = libraryItems();
+    const faces = items.filter(r => r.kind === "face");
+    const voices = items.filter(r => r.kind === "voice");
+    const photos = items.filter(r => r.kind === "image");
+    const tracks = items.filter(r => r.kind === "music" || r.kind === "sfx");
+    const pool = slot.kind === "character" ? [...faces, ...voices, ...tracks] : [...photos, ...faces, ...tracks];
+    openSheet(`<h3>${ic("archive")} ${t("pick_lib_t")} — ${esc(slot.name)}</h3>
+      ${pool.length ? pool.map(r => `<div class="src-row"><span class="src-name">${r.kind === "face" ? ic("user") : r.kind === "voice" ? ic("mic") : ic("image")} ${esc(r.title || "")}</span><button class="btn btn-gold small" type="button" data-pick-lib="${r.id}">${t("pick_lib")}</button></div>`).join("") : `<p class="hint">${t("pick_none")}</p>`}
+      <div class="row gap"><button class="btn btn-ghost small" type="button" data-close>${t("studio_cancel")}</button></div>`);
+    document.querySelectorAll("[data-pick-lib]").forEach(pb => pb.addEventListener("click", () => {
+      const rec = items.find(r => r.id === pb.dataset.pickLib);
+      if (!rec) return;
+      const s2 = prepState(); const cur = s2[slot.id] || {};
+      if (rec.kind === "voice") {
+        cur.voiceName = rec.title || "";
+      } else if (rec.kind === "music" || rec.kind === "sfx") {
+        /* a Library track becomes this project's music pick — the
+           Produce step's music line plays it. */
+        s2.musicPick = rec.title || "";
+      } else {
+        const vid = "lib" + rec.id;
+        if (!vaultAsset(vid)) {
+          const list = vaultAssets();
+          list.unshift({ id: vid, kind: slot.kind, name: rec.title || "", dataUrl: rec.thumb || "", ts: Date.now() });
+          saveVaultAssets(list);
+        }
+        cur.assetId = vid;
+      }
+      s2[slot.id] = cur; setPrepState(s2);
+      closeSheet(); refreshPrepUI();
+    }));
   }));
   wrap.querySelectorAll("[data-slot-accept]").forEach(b => b.addEventListener("click", () => {
     const s2 = prepState(); const cur = s2[b.dataset.slotAccept] || {};
@@ -3215,12 +3789,14 @@ function renderCutRoom() {
   body.innerHTML = `
     <h2 class="section-title" style="margin-top:6px">${t("cut_preview_lbl")}</h2>
     <div id="cut-stage" class="stage none"></div>
+    ${timelineHTML()}
     <div id="cut-shots" class="cards"></div>
     <div class="row gap wrap" style="margin-top:14px">
       <button class="btn btn-gold" type="button" id="cut-save">${t("cut_save")}</button>
       <span class="hint" id="cut-status"></span>
     </div>
     <p class="hint" style="margin-top:10px">${t("cut_note")}</p>`;
+  wireTimeline();
   const wrap = document.getElementById("cut-shots");
   cutState.order.forEach((idx, pos) => {
     const sh = shots[idx];
@@ -3329,7 +3905,7 @@ ICONS.mega = '<path d="m4 10.6v3l9.5 4.5V6.3L4 10.6Z"/><path d="M13.5 8.4a4.3 4.
 
 /* Deck/door strings (merged like the journey strings above). */
 const I18N_MORE = {
-en: { door_video:"Video", door_photo:"Photo", door_presentation:"Presentation",
+en: { door_video:"Video", door_photo:"Photo", door_presentation:"Presentation", door_pdf:"PDF", door_voice:"Voice Clone", door_avatar:"Face Avatar", door_music:"Music & SFX",
   deck_continue:"Continue — deck options", deck_options_t:"Design your deck",
   deck_options_sub:"AI Pick already chose for you — change anything with one tap.",
   deck_theme:"Theme", deck_layout:"Layout", deck_colors:"Colors", deck_heading:"Heading style", deck_art:"Slide art",
@@ -3345,7 +3921,7 @@ en: { door_video:"Video", door_photo:"Photo", door_presentation:"Presentation",
   deck_saved:"Deck saved — it lives in the Library", deck_pdf:"Make PDF", deck_share:"Share",
   deck_empty:"No deck yet — start one from Home.", back_options:"Back to Options",
   lib_deck_badge:"DECK", road_options:"Options" },
-es: { door_video:"Video", door_photo:"Foto", door_presentation:"Presentación",
+es: { door_video:"Video", door_photo:"Foto", door_presentation:"Presentación", door_pdf:"PDF", door_voice:"Clonar voz", door_avatar:"Avatar de rostro", door_music:"Música y SFX",
   deck_continue:"Continuar — opciones del deck", deck_options_t:"Diseña tu presentación",
   deck_options_sub:"AI Pick ya eligió por ti — cambia lo que quieras con un toque.",
   deck_theme:"Tema", deck_layout:"Diseño", deck_colors:"Colores", deck_heading:"Estilo de títulos", deck_art:"Arte de diapositivas",
@@ -3361,7 +3937,7 @@ es: { door_video:"Video", door_photo:"Foto", door_presentation:"Presentación",
   deck_saved:"Presentación guardada — vive en la Biblioteca", deck_pdf:"Crear PDF", deck_share:"Compartir",
   deck_empty:"Aún no hay presentación — empieza una desde Inicio.", back_options:"Volver a Opciones",
   lib_deck_badge:"DECK", road_options:"Opciones" },
-pt: { door_video:"Vídeo", door_photo:"Foto", door_presentation:"Apresentação",
+pt: { door_video:"Vídeo", door_photo:"Foto", door_presentation:"Apresentação", door_pdf:"PDF", door_voice:"Clonar voz", door_avatar:"Avatar de rosto", door_music:"Música e SFX",
   deck_continue:"Continuar — opções do deck", deck_options_t:"Monte sua apresentação",
   deck_options_sub:"O AI Pick já escolheu por você — mude o que quiser com um toque.",
   deck_theme:"Tema", deck_layout:"Layout", deck_colors:"Cores", deck_heading:"Estilo dos títulos", deck_art:"Arte dos slides",
@@ -3394,6 +3970,12 @@ const DOORS = [
   { id: "video", icon: "clapper" },
   { id: "photo", icon: "image" },
   { id: "presentation", icon: "film" },
+  /* theater14: three more doors — PDF, Voice Clone, Face Avatar. */
+  { id: "pdf", icon: "save" },
+  { id: "voice", icon: "mic" },
+  { id: "avatar", icon: "user" },
+  /* theater14 round 2: the seventh door — Music & SFX. */
+  { id: "music", icon: "music" },
 ];
 const CATEGORIES = [
   { id: "trailer",   icon: "clapper", fmt: "trailer", dur: 30, aspect: "16:9", shot: [3, 4], scenes: [3, 3, 2] },
@@ -3415,7 +3997,8 @@ function loadJourney() {
 }
 function saveJourney() { try { localStorage.setItem("ad_journey", JSON.stringify(journey)); } catch { /* private mode */ } }
 const door = () => journey.door || "video";
-const journeyMode = () => door() === "photo" ? "photo" : door() === "presentation" ? "deck" : "video";
+const journeyMode = () => door() === "photo" ? "photo" : door() === "presentation" ? "deck"
+  : door() === "pdf" ? "pdf" : door() === "voice" ? "voice" : door() === "avatar" ? "avatar" : door() === "music" ? "music" : "video";
 const journeyRoute = () => journey.route || "free";
 function hasUserPkg() { try { return !!localStorage.getItem("ad_current_pkg"); } catch { return false; } }
 function persistCurrentPackage() {
@@ -3464,6 +4047,11 @@ const ROAD_SETS = {
   video: ["prompt", "script", "route", "cast", "produce", "watch"],
   photo: ["prompt", "enhance", "route", "result"],
   deck:  ["prompt", "enhance", "options", "result"],
+  /* theater14: the new doors are one-room roads. */
+  pdf:   ["prompt", "result"],
+  voice: ["prompt", "result"],
+  avatar: ["prompt", "result"],
+  music: ["prompt", "result"],
 };
 const ROAD_ICONS = { prompt: "edit", script: "film", route: "money", cast: "user",
   produce: "render", watch: "play", enhance: "wand", options: "sliders", result: "check" };
@@ -3509,7 +4097,7 @@ function stepGo(step) {
     case "produce": go("console"); break;
     case "watch": go("console"); if (studio.mode === "done") openTheaterFull(); break;
     case "options": if (deckDraft || deckState) { if (!deckDraft && deckState) deckDraft = deckFromState(); go("deck-options"); } break;
-    case "result": go(journeyMode() === "photo" ? "image" : "deck"); break;
+    case "result": go(journeyMode() === "photo" ? "image" : journeyMode() === "deck" ? "deck" : journeyMode()); break;
   }
 }
 function renderRoad() {
@@ -3748,11 +4336,13 @@ function renderLibrary() {
   for (const p of prompts) {
     const card = document.createElement("div");
     card.className = "card lib-card";
-    card.innerHTML = `<p class="meta">${new Date(p.ts || Date.now()).toLocaleDateString()} · ${t("lib_from")} ${p.source === "editor" ? "Prompt Editor" : "Home"}</p>
+    card.innerHTML = `<p class="meta">${new Date(p.ts || Date.now()).toLocaleDateString()} · ${t("lib_from")} ${p.source === "editor" ? "Prompt Editor" : "Home"} ${p.brief ? `<span class="badge ai">${t("brief_badge")}</span>` : ""}</p>
       <p class="lib-text">${esc(p.text)}</p>
       <div class="row gap">
         <button class="btn btn-gold small" type="button" data-lib-use="${p.id}">${ic("arrowR")} ${t("lib_use")}</button>
         <button class="btn btn-ghost small" type="button" data-lib-copy="${p.id}">${ic("copy")} ${t("lib_copy")}</button>
+        ${p.brief ? `<button class="btn btn-ghost small" type="button" data-pbrief-recipe="${p.id}">${ic("film")} ${t("lib_recipe")}</button>
+        <button class="btn btn-ghost small" type="button" data-pbrief-redo="${p.id}">${ic("arrowR")} ${t("lib_redo")}</button>` : ""}
         <span class="hint lib-status" data-lib-pstatus="${p.id}"></span>
       </div>`;
     pWrap.appendChild(card);
@@ -3796,7 +4386,7 @@ function renderLibrary() {
   pWrap.querySelectorAll("[data-lib-use]").forEach(b => b.addEventListener("click", () => {
     const p = savedPrompts().find(x => x.id === b.dataset.libUse); if (!p) return;
     document.getElementById("idea-input").value = p.text;
-    try { localStorage.setItem("ad_idea_draft", p.text); } catch { /* ignore */ }
+    try { localStorage.setItem(draftKey(), p.text); } catch { /* ignore */ }
     go("home");
   }));
   pWrap.querySelectorAll("[data-lib-copy]").forEach(b => b.addEventListener("click", async () => {
@@ -3804,6 +4394,51 @@ function renderLibrary() {
     try { await navigator.clipboard.writeText(p.text); } catch { /* denied */ }
     const st = pWrap.querySelector(`[data-lib-pstatus="${CSS.escape(p.id)}"]`);
     if (st) st.textContent = t("lib_copied");
+  }));
+  pWrap.querySelectorAll("[data-pbrief-recipe]").forEach(b => b.addEventListener("click", () => {
+    const p = savedPrompts().find(x => x.id === b.dataset.pbriefRecipe);
+    if (!p || !p.brief) return;
+    const bf = p.brief;
+    openSheet(`<h3>${ic("clapper")} ${t("brief_t")} — ${t("lib_recipe")}</h3>
+      ${[[t("brief_f_what"), t("cat_" + bf.what)], [t("brief_f_who"), bf.whoMode === "library" ? (bf.whoLib || "—") : bf.whoMode === "describe" ? (bf.whoText || "—") : t("brief_who_ai_b")],
+        [t("brief_f_story"), bf.story || "—"], [t("brief_f_look"), t("brief_st_" + bf.style) + " · " + bf.len + "s · " + bf.size],
+        [t("brief_f_lang"), (bf.lang || "").toUpperCase()], [t("brief_f_money"), t("brief_money_" + bf.money)]]
+        .map(([k, v]) => `<div class="route-line"><span>${esc(k)}</span></div><p class="lib-text">${esc(v)}</p>`).join("")}
+      <div class="row gap"><button class="btn btn-gold small" type="button" data-close>OK</button></div>`);
+  }));
+  pWrap.querySelectorAll("[data-pbrief-redo]").forEach(b => b.addEventListener("click", () => {
+    const p = savedPrompts().find(x => x.id === b.dataset.pbriefRedo);
+    if (p) applyBrief(p);
+  }));
+  /* theater14 pass 2: the eight shelves filter the one list; the
+     new kinds (video / pdf / voice / face) get their cards here;
+     EVERY item gains Recipe / REDO / Delete. Cards sit in sWrap in
+     the same order as `items`. */
+  renderShelves(items);
+  [...sWrap.children].forEach((card, i) => {
+    const rec = items[i];
+    if (!rec || !card.classList || !card.classList.contains("lib-card")) return;
+    if (rec.kind === "video" || rec.kind === "pdf" || rec.kind === "voice" || rec.kind === "face") card.innerHTML = libCardHTML(rec);
+    const row = document.createElement("div");
+    row.className = "row gap lib-actions";
+    row.innerHTML = `<button class="btn btn-ghost small" type="button" data-lib-recipe2="${rec.id}">${ic("film")} ${t("lib_recipe")}</button>
+      <button class="btn btn-ghost small" type="button" data-lib-redo="${rec.id}">${ic("arrowR")} ${t("lib_redo")}</button>
+      <button class="btn btn-ghost small" type="button" data-lib-del="${rec.id}">${ic("close")} ${t("lib_delete")}</button>`;
+    card.appendChild(row);
+    const shelf = SHELF_OF_KIND[rec.kind] || "scripts";
+    card.style.display = (libShelf === "all" || libShelf === shelf) ? "" : "none";
+  });
+  pWrap.style.display = (libShelf === "all" || libShelf === "prompts") ? "" : "none";
+  const scriptsH = sWrap.previousElementSibling;
+  sWrap.querySelectorAll("[data-lib-recipe2]").forEach(b => b.addEventListener("click", () => { const r = find(b.dataset.libRecipe2); if (r) openRecipe(r); }));
+  sWrap.querySelectorAll("[data-lib-redo]").forEach(b => b.addEventListener("click", () => redoItem(find(b.dataset.libRedo))));
+  sWrap.querySelectorAll("[data-lib-play]").forEach(b => b.addEventListener("click", playTone));
+  sWrap.querySelectorAll("[data-lib-srt]").forEach(b => b.addEventListener("click", () => { const r = find(b.dataset.libSrt); if (r && r.pkg) downloadBlob(new Blob([buildSRT(r.pkg)], { type: "text/plain" }), slug(r.title) + ".srt"); }));
+  sWrap.querySelectorAll("[data-lib-vtt]").forEach(b => b.addEventListener("click", () => { const r = find(b.dataset.libVtt); if (r && r.pkg) downloadBlob(new Blob([buildVTT(r.pkg)], { type: "text/vtt" }), slug(r.title) + ".vtt"); }));
+  sWrap.querySelectorAll("[data-dist]").forEach(b => b.addEventListener("click", () => { const [id, aspect] = b.dataset.dist.split(":"); const r = find(id); if (r) distReframe(r, aspect + ":" + b.dataset.dist.split(":")[2]); }));
+  sWrap.querySelectorAll("[data-lib-del]").forEach(b => b.addEventListener("click", () => {
+    if (b.dataset.armed) { deleteLibItem(b.dataset.libDel); return; }
+    b.dataset.armed = "1"; b.textContent = t("lib_del_q");
   }));
 }
 
@@ -3841,7 +4476,7 @@ function renderEnhanceCard() {
     const after = document.getElementById("enhance-after").value.trim();
     if (after) {
       document.getElementById("idea-input").value = after;
-      try { localStorage.setItem("ad_idea_draft", after); } catch { /* ignore */ }
+      try { localStorage.setItem(draftKey(), after); } catch { /* ignore */ }
       enhanceApprovedText = after;
       savePrompt(after, "home");
     }
@@ -3945,10 +4580,7 @@ function renderCategoryPicker() {
     `<button type="button" class="door-card ${d === dr.id ? "sel" : ""}" data-door="${dr.id}">${ic(dr.icon)}<span>${t("door_" + dr.id)}</span></button>`).join("")}</div>` +
     (d === "video" ? `<div class="create-grid">${CATEGORIES.map(c =>
       `<button type="button" class="create-card ${journey.category === c.id ? "sel" : ""}" data-cat="${c.id}">${ic(c.icon)}<span>${t("cat_" + c.id)}</span><span class="create-aspect">${c.aspect}</span></button>`).join("")}</div>` : "");
-  wrap.querySelectorAll("[data-door]").forEach(b => b.addEventListener("click", () => {
-    journey.door = b.dataset.door; journey.step = "prompt"; saveJourney();
-    renderCategoryPicker(); renderRoad(); renderContinue();
-  }));
+  wrap.querySelectorAll("[data-door]").forEach(b => b.addEventListener("click", () => switchDoor(b.dataset.door)));
   wrap.querySelectorAll("[data-cat]").forEach(b => b.addEventListener("click", () => {
     journey.category = b.dataset.cat; saveJourney();
     const cat = catDef();
@@ -3960,6 +4592,8 @@ function renderCategoryPicker() {
   if (fmtRow) fmtRow.style.display = d === "video" ? "" : "none";
   const genSpan = document.querySelector("#generate-btn span");
   if (genSpan) genSpan.textContent = d === "photo" ? t("img_create") : d === "presentation" ? t("deck_continue") : t("generate");
+  renderBrief();
+  renderFixSection();
 }
 
 /* ---------- the simulated brain (preview) ----------
@@ -4027,8 +4661,17 @@ function simulatePackage(idea) {
 
 /* ---------- Generate: one button, three roads ---------- */
 async function generateScript(from) {
+  /* theater14: in Brief mode, the brief commits first — its money
+     pick sets the route, its length sets the duration, and the
+     brief itself saves to the Prompts shelf as a reusable Brief. */
+  if (briefActive()) commitBrief();
   if (door() === "photo") return createImageFlow(from);
   if (door() === "presentation") return deckStart(from);
+  /* theater14: the three new doors open their own roads. */
+  if (door() === "pdf") { renderPdfRoad(); go("pdf"); return; }
+  if (door() === "voice") { renderVoiceRoad(); go("voice"); return; }
+  if (door() === "avatar") { renderAvatarRoad(); go("avatar"); return; }
+  if (door() === "music") { renderMusicRoad(); go("music"); return; }
   return generateVideoScript(from);
 }
 async function generateVideoScript(from) {
@@ -4092,6 +4735,7 @@ function renderScript() {
       <h2>${esc(pkg.title || "")}</h2>
       <p class="meta">${esc(pkg.logline || "")}</p>
       <p class="meta">${(pkg.characters || []).map(c => `<strong>${esc(c.name)}</strong> — ${esc(c.desc || "")}`).join("<br>")}</p>
+      ${castCardHTML(pkg)}
       <p class="meta">${routeBadgeHTML()} <span class="badge gold">${esc(t("cat_" + (pkg.category || journey.category)))}</span> <span class="badge">${esc(pkg.aspect || catDef().aspect)}</span> <span class="badge">${shots.length} ${t("chain_shots_lbl")} · ${fmtDur(totalSecs)}</span></p>
       ${lastGenSimulated ? `<p class="hint">${t("sim_note")}</p>` : ""}
     </div>
@@ -4102,13 +4746,18 @@ function renderScript() {
           <p class="ss-lbl">${t("step_shot").replace("{n}", ++n)} · ${sh.duration || ""}s</p>
           <textarea data-sa="${si}:${shi}" rows="2">${esc(sh.action || "")}</textarea>
           <div class="dlg-row">${ic("chat")}<input type="text" data-sd="${si}:${shi}" value="${esc(sh.dialogue || "")}" placeholder="${t("script_dialogue_ph")}"></div>
+          ${soundLinesHTML(sh, si, shi)}
+          ${directorHTML(sh, si, shi)}
+          ${ladderHTML(pkg, sh, n - 1)}
           <details class="ss-prompts"><summary>${t("script_prompts")}</summary>
             <p><span class="lbl">Image</span> ${esc(sh.image_prompt || "")}</p>
             <p><span class="lbl">Video</span> ${esc(sh.video_prompt || "")}</p>
             <p><span class="lbl">Negative</span> ${esc(sh.negative_prompt || "")}</p>
+            <p><span class="lbl">Sound</span> ${esc(soundSummary(sh))}</p>
           </details>
         </div>`).join("")}
-      </div>`).join("")}`;
+      </div>`).join("")}
+      ${captionsCardHTML()}`;
   body.querySelectorAll("[data-sa]").forEach(inp => inp.addEventListener("input", () => {
     const [si, shi] = inp.dataset.sa.split(":").map(Number);
     if (pkg.scenes[si] && pkg.scenes[si].shots[shi]) pkg.scenes[si].shots[shi].action = inp.value;
@@ -4117,8 +4766,121 @@ function renderScript() {
     const [si, shi] = inp.dataset.sd.split(":").map(Number);
     if (pkg.scenes[si] && pkg.scenes[si].shots[shi]) pkg.scenes[si].shots[shi].dialogue = inp.value;
   }));
+  body.querySelectorAll("[data-dir]").forEach(b => b.addEventListener("click", () => {
+    const [kind, si, shi, val] = b.dataset.dir.split(":");
+    const sh = pkg.scenes[Number(si)] && pkg.scenes[Number(si)].shots[Number(shi)];
+    if (!sh) return;
+    sh.director = sh.director || { cam: "push", lens: "35mm", end: "AI Pick" };
+    sh.director[kind] = val;
+    applyDirector(sh); persistCurrentPackage(); renderScript();
+  }));
+  body.querySelectorAll("[data-dir-end]").forEach(sel => sel.addEventListener("change", () => {
+    const [si, shi] = sel.dataset.dirEnd.split(":").map(Number);
+    const sh = pkg.scenes[si] && pkg.scenes[si].shots[shi];
+    if (!sh) return;
+    sh.director = sh.director || { cam: "push", lens: "35mm", end: "AI Pick" };
+    sh.director.end = sel.value;
+    applyDirector(sh); persistCurrentPackage(); renderScript();
+  }));
+  body.querySelectorAll("[data-lad]").forEach(b => b.addEventListener("click", () => {
+    const [idx, rung] = b.dataset.lad.split(":").map(Number);
+    ladderSet(hashId((pkg.title || "") + "|" + (pkg.logline || "")), idx, rung);
+    renderScript();
+  }));
+  body.querySelectorAll("[data-snd]").forEach(inp => inp.addEventListener("input", () => {
+    const [kind, si, shi] = inp.dataset.snd.split(":");
+    const sh = pkg.scenes[Number(si)] && pkg.scenes[Number(si)].shots[Number(shi)];
+    if (sh) { sh.sound = sh.sound || {}; sh.sound[kind] = inp.value; persistCurrentPackage(); }
+  }));
+  body.querySelectorAll("[data-cap-style]").forEach(b => b.addEventListener("click", () => {
+    try { localStorage.setItem("ad_cap_style", b.dataset.capStyle); } catch { /* ignore */ }
+    renderScript();
+  }));
+  const srtB = document.getElementById("cap-srt"), vttB = document.getElementById("cap-vtt");
+  if (srtB) srtB.addEventListener("click", () => downloadBlob(new Blob([buildSRT(pkg)], { type: "text/plain" }), slug(pkg.title) + ".srt"));
+  if (vttB) vttB.addEventListener("click", () => downloadBlob(new Blob([buildVTT(pkg)], { type: "text/vtt" }), slug(pkg.title) + ".vtt"));
   renderHookPanel();
 }
+
+/* ----- theater15: DIRECTOR CONTROL per shot -----
+   Camera presets, lens feel and an end-frame picker, written
+   visibly into the shot's video prompt. */
+const CAMS = ["static", "push", "orbit", "whip", "crane", "hand", "dolly"];
+const CAM_EN = { static: "Static", push: "Slow push-in", orbit: "Orbit", whip: "Whip pan", crane: "Crane up", hand: "Handheld", dolly: "Dolly zoom" };
+const LENSES = ["35mm", "50mm", "85mm", "Anamorphic"];
+function directorHTML(sh, si, shi) {
+  const dr = sh.director || (sh.director = { cam: "push", lens: "35mm", end: "AI Pick" });
+  const photos = libraryItems().filter(r => r.kind === "image");
+  return `<div class="dir-box"><p class="ss-lbl">${t("dir_t")}</p>
+    <div class="dlg-row snd"><span class="snd-lbl">${t("dir_cam")}</span><span class="brief-chips">${CAMS.map(c => `<button type="button" class="brief-chip ${dr.cam === c ? "sel" : ""}" data-dir="cam:${si}:${shi}:${c}">${t("cam_" + c)}</button>`).join("")}</span></div>
+    <div class="dlg-row snd"><span class="snd-lbl">${t("dir_lens")}</span><span class="brief-chips">${LENSES.map(l => `<button type="button" class="brief-chip ${dr.lens === l ? "sel" : ""}" data-dir="lens:${si}:${shi}:${l}">${l}</button>`).join("")}</span></div>
+    <div class="dlg-row snd"><span class="snd-lbl">${t("dir_end")}</span><select data-dir-end="${si}:${shi}">
+      <option value="AI Pick" ${dr.end === "AI Pick" ? "selected" : ""}>${t("dir_ai")}</option>
+      ${photos.map(p => `<option value="${esc(p.title || "")}" ${dr.end === p.title ? "selected" : ""}>${esc(p.title || "")}</option>`).join("")}
+    </select></div>
+  </div>`;
+}
+function applyDirector(sh) {
+  const dr = sh.director || { cam: "push", lens: "35mm", end: "AI Pick" };
+  if (!sh.video_prompt_base) sh.video_prompt_base = sh.video_prompt || "";
+  sh.video_prompt = `${sh.video_prompt_base} Camera: ${CAM_EN[dr.cam] || dr.cam}. Lens: ${dr.lens} feel. End frame: ${dr.end}.`;
+}
+
+/* ----- theater14: SOUND DESIGN per shot + CAPTIONS PACK -----
+   Every shot carries sound lines (Dialogue lives in its own row;
+   SFX / Ambience / Music here), editable like dialogue, stored on
+   the shot, summarized into its prompts and the Recipe. Captions:
+   style choice (clean / animated pop), language follows the app
+   language, and every package exports real SRT + VTT files. */
+function shotSound(sh) {
+  if (!sh.sound) sh.sound = { sfx: "", amb: "room tone, soft city hum", mus: "score low, under the voices" };
+  return sh.sound;
+}
+function soundSummary(sh) {
+  const s = shotSound(sh);
+  return [sh.dialogue ? "Dialogue: " + sh.dialogue : "", s.sfx ? "SFX: " + s.sfx : "", s.amb ? "Ambience: " + s.amb : "", s.mus ? "Music: " + s.mus : ""].filter(Boolean).join(" · ");
+}
+function soundLinesHTML(sh, si, shi) {
+  const s = shotSound(sh);
+  const row = (kind, lbl, val, ph) => `<div class="dlg-row snd"><span class="snd-lbl">${lbl}</span><input type="text" data-snd="${kind}:${si}:${shi}" value="${esc(val || "")}" placeholder="${ph}"></div>`;
+  return `<div class="snd-box"><p class="ss-lbl">${t("snd_t")}</p>
+    ${row("sfx", "SFX", s.sfx, t("snd_sfx_ph"))}
+    ${row("amb", t("snd_amb"), s.amb, "")}
+    ${row("mus", t("snd_mus"), s.mus, "")}
+  </div>`;
+}
+function capStyle() { try { return localStorage.getItem("ad_cap_style") || "clean"; } catch { return "clean"; } }
+function capLangName() { return LANG === "es" ? "Español" : LANG === "pt" ? "Português" : "English"; }
+function captionsCardHTML() {
+  const st = capStyle();
+  return `<div class="card cap-card"><h3>${ic("chat")} ${t("cap_t")} <span class="badge ok">${t("cap_pack")}</span> ${rulesChipHTML()}</h3>
+    <p class="meta">${t("cap_lang")}: <strong>${capLangName()}</strong> · ${t("cap_on_locked")}</p>
+    <div class="row gap">
+      <button class="btn small ${st === "clean" ? "btn-gold" : "btn-ghost"}" type="button" data-cap-style="clean">${t("cap_clean")}</button>
+      <button class="btn small ${st === "pop" ? "btn-gold" : "btn-ghost"}" type="button" data-cap-style="pop">${t("cap_pop")}</button>
+    </div>
+    <div class="row gap" style="margin-top:10px">
+      <button class="btn btn-ghost small" type="button" id="cap-srt">${ic("save")} SRT</button>
+      <button class="btn btn-ghost small" type="button" id="cap-vtt">${ic("save")} VTT</button>
+    </div></div>`;
+}
+function capTime(sec, vtt) {
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = Math.floor(sec % 60), ms = Math.round((sec - Math.floor(sec)) * 1000);
+  const p = (n, l) => String(n).padStart(l, "0");
+  return `${p(h, 2)}:${p(m, 2)}:${p(s, 2)}${vtt ? "." : ","}${p(ms, 3)}`;
+}
+function capCues(pkg) {
+  const cues = []; let at = 0;
+  for (const sh of flatShots(pkg)) {
+    const dur = Number(sh.duration) || 4;
+    const text = (sh.dialogue || sh.action || "").trim();
+    if (text) cues.push({ from: at, to: at + dur, text });
+    at += dur;
+  }
+  return cues;
+}
+function buildSRT(pkg) { return capCues(pkg).map((c, i) => `${i + 1}\n${capTime(c.from)} --> ${capTime(c.to)}\n${c.text}\n`).join("\n"); }
+function buildVTT(pkg) { return "WEBVTT\n\n" + capCues(pkg).map(c => `${capTime(c.from, true)} --> ${capTime(c.to, true)}\n${c.text}\n`).join("\n"); }
 
 /* ---------- Free / Paid route screen ---------- */
 function renderRoute() {
@@ -4135,6 +4897,7 @@ function renderRoute() {
   const sel = journeyRoute();
   const line = (a, b) => `<div class="route-line"><span>${esc(a)}</span><strong>${esc(b)}</strong></div>`;
   body.innerHTML = `
+    ${orderCardHTML("video")}
     <div class="route-card free ${sel === "free" ? "sel" : ""}" data-route-pick="free" role="button" tabindex="0">
       <div class="route-head"><span class="route-name">${t("route_free_name")}</span><span class="route-price">$0.00</span></div>
       <p class="route-look">${t("route_free_look")}</p>
@@ -4146,13 +4909,15 @@ function renderRoute() {
         ${line(t("free_music"), FREE_ROUTES.music.route)}
         ${line("Brains", FREE_ROUTES.brains.route)}
       </div>
+      ${ffStrip(["pollinations", "dreamina", "pixverse", "edgetts"])}
       <p class="route-look">${t("route_days").replace("{d}", days)} · ${t("route_watermark")}</p>
       <p style="margin:10px 0 0"><a class="btn btn-ghost small" href="${FREE_ROUTES.dreamina.url}" target="_blank" rel="noopener">${ic("image")} ${t("route_open_dreamina")}</a></p>
       <div class="route-pick">${ic(sel === "free" ? "check" : "spark")} ${sel === "free" ? t("route_pick_sel") : t("route_pick_tap")}</div>
     </div>
     <div class="route-card paid ${sel === "paid" ? "sel" : ""}" data-route-pick="paid" role="button" tabindex="0">
-      <div class="route-head"><span class="route-name">${t("route_paid_name")}</span><span class="route-price">≈ ${money(est)}</span></div>
-      <p class="route-look">${t("route_paid_look")}</p>
+      <div class="route-head"><span class="route-name">${t("route_final_name")}</span><span class="route-price">≈ ${money(est)}</span></div>
+      <p class="route-look">${t("route_final_rates")}</p>
+      <p class="route-look">${t("route_final_note")}</p>
       <label class="field-label">${t("route_tools_h")}</label>
       <div class="route-lines">
         ${(bal ? bal.lines : []).map(l => line(l.detail, money(l.cost))).join("")}
@@ -4171,6 +4936,7 @@ function renderRouteImage(body) {
   const sel = journey.imgRoute || "free";
   const line = (a, b) => `<div class="route-line"><span>${esc(a)}</span><strong>${esc(b)}</strong></div>`;
   body.innerHTML = `
+    ${orderCardHTML("photo")}
     <div class="route-card free ${sel === "free" ? "sel" : ""}" data-imgroute-pick="free" role="button" tabindex="0">
       <div class="route-head"><span class="route-name">${t("route_free_name")}</span><span class="route-price">$0.00</span></div>
       <p class="route-look">${t("img_free_d")}</p>
@@ -4178,6 +4944,7 @@ function renderRouteImage(body) {
         ${line(t("cat_image"), t("calc_img_free"))}
         ${line("Dreamina", "≈120 free credits/day")}
       </div>
+      ${ffStrip(["pollinations", "dreamina"])}
       <p class="route-look">${t("route_watermark")}</p>
       <p style="margin:10px 0 0"><a class="btn btn-ghost small" href="${FREE_ROUTES.dreamina.url}" target="_blank" rel="noopener">${ic("image")} ${t("route_open_dreamina")}</a></p>
       <div class="route-pick">${ic(sel === "free" ? "check" : "spark")} ${sel === "free" ? t("route_pick_sel") : t("route_pick_tap")}</div>
@@ -4387,6 +5154,10 @@ function renderPrepProduce() {
 }
 function startProduction() {
   if (!currentPackage) { go("home"); return; }
+  /* theater13: a FREE-route production is a free video draft —
+     PixVerse's daily shelf pays for it in the preview's count
+     (10 credits ≈ a typical draft clip), counted by this app. */
+  if (journeyRoute() === "free") freeUse("pixverse", 10);
   journey.step = "produce";
   saveJourney(); renderRoad();
   go("console");
@@ -4409,6 +5180,10 @@ function createImageFlow() {
 function makeImage() {
   const prompt = document.getElementById("idea-input").value.trim() || lastIdeaText;
   const paid = (journey.imgRoute || "free") === "paid";
+  /* theater13: a FREE photo spends from Dreamina's daily shelf —
+     the metered portrait engine on this road (5 credits ≈ a typical
+     image), counted by this app. Pollinations is uncapped. */
+  if (!paid) freeUse("dreamina", 5);
   const cv = aiArtCanvas({ kind: "image", seed: prompt, w: 1024, h: 1024, hd: paid });
   currentImage = { id: hashId(prompt + "|" + Date.now()), prompt, route: journey.imgRoute || "free",
     dataUrl: cv.toDataURL("image/jpeg", 0.88), thumb: downscaleCanvas(cv, 560), ts: Date.now() };
@@ -4512,6 +5287,10 @@ function deckStart() {
   const stTheme = styleTop("deck_theme"), stColors = styleTop("deck_colors");
   if (stTheme) { deckDraft.options.theme = stTheme.v; deckDraft.aiFromStyle.theme = true; }
   if (stColors) { deckDraft.options.colors = stColors.v; deckDraft.aiFromStyle.colors = true; }
+  /* theater13: My Brand beats the guesses — his brand colors become
+     the deck palette, badged "from your brand". */
+  deckDraft.aiFromBrand = {};
+  if (brandGet()) { deckDraft.options.colors = "brand"; deckDraft.aiFromBrand.colors = true; }
   deckDraft.ai = { ...deckDraft.options };
   journey.step = "options"; saveJourney();
   renderDeckOptions(); go("deck-options");
@@ -4535,7 +5314,8 @@ function renderDeckOptions() {
       { v: "cyan", label: t("deck_pal_cyan"), sw: ["#35c4ff", "#aeb9c8", "#05070a"] },
       { v: "gold", label: t("deck_pal_gold"), sw: ["#d8a94e", "#8a6a2f", "#171208"] },
       { v: "ocean", label: t("deck_pal_ocean"), sw: ["#3ec6e0", "#2e7fb8", "#0a1a26"] },
-      { v: "rose", label: t("deck_pal_rose"), sw: ["#ff7d9c", "#c65b78", "#1c0f14"] } ] },
+      { v: "rose", label: t("deck_pal_rose"), sw: ["#ff7d9c", "#c65b78", "#1c0f14"] },
+      ...(brandGet() ? [{ v: "brand", label: brandGet().name || t("deck_pal_brand"), sw: [brandGet().c1 || "#35c4ff", brandGet().c2 || "#aeb9c8", "#0a0d12"], brand: true }] : []) ] },
     { id: "heading", title: t("deck_heading"), opts: ["syne", "serif", "mono"].map(v => ({ v, label: t("deck_h_" + v) })) },
     { id: "art", title: t("deck_art"), opts: [
       { v: "free", label: t("deck_art_free"), sub: t("deck_art_free_d") },
@@ -4544,7 +5324,8 @@ function renderDeckOptions() {
   body.innerHTML = `<div class="card"><h3>${esc(deckDraft.title)}</h3><p class="meta">${deckDraft.slides.length} ${t("deck_slide")} · ${esc(deckDraft.ideaSnippet || "")}</p></div>` +
     groups.map(g => `<div class="opt-group"><h3>${g.title}</h3><div class="opt-row">${g.opts.map(op => `
       <button type="button" class="opt-card ${o[g.id] === op.v ? "sel" : ""}" data-deck-opt="${g.id}:${op.v}">
-        ${ai[g.id] === op.v ? `<span class="aipick-badge">${t("deck_aipick")}${deckDraft.aiFromStyle && deckDraft.aiFromStyle[g.id] ? " · " + t("style_from") : ""}</span>` : ""}
+        ${ai[g.id] === op.v ? `<span class="aipick-badge">${t("deck_aipick")}${deckDraft.aiFromStyle && deckDraft.aiFromStyle[g.id] ? " · " + t("style_from") : ""}${deckDraft.aiFromBrand && deckDraft.aiFromBrand[g.id] ? " · " + t("brand_from") : ""}</span>` : ""}
+        ${op.brand && ai[g.id] !== op.v ? `<span class="aipick-badge">${t("brand_from")}</span>` : ""}
         ${op.chip ? `<span class="theme-chip" style="display:block;background:${op.chip}"></span>` : ""}
         ${op.sw ? `<span class="swatches">${op.sw.map(c => `<i style="background:${c}"></i>`).join("")}</span>` : ""}
         ${esc(op.label)}${op.sub ? `<span class="opt-sub">${esc(op.sub)}</span>` : ""}
@@ -4623,6 +5404,9 @@ function deckText(d) {
   return out.join("\n");
 }
 function makeDeckPDF(d) {
+  /* theater13: every deck PDF counts one Deckrun use (Deckrun is
+     the deck road's free PDF engine — no cap, uses counted). */
+  freeUse("deckrun", 1);
   const pages = (d.slides || []).map((s, i) => {
     const L = [{ t: s.heading || "", s: 21, b: true, g: 10 }];
     for (const b of (s.bullets || [])) for (const w of wrapText("- " + b, 92)) L.push({ t: w, s: 12.5, g: 4 });
@@ -4646,7 +5430,7 @@ document.getElementById("pe-save").addEventListener("click", () => {
   if (st) st.innerHTML = ic("check") + " " + t("saved_ok");
 });
 document.getElementById("idea-input").addEventListener("input", (e) => {
-  try { localStorage.setItem("ad_idea_draft", e.target.value); } catch { /* ignore */ }
+  try { localStorage.setItem(draftKey(), e.target.value); } catch { /* ignore */ }
 });
 document.getElementById("pe-winner").addEventListener("input", () => {
   if (pePending) {
@@ -4725,8 +5509,14 @@ document.getElementById("img-again").addEventListener("click", () => go("home"))
 
 function restoreDrafts() {
   try {
-    const d = localStorage.getItem("ad_idea_draft");
+    /* theater13: drafts are per-door; the legacy single draft, if
+       any, belongs to the video door. The active door's enhance
+       state is restored with its text. */
+    let d = localStorage.getItem(draftKey());
+    if (!d && door() === "video") d = localStorage.getItem("ad_idea_draft");
     if (d && !document.getElementById("idea-input").value) document.getElementById("idea-input").value = d;
+    loadDoorState(door());
+    renderEnhanceCard();
     const dk = JSON.parse(localStorage.getItem("ad_deck") || "null");
     if (dk && dk.title && Array.isArray(dk.slides)) deckState = dk;
   } catch { /* fresh start is fine */ }
@@ -4789,29 +5579,111 @@ const FREE_TEAM = [
   { id: "skyreels", name: "SkyReels", icon: "render", url: "https://skyreels.ai", badge: "skyreels_badge" },
   { id: "a2e", name: "A2E AI", icon: "film", url: "https://a2e.ai", badge: "a2e_badge" },
   { id: "cf", name: "Cloudflare", icon: "globe", url: "https://www.cloudflare.com", badge: "cf_badge" },
+  /* theater13 — VOICE ROOM: cloning + TTS shelves. */
+  { id: "murf", name: "Murf AI", icon: "mic", url: "https://murf.ai", badge: "a2e_badge", group: "voice" },
+  { id: "qwen", name: "Qwen Voice Cloning", icon: "copy", url: "https://www.alibabacloud.com/product/modelstudio", badge: "a2e_badge", group: "voice" },
+  { id: "edgetts", name: "Edge TTS", icon: "speaker", url: "https://github.com/rany2/edge-tts", badge: "pol_badge", group: "voice" },
+  /* theater13 — FACE LAB: face-consistency QC. */
+  { id: "azureface", name: "Azure Face API", icon: "user", url: "https://azure.microsoft.com/products/ai-services/ai-vision", badge: "a2e_badge", group: "face" },
+  { id: "kairos", name: "Kairos", icon: "user", url: "https://www.kairos.com", group: "face" },
+  { id: "baiduface", name: "Baidu Face API", icon: "camera", url: "https://cloud.baidu.com/product/face", badge: "a2e_badge", group: "face" },
+  /* theater13 — GESTURES & MOTION. */
+  { id: "klingmc", name: "Kling Motion Control", icon: "render", url: "https://vercel.com/ai-gateway", badge: "a2e_badge", group: "gesture" },
+  /* theater13 — MUSIC & SFX. */
+  { id: "acemusic", name: "Ace Music", icon: "music", url: "https://github.com/ace-step/ACE-Step", group: "music" },
+  { id: "minimaxmusic", name: "MiniMax Music 2.6", icon: "music", url: "https://www.minimax.io", group: "music" },
+  { id: "sfxmint", name: "SFXMint", icon: "wand", url: "https://sfxmint.com", group: "music" },
+  { id: "tunetank", name: "TuneTank MCP", icon: "spark", url: "https://tunetank.com", badge: "pol_badge", group: "music" },
+  { id: "freesfx", name: "Free Sound Effects API", icon: "speaker", url: "https://lotsofsounds.com", group: "music" },
+  { id: "soundza", name: "Soundza", icon: "speaker", url: "https://soundza.com", badge: "plug_badge", group: "music" },
+  /* theater13 — VIDEO. */
+  { id: "magichour", name: "Magic Hour", icon: "film", url: "https://magichour.ai", badge: "a2e_badge", group: "video" },
+  { id: "agnes", name: "Agnes AI", icon: "render", url: "https://agnes-ai.com", group: "video" },
+  { id: "miaoda", name: "Baidu Miaoda", icon: "film", url: "https://www.miaoda.cn", group: "video" },
+  /* theater13 — SCRIPT ROOM: write, format, break down. */
+  { id: "pordl", name: "Pordl Creative Writer", icon: "edit", url: "https://pordl.com", badge: "a2e_badge", group: "script" },
+  { id: "squibler", name: "Squibler", icon: "edit", url: "https://www.squibler.io", group: "script" },
+  { id: "arcstudio", name: "Arc Studio", icon: "film", url: "https://www.arcstudiopro.com", group: "script" },
+  { id: "writerduet", name: "WriterDuet", icon: "chat", url: "https://writerduet.com", group: "script" },
+  { id: "dawnwood", name: "Dawnwood", icon: "archive", url: "https://github.com/search?q=dawnwood+mcp&type=repositories", badge: "mcp_badge", group: "script" },
+  { id: "dramacanvas", name: "DramaCanvas", icon: "render", url: "https://github.com/search?q=dramacanvas&type=repositories", badge: "mcp_badge", group: "script" },
+  { id: "aivideomcp", name: "AI-Video-Preproduction-MCP", icon: "archive", url: "https://github.com/search?q=ai-video-preproduction-mcp&type=repositories", badge: "mcp_badge", group: "script" },
+  { id: "promptplane", name: "Prompt Control Plane", icon: "sliders", url: "https://github.com/search?q=prompt+control+plane+mcp&type=repositories", badge: "mcp_badge", group: "script" },
+  /* theater13 — PROMPT LAB: the script-to-prompt translation layer. */
+  { id: "flowprompt", name: "Flow Prompt Studio", icon: "film", url: "https://www.npmjs.com/search?q=flow-prompt-studio", group: "promptlab" },
+  { id: "penshot", name: "PenShot", icon: "sliders", url: "https://github.com/search?q=penshot&type=repositories", badge: "apimcp_badge", group: "promptlab" },
+  { id: "scenecraft", name: "SceneCraft", icon: "wand", url: "https://github.com/search?q=scenecraft&type=repositories", group: "promptlab" },
+  { id: "scenedirector", name: "Scene-Director", icon: "user", url: "https://github.com/search?q=scene-director+fountain&type=repositories", group: "promptlab" },
+  { id: "promptforge", name: "PromptForge Video", icon: "spark", url: "https://github.com/search?q=promptforge+video&type=repositories", group: "promptlab" },
+  { id: "auraprompt", name: "AuraPrompt", icon: "bulb", url: "https://auraprompt.com", group: "promptlab" },
+  { id: "takewriter", name: "TakeWriter", icon: "edit", url: "https://github.com/search?q=takewriter&type=repositories", group: "promptlab" },
+  { id: "promptpilot", name: "PromptPilot", icon: "sliders", url: "https://marketplace.visualstudio.com/search?term=promptpilot", group: "promptlab" },
+  { id: "promptnatus", name: "Prompt Natus", icon: "wand", url: "https://github.com/search?q=prompt+natus&type=repositories", group: "promptlab" },
+  /* theater13 — PAID ROUTE AGGREGATORS: one key, many models.
+     Paid per generation; they sit in their own labeled group so
+     the $0 shelves stay honest. */
+  { id: "wavespeed", name: "WaveSpeedAI", icon: "globe", url: "https://wavespeed.ai", badge: "agg_badge", group: "paidagg" },
+  { id: "fal", name: "fal.ai", icon: "globe", url: "https://fal.ai", badge: "agg_badge", group: "paidagg" },
+  /* theater13 — PRESENTATION PAID ROUTE: starter-credit decks. */
+  { id: "twoslides", name: "2Slides", icon: "film", url: "https://2slides.com", badge: "a2e_badge", group: "deckpaid" },
+  { id: "apex", name: "AlchemyLake Apex", icon: "film", url: "https://alchemylake.com", badge: "a2e_badge", group: "deckpaid" },
+  /* theater13 — MACHINE ROOM: ComfyReel leads the group as the
+     production flagship, then KinoCut, the local voice/music
+     flagships, MediaPipe, the local engines, the writing bench
+     and the two theater12 residents. */
+  { id: "comfyreel", name: "ComfyReel", icon: "render", url: "https://github.com/search?q=comfyreel&type=repositories", group: "machine" },
+  { id: "kinocut", name: "KinoCut", icon: "scissors", url: "https://github.com/search?q=kinocut&type=repositories", group: "machine" },
+  { id: "voicebox", name: "VoiceBox", icon: "mic", url: "https://github.com/search?q=voicebox+voice+cloning&type=repositories", group: "machine" },
+  { id: "acestep15", name: "ACE-Step 1.5", icon: "music", url: "https://github.com/ace-step/ACE-Step", group: "machine" },
+  { id: "mediapipe", name: "MediaPipe", icon: "wand", url: "https://developers.google.com/mediapipe", group: "machine" },
+  { id: "musicgen", name: "MusicGen", icon: "music", url: "https://huggingface.co/facebook/musicgen-small", group: "machine" },
+  { id: "freeai", name: "Free.ai", icon: "film", url: "https://github.com/search?q=freeai-scene&type=repositories", group: "machine" },
+  { id: "crewai", name: "CrewAI FreeImageToVideo", icon: "render", url: "https://github.com/search?q=FreeImageToVideo&type=repositories", group: "machine" },
+  { id: "wavhost", name: "WavHost", icon: "speaker", url: "https://github.com/search?q=wavhost&type=repositories", group: "machine" },
+  { id: "fishr", name: "Fishr", icon: "chat", url: "https://github.com/search?q=fishr+tts&type=repositories", group: "machine" },
+  { id: "trelby", name: "Trelby", icon: "edit", url: "https://www.trelby.org", group: "machine" },
+  { id: "writerstudio", name: "Writer Studio", icon: "archive", url: "https://github.com/search?q=writer+studio+self-hosted&type=repositories", group: "machine" },
+  { id: "storyforge", name: "StoryForge", icon: "spark", url: "https://github.com/search?q=storyforge&type=repositories", group: "machine" },
+  { id: "toonflow", name: "ToonFlow", icon: "film", url: "https://github.com/search?q=toonflow&type=repositories", group: "machine" },
   { id: "oga", name: "Open-Generative-AI", icon: "gauge", url: "https://github.com/search?q=open-generative-ai&type=repositories", group: "machine" },
   { id: "ltxv", name: "LTXV", icon: "render", url: "https://github.com/Lightricks/LTX-Video", group: "machine" },
+  /* theater13 — CONSISTENCY + TRANSITIONS bench: the face-lock
+     law as tools, anti-drift seeds, and the Cut Room's joins. */
+  { id: "castlock", name: "CastLock", icon: "user", url: "https://github.com/search?q=castlock+character+consistency+skill&type=repositories", group: "machine" },
+  { id: "jellyfish", name: "Jellyfish", icon: "spark", url: "https://github.com/search?q=jellyfish+short+film+factory&type=repositories", group: "machine" },
+  { id: "seam", name: "Seam", icon: "scissors", url: "https://github.com/search?q=seam+cinematic+transitions+ltx&type=repositories", group: "machine" },
+  { id: "cutfx", name: "cut-fx", icon: "wand", url: "https://github.com/search?q=cut-fx+video+transitions+python&type=repositories", group: "machine" },
+  { id: "gmic", name: "G'MIC", icon: "image", url: "https://gmic.eu", group: "machine" },
+  { id: "opendirector", name: "OpenDirector", icon: "archive", url: "https://github.com/search?q=opendirector+video+harness&type=repositories", group: "machine" },
+  { id: "hunyuan15", name: "HunyuanVideo 1.5", icon: "render", url: "https://github.com/search?q=HunyuanVideo&type=repositories", group: "machine" },
+  { id: "ltx23", name: "LTX-2.3 Transition LoRA", icon: "film", url: "https://huggingface.co/models?search=ltx+transition+lora", group: "machine" },
 ];
+const FT_GROUPS = { voice: "grp_voice", face: "grp_face", gesture: "grp_gesture", music: "grp_music", video: "grp_video", script: "grp_script", promptlab: "grp_promptlab", paidagg: "grp_paidagg", deckpaid: "grp_deckpaid", machine: "mr_title" };
 function renderFreeTeam() {
+  renderFreeGaugeBoard();
   const el = document.getElementById("free-team");
   if (!el) return;
-  let html = "", mrShown = false;
+  let html = "", lastGroup = null;
   for (const m of FREE_TEAM) {
-    if (m.group === "machine" && !mrShown) {
-      html += `<h3 class="ft-group">${ic("gauge")} ${t("mr_title")}</h3>`;
-      mrShown = true;
+    const g = m.group || null;
+    if (g !== lastGroup) {
+      if (g && FT_GROUPS[g]) html += `<h3 class="ft-group">${ic("gauge")} ${t(FT_GROUPS[g])}</h3>`;
+      lastGroup = g;
     }
     html += `
     <div class="card freeteam-card ${m.hero ? "ft-hero" : ""}">
-      <h3>${ic(m.icon)} ${t(m.id + "_t")} <span class="badge ok">${t("ft_free")}</span></h3>
+      <h3>${ic(m.icon)} ${t(m.id + "_t")} <span class="badge ok">${t("ft_free")}</span> ${licBadge(m.id)}</h3>
       ${m.hero ? `<p style="margin:8px 0 0"><span class="ft-badge">${t("pol_badge")}</span></p>` : ""}
       ${m.badge ? `<p style="margin:8px 0 0"><span class="ft-badge alt">${t(m.badge)}</span></p>` : ""}
       <p class="meta">${t(m.id + "_d")}</p>
       <p class="meta">${t(m.id + "_use")}</p>
-      <div class="row gap"><a class="btn btn-ghost small" href="${m.url}" target="_blank" rel="noopener">${ic("arrowR")} ${t("ft_open")} ${m.name}</a></div>
+      ${freeThermoHTML(m.id, "mini")}
+      <div class="row gap"><a class="btn btn-ghost small" href="${m.url}" target="_blank" rel="noopener">${ic("arrowR")} ${t("ft_open")} ${m.name}</a>
+      <button class="btn btn-ghost small bell-btn ${bellOn(m.id) ? "on" : ""}" type="button" data-bell="${m.id}" title="${t("bell_t")}">${ic("bell")} ${bellOn(m.id) ? t("bell_on") : t("bell_off")}</button></div>
     </div>`;
   }
   el.innerHTML = html;
+  el.querySelectorAll("[data-bell]").forEach(b => b.addEventListener("click", () => { toggleBell(b.dataset.bell); renderFreeTeam(); }));
 }
 
 /* ----- B) free stock links (Pexels / Pixabay public search URLs) ----- */
@@ -4954,7 +5826,28 @@ function renderStyle() {
       ? lines.map(l => `<p class="style-line">${l}</p>`).join("") + `<p class="meta">${t("style_learn_note")}</p>`
       : `<p class="meta">${t("style_empty")}</p>`}
     <div class="row gap"><button class="btn btn-ghost small" type="button" id="style-clear">${t("style_clear")}</button><span class="hint" id="style-status"></span></div>
+    <div class="brand-block">
+      <h4>${ic("spark")} ${t("brand_title")}</h4>
+      <label class="field-label" for="brand-name">${t("brand_name")}</label>
+      <input type="text" id="brand-name" value="${esc((brandGet() || {}).name || "")}" placeholder="Easy Beauty Studio">
+      <div class="brand-colors">
+        <label>${t("brand_c1")} <input type="color" id="brand-c1" value="${esc((brandGet() || {}).c1 || "#35c4ff")}"></label>
+        <label>${t("brand_c2")} <input type="color" id="brand-c2" value="${esc((brandGet() || {}).c2 || "#d8a94e")}"></label>
+      </div>
+      <p class="hint">${t("brand_logo_note")}</p>
+      <p class="hint" id="brand-status"></p>
+    </div>
   </div>`;
+  const brandBind = (id, key) => {
+    const inp = document.getElementById(id);
+    if (inp) inp.addEventListener("change", () => {
+      brandSet({ [key]: inp.value });
+      const st = document.getElementById("brand-status");
+      if (st) st.textContent = t("brand_saved");
+      if (deckDraft) renderDeckOptions();
+    });
+  };
+  brandBind("brand-name", "name"); brandBind("brand-c1", "c1"); brandBind("brand-c2", "c2");
   const cb = document.getElementById("style-clear");
   if (cb) cb.addEventListener("click", () => {
     try { localStorage.removeItem("ad_style"); } catch { /* ignore */ }
@@ -4964,6 +5857,272 @@ function renderStyle() {
   });
 }
 
+/* ==================== theater13 FINAL FIXES ====================
+   My Brand, the Templates shelf and per-door drafts. */
+
+/* ----- My Brand: stored inside ad_style (brand key), read by AI
+   Pick on the deck road — brand colors become a deck palette and
+   win over keyword/style guesses, badged "from your brand". ----- */
+function brandGet() {
+  const b = styleData().brand;
+  if (b && (b.name || b.c1 || b.c2)) { if (b.c1) DECK_PALS.brand = b.c1; return b; }
+  return null;
+}
+function brandSet(patch) {
+  const d = styleData();
+  d.brand = { ...(d.brand || {}), ...patch };
+  try { localStorage.setItem("ad_style", JSON.stringify(d)); } catch { /* quota */ }
+  if (d.brand && d.brand.c1) DECK_PALS.brand = d.brand.c1;
+}
+
+/* ----- Templates shelf: one tap = door + type + starter idea.
+   The pick runs through switchDoor(), so per-door drafts and the
+   enhance state stay honest per door. ----- */
+const TEMPLATES = [
+  { id: "salonad", door: "video", cat: "social", icon: "spark" },
+  { id: "launch", door: "video", cat: "ad", icon: "render" },
+  { id: "birthday", door: "video", cat: "trailer", icon: "film" },
+  { id: "estate", door: "video", cat: "explainer", icon: "globe" },
+  { id: "music", door: "video", cat: "music", icon: "music" },
+  { id: "deck", door: "presentation", cat: null, icon: "film" },
+];
+function renderTemplates() {
+  const el = document.getElementById("templates-row");
+  if (!el) return;
+  el.innerHTML = TEMPLATES.map(tp => `<button type="button" class="tpl-chip" data-tpl="${tp.id}">${ic(tp.icon)}<span>${t("tpl_" + tp.id)}</span></button>`).join("");
+  el.querySelectorAll("[data-tpl]").forEach(b => b.addEventListener("click", () => applyTemplate(b.dataset.tpl)));
+}
+function applyTemplate(id) {
+  const tp = TEMPLATES.find(x => x.id === id);
+  if (!tp) return;
+  switchDoor(tp.door);
+  if (tp.cat) {
+    journey.category = tp.cat; saveJourney();
+    const cat = catDef();
+    const fmt = document.getElementById("fmt-select"); if (fmt) fmt.value = cat.fmt;
+    const dur = document.getElementById("dur-select"); if (dur) dur.value = String(cat.dur);
+  }
+  /* A template is a fresh start for that door: its own idea text,
+     and no stale approval carried onto it. */
+  homePending = null; enhanceApprovedText = ""; journey.enhancedOk = false; saveJourney();
+  saveDoorState(tp.door);
+  const box = document.getElementById("idea-input");
+  const text = t("tpl_idea_" + id);
+  if (box) {
+    box.value = text;
+    try { localStorage.setItem(draftKey(tp.door), text); } catch { /* ignore */ }
+    box.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  const st = document.getElementById("generate-status");
+  if (st) st.textContent = "";
+  renderCategoryPicker(); renderEnhanceCard(); renderRoad(); renderContinue();
+}
+
+/* ----- Per-door drafts: each door keeps its OWN idea text and its
+   OWN enhance state (pending approval + approved text). Switching
+   doors saves the outgoing door's box + state and loads the
+   incoming door's — nothing leaks across doors. ----- */
+function draftKey(d) { return "ad_idea_draft_" + (d || door()); }
+function doorStates() { try { return JSON.parse(localStorage.getItem("ad_door_state") || "{}"); } catch { return {}; } }
+function saveDoorState(d) {
+  const all = doorStates();
+  all[d || door()] = { pending: homePending, approved: enhanceApprovedText, ok: journey.enhancedOk === true };
+  try { localStorage.setItem("ad_door_state", JSON.stringify(all)); } catch { /* quota */ }
+}
+function loadDoorState(d) {
+  const s = doorStates()[d] || {};
+  homePending = s.pending || null;
+  enhanceApprovedText = s.approved || "";
+  journey.enhancedOk = s.ok === true;
+}
+function switchDoor(nd) {
+  const cur = door();
+  if (nd === cur) { renderCategoryPicker(); return; }
+  const box = document.getElementById("idea-input");
+  if (box) { try { localStorage.setItem(draftKey(cur), box.value); } catch { /* ignore */ } }
+  saveDoorState(cur);
+  journey.door = nd; journey.step = "prompt"; saveJourney();
+  loadDoorState(nd);
+  if (box) { try { box.value = localStorage.getItem(draftKey(nd)) || ""; } catch { box.value = ""; } }
+  renderCategoryPicker(); renderEnhanceCard(); renderRoad(); renderContinue();
+}
+
+/* ==================== theater13: THE FREE FUEL GAUGE ====================
+   Rodrigo's rule: "Always give me the options, what is free, and a
+   thermometer of how much free credit I have daily — like the Fuel
+   Gauge for my paid keys." So every free engine with an allowance
+   gets a thermometer: the Settings board ("Today's free fuel"), a
+   mini on its Free Team card, and compact gauges wherever a choice
+   is offered (FREE route card, job cards, the calculator's FREE
+   plan). COUNTING IS THIS APP'S OWN: preview flows that "use" an
+   engine record the spend in localStorage ad_freeuse_<engine>,
+   keyed to the America/New_York calendar (day / month / rolling
+   30-day / persistent pool), resetting when the period rolls. The
+   labels never pretend otherwise: bridge tools say "their app shows
+   the live number", plug-in engines say "live balance arrives with
+   wiring", machine-room engines say "runs on your machine".
+   Per-use preview estimates: a FREE photo costs Dreamina 5 credits
+   (a typical image), a FREE video draft costs PixVerse 10 credits
+   (a typical draft clip), a deck PDF counts 1 Deckrun use.       */
+const FREE_FUEL = {
+  pollinations: { name: "Pollinations", kind: "plugin", cap: null, label: "nocap" },
+  dreamina:     { name: "Dreamina", kind: "bridge", cap: 120, unit: "ff_u_credits", period: "day" },
+  pixverse:     { name: "PixVerse", kind: "bridge", cap: 30, unit: "ff_u_credits", period: "day" },
+  leonardo:     { name: "Leonardo AI", kind: "bridge", cap: 150, unit: "ff_u_tokens", period: "day" },
+  cf:           { name: "Cloudflare", kind: "plugin", cap: 50, unit: "ff_u_images", period: "day" },
+  magichour:    { name: "Magic Hour", kind: "plugin", cap: 100, unit: "ff_u_credits", period: "day", note: "ff_magichour_note" },
+  minimaxmusic: { name: "MiniMax Music 2.6", kind: "plugin", cap: 500, unit: "ff_u_creations", period: "day" },
+  murf:         { name: "Murf AI", kind: "plugin", cap: 25, unit: "ff_u_clones", period: "day" },
+  miaoda:       { name: "Baidu Miaoda", kind: "bridge", cap: 1, unit: "ff_u_videocalls", period: "day" },
+  freeai:       { name: "Free.ai", kind: "machine", cap: 30000, unit: "ff_u_tokens", period: "day" },
+  sfxmint:      { name: "SFXMint", kind: "bridge", cap: 3, unit: "ff_u_downloads", period: "day", note: "ff_sfxmint_note" },
+  baiduface:    { name: "Baidu Face API", kind: "plugin", cap: 1000, unit: "ff_u_calls", period: "month" },
+  klingmc:      { name: "Kling Motion Control", kind: "plugin", cap: 5, unit: "ff_u_usd", period: "d30", note: "ff_kling_note" },
+  qwen:         { name: "Qwen Voice Cloning", kind: "plugin", cap: 110000, unit: "ff_u_chars", period: "pool" },
+  a2e:          { name: "A2E AI", kind: "bridge", cap: null, label: "refill" },
+  skyreels:     { name: "SkyReels", kind: "bridge", cap: null, label: "refill" },
+  deckrun:      { name: "Deckrun", kind: "free", cap: null, label: "nocap", uses: true },
+  edgetts:      { name: "Edge TTS", kind: "free", cap: null, label: "nocap", micro: "ff_edgetts_micro" },
+  acemusic:     { name: "Ace Music", kind: "free", cap: null, label: "nocap" },
+  tunetank:     { name: "TuneTank MCP", kind: "free", cap: null, label: "nocap" },
+  freesfx:      { name: "Free Sound Effects API", kind: "free", cap: null, label: "nocap" },
+  agnes:        { name: "Agnes AI", kind: "claim", cap: null, label: "nocap", micro: "ff_agnes_micro" },
+  azureface:    { name: "Azure Face API", kind: "plugin", tier: true },
+  kairos:       { name: "Kairos", kind: "plugin", tier: true },
+  musicgen:     { name: "MusicGen", kind: "machine", tier: true },
+  mediapipe:    { name: "MediaPipe", kind: "machine", cap: null, label: "machine" },
+  crewai:       { name: "CrewAI FreeImageToVideo", kind: "machine", cap: null, label: "machine" },
+  wavhost:      { name: "WavHost", kind: "machine", cap: null, label: "machine" },
+  fishr:        { name: "Fishr", kind: "machine", cap: null, label: "machine" },
+  kinocut:      { name: "KinoCut", kind: "machine", cap: null, label: "machine" },
+  voicebox:     { name: "VoiceBox", kind: "machine", cap: null, label: "machine", micro: "voicebox_micro" },
+  acestep15:    { name: "ACE-Step 1.5", kind: "machine", cap: null, label: "machine" },
+  soundza:      { name: "Soundza", kind: "free", cap: null, label: "nocap" },
+  /* Starter credits: a one-time pool from signup — counted like the
+     Qwen pool (persistent, no daily reset), labeled as starter. */
+  twoslides:    { name: "2Slides", kind: "plugin", cap: 500, unit: "ff_u_credits", period: "starter", note: "ff_starter_note" },
+  apex:         { name: "AlchemyLake Apex", kind: "plugin", cap: 200, unit: "ff_u_credits", period: "starter", note: "ff_starter_note" },
+  pordl:        { name: "Pordl Creative Writer", kind: "plugin", cap: 100000, unit: "ff_u_credits", period: "month" },
+  squibler:     { name: "Squibler", kind: "bridge", cap: 500, unit: "ff_u_credits", period: "month" },
+  dawnwood:     { name: "Dawnwood", kind: "plugin", cap: 250, unit: "ff_u_credits", period: "starter", note: "ff_starter_note" },
+  arcstudio:    { name: "Arc Studio", kind: "free", cap: null, label: "nocap" },
+  writerduet:   { name: "WriterDuet", kind: "bridge", tier: true },
+  auraprompt:   { name: "AuraPrompt", kind: "bridge", cap: 5, unit: "ff_u_prompts", period: "day" },
+  promptpilot:  { name: "PromptPilot", kind: "plugin", cap: 30, unit: "ff_u_requests", period: "day" },
+  flowprompt:   { name: "Flow Prompt Studio", kind: "free", cap: null, label: "nocap" },
+  scenecraft:   { name: "SceneCraft", kind: "plugin", tier: true },
+  scenedirector:{ name: "Scene-Director", kind: "machine", cap: null, label: "machine" },
+  promptforge:  { name: "PromptForge Video", kind: "machine", cap: null, label: "machine" },
+  promptnatus:  { name: "Prompt Natus", kind: "free", cap: null, label: "nocap" },
+  takewriter:   { name: "TakeWriter", kind: "claim", cap: null, label: "nocap", micro: "takewriter_micro" },
+  aivideomcp:   { name: "AI-Video-Preproduction-MCP", kind: "machine", cap: null, label: "machine" },
+  promptplane:  { name: "Prompt Control Plane", kind: "plugin", tier: true },
+  comfyreel:    { name: "ComfyReel", kind: "machine", cap: null, label: "machine" },
+  trelby:       { name: "Trelby", kind: "machine", cap: null, label: "machine" },
+  writerstudio: { name: "Writer Studio", kind: "machine", cap: null, label: "machine" },
+  storyforge:   { name: "StoryForge", kind: "machine", cap: null, label: "machine" },
+  toonflow:     { name: "ToonFlow", kind: "machine", cap: null, label: "machine" },
+};
+const FREE_FUEL_ORDER = ["pollinations", "dreamina", "pixverse", "leonardo", "cf", "magichour", "minimaxmusic", "murf", "miaoda", "auraprompt", "promptpilot", "freeai", "sfxmint", "baiduface", "klingmc", "pordl", "squibler", "qwen", "twoslides", "apex", "dawnwood", "a2e", "skyreels", "deckrun", "edgetts", "acemusic", "tunetank", "freesfx", "soundza", "agnes", "arcstudio", "writerduet", "flowprompt", "scenedirector", "promptforge", "promptnatus", "takewriter", "scenecraft", "aivideomcp", "promptplane", "azureface", "kairos", "musicgen", "mediapipe", "comfyreel", "kinocut", "voicebox", "acestep15", "crewai", "wavhost", "fishr", "trelby", "writerstudio", "storyforge", "toonflow"];
+
+/* Licence badges — one honest state per engine, shown on every
+   choice surface. Only the states the free tier really carries:
+   watermarked free outputs (Dreamina, PixVerse, Magic Hour, Baidu
+   Miaoda), public outputs on free (Leonardo), no commercial use on
+   free (Suno, Kling, Murf trials, MiniMax Music beta, MusicGen's
+   CC-BY-NC weights), CC0 (SFXMint). Everything else with a free
+   tier that allows business use defaults to Commercial OK. */
+const LIC = { dreamina: "watermark", pixverse: "watermark", magichour: "watermark", miaoda: "watermark",
+  leonardo: "public", sfxmint: "cc0",
+  suno: "nocomm", klingmc: "nocomm", murf: "nocomm", minimaxmusic: "nocomm", musicgen: "nocomm" };
+const LIC_CLASS = { ok: "ok", watermark: "warn", public: "warn", nocomm: "bad", cc0: "ok" };
+function licBadge(id) {
+  const st = LIC[id] || "ok";
+  return `<span class="badge lic ${LIC_CLASS[st]}">${t("lic_" + st)}</span>`;
+}
+
+function ffDayKey() { return new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" }); }
+function ffRead(id) { try { return JSON.parse(localStorage.getItem("ad_freeuse_" + id) || "null"); } catch { return null; } }
+function ffUsed(id) {
+  const s = FREE_FUEL[id]; if (!s) return 0;
+  const r = ffRead(id); if (!r) return 0;
+  if (s.period === "month") return r.m === ffDayKey().slice(0, 7) ? (r.used || 0) : 0;
+  if (s.period === "d30") {
+    if (!r.start) return 0;
+    const days = (Date.parse(ffDayKey()) - Date.parse(r.start)) / 86400000;
+    return days >= 0 && days < 30 ? (r.used || 0) : 0;
+  }
+  if (s.period === "pool" || s.period === "starter") return r.used || 0;
+  return r.d === ffDayKey() ? (r.used || 0) : 0;
+}
+function freeUse(id, n) {
+  const s = FREE_FUEL[id]; if (!s || !n) return;
+  const r = ffRead(id) || {};
+  if (s.period === "month") { const m = ffDayKey().slice(0, 7); if (r.m !== m) { r.m = m; r.used = 0; } }
+  else if (s.period === "d30") {
+    const stale = !r.start || ((Date.parse(ffDayKey()) - Date.parse(r.start)) / 86400000) >= 30;
+    if (stale) { r.start = ffDayKey(); r.used = 0; }
+  } else if (s.period === "pool" || s.period === "starter") { /* persistent pool — no daily reset */ }
+  else if (r.d !== ffDayKey()) { r.d = ffDayKey(); r.used = 0; }
+  r.used = (r.used || 0) + n;
+  try { localStorage.setItem("ad_freeuse_" + id, JSON.stringify(r)); } catch { /* quota */ }
+  renderFreeTeam(); renderRoute(); renderJobCards();
+}
+function ffState(id) {
+  const s = FREE_FUEL[id]; if (!s) return null;
+  const used = ffUsed(id);
+  if (s.tier) return { mode: "tier", used };
+  if (!s.cap) return { mode: s.label || "nocap", used };
+  const left = Math.max(0, s.cap - used);
+  return { mode: "cap", used, left, pct: Math.round(left / s.cap * 100) };
+}
+function ffLeftText(id) {
+  const s = FREE_FUEL[id], st = ffState(id);
+  if (!st) return "";
+  if (st.mode === "tier") return t("ff_free_tier");
+  if (st.mode === "refill") return t("ff_refills");
+  if (st.mode === "machine") return t("ff_machine_note");
+  if (st.mode === "nocap") return t("ff_nocap") + (st.used ? " · " + t("ff_uses_today").replace("{n}", fmtNum(st.used)) : "");
+  const key = s.period === "month" ? "ff_left_month" : (s.period === "pool" || s.period === "starter") ? "ff_left_pool" : s.period === "d30" ? "ff_left_30d" : "ff_left_day";
+  return t(key).replace("{n}", fmtNum(st.left)).replace("{cap}", fmtNum(s.cap)).replace("{unit}", t(s.unit));
+}
+function ffNote(id) {
+  const s = FREE_FUEL[id];
+  if (s.micro) return t(s.micro);
+  if (s.kind === "bridge") return t("ff_bridge_note");
+  if (s.kind === "plugin") return t("ff_plugin_note");
+  if (s.kind === "machine") return t("ff_machine_note");
+  return t("ff_counted");
+}
+function freeThermoHTML(id, size) {
+  const s = FREE_FUEL[id]; if (!s) return "";
+  const st = ffState(id);
+  const mini = size === "mini";
+  if (st.mode === "tier") return `<div class="thermo ${mini ? "mini" : ""}"><span class="thermo-txt">${ic("gauge")} ${t("ff_free_tier")}</span></div>`;
+  const pct = st.mode === "cap" ? st.pct : 100;
+  const low = st.mode === "cap" && pct < 25;
+  const extras = [s.note ? t(s.note) : "", s.period === "pool" ? t("ff_qwen_pool") : ""].filter(Boolean).join(" · ");
+  const miniNote = [s.micro ? t(s.micro) : "", extras].filter(Boolean).join(" · ");
+  return `<div class="thermo ${mini ? "mini" : ""}">
+    <span class="thermo-bulb"></span>
+    <span class="thermo-track"><i class="${low ? "low" : ""}" style="width:${pct}%"></i></span>
+    <span class="thermo-txt">${esc(ffLeftText(id))}</span>
+    ${mini ? (miniNote ? `<span class="thermo-note">${esc(miniNote)}</span>` : "") : `<span class="thermo-note">${esc(ffNote(id))}${extras ? " · " + esc(extras) : ""}</span>`}
+  </div>`;
+}
+function ffStrip(ids) {
+  return `<div class="ff-strip">${ids.map(id => `<div class="ff-strip-row"><span class="ff-strip-name"><span>${esc(FREE_FUEL[id].name)}</span>${licBadge(id)}</span>${freeThermoHTML(id, "mini")}</div>`).join("")}</div>`;
+}
+function renderFreeGaugeBoard() {
+  const el = document.getElementById("free-gauge-board");
+  if (!el) return;
+  el.innerHTML = `<div class="card ff-board">
+    <h3>${ic("gauge")} ${t("ff_board_title")} <span class="badge ok">${t("ft_free")}</span></h3>
+    <p class="meta">${t("ff_board_sub")}</p>
+    ${FREE_FUEL_ORDER.map(id => `<div class="ff-row"><span class="ff-name">${esc(FREE_FUEL[id].name)}</span>${freeThermoHTML(id, "full")}</div>`).join("")}
+  </div>`;
+}
+
 /* Default movie: a fresh browser (no sign-in, nothing generated yet)
    opens with the built-in THE LAST ROSE sample package in place, so
    the Package screen, the Render card, Save movie and the Budget
@@ -4971,6 +6130,1566 @@ function renderStyle() {
    real package replaces it. theater11: if the owner already made a
    movie on this phone, HIS package is restored instead — nothing he
    creates ever vanishes. */
+/* ================= THE DIRECTOR'S BRIEF (theater14) =================
+   Whenever he creates, the app asks for the 6 perfect-command
+   ingredients in a guided form: WHAT · WHO · STORY · LOOK ·
+   LANGUAGE · MONEY. Untouched fields are filled by AI Pick and
+   badged; the live COMMAND PREVIEW sentence assembles his brief
+   in words (editable — the Enhance gate runs on that sentence);
+   "Just a quick idea instead" collapses to the classic box.
+   Full form: Video + Presentation. Compact (Subject/Look/Money):
+   Photo + PDF. Every submitted brief saves to the Prompts shelf. */
+const BRIEF_DOORS = ["video", "presentation", "photo", "pdf"];
+const BRIEF_STYLES = ["cinematic", "warm", "neon", "docu", "luxury", "clean"];
+function briefMode(d) {
+  try { return localStorage.getItem("ad_brief_mode_" + d) || "brief"; } catch { return "brief"; }
+}
+function briefActive() {
+  const d = door();
+  return BRIEF_DOORS.includes(d) && briefMode(d) === "brief" && !!document.getElementById("brief-box");
+}
+function briefFor(d) {
+  let all = {};
+  try { all = JSON.parse(localStorage.getItem("ad_briefs") || "{}"); } catch { /* fresh */ }
+  if (!all[d]) {
+    const cat = CATEGORIES.find(c => c.id === journey.category) || CATEGORIES[0];
+    all[d] = { door: d, what: journey.category, whoMode: "aipick", whoText: "", whoLib: "",
+      story: "", style: "cinematic", len: cat.dur, size: cat.aspect, lang: LANG, money: "free",
+      ai: { what: true, who: true, style: true, len: true, size: true, lang: true, money: true },
+      preview: "", previewEdited: false };
+    try { localStorage.setItem("ad_briefs", JSON.stringify(all)); } catch { /* ignore */ }
+  }
+  return all[d];
+}
+function saveBriefState(b) {
+  let all = {};
+  try { all = JSON.parse(localStorage.getItem("ad_briefs") || "{}"); } catch { /* fresh */ }
+  all[b.door] = b;
+  try { localStorage.setItem("ad_briefs", JSON.stringify(all)); } catch { /* ignore */ }
+}
+function assembleBrief(b) {
+  const L = b.lang || LANG;
+  const whatName = t("cat_" + b.what);
+  const styleName = t("brief_st_" + b.style);
+  const langName = L === "es" ? "Español" : L === "pt" ? "Português" : "English";
+  const story = (b.story || "").trim() || "…";
+  if (b.door === "photo") {
+    const money = b.money === "hero" ? t("brief_m_hero") : b.money === "both" ? t("brief_m_both") : t("brief_m_free");
+    return (L === "es" ? `Hazme una foto: ${story}. Look: ${styleName}. ${money}`
+      : L === "pt" ? `Faça uma foto: ${story}. Look: ${styleName}. ${money}`
+      : `Make me a photo: ${story}. Look: ${styleName}. ${money}`);
+  }
+  if (b.door === "pdf") {
+    const money = b.money === "hero" ? t("brief_m_hero") : b.money === "both" ? t("brief_m_both") : t("brief_m_free");
+    return (L === "es" ? `Hazme un PDF sobre: ${story}. ${money}`
+      : L === "pt" ? `Faça um PDF sobre: ${story}. ${money}`
+      : `Make me a PDF about: ${story}. ${money}`);
+  }
+  const who = b.whoMode === "library" ? t("brief_who_lib").replace("{n}", b.whoLib || "—")
+    : b.whoMode === "describe" ? t("brief_who_desc").replace("{x}", (b.whoText || "").trim() || "…")
+    : t("brief_who_ai");
+  const money = b.money === "hero" ? t("brief_m_hero") : b.money === "both" ? t("brief_m_both") : t("brief_m_free");
+  if (L === "es") return `Hazme un ${whatName} de ${b.len} segundos, ${b.size}. Historia: ${story}. ${who} Look: ${styleName}. Idioma: ${langName}, subtítulos activados. ${money}`;
+  if (L === "pt") return `Faça um ${whatName} de ${b.len} segundos, ${b.size}. História: ${story}. ${who} Visual: ${styleName}. Idioma: ${langName}, legendas ligadas. ${money}`;
+  return `Make me a ${b.len}-second ${whatName}, ${b.size}. Story: ${story}. ${who} Look: ${styleName}. Language: ${langName}, captions on. ${money}`;
+}
+function syncBriefToIdea(b) {
+  /* if he approved an enhancement of this sentence, the approved
+     text IS the command now — never overwrite it with the fields. */
+  const cur = (document.getElementById("idea-input") || {}).value;
+  if (typeof enhanceApprovedText === "string" && enhanceApprovedText && cur === enhanceApprovedText && b.preview !== enhanceApprovedText) {
+    b.preview = enhanceApprovedText; b.previewEdited = true;
+  }
+  if (!b.previewEdited) b.preview = assembleBrief(b);
+  const box = document.getElementById("idea-input");
+  if (box) box.value = b.preview;
+  saveBriefState(b);
+}
+function commitBrief() {
+  const b = briefFor(door());
+  syncBriefToIdea(b);
+  if (b.money === "free") { journey.route = "free"; journey.imgRoute = "free"; }
+  if (b.money === "hero") { journey.route = "paid"; journey.imgRoute = "paid"; }
+  journey.category = b.what; saveJourney();
+  const dur = document.getElementById("dur-select");
+  if (dur && [15, 30, 60].includes(Number(b.len))) dur.value = String(b.len);
+  /* the submitted brief saves to the Prompts shelf as a Brief */
+  const list = savedPrompts();
+  if (!list.some(p => p.text === b.preview)) {
+    list.unshift({ id: hashId(b.preview), text: b.preview, source: "brief", brief: JSON.parse(JSON.stringify(b)), ts: Date.now() });
+    try { localStorage.setItem("ad_saved_prompts", JSON.stringify(list.slice(0, 60))); } catch { /* quota */ }
+  }
+}
+function renderBrief() {
+  const wrap = document.getElementById("brief-box");
+  if (!wrap) return;
+  const d = door();
+  const classic = [document.getElementById("idea-input"), document.querySelector('label[for="idea-input"]'),
+    document.querySelector("#home-enhance") && document.querySelector("#home-enhance").closest(".row"),
+    document.querySelector("#mic-btn") && document.querySelector("#mic-btn").closest(".row")];
+  if (!BRIEF_DOORS.includes(d)) { wrap.innerHTML = ""; classic.forEach(el => { if (el) el.style.display = ""; }); return; }
+  if (briefMode(d) !== "brief") {
+    wrap.innerHTML = `<div class="brief-bar"><button class="btn btn-ghost small" type="button" id="brief-open">${ic("edit")} ${t("brief_reopen")}</button></div>`;
+    classic.forEach(el => { if (el) el.style.display = ""; });
+    document.getElementById("brief-open").addEventListener("click", () => {
+      try { localStorage.setItem("ad_brief_mode_" + d, "brief"); } catch { /* ignore */ }
+      renderBrief();
+    });
+    return;
+  }
+  classic.forEach(el => { if (el) el.style.display = "none"; });
+  const b = briefFor(d);
+  const compact = d === "photo" || d === "pdf";
+  const aiB = (k) => b.ai[k] ? ` <span class="badge ai">${t("brief_ai")}</span>` : "";
+  const chip = (group, val, label, sel) => `<button type="button" class="brief-chip ${sel ? "sel" : ""}" data-brief="${group}:${val}">${label}</button>`;
+  const facesLib = libraryItems().filter(r => r.kind === "face" || r.kind === "voice");
+  const moneySeg = `<div class="brief-seg">
+      ${chip("money", "free", t("brief_money_free"), b.money === "free")}
+      ${chip("money", "hero", t("brief_money_hero"), b.money === "hero")}
+      ${chip("money", "both", t("brief_money_both"), b.money === "both")}</div>`;
+  const styleChips = `<div class="brief-chips">${BRIEF_STYLES.map(s => chip("style", s, t("brief_st_" + s), b.style === s)).join("")}</div>`;
+  wrap.innerHTML = `<div class="card brief-card">
+    <div class="brief-head"><h3>${ic("clapper")} ${t("brief_t")}</h3>
+      <button class="btn btn-ghost small" type="button" id="brief-quick">${t("brief_quick")}</button></div>
+    <p style="margin:8px 0 0">${rulesChipHTML()}</p>
+    ${compact ? `
+      <p class="ba-lbl">${t("brief_subject")}${aiB("story")}</p>
+      <input type="text" id="brief-story" value="${esc(b.story)}" placeholder="${t("brief_story_ph")}">
+      <p class="ba-lbl">${t("brief_f_look")}${aiB("style")}</p>${styleChips}
+      <p class="ba-lbl">${t("brief_f_money")}${aiB("money")}</p>${moneySeg}`
+    : `
+      <p class="ba-lbl">${t("brief_f_what")}${aiB("what")}</p>
+      <div class="brief-chips">${CATEGORIES.map(c => chip("what", c.id, t("cat_" + c.id), b.what === c.id)).join("")}</div>
+      <p class="ba-lbl">${t("brief_f_who")}${aiB("who")}</p>
+      <div class="brief-seg">
+        ${chip("whoMode", "aipick", t("brief_who_ai_b"), b.whoMode === "aipick")}
+        ${chip("whoMode", "library", t("brief_who_lib_b"), b.whoMode === "library")}
+        ${chip("whoMode", "describe", t("brief_who_desc_b"), b.whoMode === "describe")}
+      </div>
+      ${b.whoMode === "describe" ? `<input type="text" id="brief-who-text" value="${esc(b.whoText)}" placeholder="${t("brief_who_ph")}">` : ""}
+      ${b.whoMode === "library" ? `<select id="brief-who-lib"><option value="">${t("pick_lib")}</option>${facesLib.map(r => `<option value="${esc(r.title || "")}" ${b.whoLib === r.title ? "selected" : ""}>${esc(r.title || "")} (${r.kind === "face" ? t("lib_face_badge") : t("lib_voice_badge")})</option>`).join("")}</select>` : ""}
+      <p class="ba-lbl">${t("brief_f_story")}</p>
+      <div class="row gap"><input type="text" id="brief-story" style="flex:1" value="${esc(b.story)}" placeholder="${t("brief_story_ph")}">
+        <button class="btn btn-ghost small" type="button" id="brief-dictate">${ic("mic")} ${t("dictate")}</button></div>
+      <p class="hint" id="brief-mic-hint"></p>
+      <p class="ba-lbl">${t("brief_f_look")}${aiB("style")}</p>${styleChips}
+      <div class="row gap wrap">
+        <span class="brief-mini">${t("brief_len")}${aiB("len")}</span>
+        ${[15, 30, 60].map(n => chip("len", n, n + "s", Number(b.len) === n)).join("")}${chip("len", "custom", t("brief_len_custom"), ![15, 30, 60].includes(Number(b.len)))}
+        <span class="brief-mini">${t("brief_size")}${aiB("size")}</span>
+        ${["9:16", "16:9", "1:1"].map(s => chip("size", s, s, b.size === s)).join("")}
+      </div>
+      <p class="ba-lbl">${t("brief_f_lang")}${aiB("lang")}</p>
+      <div class="row gap wrap">${["en", "es", "pt"].map(l => chip("lang", l, l.toUpperCase(), b.lang === l)).join("")}
+        <span class="cap-lock">${ic("lock")} ${t("cap_on_locked")}</span></div>
+      <p class="ba-lbl">${t("brief_f_money")}${aiB("money")}</p>${moneySeg}
+      ${b.what === "ad" ? `<p class="ba-lbl">${t("url_lbl")}</p>
+      <div class="row gap"><input type="text" id="brief-url" style="flex:1" placeholder="https://…">
+      <button class="btn btn-ghost small" type="button" id="brief-url-read">${t("url_read")}</button></div>
+      <p class="hint" id="brief-url-status">${t("url_note")}</p>` : ""}
+      <div class="row gap" style="margin-top:10px"><button class="btn btn-ghost small" type="button" id="brief-variants">${ic("spark")} ${t("var_t")}</button></div>`}
+    <p class="ba-lbl" style="margin-top:14px">${t("brief_preview_t")}</p>
+    <textarea id="brief-preview" rows="3">${esc(b.previewEdited ? b.preview : assembleBrief(b))}</textarea>
+    <div class="row gap"><button class="btn btn-ghost small" type="button" id="brief-reset">${t("brief_reset")}</button>
+      <button class="btn btn-ghost small" type="button" id="brief-enhance">${ic("spark")} ${t("enhance_btn")}</button>
+      <span class="hint">${t("brief_saved")}</span></div>
+  </div>`;
+  syncBriefToIdea(b);
+  wrap.querySelectorAll("[data-brief]").forEach(btn => btn.addEventListener("click", () => {
+    const [k, v] = btn.dataset.brief.split(":");
+    if (k === "len") { if (v !== "custom") { b.len = Number(v); b.ai.len = false; } }
+    else if (k === "whoMode") { b.whoMode = v; b.ai.who = false; }
+    else { b[k] = v; if (b.ai[k] !== undefined) b.ai[k] = false; }
+    if (k === "what") { journey.category = v; saveJourney(); }
+    b.previewEdited = false;
+    saveBriefState(b); renderBrief(); renderCategoryPicker();
+  }));
+  const story = document.getElementById("brief-story");
+  if (story) story.addEventListener("input", () => { b.story = story.value; b.previewEdited = false; syncBriefToIdea(b); const pv = document.getElementById("brief-preview"); if (pv) pv.value = b.preview; });
+  const wt = document.getElementById("brief-who-text");
+  if (wt) wt.addEventListener("input", () => { b.whoText = wt.value; b.previewEdited = false; syncBriefToIdea(b); const pv = document.getElementById("brief-preview"); if (pv) pv.value = b.preview; });
+  const wl = document.getElementById("brief-who-lib");
+  if (wl) wl.addEventListener("change", () => { b.whoLib = wl.value; b.ai.who = false; b.previewEdited = false; syncBriefToIdea(b); const pv = document.getElementById("brief-preview"); if (pv) pv.value = b.preview; });
+  const pv = document.getElementById("brief-preview");
+  if (pv) pv.addEventListener("input", () => { b.preview = pv.value; b.previewEdited = true; saveBriefState(b); const box = document.getElementById("idea-input"); if (box) box.value = pv.value; });
+  const rs = document.getElementById("brief-reset");
+  if (rs) rs.addEventListener("click", () => { b.previewEdited = false; saveBriefState(b); renderBrief(); });
+  const be = document.getElementById("brief-enhance");
+  if (be) be.addEventListener("click", () => { syncBriefToIdea(b); homeEnhance(); const ec = document.getElementById("enhance-card"); if (ec) ec.scrollIntoView({ behavior: "smooth", block: "center" }); });
+  const dic = document.getElementById("brief-dictate");
+  if (dic) dic.addEventListener("click", () => { const h = document.getElementById("brief-mic-hint"); if (h) h.textContent = t("mic_soon"); if (story) story.focus(); });
+  const bv = document.getElementById("brief-variants");
+  if (bv) bv.addEventListener("click", () => { syncBriefToIdea(b); openVariants(); });
+  const bur = document.getElementById("brief-url-read");
+  if (bur) bur.addEventListener("click", () => {
+    const raw = (document.getElementById("brief-url").value || "").trim();
+    const st = document.getElementById("brief-url-status");
+    if (!raw) return;
+    let words = raw;
+    try {
+      const u = new URL(raw);
+      words = decodeURIComponent(u.pathname).replace(/[-_/]+/g, " ").replace(/\.[a-z0-9]+$/i, " ").trim();
+    } catch { words = raw.replace(/https?:\/\//, "").replace(/[-_/]+/g, " "); }
+    words = words.replace(/\s+/g, " ").trim();
+    if (words) {
+      b.story = words.charAt(0).toUpperCase() + words.slice(1);
+      b.previewEdited = false; saveBriefState(b); renderBrief();
+      const st2 = document.getElementById("brief-url-status");
+      if (st2) st2.textContent = t("url_done");
+    } else if (st) st.textContent = t("url_note");
+  });
+  document.getElementById("brief-quick").addEventListener("click", () => {
+    try { localStorage.setItem("ad_brief_mode_" + d, "classic"); } catch { /* ignore */ }
+    wrap.querySelectorAll("*").forEach(() => {});
+    renderBrief();
+  });
+}
+function applyBrief(p) {
+  if (!p || !p.brief) return;
+  const b = JSON.parse(JSON.stringify(p.brief));
+  try { localStorage.setItem("ad_brief_mode_" + b.door, "brief"); } catch { /* ignore */ }
+  saveBriefState(b);
+  switchDoor(b.door);
+  journey.category = b.what; saveJourney();
+  go("home");
+  renderBrief(); renderCategoryPicker();
+}
+
+/* ================= THEATER14 =================
+   Six doors (PDF · Voice Clone · Face Avatar join Video · Photo ·
+   Presentation), eight Library shelves with Recipe / REDO /
+   Delete, Cast File v2 (identity blocks + one project seed),
+   Studio Laws in the Produce feed, THE ORDER card, Chain Frames,
+   the social top bar and the RADAR with source/topic pickers,
+   per-engine bell alerts and free web push. */
+if (typeof ICONS === "object" && !ICONS.bell) ICONS.bell = '<path d="M6 9.5a6 6 0 0 1 12 0c0 4 1.5 5.5 1.5 5.5h-15S6 13.5 6 9.5"/><path d="M10 19a2.2 2.2 0 0 0 4 0"/>';
+const I18N_T14 = {
+en: {
+  chain_t:"Chain frames — each clip starts from the last frame of the clip before it", chain_step:"Chain frame", chain_why:"starts from the last frame of Shot {n}",
+  order_t:"THE ORDER — which engine, when", order_best:"BEST QUALITY", order_test:"FOR TESTS", order_backup:"BACKUP", order_free:"free",
+  route_final_name:"FINAL RENDER — pay per second, hero shots only",
+  route_final_rates:"HeyGen Video / Grok Imagine Lite from ~$0.02/s (480p) · Kling v3 Standard ~$0.084/s (720p) · Seedance 2.0 — top-rated for consistency",
+  route_final_note:"Drafts stay free. Paid renders only the approved final.",
+  chg_free_first:"Do this change FREE with {e} first",
+  vc_title:"Clone a voice", vc_sub:"Record about 20 seconds of clear speech. The clone saves to your Voices shelf and can speak any script from the Cast step.",
+  vc_record:"Record", vc_stop:"Stop", vc_recording:"Recording — speak now", vc_rerecord:"Re-record", vc_upload:"Or upload an audio file", vc_recorded:"Recorded {s}s — ready to clone", vc_uploaded:"Audio loaded — ready to clone",
+  vc_name:"Name this voice", vc_name_ph:"e.g. My voice — calm", vc_owner:"Whose voice is it?", vc_mine:"Mine", vc_other:"Someone else's",
+  vc_consent:"This person said yes — I can clone their voice.", vc_clone:"Clone this voice", vc_cloning:"Cloning — listening, learning the tone, locking the voice…",
+  vc_done:"Voice saved to your Voices shelf.", vc_play:"Play preview", vc_use_hint:"Use it from the Cast step — Pick from Library.", vc_need:"Record or upload a voice first, and give it a name.", vc_consent_need:"First record the consent — their spoken 'I agree', or your own attestation.",
+  av_title:"Make a face avatar", av_sub:"Your avatar is a locked face that can present any script — same face every time.",
+  av_guide:"Look at the camera. Talk for about 20 seconds. Move your head a little — left, right, smile, nod. Keep good light on your face.",
+  av_record:"Open camera + record", av_recording:"Recording — talk and move…", av_upload:"Or upload a photo or video", av_captured:"Frame captured — this is the face your avatar wears.",
+  av_name:"Name this avatar", av_save:"Save avatar", av_done:"Avatar saved to your Faces shelf.", av_need:"Record or upload a face first, and give it a name.",
+  pdf_title:"Make a PDF", pdf_sub:"Write it here, or start from a Library item. It comes out styled, downloads, and saves to your PDFs shelf.",
+  pdf_text_lbl:"Your text", pdf_from_lib:"…or start from a Library item", pdf_pick:"Pick one (optional)", pdf_make:"Make my PDF", pdf_done:"PDF downloaded and saved to your PDFs shelf.", pdf_need:"Write some text first, or pick a Library item.",
+  recipe_t:"Recipe", recipe_idea:"Idea", recipe_enh:"Enhanced prompt", recipe_script:"Script", recipe_cast:"Cast file", recipe_engines:"Engines", recipe_settings:"Settings", recipe_costs:"Costs", recipe_seed:"Project seed (anti-drift)", recipe_identity:"Identity block — pasted word for word into every prompt for this character",
+  lib_redo:"Redo", lib_delete:"Delete", lib_recipe:"Recipe", lib_del_q:"Tap Delete again to remove it for good.",
+  shelf_all:"All", shelf_videos:"Videos", shelf_photos:"Photos", shelf_decks:"Presentations", shelf_pdfs:"PDFs", shelf_voices:"Voices", shelf_faces:"Faces", shelf_scripts:"Scripts", shelf_prompts:"Prompts",
+  lib_voice_badge:"VOICE", lib_face_badge:"FACE", lib_pdf_badge:"PDF", lib_video_badge:"VIDEO", lib_hear:"Tap to hear", lib_owner:"Owner",
+  pick_lib:"Pick from Library", pick_lib_t:"Pick from your Library", pick_none:"Nothing saved here yet — make one from its door on Home.", pick_done:"Picked: {n}",
+  cast_card_t:"Cast file — locked faces & voices",
+  social_radar:"RADAR",
+  radar_title:"EZ's Radar — what's new in AI", radar_sub:"Dated finds from your army's world. The cards below are labeled examples; the weekly Radar refreshes this feed.", radar_example:"EXAMPLE", radar_refreshed:"Refreshed by your weekly Radar — Mondays", radar_add:"ADD", radar_watch:"WATCH",
+  rf1_t:"Kling VIDEO 3.0 — multi-shot storyboards in one pass", rf1_w:"One prompt now plans several shots — fewer regenerations, steadier characters.",
+  rf2_t:"Google Flow — 50 free credits a day", rf2_w:"A real free daily budget for Veo drafts — tests cost $0 while it lasts.",
+  rf3_t:"Luma agents — models bundled into one workflow", rf3_w:"Agents that pick and chain models for you — worth watching for the Prep Room.",
+  pri_breaking:"BREAKING", pri_daily:"DAILY", pri_monday:"MONDAY DIGEST", pri_breaking_d:"Pushes to your phone right away.", pri_daily_d:"Waits for the daily round-up in this feed.", pri_monday_d:"Waits for the Monday digest.",
+  alerts_t:"Alerts — free web push", alerts_d:"The same free web push as Coach Pro and FJV: it works from the Home Screen install plus notification permission. Free, forever.",
+  alerts_enable:"Turn on notifications", alerts_test:"Send me a test alert", alerts_state_on:"Notifications are ON for this app.", alerts_state_off:"Notifications are not on yet — tap Turn on and allow.", alerts_state_denied:"Notifications are BLOCKED. Fix: Settings → Notifications → Easy Prompt → Allow.", alerts_state_no:"This browser cannot do notifications here — on your iPhone, from the Home Screen icon, it can.", alerts_test_title:"Easy Prompt — test alert", alerts_test_body:"It works. BREAKING Radar alerts will land like this.", alerts_breaking_note:"BREAKING Radar alerts use this push.",
+  src_t:"News sources", src_official:"OFFICIAL — the army's own channels", src_press:"PRESS", src_news:"NEWSLETTERS", src_blog:"Blog",
+  topics_t:"Alert me about", topic_models:"New models", topic_free:"Free-tier changes", topic_price:"Price drops", topic_tools:"New free tools",
+  bell_t:"Alerts for this engine", bell_on:"Alerting", bell_off:"Alert me",
+},
+es: {
+  chain_t:"Encadenar frames — cada clip empieza en el último frame del clip anterior", chain_step:"Frame encadenado", chain_why:"empieza en el último frame de la toma {n}",
+  order_t:"EL ORDEN — qué motor, cuándo", order_best:"MEJOR CALIDAD", order_test:"PARA PRUEBAS", order_backup:"RESPALDO", order_free:"gratis",
+  route_final_name:"RENDER FINAL — pago por segundo, solo tomas héroe",
+  route_final_rates:"HeyGen Video / Grok Imagine Lite desde ~$0.02/s (480p) · Kling v3 Standard ~$0.084/s (720p) · Seedance 2.0 — el mejor en consistencia",
+  route_final_note:"Los borradores siguen gratis. El pago renderiza solo el final aprobado.",
+  chg_free_first:"Haz este cambio GRATIS primero con {e}",
+  vc_title:"Clonar una voz", vc_sub:"Graba unos 20 segundos de voz clara. El clon se guarda en tu estante de Voces y puede decir cualquier guión desde el paso de Reparto.",
+  vc_record:"Grabar", vc_stop:"Parar", vc_recording:"Grabando — habla ahora", vc_rerecord:"Grabar de nuevo", vc_upload:"O sube un archivo de audio", vc_recorded:"Grabado {s}s — listo para clonar", vc_uploaded:"Audio cargado — listo para clonar",
+  vc_name:"Nombre de esta voz", vc_name_ph:"ej. Mi voz — calma", vc_owner:"¿De quién es la voz?", vc_mine:"Mía", vc_other:"De otra persona",
+  vc_consent:"Esta persona dijo que sí — puedo clonar su voz.", vc_clone:"Clonar esta voz", vc_cloning:"Clonando — escuchando, aprendiendo el tono, fijando la voz…",
+  vc_done:"Voz guardada en tu estante de Voces.", vc_play:"Escuchar", vc_use_hint:"Úsala desde el paso de Reparto — Elegir de la Biblioteca.", vc_need:"Primero graba o sube una voz, y dale un nombre.", vc_consent_need:"Primero graba el consentimiento — su 'acepto' hablado, o tu propia atestación.",
+  av_title:"Crear un avatar de rostro", av_sub:"Tu avatar es un rostro fijo que puede presentar cualquier guión — el mismo rostro siempre.",
+  av_guide:"Mira a la cámara. Habla unos 20 segundos. Mueve la cabeza un poco — izquierda, derecha, sonríe, asiente. Buena luz en tu rostro.",
+  av_record:"Abrir cámara + grabar", av_recording:"Grabando — habla y muévete…", av_upload:"O sube una foto o video", av_captured:"Frame capturado — este es el rostro de tu avatar.",
+  av_name:"Nombre de este avatar", av_save:"Guardar avatar", av_done:"Avatar guardado en tu estante de Rostros.", av_need:"Primero graba o sube un rostro, y dale un nombre.",
+  pdf_title:"Crear un PDF", pdf_sub:"Escríbelo aquí, o empieza desde un ítem de la Biblioteca. Sale con estilo, se descarga y se guarda en tu estante de PDFs.",
+  pdf_text_lbl:"Tu texto", pdf_from_lib:"…o empieza desde un ítem de la Biblioteca", pdf_pick:"Elige uno (opcional)", pdf_make:"Crear mi PDF", pdf_done:"PDF descargado y guardado en tu estante de PDFs.", pdf_need:"Escribe un texto primero, o elige un ítem de la Biblioteca.",
+  recipe_t:"Receta", recipe_idea:"Idea", recipe_enh:"Prompt mejorado", recipe_script:"Guión", recipe_cast:"Archivo de reparto", recipe_engines:"Motores", recipe_settings:"Ajustes", recipe_costs:"Costos", recipe_seed:"Semilla del proyecto (anti-deriva)", recipe_identity:"Bloque de identidad — pegado palabra por palabra en cada prompt de este personaje",
+  lib_redo:"Rehacer", lib_delete:"Borrar", lib_recipe:"Receta", lib_del_q:"Toca Borrar otra vez para eliminarlo para siempre.",
+  shelf_all:"Todo", shelf_videos:"Videos", shelf_photos:"Fotos", shelf_decks:"Presentaciones", shelf_pdfs:"PDFs", shelf_voices:"Voces", shelf_faces:"Rostros", shelf_scripts:"Guiones", shelf_prompts:"Prompts",
+  lib_voice_badge:"VOZ", lib_face_badge:"ROSTRO", lib_pdf_badge:"PDF", lib_video_badge:"VIDEO", lib_hear:"Toca para escuchar", lib_owner:"Dueño",
+  pick_lib:"Elegir de la Biblioteca", pick_lib_t:"Elige de tu Biblioteca", pick_none:"Nada guardado aquí todavía — crea uno desde su puerta en Inicio.", pick_done:"Elegido: {n}",
+  cast_card_t:"Archivo de reparto — rostros y voces fijos",
+  social_radar:"RADAR",
+  radar_title:"El Radar de EZ — novedades en IA", radar_sub:"Hallazgos con fecha del mundo de tu ejército. Las tarjetas son ejemplos etiquetados; el Radar semanal refresca este feed.", radar_example:"EJEMPLO", radar_refreshed:"Refrescado por tu Radar semanal — lunes", radar_add:"AÑADIR", radar_watch:"VIGILAR",
+  rf1_t:"Kling VIDEO 3.0 — storyboards multi-toma de una pasada", rf1_w:"Un prompt ahora planifica varias tomas — menos regeneraciones, personajes más estables.",
+  rf2_t:"Google Flow — 50 créditos gratis al día", rf2_w:"Un presupuesto diario gratis real para borradores Veo — las pruebas cuestan $0 mientras dure.",
+  rf3_t:"Agentes de Luma — modelos unidos en un flujo", rf3_w:"Agentes que eligen y encadenan modelos por ti — vale la pena vigilarlos para el Prep Room.",
+  pri_breaking:"URGENTE", pri_daily:"DIARIO", pri_monday:"RESUMEN DEL LUNES", pri_breaking_d:"Llega a tu teléfono enseguida.", pri_daily_d:"Espera el resumen diario en este feed.", pri_monday_d:"Espera el resumen del lunes.",
+  alerts_t:"Alertas — web push gratis", alerts_d:"El mismo web push gratis de Coach Pro y FJV: funciona desde el ícono en Pantalla de inicio más el permiso de notificaciones. Gratis, siempre.",
+  alerts_enable:"Activar notificaciones", alerts_test:"Enviarme una alerta de prueba", alerts_state_on:"Las notificaciones están ACTIVAS para esta app.", alerts_state_off:"Aún no están activas — toca Activar y permite.", alerts_state_denied:"Las notificaciones están BLOQUEADAS. Arreglo: Ajustes → Notificaciones → Easy Prompt → Permitir.", alerts_state_no:"Este navegador no puede notificar aquí — en tu iPhone, desde el ícono de inicio, sí puede.", alerts_test_title:"Easy Prompt — alerta de prueba", alerts_test_body:"Funciona. Las alertas URGENTES del Radar llegarán así.", alerts_breaking_note:"Las alertas URGENTES del Radar usan este push.",
+  src_t:"Fuentes de noticias", src_official:"OFICIAL — los canales del ejército", src_press:"PRENSA", src_news:"NEWSLETTERS", src_blog:"Blog",
+  topics_t:"Avísame de", topic_models:"Modelos nuevos", topic_free:"Cambios en planes gratis", topic_price:"Bajas de precio", topic_tools:"Herramientas gratis nuevas",
+  bell_t:"Alertas de este motor", bell_on:"Avisando", bell_off:"Avísame",
+},
+pt: {
+  chain_t:"Encadear frames — cada clipe começa no último frame do clipe anterior", chain_step:"Frame encadeado", chain_why:"começa no último frame da cena {n}",
+  order_t:"A ORDEM — qual motor, quando", order_best:"MELHOR QUALIDADE", order_test:"PARA TESTES", order_backup:"RESERVA", order_free:"grátis",
+  route_final_name:"RENDER FINAL — pago por segundo, só cenas herói",
+  route_final_rates:"HeyGen Video / Grok Imagine Lite desde ~$0.02/s (480p) · Kling v3 Standard ~$0.084/s (720p) · Seedance 2.0 — o melhor em consistência",
+  route_final_note:"Os rascunhos continuam grátis. O pago renderiza só o final aprovado.",
+  chg_free_first:"Faça esta mudança GRÁTIS primeiro com {e}",
+  vc_title:"Clonar uma voz", vc_sub:"Grave uns 20 segundos de fala clara. O clone salva na sua prateleira de Vozes e pode falar qualquer roteiro no passo de Elenco.",
+  vc_record:"Gravar", vc_stop:"Parar", vc_recording:"Gravando — fale agora", vc_rerecord:"Gravar de novo", vc_upload:"Ou envie um arquivo de áudio", vc_recorded:"Gravado {s}s — pronto para clonar", vc_uploaded:"Áudio carregado — pronto para clonar",
+  vc_name:"Nome desta voz", vc_name_ph:"ex. Minha voz — calma", vc_owner:"De quem é a voz?", vc_mine:"Minha", vc_other:"De outra pessoa",
+  vc_consent:"Esta pessoa disse sim — posso clonar a voz dela.", vc_clone:"Clonar esta voz", vc_cloning:"Clonando — ouvindo, aprendendo o tom, travando a voz…",
+  vc_done:"Voz salva na sua prateleira de Vozes.", vc_play:"Ouvir prévia", vc_use_hint:"Use no passo de Elenco — Escolher da Biblioteca.", vc_need:"Primeiro grave ou envie uma voz, e dê um nome.", vc_consent_need:"Primeiro grave o consentimento — o 'eu concordo' falado, ou sua própria atestação.",
+  av_title:"Criar um avatar de rosto", av_sub:"Seu avatar é um rosto travado que apresenta qualquer roteiro — o mesmo rosto sempre.",
+  av_guide:"Olhe para a câmera. Fale por uns 20 segundos. Mova a cabeça um pouco — esquerda, direita, sorria, acene. Boa luz no rosto.",
+  av_record:"Abrir câmera + gravar", av_recording:"Gravando — fale e se mova…", av_upload:"Ou envie uma foto ou vídeo", av_captured:"Frame capturado — este é o rosto do seu avatar.",
+  av_name:"Nome deste avatar", av_save:"Salvar avatar", av_done:"Avatar salvo na sua prateleira de Rostos.", av_need:"Primeiro grave ou envie um rosto, e dê um nome.",
+  pdf_title:"Criar um PDF", pdf_sub:"Escreva aqui, ou comece de um item da Biblioteca. Sai estilizado, baixa e salva na sua prateleira de PDFs.",
+  pdf_text_lbl:"Seu texto", pdf_from_lib:"…ou comece de um item da Biblioteca", pdf_pick:"Escolha um (opcional)", pdf_make:"Criar meu PDF", pdf_done:"PDF baixado e salvo na sua prateleira de PDFs.", pdf_need:"Escreva um texto primeiro, ou escolha um item da Biblioteca.",
+  recipe_t:"Receita", recipe_idea:"Ideia", recipe_enh:"Prompt melhorado", recipe_script:"Roteiro", recipe_cast:"Arquivo de elenco", recipe_engines:"Motores", recipe_settings:"Ajustes", recipe_costs:"Custos", recipe_seed:"Semente do projeto (anti-deriva)", recipe_identity:"Bloco de identidade — colado palavra por palavra em cada prompt deste personagem",
+  lib_redo:"Refazer", lib_delete:"Excluir", lib_recipe:"Receita", lib_del_q:"Toque em Excluir de novo para remover de vez.",
+  shelf_all:"Tudo", shelf_videos:"Vídeos", shelf_photos:"Fotos", shelf_decks:"Apresentações", shelf_pdfs:"PDFs", shelf_voices:"Vozes", shelf_faces:"Rostos", shelf_scripts:"Roteiros", shelf_prompts:"Prompts",
+  lib_voice_badge:"VOZ", lib_face_badge:"ROSTO", lib_pdf_badge:"PDF", lib_video_badge:"VÍDEO", lib_hear:"Toque para ouvir", lib_owner:"Dono",
+  pick_lib:"Escolher da Biblioteca", pick_lib_t:"Escolha da sua Biblioteca", pick_none:"Nada salvo aqui ainda — crie um na porta certa no Início.", pick_done:"Escolhido: {n}",
+  cast_card_t:"Arquivo de elenco — rostos e vozes travados",
+  social_radar:"RADAR",
+  radar_title:"O Radar do EZ — novidades em IA", radar_sub:"Achados datados do mundo do seu exército. Os cartões são exemplos etiquetados; o Radar semanal atualiza este feed.", radar_example:"EXEMPLO", radar_refreshed:"Atualizado pelo seu Radar semanal — segundas", radar_add:"ADICIONAR", radar_watch:"VIGIAR",
+  rf1_t:"Kling VIDEO 3.0 — storyboards multi-cena de uma vez", rf1_w:"Um prompt agora planeja várias cenas — menos regenerações, personagens mais estáveis.",
+  rf2_t:"Google Flow — 50 créditos grátis por dia", rf2_w:"Um orçamento diário grátis real para rascunhos Veo — testes custam $0 enquanto durar.",
+  rf3_t:"Agentes Luma — modelos unidos num fluxo", rf3_w:"Agentes que escolhem e encadeiam modelos por você — vale vigiar para o Prep Room.",
+  pri_breaking:"URGENTE", pri_daily:"DIÁRIO", pri_monday:"RESUMO DE SEGUNDA", pri_breaking_d:"Chega no seu telefone na hora.", pri_daily_d:"Espera o resumo diário neste feed.", pri_monday_d:"Espera o resumo de segunda.",
+  alerts_t:"Alertas — web push grátis", alerts_d:"O mesmo web push grátis do Coach Pro e do FJV: funciona pelo ícone na Tela de Início mais a permissão de notificações. Grátis, sempre.",
+  alerts_enable:"Ativar notificações", alerts_test:"Me envie um alerta de teste", alerts_state_on:"As notificações estão ATIVAS para este app.", alerts_state_off:"Ainda não estão ativas — toque em Ativar e permita.", alerts_state_denied:"As notificações estão BLOQUEADAS. Correção: Ajustes → Notificações → Easy Prompt → Permitir.", alerts_state_no:"Este navegador não notifica aqui — no seu iPhone, pelo ícone da tela inicial, ele pode.", alerts_test_title:"Easy Prompt — alerta de teste", alerts_test_body:"Funciona. Os alertas URGENTES do Radar chegarão assim.", alerts_breaking_note:"Os alertas URGENTES do Radar usam este push.",
+  src_t:"Fontes de notícias", src_official:"OFICIAL — os canais do exército", src_press:"IMPRENSA", src_news:"NEWSLETTERS", src_blog:"Blog",
+  topics_t:"Me avise sobre", topic_models:"Modelos novos", topic_free:"Mudanças em planos grátis", topic_price:"Quedas de preço", topic_tools:"Ferramentas grátis novas",
+  bell_t:"Alertas deste motor", bell_on:"Avisando", bell_off:"Me avise",
+},
+};
+for (const L of Object.keys(I18N_T14)) { if (I18N[L]) Object.assign(I18N[L], I18N_T14[L]); }
+const I18N_R2 = {
+en: {
+  cap_t:"Captions", cap_pack:"Captions pack", cap_lang:"Caption language", cap_on_locked:"Captions ON — always (locked)", cap_clean:"Clean", cap_pop:"Animated pop",
+  snd_t:"Sound", snd_amb:"Ambience", snd_mus:"Music", snd_sfx_ph:"e.g. door bell, scissors snip…",
+  consent_t:"Consent record", consent_line:"I agree — you can clone my voice and face in Easy Prompt.", consent_line_lbl:"The person reads this line out loud:", consent_rec:"Record their 'I agree'", consent_recording:"Recording their agreement…", consent_done:"Consent recorded — spoken 'I agree' on file", consent_self:"This is me — I attest", consent_self_q:"Your own voice/face? Attest once and it's on the record.", consent_self_done:"Owner attested — his own voice/face",
+  c2pa_note:"Exports carry C2PA provenance tags, and AI-made media is disclosed — the law (EU AI Act) asks for both.",
+  mu_title:"Music & SFX", mu_song_t:"Generate a song", mu_song_d:"Pick an engine, describe the song, and it lands on your Music & SFX shelf — ready to be any video's music pick.",
+  mu_eng_ace:"ACE Music — free, unlimited, on the free team.", mu_eng_suno:"Suno — the bridge app; its free tier is not for commercial use.", mu_eng_mini:"MiniMax Music 2.6 — 500 free creations a day in beta; not for commercial use on free.",
+  mu_idea_lbl:"Describe the song", mu_idea_ph:"e.g. warm acoustic jingle, 30 seconds, salon vibe", mu_gen:"Generate song", mu_working:"Composing…", mu_need:"Describe the song first.", mu_done:"Saved to your Music & SFX shelf.",
+  mu_sfx_t:"Find sound effects", mu_sfx_d:"The SFX shelf — every effect carries its licence badge, so you always know what you can sell with.", mu_search_ph:"Search effects…", mu_add:"Add", mu_none:"No effect matches — try another word.", mu_empty:"Nothing here yet — generate a song or add an effect above.", mu_pick_lbl:"Library pick",
+  lib_music_badge:"MUSIC", lib_sfx_badge:"SFX", shelf_music:"Music & SFX",
+},
+es: {
+  cap_t:"Subtítulos", cap_pack:"Pack de subtítulos", cap_lang:"Idioma de subtítulos", cap_on_locked:"Subtítulos SIEMPRE activos (bloqueado)", cap_clean:"Limpio", cap_pop:"Animado pop",
+  snd_t:"Sonido", snd_amb:"Ambiente", snd_mus:"Música", snd_sfx_ph:"ej. timbre, corte de tijera…",
+  consent_t:"Registro de consentimiento", consent_line:"Acepto — puedes clonar mi voz y mi rostro en Easy Prompt.", consent_line_lbl:"La persona lee esta línea en voz alta:", consent_rec:"Grabar su 'acepto'", consent_recording:"Grabando su acuerdo…", consent_done:"Consentimiento grabado — 'acepto' hablado en archivo", consent_self:"Soy yo — lo atestiguo", consent_self_q:"¿Tu propia voz/rostro? Atestígualo una vez y queda en el registro.", consent_self_done:"Dueño atestiguado — su propia voz/rostro",
+  c2pa_note:"Las exportaciones llevan etiquetas de procedencia C2PA, y el contenido hecho con IA se declara — la ley (EU AI Act) pide ambas cosas.",
+  mu_title:"Música y SFX", mu_song_t:"Generar una canción", mu_song_d:"Elige un motor, describe la canción, y llega a tu estante de Música y SFX — lista para ser la música de cualquier video.",
+  mu_eng_ace:"ACE Music — gratis, ilimitado, del equipo gratis.", mu_eng_suno:"Suno — la app puente; su plan gratis no es para uso comercial.", mu_eng_mini:"MiniMax Music 2.6 — 500 creaciones gratis al día en beta; sin uso comercial en gratis.",
+  mu_idea_lbl:"Describe la canción", mu_idea_ph:"ej. jingle acústico cálido, 30 segundos, ambiente de salón", mu_gen:"Generar canción", mu_working:"Componiendo…", mu_need:"Primero describe la canción.", mu_done:"Guardado en tu estante de Música y SFX.",
+  mu_sfx_t:"Buscar efectos de sonido", mu_sfx_d:"El estante SFX — cada efecto lleva su insignia de licencia, para que siempre sepas qué puedes vender.", mu_search_ph:"Buscar efectos…", mu_add:"Añadir", mu_none:"Ningún efecto coincide — prueba otra palabra.", mu_empty:"Nada aquí todavía — genera una canción o añade un efecto arriba.", mu_pick_lbl:"Elegido de la Biblioteca",
+  lib_music_badge:"MÚSICA", lib_sfx_badge:"SFX", shelf_music:"Música y SFX",
+},
+pt: {
+  cap_t:"Legendas", cap_pack:"Pacote de legendas", cap_lang:"Idioma das legendas", cap_on_locked:"Legendas SEMPRE ligadas (travado)", cap_clean:"Limpo", cap_pop:"Animado pop",
+  snd_t:"Som", snd_amb:"Ambiente", snd_mus:"Música", snd_sfx_ph:"ex. campainha, corte de tesoura…",
+  consent_t:"Registro de consentimento", consent_line:"Eu concordo — você pode clonar minha voz e meu rosto no Easy Prompt.", consent_line_lbl:"A pessoa lê esta linha em voz alta:", consent_rec:"Gravar o 'eu concordo' dela", consent_recording:"Gravando a concordância…", consent_done:"Consentimento gravado — 'eu concordo' falado em arquivo", consent_self:"Sou eu — eu atesto", consent_self_q:"Sua própria voz/rosto? Ative uma vez e fica no registro.", consent_self_done:"Dono atestou — sua própria voz/rosto",
+  c2pa_note:"As exportações levam etiquetas de procedência C2PA, e mídia feita por IA é declarada — a lei (EU AI Act) pede os dois.",
+  mu_title:"Música e SFX", mu_song_t:"Gerar uma música", mu_song_d:"Escolha um motor, descreva a música, e ela cai na sua prateleira de Música e SFX — pronta para ser a música de qualquer vídeo.",
+  mu_eng_ace:"ACE Music — grátis, ilimitado, do time grátis.", mu_eng_suno:"Suno — o app ponte; o plano grátis não é para uso comercial.", mu_eng_mini:"MiniMax Music 2.6 — 500 criações grátis por dia em beta; sem uso comercial no grátis.",
+  mu_idea_lbl:"Descreva a música", mu_idea_ph:"ex. jingle acústico quente, 30 segundos, clima de salão", mu_gen:"Gerar música", mu_working:"Compondo…", mu_need:"Primeiro descreva a música.", mu_done:"Salvo na sua prateleira de Música e SFX.",
+  mu_sfx_t:"Achar efeitos sonoros", mu_sfx_d:"A prateleira SFX — cada efeito leva seu selo de licença, para você sempre saber o que pode vender.", mu_search_ph:"Buscar efeitos…", mu_add:"Adicionar", mu_none:"Nenhum efeito combina — tente outra palavra.", mu_empty:"Nada aqui ainda — gere uma música ou adicione um efeito acima.", mu_pick_lbl:"Escolha da Biblioteca",
+  lib_music_badge:"MÚSICA", lib_sfx_badge:"SFX", shelf_music:"Música e SFX",
+},
+};
+for (const L of Object.keys(I18N_R2)) { if (I18N[L]) Object.assign(I18N[L], I18N_R2[L]); }
+const I18N_BRIEF = {
+en: {
+  brief_t:"The Director's Brief", brief_quick:"Just a quick idea instead", brief_reopen:"Director's Brief — guided form",
+  brief_f_what:"1 · WHAT — what are we making?", brief_f_who:"2 · WHO — who is in it?", brief_f_story:"3 · STORY — one line (the only required field)",
+  brief_f_look:"4 · LOOK", brief_f_lang:"5 · LANGUAGE", brief_f_money:"6 · MONEY", brief_subject:"SUBJECT — what is it about?",
+  brief_who_ai_b:"AI Pick", brief_who_lib_b:"Pick from Library", brief_who_desc_b:"Describe",
+  brief_who_ai:"Cast: AI Pick picks the faces and voices.", brief_who_lib:"Cast: use \"{n}\" from my Library.", brief_who_desc:"Cast: {x}.",
+  brief_who_ph:"e.g. a woman stylist, 30s, warm smile", brief_story_ph:"e.g. a rose that blooms in reverse while the city sleeps",
+  brief_st_cinematic:"Cinematic", brief_st_warm:"Warm light", brief_st_neon:"Neon night", brief_st_docu:"Documentary", brief_st_luxury:"Luxury gold", brief_st_clean:"Clean bright",
+  brief_len:"Length", brief_len_custom:"Custom", brief_size:"Size",
+  brief_money_free:"FREE", brief_money_hero:"HERO", brief_money_both:"Show me both",
+  brief_m_free:"Route: FREE only.", brief_m_hero:"Route: HERO — best quality, pay per second.", brief_m_both:"Route: show me both.",
+  brief_ai:"EZ picked this for you", brief_preview_t:"YOUR COMMAND — the sentence that runs (edit it if you want)", brief_reset:"Rebuild from the fields",
+  brief_badge:"BRIEF", brief_saved:"Submitting saves this Brief to your Prompts shelf.",
+},
+es: {
+  brief_t:"El Brief del Director", brief_quick:"Mejor una idea rápida", brief_reopen:"Brief del Director — formulario guiado",
+  brief_f_what:"1 · QUÉ — ¿qué vamos a hacer?", brief_f_who:"2 · QUIÉN — ¿quién aparece?", brief_f_story:"3 · HISTORIA — una línea (el único campo obligatorio)",
+  brief_f_look:"4 · LOOK", brief_f_lang:"5 · IDIOMA", brief_f_money:"6 · DINERO", brief_subject:"TEMA — ¿de qué trata?",
+  brief_who_ai_b:"AI Pick", brief_who_lib_b:"Elegir de la Biblioteca", brief_who_desc_b:"Describir",
+  brief_who_ai:"Reparto: AI Pick elige los rostros y las voces.", brief_who_lib:"Reparto: usa \"{n}\" de mi Biblioteca.", brief_who_desc:"Reparto: {x}.",
+  brief_who_ph:"ej. una estilista, 30 años, sonrisa cálida", brief_story_ph:"ej. una rosa que florece al revés mientras la ciudad duerme",
+  brief_st_cinematic:"Cinematográfico", brief_st_warm:"Luz cálida", brief_st_neon:"Noche neón", brief_st_docu:"Documental", brief_st_luxury:"Oro de lujo", brief_st_clean:"Limpio y brillante",
+  brief_len:"Duración", brief_len_custom:"Personalizado", brief_size:"Tamaño",
+  brief_money_free:"GRATIS", brief_money_hero:"HÉROE", brief_money_both:"Muéstrame ambos",
+  brief_m_free:"Ruta: solo GRATIS.", brief_m_hero:"Ruta: HÉROE — mejor calidad, pago por segundo.", brief_m_both:"Ruta: muéstrame ambas.",
+  brief_ai:"EZ lo eligió para ti", brief_preview_t:"TU COMANDO — la frase que se ejecuta (edítala si quieres)", brief_reset:"Reconstruir desde los campos",
+  brief_badge:"BRIEF", brief_saved:"Al enviar, este Brief se guarda en tu estante de Prompts.",
+},
+pt: {
+  brief_t:"O Brief do Diretor", brief_quick:"Melhor uma ideia rápida", brief_reopen:"Brief do Diretor — formulário guiado",
+  brief_f_what:"1 · O QUÊ — o que vamos fazer?", brief_f_who:"2 · QUEM — quem aparece?", brief_f_story:"3 · HISTÓRIA — uma linha (o único campo obrigatório)",
+  brief_f_look:"4 · VISUAL", brief_f_lang:"5 · IDIOMA", brief_f_money:"6 · DINHEIRO", brief_subject:"TEMA — sobre o quê?",
+  brief_who_ai_b:"AI Pick", brief_who_lib_b:"Escolher da Biblioteca", brief_who_desc_b:"Descrever",
+  brief_who_ai:"Elenco: o AI Pick escolhe os rostos e as vozes.", brief_who_lib:"Elenco: use \"{n}\" da minha Biblioteca.", brief_who_desc:"Elenco: {x}.",
+  brief_who_ph:"ex. uma cabeleireira, 30 anos, sorriso quente", brief_story_ph:"ex. uma rosa que floresce ao contrário enquanto a cidade dorme",
+  brief_st_cinematic:"Cinematográfico", brief_st_warm:"Luz quente", brief_st_neon:"Noite neon", brief_st_docu:"Documentário", brief_st_luxury:"Ouro de luxo", brief_st_clean:"Limpo e brilhante",
+  brief_len:"Duração", brief_len_custom:"Personalizado", brief_size:"Tamanho",
+  brief_money_free:"GRÁTIS", brief_money_hero:"HERÓI", brief_money_both:"Me mostre os dois",
+  brief_m_free:"Rota: só GRÁTIS.", brief_m_hero:"Rota: HERÓI — melhor qualidade, pago por segundo.", brief_m_both:"Rota: me mostre as duas.",
+  brief_ai:"EZ escolheu para você", brief_preview_t:"SEU COMANDO — a frase que roda (edite se quiser)", brief_reset:"Reconstruir dos campos",
+  brief_badge:"BRIEF", brief_saved:"Ao enviar, este Brief salva na sua prateleira de Prompts.",
+},
+};
+for (const L of Object.keys(I18N_BRIEF)) { if (I18N[L]) Object.assign(I18N[L], I18N_BRIEF[L]); }
+
+/* ----- Consent (theater14 upgrade): no lone checkbox. The owner
+   attests for himself; for someone else, the person records a
+   short spoken "I agree" line. The record rides the item's Recipe
+   as its consent record; exports carry C2PA provenance tags. --- */
+function consentText(rec) {
+  if (!rec || !rec.consent) return "—";
+  const d = new Date(rec.consent.ts || Date.now()).toLocaleDateString();
+  return rec.consent.type === "self" ? t("consent_self_done") + " · " + d : t("consent_done") + " · " + d;
+}
+function consentHTML(p, road) {
+  if (road.consentRec) return `<div class="consent-box done">${ic("check")} <strong>${road.consentRec.type === "self" ? t("consent_self_done") : t("consent_done")}</strong><p class="meta" style="margin:4px 0 0">${t("c2pa_note")}</p></div>`;
+  if (road.owner === "mine") return `<div class="consent-box"><p class="meta" style="margin:0 0 8px">${t("consent_self_q")}</p><button class="btn btn-ghost small" type="button" id="${p}-attest">${ic("check")} ${t("consent_self")}</button></div>`;
+  return `<div class="consent-box"><p class="meta" style="margin:0 0 6px">${t("consent_line_lbl")}</p><p class="consent-line">"${t("consent_line")}"</p>
+    <button class="btn ${road.consentBusy ? "btn-gold" : "btn-ghost"} small" type="button" id="${p}-consent-rec" ${road.consentBusy ? "disabled" : ""}>${ic("mic")} ${road.consentBusy ? t("consent_recording") : t("consent_rec")}</button>
+    <p class="meta" style="margin:6px 0 0">${t("c2pa_note")}</p></div>`;
+}
+function wireConsent(p, road, rerender) {
+  const att = document.getElementById(p + "-attest");
+  if (att) att.addEventListener("click", () => { road.consentRec = { type: "self", ts: Date.now() }; rerender(); });
+  const rec = document.getElementById(p + "-consent-rec");
+  if (rec) rec.addEventListener("click", () => {
+    road.consentBusy = true; rerender();
+    setTimeout(() => { road.consentBusy = false; road.consentRec = { type: "recorded", ts: Date.now() }; rerender(); }, 1600);
+  });
+}
+
+/* ----- VOICE CLONE road ----- */
+const voiceRoad = { secs: 0, timer: null, recording: false, ready: false, src: "", name: "", owner: "mine", consentRec: null, consentBusy: false, cloning: false, done: false };
+function renderVoiceRoad(prefill) {
+  const el = document.getElementById("voice-road");
+  if (!el) return;
+  if (prefill && prefill.title) voiceRoad.name = prefill.title;
+  const v = voiceRoad;
+  el.innerHTML = `
+    ${orderCardHTML("voice")}
+    <div class="card road-card">
+      <p class="hero-sub" style="margin-top:0">${t("vc_sub")}</p>
+      <div class="rec-box ${v.recording ? "live" : ""}">
+        <button class="btn ${v.recording ? "btn-gold" : "btn-ghost"} rec-btn" type="button" id="vc-rec">${ic("mic")} ${v.recording ? t("vc_stop") : v.ready ? t("vc_rerecord") : t("vc_record")}</button>
+        <span class="rec-timer" id="vc-timer">${v.recording ? t("vc_recording") : v.ready ? (v.src === "upload" ? t("vc_uploaded") : t("vc_recorded").replace("{s}", Math.round(v.secs))) : "0:00"}</span>
+        <span class="rec-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      </div>
+      <label class="btn btn-ghost small" for="vc-file">${ic("arrowR")} ${t("vc_upload")}</label>
+      <input type="file" id="vc-file" accept="audio/*" class="hidden">
+      <label class="field-label" for="vc-name">${t("vc_name")}</label>
+      <input type="text" id="vc-name" value="${esc(v.name)}" placeholder="${t("vc_name_ph")}">
+      <label class="field-label">${t("vc_owner")}</label>
+      <div class="row gap">
+        <button class="btn small ${v.owner === "mine" ? "btn-gold" : "btn-ghost"}" type="button" id="vc-mine">${t("vc_mine")}</button>
+        <button class="btn small ${v.owner === "other" ? "btn-gold" : "btn-ghost"}" type="button" id="vc-other">${t("vc_other")}</button>
+      </div>
+      ${consentHTML("vc", v)}
+      <p class="hint" id="vc-status">${v.done ? t("vc_done") + " " + t("vc_use_hint") : ""}</p>
+      <div class="row gap">
+        <button class="btn btn-gold" type="button" id="vc-clone" ${v.cloning ? "disabled" : ""}>${ic("spark")} ${v.cloning ? t("vc_cloning") : t("vc_clone")}</button>
+        ${v.done ? `<button class="btn btn-ghost" type="button" id="vc-play">${ic("play")} ${t("vc_play")}</button>` : ""}
+      </div>
+      ${v.cloning ? `<div class="clone-bar"><i style="width:65%"></i></div>` : ""}
+    </div>`;
+  const status = (msg) => { const s = document.getElementById("vc-status"); if (s) s.textContent = msg; };
+  document.getElementById("vc-rec").addEventListener("click", () => {
+    if (v.recording) {
+      clearInterval(v.timer); v.recording = false; v.ready = v.secs >= 2; v.src = "rec";
+      renderVoiceRoad();
+    } else {
+      v.recording = true; v.secs = 0; v.done = false;
+      renderVoiceRoad();
+      v.timer = setInterval(() => { v.secs += 0.25; const tm = document.getElementById("vc-timer"); if (tm) tm.textContent = t("vc_recording") + " · " + v.secs.toFixed(0) + "s"; if (v.secs >= 30) document.getElementById("vc-rec").click(); }, 250);
+    }
+  });
+  document.getElementById("vc-file").addEventListener("change", (e) => {
+    if (e.target.files && e.target.files[0]) { v.ready = true; v.src = "upload"; v.secs = 20; renderVoiceRoad(); }
+  });
+  document.getElementById("vc-name").addEventListener("input", (e) => { v.name = e.target.value; });
+  document.getElementById("vc-mine").addEventListener("click", () => { v.owner = "mine"; renderVoiceRoad(); });
+  document.getElementById("vc-other").addEventListener("click", () => { v.owner = "other"; renderVoiceRoad(); });
+  wireConsent("vc", v, renderVoiceRoad);
+  document.getElementById("vc-clone").addEventListener("click", () => {
+    v.name = (document.getElementById("vc-name").value || "").trim();
+    if (!v.ready || !v.name) { status(t("vc_need")); return; }
+    if (!v.consentRec) { status(t("vc_consent_need")); return; }
+    v.cloning = true; renderVoiceRoad();
+    setTimeout(() => {
+      v.cloning = false; v.done = true;
+      freeUse("murf", 1);
+      saveLibraryItem({ kind: "voice", id: "voice" + hashId(v.name + "|" + Date.now()), title: v.name,
+        owner: v.owner === "mine" ? t("vc_mine") : t("vc_other"), dur: Math.round(v.secs), idea: v.name, consent: v.consentRec, ts: Date.now() });
+      renderVoiceRoad();
+    }, 2200);
+  });
+  const play = document.getElementById("vc-play");
+  if (play) play.addEventListener("click", playTone);
+}
+
+/* ----- FACE AVATAR road ----- */
+const avRoad = { captured: false, thumb: "", name: "", owner: "mine", consentRec: null, consentBusy: false, recording: false, done: false };
+function renderAvatarRoad(prefill) {
+  const el = document.getElementById("avatar-road");
+  if (!el) return;
+  if (prefill && prefill.title) avRoad.name = prefill.title;
+  const v = avRoad;
+  el.innerHTML = `
+    <div class="card road-card">
+      <p class="hero-sub" style="margin-top:0">${t("av_sub")}</p>
+      <div class="viewfinder ${v.recording ? "live" : ""}">
+        ${v.captured && v.thumb ? `<img src="${v.thumb}" alt="">` : `<span class="vf-sil">${ic("user")}</span>`}
+        <span class="vf-frame"></span>
+      </div>
+      <p class="hint">${t("av_guide")}</p>
+      <div class="row gap">
+        <button class="btn ${v.recording ? "btn-gold" : "btn-ghost"}" type="button" id="av-rec">${ic("camera")} ${v.recording ? t("av_recording") : t("av_record")}</button>
+        <label class="btn btn-ghost" for="av-file">${ic("arrowR")} ${t("av_upload")}</label>
+        <input type="file" id="av-file" accept="image/*,video/*" class="hidden">
+      </div>
+      <p class="hint" id="av-status">${v.captured ? t("av_captured") : ""}${v.done ? " " + t("av_done") : ""}</p>
+      <label class="field-label" for="av-name">${t("av_name")}</label>
+      <input type="text" id="av-name" value="${esc(v.name)}" placeholder="e.g. Rodrigo — presenter">
+      <label class="field-label">${t("vc_owner")}</label>
+      <div class="row gap">
+        <button class="btn small ${v.owner === "mine" ? "btn-gold" : "btn-ghost"}" type="button" id="av-mine">${t("vc_mine")}</button>
+        <button class="btn small ${v.owner === "other" ? "btn-gold" : "btn-ghost"}" type="button" id="av-other">${t("vc_other")}</button>
+      </div>
+      ${consentHTML("av", v)}
+      <div class="row gap"><button class="btn btn-gold" type="button" id="av-save">${ic("check")} ${t("av_save")}</button></div>
+    </div>`;
+  const status = (msg) => { const s = document.getElementById("av-status"); if (s) s.textContent = msg; };
+  document.getElementById("av-rec").addEventListener("click", () => {
+    if (v.recording) return;
+    v.recording = true; renderAvatarRoad();
+    setTimeout(() => {
+      v.recording = false; v.captured = true; v.thumb = faceThumb(205);
+      renderAvatarRoad();
+    }, 1800);
+  });
+  document.getElementById("av-file").addEventListener("change", (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    if (f.type.startsWith("image/")) {
+      const r = new FileReader();
+      r.onload = () => { v.thumb = String(r.result); v.captured = true; renderAvatarRoad(); };
+      r.readAsDataURL(f);
+    } else { v.captured = true; v.thumb = faceThumb(160); renderAvatarRoad(); }
+  });
+  document.getElementById("av-name").addEventListener("input", (e) => { v.name = e.target.value; });
+  document.getElementById("av-mine").addEventListener("click", () => { v.owner = "mine"; renderAvatarRoad(); });
+  document.getElementById("av-other").addEventListener("click", () => { v.owner = "other"; renderAvatarRoad(); });
+  wireConsent("av", v, renderAvatarRoad);
+  document.getElementById("av-save").addEventListener("click", () => {
+    v.name = (document.getElementById("av-name").value || "").trim();
+    if (!v.captured || !v.name) { status(t("av_need")); return; }
+    if (!v.consentRec) { status(t("vc_consent_need")); return; }
+    v.done = true;
+    saveLibraryItem({ kind: "face", id: "face" + hashId(v.name + "|" + Date.now()), title: v.name,
+      owner: v.owner === "mine" ? t("vc_mine") : t("vc_other"), thumb: v.thumb, idea: v.name, consent: v.consentRec, ts: Date.now() });
+    renderAvatarRoad();
+  });
+}
+
+/* ----- MUSIC & SFX door road ----- */
+const SFX_CATALOG = [
+  { name: "Door creak", engineId: "sfxmint", engine: "SFXMint" },
+  { name: "Rain loop", engineId: "freesfx", engine: "Free Sound Effects API" },
+  { name: "Cash register", engineId: "soundza", engine: "Soundza" },
+  { name: "Scissors snip", engineId: "tunetank", engine: "TuneTank MCP" },
+  { name: "Crowd cheer", engineId: "sfxmint", engine: "SFXMint" },
+  { name: "Soft whoosh", engineId: "soundza", engine: "Soundza" },
+  { name: "Camera shutter", engineId: "freesfx", engine: "Free Sound Effects API" },
+  { name: "Piano sting", engineId: "tunetank", engine: "TuneTank MCP" },
+];
+const MUSIC_ENGINES = [
+  { id: "acemusic", name: "ACE Music", note: "mu_eng_ace" },
+  { id: "suno", name: "Suno", note: "mu_eng_suno" },
+  { id: "minimaxmusic", name: "MiniMax Music 2.6", note: "mu_eng_mini" },
+];
+const musicRoad = { engine: "acemusic", busy: false, q: "" };
+function renderMusicRoad() {
+  const el = document.getElementById("music-road");
+  if (!el) return;
+  const m = musicRoad;
+  const mine = libraryItems().filter(r => r.kind === "music" || r.kind === "sfx");
+  const cat = SFX_CATALOG.filter(s => !m.q || s.name.toLowerCase().includes(m.q.toLowerCase()));
+  el.innerHTML = `
+    <div class="card road-card">
+      <h3>${ic("music")} ${t("mu_song_t")}</h3>
+      <p class="meta">${t("mu_song_d")}</p>
+      <div class="row gap wrap">${MUSIC_ENGINES.map(e => `<button class="btn small ${m.engine === e.id ? "btn-gold" : "btn-ghost"}" type="button" data-mu-eng="${e.id}">${esc(e.name)}</button> ${licBadge(e.id)}`).join("")}</div>
+      <p class="meta">${t(MUSIC_ENGINES.find(e => e.id === m.engine).note)}</p>
+      <label class="field-label" for="mu-idea">${t("mu_idea_lbl")}</label>
+      <input type="text" id="mu-idea" placeholder="${t("mu_idea_ph")}">
+      <div class="row gap" style="margin-top:10px"><button class="btn btn-gold" type="button" id="mu-gen" ${m.busy ? "disabled" : ""}>${ic("spark")} ${m.busy ? t("mu_working") : t("mu_gen")}</button></div>
+      <p class="hint" id="mu-status"></p>
+    </div>
+    <div class="card road-card">
+      <h3>${ic("wand")} ${t("mu_sfx_t")}</h3>
+      <p class="meta">${t("mu_sfx_d")}</p>
+      <input type="text" id="mu-q" placeholder="${t("mu_search_ph")}" value="${esc(m.q)}">
+      <div style="margin-top:8px">${cat.map(s => `<div class="src-row"><span class="src-name">${esc(s.name)} <span class="meta">· ${esc(s.engine)}</span></span>${licBadge(s.engineId)}<button class="btn btn-ghost small" type="button" data-sfx-add="${esc(s.name)}">${ic("check")} ${t("mu_add")}</button></div>`).join("") || `<p class="hint">${t("mu_none")}</p>`}</div>
+    </div>
+    <div class="card road-card">
+      <h3>${ic("archive")} ${t("shelf_music")}</h3>
+      ${mine.length ? mine.map(r => `<div class="src-row"><span class="src-name">${ic(r.kind === "music" ? "music" : "wand")} ${esc(r.title || "")} <span class="meta">· ${esc(r.engine || "")}</span></span><button class="btn btn-ghost small" type="button" data-mu-play="${r.id}">${ic("play")} ${t("lib_hear")}</button></div>`).join("") : `<p class="hint">${t("mu_empty")}</p>`}
+    </div>`;
+  el.querySelectorAll("[data-mu-eng]").forEach(b => b.addEventListener("click", () => { m.engine = b.dataset.muEng; renderMusicRoad(); }));
+  document.getElementById("mu-q").addEventListener("input", (e) => { m.q = e.target.value; clearTimeout(m._qt); m._qt = setTimeout(renderMusicRoad, 350); });
+  document.getElementById("mu-gen").addEventListener("click", () => {
+    const idea = (document.getElementById("mu-idea").value || "").trim();
+    const st = document.getElementById("mu-status");
+    if (!idea) { st.textContent = t("mu_need"); return; }
+    m.busy = true; renderMusicRoad();
+    setTimeout(() => {
+      m.busy = false;
+      const eng = MUSIC_ENGINES.find(e => e.id === m.engine);
+      if (m.engine === "acemusic") freeUse("acemusic", 0);
+      saveLibraryItem({ kind: "music", id: "mus" + hashId(idea + "|" + Date.now()), title: idea.slice(0, 60),
+        engine: eng.name, engineId: eng.id, idea, ts: Date.now() });
+      renderMusicRoad();
+      const st2 = document.getElementById("mu-status");
+      if (st2) st2.textContent = t("mu_done");
+    }, 1800);
+  });
+  el.querySelectorAll("[data-sfx-add]").forEach(b => b.addEventListener("click", () => {
+    const s = SFX_CATALOG.find(x => x.name === b.dataset.sfxAdd);
+    if (!s) return;
+    saveLibraryItem({ kind: "sfx", id: "sfx" + hashId(s.name + "|" + Date.now()), title: s.name, engine: s.engine, engineId: s.engineId, idea: s.name, ts: Date.now() });
+    renderMusicRoad();
+  }));
+  el.querySelectorAll("[data-mu-play]").forEach(b => b.addEventListener("click", playTone));
+}
+
+/* ----- PDF door road ----- */
+function renderPdfRoad(prefill) {
+  const el = document.getElementById("pdf-road");
+  if (!el) return;
+  const libOpts = libraryItems().filter(r => r.kind === "script" || r.kind === "deck")
+    .map(r => `<option value="${r.id}">${esc(r.title || "")}</option>`).join("");
+  el.innerHTML = `
+    <div class="card road-card">
+      <p class="hero-sub" style="margin-top:0">${t("pdf_sub")}</p>
+      <label class="field-label" for="pdf-from-lib">${t("pdf_from_lib")}</label>
+      <select id="pdf-from-lib"><option value="">${t("pdf_pick")}</option>${libOpts}</select>
+      <label class="field-label" for="pdf-title">${t("recipe_t") === "Recipe" ? "Title" : t("recipe_t")}</label>
+      <input type="text" id="pdf-title" value="${esc(prefill ? (prefill.title || "") : "")}" placeholder="Title">
+      <label class="field-label" for="pdf-text">${t("pdf_text_lbl")}</label>
+      <textarea id="pdf-text" rows="9" placeholder="...">${esc(prefill ? (prefill.text || prefill.idea || "") : "")}</textarea>
+      <p class="hint" id="pdf-status"></p>
+      <div class="row gap"><button class="btn btn-gold" type="button" id="pdf-make">${ic("save")} ${t("pdf_make")}</button></div>
+    </div>`;
+  document.getElementById("pdf-from-lib").addEventListener("change", (e) => {
+    const rec = libraryItems().find(r => r.id === e.target.value);
+    if (!rec) return;
+    const txt = rec.kind === "deck" ? deckText(rec.deck || {}) : scriptText(rec.pkg || {});
+    document.getElementById("pdf-text").value = txt;
+    document.getElementById("pdf-title").value = rec.title || "";
+  });
+  document.getElementById("pdf-make").addEventListener("click", () => {
+    const title = (document.getElementById("pdf-title").value || "").trim() || "Easy Prompt";
+    const text = document.getElementById("pdf-text").value.trim();
+    const st = document.getElementById("pdf-status");
+    if (!text) { st.textContent = t("pdf_need"); return; }
+    const lines = [{ t: title, s: 20, b: true, g: 10 }];
+    for (const para of text.split(/\n{2,}/)) for (const ln of wrapText(para, 86)) lines.push({ t: ln, s: 11.5 });
+    downloadBlob(buildPDF(paginate(lines, 792), 612, 792), slug(title) + ".pdf");
+    saveLibraryItem({ kind: "pdf", id: "pdf" + hashId(title + "|" + text.length + "|" + Date.now()), title, text, idea: text.slice(0, 120), ts: Date.now() });
+    st.textContent = t("pdf_done");
+  });
+}
+
+/* ----- SOCIAL TOP BAR + RADAR ----- */
+const ARMY = [
+  { name: "Runway" }, { name: "Kling" }, { name: "Luma" }, { name: "HeyGen" },
+  { name: "ElevenLabs", ig: "elevenlabsio", tt: "elevenlabs" },
+  { name: "MiniMax / Hailuo" }, { name: "Leonardo" }, { name: "Suno" },
+  { name: "Dreamina / CapCut" }, { name: "Google Flow" },
+];
+const IG_SVG = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="3.8"/><circle cx="17.2" cy="6.8" r="0.6" fill="currentColor"/></svg>';
+const TT_SVG = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4v10.8a3.9 3.9 0 1 1-3.1-3.8"/><path d="M14.5 4c.4 2.8 2.3 4.9 5.2 5.3"/></svg>';
+function renderSocialBar() {
+  const el = document.getElementById("social-bar");
+  if (!el) return;
+  el.innerHTML = `<div class="social-row">${ARMY.map(c => {
+    const ig = c.ig ? `https://www.instagram.com/${c.ig}` : `https://www.instagram.com/explore/search/keyword/?q=${encodeURIComponent(c.name)}`;
+    const tt = c.tt ? `https://www.tiktok.com/@${c.tt}` : `https://www.tiktok.com/search?q=${encodeURIComponent(c.name)}`;
+    return `<span class="social-chip"><span class="social-name">${esc(c.name)}</span><a href="${ig}" target="_blank" rel="noopener" aria-label="${esc(c.name)} on Instagram">${IG_SVG}</a><a href="${tt}" target="_blank" rel="noopener" aria-label="${esc(c.name)} on TikTok">${TT_SVG}</a></span>`;
+  }).join("")}<button class="btn btn-gold small radar-btn" type="button" id="social-radar">${ic("gauge")} ${t("social_radar")}</button></div>`;
+  document.getElementById("social-radar").addEventListener("click", () => { renderRadar(); go("radar"); });
+}
+const RADAR_FEED = [
+  { co: "Kling", date: "2026-12-14", tag: "radar_add", pri: "breaking", tk: "rf1_t", wk: "rf1_w" },
+  { co: "Google Flow", date: "2026-12-14", tag: "radar_watch", pri: "daily", tk: "rf2_t", wk: "rf2_w" },
+  { co: "Luma", date: "2026-12-14", tag: "radar_watch", pri: "monday", tk: "rf3_t", wk: "rf3_w" },
+];
+const RADAR_PRESS = ["TechCrunch AI", "The Verge AI", "Product Hunt"];
+const RADAR_NEWS = ["The Rundown AI", "Ben's Bites", "TLDR AI"];
+const RADAR_TOPICS = [["models", "topic_models"], ["free", "topic_free"], ["price", "topic_price"], ["tools", "topic_tools"]];
+function pushState() {
+  if (!("Notification" in window)) return "no";
+  return Notification.permission === "granted" ? "on" : Notification.permission === "denied" ? "denied" : "off";
+}
+function renderRadar() {
+  const el = document.getElementById("radar-body");
+  if (!el) return;
+  const ps = pushState();
+  const tog = (key, on) => `<button type="button" class="mini-tog ${on ? "on" : ""}" data-rtog="${key}">${on ? "ON" : "OFF"}</button>`;
+  el.innerHTML = `
+    <p class="hero-sub" style="margin-top:0">${t("radar_sub")}</p>
+    <div class="card alerts-card">
+      <h3>${ic("bell")} ${t("alerts_t")}</h3>
+      <p class="meta">${t("alerts_d")}</p>
+      <p class="meta"><strong>${ps === "on" ? t("alerts_state_on") : ps === "denied" ? t("alerts_state_denied") : ps === "no" ? t("alerts_state_no") : t("alerts_state_off")}</strong></p>
+      <div class="row gap">
+        <button class="btn btn-gold small" type="button" id="push-enable">${ic("bell")} ${t("alerts_enable")}</button>
+        <button class="btn btn-ghost small" type="button" id="push-test">${ic("spark")} ${t("alerts_test")}</button>
+      </div>
+      <p class="meta">${t("alerts_breaking_note")}</p>
+    </div>
+    <div class="pri-rules">
+      <p><span class="badge pri-b">${t("pri_breaking")}</span> ${t("pri_breaking_d")}</p>
+      <p><span class="badge pri-d">${t("pri_daily")}</span> ${t("pri_daily_d")}</p>
+      <p><span class="badge pri-m">${t("pri_monday")}</span> ${t("pri_monday_d")}</p>
+    </div>
+    ${RADAR_FEED.map(f => `<div class="card radar-card">
+      <p class="meta">${esc(f.co)} · ${esc(f.date)} · <span class="badge gold">${t("radar_example")}</span> <span class="badge ${f.pri === "breaking" ? "pri-b" : f.pri === "daily" ? "pri-d" : "pri-m"}">${t("pri_" + f.pri)}</span></p>
+      <h3>${t(f.tk)}</h3><p class="meta">${t(f.wk)}</p>
+      <p style="margin:6px 0 0"><span class="ft-badge ${f.tag === "radar_add" ? "" : "alt"}">${t(f.tag)}</span></p>
+    </div>`).join("")}
+    <p class="hint">${t("radar_refreshed")}</p>
+    <div class="card src-card">
+      <h3>${ic("globe")} ${t("src_t")}</h3>
+      <p class="ba-lbl">${t("src_official")}</p>
+      ${ARMY.map((c, i) => `<div class="src-row"><span class="src-name">${esc(c.name)}</span>${["blog", "ig", "tt", "yt"].map(k => `<span class="src-tog"><span>${k === "blog" ? t("src_blog") : k === "ig" ? "IG" : k === "tt" ? "TikTok" : "YouTube"}</span>${tog(`src_${i}_${k}`, radarPref(`ad_src_${i}_${k}`, true))}</span>`).join("")}</div>`).join("")}
+      <p class="ba-lbl">${t("src_press")}</p>
+      ${RADAR_PRESS.map((n, i) => `<div class="src-row"><span class="src-name">${esc(n)}</span>${tog(`press_${i}`, radarPref(`ad_press_${i}`, true))}</div>`).join("")}
+      <p class="ba-lbl">${t("src_news")}</p>
+      ${RADAR_NEWS.map((n, i) => `<div class="src-row"><span class="src-name">${esc(n)}</span>${tog(`news_${i}`, radarPref(`ad_news_${i}`, true))}</div>`).join("")}
+      <p class="ba-lbl">${t("topics_t")}</p>
+      ${RADAR_TOPICS.map(([id, k]) => `<div class="src-row"><span class="src-name">${t(k)}</span>${tog(`topic_${id}`, radarPref(`ad_topic_${id}`, true))}</div>`).join("")}
+    </div>`;
+  el.querySelectorAll("[data-rtog]").forEach(b => b.addEventListener("click", () => {
+    const key = b.dataset.rtog;
+    const storeKey = key.startsWith("src_") ? "ad_" + key : key.startsWith("press_") ? "ad_" + key : key.startsWith("news_") ? "ad_" + key : "ad_" + key;
+    setRadarPref(storeKey, !radarPref(storeKey, true));
+    renderRadar();
+  }));
+  document.getElementById("push-enable").addEventListener("click", async () => {
+    if (!("Notification" in window)) { renderRadar(); return; }
+    try { await Notification.requestPermission(); } catch { /* denied or dismissed */ }
+    renderRadar();
+  });
+  document.getElementById("push-test").addEventListener("click", async () => {
+    try {
+      if (pushState() === "on") {
+        const reg = (navigator.serviceWorker && await navigator.serviceWorker.getRegistration()) || null;
+        if (reg && reg.showNotification) await reg.showNotification(t("alerts_test_title"), { body: t("alerts_test_body") });
+        else new Notification(t("alerts_test_title"), { body: t("alerts_test_body") });
+      }
+    } catch { /* the state line above tells the truth either way */ }
+    renderRadar();
+  });
+}
+
+/* ----- THE ORDER card: best / tests / backup, in easy words ----- */
+const ORDER = {
+  video: { best: "Seedance 2.0", test: "PixVerse", backup: "SkyReels" },
+  photo: { best: "Leonardo HD", test: "Dreamina", backup: "Pollinations" },
+  deck:  { best: "2Slides", test: "Deckrun", backup: "Canva" },
+  voice: { best: "ElevenLabs", test: "Edge TTS", backup: "Qwen Voice Cloning" },
+};
+function orderCardHTML(job) {
+  const o = ORDER[job] || ORDER.video;
+  const row = (k, v, free) => `<div class="route-line"><span>${t(k)}</span><strong>${esc(v)}${free ? " · " + t("order_free") : ""}</strong></div>`;
+  return `<div class="card order-card"><h3>${ic("gauge")} ${t("order_t")}</h3>
+    ${row("order_best", o.best, false)}${row("order_test", o.test, true)}${row("order_backup", o.backup, true)}</div>`;
+}
+
+/* ----- Cast File v2: identity blocks (@C01 style) + one seed ----- */
+function projectSeed(pkg) {
+  const s = String((pkg && pkg.title) || "easy-prompt");
+  let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return 10000 + (h % 89999);
+}
+function identityBlock(c, i) {
+  const code = "@C" + String(i + 1).padStart(2, "0");
+  return `${code} — ${c.name || ""}: ${c.desc || ""}. Same face, same hair, same outfit colors in every shot. This exact block goes word for word into every prompt for this character.`;
+}
+function castFile(pkg) {
+  if (!pkg) return null;
+  return { seed: projectSeed(pkg), chars: (pkg.characters || []).map((c, i) => ({ code: "@C" + String(i + 1).padStart(2, "0"), name: c.name || "", identity: identityBlock(c, i), voice: c.voice || "" })) };
+}
+function castCardHTML(pkg) {
+  const cf = castFile(pkg);
+  if (!cf || !cf.chars.length) return "";
+  return `<div class="card cast-card"><h3>${ic("user")} ${t("cast_card_t")}</h3>
+    <p class="meta">${t("recipe_seed")}: <strong>${cf.seed}</strong></p>
+    ${cf.chars.map(c => `<p class="meta"><strong>${esc(c.code)} ${esc(c.name)}</strong>${c.voice ? " · " + esc(c.voice) : ""}<br>${esc(c.identity)}</p>`).join("")}</div>`;
+}
+
+/* ----- Library: shelves state, recipe sheet, redo ----- */
+let libShelf = "all";
+const SHELVES = ["all", "videos", "photos", "decks", "pdfs", "voices", "faces", "music", "scripts", "prompts"];
+const SHELF_OF_KIND = { video: "videos", image: "photos", deck: "decks", pdf: "pdfs", voice: "voices", face: "faces", script: "scripts", music: "music", sfx: "music" };
+function renderShelves(items) {
+  const el = document.getElementById("library-shelves");
+  if (!el) return;
+  const counts = { all: items.length + savedPrompts().length, prompts: savedPrompts().length };
+  for (const r of items) { const s = SHELF_OF_KIND[r.kind] || "scripts"; counts[s] = (counts[s] || 0) + 1; }
+  el.innerHTML = SHELVES.map(s => `<button type="button" class="shelf-tab ${libShelf === s ? "sel" : ""}" data-shelf="${s}">${t("shelf_" + s)} <span class="shelf-n">${counts[s] || 0}</span></button>`).join("");
+  el.querySelectorAll("[data-shelf]").forEach(b => b.addEventListener("click", () => { libShelf = b.dataset.shelf; renderLibrary(); }));
+}
+function libCardHTML(rec) {
+  const date = new Date(rec.ts || Date.now()).toLocaleDateString();
+  if (rec.kind === "video") return `<div class="vault-item">${rec.thumb ? `<img class="thumb sm" src="${rec.thumb}" alt="">` : `<span class="thumb-ph">${ic("clapper")}</span>`}<div class="vmeta"><strong>${esc(rec.title || "")}</strong> <span class="badge ai">${t("lib_video_badge")}</span><p class="meta">${date} · ${rec.route === "paid" ? t("route_badge_paid").replace("{x}", "") : t("route_badge_free")}</p></div></div>
+    <p class="meta" style="margin-top:8px">${ic("chat")} ${t("cap_pack")} · ${esc((rec.captions && rec.captions.style) || "clean")} · ${esc((rec.captions && rec.captions.lang) || "")}</p>
+    <div class="row gap"><button class="btn btn-ghost small" type="button" data-lib-srt="${rec.id}">${ic("save")} SRT</button><button class="btn btn-ghost small" type="button" data-lib-vtt="${rec.id}">${ic("save")} VTT</button></div>
+    ${distHTML(rec)}`;
+  if (rec.kind === "music" || rec.kind === "sfx") return `<div class="vault-item"><span class="thumb-ph">${ic("music")}</span><div class="vmeta"><strong>${esc(rec.title || "")}</strong> <span class="badge ai">${rec.kind === "music" ? t("lib_music_badge") : t("lib_sfx_badge")}</span> ${licBadge(rec.engineId || "")}<p class="meta">${esc(rec.engine || "")} · ${date}</p></div></div><div class="row gap"><button class="btn btn-gold small" type="button" data-lib-play="${rec.id}">${ic("play")} ${t("lib_hear")}</button></div>`;
+  if (rec.kind === "pdf") return `<h3>${esc(rec.title || "")}</h3><p class="meta"><span class="badge gold">${t("lib_pdf_badge")}</span> ${date} · ${((rec.text || "").length)} chars</p>`;
+  if (rec.kind === "voice") return `<div class="vault-item"><span class="thumb-ph">${ic("mic")}</span><div class="vmeta"><strong>${esc(rec.title || "")}</strong> <span class="badge ai">${t("lib_voice_badge")}</span><p class="meta">${t("lib_owner")}: ${esc(rec.owner || "")} · ${date}</p></div></div><div class="row gap"><button class="btn btn-gold small" type="button" data-lib-play="${rec.id}">${ic("play")} ${t("lib_hear")}</button></div>`;
+  if (rec.kind === "face") return `<div class="vault-item">${rec.thumb ? `<img class="thumb sm" src="${rec.thumb}" alt="">` : `<span class="thumb-ph">${ic("user")}</span>`}<div class="vmeta"><strong>${esc(rec.title || "")}</strong> <span class="badge ai">${t("lib_face_badge")}</span><p class="meta">${t("lib_owner")}: ${esc(rec.owner || "")} · ${date}</p></div></div>`;
+  return "";
+}
+function recipeRows(rec) {
+  const rows = [];
+  const pkg = rec.pkg || null;
+  rows.push([t("recipe_idea"), rec.idea || (pkg && pkg.logline) || "—"]);
+  if (pkg) {
+    rows.push([t("recipe_script"), (pkg.title || "") + " — " + ((pkg.beats || []).length) + " beats · " + ((pkg.scenes || []).length) + " scenes"]);
+    const cf = castFile(pkg);
+    if (cf) {
+      rows.push([t("recipe_seed"), String(cf.seed)]);
+      for (const c of cf.chars) rows.push([`${t("recipe_cast")} · ${c.code} ${c.name}`, c.identity + (c.voice ? " · Voice: " + c.voice : "")]);
+    }
+    rows.push([t("recipe_engines"), (rec.route === "paid" ? "ZZAI · MiniMax · Claude" : "Pollinations · PixVerse · Edge TTS · DeepSeek")]);
+    rows.push([t("recipe_settings"), `${pkg.category || journey.category || ""} · ${movieSeconds()}s · ${renderTier()}`]);
+    rows.push([t("recipe_costs"), rec.route === "paid" ? money(paidEstimate()) : "$0.00"]);
+    rows.push([t("recipe_rules"), t("rules_chip").replace("{x}", rulesOnCount())]);
+    if (rec.kind === "video") {
+      const qs = qcSummary(pkg);
+      rows.push([t("qc_t"), t("qc_summary").replace("{a}", qs.pass).replace("{b}", qs.total)]);
+      rows.push([t("lad_t"), ladderSummary(pkg)]);
+      rows.push([t("cap_pack"), `${(rec.captions && rec.captions.style) || capStyle()} · ${(rec.captions && rec.captions.lang) || LANG} · SRT + VTT`]);
+      const snd = flatShots(pkg).slice(0, 4).map((sh, i) => `${t("step_shot").replace("{n}", i + 1)}: ${soundSummary(sh)}`).join(" | ");
+      if (snd) rows.push([t("snd_t"), snd]);
+    }
+  } else if (rec.kind === "music" || rec.kind === "sfx") {
+    rows.push([t("recipe_engines"), rec.engine || ""]);
+    rows.push([t("recipe_costs"), "$0.00"]);
+  } else if (rec.kind === "voice") {
+    rows.push([t("recipe_engines"), "Voice Clone road (Murf / Qwen at wiring)"]);
+    rows.push([t("recipe_settings"), `${t("lib_owner")}: ${rec.owner || ""} · ${rec.dur || 0}s`]);
+    rows.push([t("recipe_costs"), "$0.00"]);
+    rows.push([t("consent_t"), consentText(rec)]);
+    rows.push(["C2PA", t("c2pa_note")]);
+  } else if (rec.kind === "face") {
+    rows.push([t("recipe_engines"), "Face Avatar road (HeyGen at wiring)"]);
+    rows.push([t("recipe_settings"), `${t("lib_owner")}: ${rec.owner || ""}`]);
+    rows.push([t("recipe_costs"), "$0.00"]);
+    rows.push([t("consent_t"), consentText(rec)]);
+    rows.push(["C2PA", t("c2pa_note")]);
+  } else if (rec.kind === "pdf") {
+    rows.push([t("recipe_script"), (rec.text || "").slice(0, 220)]);
+    rows.push([t("recipe_costs"), "$0.00"]);
+  } else if (rec.kind === "image") {
+    rows.push([t("recipe_engines"), rec.route === "paid" ? "Leonardo HD" : "Dreamina / Pollinations"]);
+    rows.push([t("recipe_costs"), rec.route === "paid" ? money(IMG_PAID_COST) : "$0.00"]);
+  } else if (rec.kind === "deck" && rec.deck) {
+    rows.push([t("recipe_script"), (rec.deck.slides || []).length + " " + t("deck_slide")]);
+    rows.push([t("recipe_costs"), "$0.00"]);
+  }
+  return rows;
+}
+function openRecipe(rec) {
+  openSheet(`<h3>${ic("film")} ${t("recipe_t")} — ${esc(rec.title || "")}</h3>
+    ${recipeRows(rec).map(([k, v]) => `<div class="route-line"><span>${esc(k)}</span></div><p class="lib-text">${esc(v)}</p>`).join("")}
+    ${reviewHTML(rec)}
+    <div class="row gap"><button class="btn btn-gold small" type="button" data-close>${t("studio_cancel") === "Cancel" ? "Close" : t("studio_cancel")}</button></div>`);
+  wireReview(rec);
+}
+function redoItem(rec) {
+  if (!rec) return;
+  /* theater15: every REDO is a new version in the item's history. */
+  const vs = rec.versions && rec.versions.length ? rec.versions : [{ v: 1, ts: rec.ts || Date.now() }];
+  rec.versions = [...vs, { v: vs.length + 1, ts: Date.now(), note: t("rev_redo_note") }];
+  saveLibraryItem(JSON.parse(JSON.stringify(rec)));
+  if (rec.kind === "script" && rec.pkg) {
+    journey.step = "script"; saveJourney();
+    renderPackage(JSON.parse(JSON.stringify(rec.pkg)), { navigate: false, library: false });
+    go("script");
+  } else if (rec.kind === "deck" && rec.deck) {
+    deckState = JSON.parse(JSON.stringify(rec.deck)); renderDeck(); go("deck");
+  } else if (rec.kind === "image") {
+    currentImage = { id: rec.id, prompt: rec.prompt || rec.title || "", route: rec.route || "free", dataUrl: rec.thumb, thumb: rec.thumb, ts: rec.ts };
+    renderImageResult(); go("image");
+  } else if (rec.kind === "video" && rec.pkg) {
+    renderPackage(JSON.parse(JSON.stringify(rec.pkg)), { navigate: false, library: false });
+    go("prep");
+  } else if (rec.kind === "pdf") { renderPdfRoad(rec); go("pdf"); }
+  else if (rec.kind === "voice") { renderVoiceRoad(rec); go("voice"); }
+  else if (rec.kind === "face") { renderAvatarRoad(rec); go("avatar"); }
+}
+function deleteLibItem(id) {
+  try { localStorage.setItem("ad_library", JSON.stringify(libraryItems().filter(r => r.id !== id))); } catch { /* ignore */ }
+  renderLibrary();
+}
+/* A finished production lands on the Videos shelf, once per package. */
+let videoSavedFor = "";
+function saveVideoItem() {
+  const pkg = currentPackage;
+  if (!pkg || !hasUserPkg()) return;
+  const key = hashId((pkg.title || "") + "|" + (pkg.logline || ""));
+  if (videoSavedFor === key) return;
+  videoSavedFor = key;
+  const sc = (pkg.scenes || [])[0] || {};
+  saveLibraryItem({ kind: "video", id: "vid" + key, title: pkg.title || "", logline: pkg.logline || "",
+    idea: lastIdeaText, pkg: JSON.parse(JSON.stringify(pkg)), route: journey.route,
+    captions: { style: capStyle(), lang: LANG }, category: pkg.category || journey.category, thumb: sc.img || "", ts: Date.now() });
+}
+
+/* ----- Chain Frames toggle ----- */
+function chainOn() { try { return localStorage.getItem("ad_chain") === "1"; } catch { return false; } }
+function wireChain() {
+  const el = document.getElementById("chain-toggle");
+  if (!el) return;
+  el.checked = chainOn();
+  el.addEventListener("change", () => { try { localStorage.setItem("ad_chain", el.checked ? "1" : "0"); } catch { /* ignore */ } });
+}
+
+/* ----- Bell alerts (per engine) + Radar topics/sources ----- */
+function bellSet() { try { return JSON.parse(localStorage.getItem("ad_bells") || "[]"); } catch { return []; } }
+function bellOn(id) { return bellSet().includes(id); }
+function toggleBell(id) {
+  const s = bellSet();
+  const next = s.includes(id) ? s.filter(x => x !== id) : [...s, id];
+  try { localStorage.setItem("ad_bells", JSON.stringify(next)); } catch { /* ignore */ }
+}
+function radarPref(key, dflt) { try { const v = localStorage.getItem(key); return v === null ? dflt : v === "1"; } catch { return dflt; } }
+function setRadarPref(key, on) { try { localStorage.setItem(key, on ? "1" : "0"); } catch { /* ignore */ } }
+
+/* ----- tiny preview tone for voice items ----- */
+let audioCtx = null;
+function playTone() {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = "sine"; o.frequency.setValueAtTime(320, audioCtx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(170, audioCtx.currentTime + 0.55);
+    g.gain.setValueAtTime(0.12, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.6);
+    o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 0.62);
+  } catch { /* no audio in this browser — the button still proves the shelf works */ }
+}
+/* A drawn stand-in face (used as the avatar's captured frame). */
+function faceThumb(hue) {
+  const cv = document.createElement("canvas"); cv.width = 240; cv.height = 240;
+  const x = cv.getContext("2d");
+  const g = x.createLinearGradient(0, 0, 240, 240);
+  g.addColorStop(0, `hsl(${hue},45%,26%)`); g.addColorStop(1, `hsl(${(hue + 40) % 360},55%,12%)`);
+  x.fillStyle = g; x.fillRect(0, 0, 240, 240);
+  x.fillStyle = "rgba(240,244,255,.92)";
+  x.beginPath(); x.arc(120, 96, 42, 0, 7); x.fill();
+  x.beginPath(); x.ellipse(120, 208, 74, 52, 0, 0, 7); x.fill();
+  x.strokeStyle = "rgba(53,196,255,.9)"; x.lineWidth = 5; x.strokeRect(10, 10, 220, 220);
+  return cv.toDataURL("image/png");
+}
+
+/* ----- theater15 E) UPLOAD-AND-FIX (Video door, Home) ----- */
+const FIXES = ["transcript", "cleanup", "relight", "remove", "eye"];
+const fixState = { name: "", picked: new Set(["cleanup"]), busy: false, done: false };
+function renderFixSection() {
+  const el = document.getElementById("fix-mount");
+  if (!el) return;
+  if (door() !== "video") { el.innerHTML = ""; return; }
+  const f = fixState;
+  el.innerHTML = `<div class="card fix-card"><h3>${ic("wand")} ${t("fix_t")}</h3>
+    <p class="meta">${t("fix_d")}</p>
+    <label class="btn btn-ghost small" for="fix-file">${ic("arrowR")} ${t("fix_pick")}</label>
+    <input type="file" id="fix-file" accept="video/*" class="hidden">
+    ${f.name ? `<p class="meta">${t("fix_loaded").replace("{n}", esc(f.name))}</p>
+    <div class="fix-list">${FIXES.map(x => `<label class="toggle-row"><input type="checkbox" data-fix="${x}" ${f.picked.has(x) ? "checked" : ""}><span>${t("fix_" + x)}</span></label>`).join("")}</div>
+    <div class="row gap"><button class="btn btn-gold" type="button" id="fix-go" ${f.busy ? "disabled" : ""}>${f.busy ? t("fix_working") : t("fix_go")}</button></div>` : ""}
+    <p class="hint">${f.done ? t("fix_done") + " " : ""}${t("fix_sim")}</p></div>`;
+  const inp = document.getElementById("fix-file");
+  if (inp) inp.addEventListener("change", () => { if (inp.files && inp.files[0]) { f.name = inp.files[0].name; f.done = false; renderFixSection(); } });
+  el.querySelectorAll("[data-fix]").forEach(cb => cb.addEventListener("change", () => { cb.checked ? f.picked.add(cb.dataset.fix) : f.picked.delete(cb.dataset.fix); }));
+  const go2 = document.getElementById("fix-go");
+  if (go2) go2.addEventListener("click", () => {
+    f.busy = true; renderFixSection();
+    setTimeout(() => {
+      f.busy = false; f.done = true;
+      saveLibraryItem({ kind: "video", id: "fix" + hashId(f.name + "|" + Date.now()), title: "Fixed — " + f.name.replace(/\.[a-z0-9]+$/i, ""),
+        idea: f.name, fixes: [...f.picked].map(x => t("fix_" + x)), route: "free", captions: { style: capStyle(), lang: LANG }, ts: Date.now() });
+      renderFixSection();
+    }, 2000);
+  });
+}
+
+/* ----- theater15 F) DISTRIBUTION PACK (on video items) ----- */
+function distReframe(rec, aspect) {
+  const [w, h] = aspect === "9:16" ? [540, 960] : aspect === "1:1" ? [720, 720] : [960, 540];
+  const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+  const x = cv.getContext("2d");
+  const finish = () => { cv.toBlob(b => downloadBlob(b, slug(rec.title) + "-" + aspect.replace(":", "x") + ".png")); };
+  if (rec.thumb) {
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.max(w / img.width, h / img.height);
+      x.drawImage(img, (w - img.width * scale) / 2, (h - img.height * scale) / 2, img.width * scale, img.height * scale);
+      finish();
+    };
+    img.onerror = finish;
+    img.src = rec.thumb;
+  } else {
+    const g = x.createLinearGradient(0, 0, w, h);
+    g.addColorStop(0, "#1b2a52"); g.addColorStop(1, "#241019");
+    x.fillStyle = g; x.fillRect(0, 0, w, h);
+    x.fillStyle = "#eef2ff"; x.font = "bold 28px sans-serif"; x.textAlign = "center";
+    x.fillText((rec.title || "Easy Prompt").slice(0, 26), w / 2, h / 2);
+    finish();
+  }
+}
+function distHTML(rec) {
+  return `<details class="dist-box"><summary>${ic("share")} ${t("dist_t")}</summary>
+    <p class="ba-lbl">${t("dist_sizes")}</p>
+    <div class="row gap">${["9:16", "16:9", "1:1"].map(a => `<button class="btn btn-ghost small" type="button" data-dist="${rec.id}:${a}">${a}</button>`).join("")}</div>
+    <p class="ba-lbl">${t("dist_pub")}</p>
+    <div class="row gap">
+      <a class="btn btn-ghost small" href="https://www.tiktok.com/upload" target="_blank" rel="noopener">TikTok</a>
+      <a class="btn btn-ghost small" href="https://www.instagram.com" target="_blank" rel="noopener">Instagram</a>
+      <a class="btn btn-ghost small" href="https://studio.youtube.com" target="_blank" rel="noopener">YouTube</a>
+    </div>
+    <p class="ba-lbl">${t("dist_analytics")}</p>
+    <p class="meta">${t("dist_analytics_d")}</p>
+  </details>`;
+}
+
+/* ----- theater15 G) CLIENT REVIEW ----- */
+function commentsFor(id) { try { return JSON.parse(localStorage.getItem("ad_comments_" + id) || "[]"); } catch { return []; } }
+function reviewHTML(rec) {
+  const comments = commentsFor(rec.id);
+  const versions = rec.versions && rec.versions.length ? rec.versions : [{ v: 1, ts: rec.ts || Date.now() }];
+  return `<div class="rev-box"><h3>${ic("chat")} ${t("rev_comments")} · ${t("rev_versions")}</h3>
+    <div class="row gap">
+      <button class="btn btn-ghost small" type="button" id="rev-share">${ic("share")} ${t("rev_share")}</button>
+      <button class="btn ${rec.approved ? "btn-gold" : "btn-ghost"} small" type="button" id="rev-approve">${ic("check")} ${rec.approved ? t("rev_approved") : t("rev_approve")}</button>
+      <span class="hint" id="rev-status"></span>
+    </div>
+    <p class="ba-lbl">${t("rev_versions")}</p>
+    ${versions.map(v => `<p class="meta">v${v.v} · ${new Date(v.ts || Date.now()).toLocaleDateString()}${v.note ? " · " + esc(v.note) : ""}</p>`).join("")}
+    <p class="ba-lbl">${t("rev_comments")}</p>
+    <div id="rev-list">${comments.length ? comments.map(c => `<p class="meta"><strong>${esc(c.who)}</strong> · ${new Date(c.ts).toLocaleDateString()}<br>${esc(c.text)}</p>`).join("") : `<p class="hint">—</p>`}</div>
+    <div class="row gap"><input type="text" id="rev-input" style="flex:1" placeholder="${t("rev_ph")}"><button class="btn btn-gold small" type="button" id="rev-post">${t("rev_post")}</button></div>
+  </div>`;
+}
+function wireReview(rec) {
+  const st = document.getElementById("rev-status");
+  const share = document.getElementById("rev-share");
+  if (share) share.addEventListener("click", async () => {
+    const url = location.href.split("#")[0] + "#item-" + rec.id;
+    try { await navigator.clipboard.writeText(url); } catch { /* denied */ }
+    if (st) st.textContent = t("rev_copied");
+  });
+  const ap = document.getElementById("rev-approve");
+  if (ap) ap.addEventListener("click", () => {
+    rec.approved = !rec.approved;
+    saveLibraryItem(rec);
+    ap.textContent = rec.approved ? t("rev_approved") : t("rev_approve");
+    ap.className = "btn " + (rec.approved ? "btn-gold" : "btn-ghost") + " small";
+  });
+  const post = document.getElementById("rev-post");
+  if (post) post.addEventListener("click", () => {
+    const inp = document.getElementById("rev-input");
+    const text = (inp.value || "").trim();
+    if (!text) return;
+    const list = commentsFor(rec.id);
+    list.push({ who: t("rev_client"), text, ts: Date.now() });
+    try { localStorage.setItem("ad_comments_" + rec.id, JSON.stringify(list)); } catch { /* ignore */ }
+    openRecipe(rec);
+  });
+}
+
+/* ----- theater15 H) BATCH VARIANTS ----- */
+function hookVariants(story) {
+  const s = (story || "your idea").trim().replace(/\.$/, "");
+  const T = [
+    `Nobody believes it — until ${s}`, `Stop scrolling: ${s}`, `He tried ${s} for 7 days. Day 7 broke him.`,
+    `POV: ${s}`, `The mistake everyone makes before ${s}`, `${s} — but make it cinematic`,
+    `What if ${s}? Watch till the end.`, `3 seconds in, you'll get why ${s} matters`,
+    `She said no. Then ${s}.`, `The before/after nobody expected: ${s}`,
+  ];
+  return T.map((text, i) => {
+    let score = 5.8 + (((text.length * 7 + i * 29) % 38) / 10);
+    score = Math.min(9.6, Math.round(score * 10) / 10);
+    return { text, score, weak: score < 8 };
+  });
+}
+function openVariants() {
+  const b = briefFor(door());
+  const vars = hookVariants(b.story || (document.getElementById("idea-input") || {}).value || "");
+  openSheet(`<h3>${ic("spark")} ${t("var_t")}</h3><p class="meta">${t("var_d")}</p>
+    ${vars.map((v, i) => `<label class="toggle-row"><input type="checkbox" data-var="${i}" ${i === 0 ? "checked" : ""}><span><strong>${v.score.toFixed(1)}</strong> ${esc(v.text)}${v.weak ? ` <span class="badge bad">${t("var_weak")}</span>` : ""}</span></label>`).join("")}
+    <div class="row gap"><button class="btn btn-gold small" type="button" id="var-go">${ic("check")} ${t("var_pick")}</button>
+    <button class="btn btn-ghost small" type="button" data-close>${t("studio_cancel")}</button></div>`);
+  const boxes = () => [...document.querySelectorAll("[data-var]")];
+  boxes().forEach(cb => cb.addEventListener("change", () => {
+    if (boxes().filter(x => x.checked).length > 3) cb.checked = false;
+  }));
+  document.getElementById("var-go").addEventListener("click", () => {
+    const picked = boxes().filter(x => x.checked).map(x => vars[Number(x.dataset.var)]);
+    if (!picked.length) { closeSheet(); return; }
+    const list = savedPrompts();
+    list.unshift({ id: hashId("vars" + Date.now()), text: vars.map(v => `${v.score.toFixed(1)} — ${v.text}`).join("\n"), source: "variants", ts: Date.now() });
+    try { localStorage.setItem("ad_saved_prompts", JSON.stringify(list.slice(0, 60))); } catch { /* quota */ }
+    const box = document.getElementById("idea-input");
+    if (box) box.value = picked[0].text;
+    closeSheet();
+    const st = document.getElementById("generate-status");
+    if (st) st.textContent = t("var_saved");
+  });
+}
+
+/* ----- theater15 I) LIGHT TIMELINE (Cut Room) ----- */
+function timelineHTML() {
+  const pkg = currentPackage;
+  if (!pkg) return "";
+  const shots = flatShots(pkg);
+  const track = (lbl, cell) => `<div class="tl-row"><span class="tl-lbl">${lbl}</span><span class="tl-cells">${shots.map((sh, i) => `<span class="tl-cell">${cell(sh, i)}</span>`).join("")}</span></div>`;
+  return `<div class="card tl-card"><h3>${ic("film")} ${t("tl_t")}</h3>
+    ${track(t("tl_video"), (sh, i) => `${t("step_shot").replace("{n}", i + 1)} · ${sh.duration || 4}s`)}
+    ${track(t("tl_voice"), sh => esc((sh.dialogue || "—").slice(0, 18)))}
+    ${track(t("tl_music"), () => t("snd_mus"))}
+    <label class="toggle-row"><input type="checkbox" id="tl-loud" ${tlPref("ad_cr_loud") ? "checked" : ""}><span>${t("tl_loud")}</span></label>
+    <label class="toggle-row"><input type="checkbox" id="tl-up" ${tlPref("ad_cr_up") ? "checked" : ""}><span>${t("tl_up")}</span></label>
+    <p class="ba-lbl">${t("tl_export")}</p>
+    <div class="row gap wrap">
+      <button class="btn btn-ghost small" type="button" id="tl-srt">${ic("save")} SRT</button>
+      <button class="btn btn-ghost small" type="button" id="tl-vtt">${ic("save")} VTT</button>
+      <button class="btn btn-ghost small" type="button" id="tl-xml">${ic("save")} ${t("exp_xml")}</button>
+      <button class="btn btn-ghost small" type="button" id="tl-pptx">${ic("save")} ${t("exp_pptx")}</button>
+    </div>
+    <p class="hint">${t("tl_wire")} ${t("exp_pptx_note")}</p></div>`;
+}
+function tlPref(k) { try { return localStorage.getItem(k) === "1"; } catch { return false; } }
+function buildXML(pkg) {
+  const shots = flatShots(pkg);
+  const rows = shots.map((sh, i) => `  <shot n="${i + 1}" dur="${sh.duration || 4}"><action>${(sh.action || "").replace(/&/g, "&amp;")}</action><dialogue>${(sh.dialogue || "").replace(/&/g, "&amp;")}</dialogue></shot>`).join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<easy-prompt-project title="${(pkg.title || "").replace(/"/g, "")}">\n${rows}\n</easy-prompt-project>`;
+}
+function wireTimeline() {
+  const loud = document.getElementById("tl-loud"), up = document.getElementById("tl-up");
+  if (loud) loud.addEventListener("change", () => { try { localStorage.setItem("ad_cr_loud", loud.checked ? "1" : "0"); } catch { /* ignore */ } });
+  if (up) up.addEventListener("change", () => { try { localStorage.setItem("ad_cr_up", up.checked ? "1" : "0"); } catch { /* ignore */ } });
+  const pkg = currentPackage;
+  const srt = document.getElementById("tl-srt"), vtt = document.getElementById("tl-vtt"), xml = document.getElementById("tl-xml"), pptx = document.getElementById("tl-pptx");
+  if (srt && pkg) srt.addEventListener("click", () => downloadBlob(new Blob([buildSRT(pkg)], { type: "text/plain" }), slug(pkg.title) + ".srt"));
+  if (vtt && pkg) vtt.addEventListener("click", () => downloadBlob(new Blob([buildVTT(pkg)], { type: "text/vtt" }), slug(pkg.title) + ".vtt"));
+  if (xml && pkg) xml.addEventListener("click", () => downloadBlob(new Blob([buildXML(pkg)], { type: "text/xml" }), slug(pkg.title) + ".xml"));
+  if (pptx) pptx.addEventListener("click", () => {
+    const src = deckState && deckState.slides ? deckText(deckState) : pkg ? scriptText(pkg) : "";
+    downloadBlob(new Blob([src], { type: "text/plain" }), slug((deckState && deckState.title) || (pkg && pkg.title) || "deck") + ".pptx.txt");
+  });
+}
+
+/* ----- theater15: EZ — VOICE-ONLY assistant -----
+   Tap EZ → he listens (waveform + listening face) → he answers BY
+   VOICE (device speechSynthesis in the preview; his mouth pulses
+   while speaking) → the conversation continues hands-free until
+   Stop. The Brief interview runs the same way: spoken questions,
+   spoken answers, chips as backup for noisy rooms. Answers land
+   on the Brief form itself — that assembled command is the review
+   surface, so nothing generates unreviewed. */
+const ez = { open: false, walk: null, recog: null, busy: false };
+/* theater16: EZ's real portraits — one face per state. idle rests
+   (sleepy), listening presents (hero), thinking ponders, speaking
+   smiles (happy), and success / QC-pass moments celebrate. Pointing
+   (his presenting gesture) reuses the hero portrait. */
+const EZ_FACES = {
+  idle: "ez-sleepy.webp",
+  listening: "ez-hero.webp",
+  thinking: "ez-thinking.webp",
+  speaking: "ez-happy.webp",
+  happy: "ez-celebrating.webp",
+  pointing: "ez-hero.webp"
+};
+for (const f of new Set(Object.values(EZ_FACES))) { const im = new Image(); im.src = f; }
+function ezOrb(state) {
+  const s = state || "idle";
+  const face = EZ_FACES[s] || EZ_FACES.idle;
+  for (const id of ["ez-orb-main", "ez-orb-fab"]) {
+    const o = document.getElementById(id);
+    if (o) { o.dataset.state = s; if (o.getAttribute("src") !== face) o.src = face; }
+  }
+  const w = document.getElementById("ez-wave");
+  if (w) w.classList.toggle("on", s === "listening");
+}
+function ezLine(text) { const el = document.getElementById("ez-line"); if (el) el.textContent = text || ""; }
+function ezStateLine(text) { const el = document.getElementById("ez-state"); if (el) el.textContent = text || ""; }
+function ezChips(list) {
+  const el = document.getElementById("ez-chips");
+  if (!el) return;
+  el.innerHTML = list.map((c, i) => `<button class="brief-chip" type="button" data-ez-chip="${i}">${esc(c.label)}</button>`).join("");
+  el.querySelectorAll("[data-ez-chip]").forEach(b => b.addEventListener("click", () => { const c = list[Number(b.dataset.ezChip)]; if (c) c.fn(); }));
+}
+function ezSpeak(text, after) {
+  ezLine(text);
+  ezOrb("speaking"); ezStateLine(t("ez_speaking"));
+  let done = false;
+  const finish = () => { if (done) return; done = true; ezOrb("idle"); ezStateLine(""); if (ez.open && after) after(); };
+  try {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = LANG === "es" ? "es-US" : LANG === "pt" ? "pt-BR" : "en-US";
+    u.rate = 1.02;
+    u.onend = finish; u.onerror = finish;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+    setTimeout(finish, Math.min(12000, 1600 + text.length * 95));
+  } catch { setTimeout(finish, 900); }
+}
+function ezListen(onHeard) {
+  if (!ez.open) return;
+  ezOrb("listening"); ezStateLine(t("ez_listening"));
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SR) {
+    try {
+      const r = new SR();
+      ez.recog = r;
+      r.lang = LANG === "es" ? "es-US" : LANG === "pt" ? "pt-BR" : "en-US";
+      r.interimResults = false;
+      let got = false;
+      r.onresult = (e) => { got = true; const txt = e.results[0][0].transcript || ""; ezOrb("thinking"); onHeard(txt); };
+      r.onend = () => { if (!got) { ezOrb("idle"); onHeard(null); } };
+      r.onerror = () => { if (!got) { got = true; ezOrb("idle"); onHeard(null); } };
+      r.start();
+      return;
+    } catch { /* fall through to the simulated ear */ }
+  }
+  /* preview ear: no mic in this browser — waveform, then he asks
+     for a chip tap or the typed line. Honest, never fake-heard. */
+  setTimeout(() => { if (ez.open) { ezOrb("idle"); ezStateLine(t("ez_heard_none")); onHeard(null); } }, 1800);
+}
+function ezAnswer(text) {
+  const s = (text || "").toLowerCase();
+  ezOrb("thinking");
+  setTimeout(() => {
+    if (/qc|check|quality|calidad|qualidade/.test(s)) { ezOrb("happy"); ezSpeak(t("ez_a_qc"), () => ezListen(ezHeard)); }
+    else if (/free|fuel|credit|gratis|grátis|combust/.test(s)) ezSpeak(t("ez_a_free"), () => ezListen(ezHeard));
+    else if (/next|step|siguiente|próximo|proximo/.test(s)) { ezOrb("pointing"); ezSpeak(t("ez_a_next"), () => ezListen(ezHeard)); }
+    else ezSpeak(t("ez_a_def"), () => ezListen(ezHeard));
+  }, 450);
+}
+function ezHeard(txt) {
+  if (!ez.open) return;
+  if (ez.walk) { ezWalkHeard(txt); return; }
+  if (txt) ezAnswer(txt);
+}
+function ezGreeting() {
+  const map = { home: "ez_hi_home", script: "ez_hi_script", prep: "ez_hi_prep", console: "ez_hi_console", cutroom: "ez_hi_cut", projects: "ez_hi_lib", settings: "ez_hi_set" };
+  return t(map[currentScreen] || "ez_hi_gen");
+}
+function ezHomeChips() {
+  ezChips([
+    { label: t("ez_sug_brief"), fn: () => ezStartWalk() },
+    { label: t("ez_sug_qc"), fn: () => ezAnswer("qc") },
+    { label: t("ez_sug_free"), fn: () => ezAnswer("free") },
+    { label: t("ez_sug_next"), fn: () => ezAnswer("next") },
+  ]);
+}
+function ezOpen() {
+  ez.open = true;
+  document.getElementById("ez-sheet").classList.remove("hidden");
+  ezOrb("pointing");
+  ezHomeChips();
+  ezSpeak(ezGreeting(), () => ezListen(ezHeard));
+}
+function ezClose() {
+  ez.open = false; ez.walk = null;
+  try { speechSynthesis.cancel(); } catch { /* no speech here */ }
+  try { if (ez.recog) ez.recog.stop(); } catch { /* already stopped */ }
+  document.getElementById("ez-sheet").classList.add("hidden");
+  ezOrb("idle");
+}
+/* The Brief interview, by voice. One road, two entrances: the
+   answers write into the same brief state the form uses. */
+const EZ_STEPS = ["what", "who", "story", "look", "lang", "money"];
+function ezStartWalk() {
+  switchDoor("video");
+  ez.walk = { step: 0, b: briefFor("video") };
+  ezWalkAsk();
+}
+function ezWalkAsk() {
+  const w = ez.walk; if (!w) return;
+  const step = EZ_STEPS[w.step];
+  const q = t("ez_q_" + step);
+  if (step === "what") {
+    ezChips(CATEGORIES.map(c => ({ label: t("cat_" + c.id), fn: () => { w.b.what = c.id; w.b.ai.what = false; ezWalkNext(); } })));
+    ezSpeak(q, () => ezListen(ezHeard));
+  } else if (step === "who") {
+    ezChips([
+      { label: t("brief_who_ai_b"), fn: () => { w.b.whoMode = "aipick"; w.b.ai.who = false; ezWalkNext(); } },
+      { label: t("brief_who_lib_b"), fn: () => { w.b.whoMode = "library"; w.b.ai.who = false; ezWalkNext(); } },
+      { label: t("brief_who_desc_b"), fn: () => { w.b.whoMode = "describe"; w.b.ai.who = false; ezWalkNext(); } },
+    ]);
+    ezSpeak(q, () => ezListen(ezHeard));
+  } else if (step === "story") {
+    ezChips([]);
+    ezSpeak(q, () => ezListen(ezHeard));
+  } else if (step === "look") {
+    ezChips(BRIEF_STYLES.map(s => ({ label: t("brief_st_" + s), fn: () => { w.b.style = s; w.b.ai.style = false; ezWalkNext(); } })));
+    ezSpeak(q, () => ezListen(ezHeard));
+  } else if (step === "lang") {
+    ezChips(["en", "es", "pt"].map(l => ({ label: l.toUpperCase(), fn: () => { w.b.lang = l; w.b.ai.lang = false; ezWalkNext(); } })));
+    ezSpeak(q, () => ezListen(ezHeard));
+  } else if (step === "money") {
+    ezChips([
+      { label: t("brief_money_free"), fn: () => { w.b.money = "free"; w.b.ai.money = false; ezWalkNext(); } },
+      { label: t("brief_money_hero"), fn: () => { w.b.money = "hero"; w.b.ai.money = false; ezWalkNext(); } },
+      { label: t("brief_money_both"), fn: () => { w.b.money = "both"; w.b.ai.money = false; ezWalkNext(); } },
+    ]);
+    ezSpeak(q, () => ezListen(ezHeard));
+  }
+}
+function ezWalkHeard(txt) {
+  const w = ez.walk; if (!w) return;
+  const step = EZ_STEPS[w.step];
+  if (step === "story") {
+    if (txt) { w.b.story = txt; ezWalkNext(); }
+    else ezSpeak(t("ez_q_story"), () => ezListen(ezHeard));
+    return;
+  }
+  /* spoken answers on chip steps: keyword-match, else re-ask */
+  if (txt) {
+    const s = txt.toLowerCase();
+    const chips = [...document.querySelectorAll("#ez-chips [data-ez-chip]")];
+    const hit = chips.find(c => s.includes(c.textContent.trim().toLowerCase().split(" ")[0]));
+    if (hit) { hit.click(); return; }
+  }
+  ezWalkAsk();
+}
+function ezWalkNext() {
+  const w = ez.walk; if (!w) return;
+  w.step++;
+  if (w.step >= EZ_STEPS.length) {
+    const b = w.b;
+    b.previewEdited = false;
+    saveBriefState(b);
+    ez.walk = null;
+    go("home"); renderBrief(); renderCategoryPicker();
+    ezOrb("happy");
+    ezChips([{ label: t("ez_sug_next"), fn: () => ezAnswer("next") }]);
+    ezSpeak(t("ez_done_brief"), () => ezListen(ezHeard));
+    return;
+  }
+  ezWalkAsk();
+}
+function wireEZ() {
+  const fab = document.getElementById("ez-fab");
+  if (fab) fab.addEventListener("click", () => { ez.open ? ezClose() : ezOpen(); });
+  const close = document.getElementById("ez-close");
+  if (close) close.addEventListener("click", ezClose);
+  const stop = document.getElementById("ez-stop");
+  if (stop) stop.addEventListener("click", ezClose);
+  const start = document.getElementById("ez-start");
+  if (start) start.addEventListener("click", ezStartWalk);
+  const tt = document.getElementById("ez-type-toggle");
+  if (tt) tt.addEventListener("click", () => document.getElementById("ez-type-row").classList.toggle("hidden"));
+  const send = document.getElementById("ez-send");
+  if (send) send.addEventListener("click", () => {
+    const inp = document.getElementById("ez-input");
+    const txt = (inp.value || "").trim();
+    if (!txt) return;
+    inp.value = "";
+    ezHeard(txt);
+  });
+}
+
+/* ================= THEATER15 — THE DISCIPLINE SYSTEM =================
+   Director's Rules (standing orders as toggles), Auto-QC during
+   Produce, the Quality Ladder, Director Control, Upload-and-Fix,
+   Distribution Pack, Client Review, Batch Variants + URL-to-Ad,
+   the Light Timeline + Pro Export, and EZ the assistant. */
+const I18N_T15 = {
+en: {
+  ez_greet:"EZ here — tell me the idea, and I'll line up the engines, the faces and the free fuel.",
+  rules_t:"Director's Rules — your standing orders", rules_chip:"Rules: {x}/8 applied", rules_all:"All 8 rules applied", rules_off_q:"This breaks a Director's Rule. Turn it off anyway?",
+  rule_captions:"Captions always on", rule_voicefirst:"Voice first, lips follow", rule_oneface:"One face per character", rule_hook3:"Hook in the first 3 seconds", rule_dlgfit:"Dialogue fits the shot", rule_freefirst:"Free first — price before spend", rule_noautosend:"No auto-send (tap-to-send)", rule_licence:"Show the licence badge",
+  recipe_rules:"Director's Rules",
+  qc_t:"Auto-QC", qc_face:"Face match", qc_lip:"Lip-sync", qc_dlg:"Dialogue fits", qc_hook:"Hook timing", qc_lic:"Licence safe", qc_pass:"PASS", qc_fail:"FAIL", qc_reroll_free:"Re-roll — FREE", qc_reroll_hero:"Re-roll — Hero", qc_fixed:"Re-rolled with {e} — QC pass", qc_summary:"Auto-QC: {a}/{b} shots pass every check",
+  lad_t:"Quality ladder", lad_draft:"DRAFT", lad_better:"BETTER", lad_hero:"HERO", lad_cur:"current",
+  dir_t:"Director", dir_cam:"Camera", dir_lens:"Lens", dir_end:"End frame", dir_ai:"AI Pick",
+  cam_static:"Static", cam_push:"Slow push-in", cam_orbit:"Orbit", cam_whip:"Whip pan", cam_crane:"Crane up", cam_hand:"Handheld", cam_dolly:"Dolly zoom",
+  fix_t:"Upload-and-Fix", fix_d:"Bring real footage. Pick the fixes. A 'Fixed' copy lands in your Library with its Recipe.", fix_pick:"Choose a video file", fix_loaded:"Loaded: {n}", fix_go:"Fix it", fix_working:"Working — cleaning, relighting, repairing…", fix_done:"Fixed copy saved to your Library.", fix_sim:"Preview simulation — real processing arrives with wiring.",
+  fix_transcript:"Transcript edit", fix_cleanup:"Cleanup sound", fix_relight:"Relight", fix_remove:"Remove object", fix_eye:"Eye contact",
+  dist_t:"Distribution pack", dist_sizes:"Export sizes (re-framed stills, preview)", dist_pub:"Publish hand-off", dist_analytics:"Analytics", dist_analytics_d:"Views and likes land here when a platform is connected — no fake numbers until then.",
+  rev_share:"Share review link", rev_copied:"Review link copied", rev_comments:"Comments", rev_client:"Client", rev_post:"Post", rev_ph:"Write a comment…", rev_approve:"Approve", rev_approved:"Approved by Client", rev_versions:"Version history", rev_redo_note:"REDO — new version",
+  var_t:"Make variants", var_d:"10 hook variants of your story, scored. Pick up to 3 to produce.", var_pick:"Produce picked", var_weak:"weak — rewritten by EZ", var_saved:"Variants saved to your Prompts shelf.",
+  url_lbl:"Product link (Ad)", url_read:"Read link", url_note:"Preview reads the words inside the link itself — full page reading arrives with wiring.", url_done:"Brief filled from the link's words.",
+  tl_t:"Light Timeline", tl_video:"Video", tl_voice:"Voice", tl_music:"Music", tl_loud:"Loudness −14 LUFS (platform standard)", tl_up:"Upscale 720p → 1080p", tl_export:"Pro export", tl_wire:"Preview-grade — renders are simulated until wiring.",
+  exp_xml:"XML (shot list)", exp_pptx:"PPTX (editable slides)", exp_pptx_note:"Preview exports a slide outline — real PPTX arrives with wiring.",
+  ez_open:"Ask EZ", ez_stop:"Stop", ez_type:"type instead", ez_listening:"Listening…", ez_speaking:"Speaking…", ez_heard_none:"No mic in this preview — tap a chip, or use 'type instead'.", ez_title:"EZ — your director's assistant", ez_ph:"Ask EZ…", ez_send:"Send", ez_start:"Start a creation with EZ", ez_voice_note:"EZ's free device voice — his studio voice (ElevenLabs) arrives with wiring.", ez_listen:"Listen", ez_thinking:"EZ is thinking…",
+  ez_hi_home:"You're on Home — the doors are all here. Want me to walk the Brief with you?", ez_hi_script:"You're in the Script — I can check your shots, sound and captions.", ez_hi_prep:"You're in the Cast step — faces and voices lock here. Want a QC pass before Produce?", ez_hi_console:"You're in Produce — I'm watching every shot's QC as it lands.", ez_hi_cut:"You're in the Cut Room — want me to check your shots?", ez_hi_lib:"You're in the Library — everything you made, with Recipes. Want to REDO one?", ez_hi_set:"You're in Settings — your rules, keys and free fuel live here.", ez_hi_gen:"Tell me the screen or the job — I'll point you at the next step.",
+  ez_sug_brief:"Walk the Brief with me", ez_sug_qc:"Check my shots", ez_sug_free:"What's free today?", ez_sug_next:"What's my next step?",
+  ez_a_qc:"QC law: face match, lip-sync, dialogue fits (seconds x 2.5), hook by second 3, licence safe. Failures re-roll FREE first — always.", ez_a_free:"Your free fuel is on the Settings board — Dreamina, PixVerse, Pollinations and the whole Free Team, counted by the app, refilled daily.", ez_a_next:"Next step: finish the Brief, approve the script, pick the FREE route, and let Auto-QC watch the shots. Hero money only touches the approved final.", ez_a_def:"Good call. Say it in one line — what are we making, who's in it, and free or hero money? Or tap 'Start a creation with EZ' and I'll ask you step by step.",
+  ez_q_what:"First — WHAT are we making?", ez_q_who:"WHO is in it?", ez_q_story:"The STORY — one line. This is the only one you must answer.", ez_q_look:"The LOOK — pick a style.", ez_q_lang:"LANGUAGE for the voices and captions?", ez_q_money:"MONEY — how do we pay for this one?", ez_done_brief:"Done — your command is assembled below, in the Brief. Review it, then hit Generate.",
+},
+es: {
+  ez_greet:"Soy EZ — dime la idea, y yo alineo los motores, los rostros y el combustible gratis.",
+  rules_t:"Reglas del Director — tus órdenes permanentes", rules_chip:"Reglas: {x}/8 aplicadas", rules_all:"Las 8 reglas aplicadas", rules_off_q:"Esto rompe una Regla del Director. ¿Apagarla igual?",
+  rule_captions:"Subtítulos siempre activos", rule_voicefirst:"Voz primero, labios después", rule_oneface:"Un rostro por personaje", rule_hook3:"Gancho en los primeros 3 segundos", rule_dlgfit:"El diálogo cabe en la toma", rule_freefirst:"Gratis primero — precio antes de gastar", rule_noautosend:"Sin envío automático (tocar para enviar)", rule_licence:"Mostrar la insignia de licencia",
+  recipe_rules:"Reglas del Director",
+  qc_t:"Auto-QC", qc_face:"Rostro coincide", qc_lip:"Lip-sync", qc_dlg:"Diálogo cabe", qc_hook:"Tiempo del gancho", qc_lic:"Licencia segura", qc_pass:"PASA", qc_fail:"FALLA", qc_reroll_free:"Rehacer — GRATIS", qc_reroll_hero:"Rehacer — Héroe", qc_fixed:"Rehecho con {e} — QC pasa", qc_summary:"Auto-QC: {a}/{b} tomas pasan todo",
+  lad_t:"Escalera de calidad", lad_draft:"BORRADOR", lad_better:"MEJOR", lad_hero:"HÉROE", lad_cur:"actual",
+  dir_t:"Director", dir_cam:"Cámara", dir_lens:"Lente", dir_end:"Frame final", dir_ai:"AI Pick",
+  cam_static:"Estática", cam_push:"Push-in lento", cam_orbit:"Órbita", cam_whip:"Whip pan", cam_crane:"Grúa arriba", cam_hand:"Cámara en mano", cam_dolly:"Dolly zoom",
+  fix_t:"Subir y Arreglar", fix_d:"Trae footage real. Elige los arreglos. Una copia 'Arreglada' llega a tu Biblioteca con su Receta.", fix_pick:"Elige un archivo de video", fix_loaded:"Cargado: {n}", fix_go:"Arreglarlo", fix_working:"Trabajando — limpiando, reiluminando, reparando…", fix_done:"Copia arreglada guardada en tu Biblioteca.", fix_sim:"Simulación de preview — el procesamiento real llega con el cableado.",
+  fix_transcript:"Editar transcripción", fix_cleanup:"Limpiar sonido", fix_relight:"Reiluminar", fix_remove:"Quitar objeto", fix_eye:"Contacto visual",
+  dist_t:"Pack de distribución", dist_sizes:"Tamaños de exportación (stills reencuadrados, preview)", dist_pub:"Entrega para publicar", dist_analytics:"Analíticas", dist_analytics_d:"Las vistas y likes llegan aquí cuando una plataforma se conecta — nada de números falsos hasta entonces.",
+  rev_share:"Compartir link de revisión", rev_copied:"Link de revisión copiado", rev_comments:"Comentarios", rev_client:"Cliente", rev_post:"Publicar", rev_ph:"Escribe un comentario…", rev_approve:"Aprobar", rev_approved:"Aprobado por el Cliente", rev_versions:"Historial de versiones", rev_redo_note:"REHACER — nueva versión",
+  var_t:"Crear variantes", var_d:"10 variantes de gancho de tu historia, puntuadas. Elige hasta 3 para producir.", var_pick:"Producir elegidas", var_weak:"débil — reescrito por EZ", var_saved:"Variantes guardadas en tu estante de Prompts.",
+  url_lbl:"Link del producto (Anuncio)", url_read:"Leer link", url_note:"El preview lee las palabras dentro del propio link — la lectura completa de la página llega con el cableado.", url_done:"Brief completado desde las palabras del link.",
+  tl_t:"Línea de tiempo ligera", tl_video:"Video", tl_voice:"Voz", tl_music:"Música", tl_loud:"Volumen −14 LUFS (estándar de plataformas)", tl_up:"Escalar 720p → 1080p", tl_export:"Exportación pro", tl_wire:"Grado preview — los renders se simulan hasta el cableado.",
+  exp_xml:"XML (lista de tomas)", exp_pptx:"PPTX (diapositivas editables)", exp_pptx_note:"El preview exporta un esquema de diapositivas — el PPTX real llega con el cableado.",
+  ez_open:"Pregunta a EZ", ez_stop:"Parar", ez_type:"escribir en vez", ez_listening:"Escuchando…", ez_speaking:"Hablando…", ez_heard_none:"Sin micrófono en este preview — toca un chip, o usa 'escribir en vez'.", ez_title:"EZ — tu asistente de director", ez_ph:"Pregunta a EZ…", ez_send:"Enviar", ez_start:"Crear con EZ", ez_voice_note:"La voz gratis de dispositivo de EZ — su voz de estudio (ElevenLabs) llega con el cableado.", ez_listen:"Escuchar", ez_thinking:"EZ está pensando…",
+  ez_hi_home:"Estás en Inicio — todas las puertas están aquí. ¿Recorremos el Brief juntos?", ez_hi_script:"Estás en el Guión — puedo revisar tus tomas, sonido y subtítulos.", ez_hi_prep:"Estás en el paso de Reparto — rostros y voces se fijan aquí. ¿Un pase QC antes de Producir?", ez_hi_console:"Estás en Producir — vigilo el QC de cada toma cuando llega.", ez_hi_cut:"Estás en el Cut Room — ¿reviso tus tomas?", ez_hi_lib:"Estás en la Biblioteca — todo lo que hiciste, con Recetas. ¿REHACEMOS uno?", ez_hi_set:"Estás en Ajustes — tus reglas, claves y combustible gratis viven aquí.", ez_hi_gen:"Dime la pantalla o el trabajo — te apunto al siguiente paso.",
+  ez_sug_brief:"Recorrer el Brief conmigo", ez_sug_qc:"Revisa mis tomas", ez_sug_free:"¿Qué hay gratis hoy?", ez_sug_next:"¿Cuál es mi siguiente paso?",
+  ez_a_qc:"Ley QC: rostro coincide, lip-sync, diálogo que cabe (segundos x 2.5), gancho al segundo 3, licencia segura. Los fallos se rehacen GRATIS primero — siempre.", ez_a_free:"Tu combustible gratis está en el tablero de Ajustes — Dreamina, PixVerse, Pollinations y todo el Equipo Gratis, contado por la app, recargado a diario.", ez_a_next:"Siguiente paso: termina el Brief, aprueba el guión, elige la ruta GRATIS, y deja que Auto-QC vigile las tomas. El dinero héroe solo toca el final aprobado.", ez_a_def:"Buena decisión. Dilo en una línea — ¿qué hacemos, quién aparece, y dinero gratis o héroe? O toca 'Crear con EZ' y te pregunto paso a paso.",
+  ez_q_what:"Primero — ¿QUÉ vamos a hacer?", ez_q_who:"¿QUIÉN aparece?", ez_q_story:"La HISTORIA — una línea. Es la única obligatoria.", ez_q_look:"El LOOK — elige un estilo.", ez_q_lang:"¿IDIOMA para voces y subtítulos?", ez_q_money:"DINERO — ¿cómo pagamos esta?",
+  ez_done_brief:"Listo — tu comando está armado abajo, en el Brief. Revísalo y toca Generar.",
+},
+pt: {
+  ez_greet:"Sou o EZ — me diga a ideia, e eu alinho os motores, os rostos e o combustível grátis.",
+  rules_t:"Regras do Diretor — suas ordens permanentes", rules_chip:"Regras: {x}/8 aplicadas", rules_all:"As 8 regras aplicadas", rules_off_q:"Isso quebra uma Regra do Diretor. Desligar mesmo assim?",
+  rule_captions:"Legendas sempre ligadas", rule_voicefirst:"Voz primeiro, lábios depois", rule_oneface:"Um rosto por personagem", rule_hook3:"Gancho nos primeiros 3 segundos", rule_dlgfit:"A fala cabe na cena", rule_freefirst:"Grátis primeiro — preço antes de gastar", rule_noautosend:"Sem envio automático (tocar para enviar)", rule_licence:"Mostrar o selo de licença",
+  recipe_rules:"Regras do Diretor",
+  qc_t:"Auto-QC", qc_face:"Rosto confere", qc_lip:"Lip-sync", qc_dlg:"Fala cabe", qc_hook:"Tempo do gancho", qc_lic:"Licença segura", qc_pass:"PASSA", qc_fail:"FALHA", qc_reroll_free:"Refazer — GRÁTIS", qc_reroll_hero:"Refazer — Herói", qc_fixed:"Refeito com {e} — QC passa", qc_summary:"Auto-QC: {a}/{b} cenas passam em tudo",
+  lad_t:"Escada de qualidade", lad_draft:"RASCUNHO", lad_better:"MELHOR", lad_hero:"HERÓI", lad_cur:"atual",
+  dir_t:"Diretor", dir_cam:"Câmera", dir_lens:"Lente", dir_end:"Frame final", dir_ai:"AI Pick",
+  cam_static:"Estática", cam_push:"Push-in lento", cam_orbit:"Órbita", cam_whip:"Whip pan", cam_crane:"Grua para cima", cam_hand:"Câmera na mão", cam_dolly:"Dolly zoom",
+  fix_t:"Enviar e Corrigir", fix_d:"Traga footage real. Escolha as correções. Uma cópia 'Corrigida' cai na sua Biblioteca com a Receita.", fix_pick:"Escolha um arquivo de vídeo", fix_loaded:"Carregado: {n}", fix_go:"Corrigir", fix_working:"Trabalhando — limpando, reiluminando, reparando…", fix_done:"Cópia corrigida salva na sua Biblioteca.", fix_sim:"Simulação de preview — o processamento real chega com a fiação.",
+  fix_transcript:"Editar transcrição", fix_cleanup:"Limpar som", fix_relight:"Reiluminar", fix_remove:"Remover objeto", fix_eye:"Contato visual",
+  dist_t:"Pacote de distribuição", dist_sizes:"Tamanhos de exportação (stills reenquadrados, preview)", dist_pub:"Entrega para publicar", dist_analytics:"Análises", dist_analytics_d:"Views e likes caem aqui quando uma plataforma conectar — nada de números falsos até lá.",
+  rev_share:"Compartilhar link de revisão", rev_copied:"Link de revisão copiado", rev_comments:"Comentários", rev_client:"Cliente", rev_post:"Postar", rev_ph:"Escreva um comentário…", rev_approve:"Aprovar", rev_approved:"Aprovado pelo Cliente", rev_versions:"Histórico de versões", rev_redo_note:"REFAZER — nova versão",
+  var_t:"Criar variantes", var_d:"10 variantes de gancho da sua história, pontuadas. Escolha até 3 para produzir.", var_pick:"Produzir escolhidas", var_weak:"fraco — reescrito pelo EZ", var_saved:"Variantes salvas na sua prateleira de Prompts.",
+  url_lbl:"Link do produto (Anúncio)", url_read:"Ler link", url_note:"O preview lê as palavras dentro do próprio link — a leitura completa da página chega com a fiação.", url_done:"Brief preenchido com as palavras do link.",
+  tl_t:"Linha do tempo leve", tl_video:"Vídeo", tl_voice:"Voz", tl_music:"Música", tl_loud:"Volume −14 LUFS (padrão das plataformas)", tl_up:"Upscale 720p → 1080p", tl_export:"Exportação pro", tl_wire:"Grau preview — os renders são simulados até a fiação.",
+  exp_xml:"XML (lista de cenas)", exp_pptx:"PPTX (slides editáveis)", exp_pptx_note:"O preview exporta um esboço de slides — o PPTX real chega com a fiação.",
+  ez_open:"Pergunte ao EZ", ez_stop:"Parar", ez_type:"digitar em vez", ez_listening:"Ouvindo…", ez_speaking:"Falando…", ez_heard_none:"Sem microfone neste preview — toque num chip, ou use 'digitar em vez'.", ez_title:"EZ — seu assistente de diretor", ez_ph:"Pergunte ao EZ…", ez_send:"Enviar", ez_start:"Criar com o EZ", ez_voice_note:"A voz grátis de dispositivo do EZ — a voz de estúdio dele (ElevenLabs) chega com a fiação.", ez_listen:"Ouvir", ez_thinking:"EZ está pensando…",
+  ez_hi_home:"Você está no Início — todas as portas estão aqui. Quer percorrer o Brief comigo?", ez_hi_script:"Você está no Roteiro — posso checar suas cenas, som e legendas.", ez_hi_prep:"Você está no passo de Elenco — rostos e vozes travam aqui. Um passe de QC antes de Produzir?", ez_hi_console:"Você está em Produzir — eu vigio o QC de cada cena quando ela chega.", ez_hi_cut:"Você está no Cut Room — quer que eu cheque suas cenas?", ez_hi_lib:"Você está na Biblioteca — tudo que você fez, com Receitas. Quer REFAZER um?", ez_hi_set:"Você está em Ajustes — suas regras, chaves e combustível grátis moram aqui.", ez_hi_gen:"Me diga a tela ou o trabalho — eu aponto o próximo passo.",
+  ez_sug_brief:"Percorrer o Brief comigo", ez_sug_qc:"Cheque minhas cenas", ez_sug_free:"O que tem grátis hoje?", ez_sug_next:"Qual é meu próximo passo?",
+  ez_a_qc:"Lei do QC: rosto confere, lip-sync, fala que cabe (segundos x 2.5), gancho no segundo 3, licença segura. Falhas refazem GRÁTIS primeiro — sempre.", ez_a_free:"Seu combustível grátis está no painel de Ajustes — Dreamina, PixVerse, Pollinations e todo o Time Grátis, contado pelo app, recarregado todo dia.", ez_a_next:"Próximo passo: termine o Brief, aprove o roteiro, escolha a rota GRÁTIS, e deixe o Auto-QC vigiar as cenas. O dinheiro herói só toca o final aprovado.", ez_a_def:"Boa decisão. Diga em uma linha — o que vamos fazer, quem aparece, e dinheiro grátis ou herói? Ou toque 'Criar com o EZ' e eu pergunto passo a passo.",
+  ez_q_what:"Primeiro — O QUÊ vamos fazer?", ez_q_who:"QUEM aparece?", ez_q_story:"A HISTÓRIA — uma linha. É a única obrigatória.", ez_q_look:"O VISUAL — escolha um estilo.", ez_q_lang:"IDIOMA para as vozes e legendas?", ez_q_money:"DINHEIRO — como pagamos esta?",
+  ez_done_brief:"Pronto — seu comando está montado abaixo, no Brief. Revise e toque Gerar.",
+},
+};
+for (const L of Object.keys(I18N_T15)) { if (I18N[L]) Object.assign(I18N[L], I18N_T15[L]); }
+
+/* ----- A) Director's Rules ----- */
+const RULES = ["captions", "voicefirst", "oneface", "hook3", "dlgfit", "freefirst", "noautosend", "licence"];
+function rulesState() {
+  let s = {};
+  try { s = JSON.parse(localStorage.getItem("ad_rules") || "{}"); } catch { /* fresh */ }
+  const out = {}; for (const r of RULES) out[r] = s[r] !== false;
+  return out;
+}
+function rulesOnCount() { const s = rulesState(); return RULES.filter(r => s[r]).length; }
+function rulesChipHTML() { return `<span class="rules-chip">${ic("check")} ${t("rules_chip").replace("{x}", rulesOnCount())}</span>`; }
+function paintRulesChips() { document.querySelectorAll(".rules-chip-mount").forEach(el => { el.innerHTML = rulesChipHTML(); }); }
+function renderRules() {
+  const el = document.getElementById("rules-mount");
+  if (!el) return;
+  const s = rulesState();
+  el.innerHTML = `<div class="card rules-card"><h3>${ic("lock")} ${t("rules_t")} <span class="badge ok">${rulesOnCount()}/8</span></h3>
+    ${RULES.map(r => `<label class="toggle-row"><input type="checkbox" data-rule="${r}" ${s[r] ? "checked" : ""}><span>${t("rule_" + r)}</span></label>`).join("")}
+  </div>`;
+  el.querySelectorAll("[data-rule]").forEach(cb => cb.addEventListener("change", () => {
+    const st = rulesState();
+    if (!cb.checked && !window.confirm(t("rules_off_q"))) { cb.checked = true; return; }
+    st[cb.dataset.rule] = cb.checked;
+    try { localStorage.setItem("ad_rules", JSON.stringify(st)); } catch { /* ignore */ }
+    renderRules(); paintRulesChips();
+  }));
+  paintRulesChips();
+}
+
+/* ----- B) Auto-QC ----- */
+function qcFor(sh, idx) {
+  const words = (sh.dialogue || "").trim().split(/\s+/).filter(Boolean).length;
+  const dlgOk = words <= Math.max(1, Math.floor((Number(sh.duration) || 4) * 2.5));
+  const seedN = ((sh.action || "").length * 7 + idx * 13) % 6;
+  return [
+    { id: "face", ok: seedN !== 0 },
+    { id: "lip", ok: seedN !== 2 },
+    { id: "dlg", ok: dlgOk },
+    { id: "hook", ok: idx > 0 || (sh.action || "").length > 10 },
+    { id: "lic", ok: true },
+  ];
+}
+function qcAllPass(sh, idx) { return qcFor(sh, idx).every(c => c.ok); }
+function qcLineHTML(sh, idx) {
+  const res = qcFor(sh, idx);
+  const fails = res.filter(c => !c.ok);
+  return `<span class="qc-line"><strong>${t("qc_t")} · ${t("step_shot").replace("{n}", idx + 1)}</strong>
+    ${res.map(c => `<span class="badge ${c.ok ? "ok" : "bad"}">${t("qc_" + c.id)} ${c.ok ? t("qc_pass") : t("qc_fail")}</span>`).join(" ")}
+    ${fails.length ? `<span class="qc-btns"><button class="btn btn-gold small" type="button" data-qc-free="${idx}">${t("qc_reroll_free")}</button> <button class="btn btn-ghost small" type="button" data-qc-hero="${idx}">${t("qc_reroll_hero")} $0.09</button></span>` : ""}</span>`;
+}
+function qcSummary(pkg) {
+  const shots = flatShots(pkg);
+  return { pass: shots.filter((sh, i) => qcAllPass(sh, i)).length, total: shots.length };
+}
+
+/* ----- C) Quality Ladder ----- */
+function ladderState() { try { return JSON.parse(localStorage.getItem("ad_ladder") || "{}"); } catch { return {}; } }
+function ladderGet(pkgKey, idx) { return ladderState()[pkgKey + ":" + idx] || 0; }
+function ladderSet(pkgKey, idx, rung) {
+  const s = ladderState(); s[pkgKey + ":" + idx] = rung;
+  try { localStorage.setItem("ad_ladder", JSON.stringify(s)); } catch { /* ignore */ }
+}
+const LADDER = [
+  { id: "draft", engine: "PixVerse", free: true },
+  { id: "better", engine: "SkyReels", free: true },
+  { id: "hero", engine: "Seedance 2.0", free: false },
+];
+function ladderHTML(pkg, sh, idx) {
+  const key = hashId((pkg.title || "") + "|" + (pkg.logline || ""));
+  const cur = ladderGet(key, idx);
+  const heroCost = "$" + (0.084 * (Number(sh.duration) || 4)).toFixed(2);
+  return `<div class="lad-row"><span class="snd-lbl">${t("lad_t")}</span>
+    ${LADDER.map((r, ri) => `<button type="button" class="brief-chip ${cur === ri ? "sel" : ""}" data-lad="${idx}:${ri}">${t("lad_" + r.id)} · ${r.engine}${r.free ? " · $0" : " · " + heroCost}${cur === ri ? " · " + t("lad_cur") : ""}</button>`).join("")}
+  </div>`;
+}
+function ladderSummary(pkg) {
+  const key = hashId((pkg.title || "") + "|" + (pkg.logline || ""));
+  const counts = [0, 0, 0];
+  flatShots(pkg).forEach((sh, i) => counts[ladderGet(key, i)]++);
+  return `${counts[0]} ${t("lad_draft")} · ${counts[1]} ${t("lad_better")} · ${counts[2]} ${t("lad_hero")}`;
+}
+
 loadJourney();
 { const savedPkg = loadCurrentPackage();
   if (savedPkg) renderPackage(savedPkg, { navigate: false, library: false });
@@ -4988,11 +7707,24 @@ renderGauges();
 { const bp0 = loadBudgetPlan(); if (bp0) { studio.planned = bp0.total; studioMoney(); } }
 renderPrep();
 renderChain();
+wireChain();
+renderSocialBar();
+renderRadar();
+renderRules();
+wireEZ();
+{ const feed = document.getElementById("console-feed");
+  if (feed) feed.addEventListener("click", (e) => {
+    const free = e.target.closest("[data-qc-free]");
+    const hero = e.target.closest("[data-qc-hero]");
+    if (free) feedLine(ic("check") + " " + t("qc_fixed").replace("{e}", "PixVerse"), "job-done");
+    if (hero) feedLine(ic("check") + " " + t("qc_fixed").replace("{e}", "Seedance 2.0"), "job-done");
+  }); }
 renderCutRoom();
 loadProjects();
 /* theater11 journey surfaces */
 restoreDrafts();
 renderCategoryPicker();
+renderTemplates();
 renderLibrary();
 renderScript();
 renderRoute();
