@@ -77,7 +77,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=theater24">
+<link rel="stylesheet" href="styles.css?v=theater25">
 </head>
 <body>
 
@@ -190,9 +190,19 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
     <div class="row gap wrap">
       <button id="home-enhance" class="btn btn-ghost" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5.5 18.5 8.7-8.7"/><path d="M17.2 3.4l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8.8-2.1Z"/><path d="M20.6 12.4l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5.5-1.3Z"/></svg> <span data-i18n="enhance_btn">Enhance my prompt</span></button>
       <button id="home-save" class="btn btn-ghost" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.8v10.4"/><path d="m7.4 10.4 4.6 4.6 4.6-4.6"/><path d="M4.5 15.5v3A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-3"/></svg> <span data-i18n="save_prompt">Save prompt</span></button>
+      <button id="home-copy" class="btn btn-ghost" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11.5" height="11.5" rx="2"/><path d="M5.5 15H5A1.8 1.8 0 0 1 3.2 13.2V5A1.8 1.8 0 0 1 5 3.2h7.8A1.8 1.8 0 0 1 14.6 5v.5"/></svg> <span data-i18n="copy">Copy</span></button>
       <span class="hint" id="home-save-status"></span>
     </div>
     <div id="enhance-card"></div>
+
+    <!-- theater25 STEP 1: MAKE IDEAS — EZ offers exactly TWO angles
+         on his prompt plus the standing "Use my own" door. One tap on
+         Vai, EZ takes the recommended idea straight to the script. -->
+    <div class="row gap wrap" style="margin-top:12px">
+      <button id="make-ideas" class="btn btn-gold" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 13.9 9.3 20 11.2l-6.1 1.9L12 19.2l-1.9-6.1L4 11.2l6.1-1.9L12 3.2Z"/><path d="M18.6 15.4l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7.7-1.9Z"/></svg> <span data-i18n="t25_make_ideas">Make ideas</span></button>
+      <span class="hint" id="vars-status"></span>
+    </div>
+    <div id="idea-variants"></div>
 
     <div class="row gap">
       <!-- Pass 2: wire real SpeechRecognition dictation with the red-word review gate. -->
@@ -294,6 +304,8 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
     <div id="hook-panel"></div>
     <div class="row gap wrap">
       <button class="btn btn-ghost" id="script-save" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.8v10.4"/><path d="m7.4 10.4 4.6 4.6 4.6-4.6"/><path d="M4.5 15.5v3A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-3"/></svg> <span data-i18n="script_save">Save script</span></button>
+      <button class="btn btn-ghost" id="script-copy" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11.5" height="11.5" rx="2"/><path d="M5.5 15H5A1.8 1.8 0 0 1 3.2 13.2V5A1.8 1.8 0 0 1 5 3.2h7.8A1.8 1.8 0 0 1 14.6 5v.5"/></svg> <span data-i18n="t25_copy_script">Copy full script</span></button>
+      <button class="btn btn-ghost" id="script-listen" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.3v5.4h3.4L12 18.6V5.4L7.4 9.3H4Z"/><path d="M15.3 9.8a3.4 3.4 0 0 1 0 4.4"/><path d="M17.8 7.3a7 7 0 0 1 0 9.4"/></svg> <span data-i18n="t25_listen">Listen — table read</span></button>
       <span class="hint" id="script-status"></span>
     </div>
     <button class="btn btn-gold big" id="script-continue" type="button"><span data-i18n="script_continue">Continue — Free or Paid</span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12h15"/><path d="m13.7 6.2 5.8 5.8-5.8 5.8"/></svg></button>
@@ -375,6 +387,8 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
   <section class="screen" id="screen-result">
     <h1 class="screen-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M7.5 4.5v15M16.5 4.5v15M3 9h4.5M3 15h4.5M16.5 9H21M16.5 15H21"/></svg> <span data-i18n="result_title">Your movie package</span></h1>
     <div id="result-banner" class="banner hidden"></div>
+    <!-- theater25 STEP 5: the Saved receipt + SEND hand-offs. -->
+    <div id="saved-panel"></div>
     <div id="result-body">
       <p class="hint" data-i18n="result_empty">No package yet. Write an idea on Home and tap AI Smart.</p>
     </div>
@@ -394,9 +408,16 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
   <section class="screen" id="screen-prep">
     <h1 class="screen-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M14.8 3.9 12 9.6M20 9.7l-6.2.6M18.9 17.4l-5.4-3.2M9.2 20.1 12 14.4M4 14.3l6.2-.6M5.1 6.6l5.4 3.2"/></svg> <span data-i18n="prep_title">Prep Room</span></h1>
     <p class="hero-sub" data-i18n="prep_sub">Easy Prompt reads the script and lists every photo this movie needs. Fill each slot once — the movie is built from YOUR photos, not imagination.</p>
+    <!-- theater25 refinements 3+4: THE DRAFT BOARD — Step 3's default
+         face. One sheet: characters, environment, floor plan,
+         storyboard cuts, palette, continuity, and Talk-to-EZ. -->
+    <div id="board-body"></div>
     <div id="prep-top"></div>
     <div id="prep-flash"></div>
     <div id="prep-summary"></div>
+    <!-- theater25 STEP 3: one photo card per script shot, pre-approved
+         by AI Pick + Auto-QC; CHANGE re-opens the 3-source fill. -->
+    <div id="scenes-body"></div>
     <div id="prep-slots" class="cards"></div>
 
     <h2 class="section-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="4.2" rx="1"/><path d="M5 8.2V18a1.8 1.8 0 0 0 1.8 1.8h10.4A1.8 1.8 0 0 0 19 18V8.2"/><path d="M10 12.6h4"/></svg> <span data-i18n="vault_title">Asset Vault</span></h2>
@@ -490,6 +511,11 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
         </div>
         <div id="done-extras"></div>
       </div>
+
+      <!-- theater25 STEP 4: the Preview panel — free draft first,
+           change panel (free first), versions strip, per-shot
+           SUPERPOWER upgrades and the big Approve. -->
+      <div id="preview-panel"></div>
 
       <div id="console-feed" class="console-feed">
         <p class="hint" data-i18n="console_empty">No jobs yet. Jobs appear here when a production runs.</p>
@@ -701,7 +727,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
   <button data-nav="settings" class="tab" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 19.5 7.5v9L12 20.8 4.5 16.5v-9L12 3.2Z"/><circle cx="12" cy="12" r="3.1"/></svg><span data-i18n="nav_settings">Settings</span></button>
 </nav>
 
-<script src="app.js?v=theater24"></script>
+<script src="app.js?v=theater25"></script>
 <div id="ez-menu" class="hidden" role="menu">
   <button type="button" id="ez-menu-help" data-i18n="ez_menu_help">How to move EZ</button>
   <button type="button" id="ez-menu-type" data-i18n="ez_menu_type">Type instead</button>

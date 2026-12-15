@@ -1564,7 +1564,7 @@ function applyLang() {
   document.documentElement.lang = LANG;
 }
 document.querySelectorAll(".lang-btn").forEach(b =>
-  b.addEventListener("click", () => { LANG = b.dataset.lang; localStorage.setItem("ad_lang", LANG); applyLang(); buildKeysList(); renderBridges(); renderFreeTeam(); renderStyle(); applyFreeMode(); renderGauges(); renderPrep(); renderChain(); renderCutRoom(); paintTheater(); renderCategoryPicker(); renderTemplates(); renderRoad(); renderContinue(); renderScript(); renderRoute(); renderLibrary(); renderImageResult(); renderConsoleFF(); renderFreeGaugeBoard(); }));
+  b.addEventListener("click", () => { LANG = b.dataset.lang; localStorage.setItem("ad_lang", LANG); applyLang(); buildKeysList(); renderBridges(); renderFreeTeam(); renderStyle(); applyFreeMode(); renderGauges(); renderPrep(); renderChain(); renderCutRoom(); paintTheater(); renderCategoryPicker(); renderTemplates(); renderRoad(); renderContinue(); renderScript(); renderRoute(); renderLibrary(); renderImageResult(); renderConsoleFF(); renderFreeGaugeBoard(); renderIdeaVars(); renderPreviewPanel(); renderSavedPanel(); }));
 
 /* ============================ NAV ============================ */
 let currentScreen = "home";
@@ -1716,7 +1716,7 @@ function renderPackage(pkg, opts = {}) {
       <p class="meta">${(pkg.beats || []).map((b, i) => `${i + 1}. ${esc(b)}`).join("<br>")}</p>
     </div>`, true)}
     ${accHTML("pkg-cast", t("acc_cast"), t("acc_cast_d"), `<div class="card"><p class="meta">${(pkg.characters || []).map(c => `<strong>${esc(c.name)}</strong> — ${esc(c.desc || "")}`).join("<br>")}</p></div>`, false)}
-    ${accHTML("pkg-shots", t("acc_shots"), t("acc_shots_d"), shots.map((sh, i) => `
+    ${accHTML("pkg-shots", t("acc_shots"), t("acc_shots_d"), `<div class="row gap" style="margin-bottom:8px"><button class="btn btn-ghost small" type="button" data-copy-allprompts>${ic("copy")} ${t("t25_copy_all_prompts")}</button></div>` + shots.map((sh, i) => `
       <div class="shot">
         <p><span class="lbl">Shot ${i + 1} · ${sh.scene || ""} · ${sh.duration || ""}s</span></p>
         <p>${sh.action || ""}</p>
@@ -1724,8 +1724,15 @@ function renderPackage(pkg, opts = {}) {
         <p><span class="lbl">Image</span> ${sh.image_prompt || ""}</p>
         <p><span class="lbl">Video</span> ${sh.video_prompt || ""}</p>
         <p><span class="lbl">Negative</span> ${sh.negative_prompt || ""}</p>
+        <div class="row gap"><button class="btn btn-ghost small" type="button" data-copy-pkgshot="${i}">${ic("copy")} ${t("copy")}</button></div>
       </div>`).join(""), false)}`;
   wirePkgControls(body);
+  body.querySelectorAll("[data-copy-pkgshot]").forEach(b => b.addEventListener("click", () => {
+    const sh = shots[Number(b.dataset.copyPkgshot)];
+    if (sh) copyTextOK(shotPromptsText(sh), b);
+  }));
+  const capAll = body.querySelector("[data-copy-allprompts]");
+  if (capAll) capAll.addEventListener("click", () => copyTextOK(shots.map((sh, i) => `Shot ${i + 1} · ${sh.scene || ""}\n${shotPromptsText(sh)}`).join("\n\n"), capAll));
   /* A new package re-opens the whole downstream flow: Prep Room slots,
      the Zero-Risk Gate on the Render button, the Chain map, the Cut Room. */
   cutState = null; cutSelectedPos = 0;
@@ -1747,6 +1754,7 @@ function renderPackage(pkg, opts = {}) {
     renderRoute();
     renderRoad();
     renderContinue();
+    renderSavedPanel();
     upsertProject();
   }
   if (opts.navigate !== false) go("result");
@@ -2579,7 +2587,7 @@ function buildSteps() {
   /* theater11: the steps follow the chosen ROUTE. FREE: every line is
      $0.00 and the providers are the free stack (bridge brains, Flow
      free credits, CosyVoice). PAID: the AI Pick engines, real cents. */
-  const free = journeyRoute() === "free";
+  const free = journeyRoute() === "free" || draftRun;
   const steps = [{ icon: "spark", label: t("step_script"), provider: free ? t("route_bridge_short") : "Claude", why: t("why_script"), cost: free ? 0 : 0.06, shot: -1 }];
   for (const c of (pkg.characters || [])) {
     if (c && c.name) steps.push({ icon: "mic", label: t("step_voice").replace("{name}", c.name), provider: free ? "Edge TTS" : "MiniMax", why: t("why_voice"), cost: free ? 0 : 0.04, shot: -1 });
@@ -2641,8 +2649,9 @@ function studioControls() {
   const da = $("console-done-actions");
   if (da) da.classList.toggle("hidden", studio.mode !== "done");
   renderDoneExtras();
-  if (studio.mode === "done" && journey.step !== "watch") {
-    journey.step = "watch"; saveJourney(); renderRoad(); renderContinue();
+  renderPreviewPanel();
+  if (studio.mode === "done" && journey.step !== "preview") {
+    journey.step = "preview"; saveJourney(); renderRoad(); renderContinue();
   }
   renderConsoleBadge();
 }
@@ -2824,6 +2833,7 @@ function tickStep() {
     if (currentPackage) { const qs = qcSummary(currentPackage); feedLine(ic("check") + " " + t("qc_summary").replace("{a}", qs.pass).replace("{b}", qs.total), "job-done"); }
     studioControls();
     saveVideoItem();
+    t25OnStudioDone();
     return;
   }
   const step = studio.steps[studio.idx];
@@ -2855,7 +2865,7 @@ function startDemo() {
   stopPlayback();
   studio.steps = buildSteps();
   studio.idx = 0; studio.spent = 0; studio.finished = 0; studio.pending = null;
-  studio.planned = journeyRoute() === "free" ? 0 : Math.max(
+  studio.planned = (journeyRoute() === "free" || draftRun) ? 0 : Math.max(
     studio.steps.reduce((a, s) => a + s.cost, 0),
     (loadBudgetPlan() || {}).total || 0);
   studio.mode = "running";
@@ -2932,6 +2942,7 @@ function applyChange() {
   $("studio-change-card").innerHTML = "";
   if (ch.est > 0) { studio.spent += ch.est; studio.planned += ch.est; studioMoney(); }
   feedLine(`${ic("edit")} <strong>${t("studio_change_applied")}</strong>: “${esc(ch.text)}” · ${money(ch.est)}`, "job-done");
+  snapshotVersion(t("t25_ver_change"));
   if (studio.mode === "paused" && studio.idx < studio.steps.length) resumeDemo();
 }
 function cancelChange() {
@@ -3446,6 +3457,8 @@ function renderPrep() {
      counts already include the AI photos. */
   renderPrepTop();
   ensureAiCast();
+  renderBoard();
+  renderScenes();
   renderPrepProduce();
   if (!wrap || !summary) return;
   if (!currentPackage) {
@@ -3476,6 +3489,7 @@ function renderPrep() {
       <p class="why">${esc(slotWhy(slot))}</p>
       ${asset ? `<img class="thumb" src="${asset.dataUrl}" alt="${esc(slot.name)}">` : ""}
       ${asset && asset.ai ? aiAssetHTML(asset) : ""}
+      ${slot.kind === "character" ? charOptsHTML(slot) : ""}
       ${link.voiceName ? `<p class="meta">${ic("mic")} ${t("pick_done").replace("{n}", esc(link.voiceName))}</p>` : ""}
       ${status === "weak" && asset ? `<ul class="warn-list">${(asset.quality.warnings || []).map(wk => `<li>${t(wk)}</li>`).join("")}</ul>` : ""}
       <div class="row gap wrap">
@@ -3554,6 +3568,13 @@ function renderPrep() {
   wrap.querySelectorAll("[data-slot-unskip]").forEach(b => b.addEventListener("click", () => {
     const s2 = prepState(); delete s2[b.dataset.slotUnskip];
     setPrepState(s2); refreshPrepUI();
+  }));
+  /* theater25 refinement: CHARACTER builds follow the Two-Ideas
+     rule too — two EZ portrait options per character; tapping one
+     makes it the slot's photo. "Use my own" is the upload above. */
+  wrap.querySelectorAll("[data-char-opt]").forEach(b => b.addEventListener("click", () => {
+    const slot = analyzePackage(currentPackage).find(s => s.id === b.dataset.charOpt);
+    if (slot) pickCharOption(slot, b.dataset.opt);
   }));
   wrap.querySelectorAll("[data-ai-upgrade]").forEach(b => b.addEventListener("click", () => {
     aiUpgradeArm = b.dataset.aiUpgrade; renderPrep();
@@ -3816,10 +3837,13 @@ function renderCutRoom() {
     <div id="cut-shots" class="cards"></div>
     <div class="row gap wrap" style="margin-top:14px">
       <button class="btn btn-gold" type="button" id="cut-save">${t("cut_save")}</button>
+      <button class="btn btn-ghost" type="button" id="cut-copy-caps">${ic("copy")} ${t("copy")} SRT</button>
       <span class="hint" id="cut-status"></span>
     </div>
     <p class="hint" style="margin-top:10px">${t("cut_note")}</p>`, true);
   wireTimeline();
+  const ccb = document.getElementById("cut-copy-caps");
+  if (ccb) ccb.addEventListener("click", () => copyTextOK(buildSRT(currentPackage), ccb));
   const wrap = document.getElementById("cut-shots");
   cutState.order.forEach((idx, pos) => {
     const sh = shots[idx];
@@ -4067,7 +4091,13 @@ function renderConsoleBadge() {
 
 /* ---------- the road (step-path bar) ---------- */
 const ROAD_SETS = {
-  video: ["prompt", "script", "route", "cast", "produce", "watch"],
+  /* theater25: THE 5-STEP ROAD (Rodrigo's architecture order,
+     2026-12-15) — the video creation road is exactly five stops:
+     Idea · Script · Scenes · Preview · Saved. Prompt = the idea he
+     types; Script = the second-by-second movie script built from
+     the chosen idea. The Free/Paid choice and the Cast room now live
+     INSIDE the road (route under Script, cast inside Scenes). */
+  video: ["idea", "script", "scenes", "preview", "saved"],
   photo: ["prompt", "enhance", "route", "result"],
   deck:  ["prompt", "enhance", "options", "result"],
   /* theater14: the new doors are one-room roads. */
@@ -4077,15 +4107,28 @@ const ROAD_SETS = {
   music: ["prompt", "result"],
 };
 const ROAD_ICONS = { prompt: "edit", script: "film", route: "money", cast: "user",
-  produce: "render", watch: "play", enhance: "wand", options: "sliders", result: "check" };
+  produce: "render", watch: "play", enhance: "wand", options: "sliders", result: "check",
+  idea: "spark", scenes: "camera", preview: "play", saved: "archive" };
 const ROAD_LABELS = { prompt: "road_prompt", script: "road_script", route: "road_route", cast: "road_cast",
-  produce: "road_produce", watch: "road_watch", enhance: "road_enhance", options: "road_options", result: "road_result" };
+  produce: "road_produce", watch: "road_watch", enhance: "road_enhance", options: "road_options", result: "road_result",
+  idea: "road_idea", scenes: "road_scenes", preview: "road_preview", saved: "road_saved" };
+/* theater25: legacy journey.step values (saved before the 5-step
+   road) read as their new stop. */
+const STEP_ALIAS = { prompt: "idea", enhance: "idea", route: "script", options: "script",
+  cast: "scenes", produce: "preview", watch: "preview", result: "saved" };
+const aliasStep = (s) => journeyMode() === "video" ? (STEP_ALIAS[s] || s) : s;
 const JOURNEY_SCREENS = ["home", "prompt-editor", "script", "route", "prep", "result", "console", "cutroom", "image", "deck-options", "deck"];
 let homePending = null;   // { original, enhanced } awaiting the owner's OK
 let pePending = false;    // Prompt Editor winner awaiting the owner's OK
 
 function roadStepDone(step) {
   switch (step) {
+    /* theater25 video stops */
+    case "idea": return Boolean(journey.ideaPick != null && journey.ideaPick !== -1 || journey.ideaOwn || (document.getElementById("idea-input") || {}).value?.trim() || hasUserPkg());
+    case "scenes": return hasUserPkg() && scenesAllApproved();
+    case "preview": return studio.mode === "done";
+    case "saved": return Boolean(journey.savedKey) && journey.savedKey === projectKey() && hasUserPkg();
+    /* shared + other roads */
     case "prompt": return Boolean((document.getElementById("idea-input") || {}).value?.trim() || savedPrompts().length || hasUserPkg() || deckState);
     case "enhance": return journey.enhancedOk === true;
     case "script": return hasUserPkg();
@@ -4099,6 +4142,18 @@ function roadStepDone(step) {
   }
 }
 function roadStepForScreen(s) {
+  if (journeyMode() === "video") {
+    /* theater25: the 5-step map. The Free/Paid screen lives under
+       Script; the Prep Room IS Scenes; Console + Cut Room are the
+       Preview; the Package screen is the Saved stop's home. */
+    switch (s) {
+      case "script": case "route": return "script";
+      case "prep": return "scenes";
+      case "console": case "cutroom": return "preview";
+      case "result": return "saved";
+      default: return "idea";
+    }
+  }
   switch (s) {
     case "script": return "script";
     case "route": return "route";
@@ -4108,12 +4163,19 @@ function roadStepForScreen(s) {
     case "image": case "deck": return "result";
     case "deck-options": return "options";
     case "result": return "script";
-    default: return (journeyMode() !== "video" && (homePending || pePending)) ? "enhance" : "prompt";
+    default: return (homePending || pePending) ? "enhance" : "prompt";
   }
 }
 function stepGo(step) {
   try { upsertProject(); } catch { /* board is best-effort */ }
+  step = aliasStep(step);
   switch (step) {
+    /* theater25 video stops */
+    case "idea": go("home"); break;
+    case "scenes": go("prep"); break;
+    case "preview": go("console"); break;
+    case "saved": go("result"); break;
+    /* shared + other roads */
     case "prompt": case "enhance": go("home"); break;
     case "script": if (currentPackage) go("script"); break;
     case "route": go("route"); break;
@@ -4161,7 +4223,7 @@ function renderContinue() {
     : mode === "photo" && currentImage ? currentImage.prompt
     : currentPackage ? currentPackage.title : "";
   if (!title) { wrap.innerHTML = ""; return; }
-  const stepName = t(ROAD_LABELS[journey.step] || "road_prompt");
+  const stepName = t(ROAD_LABELS[aliasStep(journey.step)] || "road_prompt");
   const ready = studio.mode === "done" && mode === "video";
   wrap.innerHTML = `<div class="card continue-card">
       <h3>${ic("render")} ${t("continue_t")}</h3>
@@ -4751,8 +4813,19 @@ async function generateVideoScript(from) {
 function renderScript() {
   const body = document.getElementById("script-body");
   if (!body) return;
-  if (!currentPackage || !hasUserPkg()) { body.innerHTML = `<p class="hint">${t("script_empty")}</p>`; renderHookPanel(); return; }
+  if (!currentPackage) { body.innerHTML = `<p class="hint">${t("script_empty")}</p>`; renderHookPanel(); return; }
   const pkg = currentPackage;
+  /* theater25 refinement 3: the BOARD face of the script screen —
+     renders for any current package (the sample included); the
+     second-by-second table below keeps its user-package gate. */
+  if (scriptFace === "board") {
+    body.innerHTML = `${faceToggleHTML()}${boardHTML(pkg)}`;
+    wireFaceToggle(body);
+    wireBoard(body);
+    renderHookPanel();
+    return;
+  }
+  if (!hasUserPkg()) { body.innerHTML = `${faceToggleHTML()}<p class="hint">${t("script_empty")}</p>`; wireFaceToggle(body); renderHookPanel(); return; }
   const shots = flatShots(pkg);
   const totalSecs = shots.reduce((a, s) => a + (Number(s.duration) || 0), 0);
   let n = 0;
@@ -4766,25 +4839,10 @@ function renderScript() {
       <p class="meta">${routeBadgeHTML()} <span class="badge gold">${esc(t("cat_" + (pkg.category || journey.category)))}</span> <span class="badge">${esc(pkg.aspect || catDef().aspect)}</span> <span class="badge">${shots.length} ${t("chain_shots_lbl")} · ${fmtDur(totalSecs)}</span></p>
       ${lastGenSimulated ? `<p class="hint">${t("sim_note")}</p>` : ""}
     </div>
-    ${(pkg.scenes || []).map((sc, si) => `
-      <div class="script-scene"><h3>${esc(sc.name || "")}</h3>
-      ${(sc.shots || []).map((sh, shi) => `
-        <div class="script-shot">
-          <p class="ss-lbl">${t("step_shot").replace("{n}", ++n)} · ${sh.duration || ""}s</p>
-          <textarea data-sa="${si}:${shi}" rows="2">${esc(sh.action || "")}</textarea>
-          <div class="dlg-row">${ic("chat")}<input type="text" data-sd="${si}:${shi}" value="${esc(sh.dialogue || "")}" placeholder="${t("script_dialogue_ph")}"></div>
-          ${soundLinesHTML(sh, si, shi)}
-          ${directorHTML(sh, si, shi)}
-          ${ladderHTML(pkg, sh, n - 1)}
-          <details class="ss-prompts"><summary>${t("script_prompts")}</summary>
-            <p><span class="lbl">Image</span> ${esc(sh.image_prompt || "")}</p>
-            <p><span class="lbl">Video</span> ${esc(sh.video_prompt || "")}</p>
-            <p><span class="lbl">Negative</span> ${esc(sh.negative_prompt || "")}</p>
-            <p><span class="lbl">Sound</span> ${esc(soundSummary(sh))}</p>
-          </details>
-        </div>`).join("")}
-      </div>`).join("")}
+    ${faceToggleHTML()}
+    ${scriptTableHTML(pkg)}
       ${captionsCardHTML()}`;
+  wireFaceToggle(body);
   body.querySelectorAll("[data-sa]").forEach(inp => inp.addEventListener("input", () => {
     const [si, shi] = inp.dataset.sa.split(":").map(Number);
     if (pkg.scenes[si] && pkg.scenes[si].shots[shi]) pkg.scenes[si].shots[shi].action = inp.value;
@@ -4823,10 +4881,49 @@ function renderScript() {
     try { localStorage.setItem("ad_cap_style", b.dataset.capStyle); } catch { /* ignore */ }
     renderScript();
   }));
+  /* theater25: the second-by-second table's own wiring — duration
+     edits re-time the whole table, the camera select feeds the
+     Director state, dialogue edits auto-save and re-check the
+     voice-fit flag live, and every row carries its Copy buttons. */
+  body.querySelectorAll("[data-sdur]").forEach(inp => inp.addEventListener("change", () => {
+    const [si, shi] = inp.dataset.sdur.split(":").map(Number);
+    const sh = pkg.scenes[si] && pkg.scenes[si].shots[shi];
+    if (!sh) return;
+    sh.duration = Math.max(1, Math.min(120, Number(inp.value) || 1));
+    persistCurrentPackage(); renderScript();
+  }));
+  body.querySelectorAll("[data-dircam]").forEach(sel => sel.addEventListener("change", () => {
+    const [si, shi] = sel.dataset.dircam.split(":").map(Number);
+    const sh = pkg.scenes[si] && pkg.scenes[si].shots[shi];
+    if (!sh) return;
+    sh.director = sh.director || { cam: "push", lens: "35mm", end: "AI Pick" };
+    sh.director.cam = sel.value;
+    applyDirector(sh); persistCurrentPackage();
+  }));
+  body.querySelectorAll("[data-sa]").forEach(inp => inp.addEventListener("input", () => persistCurrentPackage()));
+  body.querySelectorAll("[data-sd]").forEach(inp => inp.addEventListener("input", () => {
+    persistCurrentPackage();
+    const flag = body.querySelector(`[data-dflag="${inp.dataset.sd}"]`);
+    if (flag) paintDlgFlag(flag, inp.value, Number(inp.dataset.dur) || 0);
+    const st = document.getElementById("script-status");
+    if (st) st.textContent = t("t25_autosaved");
+  }));
+  body.querySelectorAll("[data-copy-dlg]").forEach(b => b.addEventListener("click", () => {
+    const [si, shi] = b.dataset.copyDlg.split(":").map(Number);
+    const sh = pkg.scenes[si] && pkg.scenes[si].shots[shi];
+    copyTextOK(sh ? (sh.dialogue || "") : "", b);
+  }));
+  body.querySelectorAll("[data-copy-shotprompts]").forEach(b => b.addEventListener("click", () => {
+    const [si, shi] = b.dataset.copyShotprompts.split(":").map(Number);
+    const sh = pkg.scenes[si] && pkg.scenes[si].shots[shi];
+    if (sh) copyTextOK(shotPromptsText(sh), b);
+  }));
   wirePkgControls(body);
   const srtB = document.getElementById("cap-srt"), vttB = document.getElementById("cap-vtt");
   if (srtB) srtB.addEventListener("click", () => downloadBlob(new Blob([buildSRT(pkg)], { type: "text/plain" }), slug(pkg.title) + ".srt"));
   if (vttB) vttB.addEventListener("click", () => downloadBlob(new Blob([buildVTT(pkg)], { type: "text/vtt" }), slug(pkg.title) + ".vtt"));
+  const capCopyB = document.getElementById("cap-copy");
+  if (capCopyB) capCopyB.addEventListener("click", () => copyTextOK(buildSRT(pkg), capCopyB));
   renderHookPanel();
 }
 
@@ -4890,6 +4987,7 @@ function captionsCardHTML() {
     <div class="row gap" style="margin-top:10px">
       <button class="btn btn-ghost small" type="button" id="cap-srt">${ic("save")} SRT</button>
       <button class="btn btn-ghost small" type="button" id="cap-vtt">${ic("save")} VTT</button>
+      <button class="btn btn-ghost small" type="button" id="cap-copy">${ic("copy")} ${t("copy")} SRT</button>
     </div></div>`;
 }
 function capTime(sec, vtt) {
@@ -5174,21 +5272,37 @@ function renderPrepProduce() {
   if (!el) return;
   if (!currentPackage) { el.innerHTML = ""; return; }
   const gate = computeGate();
+  /* theater25 improvement 4: on a paid route, until the free draft
+     exists, the Produce button itself promises the draft first. */
+  const draftFirst = journeyRoute() === "paid" && !draftState().done;
+  /* theater25 refinement 3: only a SAVED draft unlocks Make the
+     movie — and the button says why while it is locked. */
+  const dSaved = boardDraftSaved();
+  const canMake = gate.pass && dSaved;
   el.innerHTML = `<div class="prep-produce">
       <p class="meta" style="margin-bottom:8px">${routeBadgeHTML()}</p>
-      <button class="btn btn-gold big" type="button" id="prep-produce-btn" ${gate.pass ? "" : "disabled"}>${ic("render")} ${esc(produceLabel())}</button>
-      ${gate.pass ? "" : `<p class="hint" style="margin-top:8px">${ic("lock")} ${esc(t("gate_locked").replace("{names}", gate.blocking.join(", ")))}</p>`}
+      <button class="btn btn-gold big" type="button" id="prep-produce-btn" ${canMake ? "" : "disabled"}>${ic("render")} ${esc(draftFirst ? t("t25_draft_first_btn") : produceLabel())}</button>
+      ${!gate.pass ? `<p class="hint" style="margin-top:8px">${ic("lock")} ${esc(t("gate_locked").replace("{names}", gate.blocking.join(", ")))}</p>`
+        : !dSaved ? `<p class="hint" style="margin-top:8px">${ic("lock")} ${esc(t("t25b_save_first"))}</p>` : ""}
     </div>`;
   const b = document.getElementById("prep-produce-btn");
   if (b) b.addEventListener("click", () => startProduction());
 }
 function startProduction() {
   if (!currentPackage) { go("home"); return; }
+  /* theater25 refinement 3: the saved-draft lock, enforced here too
+     (the Produce button is disabled in this state; this is the
+     safety net for every other road into production). */
+  if (!boardDraftSaved()) { prepFlash = t("t25b_save_first"); renderPrep(); go("prep"); return; }
   /* theater13: a FREE-route production is a free video draft —
      PixVerse's daily shelf pays for it in the preview's count
      (10 credits ≈ a typical draft clip), counted by this app. */
   if (journeyRoute() === "free") freeUse("pixverse", 10);
-  journey.step = "produce";
+  /* theater25 improvement 4: FREE DRAFT FIRST — the first production
+     of a project is always the PLAN 1 free draft, even on a paid
+     route. draftRun makes the demo engine price every step $0. */
+  if (!draftState().done) draftRun = true;
+  journey.step = "preview";
   saveJourney(); renderRoad();
   go("console");
   startDemo();
@@ -5478,6 +5592,16 @@ document.getElementById("script-save").addEventListener("click", () => {
   const st = document.getElementById("script-status");
   if (st) st.innerHTML = ic("check") + " " + t("script_saved");
 });
+/* theater25 static buttons: copy the idea, make the two idea
+   options, copy the full script, and the table read. */
+document.getElementById("home-copy").addEventListener("click", (e) => {
+  copyTextOK(document.getElementById("idea-input").value || "", e.currentTarget);
+});
+document.getElementById("make-ideas").addEventListener("click", makeIdeaVariations);
+document.getElementById("script-copy").addEventListener("click", (e) => {
+  if (currentPackage) copyTextOK(scriptText(currentPackage), e.currentTarget);
+});
+document.getElementById("script-listen").addEventListener("click", toggleTableRead);
 document.getElementById("script-continue").addEventListener("click", () => {
   journey.step = "route"; saveJourney();
   renderRoute(); go("route");
@@ -6305,7 +6429,12 @@ function renderBrief() {
   const d = door();
   const classic = [document.getElementById("idea-input"), document.querySelector('label[for="idea-input"]'),
     document.querySelector("#home-enhance") && document.querySelector("#home-enhance").closest(".row"),
-    document.querySelector("#mic-btn") && document.querySelector("#mic-btn").closest(".row")];
+    document.querySelector("#mic-btn") && document.querySelector("#mic-btn").closest(".row"),
+    /* theater25: Make Ideas + the variation cards belong to the
+       classic face — they hide and return with the idea box. */
+    document.querySelector("#make-ideas") && document.querySelector("#make-ideas").closest(".row"),
+    document.getElementById("idea-variants"),
+    document.querySelector("#home-save") && document.querySelector("#home-save").closest(".row")];
   if (!BRIEF_DOORS.includes(d)) { wrap.innerHTML = ""; classic.forEach(el => { if (el) el.style.display = ""; }); return; }
   if (briefMode(d) !== "brief") {
     wrap.innerHTML = `<div class="brief-bar"><button class="btn btn-ghost small" type="button" id="brief-open">${ic("edit")} ${t("brief_reopen")}</button></div>`;
@@ -7078,6 +7207,11 @@ function recipeRows(rec) {
       rows.push([t("cap_pack"), `${(rec.captions && rec.captions.style) || capStyle()} · ${(rec.captions && rec.captions.lang) || LANG} · SRT + VTT`]);
       const snd = flatShots(pkg).slice(0, 4).map((sh, i) => `${t("step_shot").replace("{n}", i + 1)}: ${soundSummary(sh)}`).join(" | ");
       if (snd) rows.push([t("snd_t"), snd]);
+      /* theater25: every scene's fill source rides the Recipe —
+         a motion reference is named as the movement to follow. */
+      if (Array.isArray(rec.sceneSrc) && rec.sceneSrc.length) {
+        rows.push([t("t25_scenes_t"), rec.sceneSrc.map(s => `${t("step_shot").replace("{n}", s.shot + 1)}: ${s.src === "motion" ? `${t("t25_src_motion")} — ${s.motion || ""}` : s.src === "photo" ? t("t25_src_photo") : t("t25_src_ai")}`).join(" | ")]);
+      }
     }
   } else if (rec.kind === "music" || rec.kind === "sfx") {
     rows.push([t("recipe_engines"), rec.engine || ""]);
@@ -7109,9 +7243,13 @@ function recipeRows(rec) {
 function openRecipe(rec) {
   openSheet(`<h3>${ic("film")} ${t("recipe_t")} — ${esc(rec.title || "")}</h3>
     ${recipeRows(rec).map(([k, v]) => `<div class="route-line"><span>${esc(k)}</span></div><p class="lib-text">${esc(v)}</p>`).join("")}
+    <div class="row gap"><button class="btn btn-ghost small" type="button" id="recipe-copy">${ic("copy")} ${t("copy")} ${t("recipe_t")}</button></div>
     ${reviewHTML(rec)}
     <div class="row gap"><button class="btn btn-gold small" type="button" data-close>${t("studio_cancel") === "Cancel" ? "Close" : t("studio_cancel")}</button></div>`);
   wireReview(rec);
+  const rc = document.getElementById("recipe-copy");
+  if (rc) rc.addEventListener("click", () => copyTextOK(
+    `${t("recipe_t")} — ${rec.title || ""}\n` + recipeRows(rec).map(([k, v]) => `${k}: ${v}`).join("\n"), rc));
 }
 function redoItem(rec) {
   if (!rec) return;
@@ -8637,6 +8775,1394 @@ function ladderSummary(pkg) {
   return `${counts[0]} ${t("lad_draft")} · ${counts[1]} ${t("lad_better")} · ${counts[2]} ${t("lad_hero")}`;
 }
 
+/* ==================== THEATER25 — THE 5-STEP ROAD ====================
+   Rodrigo's architecture order (2026-12-15 08:17 EST) + the 08:21
+   refinements + EBai's approved improvements. The video road is
+   exactly five stops: IDEA → SCRIPT → SCENES → PREVIEW → SAVED.
+   PROMPT = the idea he types or dictates. SCRIPT = the
+   second-by-second, shot-by-shot movie script built from the
+   CHOSEN idea. Two different things; the road teaches it by shape.
+   Laws held: the TWO-IDEAS RULE (exactly two AI options + the
+   standing "Use my own" door — Step 1 ideas, Step 3 scenes,
+   character builds), scenes PRE-APPROVED by AI Pick + Auto-QC
+   (touch exceptions only), FREE DRAFT FIRST in Preview, a version
+   snapshot on every Preview change, Copy + Save everywhere, and
+   Step 5 ends with SEND. FREE MODE default, EZ, naming and the
+   EN/ES/PT parity are untouched. */
+
+ICONS.copy = '<rect x="9" y="9" width="11.5" height="11.5" rx="2"/><path d="M5.5 15H5A1.8 1.8 0 0 1 3.2 13.2V5A1.8 1.8 0 0 1 5 3.2h7.8A1.8 1.8 0 0 1 14.6 5v.5"/>';
+
+const I18N_T25 = {
+en: {
+  road_idea: "Idea", road_scenes: "Scenes", road_preview: "Preview", road_saved: "Saved",
+  step1_t: "Idea", step1_d: "Type or dictate the idea. EZ offers two angles — or use your own.",
+  step2_t: "Script", step2_d: "The second-by-second script, shot by shot. Edit any line; it auto-saves.",
+  step3_t: "Scenes", step3_d: "One photo per shot — already approved. Change only what you don't like.",
+  step4_t: "Preview", step4_d: "Watch the free draft first. Approve it, then upgrade only the shots you love.",
+  step5_t: "Saved", step5_d: "Everything lands in your Library with its Recipe — ready to send.",
+  copied_ok: "Copied ✓",
+  t25_make_ideas: "Make ideas",
+  t25_vars_need: "Write your idea first — then EZ makes the two options.",
+  t25_var_hook: "The Hook Cut",
+  t25_var_hook_p: "{x} — told backwards from its most shocking moment, so the first 3 seconds grab and never let go.",
+  t25_var_heart: "The Heart Cut",
+  t25_var_heart_p: "{x} — told through the feeling underneath: one person, one change, and an ending that stays with you.",
+  t25_own: "Use my own",
+  t25_own_d: "Build exactly what I wrote — no EZ angle.",
+  t25_choose: "Choose", t25_chosen: "Chosen",
+  t25_vai: "Vai, EZ",
+  t25_vai_d: "Take EZ's pick and build the script now",
+  t25_copy_script: "Copy full script",
+  t25_listen: "Listen — table read",
+  t25_autosaved: "Autosaved",
+  t25_col_time: "Time", t25_col_shot: "Shot", t25_col_dialogue: "Dialogue", t25_col_camera: "Camera", t25_col_sound: "Sound",
+  t25_more: "More — lens, sound, quality, prompts",
+  t25_dlg_flag: "Too long for the voice — {w} words in {s}s (max {m})",
+  t25_scenes_t: "Step 3 — Scenes",
+  t25_scenes_d: "AI Pick already filled every scene and Auto-QC approved it. Touch only what you want to change.",
+  t25_approved: "Approved", t25_not_approved: "Not approved yet", t25_qc_pass: "Auto-QC pass",
+  t25_change: "Change",
+  t25_src_ai: "AI Pick", t25_src_photo: "My photo", t25_src_motion: "Motion video",
+  t25_fill_t: "Fill this scene",
+  t25_pick_lib: "Pick from Library", t25_upload_photo: "Upload photo",
+  t25_motion_d: "Attach a short video — its movement is what this scene will follow.",
+  t25_motion_attach: "Attach video",
+  t25_motion_set: "Shot {n} will follow the movement in {name}",
+  t25_ai_ideas: "AI ideas", t25_opt: "Option",
+  t25_continue_preview: "Continue — Preview",
+  t25_warn_unapproved: "{n} scene(s) not approved yet — you can still produce.",
+  t25_char_opts: "EZ options",
+  t25_preview_t: "Step 4 — Preview",
+  t25_draft_card: "PLAN 1 — Free Draft",
+  t25_draft_d: "The first preview is always the free draft — $0 — even on a paid project. Approve the content first; pay only to upgrade shots you love.",
+  t25_draft_first_btn: "Produce — FREE draft first (PLAN 1)",
+  t25_need_run: "Run the production to see the preview here.",
+  t25_approve_draft: "Approve the draft", t25_draft_approved: "Draft approved",
+  t25_change_t: "Change something",
+  t25_change_free: "FREE first: change a scene photo, re-cut or re-caption — $0.",
+  t25_change_paid: "Changes inside this paid video: FREE first — re-edits don't re-charge",
+  t25_change_scene: "Change a scene photo",
+  t25_touchups: "Final touch-ups — Cut Room",
+  t25_versions: "Versions",
+  t25_versions_d: "Every change snapshots a version. Tap one to bring it back.",
+  t25_ver_production: "Production", t25_ver_change: "Change", t25_ver_before_restore: "Before restore",
+  t25_restored: "Restored V{v}",
+  t25_upg_t: "SUPERPOWER upgrades — PLAN 3",
+  t25_upg_shot: "Upgrade this shot — PLAN 3",
+  t25_upg_film: "Upgrade the whole film — PLAN 3",
+  t25_upgraded: "Upgraded",
+  t25_approve: "Approve — save everything",
+  t25_motion_ref: "Shot {n} follows the movement in {name}",
+  t25_saved_t: "Saved",
+  t25_saved_d: "Everything is in your Library, each piece with its Recipe.",
+  t25_went_video: "Finished movie", t25_went_script: "Script", t25_went_prompts: "Idea + prompt",
+  t25_went_photos: "{n} scene photos",
+  t25_open_lib: "Open Library",
+  t25_not_saved: "Not saved yet",
+  t25_not_saved_d: "Approve in Preview (Step 4) and the movie, script, prompt and scene photos land in your Library automatically.",
+  t25_go_preview: "Go to Preview",
+  t25_send: "Send",
+  t25_copy_all_prompts: "Copy all prompts",
+},
+es: {
+  road_idea: "Idea", road_scenes: "Escenas", road_preview: "Previa", road_saved: "Guardado",
+  step1_t: "Idea", step1_d: "Escribe o dicta la idea. EZ ofrece dos ángulos — o usa la tuya.",
+  step2_t: "Guion", step2_d: "El guion segundo a segundo, toma por toma. Edita cualquier línea; se guarda solo.",
+  step3_t: "Escenas", step3_d: "Una foto por toma — ya aprobada. Cambia solo lo que no te guste.",
+  step4_t: "Previa", step4_d: "Mira primero el borrador gratis. Apruébalo y mejora solo las tomas que amas.",
+  step5_t: "Guardado", step5_d: "Todo llega a tu Biblioteca con su Receta — listo para enviar.",
+  copied_ok: "Copiado ✓",
+  t25_make_ideas: "Crear ideas",
+  t25_vars_need: "Escribe tu idea primero — luego EZ crea las dos opciones.",
+  t25_var_hook: "El corte gancho",
+  t25_var_hook_p: "{x} — contado al revés desde su momento más fuerte, para que los primeros 3 segundos atrapen y no suelten.",
+  t25_var_heart: "El corte corazón",
+  t25_var_heart_p: "{x} — contado desde el sentimiento: una persona, un cambio, y un final que se queda contigo.",
+  t25_own: "Usar la mía",
+  t25_own_d: "Construir exactamente lo que escribí — sin ángulo de EZ.",
+  t25_choose: "Elegir", t25_chosen: "Elegida",
+  t25_vai: "Vamos, EZ",
+  t25_vai_d: "Toma la elección de EZ y crea el guion ahora",
+  t25_copy_script: "Copiar guion completo",
+  t25_listen: "Escuchar — lectura",
+  t25_autosaved: "Autoguardado",
+  t25_col_time: "Tiempo", t25_col_shot: "Toma", t25_col_dialogue: "Diálogo", t25_col_camera: "Cámara", t25_col_sound: "Sonido",
+  t25_more: "Más — lente, sonido, calidad, prompts",
+  t25_dlg_flag: "Muy largo para la voz — {w} palabras en {s}s (máx. {m})",
+  t25_scenes_t: "Paso 3 — Escenas",
+  t25_scenes_d: "AI Pick ya llenó cada escena y el Auto-QC la aprobó. Toca solo lo que quieras cambiar.",
+  t25_approved: "Aprobada", t25_not_approved: "Aún no aprobada", t25_qc_pass: "Auto-QC aprobado",
+  t25_change: "Cambiar",
+  t25_src_ai: "AI Pick", t25_src_photo: "Mi foto", t25_src_motion: "Video de movimiento",
+  t25_fill_t: "Llenar esta escena",
+  t25_pick_lib: "Elegir de la Biblioteca", t25_upload_photo: "Subir foto",
+  t25_motion_d: "Adjunta un video corto — su movimiento es lo que seguirá esta escena.",
+  t25_motion_attach: "Adjuntar video",
+  t25_motion_set: "La toma {n} seguirá el movimiento de {name}",
+  t25_ai_ideas: "Ideas de IA", t25_opt: "Opción",
+  t25_continue_preview: "Continuar — Previa",
+  t25_warn_unapproved: "{n} escena(s) aún no aprobada(s) — igual puedes producir.",
+  t25_char_opts: "Opciones de EZ",
+  t25_preview_t: "Paso 4 — Previa",
+  t25_draft_card: "PLAN 1 — Borrador gratis",
+  t25_draft_d: "La primera previa siempre es el borrador gratis — $0 — incluso en un proyecto pago. Aprueba el contenido primero; paga solo para mejorar las tomas que amas.",
+  t25_draft_first_btn: "Producir — borrador GRATIS primero (PLAN 1)",
+  t25_need_run: "Corre la producción para ver la previa aquí.",
+  t25_approve_draft: "Aprobar el borrador", t25_draft_approved: "Borrador aprobado",
+  t25_change_t: "Cambiar algo",
+  t25_change_free: "GRATIS primero: cambia la foto de una escena, re-edita o re-subtitula — $0.",
+  t25_change_paid: "Cambios dentro de este video pago: GRATIS primero — re-editar no vuelve a cobrar",
+  t25_change_scene: "Cambiar la foto de una escena",
+  t25_touchups: "Toques finales — Sala de corte",
+  t25_versions: "Versiones",
+  t25_versions_d: "Cada cambio guarda una versión. Toca una para volver a ella.",
+  t25_ver_production: "Producción", t25_ver_change: "Cambio", t25_ver_before_restore: "Antes de restaurar",
+  t25_restored: "Versión V{v} restaurada",
+  t25_upg_t: "Mejoras SUPERPODER — PLAN 3",
+  t25_upg_shot: "Mejorar esta toma — PLAN 3",
+  t25_upg_film: "Mejorar toda la película — PLAN 3",
+  t25_upgraded: "Mejorada",
+  t25_approve: "Aprobar — guardar todo",
+  t25_motion_ref: "La toma {n} sigue el movimiento de {name}",
+  t25_saved_t: "Guardado",
+  t25_saved_d: "Todo está en tu Biblioteca, cada pieza con su Receta.",
+  t25_went_video: "Película terminada", t25_went_script: "Guion", t25_went_prompts: "Idea + prompt",
+  t25_went_photos: "{n} fotos de escenas",
+  t25_open_lib: "Abrir Biblioteca",
+  t25_not_saved: "Aún no guardado",
+  t25_not_saved_d: "Aprueba en Previa (Paso 4) y la película, el guion, el prompt y las fotos de escenas llegan a tu Biblioteca automáticamente.",
+  t25_go_preview: "Ir a Previa",
+  t25_send: "Enviar",
+  t25_copy_all_prompts: "Copiar todos los prompts",
+},
+pt: {
+  road_idea: "Ideia", road_scenes: "Cenas", road_preview: "Prévia", road_saved: "Salvo",
+  step1_t: "Ideia", step1_d: "Digite ou dite a ideia. O EZ oferece dois ângulos — ou use a sua.",
+  step2_t: "Roteiro", step2_d: "O roteiro segundo a segundo, tomada por tomada. Edite qualquer linha; salva sozinho.",
+  step3_t: "Cenas", step3_d: "Uma foto por tomada — já aprovada. Mude só o que não gostar.",
+  step4_t: "Prévia", step4_d: "Veja primeiro o rascunho grátis. Aprove e melhore só as tomadas que amar.",
+  step5_t: "Salvo", step5_d: "Tudo vai pra sua Biblioteca com a Receita — pronto pra enviar.",
+  copied_ok: "Copiado ✓",
+  t25_make_ideas: "Criar ideias",
+  t25_vars_need: "Escreva sua ideia primeiro — depois o EZ cria as duas opções.",
+  t25_var_hook: "O corte gancho",
+  t25_var_hook_p: "{x} — contado de trás pra frente a partir do momento mais forte, pros primeiros 3 segundos prenderem e não soltarem.",
+  t25_var_heart: "O corte coração",
+  t25_var_heart_p: "{x} — contado pelo sentimento: uma pessoa, uma mudança, e um final que fica com você.",
+  t25_own: "Usar a minha",
+  t25_own_d: "Construir exatamente o que eu escrevi — sem ângulo do EZ.",
+  t25_choose: "Escolher", t25_chosen: "Escolhida",
+  t25_vai: "Vai, EZ",
+  t25_vai_d: "Pega a escolha do EZ e cria o roteiro agora",
+  t25_copy_script: "Copiar roteiro completo",
+  t25_listen: "Ouvir — leitura",
+  t25_autosaved: "Salvo automático",
+  t25_col_time: "Tempo", t25_col_shot: "Tomada", t25_col_dialogue: "Diálogo", t25_col_camera: "Câmera", t25_col_sound: "Som",
+  t25_more: "Mais — lente, som, qualidade, prompts",
+  t25_dlg_flag: "Longo demais pra voz — {w} palavras em {s}s (máx. {m})",
+  t25_scenes_t: "Passo 3 — Cenas",
+  t25_scenes_d: "O AI Pick já preencheu cada cena e o Auto-QC aprovou. Mexa só no que quiser mudar.",
+  t25_approved: "Aprovada", t25_not_approved: "Ainda não aprovada", t25_qc_pass: "Auto-QC aprovado",
+  t25_change: "Mudar",
+  t25_src_ai: "AI Pick", t25_src_photo: "Minha foto", t25_src_motion: "Vídeo de movimento",
+  t25_fill_t: "Preencher esta cena",
+  t25_pick_lib: "Escolher da Biblioteca", t25_upload_photo: "Enviar foto",
+  t25_motion_d: "Anexe um vídeo curto — o movimento dele é o que esta cena vai seguir.",
+  t25_motion_attach: "Anexar vídeo",
+  t25_motion_set: "A tomada {n} vai seguir o movimento de {name}",
+  t25_ai_ideas: "Ideias da IA", t25_opt: "Opção",
+  t25_continue_preview: "Continuar — Prévia",
+  t25_warn_unapproved: "{n} cena(s) ainda não aprovada(s) — você pode produzir mesmo assim.",
+  t25_char_opts: "Opções do EZ",
+  t25_preview_t: "Passo 4 — Prévia",
+  t25_draft_card: "PLANO 1 — Rascunho grátis",
+  t25_draft_d: "A primeira prévia é sempre o rascunho grátis — $0 — mesmo num projeto pago. Aprove o conteúdo primeiro; pague só pra melhorar as tomadas que você amar.",
+  t25_draft_first_btn: "Produzir — rascunho GRÁTIS primeiro (PLANO 1)",
+  t25_need_run: "Rode a produção pra ver a prévia aqui.",
+  t25_approve_draft: "Aprovar o rascunho", t25_draft_approved: "Rascunho aprovado",
+  t25_change_t: "Mudar alguma coisa",
+  t25_change_free: "GRÁTIS primeiro: mude a foto de uma cena, reedite ou relegende — $0.",
+  t25_change_paid: "Mudanças dentro deste vídeo pago: GRÁTIS primeiro — reeditar não cobra de novo",
+  t25_change_scene: "Mudar a foto de uma cena",
+  t25_touchups: "Toques finais — Sala de corte",
+  t25_versions: "Versões",
+  t25_versions_d: "Cada mudança salva uma versão. Toque numa pra voltar a ela.",
+  t25_ver_production: "Produção", t25_ver_change: "Mudança", t25_ver_before_restore: "Antes de restaurar",
+  t25_restored: "Versão V{v} restaurada",
+  t25_upg_t: "Upgrades SUPERPODER — PLANO 3",
+  t25_upg_shot: "Melhorar esta tomada — PLANO 3",
+  t25_upg_film: "Melhorar o filme todo — PLANO 3",
+  t25_upgraded: "Melhorada",
+  t25_approve: "Aprovar — salvar tudo",
+  t25_motion_ref: "A tomada {n} segue o movimento de {name}",
+  t25_saved_t: "Salvo",
+  t25_saved_d: "Tudo está na sua Biblioteca, cada peça com sua Receita.",
+  t25_went_video: "Filme pronto", t25_went_script: "Roteiro", t25_went_prompts: "Ideia + prompt",
+  t25_went_photos: "{n} fotos de cenas",
+  t25_open_lib: "Abrir Biblioteca",
+  t25_not_saved: "Ainda não salvo",
+  t25_not_saved_d: "Aprove na Prévia (Passo 4) e o filme, o roteiro, o prompt e as fotos das cenas vão pra sua Biblioteca automaticamente.",
+  t25_go_preview: "Ir pra Prévia",
+  t25_send: "Enviar",
+  t25_copy_all_prompts: "Copiar todos os prompts",
+},
+};
+for (const L of Object.keys(I18N_T25)) { if (I18N[L]) Object.assign(I18N[L], I18N_T25[L]); }
+
+/* ----- Copy + Save everywhere: one honest copy helper ----- */
+async function copyTextOK(text, el) {
+  try { await navigator.clipboard.writeText(text || ""); }
+  catch {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text || ""; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      document.execCommand("copy"); ta.remove();
+    } catch { /* clipboard denied — the feedback still shows the intent */ }
+  }
+  if (el) {
+    if (el.tagName === "BUTTON") {
+      const old = el.innerHTML;
+      el.innerHTML = ic("check") + " " + t("copied_ok");
+      setTimeout(() => { el.innerHTML = old; }, 1600);
+    } else { el.textContent = t("copied_ok"); }
+  }
+}
+function shotPromptsText(sh) {
+  return `Image: ${sh.image_prompt || ""}\nVideo: ${sh.video_prompt || ""}\nNegative: ${sh.negative_prompt || ""}`;
+}
+
+/* ----- STEP 1 — IDEA: the Two-Ideas rule -----
+   EZ offers exactly TWO angles on his prompt, each with a hook
+   score; one carries "EZ recommends". The third door is standing:
+   "Use my own". Only the chosen idea continues to the script.
+   "Vai, EZ" = accept the recommended idea and jump to the script. */
+function loadIdeaVars() {
+  try { return JSON.parse(localStorage.getItem("ad_idea_vars") || "null"); } catch { return null; }
+}
+let ideaVars = loadIdeaVars();
+function saveIdeaVars() { try { localStorage.setItem("ad_idea_vars", JSON.stringify(ideaVars)); } catch { /* quota */ } }
+function ideaRecIdx() {
+  if (!ideaVars || !ideaVars.vars) return 0;
+  return ideaVars.vars[1] && ideaVars.vars[1].score > ideaVars.vars[0].score ? 1 : 0;
+}
+function makeIdeaVariations() {
+  const box = document.getElementById("idea-input");
+  const raw = ((box && box.value) || "").trim();
+  const st = document.getElementById("vars-status");
+  if (!raw) { if (st) st.textContent = t("t25_vars_need"); return; }
+  const core = raw.split(/(?<=[.!?])\s/)[0].replace(/\s+/g, " ").slice(0, 110);
+  const mk = (key, titleKey, pitchKey) => ({
+    title: t(titleKey),
+    pitch: t(pitchKey).replace("{x}", core),
+    score: 76 + (h32(raw + "|" + key) % 22),
+  });
+  ideaVars = { own: raw, vars: [mk("hook", "t25_var_hook", "t25_var_hook_p"), mk("heart", "t25_var_heart", "t25_var_heart_p")] };
+  journey.ideaPick = null; journey.ideaOwn = false; saveJourney();
+  saveIdeaVars();
+  if (st) st.textContent = "";
+  renderIdeaVars();
+  renderRoad();
+}
+function renderIdeaVars() {
+  const mount = document.getElementById("idea-variants");
+  if (!mount) return;
+  if (!ideaVars || !ideaVars.vars) { mount.innerHTML = ""; return; }
+  const rec = ideaRecIdx();
+  const card = (v, i) => {
+    const sel = journey.ideaPick === i;
+    return `<div class="var-card ${sel ? "sel" : ""}">
+      <div class="row gap wrap"><strong>${esc(v.title)}</strong>
+        <span class="badge gold">${t("hook_score")} ${v.score}</span>
+        ${i === rec ? `<span class="badge rec">${ic("spark")} ${t("ez_rec")}</span>` : ""}
+        ${sel ? `<span class="badge ok">${ic("check")} ${t("t25_chosen")}</span>` : ""}
+      </div>
+      <p class="var-pitch">${esc(v.pitch)}</p>
+      <div class="row gap">
+        <button class="btn ${sel ? "btn-gold" : "btn-ghost"} small" type="button" data-var-choose="${i}">${ic("check")} ${t("t25_choose")}</button>
+        <button class="btn btn-ghost small" type="button" data-var-copy="${i}">${ic("copy")} ${t("copy")}</button>
+      </div>
+    </div>`;
+  };
+  const ownSel = journey.ideaOwn === true;
+  mount.innerHTML = `<div class="var-grid">
+      ${ideaVars.vars.map(card).join("")}
+      <div class="var-card own ${ownSel ? "sel" : ""}">
+        <div class="row gap wrap"><strong>${t("t25_own")}</strong>
+          ${ownSel ? `<span class="badge ok">${ic("check")} ${t("t25_chosen")}</span>` : ""}</div>
+        <p class="var-pitch">${esc(ideaVars.own)}</p>
+        <p class="meta">${t("t25_own_d")}</p>
+        <div class="row gap">
+          <button class="btn ${ownSel ? "btn-gold" : "btn-ghost"} small" type="button" data-var-own>${ic("check")} ${t("t25_choose")}</button>
+          <button class="btn btn-ghost small" type="button" data-var-owncopy>${ic("copy")} ${t("copy")}</button>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-gold big" type="button" id="vai-ez" style="margin-top:10px">${ic("spark")} ${t("t25_vai")}</button>
+    <p class="hint">${t("t25_vai_d")}</p>`;
+  mount.querySelectorAll("[data-var-choose]").forEach(b => b.addEventListener("click", () => chooseVar(Number(b.dataset.varChoose))));
+  mount.querySelectorAll("[data-var-copy]").forEach(b => b.addEventListener("click", () => copyTextOK(ideaVars.vars[Number(b.dataset.varCopy)].pitch, b)));
+  const ownB = mount.querySelector("[data-var-own]");
+  if (ownB) ownB.addEventListener("click", chooseOwn);
+  const ownC = mount.querySelector("[data-var-owncopy]");
+  if (ownC) ownC.addEventListener("click", () => copyTextOK(ideaVars.own, ownC));
+  const vai = document.getElementById("vai-ez");
+  if (vai) vai.addEventListener("click", vaiEZ);
+}
+function setIdeaBox(text) {
+  const box = document.getElementById("idea-input");
+  if (box) { box.value = text; try { localStorage.setItem(draftKey(), text); } catch { /* ignore */ } }
+}
+function chooseVar(i) {
+  if (!ideaVars || !ideaVars.vars[i]) return;
+  journey.ideaPick = i; journey.ideaOwn = false; saveJourney();
+  setIdeaBox(ideaVars.vars[i].pitch);
+  renderIdeaVars(); renderRoad();
+}
+function chooseOwn() {
+  if (!ideaVars) return;
+  journey.ideaPick = -1; journey.ideaOwn = true; saveJourney();
+  setIdeaBox(ideaVars.own);
+  renderIdeaVars(); renderRoad();
+}
+function vaiEZ() {
+  if (!ideaVars || !ideaVars.vars) { makeIdeaVariations(); return; }
+  chooseVar(ideaRecIdx());
+  generateVideoScript("home");
+}
+
+/* ----- STEP 2 — SCRIPT: the second-by-second table -----
+   One row per shot: Time (cumulative, from the durations) · Shot ·
+   Dialogue (with the live voice-fit flag: words > seconds × 2.5)
+   · Camera · Sound. Every edit auto-saves the package. The full
+   sound/director/ladder/prompts machinery rides in each row's
+   "More" fold, unchanged. */
+function mmss(s) {
+  s = Math.max(0, Math.round(Number(s) || 0));
+  return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+}
+function dlgWords(text) { const w = (text || "").trim(); return w ? w.split(/\s+/).length : 0; }
+function dlgOver(sh) { return dlgWords(sh.dialogue) > Math.floor((Number(sh.duration) || 0) * 2.5); }
+function dlgFlagText(sh) {
+  return t("t25_dlg_flag").replace("{w}", dlgWords(sh.dialogue)).replace("{s}", Number(sh.duration) || 0).replace("{m}", Math.floor((Number(sh.duration) || 0) * 2.5));
+}
+function paintDlgFlag(el, text, dur) {
+  const probe = { dialogue: text, duration: dur };
+  const over = dlgOver(probe);
+  el.textContent = over ? dlgFlagText(probe) : "";
+  el.classList.toggle("hidden", !over);
+}
+function lensEndHTML(sh, si, shi) {
+  const dr = sh.director || (sh.director = { cam: "push", lens: "35mm", end: "AI Pick" });
+  const photos = libraryItems().filter(r => r.kind === "image");
+  return `<div class="dir-box">
+    <div class="dlg-row snd"><span class="snd-lbl">${t("dir_lens")}</span><span class="brief-chips">${LENSES.map(l => `<button type="button" class="brief-chip ${dr.lens === l ? "sel" : ""}" data-dir="lens:${si}:${shi}:${l}">${l}</button>`).join("")}</span></div>
+    <div class="dlg-row snd"><span class="snd-lbl">${t("dir_end")}</span><select data-dir-end="${si}:${shi}">
+      <option value="AI Pick" ${dr.end === "AI Pick" ? "selected" : ""}>${t("dir_ai")}</option>
+      ${photos.map(p => `<option value="${esc(p.title || "")}" ${dr.end === p.title ? "selected" : ""}>${esc(p.title || "")}</option>`).join("")}
+    </select></div>
+  </div>`;
+}
+function scriptTableHTML(pkg) {
+  let t0 = 0, n = 0;
+  const head = `<div class="st-head"><span>${t("t25_col_time")}</span><span>${t("t25_col_shot")}</span><span>${t("t25_col_dialogue")}</span><span>${t("t25_col_camera")}</span><span>${t("t25_col_sound")}</span></div>`;
+  const scenes = (pkg.scenes || []).map((sc, si) => {
+    const rows = (sc.shots || []).map((sh, shi) => {
+      n++;
+      const from = t0; t0 += Number(sh.duration) || 0;
+      const dr = sh.director || (sh.director = { cam: "push", lens: "35mm", end: "AI Pick" });
+      const snd = sh.sound || {};
+      const over = dlgOver(sh);
+      return `<div class="st-row" data-trow="${n - 1}">
+        <div class="st-time"><span class="st-range">${mmss(from)}–${mmss(t0)}</span><span class="st-dur"><input type="number" min="1" max="120" data-sdur="${si}:${shi}" value="${Number(sh.duration) || 0}">s</span></div>
+        <div class="st-shot"><p class="ss-lbl">${t("step_shot").replace("{n}", n)}</p><textarea data-sa="${si}:${shi}" rows="2">${esc(sh.action || "")}</textarea></div>
+        <div class="st-dlg"><div class="dlg-row">${ic("chat")}<input type="text" data-sd="${si}:${shi}" data-dur="${Number(sh.duration) || 0}" value="${esc(sh.dialogue || "")}" placeholder="${t("script_dialogue_ph")}"></div>
+          <span class="dlg-flag ${over ? "" : "hidden"}" data-dflag="${si}:${shi}">${over ? esc(dlgFlagText(sh)) : ""}</span>
+          <button class="btn btn-ghost small" type="button" data-copy-dlg="${si}:${shi}">${ic("copy")} ${t("copy")}</button></div>
+        <div class="st-cam"><select data-dircam="${si}:${shi}">${CAMS.map(c => `<option value="${c}" ${dr.cam === c ? "selected" : ""}>${t("cam_" + c)}</option>`).join("")}</select></div>
+        <div class="st-snd"><div class="dlg-row snd"><span class="snd-lbl">SFX</span><input type="text" data-snd="sfx:${si}:${shi}" value="${esc(snd.sfx || "")}" placeholder="${t("snd_sfx_ph")}"></div>
+          <p class="meta snd-sum">${esc(soundSummary(sh))}</p></div>
+        <details class="st-more"><summary>${t("t25_more")}</summary>
+          <div class="dlg-row snd"><span class="snd-lbl">${t("snd_amb")}</span><input type="text" data-snd="amb:${si}:${shi}" value="${esc(snd.amb || "")}" placeholder="${t("snd_amb_ph")}"></div>
+          <div class="dlg-row snd"><span class="snd-lbl">${t("snd_mus")}</span><input type="text" data-snd="mus:${si}:${shi}" value="${esc(snd.mus || "")}" placeholder="${t("snd_mus_ph")}"></div>
+          ${lensEndHTML(sh, si, shi)}
+          ${ladderHTML(pkg, sh, n - 1)}
+          <details class="ss-prompts"><summary>${t("script_prompts")}</summary>
+            <p><span class="lbl">Image</span> ${esc(sh.image_prompt || "")}</p>
+            <p><span class="lbl">Video</span> ${esc(sh.video_prompt || "")}</p>
+            <p><span class="lbl">Negative</span> ${esc(sh.negative_prompt || "")}</p>
+            <p><span class="lbl">Sound</span> ${esc(soundSummary(sh))}</p>
+          </details>
+          <div class="row gap"><button class="btn btn-ghost small" type="button" data-copy-shotprompts="${si}:${shi}">${ic("copy")} ${t("copy")}</button></div>
+        </details>
+      </div>`;
+    }).join("");
+    return `<div class="st-scene">${esc(sc.name || "")}</div>${rows}`;
+  }).join("");
+  return `<div class="stable">${head}${scenes}</div>`;
+}
+
+/* ----- STEP 2 — LISTEN / TABLE READ -----
+   EZ reads the script aloud line by line with the cast voice (the
+   same male-voice picker as the Studio Listen), walking the table
+   rows in order and lighting the row being read. Lines that break
+   the voice-fit rule already carry their flag in the table. */
+const tread = { active: false, idx: 0, timer: null };
+function paintTreadBtn() {
+  const b = document.getElementById("script-listen");
+  if (!b) return;
+  const span = b.querySelector("span");
+  if (span) span.textContent = tread.active ? t("listen_stop") : t("t25_listen");
+}
+function hiTreadRow(i) {
+  document.querySelectorAll("[data-trow]").forEach(r => r.classList.toggle("reading", Number(r.dataset.trow) === i));
+  const row = document.querySelector(`[data-trow="${i}"]`);
+  if (row) row.scrollIntoView({ block: "center", behavior: "smooth" });
+}
+function stopTableRead() {
+  if (!tread.active) return;
+  tread.active = false;
+  clearTimeout(tread.timer); tread.timer = null;
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  document.querySelectorAll("[data-trow]").forEach(r => r.classList.remove("reading"));
+  paintTreadBtn();
+}
+function toggleTableRead() {
+  if (tread.active) { stopTableRead(); return; }
+  if (!currentPackage || !hasUserPkg()) return;
+  if (!flatShots(currentPackage).length) return;
+  stopPlayback();
+  tread.active = true; tread.idx = 0;
+  paintTreadBtn();
+  treadStep();
+}
+function treadStep() {
+  if (!tread.active || !currentPackage) return;
+  const shots = flatShots(currentPackage);
+  if (tread.idx >= shots.length) { stopTableRead(); return; }
+  const i = tread.idx, sh = shots[i];
+  hiTreadRow(i);
+  let advanced = false;
+  const advance = () => {
+    if (advanced || !tread.active) return;
+    advanced = true; clearTimeout(tread.timer); tread.idx++; treadStep();
+  };
+  const dlg = (sh.dialogue || "").trim();
+  const holdMs = Math.max((Number(sh.duration) || 3) * 1000, 1200);
+  if (dlg && "speechSynthesis" in window) {
+    const u = new SpeechSynthesisUtterance(dlg);
+    u.lang = LISTEN_LANG[LANG] || "en-US";
+    const v = listenVoice();
+    if (v) u.voice = v;
+    u.onend = advance; u.onerror = advance;
+    speechSynthesis.speak(u);
+    tread.timer = setTimeout(advance, Math.max(holdMs, dlg.split(/\s+/).length * 450 + 1500));
+  } else {
+    tread.timer = setTimeout(advance, holdMs);
+  }
+}
+
+/* ----- STEP 3 — SCENES: one photo card per script shot -----
+   Scenes arrive PRE-APPROVED: AI Pick fills the still and Auto-QC
+   passes it, so the card shows a quiet Approved check and he only
+   touches exceptions. CHANGE re-opens the 3-source fill (the
+   08:21 law): (a) MY PHOTO — Library or upload; (b) MOTION VIDEO —
+   a short clip whose movement the scene will follow (thumb +
+   "motion" badge; the reference rides the scene's Recipe and the
+   production notes); (c) AI IDEAS — exactly two options (the
+   Two-Ideas rule). A scene never blocks the road: unapproved only
+   warns, here and again in Preview. */
+let sceneOpenFill = -1;
+function sceneStateAll() { try { return JSON.parse(localStorage.getItem("ad_scenes_" + projectKey()) || "{}"); } catch { return {}; } }
+function setSceneState(i, st) {
+  const all = sceneStateAll(); all[i] = st;
+  try { localStorage.setItem("ad_scenes_" + projectKey(), JSON.stringify(all)); } catch { /* quota */ }
+}
+function sceneRec(i) { return h32(projectKey() + "|rec|" + i) % 2; }
+function sceneGet(i) {
+  const all = sceneStateAll();
+  if (all[i]) return all[i];
+  return { seed: 0, approved: aiPickOn(), src: "ai", aiPick: sceneRec(i), picked: false, custom: null, motion: null };
+}
+function aiStillFor(i, st) {
+  const cv = aiArtCanvas({ kind: "place", seed: projectKey() + "|shot" + i + "|" + (st.seed || 0) + "|" + (st.aiPick || 0), w: 560, h: 340 });
+  return downscaleCanvas(cv, 560);
+}
+function sceneStillURL(i, st) {
+  st = st || sceneGet(i);
+  if (st.src === "photo" && st.custom) return st.custom;
+  if (st.src === "motion" && st.motion && st.motion.thumb) return st.motion.thumb;
+  return aiStillFor(i, st);
+}
+function sceneHasFill(i) {
+  const st = sceneGet(i);
+  if (st.src === "photo") return !!st.custom;
+  if (st.src === "motion") return !!(st.motion && st.motion.thumb);
+  return aiPickOn() || !!st.picked;
+}
+function sceneApproved(i) { return !!sceneGet(i).approved && sceneHasFill(i); }
+function unapprovedScenes() {
+  if (!currentPackage || !hasUserPkg()) return 0;
+  return flatShots(currentPackage).filter((_, i) => !sceneApproved(i)).length;
+}
+function scenesAllApproved() {
+  if (!currentPackage || !hasUserPkg()) return false;
+  return flatShots(currentPackage).length > 0 && unapprovedScenes() === 0;
+}
+function sceneFillHTML(i, st) {
+  return `<div class="fill-panel">
+    <p class="ba-lbl">${t("t25_fill_t")}</p>
+    <div class="fill-src"><p class="fill-src-t">${t("t25_src_photo")}</p>
+      <div class="row gap wrap">
+        <button class="btn btn-ghost small" type="button" data-scene-lib="${i}">${ic("archive")} ${t("t25_pick_lib")}</button>
+        <label class="btn btn-ghost small file-btn">${ic("image")} ${t("t25_upload_photo")}<input type="file" accept="image/*" data-scene-upload="${i}" hidden></label>
+      </div></div>
+    <div class="fill-src"><p class="fill-src-t">${t("t25_src_motion")}</p>
+      <p class="meta">${t("t25_motion_d")}</p>
+      <div class="row gap wrap">
+        <label class="btn btn-ghost small file-btn">${ic("film")} ${t("t25_motion_attach")}<input type="file" accept="video/*" data-scene-motion="${i}" hidden></label>
+        ${st.motion ? `<span class="badge gold">${ic("film")} ${esc(st.motion.name)}</span>` : ""}
+      </div></div>
+    <div class="fill-src"><p class="fill-src-t">${t("t25_ai_ideas")}</p>
+      <div class="ai-opts">${[0, 1].map(o => `<button class="ai-opt ${st.src === "ai" && st.aiPick === o ? "sel" : ""}" type="button" data-scene-aiopt="${i}:${o}"><img src="${aiStillFor(i, { ...st, aiPick: o })}" alt=""><span>${t("t25_opt")} ${o + 1}${sceneRec(i) === o ? ` · ${t("ez_rec")}` : ""}</span></button>`).join("")}</div></div>
+  </div>`;
+}
+function renderScenes() {
+  const mount = document.getElementById("scenes-body");
+  if (!mount) return;
+  const pkg = currentPackage;
+  if (!pkg || !hasUserPkg()) { mount.innerHTML = ""; return; }
+  const shots = flatShots(pkg);
+  let t0 = 0;
+  const cards = shots.map((sh, i) => {
+    const st = sceneGet(i);
+    const from = t0; t0 += Number(sh.duration) || 0;
+    const approved = sceneApproved(i);
+    return `<div class="scene-card">
+      <div class="scene-top"><span class="ss-lbl">${t("step_shot").replace("{n}", i + 1)} · ${esc(sh.scene || "")} · ${mmss(from)}–${mmss(t0)}</span>
+      ${approved ? `<span class="badge ok">${ic("check")} ${t("t25_approved")}</span>` : `<span class="badge warn">${t("t25_not_approved")}</span>`}</div>
+      <div class="scene-imgwrap"><img class="scene-img" src="${sceneStillURL(i, st)}" alt="">
+      ${st.src === "motion" ? `<span class="badge gold scene-motion-badge">${ic("film")} ${t("t25_src_motion")}</span>` : ""}</div>
+      <p class="meta scene-act">${esc((sh.action || "").slice(0, 110))}</p>
+      <p class="meta">${st.src === "photo" ? t("t25_src_photo") : st.src === "motion" ? `${t("t25_src_motion")} — ${esc(st.motion ? st.motion.name : "")}` : `${t("t25_src_ai")} · ${t("t25_qc_pass")}`}</p>
+      <div class="row gap">
+        <button class="btn btn-ghost small" type="button" data-scene-change="${i}">${ic("wand")} ${t("t25_change")}</button>
+        <button class="btn btn-ghost small" type="button" data-scene-copy="${i}">${ic("copy")} ${t("copy")}</button>
+      </div>
+      ${sceneOpenFill === i ? sceneFillHTML(i, st) : ""}
+    </div>`;
+  }).join("");
+  const un = unapprovedScenes();
+  mount.innerHTML = `<div class="scenes-head">
+      <h3>${t("t25_scenes_t")}</h3>
+      <p class="meta">${t("t25_scenes_d")}</p>
+      ${un ? `<p class="hint warn-line">${t("t25_warn_unapproved").replace("{n}", un)}</p>` : ""}
+    </div>
+    <div class="scene-grid">${cards}</div>
+    <div class="row gap wrap" style="margin-top:12px">
+      <button class="btn btn-gold" type="button" id="scenes-continue">${ic("arrowR")} ${t("t25_continue_preview")}</button>
+    </div>`;
+  mount.querySelectorAll("[data-scene-change]").forEach(b => b.addEventListener("click", () => {
+    const i = Number(b.dataset.sceneChange);
+    sceneOpenFill = sceneOpenFill === i ? -1 : i;
+    renderScenes();
+  }));
+  mount.querySelectorAll("[data-scene-copy]").forEach(b => b.addEventListener("click", () => {
+    const sh = flatShots(currentPackage)[Number(b.dataset.sceneCopy)];
+    if (sh) copyTextOK(shotPromptsText(sh), b);
+  }));
+  mount.querySelectorAll("[data-scene-lib]").forEach(b => b.addEventListener("click", () => openSceneLibSheet(Number(b.dataset.sceneLib))));
+  mount.querySelectorAll("[data-scene-upload]").forEach(inp => inp.addEventListener("change", () => {
+    if (inp.files && inp.files[0]) handleScenePhoto(Number(inp.dataset.sceneUpload), inp.files[0]);
+  }));
+  mount.querySelectorAll("[data-scene-motion]").forEach(inp => inp.addEventListener("change", () => {
+    if (inp.files && inp.files[0]) handleSceneMotion(Number(inp.dataset.sceneMotion), inp.files[0]);
+  }));
+  mount.querySelectorAll("[data-scene-aiopt]").forEach(b => b.addEventListener("click", () => {
+    const [i, o] = b.dataset.sceneAiopt.split(":").map(Number);
+    pickSceneAI(i, o);
+  }));
+  const cont = document.getElementById("scenes-continue");
+  if (cont) cont.addEventListener("click", () => go("console"));
+}
+function pickSceneAI(i, o) {
+  setSceneState(i, { ...sceneGet(i), src: "ai", aiPick: o, picked: true, approved: true });
+  sceneOpenFill = -1;
+  snapshotVersion(t("t25_ver_change"));
+  renderScenes(); renderRoad();
+}
+function handleScenePhoto(i, file) {
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    const scale = Math.min(1, 560 / (img.width || 560));
+    const cv = document.createElement("canvas");
+    cv.width = Math.round((img.width || 560) * scale); cv.height = Math.round((img.height || 340) * scale);
+    cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+    URL.revokeObjectURL(url);
+    setSceneState(i, { ...sceneGet(i), src: "photo", custom: cv.toDataURL("image/jpeg", 0.82), approved: true });
+    sceneOpenFill = -1;
+    snapshotVersion(t("t25_ver_change"));
+    renderScenes(); renderRoad();
+  };
+  img.onerror = () => URL.revokeObjectURL(url);
+  img.src = url;
+}
+function handleSceneMotion(i, file) {
+  const url = URL.createObjectURL(file);
+  const vid = document.createElement("video");
+  vid.muted = true; vid.playsInline = true; vid.preload = "auto";
+  const finish = (thumb) => {
+    URL.revokeObjectURL(url);
+    setSceneState(i, { ...sceneGet(i), src: "motion", motion: { name: file.name, thumb }, approved: true });
+    sceneOpenFill = -1;
+    snapshotVersion(t("t25_ver_change"));
+    renderScenes(); renderRoad();
+    const fl = document.getElementById("prep-flash");
+    if (fl) fl.innerHTML = `<div class="banner warn">${esc(t("t25_motion_set").replace("{n}", i + 1).replace("{name}", file.name))}</div>`;
+  };
+  vid.addEventListener("loadeddata", () => { try { vid.currentTime = Math.min(0.5, (vid.duration || 1) / 2); } catch { finish(""); } });
+  vid.addEventListener("seeked", () => {
+    try {
+      const cv = document.createElement("canvas"); cv.width = 560; cv.height = 340;
+      cv.getContext("2d").drawImage(vid, 0, 0, 560, 340);
+      finish(cv.toDataURL("image/jpeg", 0.8));
+    } catch { finish(""); }
+  });
+  vid.addEventListener("error", () => finish(""));
+  vid.src = url;
+}
+function openSceneLibSheet(i) {
+  const libImgs = libraryItems().filter(r => r.kind === "image" && r.thumb);
+  const vault = vaultAssets().filter(a => a.dataUrl);
+  const cell = (url, name, kind) => `<button class="ai-opt" type="button" data-scene-pick="${kind}"><img src="${url}" alt=""><span>${esc(name || "")}</span></button>`;
+  openSheet(`<h3>${ic("image")} ${t("t25_src_photo")} — ${t("step_shot").replace("{n}", i + 1)}</h3>
+    ${libImgs.length || vault.length ? `<div class="ai-opts">
+      ${libImgs.map(r => cell(r.thumb, r.title, "lib:" + r.id)).join("")}
+      ${vault.map(a => cell(a.dataUrl, a.name, "vault:" + a.id)).join("")}
+    </div>` : `<p class="hint">${t("lib_empty_p")}</p>`}
+    <div class="row gap"><button class="btn btn-ghost small" type="button" data-close>${t("studio_cancel")}</button></div>`);
+  document.querySelectorAll("[data-scene-pick]").forEach(b => b.addEventListener("click", () => {
+    const [src, id] = b.dataset.scenePick.split(/:(.+)/).filter(Boolean);
+    let url = "";
+    if (src === "lib") { const r = libraryItems().find(x => x.id === id); url = r ? r.thumb : ""; }
+    if (src === "vault") { const a = vaultAssets().find(x => x.id === id); url = a ? a.dataUrl : ""; }
+    if (url) {
+      setSceneState(i, { ...sceneGet(i), src: "photo", custom: url, approved: true });
+      sceneOpenFill = -1;
+      snapshotVersion(t("t25_ver_change"));
+      renderScenes(); renderRoad();
+    }
+    closeSheet();
+  }));
+}
+
+/* ----- CHARACTER builds: the same Two-Ideas pattern -----
+   Inside the Prep cast cards: two EZ portrait options per
+   character (one tagged as the recommendation); "Use my own" is
+   the standing upload / Library door the card already carries. */
+function charOptsHTML(slot) {
+  const a = downscaleCanvas(aiArtCanvas({ kind: "character", seed: slot.id + "|optA", w: 256, h: 320 }), 256);
+  const b = downscaleCanvas(aiArtCanvas({ kind: "character", seed: slot.id + "|optB", w: 256, h: 320 }), 256);
+  return `<div class="char-opts"><span class="snd-lbl">${t("t25_char_opts")}</span>
+    <button type="button" class="char-opt" data-char-opt="${slot.id}" data-opt="A"><img src="${a}" alt=""><span>${t("t25_opt")} 1 · ${t("ez_rec")}</span></button>
+    <button type="button" class="char-opt" data-char-opt="${slot.id}" data-opt="B"><img src="${b}" alt=""><span>${t("t25_opt")} 2</span></button>
+    <span class="hint">${t("t25_own")} — ${t("slot_upload")}</span></div>`;
+}
+function pickCharOption(slot, which) {
+  const cv = aiArtCanvas({ kind: "character", seed: slot.id + "|opt" + which, w: 512, h: 640 });
+  const asset = { id: "ai" + hashId(slot.id + "|opt" + which + "|" + Date.now()), name: slot.name, kind: "character",
+    seed: slot.id + "|opt" + which, dataUrl: downscaleCanvas(cv, 640), ai: true, quality: { verdict: "ready", warnings: [] } };
+  const vault = vaultAssets(); vault.unshift(asset); saveVaultAssets(vault);
+  const st = prepState(); st[slot.id] = { ...(st[slot.id] || {}), assetId: asset.id };
+  setPrepState(st);
+  refreshPrepUI();
+}
+
+/* ----- STEP 4 — PREVIEW: free draft first, versions, upgrades -----
+   The first production of a project is ALWAYS the PLAN 1 free
+   draft (draftRun makes the demo engine price it $0), even on a
+   paid route. He approves the draft's content first; only then
+   does the per-shot SUPERPOWER (PLAN 3) upgrade list appear —
+   per shot, price shown, never the default. Every change in this
+   step snapshots a version; one tap restores any earlier one. */
+let draftRun = false;
+function draftState() { try { return JSON.parse(localStorage.getItem("ad_draft_" + projectKey()) || "{}"); } catch { return {}; } }
+function setDraftState(patch) {
+  const d = { ...draftState(), ...patch };
+  try { localStorage.setItem("ad_draft_" + projectKey(), JSON.stringify(d)); } catch { /* quota */ }
+  return d;
+}
+function upgState() { try { return JSON.parse(localStorage.getItem("ad_upg_" + projectKey()) || "{}"); } catch { return {}; } }
+function setUpgState(u) { try { localStorage.setItem("ad_upg_" + projectKey(), JSON.stringify(u)); } catch { /* quota */ } }
+function versionsList() { try { return JSON.parse(localStorage.getItem("ad_versions_" + projectKey()) || "[]"); } catch { return []; } }
+function saveVersions(v) { try { localStorage.setItem("ad_versions_" + projectKey(), JSON.stringify(v.slice(-8))); } catch { /* quota */ } }
+function snapshotVersion(note, force) {
+  if (!currentPackage) return;
+  /* Versions begin at the DRAFT BOARD (theater25 refinement 3):
+     board edits pass force=true and start the chain; after the
+     first finished production, every Preview-step change adds one. */
+  if (!force && studio.mode !== "done" && !versionsList().length) return;
+  const v = versionsList();
+  v.push({ v: v.length ? v[v.length - 1].v + 1 : 1, ts: Date.now(), note: note || "", pkg: JSON.parse(JSON.stringify(currentPackage)) });
+  saveVersions(v);
+  renderPreviewPanel();
+}
+function restoreVersion(num) {
+  const v = versionsList().find(x => x.v === num);
+  if (!v || !v.pkg) return;
+  snapshotVersion(t("t25_ver_before_restore"));
+  currentPackage = JSON.parse(JSON.stringify(v.pkg));
+  persistCurrentPackage();
+  renderPackage(currentPackage, { navigate: false, library: false });
+  go("console");
+  feedLine(ic("check") + " " + t("t25_restored").replace("{v}", num), "job-done");
+}
+function t25OnStudioDone() {
+  if (draftRun) { draftRun = false; setDraftState({ done: true }); }
+  snapshotVersion(t("t25_ver_production"));
+  renderPreviewPanel();
+}
+function renderPreviewPanel() {
+  const mount = document.getElementById("preview-panel");
+  if (!mount) return;
+  const pkg = currentPackage;
+  if (!pkg || !hasUserPkg()) { mount.innerHTML = ""; return; }
+  animStop();
+  const shots = flatShots(pkg);
+  const draft = draftState();
+  const upg = upgState();
+  const paid = journeyRoute() === "paid";
+  const vers = versionsList();
+  const un = unapprovedScenes();
+  let html = `<div class="pv-panel"><h3>${t("t25_preview_t")}</h3>`;
+  if (un) html += `<p class="hint warn-line">${t("t25_warn_unapproved").replace("{n}", un)} <button class="btn btn-ghost small" type="button" data-pv-scenes>${t("road_scenes")}</button></p>`;
+  shots.forEach((sh, i) => {
+    const st = sceneGet(i);
+    if (st.src === "motion" && st.motion) html += `<p class="meta">${ic("film")} ${t("t25_motion_ref").replace("{n}", i + 1).replace("{name}", esc(st.motion.name))}</p>`;
+  });
+  /* theater25 refinement 4: ANIMATIC — the draft skeleton. The cut
+     frames in sequence at their real durations, dialogue as
+     captions, honestly labeled: this is the previs, not the film. */
+  html += `<div class="pv-block anim-box"><p class="ba-lbl">${t("t25b_animatic")}</p><p class="meta">${t("t25b_animatic_d")}</p>
+    <div class="anim-stage">
+      <img data-anim-img src="${shots.length ? sceneStillURL(0) : ""}" alt="">
+      <span class="badge gold anim-count" data-anim-count></span>
+      <p class="anim-cap" data-anim-cap></p>
+    </div>
+    <div class="row gap">
+      <button class="btn btn-gold small" type="button" data-pv-anim>${ic("play")} ${t("t25b_animatic")}</button>
+      <button class="btn btn-ghost small" type="button" data-pv-animstop>${ic("stop")} ${t("listen_stop")}</button>
+    </div></div>`;
+  html += `<div class="pv-block"><p class="ba-lbl">${t("t25_draft_card")}</p><p class="meta">${t("t25_draft_d")}</p>
+    ${studio.mode !== "done" ? `<p class="hint">${t("t25_need_run")}</p>`
+      : draft.approved ? `<p class="meta ok-line">${ic("check")} ${t("t25_draft_approved")}</p>`
+      : `<button class="btn btn-gold" type="button" data-pv-draftok>${ic("check")} ${t("t25_approve_draft")}</button>`}
+  </div>`;
+  if (studio.mode === "done" || studio.finished > 0) {
+    html += `<div class="pv-block"><p class="ba-lbl">${t("t25_change_t")}</p>
+      <p class="meta">${t("t25_change_free")}</p>
+      ${paid ? `<p class="meta"><strong>${t("t25_change_paid")}</strong></p>` : ""}
+      <div class="row gap wrap">
+        <button class="btn btn-ghost small" type="button" data-pv-scenes>${ic("camera")} ${t("t25_change_scene")}</button>
+        <button class="btn btn-ghost small" type="button" data-pv-cut>${ic("scissors")} ${t("t25_touchups")}</button>
+      </div></div>`;
+  }
+  if (vers.length) {
+    html += `<div class="pv-block"><p class="ba-lbl">${t("t25_versions")}</p>
+      <div class="ver-strip">${vers.map(v => `<button class="ver-chip" type="button" data-pv-restore="${v.v}" title="${esc(v.note || "")}">V${v.v}<span>${new Date(v.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span></button>`).join("")}</div>
+      <p class="hint">${t("t25_versions_d")}</p></div>`;
+  }
+  if (studio.mode === "done" && draft.approved) {
+    const rows = shots.map((sh, i) => {
+      const price = 0.09 + (i % 3) * 0.03;
+      const done = upg.shots && upg.shots[i];
+      return `<div class="route-line"><span>${t("step_shot").replace("{n}", i + 1)} · ${esc(sh.scene || "")}</span><span>${done ? `<span class="badge ok">${t("t25_upgraded")} · PLAN 3</span>` : `<button class="btn btn-ghost small" type="button" data-pv-upg="${i}">${t("t25_upg_shot")} · ${money(price)}</button>`}</span></div>`;
+    }).join("");
+    const filmPrice = shots.reduce((a, _, i) => a + 0.09 + (i % 3) * 0.03, 0);
+    html += `<div class="pv-block"><p class="ba-lbl">${t("t25_upg_t")}</p>${rows}
+      <div class="row gap" style="margin-top:8px"><button class="btn btn-ghost small" type="button" data-pv-upgall>${t("t25_upg_film")} · ${money(filmPrice)}</button></div></div>`;
+  }
+  if (studio.mode === "done") html += `<button class="btn btn-gold big" type="button" data-pv-approve style="margin-top:12px">${ic("check")} ${t("t25_approve")}</button>`;
+  html += `</div>`;
+  mount.innerHTML = html;
+  mount.querySelectorAll("[data-pv-scenes]").forEach(b => b.addEventListener("click", () => go("prep")));
+  mount.querySelectorAll("[data-pv-cut]").forEach(b => b.addEventListener("click", () => go("cutroom")));
+  const dok = mount.querySelector("[data-pv-draftok]");
+  if (dok) dok.addEventListener("click", () => { setDraftState({ approved: true }); renderPreviewPanel(); feedLine(ic("check") + " " + t("t25_draft_approved"), "job-done"); });
+  mount.querySelectorAll("[data-pv-restore]").forEach(b => b.addEventListener("click", () => restoreVersion(Number(b.dataset.pvRestore))));
+  mount.querySelectorAll("[data-pv-upg]").forEach(b => b.addEventListener("click", () => {
+    const u = upgState(); u.shots = u.shots || {}; u.shots[Number(b.dataset.pvUpg)] = true; setUpgState(u);
+    feedLine(ic("check") + " " + t("t25_upgraded") + " · PLAN 3", "job-done");
+    renderPreviewPanel();
+  }));
+  const ua = mount.querySelector("[data-pv-upgall]");
+  if (ua) ua.addEventListener("click", () => {
+    const u = upgState(); u.shots = u.shots || {};
+    flatShots(currentPackage).forEach((_, i) => { u.shots[i] = true; });
+    u.all = true; setUpgState(u); renderPreviewPanel();
+  });
+  const ap = mount.querySelector("[data-pv-approve]");
+  if (ap) ap.addEventListener("click", approveAndSave);
+  const an = mount.querySelector("[data-pv-anim]");
+  if (an) an.addEventListener("click", () => { animStop(); anim.playing = true; anim.idx = 0; animStep(mount); });
+  const as = mount.querySelector("[data-pv-animstop]");
+  if (as) as.addEventListener("click", animStop);
+}
+
+/* ----- STEP 5 — SAVED: everything lands, then SEND -----
+   Approve saves the whole piece to the right shelves WITH its
+   Recipe: the finished movie (Videos), the script (Scripts), the
+   chosen idea + prompt (Prompts) and one photo per scene
+   (Photos). The same screen then offers SEND — the Distribution
+   Pack hand-offs (TikTok / Instagram / YouTube). */
+function approveAndSave() {
+  const pkg = currentPackage;
+  if (!pkg) return;
+  const shots = flatShots(pkg);
+  videoSavedFor = ""; /* Approve always lands the video item fresh */
+  saveVideoItem();
+  const key = projectKey();
+  const vid = libraryItems().find(r => r.id === "vid" + hashId((pkg.title || "") + "|" + (pkg.logline || "")));
+  if (vid) {
+    vid.sceneSrc = shots.map((sh, i) => { const st = sceneGet(i); return { shot: i, src: st.src, motion: st.motion ? st.motion.name : null }; });
+    vid.versionsCount = versionsList().length;
+    saveLibraryItem(vid);
+  }
+  saveScriptRecord(pkg);
+  if (lastIdeaText) savePrompt(lastIdeaText, "idea");
+  shots.forEach((sh, i) => {
+    const url = sceneStillURL(i);
+    if (!url) return;
+    saveLibraryItem({ id: hashId(key + "|shotphoto|" + i), kind: "image",
+      title: `${pkg.title || ""} — ${t("step_shot").replace("{n}", i + 1)}`,
+      prompt: sh.image_prompt || "", thumb: url, route: journeyRoute(), ts: Date.now() });
+  });
+  journey.savedKey = key; journey.step = "saved"; saveJourney();
+  renderRoad(); renderLibrary(); renderSavedPanel();
+  go("result");
+}
+function renderSavedPanel() {
+  const mount = document.getElementById("saved-panel");
+  if (!mount) return;
+  const pkg = currentPackage;
+  if (!pkg || !hasUserPkg()) { mount.innerHTML = ""; return; }
+  if (journey.savedKey !== projectKey()) {
+    mount.innerHTML = `<div class="saved-panel"><h3>${t("t25_not_saved")}</h3>
+      <p class="meta">${t("t25_not_saved_d")}</p>
+      <button class="btn btn-gold" type="button" data-saved-go>${ic("play")} ${t("t25_go_preview")}</button></div>`;
+    const b = mount.querySelector("[data-saved-go]");
+    if (b) b.addEventListener("click", () => go("console"));
+    return;
+  }
+  const shots = flatShots(pkg);
+  const vidRec = libraryItems().find(r => r.id === "vid" + hashId((pkg.title || "") + "|" + (pkg.logline || "")));
+  mount.innerHTML = `<div class="saved-panel ok">
+    <h3>${ic("check")} ${t("t25_saved_t")}</h3>
+    <p class="meta">${t("t25_saved_d")}</p>
+    <div class="saved-lines">
+      <p>${ic("film")} ${t("t25_went_video")} → ${t("lib_t")} · ${t("shelf_videos")}</p>
+      <p>${ic("edit")} ${t("t25_went_script")} → ${t("lib_t")} · ${t("shelf_scripts")}</p>
+      <p>${ic("spark")} ${t("t25_went_prompts")} → ${t("lib_t")} · ${t("shelf_prompts")}</p>
+      <p>${ic("camera")} ${t("t25_went_photos").replace("{n}", shots.length)} → ${t("lib_t")} · ${t("shelf_photos")}</p>
+    </div>
+    <div class="row gap wrap"><button class="btn btn-ghost" type="button" data-saved-lib>${ic("archive")} ${t("t25_open_lib")}</button>
+    <button class="btn btn-ghost" type="button" data-saved-boardpdf>${ic("save")} ${t("t25b_pdf")}</button></div>
+    ${vidRec ? `<p class="ba-lbl" style="margin-top:12px">${t("t25_send")}</p>${distHTML(vidRec)}` : ""}
+  </div>`;
+  const lb = mount.querySelector("[data-saved-lib]");
+  if (lb) lb.addEventListener("click", () => go("projects"));
+  const bp = mount.querySelector("[data-saved-boardpdf]");
+  if (bp) bp.addEventListener("click", makeBoardPDF);
+  mount.querySelectorAll("[data-dist]").forEach(b => b.addEventListener("click", () => {
+    const parts = b.dataset.dist.split(":");
+    const r = libraryItems().find(x => x.id === parts[0]);
+    if (r) distReframe(r, parts[1] + ":" + parts[2]);
+  }));
+}
+
+/* ==================== THEATER25 — THE DRAFT BOARD ====================
+   Refinement 3 (Rodrigo, 2026-12-15 08:29 EST): the draft LOOKS
+   like a production sheet (OpenArt "Smart Shot" style) — one
+   scrollable sheet per project: character reference strip,
+   environment panel, storyboard cuts, palette + mood. The Board is
+   a face of Step 2 (Board/List toggle on the Script screen) and
+   the default face of Step 3. Same data as the second-by-second
+   table — one source, two faces.
+   Refinement 4 (08:31 EST): the Previs Shot Planner data model,
+   adopted with EBai's corrections (spec:
+   ~/workspace/autodirector-app/PREVIS_PLANNER_SPEC.md). Characters
+   carry a wardrobe_lock; every cut carries lens_mm, shot_type,
+   camera_movement, blocking, expression and the base
+   negative_prompt; the board adds a FLOOR PLAN with numbered
+   camera marks and a CONTINUITY CHECKLIST at its foot. Cuts scale
+   with the project's length — nothing here hard-codes a count.
+   The server-side Planner/Validator is Round B; this board only
+   renders (and lightly derives) from project state.
+   "TALK TO EZ TO CHANGE THE DRAFT": the change bar applies REAL
+   local edits (re-roll a cut's image, swap its camera word,
+   replace a quoted dialogue line, lengthen/shorten a cut) and
+   bumps the draft version — the same version chain Step 4 uses.
+   An intent EZ doesn't know gets an honest answer, never a fake
+   edit. Only a SAVED draft unlocks Make the movie. */
+
+const I18N_T25B = {
+en: {
+  t25b_board: "Board", t25b_list: "List",
+  t25b_chars: "Character reference", t25b_env: "Environment",
+  t25b_floor: "Floor plan — camera marks", t25b_floor_d: "The set from above; each numbered dot is one cut's camera.",
+  t25b_cuts: "Storyboard cuts", t25b_palette: "Palette + mood",
+  t25b_wardrobe: "Wardrobe lock", t25b_wardrobe_same: "same outfit in every cut",
+  t25b_version: "Draft V{v}",
+  t25b_save_draft: "Save draft", t25b_draft_saved: "Draft saved — V{v}", t25b_save_first: "Save the draft first",
+  t25b_pdf: "Make PDF — board",
+  t25b_change_ph: "Tell EZ a change… e.g. change shot 2",
+  t25b_unknown: "That change I don't know how to do here yet — try 'change shot 2'.",
+  t25b_noshot: "Which shot? Say the number — e.g. 'change shot 2'.",
+  t25b_reply_reroll: "Shot {n}: new image. Now V{v}.",
+  t25b_reply_cam: "Shot {n}: camera set to {what}. Now V{v}.",
+  t25b_reply_dlg: "Shot {n}: dialogue replaced. Now V{v}.",
+  t25b_reply_dur: "Shot {n}: now {s}s. Now V{v}.",
+  t25b_mic_na: "No mic in this browser — type the change.",
+  t25b_pos_center: "center frame", t25b_pos_left: "left third", t25b_pos_right: "right third",
+  t25b_expr_speaks: "speaks the line, natural", t25b_expr_quiet: "quiet, in the moment",
+  t25b_size_wide: "Wide", t25b_size_medium: "Medium", t25b_size_close: "Close-up", t25b_size_epic: "Epic wide",
+  t25b_cc_wardrobe: "Wardrobe", t25b_cc_set: "Set", t25b_cc_light: "Light", t25b_cc_palette: "Palette", t25b_cc_axis: "Camera axis",
+  t25b_animatic: "Animatic",
+  t25b_animatic_d: "The draft skeleton: the cut frames in sequence at their real durations, dialogue as captions — before the real clips exist.",
+},
+es: {
+  t25b_board: "Tablero", t25b_list: "Lista",
+  t25b_chars: "Referencia de personajes", t25b_env: "Ambiente",
+  t25b_floor: "Plano del set — marcas de cámara", t25b_floor_d: "El set desde arriba; cada punto numerado es la cámara de una toma.",
+  t25b_cuts: "Cortes del storyboard", t25b_palette: "Paleta + ambiente",
+  t25b_wardrobe: "Vestuario fijo", t25b_wardrobe_same: "el mismo vestuario en cada toma",
+  t25b_version: "Borrador V{v}",
+  t25b_save_draft: "Guardar borrador", t25b_draft_saved: "Borrador guardado — V{v}", t25b_save_first: "Guarda el borrador primero",
+  t25b_pdf: "Crear PDF — tablero",
+  t25b_change_ph: "Pide un cambio a EZ… ej. cambia la toma 2",
+  t25b_unknown: "Ese cambio aún no sé hacerlo aquí — prueba 'cambia la toma 2'.",
+  t25b_noshot: "¿Qué toma? Di el número — ej. 'cambia la toma 2'.",
+  t25b_reply_reroll: "Toma {n}: imagen nueva. Ahora V{v}.",
+  t25b_reply_cam: "Toma {n}: cámara en {what}. Ahora V{v}.",
+  t25b_reply_dlg: "Toma {n}: diálogo reemplazado. Ahora V{v}.",
+  t25b_reply_dur: "Toma {n}: ahora {s}s. Ahora V{v}.",
+  t25b_mic_na: "Sin micrófono en este navegador — escribe el cambio.",
+  t25b_pos_center: "centro del cuadro", t25b_pos_left: "tercio izquierdo", t25b_pos_right: "tercio derecho",
+  t25b_expr_speaks: "dice la línea, natural", t25b_expr_quiet: "en silencio, en el momento",
+  t25b_size_wide: "General", t25b_size_medium: "Medio", t25b_size_close: "Primer plano", t25b_size_epic: "Gran angular épico",
+  t25b_cc_wardrobe: "Vestuario", t25b_cc_set: "Escenario", t25b_cc_light: "Luz", t25b_cc_palette: "Paleta", t25b_cc_axis: "Eje de cámara",
+  t25b_animatic: "Animatic",
+  t25b_animatic_d: "El esqueleto del borrador: los cortes en secuencia con su duración real y el diálogo como subtítulos — antes de que existan los clips reales.",
+},
+pt: {
+  t25b_board: "Quadro", t25b_list: "Lista",
+  t25b_chars: "Referência de personagens", t25b_env: "Ambiente",
+  t25b_floor: "Planta do set — marcas de câmera", t25b_floor_d: "O set visto de cima; cada ponto numerado é a câmera de um corte.",
+  t25b_cuts: "Cortes do storyboard", t25b_palette: "Paleta + clima",
+  t25b_wardrobe: "Figurino travado", t25b_wardrobe_same: "a mesma roupa em todos os cortes",
+  t25b_version: "Rascunho V{v}",
+  t25b_save_draft: "Salvar rascunho", t25b_draft_saved: "Rascunho salvo — V{v}", t25b_save_first: "Salva o rascunho primeiro",
+  t25b_pdf: "Gerar PDF — quadro",
+  t25b_change_ph: "Peça uma mudança pro EZ… ex. troca a cena 2",
+  t25b_unknown: "Essa mudança eu ainda não sei fazer aqui — tenta 'troca a cena 2'.",
+  t25b_noshot: "Qual cena? Fala o número — ex. 'troca a cena 2'.",
+  t25b_reply_reroll: "Cena {n}: imagem nova. Agora V{v}.",
+  t25b_reply_cam: "Cena {n}: câmera em {what}. Agora V{v}.",
+  t25b_reply_dlg: "Cena {n}: fala trocada. Agora V{v}.",
+  t25b_reply_dur: "Cena {n}: agora {s}s. Agora V{v}.",
+  t25b_mic_na: "Sem microfone neste navegador — digite a mudança.",
+  t25b_pos_center: "centro do quadro", t25b_pos_left: "terço esquerdo", t25b_pos_right: "terço direito",
+  t25b_expr_speaks: "fala a linha, natural", t25b_expr_quiet: "quieto, no momento",
+  t25b_size_wide: "Aberto", t25b_size_medium: "Médio", t25b_size_close: "Close-up", t25b_size_epic: "Aberto épico",
+  t25b_cc_wardrobe: "Figurino", t25b_cc_set: "Cenário", t25b_cc_light: "Luz", t25b_cc_palette: "Paleta", t25b_cc_axis: "Eixo de câmera",
+  t25b_animatic: "Animatic",
+  t25b_animatic_d: "O esqueleto do rascunho: os cortes em sequência com a duração real e a fala como legenda — antes dos clipes de verdade existirem.",
+},
+};
+for (const L of Object.keys(I18N_T25B)) { if (I18N[L]) Object.assign(I18N[L], I18N_T25B[L]); }
+
+/* ----- face toggle (Script screen: Board / List) ----- */
+let scriptFace = (() => { try { return localStorage.getItem("ad_script_face") || "list"; } catch { return "list"; } })();
+function setScriptFace(f) {
+  scriptFace = f;
+  try { localStorage.setItem("ad_script_face", f); } catch { /* ignore */ }
+  renderScript();
+}
+function faceToggleHTML() {
+  return `<div class="face-toggle">
+    <button type="button" class="brief-chip ${scriptFace === "board" ? "sel" : ""}" data-face="board">${ic("image")} ${t("t25b_board")}</button>
+    <button type="button" class="brief-chip ${scriptFace === "list" ? "sel" : ""}" data-face="list">${ic("film")} ${t("t25b_list")}</button>
+  </div>`;
+}
+function wireFaceToggle(root) {
+  if (!root) return;
+  root.querySelectorAll("[data-face]").forEach(b => b.addEventListener("click", () => setScriptFace(b.dataset.face)));
+}
+
+/* ----- Previs data model: derive the spec's fields from state -----
+   Explicit fields win (Round B will write them); anything missing
+   is derived coherently and marked by derivation, never invented
+   silently — the negative base is the spec's locked string. */
+const NEG_BASE = "text, letters, captions, watermark, logo, extra fingers, deformed hands, inconsistent outfit, different character, duplicate person, low quality, blurry";
+function charWardrobe(c) {
+  return c.wardrobe_lock || `${c.desc || ""} · ${t("t25b_wardrobe_same")}`;
+}
+function previsShot(pkg, sh, i) {
+  const dr = sh.director || { cam: "push", lens: "35mm", end: "AI Pick" };
+  const lens_mm = sh.lens_mm || (dr.lens === "Anamorphic" ? 40 : parseInt(dr.lens) || 35);
+  const sizeKey = dr.lens === "Anamorphic" ? "epic" : lens_mm <= 35 ? "wide" : lens_mm <= 55 ? "medium" : "close";
+  const size = sh.shot_type || t("t25b_size_" + sizeKey);
+  const move = sh.camera_movement || t("cam_" + (dr.cam || "push"));
+  const chars = pkg.characters || [];
+  const pos = [t("t25b_pos_center"), t("t25b_pos_left"), t("t25b_pos_right")][i % 3];
+  const blocking = sh.blocking || (chars.length ? `${chars[i % chars.length].name} · ${pos}` : `${sh.scene || ""} · ${pos}`);
+  const expression = sh.expression || (sh.dialogue ? t("t25b_expr_speaks") : t("t25b_expr_quiet"));
+  return { lens_mm, size, move, blocking, expression, negative: sh.negative_prompt || NEG_BASE };
+}
+function boardPalette() {
+  const b = brandGet();
+  if (b && (b.c1 || b.c2)) {
+    const out = [];
+    if (b.c1) out.push({ name: (b.name || "Brand") + " 1", hex: b.c1 });
+    if (b.c2) out.push({ name: (b.name || "Brand") + " 2", hex: b.c2 });
+    out.push({ name: "Shadow", hex: "#14161c" }, { name: "Highlight", hex: "#e8e6df" }, { name: "Signal", hex: "#22d3ee" });
+    return out;
+  }
+  return [
+    { name: "Midnight", hex: "#101623" }, { name: "Chrome", hex: "#c8ccd4" },
+    { name: "Signal cyan", hex: "#22d3ee" }, { name: "Warm skin", hex: "#e0aa7e" },
+    { name: "Deep rose", hex: "#7a2436" },
+  ];
+}
+function boardMood(pkg) {
+  const words = (pkg.logline || "").replace(/[^A-Za-zÀ-ÿ' ]/g, " ").split(/\s+/).filter(w => w.length >= 5);
+  const picks = [...new Set(words)].slice(0, 4).map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
+  if (picks.length) return picks;
+  return [t("cat_" + (pkg.category || journey.category)), pkg.aspect || ""].filter(Boolean);
+}
+function boardEnv(pkg) {
+  const shots = flatShots(pkg);
+  const counts = {};
+  shots.forEach(sh => { counts[sh.scene] = (counts[sh.scene] || 0) + 1; });
+  const name = Object.keys(counts).sort((a, b2) => counts[b2] - counts[a])[0] || "";
+  const slots = analyzePackage(pkg);
+  const slot = slots.find(s => s.id === "place:" + name);
+  const link = slot ? prepState()[slot.id] : null;
+  const asset = link && link.assetId ? vaultAssets().find(a => a.id === link.assetId) : null;
+  const img = asset ? asset.dataUrl : downscaleCanvas(aiArtCanvas({ kind: "place", seed: "place:" + name + "|board", w: 560, h: 340 }), 560);
+  const first = shots.find(sh => sh.scene === name);
+  const line = pkg.environment_fingerprint || `${name} — ${((first && first.action) || "").slice(0, 90)}`;
+  return { name, img, line };
+}
+function floorMarks(pkg) {
+  const fm = pkg.set && pkg.set.floorplan && Array.isArray(pkg.set.floorplan.camera_marks) ? pkg.set.floorplan.camera_marks : null;
+  return flatShots(pkg).map((sh, i) => {
+    if (fm) { const m = fm.find(x => x.cut === i + 1) || fm[i]; if (m) return { cut: i + 1, x: Math.max(8, Math.min(92, m.x)), y: Math.max(10, Math.min(62, m.y)) }; }
+    /* Derived marks: spread on a per-cut grid (4 per row) with a
+       small hash jitter, so no two dots ever pile onto one spot. */
+    const h = h32(projectKey() + "|mark|" + i);
+    return { cut: i + 1, x: 16 + (i % 4) * 22 + (h % 7) - 3, y: 22 + Math.floor(i / 4) * 24 + (Math.floor(h / 7) % 7) - 3 };
+  });
+}
+function floorSVG(marks) {
+  return `<svg class="floor-svg" viewBox="0 0 100 70" role="img" aria-label="floor plan">
+    <rect x="2" y="2" width="96" height="66" rx="4" class="floor-room"/>
+    <rect x="10" y="10" width="80" height="38" rx="2" class="floor-set"/>
+    ${marks.map(m => `<g class="floor-mark"><circle cx="${m.x}" cy="${m.y}" r="5"/><text x="${m.x}" y="${m.y + 1.8}">${m.cut}</text></g>`).join("")}
+  </svg>`;
+}
+function continuityHTML(pkg) {
+  const shots = flatShots(pkg);
+  const items = [
+    { k: "t25b_cc_wardrobe", ok: (pkg.characters || []).length > 0 },
+    { k: "t25b_cc_set", ok: shots.length > 0 },
+    { k: "t25b_cc_light", ok: shots.length > 0 && shots.every(sh => (sh.image_prompt || "").length > 0) },
+    { k: "t25b_cc_palette", ok: boardPalette().length > 0 },
+    { k: "t25b_cc_axis", ok: shots.length > 0 && floorMarks(pkg).length === shots.length },
+  ];
+  return `<div class="cc-line">${items.map(it => `<span class="cc-item ${it.ok ? "ok" : "pend"}">${it.ok ? ic("check") : "—"} ${t(it.k)}</span>`).join('<span class="cc-sep">·</span>')}</div>`;
+}
+
+/* ----- the board sheet ----- */
+function boardHTML(pkg) {
+  const shots = flatShots(pkg);
+  const slots = analyzePackage(pkg);
+  const st8 = prepState();
+  const chars = (pkg.characters || []).map(c => {
+    const slot = slots.find(s => s.id === "char:" + c.name);
+    const link = slot ? st8[slot.id] : null;
+    const asset = link && link.assetId ? vaultAssets().find(a => a.id === link.assetId) : null;
+    const img = asset ? asset.dataUrl : downscaleCanvas(aiArtCanvas({ kind: "character", seed: "char:" + c.name + "|board", w: 256, h: 320 }), 256);
+    return { c, img };
+  });
+  const env = boardEnv(pkg);
+  const pal = boardPalette();
+  const mood = boardMood(pkg);
+  const ver = versionsList();
+  const vNow = ver.length ? ver[ver.length - 1].v : 1;
+  const saved = boardDraftSaved();
+  return `<div class="board">
+    <div class="board-head">
+      <div class="board-head-t"><h3 class="board-title">${esc(pkg.title || "")}</h3><p class="meta">${esc(pkg.logline || "")}</p></div>
+      <span class="badge gold">${t("t25b_version").replace("{v}", vNow)}</span>
+    </div>
+    <p class="ba-lbl">${t("t25b_chars")}</p>
+    <div class="board-chars">${chars.length ? chars.map(({ c, img }) => `
+      <div class="board-char"><img src="${img}" alt=""><p class="bc-name">${esc(c.name)}</p><p class="bc-id">${esc(c.desc || "")}</p><p class="bc-ward">${ic("lock")} ${esc(charWardrobe(c))}</p></div>`).join("") : `<p class="hint">—</p>`}</div>
+    <p class="ba-lbl">${t("t25b_env")}</p>
+    <div class="board-env"><img src="${env.img}" alt=""><p class="meta">${esc(env.line)}</p></div>
+    <p class="ba-lbl">${t("t25b_floor")}</p>
+    <div class="board-floor">${floorSVG(floorMarks(pkg))}<p class="meta">${esc(env.name)} — ${t("t25b_floor_d")}</p></div>
+    <p class="ba-lbl">${t("t25b_cuts")}</p>
+    <div class="board-cuts">${shots.map((sh, i) => { const pv = previsShot(pkg, sh, i); return `
+      <div class="cut-card">
+        <div class="cut-imgwrap"><img src="${sceneStillURL(i)}" alt=""><span class="badge gold cut-num">${i + 1}</span></div>
+        <p class="cut-spec">${pv.lens_mm}mm · ${sh.duration || 0}s · ${esc(pv.move)} · ${esc(pv.size)}</p>
+        <p class="cut-act">${esc(sh.action || "")}</p>
+        ${sh.dialogue ? `<p class="cut-dlg">${ic("chat")} ${esc(sh.dialogue)}</p>` : ""}
+        <p class="cut-meta">${esc(pv.blocking)} · ${esc(pv.expression)}</p>
+        <p class="cut-neg">− ${esc(pv.negative.slice(0, 90))}…</p>
+      </div>`; }).join("")}</div>
+    <p class="ba-lbl">${t("t25b_palette")}</p>
+    <div class="board-pal">${pal.map(p => `<span class="swatch"><i style="background:${esc(p.hex)}"></i>${esc(p.name)} ${esc(p.hex)}</span>`).join("")}
+      <span class="mood">${mood.map(m => `<span class="badge">${esc(m)}</span>`).join("")}</span></div>
+    ${continuityHTML(pkg)}
+    <div class="board-actions row gap wrap">
+      <button class="btn btn-gold" type="button" data-board-save>${ic("save")} ${t("t25b_save_draft")}</button>
+      <button class="btn btn-ghost" type="button" data-board-pdf>${ic("save")} ${t("t25b_pdf")}</button>
+      <span class="hint" data-board-savestate>${saved ? t("t25b_draft_saved").replace("{v}", vNow) : t("t25b_save_first")}</span>
+    </div>
+    <div class="board-changebar">
+      <p class="board-reply" data-board-reply></p>
+      <div class="cb-row">
+        <input type="text" data-board-input placeholder="${t("t25b_change_ph")}">
+      </div>
+      <div class="cb-row cb-btns">
+        <button class="btn btn-ghost" type="button" data-board-mic aria-label="mic">${ic("mic")}</button>
+        <button class="btn btn-gold" type="button" data-board-send>${t("t25_send")}</button>
+      </div>
+    </div>
+  </div>`;
+}
+function renderBoard() {
+  const mount = document.getElementById("board-body");
+  if (!mount) return;
+  if (!currentPackage) { mount.innerHTML = ""; return; }
+  mount.innerHTML = boardHTML(currentPackage);
+  wireBoard(mount);
+}
+function wireBoard(root) {
+  if (!root) return;
+  const save = root.querySelector("[data-board-save]");
+  if (save) save.addEventListener("click", () => saveBoardDraft(root));
+  const pdf = root.querySelector("[data-board-pdf]");
+  if (pdf) pdf.addEventListener("click", makeBoardPDF);
+  const send = root.querySelector("[data-board-send]");
+  if (send) send.addEventListener("click", () => boardSend(root));
+  const input = root.querySelector("[data-board-input]");
+  if (input) input.addEventListener("keydown", (e) => { if (e.key === "Enter") boardSend(root); });
+  const mic = root.querySelector("[data-board-mic]");
+  if (mic) mic.addEventListener("click", () => boardMic(mic, input, root.querySelector("[data-board-reply]")));
+}
+
+/* ----- Save the draft: the Make-the-movie lock ----- */
+function ensureShotDefaults(pkg) {
+  (pkg.scenes || []).forEach(sc => (sc.shots || []).forEach(sh => { sh.director = sh.director || { cam: "push", lens: "35mm", end: "AI Pick" }; }));
+}
+function draftHash() {
+  if (!currentPackage) return "";
+  ensureShotDefaults(currentPackage);
+  let scenes = "";
+  try { scenes = localStorage.getItem("ad_scenes_" + projectKey()) || ""; } catch { /* ignore */ }
+  return String(h32(JSON.stringify(currentPackage) + "|" + scenes));
+}
+function boardSaveRec() { try { return JSON.parse(localStorage.getItem("ad_board_save_" + projectKey()) || "null"); } catch { return null; } }
+function boardDraftSaved() {
+  const r = boardSaveRec();
+  return !!r && r.hash === draftHash();
+}
+function saveBoardDraft(root) {
+  if (!currentPackage) return;
+  saveScriptRecord(currentPackage);
+  const ver = versionsList();
+  const vNow = ver.length ? ver[ver.length - 1].v : 1;
+  const rec = libraryItems().find(r => r.id === hashId((currentPackage.title || "") + "|" + (currentPackage.logline || "")));
+  if (rec) { rec.draftVersion = vNow; saveLibraryItem(rec); }
+  try { localStorage.setItem("ad_board_save_" + projectKey(), JSON.stringify({ v: vNow, ts: Date.now(), hash: draftHash() })); } catch { /* quota */ }
+  if (root) { const s = root.querySelector("[data-board-savestate]"); if (s) s.textContent = t("t25b_draft_saved").replace("{v}", vNow); }
+  renderPrepProduce();
+}
+
+/* ----- Talk to EZ: the local intent engine -----
+   Four real intents, matched in EN/ES/PT. Anything else gets the
+   honest "I don't know that one yet" line — never a fake edit. */
+function lastVersion() { const v = versionsList(); return v.length ? v[v.length - 1].v : 1; }
+function shotAtFlat(idx) {
+  let n = -1;
+  for (const sc of (currentPackage.scenes || [])) {
+    for (let shi = 0; shi < (sc.shots || []).length; shi++) { n++; if (n === idx) return { sc, shi, sh: sc.shots[shi] }; }
+  }
+  return null;
+}
+function afterDraftEdit() {
+  if (currentPackage && currentPackage !== SAMPLE_PACKAGE) persistCurrentPackage();
+  snapshotVersion(t("t25_ver_change"), true);
+}
+function boardApplyChange(raw) {
+  const pkg = currentPackage;
+  if (!pkg) return { ok: false, reply: t("t25b_unknown") };
+  const text = (raw || "").trim();
+  const low = text.toLowerCase();
+  const numMatch = low.match(/\d+/);
+  const idx = numMatch ? Number(numMatch[0]) - 1 : -1;
+  const at = idx >= 0 ? shotAtFlat(idx) : null;
+  const quote = text.match(/["“]([^"”]+)["”]/) || text.match(/'([^']+)'/);
+  if (quote && at) {
+    at.sh.dialogue = quote[1].trim();
+    afterDraftEdit();
+    return { ok: true, reply: t("t25b_reply_dlg").replace("{n}", idx + 1).replace("{v}", lastVersion()) };
+  }
+  if (!at) {
+    return { ok: false, reply: /\d/.test(low) ? t("t25b_unknown") : t("t25b_noshot") };
+  }
+  const sh = at.sh;
+  if (/(longer|lengthen|mais long|más larg|alarg|aument|more time|mais tempo|más tiempo)/.test(low)) {
+    sh.duration = Math.min(30, (Number(sh.duration) || 3) + 2);
+    afterDraftEdit();
+    return { ok: true, reply: t("t25b_reply_dur").replace("{n}", idx + 1).replace("{s}", sh.duration).replace("{v}", lastVersion()) };
+  }
+  if (/(shorter|shorten|mais curt|más cort|acort|diminu|less time|menos tempo|encurt)/.test(low)) {
+    sh.duration = Math.max(1, (Number(sh.duration) || 3) - 2);
+    afterDraftEdit();
+    return { ok: true, reply: t("t25b_reply_dur").replace("{n}", idx + 1).replace("{s}", sh.duration).replace("{v}", lastVersion()) };
+  }
+  const camMap = [
+    [/(close[-\s]?up|primer plano|primeiro plano)/, { lens: "85mm" }],
+    [/(wide|plano general|plano aberto|gran angular)/, { lens: "35mm" }],
+    [/(medium|plano medio|plano médio)/, { lens: "50mm" }],
+    [/(anamorphic|anamórfico|anamorfico)/, { lens: "Anamorphic" }],
+    [/(push[-\s]?in|push|acercamiento|aproxima|empurr)/, { cam: "push" }],
+    [/(orbit|órbita|orbita)/, { cam: "orbit" }],
+    [/(crane|grúa|grua|guindaste)/, { cam: "crane" }],
+    [/(handheld|hand[-\s]?held|cámara en mano|câmera na mão|camara en mano)/, { cam: "hand" }],
+    [/(dolly)/, { cam: "dolly" }],
+    [/(whip)/, { cam: "whip" }],
+    [/(static|estátic|estatic|parad|fixed|fija|fixa)/, { cam: "static" }],
+  ];
+  for (const [re, set] of camMap) {
+    if (re.test(low)) {
+      sh.director = sh.director || { cam: "push", lens: "35mm", end: "AI Pick" };
+      Object.assign(sh.director, set);
+      applyDirector(sh);
+      afterDraftEdit();
+      return { ok: true, reply: t("t25b_reply_cam").replace("{n}", idx + 1).replace("{what}", set.lens || t("cam_" + set.cam)).replace("{v}", lastVersion()) };
+    }
+  }
+  if (/(change|swap|re[-\s]?roll|new image|troca|trocar|muda|mudar|cambia|cambiar|nueva imagen|nova imagem|another|otra|outra)/.test(low)) {
+    const st = sceneGet(idx);
+    setSceneState(idx, { ...st, src: "ai", seed: (st.seed || 0) + 1, picked: true, approved: true });
+    afterDraftEdit();
+    return { ok: true, reply: t("t25b_reply_reroll").replace("{n}", idx + 1).replace("{v}", lastVersion()) };
+  }
+  return { ok: false, reply: t("t25b_unknown") };
+}
+function refreshDraftUI() {
+  renderScript();
+  renderBoard();
+  renderScenes();
+  renderPrepProduce();
+  renderRoad();
+}
+function boardSend(root) {
+  const input = root.querySelector("[data-board-input]");
+  const replyHere = root.querySelector("[data-board-reply]");
+  const text = input ? input.value : "";
+  if (!text.trim()) return;
+  const section = root.closest("section");
+  const res = boardApplyChange(text);
+  if (input) input.value = "";
+  if (res.ok) {
+    refreshDraftUI();
+    const fresh = section ? section.querySelector("[data-board-reply]") : replyHere;
+    if (fresh) fresh.textContent = "EZ: " + res.reply;
+  } else if (replyHere) {
+    replyHere.textContent = "EZ: " + res.reply;
+  }
+}
+function boardMic(btn, input, replyEl) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { if (replyEl) replyEl.textContent = "EZ: " + t("t25b_mic_na"); return; }
+  try {
+    const rec = new SR();
+    rec.lang = LISTEN_LANG[LANG] || "en-US";
+    rec.interimResults = false;
+    btn.classList.add("listening");
+    rec.onresult = (e) => { if (input) input.value = (e.results[0][0].transcript || ""); };
+    rec.onend = () => btn.classList.remove("listening");
+    rec.onerror = () => btn.classList.remove("listening");
+    rec.start();
+  } catch { if (replyEl) replyEl.textContent = "EZ: " + t("t25b_mic_na"); }
+}
+
+/* ----- Board export: Make PDF (the existing PDF machinery) ----- */
+function makeBoardPDF() {
+  const pkg = currentPackage;
+  if (!pkg) return;
+  const shots = flatShots(pkg);
+  const env = boardEnv(pkg);
+  const L = [];
+  L.push({ t: pkg.title || "Board", s: 22, b: true, g: 6 });
+  for (const w of wrapText(pkg.logline || "", 78)) L.push({ t: w, s: 12, g: 2 });
+  L.push({ t: "", s: 8, g: 6 });
+  L.push({ t: t("t25b_chars").toUpperCase(), s: 14, b: true, g: 5 });
+  for (const c of (pkg.characters || [])) {
+    L.push({ t: `${c.name} - ${c.desc || ""}`, s: 12, g: 3 });
+    L.push({ t: `  ${t("t25b_wardrobe")}: ${charWardrobe(c)}`, s: 11, g: 4 });
+  }
+  L.push({ t: t("t25b_env").toUpperCase(), s: 14, b: true, g: 5 });
+  for (const w of wrapText(env.line, 84)) L.push({ t: w, s: 11.5, g: 3 });
+  L.push({ t: "", s: 8, g: 4 });
+  L.push({ t: t("t25b_cuts").toUpperCase(), s: 14, b: true, g: 5 });
+  shots.forEach((sh, i) => {
+    const pv = previsShot(pkg, sh, i);
+    for (const w of wrapText(`${i + 1}. ${pv.lens_mm}mm - ${sh.duration || 0}s - ${pv.move} - ${pv.size} - ${sh.action || ""}`, 84)) L.push({ t: w, s: 11.5, g: 2 });
+    if (sh.dialogue) L.push({ t: `   "${sh.dialogue}"`, s: 11.5, g: 2 });
+    L.push({ t: `   ${pv.blocking} - ${pv.expression}`, s: 10.5, g: 2 });
+    L.push({ t: "", s: 6, g: 3 });
+  });
+  L.push({ t: t("t25b_palette").toUpperCase(), s: 14, b: true, g: 5 });
+  for (const w of wrapText(boardPalette().map(p => `${p.name} ${p.hex}`).join(" - "), 84)) L.push({ t: w, s: 11, g: 3 });
+  L.push({ t: boardMood(pkg).join(" - "), s: 11, g: 3 });
+  downloadBlob(buildPDF(paginate(L, 792), 612, 792), slug(pkg.title) + "-board.pdf");
+}
+
+/* ----- STEP 4 ANIMATIC player state -----
+   The cut frames at their real durations, dialogue as captions.
+   Declared here with the board because the frames ARE the board's
+   cuts; renderPreviewPanel drives it. */
+const anim = { playing: false, idx: 0, timer: null };
+function animStop() {
+  anim.playing = false;
+  clearTimeout(anim.timer); anim.timer = null;
+}
+function animStep(mount) {
+  if (!anim.playing || !currentPackage) return;
+  const shots = flatShots(currentPackage);
+  if (anim.idx >= shots.length) { animStop(); return; }
+  const img = mount.querySelector("[data-anim-img]");
+  const cap = mount.querySelector("[data-anim-cap]");
+  const cnt = mount.querySelector("[data-anim-count]");
+  if (!img) { animStop(); return; }
+  const sh = shots[anim.idx];
+  img.src = sceneStillURL(anim.idx);
+  if (cap) cap.textContent = sh.dialogue || "";
+  if (cnt) cnt.textContent = (anim.idx + 1) + "/" + shots.length;
+  const hold = Math.max((Number(sh.duration) || 3) * 1000, 900);
+  anim.idx++;
+  anim.timer = setTimeout(() => animStep(mount), hold);
+}
+
 loadJourney();
 { const savedPkg = loadCurrentPackage();
   if (savedPkg) renderPackage(savedPkg, { navigate: false, library: false });
@@ -8670,6 +10196,9 @@ wireEZ();
     if (hero) feedLine(ic("check") + " " + t("qc_fixed").replace("{e}", "Seedance 2.0"), "job-done");
   }); }
 renderCutRoom();
+renderIdeaVars();
+renderPreviewPanel();
+renderSavedPanel();
 loadProjects();
 /* theater11 journey surfaces */
 restoreDrafts();

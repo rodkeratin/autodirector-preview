@@ -1168,3 +1168,131 @@ html,body{overflow-x:clip}
   .brand-name{font-size:11.5px}
   .lang-btn{padding:4px 7px}
 }
+
+/* ==================== THEATER25 — THE 5-STEP ROAD ====================
+   Step 1 variation cards · Step 2 second-by-second table + table
+   read · Step 3 scene cards + 3-source fill + character options ·
+   Step 4 preview panel (draft, versions, upgrades, animatic) ·
+   Step 5 saved receipt · the Draft Board (refinements 3+4). */
+
+/* Step 1 — idea variations (Two-Ideas rule) */
+.var-grid{display:grid; gap:10px; margin-top:12px}
+.var-card{background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:12px 14px; box-shadow:var(--card-shadow)}
+.var-card.sel{border-color:var(--accent); box-shadow:0 0 0 1px var(--accent), var(--card-shadow)}
+.var-card.own{border-style:dashed}
+.var-pitch{margin:8px 0 10px; line-height:1.45}
+.badge.rec{color:var(--accent-text); border-color:var(--accent)}
+
+/* Step 2 — the second-by-second table */
+.stable{margin-top:6px}
+.st-head,.st-row{display:grid; grid-template-columns:86px minmax(150px,1.35fr) minmax(140px,1.1fr) 116px minmax(130px,1fr); gap:10px; align-items:start}
+.st-head{font-size:10.5px; font-weight:700; letter-spacing:.18em; text-transform:uppercase; color:var(--muted); padding:6px 10px; border-bottom:1px solid var(--border)}
+.st-scene{margin:16px 0 4px; font-weight:800; font-size:15px; color:var(--gold-text)}
+.st-row{background:var(--surface); border:1px solid var(--border); border-left:3px solid var(--gold); border-radius:12px; padding:10px; margin-top:8px}
+.st-row.reading{border-color:var(--accent); box-shadow:0 0 0 1px var(--accent), 0 0 18px var(--accent-glow)}
+.st-time{display:flex; flex-direction:column; gap:6px}
+.st-range{font-weight:800; font-size:13px; white-space:nowrap}
+.st-dur{display:flex; align-items:center; gap:4px; color:var(--muted); font-size:12px}
+.st-dur input{width:52px; padding:4px 6px}
+.st-shot textarea{width:100%}
+.st-dlg .dlg-row{display:flex; gap:6px; align-items:center}
+.st-dlg input[type="text"]{flex:1; min-width:0}
+.dlg-flag{display:inline-block; margin-top:6px; font-size:11px; font-weight:700; color:#1a1207; background:linear-gradient(180deg,#ffd97a,#f5b93f); border-radius:999px; padding:2px 8px}
+.st-cam select{width:100%}
+.st-snd .snd-sum{margin-top:4px; font-size:11px}
+.st-more{grid-column:1 / -1; margin-top:4px}
+.st-more > summary{cursor:pointer; color:var(--accent-text); font-size:12.5px; font-weight:700}
+@media (max-width:700px){
+  .st-head{display:none}
+  .st-row{grid-template-columns:76px 1fr}
+  .st-dlg,.st-cam,.st-snd{grid-column:2}
+  .st-time{grid-row:span 4}
+}
+
+/* Step 3 — scene cards + fill */
+.scenes-head h3{margin:18px 0 4px}
+.scene-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:12px; margin-top:10px}
+.scene-card{background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:10px; box-shadow:var(--card-shadow)}
+.scene-top{display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px}
+.scene-imgwrap{position:relative; border-radius:10px; overflow:hidden}
+.scene-img{width:100%; aspect-ratio:560/340; object-fit:cover; display:block; background:#0a0c10}
+.scene-motion-badge{position:absolute; top:8px; left:8px}
+.scene-act{margin:8px 0 4px}
+.warn-line{color:var(--banner-warn-text); background:var(--banner-warn-bg); border:1px solid var(--banner-warn-border); border-radius:10px; padding:8px 10px}
+.ok-line{color:var(--ok)}
+.fill-panel{margin-top:10px; border-top:1px dashed var(--border); padding-top:8px}
+.fill-src{margin-top:10px}
+.fill-src-t{font-weight:800; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--gold-text); margin:0 0 6px}
+.ai-opts{display:flex; gap:8px; flex-wrap:wrap}
+.ai-opt{background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:4px; cursor:pointer; color:var(--text); display:flex; flex-direction:column; gap:4px; align-items:center; font-size:11px; max-width:47%}
+.ai-opt img{width:100%; max-width:150px; aspect-ratio:560/340; object-fit:cover; border-radius:7px; display:block}
+.ai-opt.sel{border-color:var(--accent); box-shadow:0 0 0 1px var(--accent)}
+.file-btn{cursor:pointer}
+.char-opts{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:10px; border-top:1px dashed var(--border); padding-top:8px}
+.char-opt{background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:4px; cursor:pointer; color:var(--text); display:flex; flex-direction:column; gap:4px; align-items:center; font-size:11px}
+.char-opt img{width:64px; aspect-ratio:256/320; object-fit:cover; border-radius:7px; display:block}
+
+/* Step 4 — preview panel, versions, upgrades, animatic */
+.pv-panel{margin-top:16px; background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:14px; box-shadow:var(--card-shadow)}
+.pv-block{margin-top:14px; border-top:1px dashed var(--border); padding-top:10px}
+.pv-block:first-of-type{border-top:none; padding-top:2px}
+.ver-strip{display:flex; gap:8px; flex-wrap:wrap; margin-top:6px}
+.ver-chip{background:var(--surface2); border:1px solid var(--border); color:var(--text); border-radius:999px; padding:6px 12px; font-weight:800; cursor:pointer; display:flex; flex-direction:column; align-items:center; line-height:1.15}
+.ver-chip span{font-size:10px; font-weight:600; color:var(--muted)}
+.anim-stage{position:relative; border-radius:12px; overflow:hidden; background:#000; margin:8px 0}
+.anim-stage img{width:100%; aspect-ratio:560/340; object-fit:cover; display:block}
+.anim-count{position:absolute; top:8px; right:8px}
+.anim-cap{position:absolute; left:0; right:0; bottom:0; margin:0; padding:18px 12px 10px; text-align:center; font-weight:700; font-size:15px; color:#fff; text-shadow:0 1px 4px #000; background:linear-gradient(180deg,transparent,rgba(0,0,0,.72))}
+
+/* Step 5 — saved receipt */
+.saved-panel{margin:14px 0; background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:14px; box-shadow:var(--card-shadow)}
+.saved-panel.ok{border-color:var(--ok)}
+.saved-lines p{margin:6px 0; display:flex; gap:8px; align-items:center}
+
+/* The Draft Board (refinements 3+4) */
+.face-toggle{display:flex; gap:8px; margin:12px 0 4px}
+.board{margin:14px 0; background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:14px; box-shadow:var(--card-shadow)}
+.board-head{display:flex; justify-content:space-between; gap:10px; align-items:flex-start}
+.board-head-t{min-width:0}
+.board-title{margin:0; font-size:20px}
+.board .ba-lbl{margin:16px 0 6px}
+.board-chars{display:flex; gap:12px; overflow-x:auto; padding-bottom:6px}
+.board-char{flex:0 0 128px; background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:8px}
+.board-char img{width:100%; aspect-ratio:256/320; object-fit:cover; border-radius:8px; display:block; background:#0a0c10}
+.bc-name{font-weight:800; margin:7px 0 2px; font-size:13px}
+.bc-id{margin:0; font-size:11.5px; color:var(--muted); line-height:1.35}
+.bc-ward{margin:6px 0 0; font-size:11px; color:var(--gold-text); line-height:1.35}
+.bc-ward .ic{width:11px; height:11px; vertical-align:-1px}
+.board-env img{width:100%; aspect-ratio:560/340; object-fit:cover; border-radius:12px; display:block; background:#0a0c10}
+.board-env .meta{margin-top:6px}
+.floor-svg{width:100%; max-width:430px; display:block}
+.floor-room{fill:rgba(53,196,255,.05); stroke:var(--border); stroke-width:.8}
+.floor-set{fill:rgba(255,255,255,.04); stroke:var(--border); stroke-width:.6; stroke-dasharray:3 2}
+.floor-mark circle{fill:var(--accent); stroke:#04121c; stroke-width:.7}
+.floor-mark text{fill:#04121c; font-size:6px; font-weight:800; text-anchor:middle}
+.board-cuts{display:grid; grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); gap:12px}
+.cut-card{background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:8px}
+.cut-imgwrap{position:relative; border-radius:9px; overflow:hidden}
+.cut-imgwrap img{width:100%; aspect-ratio:560/340; object-fit:cover; display:block; background:#0a0c10}
+.cut-num{position:absolute; top:6px; left:6px}
+.cut-spec{margin:8px 0 4px; font-weight:800; font-size:12px; color:var(--accent-text)}
+.cut-act{margin:0 0 4px; font-size:12.5px; line-height:1.4}
+.cut-dlg{margin:0 0 4px; font-size:12.5px; color:var(--gold-text)}
+.cut-meta{margin:0; font-size:11px; color:var(--muted)}
+.cut-neg{margin:4px 0 0; font-size:10px; color:var(--muted); opacity:.75}
+.board-pal{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+.swatch{display:inline-flex; align-items:center; gap:6px; font-size:11.5px; color:var(--muted)}
+.swatch i{width:18px; height:18px; border-radius:6px; border:1px solid var(--border); display:inline-block}
+.board-pal .mood{display:inline-flex; gap:6px; flex-wrap:wrap}
+.cc-line{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:16px; border-top:1px dashed var(--border); padding-top:10px; font-size:12.5px; font-weight:700}
+.cc-item.ok{color:var(--ok)}
+.cc-item.pend{color:var(--muted)}
+.cc-sep{color:var(--muted)}
+.board-actions{margin-top:14px; align-items:center}
+.board-changebar{position:sticky; bottom:92px; z-index:6; margin-top:16px; background:var(--glass); border:1px solid var(--accent); border-radius:14px; padding:10px; backdrop-filter:blur(8px)}
+.board-reply{margin:0 0 8px; font-size:13px; color:var(--accent-text); min-height:0}
+.board-reply:empty{display:none}
+.cb-row{display:flex; gap:8px; align-items:center}
+.cb-row input{flex:1; min-width:0}
+.cb-btns{margin-top:8px; justify-content:flex-start}
+.cb-row [data-board-mic].listening{border-color:var(--rec); color:var(--rec)}
