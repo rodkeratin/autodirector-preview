@@ -4941,6 +4941,7 @@ function renderScript() {
     ladderSet(hashId((pkg.title || "") + "|" + (pkg.logline || "")), idx, rung);
     renderScript();
   }));
+  body.querySelectorAll("[data-cmpq]").forEach(b => b.addEventListener("click", () => openCompare(Number(b.dataset.cmpq), {})));
   body.querySelectorAll("[data-snd]").forEach(inp => inp.addEventListener("input", () => {
     const [kind, si, shi] = inp.dataset.snd.split(":");
     const sh = pkg.scenes[Number(si)] && pkg.scenes[Number(si)].shots[Number(shi)];
@@ -5093,6 +5094,8 @@ function renderRoute() {
   const line = (a, b) => `<div class="route-line"><span>${esc(a)}</span><strong>${esc(b)}</strong></div>`;
   body.innerHTML = `
     ${orderCardHTML("video")}
+    ${r28LadderHTML("video")}
+    <div id="r28-testmount"></div>
     <div class="route-card free ${sel === "free" ? "sel" : ""}" data-route-pick="free" role="button" tabindex="0">
       <div class="route-head"><span class="route-name">${t("route_free_name")}</span><span class="route-price">$0.00</span></div>
       <p class="route-look">${t("route_free_look")}</p>
@@ -5127,6 +5130,8 @@ function renderRoute() {
     styleRecord("route", c.dataset.routePick);
     renderRoute(); renderRoad(); renderConsoleBadge(); renderPrepProduce();
   }));
+  wireR28Ladder(body, renderRoute);
+  renderTestModeCard();
   setRouteContinue();
 }
 function renderRouteImage(body) {
@@ -5134,6 +5139,7 @@ function renderRouteImage(body) {
   const line = (a, b) => `<div class="route-line"><span>${esc(a)}</span><strong>${esc(b)}</strong></div>`;
   body.innerHTML = `
     ${orderCardHTML("photo")}
+    ${r28LadderHTML("photo")}
     <div class="route-card free ${sel === "free" ? "sel" : ""}" data-imgroute-pick="free" role="button" tabindex="0">
       <div class="route-head"><span class="route-name">${t("route_free_name")}</span><span class="route-price">$0.00</span></div>
       <p class="route-look">${t("img_free_d")}</p>
@@ -5157,6 +5163,7 @@ function renderRouteImage(body) {
     styleRecord("route", c.dataset.imgroutePick);
     renderRoute(); renderRoad();
   }));
+  wireR28Ladder(body, renderRoute);
   setRouteContinue();
 }
 function setRouteContinue() {
@@ -5355,7 +5362,9 @@ function renderPrepProduce() {
         : !dSaved ? `<p class="hint" style="margin-top:8px">${ic("lock")} ${esc(t("t25b_save_first"))}</p>` : ""}
     </div>`;
   const b = document.getElementById("prep-produce-btn");
-  if (b) b.addEventListener("click", () => startProduction());
+  /* theater28: Produce confirms through the visual sheet first —
+     the frame and the compare strip ride BEFORE the action button. */
+  if (b) b.addEventListener("click", () => openProduceConfirm());
 }
 function startProduction() {
   if (!currentPackage) { go("home"); return; }
@@ -5415,7 +5424,10 @@ function renderImageResult() {
       <p class="image-prompt-used">${esc(currentImage.prompt || "")}</p>
       <p class="meta">${currentImage.route === "paid" ? t("route_badge_paid").replace("{x}", money(IMG_PAID_COST)) : t("route_badge_free")} · ${t("img_saved")}</p>
       ${currentImage.route === "paid" ? "" : ffStrip(["pollinations", "dreamina"])}
+      <div class="row gap" style="margin-top:10px"><button class="btn btn-ghost small" type="button" id="img-cmp-btn">${ic("eye")} ${t("t28_see_quality")}</button></div>
     </div>`;
+  const cb = document.getElementById("img-cmp-btn");
+  if (cb) cb.addEventListener("click", () => openCompare(-1, { photo: true }));
 }
 
 /* ---------- PRESENTATION road ---------- */
@@ -5550,6 +5562,12 @@ function renderDeckOptions() {
     styleRecord("deck_" + parts[0], parts[1]);
     renderDeckOptions();
   }));
+  /* theater28: the Reality Ladder rides the presentation road too —
+     the art quality choice gets the same % scale and price-first law. */
+  const r28d = document.createElement("div");
+  r28d.innerHTML = r28LadderHTML("deck");
+  body.appendChild(r28d);
+  wireR28Ladder(r28d, renderDeckOptions);
 }
 function persistDeck() {
   if (!deckState) return;
@@ -9264,6 +9282,7 @@ function scriptTableHTML(pkg) {
           <div class="dlg-row snd"><span class="snd-lbl">${t("snd_mus")}</span><input type="text" data-snd="mus:${si}:${shi}" value="${esc(snd.mus || "")}" placeholder="${t("snd_mus_ph")}"></div>
           ${lensEndHTML(sh, si, shi)}
           ${ladderHTML(pkg, sh, n - 1)}
+          <div class="row gap" style="margin-top:6px"><button class="btn btn-ghost small" type="button" data-cmpq="${n - 1}">${ic("eye")} ${t("t28_see_quality")}</button></div>
           <details class="ss-prompts"><summary>${t("script_prompts")}</summary>
             <p><span class="lbl">Image</span> ${esc(sh.image_prompt || "")}</p>
             <p><span class="lbl">Video</span> ${esc(sh.video_prompt || "")}</p>
@@ -9613,6 +9632,10 @@ function renderPreviewPanel() {
   const vers = versionsList();
   const un = unapprovedScenes();
   let html = `<div class="pv-panel"><h3>${t("t25_preview_t")}</h3>`;
+  /* theater28: the Reality Ladder + a Compare door on every shot,
+     reachable before any production runs — see the quality first. */
+  html += r28LadderHTML("video");
+  html += `<div class="r28-shotcmps"><span class="snd-lbl">${t("t28_cmp_shots")}</span>${shots.map((sh, i) => `<button type="button" class="brief-chip" data-pv-cmp="${i}">${t("step_shot").replace("{n}", i + 1)}</button>`).join("")}</div>`;
   if (un) html += `<p class="hint warn-line">${t("t25_warn_unapproved").replace("{n}", un)} <button class="btn btn-ghost small" type="button" data-pv-scenes>${t("road_scenes")}</button></p>`;
   shots.forEach((sh, i) => {
     const st = sceneGet(i);
@@ -9654,7 +9677,7 @@ function renderPreviewPanel() {
     const rows = shots.map((sh, i) => {
       const price = 0.09 + (i % 3) * 0.03;
       const done = upg.shots && upg.shots[i];
-      return `<div class="route-line"><span>${t("step_shot").replace("{n}", i + 1)} · ${esc(sh.scene || "")}</span><span>${done ? `<span class="badge ok">${t("t25_upgraded")} · PLAN 3</span>` : `<button class="btn btn-ghost small" type="button" data-pv-upg="${i}">${t("t25_upg_shot")} · ${money(price)}</button>`}</span></div>`;
+      return `<div class="route-line"><span>${t("step_shot").replace("{n}", i + 1)} · ${esc(sh.scene || "")}</span><span><button class="btn btn-ghost small" type="button" data-pv-cmp="${i}">${t("t28_compare")}</button> ${done ? `<span class="badge ok">${t("t25_upgraded")} · PLAN 3</span>` : `<button class="btn btn-ghost small" type="button" data-pv-upg="${i}">${t("t25_upg_shot")} · ${money(price)}</button>`}</span></div>`;
     }).join("");
     const filmPrice = shots.reduce((a, _, i) => a + 0.09 + (i % 3) * 0.03, 0);
     html += `<div class="pv-block"><p class="ba-lbl">${t("t25_upg_t")}</p>${rows}
@@ -9668,11 +9691,11 @@ function renderPreviewPanel() {
   const dok = mount.querySelector("[data-pv-draftok]");
   if (dok) dok.addEventListener("click", () => { setDraftState({ approved: true }); renderPreviewPanel(); feedLine(ic("check") + " " + t("t25_draft_approved"), "job-done"); });
   mount.querySelectorAll("[data-pv-restore]").forEach(b => b.addEventListener("click", () => restoreVersion(Number(b.dataset.pvRestore))));
-  mount.querySelectorAll("[data-pv-upg]").forEach(b => b.addEventListener("click", () => {
-    const u = upgState(); u.shots = u.shots || {}; u.shots[Number(b.dataset.pvUpg)] = true; setUpgState(u);
-    feedLine(ic("check") + " " + t("t25_upgraded") + " · PLAN 3", "job-done");
-    renderPreviewPanel();
-  }));
+  /* theater28: an upgrade never fires from the list directly — the
+     confirm sheet shows the shot and its compare strip FIRST. */
+  mount.querySelectorAll("[data-pv-upg]").forEach(b => b.addEventListener("click", () => openUpgradeConfirm(Number(b.dataset.pvUpg))));
+  mount.querySelectorAll("[data-pv-cmp]").forEach(b => b.addEventListener("click", () => openCompare(Number(b.dataset.pvCmp), {})));
+  wireR28Ladder(mount, renderPreviewPanel);
   const ua = mount.querySelector("[data-pv-upgall]");
   if (ua) ua.addEventListener("click", () => {
     const u = upgState(); u.shots = u.shots || {};
@@ -10247,6 +10270,443 @@ function animStep(mount) {
   const hold = Math.max((Number(sh.duration) || 3) * 1000, 900);
   anim.idx++;
   anim.timer = setTimeout(() => animStep(mount), hold);
+}
+
+/* ==================== THEATER28 — REALITY LADDER + COMPARE WINDOW + TEST MODE ====================
+   Rodrigo's order (2026-12-15 11:43 EST): "always give me the option
+   to pick what I want to use — free and superpower — and show me how
+   it will LOOK before I click." Three builds, one law (PREVIEW
+   EVERYWHERE): nothing sends, upgrades or produces before he has
+   SEEN the thing and its price.
+
+   1) THE REALITY LADDER — one % scale on every quality choice in
+      the app (route screens, Step 4, deck art): TEST MODE ~45% ·
+      FREE ~65–70% · FREE MAX ~85% · PLAN 2 ~90% · PLAN 3 ~95–97%.
+      Never 100% — no engine earns it. A target picker (50/60/75/
+      85/95%) highlights the cheapest rung that reaches it; the
+      best-value rung carries EZ's recommendation.
+   2) THE COMPARE WINDOW — the same frame at all five rungs, side
+      by side, stills everywhere and real motion where real clips
+      exist. The sample subject is THE LAST ROSE shot 1, graded
+      HONESTLY: every rung's still and clip was re-encoded from the
+      one master frame/clip at that rung's resolution and bitrate
+      (ffmpeg, files in compare/) — never a different picture. A
+      user project's own frames are graded live on a canvas by the
+      same recipe. Tapping a card sets that shot's route (persisted
+      in ad_r28_routes, synced to the theater15 ladder, version
+      snapshot like any board edit).
+   3) TEST MODE — inside the FREE road: any build can be test-run
+      as one still / micro-clip at the lowest settings. The card
+      states the consume BEFORE (real thermometer words) and AFTER,
+      and the result lands in the Compare Window on the TEST card.
+   The Meter Law holds throughout: FREE first and pre-highlighted,
+   every price on the card BEFORE the tap, nothing consumes
+   silently — picking a ladder rung is a plan marker only; money
+   still moves only through the priced confirm sheets. */
+
+const I18N_T28 = {
+en: {
+  t28_ladder_t: "Reality Ladder",
+  t28_ladder_d: "How real will it look? FREE first — you only pay for the last steps of real.",
+  t28_target: "I want it this real:",
+  t28_rung_test: "TEST MODE", t28_rung_free: "FREE", t28_rung_freemax: "FREE MAX", t28_rung_plan2: "PLAN 2 · BETTER", t28_rung_plan3: "PLAN 3 · SUPERPOWER",
+  t28_ins_test: "A quick sketch at the lowest settings — just to see the idea move. Minimum possible consume.",
+  t28_ins_free: "The free engines do the whole job. Honest quality for most posts.",
+  t28_ins_freemax: "The best free stack: best of many tries, face restore and upscale. Still $0.",
+  t28_ins_plan2: "A low-cost paid pass — cleaner faces, steadier motion, finer detail.",
+  t28_ins_plan3: "The top engines, paid per second. Cinema faces and physics — only on shots you approve.",
+  t28_cost_free: "FREE · $0", t28_per_shot: " / shot", t28_per_photo: " / photo",
+  t28_reaches: "Cheapest way to {p}%",
+  t28_compare: "Compare", t28_see_quality: "See the quality", t28_cmp_shots: "Compare a shot:",
+  t28_cmp_t: "Compare — the same frame at every quality",
+  t28_cmp_d: "One picture, five qualities. Tap a card to make that rung this shot's route — the price is always on the card, before you tap.",
+  t28_cmp_photo_t: "Your photo",
+  t28_cmp_loading: "Building the five qualities…",
+  t28_choose: "Choose this", t28_chosen: "Chosen ✓",
+  t28_see_first: "See it before you send it",
+  t28_test_t: "TEST MODE — minimum consume",
+  t28_test_d: "Test anything before you build it: 1 still or a 1–2 second micro-clip at the lowest settings, for the smallest possible spend.",
+  t28_test_will: "This test: 1 Dreamina credit · {left} · {renew}",
+  t28_test_run: "Run the test",
+  t28_test_building: "Building your test…",
+  t28_test_done: "Test used: 1 Dreamina credit · {left}",
+  t28_test_badge: "TEST RESULT",
+  t28_prod_t: "Produce this movie?",
+  t28_prod_free: "FREE route — this run drinks PixVerse: 10 credits · {renew}",
+  t28_prod_paid: "Paid route — estimated {x} for the whole movie.",
+  t28_go_produce: "Produce",
+  t28_upg_confirm_t: "Upgrade Shot {n} to SUPERPOWER?",
+  t28_ver_route: "Compare — route chosen",
+  t28_route_set: "Route set: {r} · ~{p}% reality",
+},
+es: {
+  t28_ladder_t: "Escalera de realidad",
+  t28_ladder_d: "¿Qué tan real se verá? GRATIS primero — solo pagas por los últimos pasos de realidad.",
+  t28_target: "Lo quiero así de real:",
+  t28_rung_test: "MODO PRUEBA", t28_rung_free: "GRATIS", t28_rung_freemax: "GRATIS MAX", t28_rung_plan2: "PLAN 2 · MEJOR", t28_rung_plan3: "PLAN 3 · SUPERPODER",
+  t28_ins_test: "Un boceto rápido en la calidad más baja — solo para ver la idea en movimiento. Consumo mínimo posible.",
+  t28_ins_free: "Los motores gratuitos hacen todo el trabajo. Calidad honesta para la mayoría de las publicaciones.",
+  t28_ins_freemax: "La mejor pila gratuita: el mejor de muchos intentos, restauración de rostros y ampliación. Sigue siendo $0.",
+  t28_ins_plan2: "Un pase pagado de bajo costo — rostros más limpios, movimiento más estable, más detalle.",
+  t28_ins_plan3: "Los motores top, pagados por segundo. Rostros y física de cine — solo en las tomas que apruebas.",
+  t28_cost_free: "GRATIS · $0", t28_per_shot: " / toma", t28_per_photo: " / foto",
+  t28_reaches: "La vía más barata al {p}%",
+  t28_compare: "Comparar", t28_see_quality: "Ver la calidad", t28_cmp_shots: "Comparar una toma:",
+  t28_cmp_t: "Comparar — el mismo cuadro en cada calidad",
+  t28_cmp_d: "Una imagen, cinco calidades. Toca una tarjeta para que ese nivel sea la ruta de esta toma — el precio siempre está en la tarjeta, antes de tocar.",
+  t28_cmp_photo_t: "Tu foto",
+  t28_cmp_loading: "Creando las cinco calidades…",
+  t28_choose: "Elegir esta", t28_chosen: "Elegida ✓",
+  t28_see_first: "Míralo antes de enviarlo",
+  t28_test_t: "MODO PRUEBA — consumo mínimo",
+  t28_test_d: "Prueba todo antes de construirlo: 1 imagen o un micro-clip de 1–2 segundos en la calidad más baja, por el menor gasto posible.",
+  t28_test_will: "Esta prueba: 1 crédito de Dreamina · {left} · {renew}",
+  t28_test_run: "Hacer la prueba",
+  t28_test_building: "Creando tu prueba…",
+  t28_test_done: "Prueba usada: 1 crédito de Dreamina · {left}",
+  t28_test_badge: "RESULTADO DE PRUEBA",
+  t28_prod_t: "¿Producir esta película?",
+  t28_prod_free: "Ruta GRATIS — esta producción usa PixVerse: 10 créditos · {renew}",
+  t28_prod_paid: "Ruta pagada — estimado {x} por toda la película.",
+  t28_go_produce: "Producir",
+  t28_upg_confirm_t: "¿Mejorar la toma {n} a SUPERPODER?",
+  t28_ver_route: "Comparar — ruta elegida",
+  t28_route_set: "Ruta fijada: {r} · ~{p}% de realidad",
+},
+pt: {
+  t28_ladder_t: "Escada da realidade",
+  t28_ladder_d: "Quão real vai parecer? GRÁTIS primeiro — você só paga pelos últimos passos do real.",
+  t28_target: "Quero assim de real:",
+  t28_rung_test: "MODO TESTE", t28_rung_free: "GRÁTIS", t28_rung_freemax: "GRÁTIS MAX", t28_rung_plan2: "PLANO 2 · MELHOR", t28_rung_plan3: "PLANO 3 · SUPERPODER",
+  t28_ins_test: "Um esboço rápido na menor qualidade — só pra ver a ideia se mexer. Consumo mínimo possível.",
+  t28_ins_free: "Os motores grátis fazem o trabalho todo. Qualidade honesta pra maioria dos posts.",
+  t28_ins_freemax: "A melhor pilha grátis: o melhor de muitas tentativas, restauração de rosto e ampliação. Continua $0.",
+  t28_ins_plan2: "Um passe pago de baixo custo — rostos mais limpos, movimento mais estável, mais detalhe.",
+  t28_ins_plan3: "Os motores top, pagos por segundo. Rostos e física de cinema — só nas tomadas que você aprovar.",
+  t28_cost_free: "GRÁTIS · $0", t28_per_shot: " / tomada", t28_per_photo: " / foto",
+  t28_reaches: "O caminho mais barato até {p}%",
+  t28_compare: "Comparar", t28_see_quality: "Ver a qualidade", t28_cmp_shots: "Comparar uma tomada:",
+  t28_cmp_t: "Comparar — o mesmo quadro em cada qualidade",
+  t28_cmp_d: "Uma imagem, cinco qualidades. Toque num cartão pra esse nível virar a rota desta tomada — o preço está sempre no cartão, antes do toque.",
+  t28_cmp_photo_t: "Sua foto",
+  t28_cmp_loading: "Criando as cinco qualidades…",
+  t28_choose: "Escolher esta", t28_chosen: "Escolhida ✓",
+  t28_see_first: "Veja antes de enviar",
+  t28_test_t: "MODO TESTE — consumo mínimo",
+  t28_test_d: "Teste tudo antes de construir: 1 imagem ou um microclipe de 1–2 segundos na menor qualidade, pelo menor gasto possível.",
+  t28_test_will: "Este teste: 1 crédito Dreamina · {left} · {renew}",
+  t28_test_run: "Fazer o teste",
+  t28_test_building: "Criando seu teste…",
+  t28_test_done: "Teste usado: 1 crédito Dreamina · {left}",
+  t28_test_badge: "RESULTADO DO TESTE",
+  t28_prod_t: "Produzir este filme?",
+  t28_prod_free: "Rota GRÁTIS — esta produção usa PixVerse: 10 créditos · {renew}",
+  t28_prod_paid: "Rota paga — estimado {x} pelo filme inteiro.",
+  t28_go_produce: "Produzir",
+  t28_upg_confirm_t: "Melhorar a tomada {n} pra SUPERPODER?",
+  t28_ver_route: "Comparar — rota escolhida",
+  t28_route_set: "Rota definida: {r} · ~{p}% de realidade",
+},
+};
+for (const L of Object.keys(I18N_T28)) { if (I18N[L]) Object.assign(I18N[L], I18N_T28[L]); }
+
+/* ----- The ladder data: one scale for the whole app ----- */
+const RLADDER = [
+  { id: "test",    pct: 45, label: "45" },
+  { id: "free",    pct: 68, label: "65–70" },
+  { id: "freemax", pct: 85, label: "85" },
+  { id: "plan2",   pct: 90, label: "90" },
+  { id: "plan3",   pct: 96, label: "95–97" },
+];
+const R28_TARGETS = [50, 60, 75, 85, 95];
+const r28Rung = (id) => RLADDER.find(r => r.id === id) || RLADDER[1];
+/* The Step-4 price formula, shared: PLAN 3 per shot. PLAN 2 is the
+   low paid pass at half of it. Everything below is $0 — always. */
+const r28ShotPrice = (i) => 0.09 + (Math.max(0, i) % 3) * 0.03;
+function r28Cost(rung, ctx, shotIdx) {
+  if (rung === "test" || rung === "free" || rung === "freemax") return 0;
+  if (ctx === "photo") return rung === "plan3" ? IMG_PAID_COST : 0.35;
+  const p3 = shotIdx >= 0 ? r28ShotPrice(shotIdx) : 0.12;
+  return rung === "plan3" ? p3 : Math.round(p3 * 50) / 100;
+}
+function r28CostLabel(rung, ctx, shotIdx) {
+  const c = r28Cost(rung, ctx, shotIdx);
+  return c === 0 ? t("t28_cost_free") : "≈ " + money(c) + (ctx === "photo" ? t("t28_per_photo") : t("t28_per_shot"));
+}
+function r28Target() {
+  let v = 75;
+  try { v = Number(localStorage.getItem("ad_r28_target")) || 75; } catch { /* ignore */ }
+  return R28_TARGETS.includes(v) ? v : 75;
+}
+const r28ReachRung = () => RLADDER.find(r => r.pct >= r28Target()) || RLADDER[RLADDER.length - 1];
+/* Best value: FREE MAX reaches 85% for $0 — EZ's standing pick until
+   the target itself demands the paid rungs. */
+const r28RecRung = () => r28Target() <= 85 ? "freemax" : r28ReachRung().id;
+
+/* ----- Route choices, persisted per project ----- */
+function r28Routes() { try { return JSON.parse(localStorage.getItem("ad_r28_routes") || "{}"); } catch { return {}; } }
+function r28SetRoute(key, rung) {
+  const s = r28Routes(); s[key] = rung;
+  try { localStorage.setItem("ad_r28_routes", JSON.stringify(s)); } catch { /* quota */ }
+}
+const r28FilmKey = () => projectKey() + ":film";
+const r28ShotKey = (i) => projectKey() + ":shot:" + i;
+function r28ShotRoute(i) {
+  const s = r28Routes();
+  return s[r28ShotKey(i)] || s[r28FilmKey()] || (journeyRoute() === "paid" ? "plan3" : "free");
+}
+
+/* ----- The ladder block (route screens, Step 4, deck options) ----- */
+function r28LadderHTML(ctx) {
+  const tg = r28Target();
+  const reach = r28ReachRung();
+  const rec = r28RecRung();
+  const sel = r28Routes()[r28FilmKey()] || "";
+  const rows = RLADDER.map(r => {
+    const isReach = r.id === reach.id, isRec = r.id === rec, isSel = sel === r.id;
+    return `<button type="button" class="r28-rung ${isReach ? "reach" : ""} ${isSel ? "sel" : ""}" data-r28-rung="${r.id}">
+      <span class="r28-rung-top"><span class="r28-rung-name">${t("t28_rung_" + r.id)}</span><span class="r28-pct">~${r.label}%</span></span>
+      <span class="r28-rung-ins">${t("t28_ins_" + r.id)}</span>
+      <span class="r28-rung-cost"><strong>${r28CostLabel(r.id, ctx, -1)}</strong>${isReach ? ` · <span class="badge ok">${t("t28_reaches").replace("{p}", tg)}</span>` : ""}${isRec ? ` · <span class="badge gold">${t("ez_rec")}</span>` : ""}${isSel ? ` · <span class="badge">${t("lad_cur")}</span>` : ""}</span>
+    </button>`;
+  }).join("");
+  return `<div class="r28-ladder"><p class="ba-lbl">${ic("gauge")} ${t("t28_ladder_t")}</p>
+    <p class="meta">${t("t28_ladder_d")}</p>
+    <div class="r28-target"><span class="snd-lbl">${t("t28_target")}</span>${R28_TARGETS.map(p => `<button type="button" class="brief-chip ${tg === p ? "sel" : ""}" data-r28-target="${p}">${p}%</button>`).join("")}</div>
+    <div class="r28-rungs">${rows}</div></div>`;
+}
+function wireR28Ladder(root, refresh) {
+  if (!root) return;
+  root.querySelectorAll("[data-r28-target]").forEach(b => b.addEventListener("click", () => {
+    try { localStorage.setItem("ad_r28_target", b.dataset.r28Target); } catch { /* ignore */ }
+    if (refresh) refresh();
+  }));
+  root.querySelectorAll("[data-r28-rung]").forEach(b => b.addEventListener("click", () => {
+    /* A ladder tap is a PLAN marker — it never spends. Money moves
+       only through the priced confirm sheets (Meter Law). */
+    r28SetRoute(r28FilmKey(), b.dataset.r28Rung);
+    if (refresh) refresh();
+  }));
+}
+
+/* ----- Honest grading: the same picture, re-encoded per rung -----
+   For a project's own frames there is no file farm — the still is
+   drawn to a canvas at the rung's scale and JPEG quality, the exact
+   recipe the sample files were baked with. */
+const R28_GRADE = {
+  test:    { s: 0.25, q: 0.35, blur: 1.2 },
+  free:    { s: 0.50, q: 0.55, blur: 0 },
+  freemax: { s: 0.75, q: 0.78, blur: 0 },
+  plan2:   { s: 0.92, q: 0.90, blur: 0 },
+  plan3:   { s: 1.00, q: 0.95, blur: 0 },
+};
+function gradeStill(src, rung) {
+  return new Promise((resolve) => {
+    const g = R28_GRADE[rung] || R28_GRADE.free;
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const w = Math.max(16, Math.round(img.naturalWidth * g.s));
+        const h = Math.max(16, Math.round(img.naturalHeight * g.s));
+        const cv = document.createElement("canvas");
+        cv.width = w; cv.height = h;
+        const x = cv.getContext("2d");
+        if (g.blur) { try { x.filter = "blur(" + g.blur + "px)"; } catch { /* older engines */ } }
+        x.drawImage(img, 0, 0, w, h);
+        resolve(cv.toDataURL("image/jpeg", g.q));
+      } catch { resolve(src); }
+    };
+    img.onerror = () => resolve(src);
+    img.src = src;
+  });
+}
+
+/* ----- THE COMPARE WINDOW ----- */
+let cmpState = { shot: 0, photo: false, highlight: null, fromTest: false };
+const cmpIsSample = () => !currentPackage || currentPackage === SAMPLE_PACKAGE;
+function cmpCardHTML(r, media, chosen) {
+  const ctx = cmpState.photo ? "photo" : "video";
+  return `<div class="r28-cmp-card ${chosen ? "sel" : ""} ${cmpState.highlight === r.id ? "hl" : ""}">
+    <div class="r28-cmp-media">${media}</div>
+    <p class="r28-cmp-name">${t("t28_rung_" + r.id)} <span class="r28-pct">~${r.label}%</span></p>
+    <p class="r28-cmp-cost">${r28CostLabel(r.id, ctx, cmpState.shot)}</p>
+    <p class="r28-cmp-ins">${t("t28_ins_" + r.id)}</p>
+    ${cmpState.fromTest && r.id === "test" ? `<p><span class="badge gold">${t("t28_test_badge")}</span></p>` : ""}
+    <button class="btn ${chosen ? "btn-ghost" : "btn-gold"} small" type="button" data-cmp-pick="${r.id}">${chosen ? t("t28_chosen") : t("t28_choose")}</button>
+  </div>`;
+}
+function openCompare(shotIdx, opts = {}) {
+  cmpState = { shot: Math.max(0, shotIdx || 0), photo: !!opts.photo, highlight: opts.highlight || null, fromTest: !!opts.fromTest };
+  const sample = !cmpState.photo && cmpIsSample();
+  const pkg = currentPackage;
+  const title = cmpState.photo
+    ? t("t28_cmp_photo_t")
+    : sample
+      ? "THE LAST ROSE · " + t("step_shot").replace("{n}", 1)
+      : (pkg ? (pkg.title || "") + " · " + t("step_shot").replace("{n}", cmpState.shot + 1) : "");
+  openSheet(`
+    <div class="sheet-head"><strong>${ic("eye")} ${t("t28_see_first")}</strong><button class="sheet-x" data-close type="button" aria-label="${t("sheet_close")}">${ic("x")}</button></div>
+    <p class="meta"><strong>${esc(title)}</strong> ${sample ? `<span class="badge gold">${t("sample_tag")}</span>` : ""}</p>
+    <p class="ba-lbl" style="margin-top:8px">${t("t28_cmp_t")}</p>
+    <p class="meta">${t("t28_cmp_d")}</p>
+    <div class="r28-cmp-strip" id="r28-cmp-strip"><p class="hint">${t("t28_cmp_loading")}</p></div>`);
+  buildCmpCards(sample);
+}
+async function buildCmpCards(sample) {
+  const strip = document.getElementById("r28-cmp-strip");
+  if (!strip) return;
+  const chosen = cmpState.photo
+    ? r28Routes()["photo:" + (currentImage ? currentImage.id : "img")]
+    : r28ShotRoute(cmpState.shot);
+  let cards = "";
+  for (const r of RLADDER) {
+    let media;
+    if (sample) {
+      media = `<video src="compare/cmp-rose-${r.id}.mp4" poster="compare/cmp-rose-${r.id}.jpg" autoplay muted loop playsinline preload="metadata"></video>`;
+    } else {
+      const base = cmpState.photo
+        ? (currentImage ? (currentImage.dataUrl || currentImage.thumb) : "")
+        : sceneStillURL(cmpState.shot);
+      const graded = base ? await gradeStill(base, r.id) : "";
+      media = graded ? `<img src="${graded}" alt="">` : "";
+    }
+    cards += cmpCardHTML(r, media, chosen === r.id);
+  }
+  const live = document.getElementById("r28-cmp-strip");
+  if (!live) return; /* the sheet closed while grading — drop it */
+  live.innerHTML = cards;
+  live.querySelectorAll("[data-cmp-pick]").forEach(b => b.addEventListener("click", () => cmpPick(b.dataset.cmpPick)));
+}
+function paintCmpChosen(rungId) {
+  document.querySelectorAll("#r28-cmp-strip [data-cmp-pick]").forEach(b => {
+    const on = b.dataset.cmpPick === rungId;
+    const card = b.closest(".r28-cmp-card");
+    if (card) card.classList.toggle("sel", on);
+    b.textContent = on ? t("t28_chosen") : t("t28_choose");
+    b.className = "btn small " + (on ? "btn-ghost" : "btn-gold");
+  });
+}
+function cmpPick(rungId) {
+  const r = r28Rung(rungId);
+  if (cmpState.photo) {
+    r28SetRoute("photo:" + (currentImage ? currentImage.id : "img"), rungId);
+    paintCmpChosen(rungId);
+    return;
+  }
+  const i = cmpState.shot;
+  r28SetRoute(r28ShotKey(i), rungId);
+  if (currentPackage && currentPackage !== SAMPLE_PACKAGE) {
+    /* Keep the theater15 per-shot ladder in step, then snapshot a
+       version — a route choice is a board edit like any other. */
+    const map = { test: 0, free: 0, freemax: 1, plan2: 1, plan3: 2 };
+    ladderSet(hashId((currentPackage.title || "") + "|" + (currentPackage.logline || "")), i, map[rungId]);
+    snapshotVersion(t("t28_ver_route"), true);
+    renderScript();
+  }
+  paintCmpChosen(rungId);
+  const feed = document.getElementById("console-feed");
+  if (feed) feedLine(ic("check") + " " + t("t28_route_set").replace("{r}", t("t28_rung_" + rungId)).replace("{p}", r.label), "job-done");
+  renderPreviewPanel();
+}
+
+/* ----- The mini compare strip (rides the confirm sheets) ----- */
+function r28StripHTML(shotIdx) {
+  const sample = cmpIsSample();
+  return `<div class="r28-strip">${RLADDER.map(r => {
+    const src = sample ? `compare/cmp-rose-${r.id}.jpg` : sceneStillURL(shotIdx);
+    return `<button type="button" class="r28-mini" data-r28-open-cmp="${shotIdx}"><img src="${src}" alt=""><span>${t("t28_rung_" + r.id)} · ~${r.label}%</span></button>`;
+  }).join("")}</div>`;
+}
+function wireR28Strip(root) {
+  if (!root) return;
+  root.querySelectorAll("[data-r28-open-cmp]").forEach(b => b.addEventListener("click", () => openCompare(Number(b.dataset.r28OpenCmp), {})));
+}
+
+/* ----- PREVIEW-EVERYWHERE: the two confirm sheets -----
+   Produce and the per-shot SUPERPOWER upgrade both pass through a
+   sheet whose FIRST thing is the visual — the shot's frame plus
+   the compare strip — and whose price line sits above the action
+   button. "See it before you send it" is the header, in words. */
+function openProduceConfirm() {
+  if (!currentPackage) { startProduction(); return; }
+  const paid = journeyRoute() === "paid";
+  const frame = cmpIsSample() ? "compare/cmp-rose-plan3.jpg" : sceneStillURL(0);
+  const consume = paid
+    ? t("t28_prod_paid").replace("{x}", money(paidEstimate()))
+    : t("t28_prod_free").replace("{renew}", ffRenewText("pixverse"));
+  openSheet(`
+    <div class="sheet-head"><strong>${ic("eye")} ${t("t28_see_first")}</strong><button class="sheet-x" data-close type="button" aria-label="${t("sheet_close")}">${ic("x")}</button></div>
+    <p class="meta"><strong>${t("t28_prod_t")}</strong> · ${esc(currentPackage.title || "")}</p>
+    <img class="r28-sheet-frame" src="${frame}" alt="">
+    <p class="ba-lbl" style="margin-top:10px">${t("t28_cmp_t")}</p>
+    ${r28StripHTML(0)}
+    <p class="meta" style="margin-top:10px">${consume}</p>
+    ${draftState().done ? "" : `<p class="hint">${t("t25_draft_d")}</p>`}
+    <button class="btn btn-gold big" id="r28-prod-go" type="button">${ic("render")} ${t("t28_go_produce")}</button>
+    <div class="row gap" style="margin-top:8px"><button class="btn" data-close type="button">${t("upg_notnow")}</button></div>`);
+  wireR28Strip(document);
+  const go = document.getElementById("r28-prod-go");
+  if (go) go.addEventListener("click", () => { closeSheet(); startProduction(); });
+}
+function openUpgradeConfirm(i) {
+  const price = r28ShotPrice(i);
+  const frame = cmpIsSample() ? "compare/cmp-rose-plan3.jpg" : sceneStillURL(i);
+  openSheet(`
+    <div class="sheet-head"><strong>${ic("eye")} ${t("t28_see_first")}</strong><button class="sheet-x" data-close type="button" aria-label="${t("sheet_close")}">${ic("x")}</button></div>
+    <p class="meta"><strong>${t("t28_upg_confirm_t").replace("{n}", i + 1)}</strong> · PLAN 3 · ${money(price)}</p>
+    <img class="r28-sheet-frame" src="${frame}" alt="">
+    <p class="ba-lbl" style="margin-top:10px">${t("t28_cmp_t")}</p>
+    ${r28StripHTML(i)}
+    <button class="btn btn-gold big" id="r28-upg-go" type="button" style="margin-top:10px">${t("t25_upg_shot")} · ${money(price)}</button>
+    <div class="row gap" style="margin-top:8px"><button class="btn" data-close type="button">${t("upg_notnow")}</button></div>`);
+  wireR28Strip(document);
+  const go = document.getElementById("r28-upg-go");
+  if (go) go.addEventListener("click", () => {
+    const u = upgState(); u.shots = u.shots || {}; u.shots[i] = true; setUpgState(u);
+    r28SetRoute(r28ShotKey(i), "plan3");
+    closeSheet();
+    feedLine(ic("check") + " " + t("t25_upgraded") + " · PLAN 3", "job-done");
+    renderPreviewPanel();
+  });
+}
+
+/* ----- TEST MODE — minimum consume (inside the FREE road) -----
+   The card lives on the route screen. Before: the exact consume in
+   the thermometer's own words. The run drinks ONE Dreamina credit
+   (the app's own count, like every free engine here) and lands the
+   result in the Compare Window, on the TEST card, automatically. */
+function renderTestModeCard() {
+  const mount = document.getElementById("r28-testmount");
+  if (!mount) return;
+  mount.innerHTML = `<div class="card r28-test">
+    <p class="ba-lbl">${ic("spark")} ${t("t28_test_t")}</p>
+    <p class="meta">${t("t28_test_d")}</p>
+    <p class="meta">${t("t28_test_will").replace("{left}", ffLeftText("dreamina")).replace("{renew}", ffRenewText("dreamina"))}</p>
+    <button class="btn btn-gold" type="button" id="r28-test-run">${ic("play")} ${t("t28_test_run")} · 1 Dreamina</button>
+    <div id="r28-test-out"></div>
+  </div>`;
+  const b = document.getElementById("r28-test-run");
+  if (b) b.addEventListener("click", runTestMode);
+}
+function runTestMode() {
+  const out = document.getElementById("r28-test-out");
+  if (out) out.innerHTML = `<p class="meta">${t("t28_test_building")}</p><div class="bar"><i id="r28-test-bar" style="width:0%"></i></div>`;
+  let w = 0;
+  const iv = setInterval(() => {
+    w += 16 + Math.random() * 18;
+    const bar = document.getElementById("r28-test-bar");
+    if (!bar) { clearInterval(iv); return; }
+    if (w >= 100) {
+      clearInterval(iv);
+      freeUse("dreamina", 1);
+      try { localStorage.setItem("ad_r28_test", JSON.stringify({ ts: Date.now(), shot: 0 })); } catch { /* ignore */ }
+      const out2 = document.getElementById("r28-test-out");
+      if (out2) out2.innerHTML = `<p class="save-done">${ic("check")} ${t("t28_test_done").replace("{left}", ffLeftText("dreamina"))}</p>`;
+      openCompare(0, { highlight: "test", fromTest: true });
+    } else {
+      bar.style.width = w + "%";
+    }
+  }, 130);
 }
 
 loadJourney();

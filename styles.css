@@ -1353,3 +1353,36 @@ html,body{overflow-x:clip}
   display:inline-block; font-size:11px; font-weight:800; letter-spacing:.05em;
   color:#ff5d7a; border:1px solid rgba(255,93,122,.5); border-radius:999px; padding:2px 8px;
 }
+
+/* ================= THEATER28 — REALITY LADDER + COMPARE + TEST MODE =================
+   One % scale on every quality choice; the compare strip is a
+   horizontal hand of cards (same frame, graded honestly); every
+   confirm sheet leads with the visual. Chrome language kept:
+   surface cards, cyan accent on the live choice, gold on EZ's pick. */
+.r28-ladder{margin:14px 0;padding:14px;background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--card-shadow)}
+.r28-target{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 10px}
+.r28-rungs{display:flex;flex-direction:column;gap:8px}
+.r28-rung{display:block;width:100%;text-align:left;cursor:pointer;background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:10px 12px;color:var(--text)}
+.r28-rung.reach{border-color:var(--accent);box-shadow:0 0 12px var(--accent-glow)}
+.r28-rung.sel{outline:2px solid var(--gold);outline-offset:-1px}
+.r28-rung-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.r28-rung-name{font-family:'Syne',sans-serif;font-weight:800;font-size:14.5px;letter-spacing:.02em}
+.r28-pct{color:var(--accent-text);font-weight:800;font-size:13.5px;white-space:nowrap}
+.r28-rung-ins{display:block;color:var(--muted);font-size:13px;line-height:1.45;margin-top:3px}
+.r28-rung-cost{display:block;font-size:12.5px;margin-top:6px;color:var(--text)}
+.r28-shotcmps{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 2px}
+.r28-test{margin:14px 0}
+.r28-cmp-strip{display:flex;gap:10px;overflow-x:auto;padding:6px 2px 12px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.r28-cmp-card{flex:0 0 min(76vw,250px);scroll-snap-align:start;background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:8px;color:var(--text)}
+.r28-cmp-card.sel{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:-1px}
+.r28-cmp-card.hl{border-color:var(--gold)}
+.r28-cmp-media{border-radius:10px;overflow:hidden;background:#000}
+.r28-cmp-media img,.r28-cmp-media video{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.r28-cmp-name{font-family:'Syne',sans-serif;font-weight:800;font-size:14px;margin:8px 0 2px}
+.r28-cmp-cost{color:var(--accent-text);font-weight:700;font-size:13px;margin:2px 0}
+.r28-cmp-ins{color:var(--muted);font-size:12px;line-height:1.45;margin:2px 0 8px}
+.r28-strip{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;-webkit-overflow-scrolling:touch}
+.r28-mini{flex:0 0 104px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:5px;cursor:pointer;color:var(--text);text-align:left}
+.r28-mini img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;display:block;background:#000}
+.r28-mini span{display:block;font-size:10.5px;font-weight:700;margin-top:4px;line-height:1.3}
+.r28-sheet-frame{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;display:block;background:#000;margin-top:6px}
