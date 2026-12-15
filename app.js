@@ -13571,7 +13571,7 @@ function l2Available() {
     && typeof window.speechSynthesis.speak === "function"
     && typeof SpeechSynthesisUtterance === "function";
 }
-function l2LangCode(mode) { return mode === "en" ? "en-US" : (LISTEN_LANG[LANG] || "en-US"); }
+function l2LangCode(mode) { if (mode && mode.indexOf("-") > 0) return mode; return mode === "en" ? "en-US" : (LISTEN_LANG[LANG] || "en-US"); }
 function l2Chunks(text) {
   const parts = [];
   let rest = text;
@@ -14331,3 +14331,1461 @@ let ezT32SpeechWarmed = false;
     } catch { /* the primer is a bonus, never a blocker */ }
   });
 }
+
+/* =====================================================================
+   THEATER31FIX4 — TRANSLATE EVERYWHERE
+   ---------------------------------------------------------------------
+   Rodrigo's order (2026-12-15 14:22 EST): he never wants to ask for
+   a translation again. Every surface that got a Listen button in
+   fix2 gets a Translate control (globe button + EN | ES | PT picker):
+   script rows + a WHOLE-SCRIPT one-tap at the top of the script
+   screen, the Board (logline, dialogue lines, EZ replies), the
+   prompts (editor, package, photovid plain + machine), the
+   scenario/idea texts and the Library's scripts/prompts.
+
+   ENGINE — honesty rules, no exceptions: translation runs ONLY
+   through the signed-in EZ brain (the ez-chat endpoint, the same
+   door the Board talks through), with the reply language forced to
+   the target; the real cost from the response shows under the
+   translation. Signed out, the button still exists and tapping a
+   language shows the honest sign-in line — and fires NO request.
+   No dictionary fakes, no third-party free endpoints. The original
+   text is never overwritten: the translation appears UNDER it,
+   labeled with its language, with its own Listen button (fix2's
+   control, forced to the matching language). Tapping the globe
+   again — or picking the original language — collapses it back.
+   ===================================================================== */
+
+const I18N_T34 = {
+en: {
+  t34_translate: "Translate",
+  t34_hint: "By EZ's brain — sign-in needed.",
+  t34_signin: "Sign in (Settings → EZ's full brain) and I'll translate it here — no asking anyone.",
+  t34_working: "Translating…",
+  t34_error: "EZ couldn't translate that just now — nothing was changed.",
+  t34_via: "via EZ's brain",
+  t34_whole: "Translate whole script",
+  t34_lines_fail: "EZ's reply didn't come back line by line — nothing was changed.",
+  t34_note: "Translate buttons work on your own words — scripts, prompts and drafts. The app's own labels already speak EN / ES / PT.",
+},
+es: {
+  t34_translate: "Traducir",
+  t34_hint: "Con el cerebro de EZ — hay que iniciar sesión.",
+  t34_signin: "Inicia sesión (Ajustes → El cerebro completo de EZ) y lo traduzco aquí — sin preguntarle a nadie.",
+  t34_working: "Traduciendo…",
+  t34_error: "EZ no pudo traducir eso ahora — no se cambió nada.",
+  t34_via: "con el cerebro de EZ",
+  t34_whole: "Traducir todo el guion",
+  t34_lines_fail: "La respuesta de EZ no volvió línea por línea — no se cambió nada.",
+  t34_note: "Los botones de traducir funcionan con tus propias palabras: guiones, prompts y borradores. Las etiquetas de la app ya hablan EN / ES / PT.",
+},
+pt: {
+  t34_translate: "Traduzir",
+  t34_hint: "Pelo cérebro do EZ — precisa entrar.",
+  t34_signin: "Entre (Ajustes → O cérebro completo do EZ) e eu traduzo aqui — sem perguntar a ninguém.",
+  t34_working: "Traduzindo…",
+  t34_error: "O EZ não conseguiu traduzir isso agora — nada foi mudado.",
+  t34_via: "pelo cérebro do EZ",
+  t34_whole: "Traduzir o roteiro inteiro",
+  t34_lines_fail: "A resposta do EZ não voltou linha por linha — nada foi mudado.",
+  t34_note: "Os botões de traduzir funcionam nas suas próprias palavras: roteiros, prompts e rascunhos. Os textos da app já falam EN / ES / PT.",
+},
+};
+for (const L of Object.keys(I18N_T34)) { if (I18N[L]) Object.assign(I18N[L], I18N_T34[L]); }
+
+function trLangName(code) { return code === "es" ? "Spanish" : code === "pt" ? "Portuguese" : "English"; }
+function closeAllTrPops() { document.querySelectorAll(".tr-pop").forEach(p => p.remove()); }
+document.addEventListener("click", (e) => {
+  if (!e.target.closest || !e.target.closest(".tr-wrap")) closeAllTrPops();
+});
+function trShowPop(wrap, origLang, onPick) {
+  const had = !!wrap.querySelector(".tr-pop");
+  closeAllTrPops();
+  if (had) return;
+  const pop = document.createElement("div");
+  pop.className = "tr-pop";
+  ["en", "es", "pt"].forEach(code => {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "brief-chip" + (code === origLang ? " sel" : "");
+    chip.textContent = code.toUpperCase();
+    chip.addEventListener("click", (e) => {
+      e.preventDefault(); e.stopPropagation();
+      pop.remove();
+      onPick(code === origLang ? null : code);
+    });
+    pop.appendChild(chip);
+  });
+  wrap.appendChild(pop);
+}
+/* The one brain call. Same door, same headers as the Board's brain
+   (boardSendBrain) — a fresh message list, so translations never
+   enter the Board's conversation history. */
+async function trCallBrain(promptText, target, sess) {
+  const res = await fetch(`${SB_URL}/functions/v1/ez-chat`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "apikey": SB_ANON,
+      "Authorization": `Bearer ${sess.access_token}`,
+    },
+    body: JSON.stringify({
+      messages: [{ role: "user", content: promptText }],
+      projectContext: { mode: "translate", target, title: (typeof currentPackage !== "undefined" && currentPackage) ? (currentPackage.title || "") : "" },
+      lang: target,
+    }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+  return { text: String(data.reply || "").trim(), cost: data.cost_usd };
+}
+function trRenderBox(box, text, target, cost) {
+  box.classList.remove("hidden");
+  box.innerHTML = "";
+  const head = document.createElement("div");
+  head.className = "tr-head";
+  const badge = document.createElement("span");
+  badge.className = "badge ai";
+  badge.textContent = target.toUpperCase();
+  head.appendChild(badge);
+  const lb = l2Btn(() => text, { lang: LISTEN_LANG[target] || "en-US" });
+  if (lb) head.appendChild(lb);
+  const p = document.createElement("p");
+  p.className = "tr-text";
+  p.textContent = text;
+  box.appendChild(head);
+  box.appendChild(p);
+  if (cost != null) {
+    const c = document.createElement("p");
+    c.className = "hint tr-cost";
+    c.textContent = t("t34_via") + " · ≈$" + Number(cost).toFixed(3);
+    box.appendChild(c);
+  }
+}
+function trCollapse(box) { box.classList.add("hidden"); box.innerHTML = ""; delete box.dataset.trDone; }
+async function trRun(box, getText, target) {
+  const text = String((typeof getText === "function" ? getText() : getText) || "").trim();
+  if (!text) return;
+  box.classList.remove("hidden");
+  delete box.dataset.trDone;
+  const sess = (typeof sbSession === "function") ? sbSession() : null;
+  if (!sess || !sess.access_token) {
+    box.innerHTML = `<p class="hint tr-signin">${esc(t("t34_signin"))}</p>`;
+    return;
+  }
+  box.innerHTML = `<p class="hint">${esc(t("t34_working"))}</p>`;
+  try {
+    const prompt = `Translate this into ${trLangName(target)} (${target}). Reply with ONLY the translation — no quotes, no notes.\n\n${text}`;
+    const { text: out, cost } = await trCallBrain(prompt, target, sess);
+    if (!out) throw new Error("empty reply");
+    trRenderBox(box, out, target, cost);
+    box.dataset.trDone = "1";
+  } catch {
+    box.innerHTML = `<p class="hint tr-signin">${esc(t("t34_error"))}</p>`;
+  }
+}
+function trWire(b, wrap, box, getText, opts) {
+  b.addEventListener("click", (e) => {
+    e.preventDefault(); e.stopPropagation();
+    if (box.dataset.trDone === "1" && !box.classList.contains("hidden")) { trCollapse(box); return; }
+    trShowPop(wrap, (opts && opts.origLang) || LANG, (code) => {
+      if (!code) { trCollapse(box); return; }
+      trRun(box, getText, code);
+    });
+  });
+}
+function trGlobeBtn(label) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "l2-btn tr-btn" + (label ? " l2-btn-txt" : "");
+  b.innerHTML = ic("globe") + (label ? " " + esc(label) : "");
+  b.title = t("t34_translate") + " — " + t("t34_hint");
+  b.setAttribute("aria-label", t("t34_translate"));
+  return b;
+}
+/* Inline control: globe button appended to btnParent; the
+   translation block lands in resultParent (or right after
+   opts.afterEl when given). */
+function trAttach(btnParent, resultParent, getText, opts = {}) {
+  if (!btnParent || !resultParent) return null;
+  if (btnParent.querySelector(".tr-wrap")) return null;
+  const wrap = document.createElement("span");
+  wrap.className = "tr-wrap";
+  const b = trGlobeBtn(null);
+  wrap.appendChild(b);
+  btnParent.appendChild(wrap);
+  const box = document.createElement("div");
+  box.className = "tr-box hidden";
+  if (opts.afterEl) opts.afterEl.insertAdjacentElement("afterend", box);
+  else resultParent.appendChild(box);
+  trWire(b, wrap, box, getText, opts);
+  return { btn: b, box };
+}
+/* Textarea control: globe sits next to the fix2 solo Listen button;
+   the translation block lands right under both. */
+function trSolo(ta, getText, opts = {}) {
+  if (!ta || ta.dataset.trSolo) return;
+  ta.dataset.trSolo = "1";
+  const wrap = document.createElement("span");
+  wrap.className = "tr-wrap tr-solo";
+  const b = trGlobeBtn(null);
+  wrap.appendChild(b);
+  const sib = ta.nextElementSibling;
+  const anchor = (sib && sib.classList && sib.classList.contains("l2-btn")) ? sib : ta;
+  anchor.insertAdjacentElement("afterend", wrap);
+  const box = document.createElement("div");
+  box.className = "tr-box hidden";
+  wrap.insertAdjacentElement("afterend", box);
+  trWire(b, wrap, box, getText, opts);
+}
+
+/* ----- Whole-script: ONE brain call for every dialogue line ---- */
+async function trRunWhole(body, target, wholeBox) {
+  wholeBox.classList.remove("hidden");
+  const sess = (typeof sbSession === "function") ? sbSession() : null;
+  if (!sess || !sess.access_token) {
+    wholeBox.innerHTML = `<p class="hint tr-signin">${esc(t("t34_signin"))}</p>`;
+    return;
+  }
+  const items = [];
+  body.querySelectorAll(".st-row").forEach(rowEl => {
+    const inp = rowEl.querySelector("[data-sd]");
+    const v = inp ? inp.value.trim() : "";
+    if (v) items.push({ rowEl, text: v });
+  });
+  if (!items.length) { wholeBox.classList.add("hidden"); return; }
+  wholeBox.innerHTML = `<p class="hint">${esc(t("t34_working"))}</p>`;
+  try {
+    const numbered = items.map((it, k) => `${k + 1}. ${it.text}`).join("\n");
+    const prompt = `Translate each numbered line into ${trLangName(target)} (${target}). Reply with ONLY the numbered translations — same numbers, one per line, no other text.\n\n${numbered}`;
+    const { text: reply, cost } = await trCallBrain(prompt, target, sess);
+    const map = {};
+    reply.split(/\n+/).forEach(line => {
+      const m = line.match(/^\s*(\d+)[.)]\s*(.+)$/);
+      if (m) map[Number(m[1])] = m[2].trim();
+    });
+    let done = 0;
+    items.forEach((it, k) => {
+      const tr = map[k + 1];
+      if (!tr) return;
+      const box = it.rowEl.querySelector(".st-dlg .tr-box");
+      if (box) { trRenderBox(box, tr, target, null); box.dataset.trDone = "1"; done++; }
+    });
+    if (!done) {
+      wholeBox.innerHTML = `<p class="hint tr-signin">${esc(t("t34_lines_fail"))}</p>`;
+      return;
+    }
+    wholeBox.innerHTML = `<p class="hint tr-cost">${esc(t("t34_via"))} · ≈$${Number(cost || 0).toFixed(3)} · ${done}/${items.length}</p>`;
+  } catch {
+    wholeBox.innerHTML = `<p class="hint tr-signin">${esc(t("t34_error"))}</p>`;
+  }
+}
+function trWholeAttach(body) {
+  const row = body.querySelector("[data-l2-full]");
+  if (!row || row.querySelector(".tr-wrap")) return;
+  const wrap = document.createElement("span");
+  wrap.className = "tr-wrap";
+  const b = trGlobeBtn(t("t34_whole"));
+  wrap.appendChild(b);
+  row.appendChild(wrap);
+  const box = document.createElement("div");
+  box.className = "tr-box hidden tr-whole-box";
+  row.insertAdjacentElement("afterend", box);
+  b.addEventListener("click", (e) => {
+    e.preventDefault(); e.stopPropagation();
+    trShowPop(wrap, LANG, (code) => {
+      if (!code) { trCollapse(box); return; }
+      trRunWhole(body, code, box);
+    });
+  });
+}
+
+/* ----- Surface passes (run after the fix2 passes) --------------- */
+function trBoardPass(root) {
+  if (!root || !currentPackage) return;
+  const pkg = currentPackage;
+  const meta = root.querySelector(".board-head-t .meta");
+  if (meta) trAttach(meta, meta, () => [pkg.title, pkg.logline].filter(Boolean).join(". "), {});
+  const shots = flatShots(pkg);
+  root.querySelectorAll(".board-cuts .cut-card").forEach((card, i) => {
+    const dlg = card.querySelector(".cut-dlg");
+    if (!dlg) return;
+    const sh = shots[i];
+    if (!sh || !(sh.dialogue || "").trim()) return;
+    trAttach(dlg, dlg, () => sh.dialogue, {});
+  });
+  const reply = root.querySelector("[data-board-reply]");
+  if (reply && reply.parentElement) trAttach(reply.parentElement, reply.parentElement, () => reply.textContent, { afterEl: reply });
+}
+function trScriptPass() {
+  const body = document.getElementById("script-body");
+  if (!body || !currentPackage) return;
+  if (body.querySelector(".board")) { trBoardPass(body); return; }
+  if (!body.querySelector(".stable")) return;
+  body.querySelectorAll(".st-row").forEach(rowEl => {
+    const inp = rowEl.querySelector("[data-sd]");
+    const cell = rowEl.querySelector(".st-dlg");
+    if (!inp || !cell) return;
+    trAttach(cell, cell, () => inp.value, {});
+  });
+  trWholeAttach(body);
+}
+function trPackagePass(pkg) {
+  const body = document.getElementById("result-body");
+  if (!body || !pkg) return;
+  const h3 = body.querySelector(".card h3");
+  const card = h3 ? h3.closest(".card") : null;
+  const meta = card ? card.querySelector("p.meta") : null;
+  if (meta) trAttach(meta, meta, () => [pkg.title, pkg.logline].filter(Boolean).join(". "), {});
+  const shots = (pkg.scenes || []).flatMap(sc => (sc.shots || []).map(sh => ({ scene: sc.name, ...sh })));
+  body.querySelectorAll(".shot").forEach((el, i) => {
+    const sh = shots[i]; if (!sh) return;
+    trAttach(el, el, () => {
+      const parts = [`Shot ${i + 1}.`];
+      if (sh.action) parts.push(sh.action);
+      if (sh.dialogue) parts.push(`"${sh.dialogue}"`);
+      if (sh.image_prompt) parts.push("Image: " + sh.image_prompt);
+      if (sh.video_prompt) parts.push("Video: " + sh.video_prompt);
+      if (sh.negative_prompt) parts.push("Negative: " + sh.negative_prompt);
+      return parts.join(" ");
+    }, { origLang: "en" });
+  });
+}
+function trPhotoVidPass() {
+  const mount = document.getElementById("photovid-body");
+  if (!mount) return;
+  const scen = mount.querySelector("#pv-scenario");
+  if (scen) trSolo(scen, () => scen.value, {});
+  const pr = mount.querySelector("#pv-prompt");
+  if (pr) trSolo(pr, () => pr.value, {});
+  const own = mount.querySelector("#pv-own");
+  if (own) trSolo(own, () => own.value, {});
+  const mach = mount.querySelector(".pv-machine-txt");
+  if (mach) trAttach(mach, mach, () => mach.textContent, { origLang: "en" });
+  mount.querySelectorAll(".var-pitch").forEach(p => {
+    const txt = p.textContent;
+    trAttach(p, p, () => txt, {});
+  });
+}
+function trBriefPass() {
+  const pv = document.getElementById("brief-preview");
+  if (pv) trSolo(pv, () => pv.value, {});
+}
+function trIdeaPass() {
+  const mount = document.getElementById("idea-variants");
+  if (!mount) return;
+  mount.querySelectorAll(".var-pitch").forEach(p => {
+    const txt = p.textContent;
+    trAttach(p, p, () => txt, {});
+  });
+}
+function trLibraryPass() {
+  const pWrap = document.getElementById("library-prompts");
+  if (pWrap) {
+    const prompts = savedPrompts();
+    pWrap.querySelectorAll(".lib-card").forEach((cardEl, i) => {
+      const lt = cardEl.querySelector(".lib-text");
+      if (!lt) return;
+      const p = prompts[i]; if (!p) return;
+      const txt = p.text;
+      trAttach(lt, lt, () => txt, { origLang: "en" });
+    });
+  }
+  const sWrap = document.getElementById("library-scripts");
+  if (sWrap) {
+    const items = libraryItems();
+    [...sWrap.children].forEach((cardEl, i) => {
+      const rec = items[i];
+      if (!rec || rec.kind !== "script" || !rec.pkg) return;
+      const row = cardEl.querySelector(".row.gap");
+      if (!row) return;
+      trAttach(row, cardEl, () => scriptText(rec.pkg), {});
+    });
+  }
+}
+const _t34RenderScript = renderScript;
+renderScript = function () { _t34RenderScript(); trScriptPass(); };
+const _t34RenderBoard = renderBoard;
+renderBoard = function () { _t34RenderBoard(); const m = document.getElementById("board-body"); if (m) trBoardPass(m); };
+const _t34RenderPackage = renderPackage;
+renderPackage = function (pkg, opts) { _t34RenderPackage(pkg, opts); trPackagePass(pkg); };
+const _t34RenderPhotoVid = renderPhotoVid;
+renderPhotoVid = function () { _t34RenderPhotoVid(); trPhotoVidPass(); };
+const _t34RenderBrief = renderBrief;
+renderBrief = function () { _t34RenderBrief(); trBriefPass(); };
+const _t34RenderIdeaVars = renderIdeaVars;
+renderIdeaVars = function () { _t34RenderIdeaVars(); trIdeaPass(); };
+const _t34RenderLibrary = renderLibrary;
+renderLibrary = function () { _t34RenderLibrary(); trLibraryPass(); };
+
+/* ----- Boot: Prompt Editor + the Settings note ------------------- */
+(function t34Boot() {
+  const inp = document.getElementById("pe-input");
+  if (inp) trSolo(inp, () => inp.value, {});
+  const win = document.getElementById("pe-winner");
+  if (win) trSolo(win, () => win.value, { origLang: "en" });
+  const drafts = document.getElementById("pe-drafts");
+  if (drafts && !drafts.dataset.trObs) {
+    drafts.dataset.trObs = "1";
+    const paint = () => drafts.querySelectorAll(".card").forEach(cardEl => {
+      const p = cardEl.querySelector("p.meta"); if (!p) return;
+      trAttach(cardEl, cardEl, () => p.textContent, { origLang: "en" });
+    });
+    new MutationObserver(paint).observe(drafts, { childList: true });
+    paint();
+  }
+  const ezCard = document.getElementById("ez-card");
+  if (ezCard && !document.getElementById("t34-note")) {
+    const p = document.createElement("p");
+    p.className = "hint"; p.id = "t34-note"; p.dataset.i18n = "t34_note";
+    p.textContent = t("t34_note");
+    ezCard.appendChild(p);
+  }
+  /* First-paint passes (renders on navigation re-run them anyway). */
+  trScriptPass();
+  const bb = document.getElementById("board-body");
+  if (bb) trBoardPass(bb);
+  trLibraryPass();
+})();
+
+
+/* ==================== THEATER34 — COMMAND MODE ====================
+   Rodrigo's order (2026-12-15 14:37 EST): "For commands I don't want
+   to click. Make a command — I click on it, I tell him what to do.
+   Everything is going to be told what to do."
+
+   ONE Command button (Home card under the Quick card + a row in the
+   dock's Create module sheet) opens the COMMAND PANEL: EZ awake, a
+   big mic, a type fallback, and a router that runs the transcript
+   through everything the app ALREADY does — in this order:
+     (a) EZ ACTIONS (theater32 ezActionIntent / ezPlayAction)
+     (b) NAVIGATION (go() — the +18 target lands on renderAdult's own
+         PIN gate; this router never unlocks anything)
+     (c) CREATE (idea → Quick Pick if theater33 is on disk, else the
+         standard Home text path: #idea-input + makeIdeaVariations,
+         landing on road Step 1 with the idea filled)
+     (d) PHOTO (theater29 door: renderPhotoVid + go("photovid"))
+     (e) BOARD changes (the Board change bar's own input + send, so
+         the theater32 wraps and the brain path apply unchanged)
+     (f) TRANSLATE / READ (fix4 trRunWhole / fix2 full-script Listen)
+     (g) UNKNOWN → honest can-do answer, spoken, never a fake success
+   One guard on the spec order: the nav "create" door is checked
+   AFTER the create intent, so "make a movie about…" can never land
+   on the Create door instead of creating. EZ confirms by voice
+   (ezSpeak, male chain) on every route. Additive block: nothing
+   above this line was edited. */
+
+const I18N_CMD = {
+  en: {
+    cmd_card_t: "COMMAND", cmd_card_d: "Tap, tell EZ what to do",
+    cmd_title: "Command EZ", cmd_sub: "Speak or type any command — EZ runs everything this app can do.",
+    cmd_invite: "Tell me what to do.",
+    cmd_tap_mic: "Tap the mic and speak", cmd_listening: "Listening… speak now",
+    cmd_heard: "You said:", cmd_type_ph: "…or type the command", cmd_send: "Send",
+    cmd_examples_t: "You can say", cmd_done: "Done — say another, or close.",
+    cmd_nocatch: "I didn't catch that — try again, or type it below.",
+    cmd_nomike: "No voice recognition in this browser — type the command below.",
+    cmd_honest: "EZ runs everything this app can do. If a command needs the movie engine, he takes you to the right screen — the film itself is made at Produce.",
+    cmd_a_stop: "Stopped.",
+    cmd_a_nav: "Done — I opened {x}.",
+    cmd_n_library: "the Library", cmd_n_settings: "Settings", cmd_n_radar: "the Radar",
+    cmd_n_console: "the Console", cmd_n_voices: "your Voices", cmd_n_home: "Home",
+    cmd_n_create: "Create", cmd_n_quick: "Quick Pick", cmd_n_adult: "the private +18 room — your PIN opens it",
+    cmd_a_create: "Idea in. I made your two starting ideas — pick one and the road continues.",
+    cmd_a_create_quick: "Idea in — Quick Pick has your words. Pick your percent and hit BOOM.",
+    cmd_a_photo: "Opening Video from a Photo — pick your photo there.",
+    cmd_a_board: "Done — I sent that change to your board.",
+    cmd_a_board_none: "No project is open yet — make or open one first, then tell me the change.",
+    cmd_a_translate: "Translating your script to {lang}…",
+    cmd_a_translate_which: "Say the language too: Spanish, Portuguese or English.",
+    cmd_a_translate_none: "Open a project first — then say “translate this to Spanish” and I'll translate its script right there.",
+    cmd_a_read: "Reading your script aloud…",
+    cmd_a_read_none: "Nothing to read yet — open a project and I'll read its script. Every text also has its own listen button.",
+    cmd_a_unknown: "I can't do that one yet. Here's what I can do — tap one, or just say it:",
+    cmd_ex1: "EZ, dance", cmd_ex2: "Make a movie about a beauty salon", cmd_ex3: "Open the library",
+    cmd_ex4: "Use my photo", cmd_ex5: "Translate this to Spanish", cmd_ex6: "Read my script",
+  },
+  es: {
+    cmd_card_t: "COMANDO", cmd_card_d: "Toca y dile a EZ qué hacer",
+    cmd_title: "Comando EZ", cmd_sub: "Habla o escribe cualquier comando — EZ hace todo lo que esta app puede hacer.",
+    cmd_invite: "Dime qué hacer.",
+    cmd_tap_mic: "Toca el micrófono y habla", cmd_listening: "Escuchando… habla ahora",
+    cmd_heard: "Dijiste:", cmd_type_ph: "…o escribe el comando", cmd_send: "Enviar",
+    cmd_examples_t: "Puedes decir", cmd_done: "Listo — di otro, o cierra.",
+    cmd_nocatch: "No te escuché bien — inténtalo otra vez, o escríbelo abajo.",
+    cmd_nomike: "Este navegador no reconoce voz — escribe el comando abajo.",
+    cmd_honest: "EZ hace todo lo que esta app puede hacer. Si un comando necesita el motor de películas, te lleva a la pantalla correcta — la película se hace en Producir.",
+    cmd_a_stop: "Detenido.",
+    cmd_a_nav: "Listo — abrí {x}.",
+    cmd_n_library: "la Biblioteca", cmd_n_settings: "Ajustes", cmd_n_radar: "el Radar",
+    cmd_n_console: "la Consola", cmd_n_voices: "tus Voces", cmd_n_home: "Inicio",
+    cmd_n_create: "Crear", cmd_n_quick: "Quick Pick", cmd_n_adult: "la sala privada +18 — tu PIN la abre",
+    cmd_a_create: "Idea guardada. Creé tus dos ideas iniciales — elige una y el camino sigue.",
+    cmd_a_create_quick: "Idea guardada — Quick Pick tiene tus palabras. Elige tu porcentaje y toca BOOM.",
+    cmd_a_photo: "Abriendo Video desde una foto — elige tu foto allí.",
+    cmd_a_board: "Listo — envié ese cambio a tu tablero.",
+    cmd_a_board_none: "Aún no hay un proyecto abierto — crea o abre uno primero y luego dime el cambio.",
+    cmd_a_translate: "Traduciendo tu guión al {lang}…",
+    cmd_a_translate_which: "Di también el idioma: español, portugués o inglés.",
+    cmd_a_translate_none: "Abre primero un proyecto — luego di «traduce esto al español» y traduzco su guión ahí mismo.",
+    cmd_a_read: "Leyendo tu guión en voz alta…",
+    cmd_a_read_none: "Aún no hay nada que leer — abre un proyecto y leo su guión. Cada texto también tiene su propio botón de escucha.",
+    cmd_a_unknown: "Ese todavía no puedo hacerlo. Esto sí puedo — toca uno, o dilo:",
+    cmd_ex1: "EZ, baila", cmd_ex2: "Haz una película sobre un salón de belleza", cmd_ex3: "Abre la biblioteca",
+    cmd_ex4: "Usa mi foto", cmd_ex5: "Traduce esto al inglés", cmd_ex6: "Lee mi guión",
+  },
+  pt: {
+    cmd_card_t: "COMANDO", cmd_card_d: "Toque e diga ao EZ o que fazer",
+    cmd_title: "Comando EZ", cmd_sub: "Fale ou digite qualquer comando — o EZ faz tudo que este app consegue fazer.",
+    cmd_invite: "Me diga o que fazer.",
+    cmd_tap_mic: "Toque no microfone e fale", cmd_listening: "Ouvindo… fale agora",
+    cmd_heard: "Você disse:", cmd_type_ph: "…ou digite o comando", cmd_send: "Enviar",
+    cmd_examples_t: "Você pode dizer", cmd_done: "Pronto — diga outro, ou feche.",
+    cmd_nocatch: "Não entendi — tente de novo, ou digite abaixo.",
+    cmd_nomike: "Este navegador não reconhece voz — digite o comando abaixo.",
+    cmd_honest: "O EZ faz tudo que este app consegue fazer. Se um comando precisa do motor de filmes, ele te leva à tela certa — o filme em si é feito no Produzir.",
+    cmd_a_stop: "Parei.",
+    cmd_a_nav: "Pronto — abri {x}.",
+    cmd_n_library: "a Biblioteca", cmd_n_settings: "Ajustes", cmd_n_radar: "o Radar",
+    cmd_n_console: "o Console", cmd_n_voices: "suas Vozes", cmd_n_home: "Início",
+    cmd_n_create: "Criar", cmd_n_quick: "Quick Pick", cmd_n_adult: "a sala privada +18 — seu PIN abre",
+    cmd_a_create: "Ideia salva. Criei suas duas ideias iniciais — escolha uma e o caminho continua.",
+    cmd_a_create_quick: "Ideia salva — o Quick Pick pegou suas palavras. Escolha sua porcentagem e toque em BOOM.",
+    cmd_a_photo: "Abrindo Vídeo de uma Foto — escolha sua foto lá.",
+    cmd_a_board: "Pronto — mandei essa mudança pro seu quadro.",
+    cmd_a_board_none: "Nenhum projeto aberto ainda — crie ou abra um primeiro, depois me diga a mudança.",
+    cmd_a_translate: "Traduzindo seu roteiro para {lang}…",
+    cmd_a_translate_which: "Diga também o idioma: espanhol, português ou inglês.",
+    cmd_a_translate_none: "Abra um projeto primeiro — depois diga «traduz isso para o espanhol» e eu traduzo o roteiro dele ali mesmo.",
+    cmd_a_read: "Lendo seu roteiro em voz alta…",
+    cmd_a_read_none: "Nada pra ler ainda — abra um projeto e eu leio o roteiro. Cada texto também tem seu próprio botão de escuta.",
+    cmd_a_unknown: "Esse eu ainda não consigo. Isso eu consigo — toque em um, ou fale:",
+    cmd_ex1: "EZ, dança", cmd_ex2: "Faz um filme sobre um salão de beleza", cmd_ex3: "Abre a biblioteca",
+    cmd_ex4: "Usa minha foto", cmd_ex5: "Traduz isso para o inglês", cmd_ex6: "Lê meu roteiro",
+  },
+};
+for (const L of Object.keys(I18N_CMD)) { if (I18N[L]) Object.assign(I18N[L], I18N_CMD[L]); }
+
+/* ----- helpers ----- */
+function cmdFold(s) {
+  return " " + String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim() + " ";
+}
+function cmdHas(folded, words) { return words.some(w => folded.includes(" " + w + " ")); }
+function cmdEl(id) { return document.getElementById(id); }
+function cmdSpeak(text) { if (text) { try { ezSpeak(text); } catch { /* voice is a bonus */ } } }
+function cmdSetAnswer(text) { const a = cmdEl("cmd-answer"); if (a) a.textContent = text || ""; }
+function cmdSetState(text) { const st = cmdEl("cmd-state"); if (st) st.textContent = text || ""; }
+function cmdSetHeard(txt) { const h = cmdEl("cmd-heard"); if (h) h.textContent = txt ? t("cmd_heard") + " “" + txt + "”" : ""; }
+function cmdHasPackage() { try { return typeof currentPackage !== "undefined" && !!currentPackage; } catch { return false; } }
+
+/* A routed command that changes the screen: speak the confirmation,
+   close the panel, then move. Speech keeps playing after the sheet
+   closes (it is the app's own ezSpeak chain). */
+function cmdLeave(answerText, moveFn) {
+  cmdSetAnswer(answerText);
+  cmdSpeak(answerText);
+  cmdStopEar();
+  closeSheet();
+  if (moveFn) setTimeout(moveFn, 60);
+}
+/* A routed command that stays in the panel (unknown / needs a
+   project / pick a language): answer + "Done — say another" state,
+   mic re-armed for the next tap. */
+function cmdStay(answerText) {
+  cmdSetAnswer(answerText);
+  cmdSpeak(answerText);
+  cmdSetState(t("cmd_done"));
+  const mic = cmdEl("cmd-mic"); if (mic) mic.classList.remove("listening");
+}
+
+/* ----- (c) Quick Pick integration (theater33, runtime-detected) --
+   If Quick is on disk when the command runs, the idea goes into
+   Quick's own input and lands on its % pick. Otherwise the standard
+   Home text path below is the route. */
+function cmdTryQuick(idea) {
+  try {
+    const fns = ["quickStartWithIdea", "quickWithIdea", "t33QuickIdea", "startQuick", "openQuickWithIdea"];
+    for (const name of fns) {
+      if (typeof window[name] === "function") { window[name](idea); return true; }
+    }
+    const inp = document.querySelector("#quick-idea, #quick-idea-input, [data-quick-idea], #t33-quick-idea");
+    if (inp) {
+      inp.value = idea;
+      inp.dispatchEvent(new Event("input", { bubbles: true }));
+      const goBtn = document.querySelector("#quick-go, #quick-start, [data-quick-go], #t33-quick-start");
+      const card = inp.closest("section, .card, div");
+      if (card && card.scrollIntoView) card.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (goBtn) goBtn.click();
+      return true;
+    }
+  } catch { /* Quick not present — standard path */ }
+  return false;
+}
+function cmdCreateIdea(idea) {
+  if (cmdTryQuick(idea)) { cmdLeave(t("cmd_a_create_quick"), null); return { route: "create-quick" }; }
+  cmdLeave(t("cmd_a_create"), () => {
+    go("home");
+    const box = document.getElementById("idea-input");
+    if (box) {
+      box.value = idea;
+      box.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    if (typeof makeIdeaVariations === "function") makeIdeaVariations();
+    setTimeout(() => {
+      const v = document.getElementById("idea-variants");
+      if (v) v.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 120);
+  });
+  return { route: "create" };
+}
+function cmdExtractIdea(raw) {
+  let s = String(raw || "").trim();
+  s = s.replace(/^(hey|ok|ei|oye)?\s*(ez|easy)?[,\s]+/i, "");
+  s = s.replace(/^(please|por favor|porfavor|pf)\s+/i, "");
+  s = s.replace(/^(make|create|start|build|do|haz|hacer|hazme|cria|criar|faz|fazer|quiero|quero|eu quero|yo quiero|i want|i need|necesito|preciso)\s+/i, "");
+  s = s.replace(/^(a|an|un|una|um|uma|the|o|a)\s+/i, "");
+  s = s.replace(/^(movie|film|video|trailer|pelicula|película|filme|clip|short|curta|anuncio|ad|comercial)\s+/i, "");
+  s = s.replace(/^(about|de|sobre|on|acerca de|do|da)\s+/i, "");
+  s = s.trim();
+  return s.length >= 2 ? s : String(raw || "").trim();
+}
+
+/* ----- (f) translate / read runners ----- */
+function cmdScriptText() {
+  if (!cmdHasPackage()) return "";
+  try {
+    const pkg = currentPackage;
+    const lines = [pkg.title, pkg.logline].filter(Boolean);
+    (pkg.scenes || []).forEach(sc => (sc.shots || []).forEach(sh => {
+      if (sh.dialogue) lines.push(sh.dialogue);
+      else if (sh.action) lines.push(sh.action);
+    }));
+    return lines.join(". ");
+  } catch { return ""; }
+}
+function cmdDoTranslate(code) {
+  cmdLeave(t("cmd_a_translate").replace("{lang}", trLangName(code)), () => {
+    go("script");
+    let tries = 0;
+    const tick = () => {
+      tries++;
+      const body = document.getElementById("script-body");
+      const box = body ? body.querySelector(".tr-whole-box") : null;
+      if (body && box && typeof trRunWhole === "function") { const p = trRunWhole(body, code, box); if (p && p.catch) p.catch(() => {}); return; }
+      if (body && tries >= 6) {
+        /* Fallback: the whole-script globe button + its language pop. */
+        const wrap = body.querySelector("[data-l2-full] .tr-wrap");
+        const globe = wrap ? wrap.querySelector("button") : null;
+        if (globe && typeof trShowPop === "function") {
+          trShowPop(wrap, LANG, (picked) => { if (picked && typeof trRunWhole === "function") { const b2 = body.querySelector(".tr-whole-box"); if (b2) { const p2 = trRunWhole(body, picked, b2); if (p2 && p2.catch) p2.catch(() => {}); } } });
+          const chips = wrap.querySelectorAll(".tr-pop .brief-chip");
+          if (chips.length) chips[code === "es" ? 1 : code === "pt" ? 2 : 0].click();
+        }
+        return;
+      }
+      if (tries < 6) setTimeout(tick, 200);
+    };
+    setTimeout(tick, 250);
+  });
+}
+function cmdDoRead() {
+  cmdLeave(t("cmd_a_read"), () => {
+    go("script");
+    let tries = 0;
+    const tick = () => {
+      tries++;
+      const body = document.getElementById("script-body");
+      const row = body ? body.querySelector("[data-l2-full]") : null;
+      const btn = row ? row.querySelector(".l2-btn, button") : null;
+      if (btn) { btn.click(); return; }
+      if (tries >= 6) { const tx = cmdScriptText(); if (tx) cmdSpeak(tx.slice(0, 900)); return; }
+      setTimeout(tick, 200);
+    };
+    setTimeout(tick, 250);
+  });
+}
+
+/* ----- THE ROUTER ----- */
+function cmdRoute(raw, via) {
+  const txt = String(raw || "").trim();
+  if (!txt) return { route: "empty" };
+  cmdSetHeard(txt);
+
+  /* (a) EZ ACTIONS first — exactly theater32's matcher + player. */
+  const act = (typeof ezActionIntent === "function") ? ezActionIntent(txt) : null;
+  if (act === "stop") {
+    if (typeof ez !== "undefined" && ez.action && typeof ezStopAction === "function") ezStopAction();
+    try { speechSynthesis.cancel(); } catch { /* no speech */ }
+    cmdStay(t("cmd_a_stop"));
+    return { route: "action-stop" };
+  }
+  if (act) {
+    cmdSetAnswer(t("ezact_reply_" + act));
+    cmdLeave("", () => { if (typeof ezPlayAction === "function") ezPlayAction(act); });
+    return { route: "action", act };
+  }
+
+  const s = cmdFold(txt);
+  const verb = cmdHas(s, ["open", "abre", "abrir", "abra", "go", "show", "muestra", "muestrame", "mostrar", "mostra", "enter", "entra", "vamos", "take me", "llevame", "levame"]);
+
+  /* (b) NAVIGATION — target words; +18 goes through go("adult"),
+     whose own renderAdult shows the PIN gate. Never bypassed. */
+  const navHit = (words) => cmdHas(s, words);
+  if (navHit(["18", "private", "privado", "adult", "adulto", "privada"])) {
+    cmdLeave(t("cmd_a_nav").replace("{x}", t("cmd_n_adult")), () => go("adult"));
+    return { route: "nav", target: "adult" };
+  }
+  if (navHit(["voices", "voces", "vozes", "voice"])) {
+    cmdLeave(t("cmd_a_nav").replace("{x}", t("cmd_n_voices")), () => {
+      try { libShelf = "voices"; } catch { /* shelf var guarded */ }
+      if (typeof renderLibrary === "function") renderLibrary();
+      go("projects");
+    });
+    return { route: "nav", target: "voices" };
+  }
+  if (navHit(["radar"])) {
+    cmdLeave(t("cmd_a_nav").replace("{x}", t("cmd_n_radar")), () => go("radar"));
+    return { route: "nav", target: "radar" };
+  }
+  if (navHit(["console", "consola", "production", "produccion", "producao"])) {
+    cmdLeave(t("cmd_a_nav").replace("{x}", t("cmd_n_console")), () => go("console"));
+    return { route: "nav", target: "console" };
+  }
+  if (navHit(["settings", "configuracion", "ajustes", "configuracoes", "opciones", "opcoes", "opcoes"])) {
+    cmdLeave(t("cmd_a_nav").replace("{x}", t("cmd_n_settings")), () => go("settings"));
+    return { route: "nav", target: "settings" };
+  }
+  if (navHit(["library", "biblioteca", "projects", "proyectos", "projetos", "projeto", "mis peliculas"])) {
+    cmdLeave(t("cmd_a_nav").replace("{x}", t("cmd_n_library")), () => go("projects"));
+    return { route: "nav", target: "library" };
+  }
+  if (navHit(["quick", "quick pick"])) {
+    cmdLeave(t("cmd_a_nav").replace("{x}", t("cmd_n_quick")), () => {
+      go("home");
+      setTimeout(() => {
+        const q = document.querySelector("#quick-card, .quick-card, [data-quick], #t33-quick");
+        if (q) q.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 120);
+    });
+    return { route: "nav", target: "quick" };
+  }
+  if (verb && navHit(["home", "inicio", "principal", "start"])) {
+    cmdLeave(t("cmd_a_nav").replace("{x}", t("cmd_n_home")), () => go("home"));
+    return { route: "nav", target: "home" };
+  }
+
+  /* (c) CREATE — a movie/film/video/trailer + an idea. Checked
+     before the nav "create" door on purpose (see header note). */
+  const movieWord = cmdHas(s, ["movie", "film", "video", "trailer", "pelicula", "filme", "clip", "short", "curta", "anuncio", "comercial"]);
+  const makeWord = cmdHas(s, ["make", "create", "start", "build", "haz", "hacer", "hazme", "cria", "criar", "faz", "fazer", "quiero", "quero", "want", "need", "necesito", "preciso"]);
+  if (movieWord && makeWord) return cmdCreateIdea(cmdExtractIdea(txt));
+  if (verb && navHit(["create", "crear", "criar", "creation", "creacion", "criacao"])) {
+    cmdLeave(t("cmd_a_nav").replace("{x}", t("cmd_n_create")), () => {
+      go("home");
+      setTimeout(() => {
+        const pk = document.querySelector("#create-picker");
+        if (pk) pk.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 120);
+    });
+    return { route: "nav", target: "create" };
+  }
+
+  /* (d) PHOTO — "use my photo" and family → theater29 door. */
+  const photoWord = cmdHas(s, ["photo", "foto", "picture", "imagen", "imagem"]);
+  if (photoWord && cmdHas(s, ["use", "usa", "usar", "utiliza", "from", "desde", "de", "da", "do", "turn", "convierte", "transforma", "video", "make", "haz", "faz", "fazer"])) {
+    cmdLeave(t("cmd_a_photo"), () => {
+      if (typeof renderPhotoVid === "function") renderPhotoVid();
+      go("photovid");
+    });
+    return { route: "photo" };
+  }
+
+  /* (e) BOARD / PROJECT change — handed to the Board change bar
+     itself (its input + Send), so the local engine, the theater32
+     action wrap and the signed-in brain path all apply unchanged. */
+  const shotWord = /(shot|cena|scene|cut|plano|take)\s*\d+/.test(s) ||
+    cmdHas(s, ["board", "tablero", "quadro", "draft", "borrador", "rascunho"]);
+  const changeWord = cmdHas(s, ["change", "cambia", "cambiar", "troca", "trocar", "muda", "mudar", "swap", "replace", "edit", "edita", "editar", "altera", "alterar", "move", "mueve", "haz", "pon", "quita", "remove", "add", "anade", "adiciona", "make"]);
+  if (shotWord || (changeWord && cmdHas(s, ["shot", "cena", "scene", "cut", "plano"]))) {
+    if (!cmdHasPackage()) { cmdStay(t("cmd_a_board_none")); return { route: "board-none" }; }
+    cmdLeave(t("cmd_a_board"), () => {
+      go("prep");
+      let tries = 0;
+      const tick = () => {
+        tries++;
+        const inp = document.querySelector("[data-board-input]");
+        const send = document.querySelector("[data-board-send]");
+        if (inp && send) { inp.value = txt; inp.dispatchEvent(new Event("input", { bubbles: true })); send.click(); return; }
+        if (tries < 8) setTimeout(tick, 200);
+      };
+      setTimeout(tick, 250);
+    });
+    return { route: "board" };
+  }
+
+  /* (f) TRANSLATE — target language named in the command. */
+  if (cmdHas(s, ["translate", "traduce", "traducir", "traduz", "traduzir", "traducao", "traduccion"])) {
+    let code = null;
+    if (cmdHas(s, ["spanish", "espanol", "espanhol", "castellano"])) code = "es";
+    else if (cmdHas(s, ["portuguese", "portugues"])) code = "pt";
+    else if (cmdHas(s, ["english", "ingles"])) code = "en";
+    if (!code) { cmdStay(t("cmd_a_translate_which")); return { route: "translate-which" }; }
+    if (!cmdHasPackage()) { cmdStay(t("cmd_a_translate_none")); return { route: "translate-none" }; }
+    cmdDoTranslate(code);
+    return { route: "translate", target: code };
+  }
+  /* (f) READ — the open project's script, through fix2's Listen. */
+  if (cmdHas(s, ["read", "lee", "leer", "leia", "ler", "listen", "escucha", "escuchar", "ouve", "ouvir"]) &&
+      cmdHas(s, ["script", "guion", "roteiro", "this", "esto", "isso", "text", "texto", "it"])) {
+    if (!cmdHasPackage()) { cmdStay(t("cmd_a_read_none")); return { route: "read-none" }; }
+    cmdDoRead();
+    return { route: "read" };
+  }
+
+  /* (g) UNKNOWN — honest can-do, spoken; never a fake success. */
+  cmdStay(t("cmd_a_unknown"));
+  return { route: "unknown" };
+}
+window.cmdRoute = cmdRoute;
+
+/* ----- the panel ----- */
+let cmdRecog = null;
+function cmdStopEar() {
+  if (cmdRecog) { try { cmdRecog.stop(); } catch { /* already stopped */ } cmdRecog = null; }
+  const mic = cmdEl("cmd-mic"); if (mic) mic.classList.remove("listening");
+}
+function cmdListen() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const mic = cmdEl("cmd-mic");
+  if (!SR) { cmdSetState(t("cmd_nomike")); return; }
+  if (cmdRecog) { cmdStopEar(); cmdSetState(t("cmd_tap_mic")); return; }
+  try {
+    const r = new SR();
+    cmdRecog = r;
+    r.lang = (typeof ezEarLang === "function") ? ezEarLang() : (LANG === "es" ? "es-US" : LANG === "pt" ? "pt-BR" : "en-US");
+    r.interimResults = false;
+    let got = false;
+    if (mic) mic.classList.add("listening");
+    cmdSetState(t("cmd_listening"));
+    r.onresult = (e) => {
+      got = true;
+      const txt = (e.results[0] && e.results[0][0] && e.results[0][0].transcript) || "";
+      cmdRecog = null;
+      if (mic) mic.classList.remove("listening");
+      if (typeof ezFollowSpeechLang === "function" && txt) { try { ezFollowSpeechLang(txt); } catch { /* language follow is a bonus */ } }
+      if (txt) cmdRoute(txt, "voice");
+      else { cmdSetState(t("cmd_nocatch")); }
+    };
+    r.onend = () => { if (!got) { cmdRecog = null; if (mic) mic.classList.remove("listening"); cmdSetState(t("cmd_nocatch")); } };
+    r.onerror = () => { if (!got) { got = true; cmdRecog = null; if (mic) mic.classList.remove("listening"); cmdSetState(t("cmd_nocatch")); } };
+    r.start();
+  } catch { cmdRecog = null; cmdSetState(t("cmd_nomike")); }
+}
+function cmdOpenPanel() {
+  const examples = [1, 2, 3, 4, 5, 6].map(i =>
+    `<button type="button" class="cmd-ex" data-cmdex="${i}">${esc(t("cmd_ex" + i))}</button>`).join("");
+  openSheet(`
+    <div class="cmd-wrap">
+      <div class="sheet-head"><strong>${esc(t("cmd_title"))}</strong><button class="sheet-x" data-close type="button" aria-label="${esc(t("cmd_title"))}">${ic("x")}</button></div>
+      <img class="cmd-face" src="ez-hero-clear.png?v=ezfix1" alt="" aria-hidden="true">
+      <p class="cmd-sub">${esc(t("cmd_sub"))}</p>
+      <button type="button" id="cmd-mic" class="cmd-mic" aria-label="${esc(t("cmd_tap_mic"))}">${ic("mic")}</button>
+      <p class="cmd-state" id="cmd-state">${esc(t("cmd_tap_mic"))}</p>
+      <p class="cmd-heard" id="cmd-heard"></p>
+      <p class="cmd-answer" id="cmd-answer" aria-live="polite"></p>
+      <div class="cmd-typerow">
+        <input type="text" id="cmd-input" placeholder="${esc(t("cmd_type_ph"))}" autocomplete="off">
+        <button type="button" id="cmd-send" class="btn btn-gold">${esc(t("cmd_send"))}</button>
+      </div>
+      <p class="ba-lbl" style="margin-top:14px">${esc(t("cmd_examples_t"))}</p>
+      <div class="cmd-examples">${examples}</div>
+      <p class="hint" style="margin-top:12px">${esc(t("cmd_honest"))}</p>
+    </div>`);
+  const mic = cmdEl("cmd-mic");
+  if (mic) mic.addEventListener("click", cmdListen);
+  const inp = cmdEl("cmd-input");
+  const send = cmdEl("cmd-send");
+  const runTyped = () => { const v = inp ? inp.value.trim() : ""; if (v) { cmdRoute(v, "type"); if (inp) inp.value = ""; } };
+  if (send) send.addEventListener("click", runTyped);
+  if (inp) inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); runTyped(); } });
+  document.querySelectorAll("[data-cmdex]").forEach(b => b.addEventListener("click", () => {
+    cmdRoute(t("cmd_ex" + b.dataset.cmdex), "tap");
+  }));
+  cmdSpeak(t("cmd_invite"));
+}
+window.cmdOpenPanel = cmdOpenPanel;
+
+/* ----- entry 1: the Home COMMAND card (under Quick, above Create) */
+function cmdPlaceCard() {
+  let card = document.getElementById("cmd-card");
+  if (!card) {
+    card = document.createElement("button");
+    card.type = "button";
+    card.className = "cmd-card";
+    card.id = "cmd-card";
+    card.innerHTML = `<span class="cmd-card-ic">${ic("mic")}</span>` +
+      `<span class="cmd-card-tx"><strong data-i18n="cmd_card_t">${esc(t("cmd_card_t"))}</strong><span data-i18n="cmd_card_d">${esc(t("cmd_card_d"))}</span></span>` +
+      `<span class="cmd-card-arrow">${ic("arrowR")}</span>`;
+    card.addEventListener("click", cmdOpenPanel);
+  }
+  const home = document.getElementById("screen-home");
+  if (!home) return;
+  const quick = home.querySelector("#quick-card, .quick-card, [data-quick], #t33-quick, .t33-quick");
+  if (quick) { if (card.previousElementSibling !== quick) quick.insertAdjacentElement("afterend", card); return; }
+  const createTitle = home.querySelector('h2.section-title[data-i18n="create_title"], h2.section-title');
+  if (createTitle) { if (card.nextElementSibling !== createTitle) createTitle.insertAdjacentElement("beforebegin", card); return; }
+  if (!card.parentElement) home.appendChild(card);
+}
+cmdPlaceCard();
+setTimeout(cmdPlaceCard, 1200);
+setTimeout(cmdPlaceCard, 3000);
+
+/* ----- entry 2: a Command row in the dock's Create module sheet -- */
+if (typeof t31OpenModules === "function") {
+  const _t31OpenModulesCMD = t31OpenModules;
+  t31OpenModules = function (which) {
+    _t31OpenModulesCMD(which);
+    if (which !== "create") return;
+    const list = document.querySelector("#sheet-body .t31-modlist");
+    if (!list || list.querySelector("[data-cmd-open]")) return;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "t31-mod";
+    b.setAttribute("data-cmd-open", "1");
+    b.innerHTML = `<span class="t31-mod-ic">${ic("mic")}</span>` +
+      `<span class="t31-mod-tx"><strong>${esc(t("cmd_card_t"))}</strong><small>${esc(t("cmd_card_d"))}</small></span>${ic("chevR")}`;
+    b.addEventListener("click", () => { closeSheet(); cmdOpenPanel(); });
+    list.prepend(b);
+  };
+}
+
+
+/* ==================== THEATER33 — QUICK PICK + THE BUILD SCREEN ====================
+   Rodrigo's order (2026-12-15 14:36 EST) + owner addition (14:40 EST).
+
+   QUICK PICK — a QUICK door pinned at the TOP of Home. Three steps,
+   everything else automatic:
+     1) UPLOAD — one photo (the theater29 intake recipe: file input,
+        downscale ≤900px, JPEG) OR one short text line (mic dictation
+        rides along). One or the other, or both.
+     2) PICK YOUR % — the ONLY choice: chips 45/65/75/85/95 mapped to
+        the theater28 Reality Ladder (45=TEST MODE · 65=FREE ·
+        75=FREE MAX-lean · 85=FREE MAX · 95=PLAN 3 · SUPERPOWER).
+        Prices sit on the chips BEFORE any tap (Meter Law); ≤85% is
+        $0.00; the 95% chip carries the per-shot PLAN 3 price + the
+        ~30s total, and picking it shows the confirm line — nothing
+        charges at BOOM; production approval stays per-shot exactly
+        as already built. Default pre-picked: 85% (FREE MAX, $0) with
+        the EZ-recommends tag.
+     3) BOOM — EZ builds EVERYTHING, and the owner addition makes the
+        build itself the show:
+
+   THE BUILD SCREEN (the pattern for ALL building in this app): a
+   dedicated full screen — EZ BIG in the center (thinking face while
+   he works, celebrating at the end) and the job completing LIVE in
+   front of the owner, stage by stage: Idea → Script → Board →
+   Preview. Each stage checks off as it completes AND the real
+   pieces appear as they are built — script rows typing into the
+   second-by-second table, board cuts popping into the storyboard
+   strip, preview frames fading in. The project object is REALLY
+   created at the Script stage (photo → the theater29 pvBuild path;
+   text → the runBrain chain when signed in, simulatePackage
+   template otherwise — NEVER a faked brain call), so what he sees
+   IS the job, not a progress-bar pantomime. Honest tags ride each
+   stage: "EZ brain" when the signed-in brain authored it, "EZ
+   template" when the local template did, "Your photo / Your line"
+   on the Idea stage. Small print says the film itself renders at
+   the Preview step (production stays the preview's simulated
+   produce). End state: the finished checklist + "Watch your movie"
+   → Step 4 Preview (console), with the picked rung persisted as
+   the film route in ad_r28_routes (the theater28 mechanism) and
+   the project auto-saved to Library + Studio Board by
+   renderPackage, like every project. The elaborate 5-step road
+   below on Home is untouched. */
+
+const I18N_T33Q = {
+en: {
+  t33q_card_t: "QUICK", t33q_card_d: "Photo or one line → movie. 3 steps. EZ does the rest.",
+  t33q_start: "Start", t33q_card_sub: "Want it step by step? The full road is below.",
+  t33q_title: "QUICK — the fast lane",
+  t33q_sub: "One photo or one line. Pick how real. EZ builds the whole movie — script, board and preview.",
+  t33q_step1: "Step 1 — your photo or your line",
+  t33q_upload: "Upload a photo", t33q_replace: "Replace", t33q_remove: "Remove",
+  t33q_or: "— or —",
+  t33q_text_ph: "One line is enough — a rose that blooms in reverse at dawn…",
+  t33q_step2: "Step 2 — how real?", t33q_only: "This is the only choice you make.",
+  t33q_lean: "FREE MAX route — tuned to ~75%",
+  t33q_per30: "≈ {x} for a ~30s film",
+  t33q_p95: "This route can spend ≈ {x} at production — nothing charges now. You approve each shot before anything charges.",
+  t33q_boom: "BOOM — EZ builds it", t33q_need: "Add a photo or write one line first.",
+  t33q_building: "EZ is building your movie…", t33q_done_t: "Built. Your movie is ready to watch.",
+  t33q_watch: "Watch your movie",
+  t33q_stage_idea: "Idea", t33q_stage_script: "Script", t33q_stage_board: "Board", t33q_stage_preview: "Preview",
+  t33q_tag_photo: "Your photo", t33q_tag_line: "Your line",
+  t33q_tag_brain: "EZ brain", t33q_tag_template: "EZ template",
+  t33q_script_t: "The script — second by second", t33q_board_t: "The board — every cut",
+  t33q_prev_t: "Preview — first frames", t33q_prev_badge: "FREE DRAFT · PREVIS",
+  t33q_col_time: "Time", t33q_col_shot: "Shot", t33q_col_line: "Line",
+  t33q_stage_note: "EZ is building your script + board, live. The film itself renders at the Preview step.",
+  t33q_photo_scen: "A moment from my photo, brought to life — same faces, same place, now moving.",
+  t33q_back: "Back",
+},
+es: {
+  t33q_card_t: "RÁPIDO", t33q_card_d: "Foto o una línea → película. 3 pasos. EZ hace el resto.",
+  t33q_start: "Empezar", t33q_card_sub: "¿Lo quieres paso a paso? El camino completo está abajo.",
+  t33q_title: "RÁPIDO — la vía express",
+  t33q_sub: "Una foto o una línea. Elige qué tan real. EZ construye la película entera — guion, tablero y previa.",
+  t33q_step1: "Paso 1 — tu foto o tu línea",
+  t33q_upload: "Subir una foto", t33q_replace: "Cambiar", t33q_remove: "Quitar",
+  t33q_or: "— o —",
+  t33q_text_ph: "Una línea basta — una rosa que florece al revés al amanecer…",
+  t33q_step2: "Paso 2 — ¿qué tan real?", t33q_only: "Es la única elección que haces.",
+  t33q_lean: "Ruta GRATIS MAX — ajustada a ~75%",
+  t33q_per30: "≈ {x} por una película de ~30s",
+  t33q_p95: "Esta ruta puede gastar ≈ {x} en producción — ahora no se cobra nada. Apruebas cada toma antes de que se cobre algo.",
+  t33q_boom: "BOOM — EZ lo construye", t33q_need: "Agrega una foto o escribe una línea primero.",
+  t33q_building: "EZ está construyendo tu película…", t33q_done_t: "Listo. Tu película está lista para ver.",
+  t33q_watch: "Ver tu película",
+  t33q_stage_idea: "Idea", t33q_stage_script: "Guion", t33q_stage_board: "Tablero", t33q_stage_preview: "Previa",
+  t33q_tag_photo: "Tu foto", t33q_tag_line: "Tu línea",
+  t33q_tag_brain: "Cerebro EZ", t33q_tag_template: "Plantilla EZ",
+  t33q_script_t: "El guion — segundo a segundo", t33q_board_t: "El tablero — cada corte",
+  t33q_prev_t: "Previa — primeros cuadros", t33q_prev_badge: "BORRADOR GRATIS · PREVIS",
+  t33q_col_time: "Tiempo", t33q_col_shot: "Toma", t33q_col_line: "Línea",
+  t33q_stage_note: "EZ está construyendo tu guion + tablero, en vivo. La película en sí se renderiza en el paso Previa.",
+  t33q_photo_scen: "Un momento de mi foto, cobrado vida — mismos rostros, mismo lugar, ahora en movimiento.",
+  t33q_back: "Atrás",
+},
+pt: {
+  t33q_card_t: "RÁPIDO", t33q_card_d: "Foto ou uma linha → filme. 3 passos. O EZ faz o resto.",
+  t33q_start: "Começar", t33q_card_sub: "Quer passo a passo? O caminho completo está abaixo.",
+  t33q_title: "RÁPIDO — a via expressa",
+  t33q_sub: "Uma foto ou uma linha. Escolha o quão real. O EZ constrói o filme inteiro — roteiro, quadro e prévia.",
+  t33q_step1: "Passo 1 — sua foto ou sua linha",
+  t33q_upload: "Enviar uma foto", t33q_replace: "Trocar", t33q_remove: "Remover",
+  t33q_or: "— ou —",
+  t33q_text_ph: "Uma linha basta — uma rosa que floresce ao contrário ao amanhecer…",
+  t33q_step2: "Passo 2 — quão real?", t33q_only: "É a única escolha que você faz.",
+  t33q_lean: "Rota GRÁTIS MAX — ajustada pra ~75%",
+  t33q_per30: "≈ {x} por um filme de ~30s",
+  t33q_p95: "Esta rota pode gastar ≈ {x} na produção — agora nada é cobrado. Você aprova cada tomada antes de qualquer cobrança.",
+  t33q_boom: "BOOM — o EZ constrói", t33q_need: "Adicione uma foto ou escreva uma linha primeiro.",
+  t33q_building: "O EZ está construindo seu filme…", t33q_done_t: "Pronto. Seu filme está pronto pra assistir.",
+  t33q_watch: "Assistir seu filme",
+  t33q_stage_idea: "Ideia", t33q_stage_script: "Roteiro", t33q_stage_board: "Quadro", t33q_stage_preview: "Prévia",
+  t33q_tag_photo: "Sua foto", t33q_tag_line: "Sua linha",
+  t33q_tag_brain: "Cérebro EZ", t33q_tag_template: "Modelo EZ",
+  t33q_script_t: "O roteiro — segundo a segundo", t33q_board_t: "O quadro — cada corte",
+  t33q_prev_t: "Prévia — primeiros quadros", t33q_prev_badge: "RASCUNHO GRÁTIS · PREVIS",
+  t33q_col_time: "Tempo", t33q_col_shot: "Tomada", t33q_col_line: "Fala",
+  t33q_stage_note: "O EZ está construindo seu roteiro + quadro, ao vivo. O filme em si é renderizado no passo Prévia.",
+  t33q_photo_scen: "Um momento da minha foto, ganhando vida — mesmos rostos, mesmo lugar, agora se mexendo.",
+  t33q_back: "Voltar",
+},
+};
+for (const L of Object.keys(I18N_T33Q)) { if (I18N[L]) Object.assign(I18N[L], I18N_T33Q[L]); }
+
+/* ----- The % map: Rodrigo's five numbers onto the theater28 ladder ----- */
+const QK_PCTS = [
+  { pct: 45, rung: "test" },
+  { pct: 65, rung: "free" },
+  { pct: 75, rung: "freemax", lean: true },
+  { pct: 85, rung: "freemax" },
+  { pct: 95, rung: "plan3" },
+];
+let qkState = { photo: null, text: "", pct: 85, building: false };
+try {
+  const s = JSON.parse(localStorage.getItem("ad_qk33") || "null");
+  if (s) {
+    if (QK_PCTS.some(p => p.pct === s.pct)) qkState.pct = s.pct;
+    if (typeof s.text === "string") qkState.text = s.text;
+  }
+} catch { /* fresh */ }
+function qkSave() { try { localStorage.setItem("ad_qk33", JSON.stringify({ pct: qkState.pct, text: qkState.text })); } catch { /* quota */ } }
+const qkPick = () => QK_PCTS.find(p => p.pct === qkState.pct) || QK_PCTS[3];
+/* The ~30s SUPERPOWER estimate: 8 shots at the shared per-shot formula. */
+const qkEst30 = () => { let s = 0; for (let i = 0; i < 8; i++) s += r28ShotPrice(i); return Math.round(s * 100) / 100; };
+const qkEscA = (s) => esc(s).replace(/"/g, "&quot;");
+const qkSleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+/* ----- DOM: the Home card (pinned first) + the QUICK screen ----- */
+(function qkInject() {
+  const home = document.getElementById("screen-home");
+  if (home && !document.getElementById("qk-card")) {
+    const card = document.createElement("div");
+    card.id = "qk-card"; card.className = "qk-card";
+    home.insertBefore(card, home.firstChild);
+  }
+  const main = document.getElementById("app");
+  if (main && !document.getElementById("screen-quick")) {
+    const sec = document.createElement("section");
+    sec.className = "screen"; sec.id = "screen-quick";
+    sec.innerHTML = `<button class="btn btn-ghost" type="button" data-qk-back>${ic("back")} <span data-qk-back-lbl></span></button><div id="qk-body"></div>`;
+    main.appendChild(sec);
+    sec.querySelector("[data-qk-back]").addEventListener("click", () => go("home"));
+  }
+})();
+
+function qkRenderCard() {
+  const card = document.getElementById("qk-card");
+  if (!card) return;
+  card.innerHTML = `
+    <div class="qk-card-ic">${ic("spark")}</div>
+    <div class="qk-card-txt"><strong>${t("t33q_card_t")}</strong><span>${t("t33q_card_d")}</span><span class="qk-card-sub">${t("t33q_card_sub")}</span></div>
+    <button class="btn btn-gold" type="button" data-qk-start>${t("t33q_start")}</button>`;
+  card.querySelector("[data-qk-start]").addEventListener("click", () => { qkRender(); go("quick"); });
+}
+
+/* ----- The form: steps 1 + 2 + BOOM ----- */
+function qkChipHTML(p) {
+  const sel = p.pct === qkState.pct;
+  let price = r28CostLabel(p.rung, "video", -1);
+  if (p.rung === "plan3") price += ` · ${t("t33q_per30").replace("{x}", money(qkEst30()))}`;
+  return `<button type="button" class="qk-chip ${sel ? "sel" : ""}" data-qk-pct="${p.pct}">
+    <span class="qk-chip-pct">${p.pct}%</span>
+    <span class="qk-chip-name">${t("t28_rung_" + p.rung)}</span>
+    <span class="qk-chip-price">${price}</span>
+    ${p.lean ? `<span class="qk-chip-note">${t("t33q_lean")}</span>` : ""}
+    ${p.pct === 85 ? `<span class="badge gold qk-chip-rec">${t("ez_rec")}</span>` : ""}
+  </button>`;
+}
+function qkRender() {
+  const body = document.getElementById("qk-body");
+  if (!body) return;
+  const backLbl = document.querySelector("#screen-quick [data-qk-back-lbl]");
+  if (backLbl) backLbl.textContent = t("t33q_back");
+  if (qkState.building) {
+    if (qkDriverOn) { qkRenderBuildSkeleton(body); return; }
+    if (qkBuildDone) {
+      /* Re-entered after the build finished: the finished screen again. */
+      qkRenderBuildSkeleton(body);
+      for (let i = 0; i < 4; i++) qkStage(i, "done");
+      qkFinishScreen();
+      return;
+    }
+    qkState.building = false; /* an abandoned build never traps the form */
+  }
+  const pick = qkPick();
+  const ready = !!(qkState.photo || qkState.text.trim());
+  const hasSR = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+  body.innerHTML = `
+   <h1 class="screen-title">${t("t33q_title")}</h1>
+   <p class="hero-sub">${t("t33q_sub")}</p>
+   <div class="card qk-step">
+     <p class="ba-lbl">${t("t33q_step1")}</p>
+     <input type="file" id="qk-file" accept="image/*" hidden>
+     ${qkState.photo
+       ? `<div class="qk-photo"><img src="${qkState.photo}" alt=""><div class="row gap"><button class="btn btn-ghost small" type="button" data-qk-replace>${t("t33q_replace")}</button><button class="btn btn-ghost small" type="button" data-qk-remove>${t("t33q_remove")}</button></div></div>`
+       : `<label class="pv-src file-btn qk-upload" for="qk-file">${ic("upload")}<span>${t("t33q_upload")}</span></label>`}
+     <p class="qk-or">${t("t33q_or")}</p>
+     <div class="row gap qk-textrow">
+       <input type="text" id="qk-text" value="${qkEscA(qkState.text)}" placeholder="${qkEscA(t("t33q_text_ph"))}">
+       ${hasSR ? `<button class="btn btn-ghost qk-mic" type="button" data-qk-mic aria-label="Dictate">${ic("mic")}</button>` : ""}
+     </div>
+   </div>
+   <div class="card qk-step">
+     <p class="ba-lbl">${t("t33q_step2")}</p>
+     <p class="meta">${t("t33q_only")}</p>
+     <div class="qk-chips">${QK_PCTS.map(qkChipHTML).join("")}</div>
+     ${pick.pct === 95 ? `<p class="hint warn-line" id="qk-p95">${t("t33q_p95").replace("{x}", money(qkEst30()))}</p>` : ""}
+   </div>
+   <button class="btn btn-gold big qk-boom" type="button" data-qk-boom ${ready ? "" : "disabled"}>${ic("spark")} ${t("t33q_boom")}</button>
+   <p class="hint" id="qk-need" ${ready ? "hidden" : ""}>${t("t33q_need")}</p>`;
+  const fileInp = body.querySelector("#qk-file");
+  if (fileInp) fileInp.addEventListener("change", () => { qkHandleFile(fileInp.files && fileInp.files[0]); fileInp.value = ""; });
+  const rep = body.querySelector("[data-qk-replace]");
+  if (rep) rep.addEventListener("click", () => { if (fileInp) fileInp.click(); });
+  const rem = body.querySelector("[data-qk-remove]");
+  if (rem) rem.addEventListener("click", () => { qkState.photo = null; qkRender(); });
+  const txt = body.querySelector("#qk-text");
+  if (txt) txt.addEventListener("input", () => {
+    qkState.text = txt.value; qkSave();
+    const boom = body.querySelector("[data-qk-boom]");
+    const ok = !!(qkState.photo || qkState.text.trim());
+    if (boom) boom.disabled = !ok;
+    const need = body.querySelector("#qk-need");
+    if (need) need.hidden = ok;
+  });
+  const mic = body.querySelector("[data-qk-mic]");
+  if (mic) mic.addEventListener("click", () => qkMic(mic));
+  body.querySelectorAll("[data-qk-pct]").forEach(b => b.addEventListener("click", () => {
+    qkState.pct = Number(b.dataset.qkPct); qkSave(); qkRender();
+  }));
+  const boom = body.querySelector("[data-qk-boom]");
+  if (boom) boom.addEventListener("click", qkBoom);
+}
+/* The theater29 intake recipe, single-photo: downscale ≤900px, JPEG. */
+function qkHandleFile(file) {
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    const scale = Math.min(1, 900 / (img.width || 900));
+    const cv = document.createElement("canvas");
+    cv.width = Math.round((img.width || 900) * scale);
+    cv.height = Math.round((img.height || 600) * scale);
+    cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+    URL.revokeObjectURL(url);
+    qkState.photo = cv.toDataURL("image/jpeg", 0.85);
+    qkRender();
+  };
+  img.onerror = () => URL.revokeObjectURL(url);
+  img.src = url;
+}
+function qkMic(btn) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const input = document.getElementById("qk-text");
+  if (!SR || !input) return;
+  try {
+    const rec = new SR();
+    rec.lang = LISTEN_LANG[LANG] || "en-US";
+    rec.interimResults = false;
+    btn.classList.add("listening");
+    rec.onresult = (e) => {
+      const txt = (e.results[0][0].transcript || "").trim();
+      if (txt) { input.value = txt; qkState.text = txt; qkSave(); input.dispatchEvent(new Event("input")); }
+    };
+    rec.onend = () => btn.classList.remove("listening");
+    rec.onerror = () => btn.classList.remove("listening");
+    rec.start();
+  } catch { btn.classList.remove("listening"); }
+}
+
+/* ----- THE BUILD SCREEN -----
+   EZ big, the four stages, and the live assembly area where the
+   real pieces land: the idea card, the script table filling row by
+   row, the storyboard strip popping cut by cut, the preview frames
+   fading in. The driver below creates the REAL project at the
+   Script stage; the reveals read straight from that project. */
+let qkBuildSeq = 0, qkDriverOn = false, qkBuildDone = false;
+function qkRenderBuildSkeleton(body) {
+  const stages = [["spark", "t33q_stage_idea"], ["edit", "t33q_stage_script"], ["film", "t33q_stage_board"], ["play", "t33q_stage_preview"]];
+  body.innerHTML = `
+   <div class="qk-build">
+     <img class="qk-ez" id="qk-ez" src="ez-thinking-clear.png?v=ezfix1" alt="EZ">
+     <h2 class="qk-build-t" id="qk-build-t">${t("t33q_building")}</h2>
+     <p class="meta" id="qk-build-sub"></p>
+     <ol class="qk-stages">${stages.map((s, i) => `
+       <li class="qk-stage" id="qk-stage-${i}"><span class="qk-stage-ic">${ic(s[0])}</span><span class="qk-stage-name">${t(s[1])}</span><span class="badge qk-stage-tag" id="qk-stagetag-${i}" hidden></span><span class="qk-stage-check">${ic("check")}</span></li>`).join("")}
+     </ol>
+     <div class="qk-live">
+       <div id="qk-idea-slot"></div>
+       <div id="qk-script-slot"></div>
+       <div id="qk-strip-slot"></div>
+       <div id="qk-prev-slot"></div>
+     </div>
+     <p class="hint">${t("t33q_stage_note")}</p>
+     <div id="qk-watch-slot"></div>
+   </div>`;
+}
+function qkStage(i, state, tagText) {
+  const li = document.getElementById("qk-stage-" + i);
+  if (!li) return;
+  li.classList.toggle("active", state === "active");
+  li.classList.toggle("done", state === "done");
+  if (tagText) {
+    const tag = document.getElementById("qk-stagetag-" + i);
+    if (tag) { tag.textContent = tagText; tag.hidden = false; }
+  }
+  if (i === 3 && state === "active") {
+    const ez = document.getElementById("qk-ez");
+    if (ez) ez.src = "ez-happy-clear.png?v=ezfix1";
+  }
+}
+function qkShowIdea(srcKind, text) {
+  const slot = document.getElementById("qk-idea-slot");
+  if (!slot) return;
+  if (srcKind === "photo") {
+    slot.innerHTML = `<div class="qk-idea-card"><img src="${qkState.photo}" alt=""><p class="meta">${esc(text || t("t33q_photo_scen"))}</p></div>`;
+  } else {
+    slot.innerHTML = `<div class="qk-idea-card"><p class="qk-idea-line">“${esc(text)}”</p><p class="meta">${deriveTitle(text).title}</p></div>`;
+  }
+  slot.firstElementChild && slot.firstElementChild.classList.add("qk-pop");
+}
+/* The REAL package, photo road: seed the theater29 album with the
+   one QUICK photo and run pvBuild — same package shape, scene fills
+   and character lock as the photo door. pvState is backed up and
+   restored around it (the built package keeps its own seedPhotos).
+   go() is muted for the duration so the Build Screen stays up. */
+function qkPhotoPackage(text) {
+  const backup = JSON.stringify(pvState);
+  pvState.photos = [{ src: qkState.photo, role: "opening", origin: "upload" }];
+  pvState.scenario = text || t("t33q_photo_scen");
+  pvState.edited = true; pvState.prompt = ""; pvState.promptEdited = false;
+  pvState.pick = "a"; pvState.own = ""; pvState.enhanced = null; pvState.promptLocked = false;
+  pvSave();
+  const realGo = go;
+  go = function () { /* the Build Screen owns navigation right now */ };
+  try { pvBuild(false); } finally { go = realGo; }
+  const pkg = currentPackage;
+  try { pvState = JSON.parse(backup); pvSave(); } catch { /* keep the seeded album */ }
+  return pkg;
+}
+/* The REAL package, text road: signed in → the same runBrain chain
+   generateScript uses (DeepSeek drafts → Grok angles → Claude
+   directs), 20s cap; signed out or any failure → the template
+   engine. The result says plainly which road made it. */
+async function qkTextPackage(text) {
+  let pkg = null, brain = false;
+  if (session()) {
+    try {
+      const meta = { format: "trailer", duration: "30", language: LANG, captions: true };
+      const attempt = (async () => {
+        const draft = await runBrain("deepseek", "draft_package", { idea: text, ...meta });
+        const angles = await runBrain("xai", "hook_angles", { idea: text, draft: draft.text });
+        const fin = await runBrain("anthropic", "direct_package", { idea: text, draft: draft.text, angles: angles.text, ...meta });
+        const p = JSON.parse(fin.text);
+        if (!p || !p.title || !Array.isArray(p.scenes)) throw new Error("bad pkg");
+        return p;
+      })();
+      pkg = await Promise.race([attempt, qkSleep(20000).then(() => null)]);
+      brain = !!pkg;
+    } catch { pkg = null; }
+  }
+  if (!pkg) pkg = simulatePackage(text);
+  pkg.category = journey.category;
+  pkg.aspect = catDef().aspect;
+  lastIdeaText = text;
+  lastGenSimulated = !brain;
+  renderPackage(pkg, { navigate: false });
+  return { pkg, brain };
+}
+/* Shared landing state: Step 4 Preview, the picked rung persisted
+   as the film route (theater28 mechanism). No navigation here —
+   the Watch button does that, from the finished Build Screen. */
+function qkFinishState() {
+  const pick = qkPick();
+  journey.step = "preview"; journey.route = "free"; saveJourney();
+  try { r28SetRoute(r28FilmKey(), pick.rung); } catch { /* routes are best-effort */ }
+  if (R28_TARGETS.includes(pick.pct)) { try { localStorage.setItem("ad_r28_target", String(pick.pct)); } catch { /* ignore */ } }
+  renderPreviewPanel(); renderRoad(); renderContinue();
+  if (typeof renderConsoleFF === "function") renderConsoleFF();
+}
+/* Script rows typing into the second-by-second table — the rows
+   are the built project's real shots, times from their durations. */
+async function qkRevealScript(pkg, seq) {
+  const slot = document.getElementById("qk-script-slot");
+  if (!slot) return;
+  const shots = flatShots(pkg);
+  let from = 0;
+  const rows = shots.map((sh) => { const f = from; from += Number(sh.duration) || 0; return { sh, f, to: from }; });
+  slot.innerHTML = `<p class="ba-lbl">${ic("edit")} ${t("t33q_script_t")} — ${esc(pkg.title || "")}</p>
+    <div class="qk-table"><div class="qk-trow qk-thead"><span>${t("t33q_col_time")}</span><span>${t("t33q_col_shot")}</span><span>${t("t33q_col_line")}</span></div>
+    ${rows.map((r, i) => `<div class="qk-trow" id="qk-trow-${i}" hidden><span class="qk-ttime">${mmss(r.f)}–${mmss(r.to)}</span><span>${esc(r.sh.action || "")}</span><span class="qk-tline">${r.sh.dialogue ? esc(r.sh.dialogue) : "—"}</span></div>`).join("")}</div>`;
+  for (let i = 0; i < rows.length; i++) {
+    if (seq !== qkBuildSeq) return;
+    const el = document.getElementById("qk-trow-" + i);
+    if (el) { el.hidden = false; el.classList.add("qk-pop"); }
+    await qkSleep(rows.length > 8 ? 200 : 300);
+  }
+}
+/* Board cuts popping into the storyboard strip — stills straight
+   from the built project's scene fills. */
+async function qkRevealBoard(pkg, seq) {
+  const slot = document.getElementById("qk-strip-slot");
+  if (!slot) return;
+  const shots = flatShots(pkg);
+  slot.innerHTML = `<p class="ba-lbl">${ic("film")} ${t("t33q_board_t")}</p>
+    <div class="qk-strip">${shots.map((sh, i) => `<figure class="qk-cut" id="qk-cut-${i}" hidden><img src="${sceneStillURL(i)}" alt=""><figcaption>${t("step_shot").replace("{n}", i + 1)} · ${sh.duration || ""}s</figcaption></figure>`).join("")}</div>`;
+  for (let i = 0; i < shots.length; i++) {
+    if (seq !== qkBuildSeq) return;
+    const el = document.getElementById("qk-cut-" + i);
+    if (el) { el.hidden = false; el.classList.add("qk-pop"); }
+    await qkSleep(220);
+  }
+}
+/* Preview frames fading in — the draft's first frames, honestly a
+   previs (the badge says so; the film renders at the Preview step). */
+async function qkRevealPreview(pkg, seq) {
+  const slot = document.getElementById("qk-prev-slot");
+  if (!slot) return;
+  const shots = flatShots(pkg);
+  if (!shots.length) return;
+  slot.innerHTML = `<p class="ba-lbl">${ic("play")} ${t("t33q_prev_t")}</p>
+    <div class="qk-prev"><img id="qk-prev-img" src="${sceneStillURL(0)}" alt=""><span class="badge gold qk-prev-badge">${t("t33q_prev_badge")}</span></div>`;
+  const img = document.getElementById("qk-prev-img");
+  const n = Math.min(3, shots.length);
+  for (let i = 1; i < n; i++) {
+    await qkSleep(650);
+    if (seq !== qkBuildSeq) return;
+    if (img) img.src = sceneStillURL(i);
+  }
+  await qkSleep(450);
+}
+function qkFinishScreen() {
+  const ez = document.getElementById("qk-ez");
+  if (ez) ez.src = "ez-celebrating-clear.png?v=ezfix1";
+  const tt = document.getElementById("qk-build-t");
+  if (tt) tt.textContent = t("t33q_done_t");
+  const sub = document.getElementById("qk-build-sub");
+  if (sub && currentPackage) sub.textContent = `${currentPackage.title} · ${qkPick().pct}% · ${t("t28_rung_" + qkPick().rung)}`;
+  const slot = document.getElementById("qk-watch-slot");
+  if (slot) {
+    slot.innerHTML = `<button class="btn btn-gold big qk-watch" type="button" data-qk-watch>${ic("play")} ${t("t33q_watch")}</button>`;
+    slot.querySelector("[data-qk-watch]").addEventListener("click", () => { qkState.building = false; go("console"); });
+  }
+}
+/* BOOM — the driver. Stage by stage, the real build in the middle:
+   the package is created at the Script stage, then its own pieces
+   are what the Board and Preview stages reveal. */
+async function qkRunBuild(seq, srcKind, pkgPromise, text) {
+  const alive = () => seq === qkBuildSeq && qkState.building && currentScreen === "quick";
+  qkStage(0, "active");
+  await qkSleep(1100);
+  if (!alive()) { qkDriverOn = false; return; }
+  qkShowIdea(srcKind, text);
+  qkStage(0, "done", t(srcKind === "photo" ? "t33q_tag_photo" : "t33q_tag_line"));
+  qkStage(1, "active");
+  let pkg = null, brain = false;
+  if (srcKind === "photo") {
+    await qkSleep(500);
+    if (!alive()) { qkDriverOn = false; return; }
+    pkg = qkPhotoPackage(text);
+  } else {
+    const res = await pkgPromise;
+    pkg = res && res.pkg; brain = !!(res && res.brain);
+  }
+  if (!alive()) { qkDriverOn = false; return; }
+  if (!pkg) { qkDriverOn = false; qkState.building = false; qkRender(); return; }
+  qkFinishState();
+  await qkRevealScript(pkg, seq);
+  if (!alive()) { qkDriverOn = false; return; }
+  qkStage(1, "done", t(brain ? "t33q_tag_brain" : "t33q_tag_template"));
+  qkStage(2, "active");
+  await qkRevealBoard(pkg, seq);
+  if (!alive()) { qkDriverOn = false; return; }
+  qkStage(2, "done", t("t33q_tag_template"));
+  qkStage(3, "active");
+  await qkRevealPreview(pkg, seq);
+  if (!alive()) { qkDriverOn = false; return; }
+  qkStage(3, "done", t("t33q_tag_template"));
+  qkDriverOn = false;
+  qkBuildDone = true;
+  qkFinishScreen();
+}
+function qkBoom() {
+  const text = (qkState.text || "").trim();
+  if (!qkState.photo && !text) return;
+  if (qkState.building) return;
+  qkState.building = true;
+  qkDriverOn = true;
+  qkBuildDone = false;
+  const seq = ++qkBuildSeq;
+  const srcKind = qkState.photo ? "photo" : "text";
+  qkRender();
+  const pkgPromise = srcKind === "text" ? qkTextPackage(text) : Promise.resolve(null);
+  qkRunBuild(seq, srcKind, pkgPromise, text);
+}
+
+/* ----- Boot + language re-render ----- */
+qkRenderCard();
+qkRender();
+const _qkApplyLang = applyLang;
+applyLang = function () {
+  _qkApplyLang();
+  qkRenderCard();
+  /* Never wipe a live Build Screen for a language switch — the
+     form re-renders, the build keeps building. */
+  if (currentScreen === "quick" && !qkState.building) qkRender();
+};
