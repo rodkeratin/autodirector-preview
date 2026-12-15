@@ -1,5 +1,5 @@
 /* =====================================================================
-   AutoDirector — Pass 1 frontend
+   Easy Prompt — Pass 1 frontend
    Static single-page app. Talks to Supabase Edge Functions with fetch.
    NO keys are ever stored in this browser: Settings sends each key once
    to the `save-key` edge function, which stores it server-side. The UI
@@ -16,7 +16,7 @@ const CONFIG = {
   SUPABASE_ANON_KEY: "sb_publishable_hQ3FKNIbMn6SjDVGVaIDfw_EZObxHbe",
 };
 
-const MASTER_PROMPT = `AUTODIRECTOR MASTER — obey in every answer.
+const MASTER_PROMPT = `EASY PROMPT MASTER — obey in every answer.
 Roles: Grok creates angles/hooks. DeepSeek researches + drafts. Claude directs, judges, merges, and has final say.
 THE LOCKS (never break): 1) One locked face per character — same reference in every shot. 2) One voice per character, whole movie — voice is made FIRST, lips follow the voice. 3) Hook in the first 3 seconds. 4) One action per shot. 5) Dialogue fits the shot: seconds × 2.5 = max words. 6) Captions always ON. 7) Never change a face, expression, color, or light that the owner approved.
 OUTPUT: title + logline → characters → beats → scenes/shots in screenplay format → per-shot Image / Video / Negative prompts, formatted for the chosen tool, prompts in English always.
@@ -100,7 +100,7 @@ let lastMovieSpend = (() => { try { return JSON.parse(localStorage.getItem("ad_l
 const I18N = {
 en: {
   hero_title:"Turn any idea into a cinematic trailer",
-  hero_sub:"Type or dictate your idea. AutoDirector builds the full movie package.",
+  hero_sub:"Type or dictate your idea. Easy Prompt builds the full movie package.",
   idea_label:"Your idea", idea_placeholder:"Example: a rose that blooms in reverse while a city falls asleep…",
   dictate:"Dictate", mic_soon:"Voice dictation arrives in the next pass.",
   format:"Format", duration:"Duration", captions_on:"Captions ON (recommended)",
@@ -169,7 +169,7 @@ en: {
   eat_free:"FREE MODE: $0.00 — the subscription bridge did the work.",
   nav_prep:"Prep Room", nav_cut:"Cut Room", back_package:"Back to Package",
   prep_title:"Prep Room",
-  prep_sub:"AutoDirector reads the script and lists every photo this movie needs. Fill each slot once — the movie is built from YOUR photos, not imagination.",
+  prep_sub:"Easy Prompt reads the script and lists every photo this movie needs. Fill each slot once — the movie is built from YOUR photos, not imagination.",
   prep_card_t:"Prep Room — photos for this movie",
   prep_card_d:"Slots from the script: faces, places, props. Upload once — every movie reuses them.",
   prep_open:"Open Prep Room",
@@ -240,7 +240,7 @@ en: {
   listen:"Listen", listen_stop:"Stop listening",
   listen_note:"Sound today: your phone's built-in voice reading the lines. Your real voices (ElevenLabs / MiniMax) plug into this same button with the render wiring.",
   calc_title:"Budget Calculator",
-  calc_sub:"Type what you want to spend. AutoDirector makes the money work — engines, resolution and the look — before you spend a cent.",
+  calc_sub:"Type what you want to spend. Easy Prompt makes the money work — engines, resolution and the look — before you spend a cent.",
   calc_spend:"💰 I want to spend",
   calc_length:"Movie length (seconds)",
   calc_go:"Make my money work",
@@ -307,7 +307,7 @@ en: {
 },
 es: {
   hero_title:"Convierte cualquier idea en un tráiler de cine",
-  hero_sub:"Escribe o dicta tu idea. AutoDirector construye el paquete completo de la película.",
+  hero_sub:"Escribe o dicta tu idea. Easy Prompt construye el paquete completo de la película.",
   idea_label:"Tu idea", idea_placeholder:"Ejemplo: una rosa que florece al revés mientras una ciudad se duerme…",
   dictate:"Dictar", mic_soon:"El dictado por voz llega en la siguiente fase.",
   format:"Formato", duration:"Duración", captions_on:"Subtítulos ACTIVADOS (recomendado)",
@@ -376,7 +376,7 @@ es: {
   eat_free:"MODO GRATIS: $0.00 — el puente de suscripción hizo el trabajo.",
   nav_prep:"Preparación", nav_cut:"Sala de Corte", back_package:"Volver al Paquete",
   prep_title:"Preparación",
-  prep_sub:"AutoDirector lee el guion y lista cada foto que esta película necesita. Llena cada espacio una vez — la película se construye con TUS fotos, no con imaginación.",
+  prep_sub:"Easy Prompt lee el guion y lista cada foto que esta película necesita. Llena cada espacio una vez — la película se construye con TUS fotos, no con imaginación.",
   prep_card_t:"Preparación — fotos para esta película",
   prep_card_d:"Espacios del guion: rostros, lugares, objetos. Sube una vez — cada película los reusa.",
   prep_open:"Abrir Preparación",
@@ -447,7 +447,7 @@ es: {
   listen:"Escuchar", listen_stop:"Parar de escuchar",
   listen_note:"Sonido hoy: la voz integrada de tu teléfono leyendo las líneas. Tus voces reales (ElevenLabs / MiniMax) se conectan a este mismo botón con la conexión de render.",
   calc_title:"Calculadora de Presupuesto",
-  calc_sub:"Escribe lo que quieres gastar. AutoDirector hace rendir el dinero — motores, resolución y el look — antes de que gastes un centavo.",
+  calc_sub:"Escribe lo que quieres gastar. Easy Prompt hace rendir el dinero — motores, resolución y el look — antes de que gastes un centavo.",
   calc_spend:"💰 Quiero gastar",
   calc_length:"Duración de la película (segundos)",
   calc_go:"Haz rendir mi dinero",
@@ -514,7 +514,7 @@ es: {
 },
 pt: {
   hero_title:"Transforme qualquer ideia em um trailer de cinema",
-  hero_sub:"Digite ou dite sua ideia. O AutoDirector monta o pacote completo do filme.",
+  hero_sub:"Digite ou dite sua ideia. O Easy Prompt monta o pacote completo do filme.",
   idea_label:"Sua ideia", idea_placeholder:"Exemplo: uma rosa que floresce ao contrário enquanto uma cidade adormece…",
   dictate:"Ditar", mic_soon:"O ditado por voz chega na próxima fase.",
   format:"Formato", duration:"Duração", captions_on:"Legendas LIGADAS (recomendado)",
@@ -583,7 +583,7 @@ pt: {
   eat_free:"MODO GRÁTIS: $0.00 — a ponte de assinatura fez o trabalho.",
   nav_prep:"Preparação", nav_cut:"Sala de Corte", back_package:"Voltar ao Pacote",
   prep_title:"Preparação",
-  prep_sub:"O AutoDirector lê o roteiro e lista cada foto que este filme precisa. Preencha cada espaço uma vez — o filme é construído com as SUAS fotos, não com imaginação.",
+  prep_sub:"O Easy Prompt lê o roteiro e lista cada foto que este filme precisa. Preencha cada espaço uma vez — o filme é construído com as SUAS fotos, não com imaginação.",
   prep_card_t:"Preparação — fotos para este filme",
   prep_card_d:"Espaços do roteiro: rostos, lugares, objetos. Envie uma vez — cada filme reutiliza.",
   prep_open:"Abrir Preparação",
@@ -654,7 +654,7 @@ pt: {
   listen:"Ouvir", listen_stop:"Parar de ouvir",
   listen_note:"Som hoje: a voz integrada do seu telefone lendo as falas. Suas vozes reais (ElevenLabs / MiniMax) se conectam a este mesmo botão com a conexão de renderização.",
   calc_title:"Calculadora de Orçamento",
-  calc_sub:"Digite quanto quer gastar. O AutoDirector faz o dinheiro render — motores, resolução e o visual — antes de você gastar um centavo.",
+  calc_sub:"Digite quanto quer gastar. O Easy Prompt faz o dinheiro render — motores, resolução e o visual — antes de você gastar um centavo.",
   calc_spend:"💰 Quero gastar",
   calc_length:"Duração do filme (segundos)",
   calc_go:"Faça meu dinheiro render",
@@ -1702,7 +1702,7 @@ function buildSteps() {
     steps.push({ icon: "🎬", label: t("step_shot").replace("{n}", i + 1), provider: "ZZAI", why: t("why_shot"), cost: 0.09 + (i % 3) * 0.03, shot: i });
   });
   steps.push({ icon: "🎵", label: t("step_music"), provider: "Free library", why: t("why_music"), cost: 0, shot: -1 });
-  steps.push({ icon: "💬", label: t("step_captions"), provider: "AutoDirector", why: t("why_captions"), cost: 0, shot: -1 });
+  steps.push({ icon: "💬", label: t("step_captions"), provider: "Easy Prompt", why: t("why_captions"), cost: 0, shot: -1 });
   return steps;
 }
 
@@ -2667,7 +2667,7 @@ function clipFirstFrameText(clipIdx) {
 
 function clipPromptsText(clip, clipIdx) {
   const lines = [
-    `${t("chain_clip").replace("{n}", clipIdx + 1)} (${clip.start}–${clip.end}s) — AutoDirector`,
+    `${t("chain_clip").replace("{n}", clipIdx + 1)} (${clip.start}–${clip.end}s) — Easy Prompt`,
     t("chain_orders"),
     clipFirstFrameText(clipIdx) + ".",
     "",

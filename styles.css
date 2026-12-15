@@ -1,55 +1,73 @@
-/* AutoDirector — CHROME (design J) reskin (preview)
-   Silver-white brushed metal by day, graphite chrome by night.
-   Enormous Syne display type, black pill CTAs, floating pill dock,
-   huge corner radius. Every color flows from CSS variables:
-   [data-theme="day"] is the J look and the default;
-   [data-theme="dark"] is the same Chrome design in graphite. */
+/* Easy Prompt — CHROME ORB (the logo look) reskin (preview)
+   The whole app wears Logo 1: a polished chrome orb with an
+   electric cyan-blue glowing play triangle and a brushed-metal
+   silver wordmark, on pure black. DARK is the logo's home and the
+   DEFAULT: pure-black chrome, dark brushed-metal surfaces,
+   silver-white text, chrome hairlines — and ONE accent, the orb's
+   cyan glow (#35c4ff), reserved for play/listen buttons, the active
+   dock tab, hero glow, key numbers and focus states. Primary CTAs
+   are chrome-metal gradient pills with dark text in BOTH modes.
+   DAY is the same world in light brushed silver (the J Chrome day
+   world re-tuned to the logo): graphite text, chrome edges, the
+   same cyan glow deepened for contrast on light. Every color flows
+   from CSS variables; [data-theme="dark"] is the default on :root
+   and [data-theme="day"] overrides it. */
 
-:root, [data-theme="day"]{
-  --bg:#e8ebef;
+:root, [data-theme="dark"]{
+  --bg:#000;
   --bg-grad:
-    radial-gradient(80% 34% at 88% 0%, rgba(255,255,255,.95), rgba(255,255,255,0) 60%),
-    repeating-linear-gradient(115deg, rgba(255,255,255,.16) 0 2px, rgba(160,170,185,.05) 2px 4px),
-    linear-gradient(165deg,#ffffff 0%,#e8ebef 42%,#cfd5dd 78%,#eef1f4 100%);
-  --surface:rgba(255,255,255,.78); --surface2:rgba(255,255,255,.6); --input-bg:rgba(255,255,255,.88);
-  --border:rgba(130,140,155,.28);
-  --hairline:linear-gradient(90deg,transparent,rgba(90,99,115,.45) 30%,rgba(90,99,115,.45) 70%,transparent);
-  --text:#14161a; --muted:#6d7482;
-  --gold:#3a4150; --gold-text:#23262c;
-  --cta-bg:#0e1013; --cta-text:#ffffff; --cta-dim:#2a2e35;
-  --danger:#c62f24; --rec:#ff3b30; --ok:#1d7a3d;
-  --topbar-bg:rgba(238,240,244,.82);
-  --glass:rgba(255,255,255,.88);
-  --dock-shadow:0 18px 36px rgba(80,90,110,.22), inset 0 1px 4px #fff;
-  --card-shadow:0 12px 26px rgba(90,100,120,.13), inset 0 1px 4px #fff;
-  --chrome:linear-gradient(150deg,#fafbfc,#b9c0ca 55%,#7d8593);
-  --chrome-shadow:0 8px 18px rgba(90,100,120,.3), inset 0 1px 3px #fff, inset 0 -4px 8px rgba(90,100,120,.35);
-  --feed-bg:#101216; --feed-text:#e8ecf1; --feed-muted:#8b93a7;
-  --banner-ok-bg:#e9f4e0; --banner-ok-border:#a9c79b; --banner-ok-text:#2e5220;
-  --banner-warn-bg:#fdf3d7; --banner-warn-border:#d9b84a; --banner-warn-text:#6b5510;
-}
-[data-theme="dark"]{
-  --bg:#0c0e11;
-  --bg-grad:
-    radial-gradient(80% 34% at 88% 0%, rgba(199,206,219,.16), rgba(199,206,219,0) 60%),
-    repeating-linear-gradient(115deg, rgba(255,255,255,.03) 0 2px, rgba(0,0,0,.12) 2px 4px),
-    linear-gradient(165deg,#1a1e24 0%,#0c0e11 45%,#14171c 80%,#0a0c0f 100%);
-  --surface:#171a1f; --surface2:#1f232a; --input-bg:#14171c;
-  --border:rgba(255,255,255,.14);
-  --hairline:linear-gradient(90deg,transparent,rgba(199,206,219,.5) 30%,rgba(199,206,219,.5) 70%,transparent);
-  --text:#f2f4f7; --muted:#9aa1ad;
-  --gold:#c7cedb; --gold-text:#dfe5ee;
-  --cta-bg:linear-gradient(180deg,#f4f6f9,#c3cad4); --cta-text:#14161a; --cta-dim:#aeb6c2;
+    radial-gradient(72% 26% at 50% -4%, rgba(53,196,255,.14), rgba(53,196,255,0) 62%),
+    repeating-linear-gradient(180deg, rgba(255,255,255,.02) 0 1px, rgba(0,0,0,.13) 1px 3px),
+    linear-gradient(180deg,#0d0f12 0%,#000 38%,#050607 100%);
+  --surface:linear-gradient(165deg,#22262d 0%,#12151a 52%,#1a1e24 100%);
+  --surface2:linear-gradient(165deg,#2b3038 0%,#171b21 55%,#20242b 100%);
+  --input-bg:linear-gradient(180deg,#07080b,#0d1015);
+  --border:rgba(196,208,224,.22);
+  --hairline:linear-gradient(90deg,transparent,rgba(210,222,238,.55) 30%,rgba(210,222,238,.55) 70%,transparent);
+  --text:#f4f7fb; --muted:#98a2b1;
+  --gold:#aeb9c8; --gold-text:#e9eff7;
+  --accent:#35c4ff; --accent-hi:#8fe3ff; --accent-deep:#35c4ff; --accent-text:#5fd3ff; --accent-glow:rgba(53,196,255,.45);
+  --metal-text:linear-gradient(180deg,#ffffff 0%,#d7dee7 38%,#8d97a5 56%,#e6ecf2 78%,#aeb8c4 100%);
+  --cta-bg:linear-gradient(180deg,#ffffff 0%,#d3dae2 34%,#98a3b1 52%,#c7cfd9 78%,#eef2f6 100%);
+  --cta-text:#0a0d11; --cta-dim:#79838f;
   --danger:#ff6b6b; --rec:#ff3b30; --ok:#4ade80;
-  --topbar-bg:rgba(12,14,17,.85);
-  --glass:rgba(23,26,31,.88);
-  --dock-shadow:0 18px 36px rgba(0,0,0,.55), inset 0 1px 4px rgba(255,255,255,.14);
-  --card-shadow:0 12px 26px rgba(0,0,0,.4), inset 0 1px 3px rgba(255,255,255,.06);
-  --chrome:linear-gradient(150deg,#4a5160,#2b3038 55%,#171a1f);
-  --chrome-shadow:0 8px 18px rgba(0,0,0,.5), inset 0 1px 3px rgba(255,255,255,.25), inset 0 -4px 8px rgba(0,0,0,.5);
-  --feed-bg:#05070a; --feed-text:#e8ecf1; --feed-muted:#8b93a7;
+  --topbar-bg:rgba(0,0,0,.85);
+  --glass:rgba(14,17,22,.9);
+  --dock-shadow:0 18px 36px rgba(0,0,0,.65), inset 0 1px 3px rgba(255,255,255,.18), 0 0 22px rgba(53,196,255,.10);
+  --card-shadow:0 12px 26px rgba(0,0,0,.5), inset 0 1px 3px rgba(255,255,255,.09), inset 0 -6px 12px rgba(0,0,0,.35);
+  --chrome:linear-gradient(160deg,#5c6673 0%,#23272e 45%,#0f1114 80%,#1d2127 100%);
+  --chrome-shadow:0 24px 44px rgba(0,0,0,.65), inset 0 1px 3px rgba(255,255,255,.35), inset 0 -6px 12px rgba(0,0,0,.55), 0 0 26px rgba(53,196,255,.15);
+  --feed-bg:#04060a; --feed-text:#e9f5ff; --feed-muted:#8b93a7;
   --banner-ok-bg:#15240f; --banner-ok-border:#33512c; --banner-ok-text:#cdeac4;
   --banner-warn-bg:#2a2110; --banner-warn-border:#5c4d16; --banner-warn-text:#f3dfae;
+}
+[data-theme="day"]{
+  --bg:#dde2e9;
+  --bg-grad:
+    radial-gradient(72% 26% at 50% -4%, rgba(31,182,255,.16), rgba(31,182,255,0) 62%),
+    repeating-linear-gradient(180deg, rgba(255,255,255,.4) 0 1px, rgba(140,150,165,.05) 1px 3px),
+    linear-gradient(180deg,#ffffff 0%,#e9edf1 42%,#d2d8df 100%);
+  --surface:linear-gradient(165deg,#ffffff 0%,#eef1f5 55%,#dfe5ec 100%);
+  --surface2:linear-gradient(165deg,#fbfcfd 0%,#e4e9ef 60%,#d6dde5 100%);
+  --input-bg:linear-gradient(180deg,#ffffff,#f0f3f7);
+  --border:rgba(105,118,135,.38);
+  --hairline:linear-gradient(90deg,transparent,rgba(90,102,118,.5) 30%,rgba(90,102,118,.5) 70%,transparent);
+  --text:#12151a; --muted:#68727f;
+  --gold:#8b96a4; --gold-text:#39434f;
+  --accent:#1fb6ff; --accent-hi:#7fdcff; --accent-deep:#0a7ab5; --accent-text:#0878ad; --accent-glow:rgba(31,182,255,.38);
+  --metal-text:linear-gradient(180deg,#5f6a76 0%,#1d242c 45%,#48525e 62%,#131920 100%);
+  --cta-bg:linear-gradient(180deg,#ffffff 0%,#d3dae2 34%,#98a3b1 52%,#c7cfd9 78%,#eef2f6 100%);
+  --cta-text:#0a0d11; --cta-dim:#79838f;
+  --danger:#c62f24; --rec:#ff3b30; --ok:#1d7a3d;
+  --topbar-bg:rgba(233,237,241,.85);
+  --glass:rgba(255,255,255,.9);
+  --dock-shadow:0 18px 36px rgba(80,90,110,.25), inset 0 1px 4px #fff, 0 0 22px rgba(31,182,255,.12);
+  --card-shadow:0 12px 26px rgba(90,100,120,.14), inset 0 1px 4px #fff, inset 0 -6px 12px rgba(120,130,145,.10);
+  --chrome:linear-gradient(150deg,#ffffff,#c3cad3 55%,#828b98);
+  --chrome-shadow:0 24px 44px rgba(70,80,100,.35), inset 0 1px 3px #fff, inset 0 -6px 12px rgba(90,100,120,.3), 0 0 26px rgba(31,182,255,.16);
+  --feed-bg:#101216; --feed-text:#e9f5ff; --feed-muted:#8b93a7;
+  --banner-ok-bg:#e9f4e0; --banner-ok-border:#a9c79b; --banner-ok-text:#2e5220;
+  --banner-warn-bg:#fdf3d7; --banner-warn-border:#d9b84a; --banner-warn-text:#6b5510;
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
@@ -61,6 +79,8 @@ body{
 }
 h1,h2,.hero-title,.screen-title{font-family:'Syne',sans-serif}
 button,input,select,textarea{font-family:inherit}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+::selection{background:var(--accent); color:#03222f}
 
 /* ---------- top bar ---------- */
 .topbar{
@@ -70,15 +90,22 @@ button,input,select,textarea{font-family:inherit}
 }
 .topbar::after{content:''; position:absolute; left:0; right:0; bottom:0; height:1px; background:var(--hairline)}
 .brand{display:flex; align-items:center; gap:10px}
-.brand-mark{
+.brand-logo{
   width:38px; height:38px; border-radius:12px; flex:none;
-  background:var(--chrome); border:1px solid rgba(255,255,255,.9); color:#2a2e35;
-  box-shadow:var(--chrome-shadow);
-  display:flex; align-items:center; justify-content:center;
+  /* logo.webp is the full lockup (orb over wordmark) on black; the
+     tile frames just the chrome orb: at 280% width the visible window
+     is x ~32–68%, y ~1–72% of the image — the orb (y 8–68%) fills it
+     and the wordmark (y 76%+) stays out. The black tile is intentional
+     in BOTH themes. */
+  background:#000 url("logo.webp") no-repeat; background-size:280% auto; background-position:50% 4%;
+  border:1px solid rgba(160,175,195,.55);
+  box-shadow:var(--card-shadow), 0 0 14px var(--accent-glow);
 }
-[data-theme="dark"] .brand-mark{color:#dfe5ee; border-color:rgba(255,255,255,.2)}
+[data-theme="dark"] .brand-logo{border-color:rgba(255,255,255,.3)}
+.brand-logo.mini{width:26px; height:26px; border-radius:8px}
+.tf-brand{display:flex; align-items:center; gap:9px; min-width:0}
 .brand-name{font-family:'Syne',sans-serif; font-weight:800; font-size:14.5px; letter-spacing:.02em; color:var(--text)}
-.brand-name em{font-style:normal; background:linear-gradient(180deg,var(--gold-text),var(--muted)); -webkit-background-clip:text; background-clip:text; color:transparent}
+.brand-name em{font-style:normal; background:var(--metal-text); -webkit-background-clip:text; background-clip:text; color:transparent}
 .top-right{display:flex; align-items:center; gap:8px}
 .theme-btn{
   width:38px; height:38px; border-radius:50%; cursor:pointer; font-size:16px; line-height:1;
@@ -97,7 +124,8 @@ button,input,select,textarea{font-family:inherit}
 main{max-width:760px; margin:0 auto; padding:16px}
 .screen{display:none}
 .screen.active{display:block}
-.hero-title{font-size:29px; line-height:1.12; font-weight:800; letter-spacing:-.01em; margin:16px 0 6px; color:var(--text)}
+.hero-title{font-size:29px; line-height:1.12; font-weight:800; letter-spacing:-.01em; margin:16px 0 6px;
+  background:var(--metal-text); -webkit-background-clip:text; background-clip:text; color:transparent}
 .screen-title{font-size:21px; font-weight:800; margin:6px 0 10px; line-height:1.3}
 .section-title{
   font-size:11px; font-weight:700;
@@ -112,10 +140,9 @@ main{max-width:760px; margin:0 auto; padding:16px}
 /* ---------- preview player (Home hero + Studio Window) ---------- */
 .player{
   position:relative; border-radius:26px; padding:8px;
-  background:var(--chrome); border:1px solid rgba(255,255,255,.9);
-  box-shadow:0 24px 44px rgba(70,80,100,.35), inset 0 1px 3px #fff, inset 0 -6px 12px rgba(90,100,120,.3);
+  background:var(--chrome); border:1px solid rgba(190,200,214,.55);
+  box-shadow:var(--chrome-shadow);
 }
-[data-theme="dark"] .player{border-color:rgba(255,255,255,.18); box-shadow:0 24px 44px rgba(0,0,0,.6), inset 0 1px 3px rgba(255,255,255,.25), inset 0 -6px 12px rgba(0,0,0,.5)}
 .player-frame{
   position:relative; border-radius:19px; overflow:hidden; aspect-ratio:16/9;
   contain:layout paint; clip-path:inset(0 round 19px);
@@ -141,9 +168,12 @@ main{max-width:760px; margin:0 auto; padding:16px}
 .pf-poster .pf-s{font-size:11.5px; color:rgba(255,255,255,.8)}
 .player-play{
   position:absolute; left:50%; top:50%; transform:translate(-50%,-58%);
-  width:62px; height:62px; border-radius:50%; border:1px solid rgba(255,255,255,.95); cursor:pointer;
-  background:rgba(255,255,255,.92); color:#14161a; font-size:23px; line-height:1; padding-left:4px;
-  box-shadow:0 14px 30px rgba(10,12,16,.45), inset 0 1px 3px #fff;
+  width:62px; height:62px; border-radius:50%; border:1px solid rgba(255,255,255,.9); cursor:pointer;
+  /* a mini Chrome Orb: polished metal disc, the ▶ glows the orb's cyan */
+  background:radial-gradient(circle at 33% 28%, #ffffff 0%, #dfe6ee 30%, #9aa5b3 58%, #6d7683 82%, #b9c2cd 100%);
+  color:var(--accent); font-size:23px; line-height:1; padding-left:4px;
+  text-shadow:0 0 10px var(--accent-glow), 0 0 24px var(--accent-glow);
+  box-shadow:0 14px 30px rgba(5,10,16,.45), inset 0 2px 5px rgba(255,255,255,.9), inset 0 -8px 14px rgba(70,80,95,.45), 0 0 26px var(--accent-glow);
   display:flex; align-items:center; justify-content:center;
 }
 .player-play:active{transform:translate(-50%,-58%) scale(.96)}
@@ -151,9 +181,9 @@ main{max-width:760px; margin:0 auto; padding:16px}
    theater): right-center, clear of the centered ▶ and the caption bar. */
 .player-listen{
   position:absolute; right:12px; top:50%; transform:translateY(-50%);
-  width:46px; height:46px; border-radius:50%; border:1px solid rgba(255,255,255,.65); cursor:pointer;
+  width:46px; height:46px; border-radius:50%; border:1px solid rgba(127,220,255,.8); cursor:pointer;
   background:rgba(10,12,16,.55); color:#fff; font-size:19px; line-height:1; padding:0;
-  box-shadow:0 10px 22px rgba(10,12,16,.4);
+  box-shadow:0 10px 22px rgba(10,12,16,.4), 0 0 16px var(--accent-glow);
   display:flex; align-items:center; justify-content:center; z-index:3;
 }
 .player-listen:active{transform:translateY(-50%) scale(.95)}
@@ -164,7 +194,7 @@ main{max-width:760px; margin:0 auto; padding:16px}
 }
 .player-cap:empty{display:none}
 .player-bar{position:absolute; left:8px; right:8px; bottom:8px; height:4px; border-radius:99px; background:rgba(255,255,255,.25); overflow:hidden}
-.player-bar>i{display:block; height:100%; width:0; background:#fff; border-radius:99px; transition:width .3s}
+.player-bar>i{display:block; height:100%; width:0; background:var(--accent); box-shadow:0 0 8px var(--accent-glow); border-radius:99px; transition:width .3s}
 .player:has(.player-cap:not(:empty)) .player-bar{bottom:auto; top:8px; border-radius:19px 19px 0 0}
 .player-tag{
   margin-top:9px; text-align:center; font-size:10px; letter-spacing:.3em; font-weight:700; color:var(--muted);
@@ -184,7 +214,7 @@ main{max-width:760px; margin:0 auto; padding:16px}
   display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700;
 }
 .filmstrip .cell.done{color:#fff; cursor:pointer; text-shadow:0 1px 4px rgba(0,0,0,.6); border-color:transparent}
-.filmstrip .cell.now{outline:2px solid var(--gold-text); outline-offset:1px}
+.filmstrip .cell.now{outline:2px solid var(--accent); outline-offset:1px}
 
 /* ---------- forms ---------- */
 .field-label{
@@ -206,8 +236,7 @@ textarea{resize:vertical; line-height:1.5}
 .row input[type=text]{flex:1}
 .row select{flex:1; min-width:0}
 .toggle-row{display:flex; align-items:center; gap:10px; margin-top:14px; font-size:15px; cursor:pointer}
-.toggle-row input{width:22px; height:22px; accent-color:#14161a}
-[data-theme="dark"] .toggle-row input{accent-color:#c7cedb}
+.toggle-row input{width:22px; height:22px; accent-color:var(--accent)}
 
 /* ---------- buttons ---------- */
 .btn{
@@ -215,9 +244,8 @@ textarea{resize:vertical; line-height:1.5}
   padding:12px 16px; font-size:15px; font-weight:600; min-height:48px;
   background:var(--surface); color:var(--text); box-shadow:var(--card-shadow);
 }
-.btn-gold{background:var(--cta-bg); color:var(--cta-text); border-color:transparent; box-shadow:0 14px 28px rgba(14,16,19,.28), inset 0 1px 3px rgba(255,255,255,.25)}
+.btn-gold{background:var(--cta-bg); color:var(--cta-text); border-color:transparent; box-shadow:0 14px 28px rgba(10,14,20,.3), inset 0 1px 3px rgba(255,255,255,.7), inset 0 -3px 6px rgba(90,100,115,.35), 0 0 18px var(--accent-glow)}
 .btn-gold:active{background:var(--cta-dim); color:var(--cta-text)}
-[data-theme="dark"] .btn-gold:active{color:#14161a}
 .btn-ghost{background:var(--surface)}
 .btn.big{
   width:100%; font-size:15px; padding:16px; margin-top:18px; border-radius:999px;
@@ -266,7 +294,7 @@ textarea{resize:vertical; line-height:1.5}
 /* ---------- job cards / free mode / fuel gauge ---------- */
 .jobcard{background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:12px 14px; margin-top:12px; font-size:14px; line-height:1.5; box-shadow:var(--card-shadow)}
 .jobcard .meta{color:var(--muted); font-size:13px; margin:4px 0 0}
-.jobcard .price{color:var(--gold-text); font-weight:700; white-space:nowrap}
+.jobcard .price{color:var(--accent-text); font-weight:700; white-space:nowrap}
 .jobcard .price.free{color:var(--ok)}
 .jobcard.free{border-color:var(--ok)}
 .jobcard .nofree{color:var(--gold-text); font-size:13px; margin:6px 0 0}
@@ -280,14 +308,14 @@ textarea{resize:vertical; line-height:1.5}
 .fuel-row .balrow label{color:var(--muted); font-size:13px}
 .fuel-row input[type=number]{width:120px; padding:8px 10px; font-size:15px}
 .bar{height:8px; background:var(--surface2); border-radius:99px; overflow:hidden; margin-top:8px}
-.bar>i{display:block; height:100%; background:linear-gradient(90deg,var(--gold),var(--gold-text))}
+.bar>i{display:block; height:100%; background:linear-gradient(90deg,var(--accent-deep),var(--accent-hi)); box-shadow:0 0 6px var(--accent-glow)}
 .bar>i.hot{background:var(--danger)}
 .eat-card{border-color:var(--gold)}
 
 /* ---------- console / studio window ---------- */
 .console-box,.studio-box{background:var(--surface); border:1px solid var(--border); border-radius:24px; padding:14px; box-shadow:var(--card-shadow)}
 .console-head{font-size:14px; color:var(--muted); margin-bottom:10px}
-.console-head strong{color:var(--gold-text)}
+.console-head strong{color:var(--accent-text)}
 .dot-sep{margin:0 6px}
 .studio-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:10px}
 .studio-live{display:flex; align-items:center; gap:7px; font-family:'Syne',sans-serif; font-weight:800; font-size:14px; letter-spacing:.06em; text-transform:uppercase}
@@ -295,7 +323,7 @@ textarea{resize:vertical; line-height:1.5}
 .studio-live i.idle{background:var(--muted); box-shadow:none}
 .studio-state{font-size:12.5px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.14em}
 .studio-money{font-size:14.5px; color:var(--muted); margin-top:12px}
-.studio-money strong{color:var(--text)}
+.studio-money strong{color:var(--accent-text)}
 .studio-controls{display:flex; gap:9px; flex-wrap:wrap; margin-top:12px}
 .studio-controls .btn{flex:1; white-space:nowrap}
 .change-card{border:1px solid var(--banner-warn-border); background:var(--banner-warn-bg); color:var(--banner-warn-text); border-radius:18px; padding:12px 14px; margin-top:12px; font-size:14px; line-height:1.5}
@@ -325,7 +353,7 @@ textarea{resize:vertical; line-height:1.5}
   align-items:center; justify-content:center; gap:2px; min-height:54px; border-radius:999px;
 }
 .tab span{font-size:8.6px; font-weight:600}
-.tab.active{color:var(--cta-text); background:var(--cta-bg); box-shadow:0 6px 16px rgba(14,16,19,.3)}
+.tab.active{color:var(--cta-text); background:var(--cta-bg); box-shadow:0 6px 16px rgba(10,14,20,.3), 0 0 16px var(--accent-glow), inset 0 1px 2px rgba(255,255,255,.7)}
 
 /* ---------- budget calculator ---------- */
 .calc-presets{display:flex; gap:8px; flex-wrap:wrap; margin-top:4px}
@@ -342,10 +370,10 @@ textarea{resize:vertical; line-height:1.5}
   border:1px solid var(--border); border-radius:18px; padding:12px 14px;
   background:var(--surface2); cursor:pointer; box-shadow:var(--card-shadow);
 }
-.plan-card.sel{border-color:var(--gold); outline:2px solid var(--gold)}
+.plan-card.sel{border-color:var(--accent); outline:2px solid var(--accent)}
 .plan-head{display:flex; justify-content:space-between; align-items:baseline; gap:8px}
 .plan-head strong{font-size:15.5px}
-.plan-total{font-size:18px; font-weight:800; white-space:nowrap}
+.plan-total{font-size:18px; font-weight:800; white-space:nowrap; color:var(--accent-text)}
 .plan-card .meta{color:var(--muted); font-size:13px; margin:5px 0 0; line-height:1.5}
 .plan-card .meta strong{color:var(--text)}
 .plan-short{color:var(--gold-text); font-size:13px; margin:6px 0 0; line-height:1.5}
@@ -392,7 +420,7 @@ textarea{resize:vertical; line-height:1.5}
 .chain-clip{background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:12px 14px; margin-top:10px; box-shadow:var(--card-shadow)}
 .chain-clip h3{margin:0 0 4px; font-size:15px}
 .chain-clip .meta{color:var(--muted); font-size:13px; margin:3px 0 0; line-height:1.5}
-.chain-link{text-align:center; color:var(--gold-text); font-size:13px; font-weight:600; margin-top:10px}
+.chain-link{text-align:center; color:var(--accent-text); font-size:13px; font-weight:600; margin-top:10px}
 .seam-line{color:var(--muted); font-size:13px; border-top:1px dashed var(--border); margin-top:10px; padding-top:8px; line-height:1.5}
 
 /* ---------- cut room ---------- */
@@ -442,14 +470,14 @@ textarea{resize:vertical; line-height:1.5}
      to this rounded rect in the final composite. overflow:hidden
      alone only clips at layout/paint time. */
   clip-path:inset(0 round 16px);
-  background:#0b0d12; color:#fff;
-  border:1px solid rgba(255,255,255,.65);
-  box-shadow:0 10px 22px rgba(70,80,100,.28), inset 0 0 0 3px rgba(185,192,202,.55);
+  background:#05070a; color:#fff;
+  border:1px solid rgba(210,222,238,.5);
+  box-shadow:0 10px 22px rgba(20,25,35,.3), inset 0 0 0 3px rgba(170,182,198,.55), 0 0 18px var(--accent-glow);
 }
 /* The art and poster layers inside the bar are decoration: they never
    take clicks themselves — the frame (open) and the ▶ button do. */
 .th-frame .pf-art, .th-frame .th-poster{pointer-events:none}
-[data-theme="dark"] .th-frame{border-color:rgba(255,255,255,.16); box-shadow:0 10px 22px rgba(0,0,0,.5), inset 0 0 0 3px rgba(70,78,92,.6)}
+[data-theme="dark"] .th-frame{border-color:rgba(210,222,238,.28); box-shadow:0 10px 22px rgba(0,0,0,.55), inset 0 0 0 3px rgba(120,132,150,.55), 0 0 18px var(--accent-glow)}
 /* Centered with flex, NOT transform: a translateY here promotes this
    layer, and a promoted layer inside the sticky stack is what escaped
    the frame's clip mid-scroll. No transforms inside the theater bar. */
@@ -476,9 +504,12 @@ textarea{resize:vertical; line-height:1.5}
      no-transform rule as .th-poster — nothing inside the bar may be
      layer-promoted, so nothing can be composited outside the clip. */
   position:absolute; right:10px; top:50%; margin-top:-21px;
-  width:42px; height:42px; border-radius:50%; border:1px solid rgba(255,255,255,.95); cursor:pointer;
-  background:rgba(255,255,255,.92); color:#14161a; font-size:15px; line-height:1; padding-left:3px;
-  box-shadow:0 8px 18px rgba(10,12,16,.4);
+  width:42px; height:42px; border-radius:50%; border:1px solid rgba(255,255,255,.9); cursor:pointer;
+  /* the orb, pocket-sized: chrome disc, glowing cyan ▶ */
+  background:radial-gradient(circle at 33% 28%, #ffffff 0%, #dfe6ee 30%, #9aa5b3 58%, #6d7683 82%, #b9c2cd 100%);
+  color:var(--accent); font-size:15px; line-height:1; padding-left:3px;
+  text-shadow:0 0 8px var(--accent-glow), 0 0 18px var(--accent-glow);
+  box-shadow:0 8px 18px rgba(5,10,16,.45), inset 0 1px 3px rgba(255,255,255,.9), inset 0 -5px 9px rgba(70,80,95,.45), 0 0 16px var(--accent-glow);
   display:flex; align-items:center; justify-content:center;
 }
 .th-play:active{filter:brightness(.93)}
@@ -487,14 +518,14 @@ textarea{resize:vertical; line-height:1.5}
    the bar is ever layer-promoted. */
 .th-listen{
   position:absolute; right:60px; top:50%; margin-top:-21px;
-  width:42px; height:42px; border-radius:50%; border:1px solid rgba(255,255,255,.65); cursor:pointer;
+  width:42px; height:42px; border-radius:50%; border:1px solid rgba(127,220,255,.8); cursor:pointer;
   background:rgba(10,12,16,.55); color:#fff; font-size:17px; line-height:1; padding:0;
-  box-shadow:0 8px 18px rgba(10,12,16,.4);
+  box-shadow:0 8px 18px rgba(10,12,16,.4), 0 0 14px var(--accent-glow);
   display:flex; align-items:center; justify-content:center;
 }
 .th-listen:active{filter:brightness(1.25)}
 .th-bar{position:absolute; left:0; right:0; bottom:0; height:3px; background:rgba(255,255,255,.25)}
-.th-bar>i{display:block; height:100%; width:0; background:#fff; transition:width .3s}
+.th-bar>i{display:block; height:100%; width:0; background:var(--accent); box-shadow:0 0 8px var(--accent-glow); transition:width .3s}
 
 /* full-screen theater */
 .tf-overlay{
@@ -540,7 +571,7 @@ textarea{resize:vertical; line-height:1.5}
 .save-row:disabled{opacity:.5; cursor:wait}
 .sr-tier{font-family:'Syne',sans-serif; font-weight:800; font-size:16px; min-width:52px}
 .sr-size{color:var(--muted); font-size:13.5px}
-.sr-act{margin-left:auto; font-weight:700; color:var(--gold-text); font-size:13px; white-space:nowrap}
+.sr-act{margin-left:auto; font-weight:700; color:var(--accent-text); font-size:13px; white-space:nowrap}
 .save-done{font-weight:700; color:var(--ok); font-size:15px; margin-top:12px; line-height:1.5}
 #save-status .bar, #upg-status .bar{margin-top:8px}
 .upg-vs{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px}

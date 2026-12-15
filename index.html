@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="day">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>AutoDirector — Turn any idea into a cinematic trailer</title>
-<script>/* Chrome theme: restore the saved choice before first paint. Day (the J look) is the default. */
-try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"day"}catch(e){document.documentElement.dataset.theme="day"}</script>
+<title>Easy Prompt — Turn any idea into a cinematic trailer</title>
+<script>/* Chrome Orb theme: restore the saved choice before first paint. Dark (the logo's home — black chrome, cyan glow) is the default. */
+try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <style>
 /* Critical theater skeleton — inline on purpose. The theater's inner
    layers (.pf-art / .th-poster) are absolutely positioned to fill their
@@ -21,7 +21,14 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
    GPU browsers (where overflow:hidden alone let a promoted layer
    escape the sticky stack). No transforms inside the bar, either.
    theater6: app.js-only fix — players rewind to frame 1 at natural
-   end so ▶ / 🔊 replay instead of freezing on the last frame. */
+   end so ▶ / 🔊 replay instead of freezing on the last frame.
+   theater7: the app is renamed Easy Prompt — header brand is the
+   Chrome Orb logo (logo.webp) in a black rounded tile.
+   theater8: the ENTIRE app takes the logo's look — black chrome and
+   brushed-metal surfaces, silver-white type, one cyan-glow accent
+   (#35c4ff) for play/listen, active tab, key numbers and focus;
+   dark is now the default theme, day is the same world in light
+   brushed silver. CSS-variables only; no layout or copy changes. */
 .theater{position:relative;height:100px;overflow:hidden;contain:layout paint}
 .th-frame{position:relative;height:88px;overflow:hidden;clip-path:inset(0 round 16px)}
 .player-frame{position:relative;overflow:hidden;clip-path:inset(0 round 19px)}
@@ -29,15 +36,15 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=theater6">
+<link rel="stylesheet" href="styles.css?v=theater8">
 </head>
 <body>
 
 <div class="top-stack">
 <header class="topbar">
   <div class="brand">
-    <span class="brand-mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="14" rx="3.5"/><path d="M3 9.5h18M7.5 5l2.5 4.5M13 5l2.5 4.5M18 5l2 3.6" stroke-linecap="round"/></svg></span>
-    <span class="brand-name">AUTO<em>DIRECTOR</em></span>
+    <span class="brand-logo" role="img" aria-label="Easy Prompt logo"></span>
+    <span class="brand-name">EASY<em>PROMPT</em></span>
   </div>
   <div class="top-right">
     <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle day / night mode">☀️</button>
@@ -91,7 +98,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
     </div>
     <div class="player-tag"><span data-i18n="home_preview">Latest preview</span> · Studio Window</div>
     <h1 class="hero-title" data-i18n="hero_title">Turn any idea into a cinematic trailer</h1>
-    <p class="hero-sub" data-i18n="hero_sub">Type or dictate your idea. AutoDirector builds the full movie package.</p>
+    <p class="hero-sub" data-i18n="hero_sub">Type or dictate your idea. Easy Prompt builds the full movie package.</p>
 
     <label class="field-label" for="idea-input" data-i18n="idea_label">Your idea</label>
     <textarea id="idea-input" rows="4" data-i18n-ph="idea_placeholder"
@@ -198,7 +205,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
   <!-- ============ SCREEN: PREP ROOM ============ -->
   <section class="screen" id="screen-prep">
     <h1 class="screen-title">🧳 <span data-i18n="prep_title">Prep Room</span></h1>
-    <p class="hero-sub" data-i18n="prep_sub">AutoDirector reads the script and lists every photo this movie needs. Fill each slot once — the movie is built from YOUR photos, not imagination.</p>
+    <p class="hero-sub" data-i18n="prep_sub">Easy Prompt reads the script and lists every photo this movie needs. Fill each slot once — the movie is built from YOUR photos, not imagination.</p>
     <div id="prep-flash"></div>
     <div id="prep-summary"></div>
     <div id="prep-slots" class="cards"></div>
@@ -332,7 +339,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
 <div id="theater-full" class="tf-overlay hidden">
   <div class="tf-inner">
     <div class="tf-head">
-      <span class="tf-title" id="tf-title">🎬 THE LAST ROSE</span>
+      <span class="tf-brand"><span class="brand-logo mini" role="img" aria-label="Easy Prompt logo"></span><span class="tf-title" id="tf-title">🎬 THE LAST ROSE</span></span>
       <button id="tf-close" class="tf-close" type="button" aria-label="Close">✕</button>
     </div>
     <div class="player">
@@ -373,6 +380,6 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
   <button data-nav="settings" class="tab" type="button">⚙️<span data-i18n="nav_settings">Settings</span></button>
 </nav>
 
-<script src="app.js?v=theater6"></script>
+<script src="app.js?v=theater8"></script>
 </body>
 </html>
