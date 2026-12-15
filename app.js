@@ -2638,6 +2638,14 @@ const SAMPLE_PACKAGE = {
   ],
 };
 
+/* theater28fix1: the featured sample is recognized by CONTENT, not
+   only by object identity — a clone of it (a restored version, a
+   reopened project) is still the featured sample. */
+function isFeaturedSample(pkg) {
+  return !!pkg && (pkg === SAMPLE_PACKAGE ||
+    (pkg.title === SAMPLE_PACKAGE.title && pkg.logline === SAMPLE_PACKAGE.logline));
+}
+
 const studio = {
   mode: "idle",           // idle | running | paused | done | stopped
   steps: [], idx: 0, spent: 0, planned: 0,
@@ -3028,7 +3036,18 @@ $("studio-play").addEventListener("click", playPreview);
 $("console-send").addEventListener("click", submitChange);
 $("console-input").addEventListener("keydown", (e) => { if (e.key === "Enter") submitChange(); });
 /* Home hero ▶ = the same Studio Window player: jump to the Console and play. */
-$("home-play").addEventListener("click", () => { go("console"); if (!studio.playing) playPreview(); });
+$("home-play").addEventListener("click", () => {
+  /* theater28fix1: the Home feature card IS THE LAST ROSE — opening it
+     makes the featured sample the active project, so the Console (and
+     its Compare Window) shows the project the card names, never a
+     leftover package. A package the owner already saved stays saved
+     in the Library / Projects, untouched. */
+  if (!sampleGone() && !isFeaturedSample(currentPackage)) {
+    renderPackage(SAMPLE_PACKAGE, { navigate: false, sample: true });
+    renderPreviewPanel();
+  }
+  go("console"); if (!studio.playing) playPreview();
+});
 renderStrip();
 studioControls();
 
@@ -9623,7 +9642,9 @@ function renderPreviewPanel() {
   const mount = document.getElementById("preview-panel");
   if (!mount) return;
   const pkg = currentPackage;
-  if (!pkg || !hasUserPkg()) { mount.innerHTML = ""; return; }
+  /* theater28fix1: the featured sample gets its Step-4 panel too —
+     the ladder and the Compare doors are part of the sample show. */
+  if (!pkg || (!hasUserPkg() && !isFeaturedSample(pkg))) { mount.innerHTML = ""; return; }
   animStop();
   const shots = flatShots(pkg);
   const draft = draftState();
@@ -10523,7 +10544,7 @@ function gradeStill(src, rung) {
 
 /* ----- THE COMPARE WINDOW ----- */
 let cmpState = { shot: 0, photo: false, highlight: null, fromTest: false };
-const cmpIsSample = () => !currentPackage || currentPackage === SAMPLE_PACKAGE;
+const cmpIsSample = () => !currentPackage || isFeaturedSample(currentPackage);
 function cmpCardHTML(r, media, chosen) {
   const ctx = cmpState.photo ? "photo" : "video";
   return `<div class="r28-cmp-card ${chosen ? "sel" : ""} ${cmpState.highlight === r.id ? "hl" : ""}">
