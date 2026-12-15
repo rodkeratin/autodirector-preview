@@ -2857,7 +2857,7 @@ function playListen() {
       u.lang = LISTEN_LANG[LANG] || "en-US";
       const mv = listenVoice();
       if (mv) u.voice = mv;
-      u.rate = 1.02;
+      u.rate = lRate(); /* theater31fix3: the Listen speed pref drives the announce too */
       let stepped = false;
       const step = () => { if (!stepped) { stepped = true; listenStep(); } };
       u.onend = step; u.onerror = step;
@@ -2899,6 +2899,7 @@ function listenStep() {
     u.lang = LISTEN_LANG[LANG] || "en-US";
     const v = listenVoice();
     if (v) u.voice = v;
+    u.rate = lRate(); /* theater31fix3: Listen speed pref, re-read every step */
     u.onend = advance;
     u.onerror = advance;
     speechSynthesis.speak(u);
@@ -9442,6 +9443,7 @@ function treadStep() {
     u.lang = LISTEN_LANG[LANG] || "en-US";
     const v = listenVoice();
     if (v) u.voice = v;
+    u.rate = lRate(); /* theater31fix3: Listen speed pref, re-read every row */
     u.onend = advance; u.onerror = advance;
     speechSynthesis.speak(u);
     tread.timer = setTimeout(advance, Math.max(holdMs, dlg.split(/\s+/).length * 450 + 1500));
@@ -13415,3 +13417,917 @@ sbClearSession = function () { serverKeyLast4 = null; _t31fixSbClearSession(); }
 
 /* On load: one pass if a live session exists. */
 refreshKeyStatus();
+
+/* =====================================================================
+   THEATER31FIX2 — LISTEN BUTTONS ON EVERY TEXT
+   ---------------------------------------------------------------------
+   Rodrigo's order (2026-12-15 14:11 EST): "Everything that has a text
+   has a button to listen — listen to the script, listen to the draft,
+   listen to the prompt." One reusable Listen control (l2Btn/l2Speak)
+   is injected next to every text surface: the script (whole table +
+   each dialogue line), the Prompt Editor, the photovid prompts, the
+   Package prompts, the Brief command line, idea cards, the Board
+   (logline, cut dialogue, EZ's replies), the Library's prompts and
+   scripts, and the Package/Console headers. Reading uses the device
+   voice through the FIX3 prefs below (gender + speed + chosen
+   reading voices) — the honest micro-label rides in the button's
+   title: the real voice speaks at production.
+
+   THEATER31FIX3 — THE LISTEN CONTROLS TAB (same pass, owner's
+   expansion, 2026-12-15 14:13 EST): every listen surface reads with
+   a chosen GENDER (Male default — his standing rule; Female exists
+   only because he ordered the option for text reading), a SPEED
+   (1× / 1.5× / 2×) and a chosen READING VOICE per gender, picked in
+   the theater31 Voices space (badged READING · M / READING · F).
+   EZ's greeting chain is NOT touched: it stays his clone file /
+   the male chain, exactly as theater31 left it. The player Listen
+   and the script table-read read the same prefs (listenVoice is
+   wrapped; their utterance rates call lRate()).
+   ===================================================================== */
+
+const I18N_T32 = {
+en: {
+  t32_listen_note: "Listen buttons read with the device voice (male). Your chosen voice speaks in the finished movie.",
+  t32_listen_hint: "Device voice — the real voice speaks at production.",
+  t32_full_script: "Listen to the whole script",
+  t33_title: "Listening voice",
+  t33_gender: "Reading voice",
+  t33_male: "Male", t33_female: "Female",
+  t33_speed: "Reading speed",
+  t33_male_voice: "Male reading voice", t33_female_voice: "Female reading voice",
+  t33_choose: "Choose",
+  t33_none: "Not chosen yet",
+  t33_note: "Listening reads with the phone's voice in the gender + speed you pick. Your chosen reading voices speak for real in the finished movie.",
+  t33_pick: "Tap “Set as reading voice” on a {g} voice below.",
+  t33_set_reading: "Set as reading voice",
+  t33_saved: "Saved — {name} is your {g} reading voice.",
+},
+es: {
+  t32_listen_note: "Los botones de escuchar leen con la voz del dispositivo (masculina). Tu voz elegida habla en la película terminada.",
+  t32_listen_hint: "Voz del dispositivo — la voz real habla en la producción.",
+  t32_full_script: "Escuchar todo el guion",
+  t33_title: "Voz de escucha",
+  t33_gender: "Voz de lectura",
+  t33_male: "Masculina", t33_female: "Femenina",
+  t33_speed: "Velocidad de lectura",
+  t33_male_voice: "Voz de lectura masculina", t33_female_voice: "Voz de lectura femenina",
+  t33_choose: "Elegir",
+  t33_none: "Aún sin elegir",
+  t33_note: "La escucha lee con la voz del teléfono en el género y la velocidad que elijas. Tus voces de lectura elegidas hablan de verdad en la película terminada.",
+  t33_pick: "Toca «Usar como voz de lectura» en una voz {g} abajo.",
+  t33_set_reading: "Usar como voz de lectura",
+  t33_saved: "Guardado — {name} es tu voz de lectura {g}.",
+},
+pt: {
+  t32_listen_note: "Os botões de ouvir leem com a voz do aparelho (masculina). A sua voz escolhida fala no filme pronto.",
+  t32_listen_hint: "Voz do aparelho — a voz real fala na produção.",
+  t32_full_script: "Ouvir o roteiro inteiro",
+  t33_title: "Voz de escuta",
+  t33_gender: "Voz de leitura",
+  t33_male: "Masculina", t33_female: "Feminina",
+  t33_speed: "Velocidade de leitura",
+  t33_male_voice: "Voz de leitura masculina", t33_female_voice: "Voz de leitura feminina",
+  t33_choose: "Escolher",
+  t33_none: "Ainda não escolhida",
+  t33_note: "A escuta lê com a voz do telefone no gênero e na velocidade que você escolher. Suas vozes de leitura escolhidas falam de verdade no filme pronto.",
+  t33_pick: "Toque em «Usar como voz de leitura» numa voz {g} abaixo.",
+  t33_set_reading: "Usar como voz de leitura",
+  t33_saved: "Salvo — {name} é sua voz de leitura {g}.",
+},
+};
+for (const L of Object.keys(I18N_T32)) { if (I18N[L]) Object.assign(I18N[L], I18N_T32[L]); }
+
+/* ----- FIX3 prefs (localStorage) ----- */
+function lGet(key) { try { return localStorage.getItem(key); } catch { return null; } }
+function lSetPref(key, val) { try { localStorage.setItem(key, String(val)); } catch { /* private mode */ } }
+function lGender() { return lGet("ad_listen_gender") === "female" ? "female" : "male"; }
+function lRate() { const r = parseFloat(lGet("ad_listen_rate") || "1"); return [1, 1.5, 2].includes(r) ? r : 1; }
+function lGenderOf(id) {
+  if (id === "clone") return "male";
+  const v = (typeof T31_VOICES !== "undefined") ? T31_VOICES.find(x => x.id === id) : null;
+  return v ? v.gender : null;
+}
+function lNameOf(id) {
+  if (!id) return t("t33_none");
+  if (id === "clone") return t("t31_clone_name");
+  const v = (typeof T31_VOICES !== "undefined") ? T31_VOICES.find(x => x.id === id) : null;
+  return v ? v.name : id;
+}
+/* The reading default for a gender: his explicit pick first, then a
+   prefill from his theater31 choices (his default voice, then his
+   first starred voice of that gender — his clone counts as male). */
+function lDefId(g) {
+  const stored = lGet("ad_listen_voice_" + g);
+  if (stored) return stored;
+  const def = (typeof t31VoiceDefault === "function") ? t31VoiceDefault() : null;
+  if (def && lGenderOf(def) === g) return def;
+  const favs = (typeof t31VoiceFavs === "function") ? t31VoiceFavs() : [];
+  const f = favs.find(id => lGenderOf(id) === g);
+  return f || null;
+}
+/* pickFemaleVoice — the mirror of pickMaleVoice (theater23 lists). */
+function pickFemaleVoice(langCode) {
+  if (!("speechSynthesis" in window) || !speechSynthesis.getVoices) return null;
+  const want = (langCode || "en-US").toLowerCase().replace("_", "-");
+  const pfx = want.slice(0, 2);
+  const vs = (speechSynthesis.getVoices() || []).filter(v => (v.lang || "").toLowerCase().replace("_", "-").startsWith(pfx));
+  if (!vs.length) return null;
+  const nm = v => (v.name || "").toLowerCase();
+  const knownFemale = v => FEMALE_VOICE_HINTS.some(h => nm(v).includes(h));
+  const knownMale = v => MALE_VOICE_HINTS.some(h => nm(v).includes(h)) && !knownFemale(v);
+  const female = v => knownFemale(v) && !knownMale(v);
+  return vs.find(v => (v.lang || "").toLowerCase().replace("_", "-") === want && female(v))
+      || vs.find(female)
+      || vs.find(v => !knownMale(v))
+      || null;
+}
+/* Resolve the device voice for a reading: the chosen catalog voice's
+   namesake on this device when it exists (and its gender does not
+   contradict the pref), else the gender picker for the language. */
+function lVoiceFor(langCode) {
+  if (!("speechSynthesis" in window) || !speechSynthesis.getVoices) return null;
+  const g = lGender();
+  const id = lDefId(g);
+  if (id && id !== "clone") {
+    const entry = (typeof T31_VOICES !== "undefined") ? T31_VOICES.find(x => x.id === id) : null;
+    if (entry) {
+      const first = (entry.name || "").toLowerCase().split(" ")[0];
+      const cand = (speechSynthesis.getVoices() || []).find(v => (v.name || "").toLowerCase().includes(first));
+      if (cand) {
+        const nm = (cand.name || "").toLowerCase();
+        const isF = FEMALE_VOICE_HINTS.some(h => nm.includes(h));
+        const isM = MALE_VOICE_HINTS.some(h => nm.includes(h)) && !isF;
+        if ((g === "male" && !isF) || (g === "female" && !isM)) return cand;
+      }
+    }
+  }
+  return g === "female" ? pickFemaleVoice(langCode) : pickMaleVoice(langCode);
+}
+
+/* ----- FIX2 core: one Listen control, one shared speaking state -- */
+const L2 = { btn: null, getText: null, lang: "ui", token: 0, timer: null };
+function l2Available() {
+  return ("speechSynthesis" in window) && !!window.speechSynthesis
+    && typeof window.speechSynthesis.speak === "function"
+    && typeof SpeechSynthesisUtterance === "function";
+}
+function l2LangCode(mode) { return mode === "en" ? "en-US" : (LISTEN_LANG[LANG] || "en-US"); }
+function l2Chunks(text) {
+  const parts = [];
+  let rest = text;
+  while (rest.length > 200) {
+    const win = rest.slice(0, 200);
+    let cut = -1;
+    for (const p of [". ", "! ", "? ", "; ", ", ", " "]) {
+      const i = win.lastIndexOf(p);
+      if (i > 60) { cut = i + p.length; break; }
+    }
+    if (cut < 0) cut = 200;
+    parts.push(rest.slice(0, cut).trim());
+    rest = rest.slice(cut).trim();
+  }
+  if (rest) parts.push(rest);
+  return parts.filter(Boolean);
+}
+function l2ResetBtn(btn) {
+  if (!btn) return;
+  btn.classList.remove("speaking");
+  btn.innerHTML = ic("speaker") + (btn.dataset.l2label ? " " + esc(btn.dataset.l2label) : "");
+  btn.setAttribute("aria-label", t("listen"));
+}
+function l2Stop() {
+  L2.token++;
+  if (L2.timer) { clearTimeout(L2.timer); L2.timer = null; }
+  if (L2.btn) l2ResetBtn(L2.btn);
+  L2.btn = null; L2.getText = null;
+  if (l2Available()) { try { speechSynthesis.cancel(); } catch { /* no speech */ } }
+}
+function l2Speak(btn, getText, mode, force) {
+  if (!l2Available() || !btn) return;
+  if (L2.btn === btn && !force) { l2Stop(); return; }
+  l2Stop();
+  /* One listening at a time, across every system: starting a text
+     listen stops the player Listen and the table read too. */
+  if (typeof listen !== "undefined" && listen.active) stopListen();
+  if (typeof tread !== "undefined" && tread.active) stopTableRead();
+  const text = String((typeof getText === "function" ? getText() : getText) || "").replace(/\s+/g, " ").trim();
+  if (!text) return;
+  const token = L2.token;
+  const chunks = l2Chunks(text);
+  const langCode = l2LangCode(mode);
+  const voice = lVoiceFor(langCode);
+  const rate = lRate();
+  L2.btn = btn; L2.getText = getText; L2.lang = mode || "ui";
+  btn.classList.add("speaking");
+  btn.innerHTML = ic("stop") + (btn.dataset.l2label ? " " + esc(btn.dataset.l2label) : "");
+  btn.setAttribute("aria-label", t("listen_stop"));
+  let i = 0;
+  const finish = () => {
+    if (L2.token !== token) return;
+    L2.token++;
+    if (L2.timer) { clearTimeout(L2.timer); L2.timer = null; }
+    if (L2.btn === btn) { l2ResetBtn(btn); L2.btn = null; L2.getText = null; }
+  };
+  const next = () => {
+    if (L2.token !== token) return;
+    if (i >= chunks.length) { finish(); return; }
+    const u = new SpeechSynthesisUtterance(chunks[i]);
+    u.lang = langCode;
+    if (voice) u.voice = voice;
+    u.rate = rate;
+    let moved = false;
+    const adv = () => {
+      if (moved || L2.token !== token) return;
+      moved = true;
+      if (L2.timer) { clearTimeout(L2.timer); L2.timer = null; }
+      i++; next();
+    };
+    u.onend = adv; u.onerror = adv;
+    try { speechSynthesis.speak(u); } catch { adv(); return; }
+    /* Fallback step if an utterance never ends (long-text browser
+       bug) — generous: ~115ms per character at 1×. */
+    L2.timer = setTimeout(adv, 2200 + chunks[i].length * 115);
+  };
+  next();
+}
+/* Changing gender/speed mid-listen restarts the current reading
+   with the new setting (the player Listen picks prefs up at its
+   next line on its own — its steps re-read them). */
+function l2Restart() {
+  if (!L2.btn || !L2.getText) return;
+  l2Speak(L2.btn, L2.getText, L2.lang, true);
+}
+/* The reusable button. getText may be a function (live text) or a
+   string. opts: { lang: "ui"|"en", cls, label }. Returns null when
+   speech is unavailable — no dead buttons, ever. */
+function l2Btn(getText, opts = {}) {
+  if (!l2Available()) return null;
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "l2-btn" + (opts.cls ? " " + opts.cls : "");
+  if (opts.label) { b.dataset.l2label = opts.label; b.classList.add("l2-btn-txt"); }
+  b.innerHTML = ic("speaker") + (opts.label ? " " + esc(opts.label) : "");
+  b.title = t("listen") + " — " + t("t32_listen_hint");
+  b.setAttribute("aria-label", t("listen"));
+  b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); l2Speak(b, getText, opts.lang || "ui"); });
+  return b;
+}
+
+/* ----- FIX2 surface passes (post-render DOM, theater30 style) --- */
+function l2ScriptNarration(pkg) {
+  const parts = [];
+  if (pkg.title) parts.push(pkg.title + ".");
+  if (pkg.logline) parts.push(pkg.logline);
+  let t0 = 0;
+  flatShots(pkg).forEach((sh, i) => {
+    const from = t0; t0 += Number(sh.duration) || 0;
+    let line = `${mmss(from)}–${mmss(t0)}. ${t("step_shot").replace("{n}", i + 1)}: ${sh.action || ""}`;
+    if (sh.dialogue) line += ` "${sh.dialogue}"`;
+    parts.push(line);
+  });
+  return parts.join(" ");
+}
+function l2BoardPass(root) {
+  if (!root || !currentPackage) return;
+  const pkg = currentPackage;
+  const meta = root.querySelector(".board-head-t .meta");
+  if (meta && !meta.querySelector(".l2-btn")) {
+    const b = l2Btn(() => [pkg.title, pkg.logline].filter(Boolean).join(". "), {});
+    if (b) meta.appendChild(b);
+  }
+  const shots = flatShots(pkg);
+  root.querySelectorAll(".board-cuts .cut-card").forEach((card, i) => {
+    const dlg = card.querySelector(".cut-dlg");
+    if (!dlg || dlg.querySelector(".l2-btn")) return;
+    const sh = shots[i];
+    if (!sh || !(sh.dialogue || "").trim()) return;
+    const b = l2Btn(() => sh.dialogue, {});
+    if (b) dlg.appendChild(b);
+  });
+  const reply = root.querySelector("[data-board-reply]");
+  if (reply && !root.querySelector("[data-l2-reply]")) {
+    const b = l2Btn(() => reply.textContent, {});
+    if (b) { b.dataset.l2Reply = "1"; reply.insertAdjacentElement("afterend", b); }
+  }
+}
+function l2ScriptPass() {
+  const body = document.getElementById("script-body");
+  if (!body || !currentPackage) return;
+  if (body.querySelector(".board")) { l2BoardPass(body); return; }
+  const table = body.querySelector(".stable");
+  if (!table) return;
+  if (!body.querySelector("[data-l2-full]")) {
+    const row = document.createElement("div");
+    row.className = "row gap wrap l2-row";
+    row.dataset.l2Full = "1";
+    const b = l2Btn(() => l2ScriptNarration(currentPackage), { label: t("t32_full_script") });
+    if (b) { row.appendChild(b); table.parentNode.insertBefore(row, table); }
+  }
+  body.querySelectorAll(".st-row").forEach(rowEl => {
+    const inp = rowEl.querySelector("[data-sd]");
+    const cell = rowEl.querySelector(".st-dlg");
+    if (!inp || !cell || cell.querySelector(".l2-btn")) return;
+    const b = l2Btn(() => inp.value, {});
+    if (b) cell.appendChild(b);
+  });
+}
+function l2PackagePass(pkg) {
+  const body = document.getElementById("result-body");
+  if (!body || !pkg) return;
+  const h3 = body.querySelector(".card h3");
+  const card = h3 ? h3.closest(".card") : null;
+  const meta = card ? card.querySelector("p.meta") : null;
+  if (meta && !meta.querySelector(".l2-btn")) {
+    const b = l2Btn(() => [pkg.title, pkg.logline].filter(Boolean).join(". "), {});
+    if (b) meta.appendChild(b);
+  }
+  const shots = (pkg.scenes || []).flatMap(sc => (sc.shots || []).map(sh => ({ scene: sc.name, ...sh })));
+  body.querySelectorAll(".shot").forEach((el, i) => {
+    if (el.querySelector(".l2-btn")) return;
+    const sh = shots[i]; if (!sh) return;
+    const b = l2Btn(() => {
+      const parts = [`Shot ${i + 1}.`];
+      if (sh.action) parts.push(sh.action);
+      if (sh.dialogue) parts.push(`"${sh.dialogue}"`);
+      if (sh.image_prompt) parts.push("Image: " + sh.image_prompt);
+      if (sh.video_prompt) parts.push("Video: " + sh.video_prompt);
+      if (sh.negative_prompt) parts.push("Negative: " + sh.negative_prompt);
+      return parts.join(" ");
+    }, { lang: "en" });
+    if (b) el.appendChild(b);
+  });
+}
+function l2PhotoVidPass() {
+  const mount = document.getElementById("photovid-body");
+  if (!mount) return;
+  const solo = (sel, flag, getText, opts) => {
+    const el = mount.querySelector(sel);
+    if (!el || mount.querySelector("[" + flag + "]")) return;
+    const b = l2Btn(getText, { ...(opts || {}), cls: ((opts && opts.cls) || "") + " l2-solo" });
+    if (b) { b.setAttribute(flag, "1"); el.insertAdjacentElement("afterend", b); }
+  };
+  solo("#pv-scenario", "data-l2-scen", () => { const el = mount.querySelector("#pv-scenario"); return el ? el.value : ""; });
+  solo("#pv-prompt", "data-l2-prompt", () => { const el = mount.querySelector("#pv-prompt"); return el ? el.value : ""; });
+  solo("#pv-own", "data-l2-own", () => { const el = mount.querySelector("#pv-own"); return el ? el.value : ""; });
+  const mach = mount.querySelector(".pv-machine-txt");
+  if (mach && !mach.querySelector(".l2-btn")) {
+    const b = l2Btn(() => mach.textContent, { lang: "en" });
+    if (b) mach.appendChild(b);
+  }
+  mount.querySelectorAll(".var-pitch").forEach(p => {
+    if (p.querySelector(".l2-btn")) return;
+    const txt = p.textContent;
+    const b = l2Btn(() => txt, {});
+    if (b) p.appendChild(b);
+  });
+}
+function l2BriefPass() {
+  const pv = document.getElementById("brief-preview");
+  if (!pv || pv.dataset.l2) return;
+  const b = l2Btn(() => pv.value, {});
+  if (!b) return;
+  pv.dataset.l2 = "1";
+  const row = pv.parentElement ? pv.parentElement.querySelector(".row.gap") : null;
+  if (row) row.appendChild(b); else pv.insertAdjacentElement("afterend", b);
+}
+function l2IdeaPass() {
+  const mount = document.getElementById("idea-variants");
+  if (!mount) return;
+  mount.querySelectorAll(".var-pitch").forEach(p => {
+    if (p.querySelector(".l2-btn")) return;
+    const txt = p.textContent;
+    const b = l2Btn(() => txt, {});
+    if (b) p.appendChild(b);
+  });
+}
+function l2LibraryPass() {
+  const pWrap = document.getElementById("library-prompts");
+  if (pWrap) {
+    const prompts = savedPrompts();
+    pWrap.querySelectorAll(".lib-card").forEach((cardEl, i) => {
+      const lt = cardEl.querySelector(".lib-text");
+      if (!lt || lt.querySelector(".l2-btn")) return;
+      const p = prompts[i]; if (!p) return;
+      const txt = p.text;
+      const b = l2Btn(() => txt, { lang: "en" });
+      if (b) lt.appendChild(b);
+    });
+  }
+  const sWrap = document.getElementById("library-scripts");
+  if (sWrap) {
+    const items = libraryItems();
+    [...sWrap.children].forEach((cardEl, i) => {
+      const rec = items[i];
+      if (!rec || rec.kind !== "script" || !rec.pkg) return;
+      if (cardEl.querySelector(".l2-btn")) return;
+      const row = cardEl.querySelector(".row.gap");
+      if (!row) return;
+      const b = l2Btn(() => scriptText(rec.pkg), {});
+      if (b) row.appendChild(b);
+    });
+  }
+}
+/* Renderer wraps — each runs the previous chain first, then the
+   listen pass, exactly like the theater30/31 wraps before them. */
+const _l2RenderScript = renderScript;
+renderScript = function () { _l2RenderScript(); l2ScriptPass(); };
+const _l2RenderBoard = renderBoard;
+renderBoard = function () { _l2RenderBoard(); const m = document.getElementById("board-body"); if (m) l2BoardPass(m); };
+const _l2RenderPackage = renderPackage;
+renderPackage = function (pkg, opts) { _l2RenderPackage(pkg, opts); l2PackagePass(pkg); };
+const _l2RenderPhotoVid = renderPhotoVid;
+renderPhotoVid = function () { _l2RenderPhotoVid(); l2PhotoVidPass(); };
+const _l2RenderBrief = renderBrief;
+renderBrief = function () { _l2RenderBrief(); l2BriefPass(); };
+const _l2RenderIdeaVars = renderIdeaVars;
+renderIdeaVars = function () { _l2RenderIdeaVars(); l2IdeaPass(); };
+const _l2RenderLibrary = renderLibrary;
+renderLibrary = function () { _l2RenderLibrary(); l2LibraryPass(); };
+/* The player Listen + table read share the reading prefs: voice via
+   lVoiceFor (listenVoice wrap), rate via lRate() at their utterance
+   sites. Starting either stops any text listen in progress. EZ's
+   own speech (ezSpeak / the greeting chain) is NOT wrapped. */
+const _l2PlayListen = playListen;
+playListen = function () { l2Stop(); _l2PlayListen(); };
+const _l2ToggleTableRead = toggleTableRead;
+toggleTableRead = function () { l2Stop(); _l2ToggleTableRead(); };
+listenVoice = function () { return lVoiceFor(LISTEN_LANG[LANG] || "en-US"); };
+
+/* ----- FIX3: the Listen Controls panel + Voices pick mode ------ */
+let l3Pick = null;    /* "male" | "female" while choosing a reading voice */
+let l3PickMsg = "";
+function l3PanelHTML(compact) {
+  const g = lGender(), r = lRate();
+  const chip = (kind, val, label, sel) =>
+    `<button type="button" class="brief-chip ${sel ? "sel" : ""}" data-l3-${kind}="${val}">${label}</button>`;
+  const voiceRow = (which, labelKey) => `
+    <p class="ba-lbl">${t(labelKey)}</p>
+    <div class="row gap wrap">
+      <span class="meta l3-cur">${esc(lNameOf(lDefId(which)))}</span>
+      <button type="button" class="btn btn-ghost small" data-l3-choose="${which}">${t("t33_choose")}</button>
+    </div>`;
+  return `<div class="l3-panel ${compact ? "l3-compact" : ""}">
+    ${compact
+      ? `<button type="button" class="l3-head">${ic("speaker")} <span>${t("t33_title")}</span> ${ic("down")}</button>`
+      : `<h3>${ic("speaker")} ${t("t33_title")}</h3>`}
+    <div class="l3-body">
+      <p class="ba-lbl">${t("t33_gender")}</p>
+      <div class="brief-chips">${chip("gender", "male", t("t33_male"), g === "male")}${chip("gender", "female", t("t33_female"), g === "female")}</div>
+      <p class="ba-lbl">${t("t33_speed")}</p>
+      <div class="brief-chips">${chip("rate", "1", "1×", r === 1)}${chip("rate", "1.5", "1.5×", r === 1.5)}${chip("rate", "2", "2×", r === 2)}</div>
+      ${voiceRow("male", "t33_male_voice")}
+      ${voiceRow("female", "t33_female_voice")}
+      <p class="hint">${t("t33_note")}</p>
+    </div>
+  </div>`;
+}
+function l3WirePanel(panel) {
+  if (!panel) return;
+  const head = panel.querySelector(".l3-head");
+  if (head) head.addEventListener("click", () => panel.classList.toggle("open"));
+  panel.querySelectorAll("[data-l3-gender]").forEach(b => b.addEventListener("click", () => {
+    lSetPref("ad_listen_gender", b.dataset.l3Gender); l3RenderPanels(); l2Restart();
+  }));
+  panel.querySelectorAll("[data-l3-rate]").forEach(b => b.addEventListener("click", () => {
+    lSetPref("ad_listen_rate", b.dataset.l3Rate); l3RenderPanels(); l2Restart();
+  }));
+  panel.querySelectorAll("[data-l3-choose]").forEach(b => b.addEventListener("click", () => {
+    l3Pick = b.dataset.l3Choose; l3PickMsg = "";
+    go("voice");
+    if (typeof t31RenderVoicePickers === "function") t31RenderVoicePickers();
+  }));
+}
+function l3RenderPanels() {
+  document.querySelectorAll(".l3-mount").forEach(m => {
+    const wasOpen = !!m.querySelector(".l3-panel.open");
+    m.innerHTML = l3PanelHTML(m.dataset.compact === "1");
+    const panel = m.querySelector(".l3-panel");
+    if (panel && wasOpen) panel.classList.add("open");
+    l3WirePanel(panel);
+  });
+}
+/* Voices space: READING · M / READING · F badges on the current
+   defaults, plus pick mode (banner + a set button on each card of
+   the gender being chosen). Runs after theater31's own render. */
+function l3VoicePass() {
+  document.querySelectorAll("#voice-picker-mount, #t31-voices-lib").forEach(mount => {
+    let bar = mount.querySelector(".l3-pickbar");
+    if (l3Pick || l3PickMsg) {
+      if (!bar) { bar = document.createElement("div"); bar.className = "l3-pickbar"; mount.prepend(bar); }
+      bar.innerHTML = l3PickMsg
+        ? `<span>${esc(l3PickMsg)}</span> <button type="button" class="btn btn-gold small" data-l3-done>OK</button>`
+        : `<span>${esc(t("t33_pick").replace("{g}", t(l3Pick === "female" ? "t33_female" : "t33_male")))}</span>`;
+    } else if (bar) bar.remove();
+    mount.querySelectorAll(".t31-vcard").forEach(card => {
+      const id = card.dataset.t31vcard;
+      if (!id) return;
+      const main = card.querySelector(".t31-vmain");
+      if (main && !main.querySelector(".l3-badge")) {
+        if (id === lDefId("male")) main.insertAdjacentHTML("beforeend", ` <span class="badge ai l3-badge">READING · M</span>`);
+        else if (id === lDefId("female")) main.insertAdjacentHTML("beforeend", ` <span class="badge ai l3-badge">READING · F</span>`);
+      }
+      if (l3Pick && lGenderOf(id) === l3Pick && !card.querySelector("[data-l3-set]")) {
+        const row = card.querySelector(".t31-vrow");
+        if (row) {
+          const b = document.createElement("button");
+          b.type = "button"; b.className = "btn btn-gold small"; b.dataset.l3Set = id;
+          b.textContent = t("t33_set_reading");
+          row.appendChild(b);
+        }
+      }
+    });
+  });
+}
+document.addEventListener("click", (e) => {
+  if (!e.target.closest) return;
+  const set = e.target.closest("[data-l3-set]");
+  if (set && l3Pick) {
+    const id = set.dataset.l3Set, g = l3Pick;
+    lSetPref("ad_listen_voice_" + g, id);
+    l3PickMsg = t("t33_saved").replace("{name}", lNameOf(id)).replace("{g}", t(g === "female" ? "t33_female" : "t33_male"));
+    l3Pick = null;
+    if (typeof t31RenderVoicePickers === "function") t31RenderVoicePickers();
+    l3RenderPanels();
+    return;
+  }
+  if (e.target.closest("[data-l3-done]")) { l3PickMsg = ""; l3VoicePass(); }
+});
+const _l3RenderVoicePickers = t31RenderVoicePickers;
+t31RenderVoicePickers = function () { _l3RenderVoicePickers(); l3VoicePass(); };
+
+/* ----- Boot wiring: static surfaces, Settings, panel mounts ---- */
+(function l2Boot() {
+  /* Prompt Editor (static screen): input + winner + draft cards. */
+  const inp = document.getElementById("pe-input");
+  if (inp && !inp.dataset.l2) {
+    inp.dataset.l2 = "1";
+    const b = l2Btn(() => inp.value, { cls: "l2-solo" });
+    if (b) inp.insertAdjacentElement("afterend", b);
+  }
+  const win = document.getElementById("pe-winner");
+  if (win && !win.dataset.l2) {
+    win.dataset.l2 = "1";
+    const b = l2Btn(() => win.value, { lang: "en", cls: "l2-solo" });
+    if (b) win.insertAdjacentElement("afterend", b);
+  }
+  const drafts = document.getElementById("pe-drafts");
+  if (drafts && !drafts.dataset.l2obs) {
+    drafts.dataset.l2obs = "1";
+    const paint = () => drafts.querySelectorAll(".card").forEach(cardEl => {
+      if (cardEl.querySelector(".l2-btn")) return;
+      const p = cardEl.querySelector("p.meta"); if (!p) return;
+      const b = l2Btn(() => p.textContent, { lang: "en" });
+      if (b) cardEl.appendChild(b);
+    });
+    new MutationObserver(paint).observe(drafts, { childList: true });
+    paint();
+  }
+  /* Console header: the current project's title + logline. */
+  const back = document.getElementById("console-back");
+  if (back && back.parentElement && !back.parentElement.querySelector(".l2-btn")) {
+    const b = l2Btn(() => currentPackage ? [currentPackage.title, currentPackage.logline].filter(Boolean).join(". ") : "", {});
+    if (b) back.parentElement.appendChild(b);
+  }
+  /* Settings: the honest line inside the EZ voice card + the full
+     Listen Controls panel right after it. */
+  const ezCard = document.getElementById("ez-card");
+  if (ezCard) {
+    if (!document.getElementById("l2-note")) {
+      const p = document.createElement("p");
+      p.className = "hint"; p.id = "l2-note"; p.dataset.i18n = "t32_listen_note";
+      p.textContent = t("t32_listen_note");
+      ezCard.appendChild(p);
+    }
+    if (!document.getElementById("l3-settings-mount")) {
+      const mount = document.createElement("div");
+      mount.className = "card l3-mount"; mount.id = "l3-settings-mount"; mount.dataset.compact = "0";
+      ezCard.insertAdjacentElement("afterend", mount);
+    }
+  }
+  /* Compact "Listening voice" bars: by the studio player and by the
+     script table-read button. */
+  const sp = document.getElementById("studio-player");
+  if (sp && !document.getElementById("l3-compact-console")) {
+    const d = document.createElement("div");
+    d.className = "l3-mount"; d.id = "l3-compact-console"; d.dataset.compact = "1";
+    sp.insertAdjacentElement("afterend", d);
+  }
+  const sl = document.getElementById("script-listen");
+  if (sl && !document.getElementById("l3-compact-script")) {
+    const anchor = sl.closest(".row") || sl;
+    const d = document.createElement("div");
+    d.className = "l3-mount"; d.id = "l3-compact-script"; d.dataset.compact = "1";
+    anchor.insertAdjacentElement("afterend", d);
+  }
+  l3RenderPanels();
+  l3VoicePass();
+  /* First-paint passes (renders on navigation re-run them anyway). */
+  l2ScriptPass();
+  const bb = document.getElementById("board-body");
+  if (bb) l2BoardPass(bb);
+  l2LibraryPass();
+})();
+
+/* =====================================================================
+   THEATER32 — EZ ACTIONS (Rodrigo, 2026-12-15 14:23 EST): "I tell him
+   fly, he flies all over the screen. I tell him dance, he dances.
+   Whatever command I tell him, he does it on the screen like an
+   animation — with the voice we picked."
+
+   HARD RULE (Rodrigo, parallel chat): EZ's motion is REAL VIDEO,
+   never CSS/transform fake motion — he rejected that as "horrible".
+   Every action below is a real video clip of EZ himself:
+     dance → ez-actions/dance-bachata.mp4 (his real bachata video)
+     samba → ez-actions/dance-samba.mp4   (his real samba video)
+     fly   → ez-actions/fly.mp4           (EZ flying through sky,
+             generated from his hero portrait for this build)
+     wave  → ez-actions/wave.mp4          (the wave gesture that
+             opens the fly clip — EZ raising his hand; looped)
+
+   THE STAGE: on an action, the floating portrait swaps to a
+   ~220px-wide rounded stage playing the clip (muted) with a Stop
+   chip; when the clip ends (or Stop is tapped / "stop" is said)
+   the portrait returns. Dance/Samba/Fly play once through; Wave
+   loops a few times, then returns on its own.
+
+   TRIGGERS: (a) action chips shown while EZ is awake; (b) the
+   Board change bar — the intent is matched BEFORE both the local
+   engine (boardApplyChange wrap) and the signed-in brain path
+   (boardSendBrain wrap), so "EZ, dance" never becomes a draft
+   edit; (c) EZ's ear and the type bar, which both flow through
+   ezHeard (wrapped below). Before the clip, EZ speaks the action
+   line through the EXISTING voice chain (ezSpeak → the male
+   device-voice rule) — no new audio files, nothing faked. If the
+   video cannot autoplay, the voice line still plays.
+
+   SOUND AUDIT (same pass — Rodrigo: "the bot not talking"). The
+   wake → greeting path was re-read line by line. SOUND as built:
+   the greeting-file probe (HEAD), the persistent Audio element
+   reuse, play() landing inside the wake tap's pointerup
+   activation, the male-voice picker, and the duration-aware
+   safety timer. Three concrete iOS pitfalls were found and are
+   fixed HERE (additive — EZ's core code is untouched):
+   1) speechSynthesis was never warmed inside a user gesture. On
+      iOS, the first utterance spoken outside a gesture can be
+      dropped silently — that hits the greeting's device-voice
+      fallback and every spoken EZ answer. FIX (below): the first
+      pointerdown on EZ speaks one silent (volume 0) utterance,
+      unlocking the engine inside the gesture.
+   2) The persistent greeting element was only given its src on
+      pointerdown (theater31) — never actually played inside a
+      gesture, so the element stayed locked for the no-gesture
+      VOICE wake. FIX (below): pointerdown now play()s it muted
+      and pauses+rewinds when the play promise settles, unless a
+      real greeting is already flowing through it (ez.greetAudio
+      set) — the classic unlock, never leaving it playing.
+   3) ezSpeak's cancel() → speak() same-tick pair can drop the
+      new utterance when the queue is busy (cancel is async on
+      iOS/Chrome). FIX (below): ezSpeak is wrapped so a busy queue
+      is cancelled first and the real call lands ~60ms later on
+      an empty queue.
+   If EZ is STILL silent on Rodrigo's phone after this build, the
+   remaining suspect is his cached Home Screen copy (a stale
+   build) — not this path.
+   ===================================================================== */
+
+const I18N_T32A = {
+en: {
+  ezact_dance: "Dance", ezact_samba: "Samba", ezact_fly: "Fly", ezact_wave: "Wave", ezact_stop: "Stop",
+  ezact_line: "Watch this!",
+  ezact_reply_dance: "Dancing for you — bachata!",
+  ezact_reply_samba: "Dancing for you — samba!",
+  ezact_reply_fly: "Flying! Watch me go.",
+  ezact_reply_wave: "Waving at you!",
+  ezact_reply_stop: "Stopped — I'm back.",
+},
+es: {
+  ezact_dance: "Baila", ezact_samba: "Samba", ezact_fly: "Vuela", ezact_wave: "Saluda", ezact_stop: "Para",
+  ezact_line: "¡Mira esto!",
+  ezact_reply_dance: "¡Bailando para ti — bachata!",
+  ezact_reply_samba: "¡Bailando para ti — samba!",
+  ezact_reply_fly: "¡Volando! Mírame.",
+  ezact_reply_wave: "¡Saludándote!",
+  ezact_reply_stop: "Parado — ya volví.",
+},
+pt: {
+  ezact_dance: "Dança", ezact_samba: "Samba", ezact_fly: "Voa", ezact_wave: "Acena", ezact_stop: "Para",
+  ezact_line: "Olha só!",
+  ezact_reply_dance: "Dançando pra você — bachata!",
+  ezact_reply_samba: "Dançando pra você — samba!",
+  ezact_reply_fly: "Voando! Olha eu.",
+  ezact_reply_wave: "Acenando pra você!",
+  ezact_reply_stop: "Parei — voltei.",
+},
+};
+for (const L of Object.keys(I18N_T32A)) { if (I18N[L]) Object.assign(I18N[L], I18N_T32A[L]); }
+
+const EZ_ACT_DEFS = {
+  dance: { file: "ez-actions/dance-bachata.mp4", loop: false },
+  samba: { file: "ez-actions/dance-samba.mp4", loop: false },
+  fly:   { file: "ez-actions/fly.mp4", loop: false },
+  wave:  { file: "ez-actions/wave.mp4", loop: true },
+};
+const EZACT_ICONS = {
+  dance: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+  samba: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+  fly: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>',
+  wave: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>',
+  stop: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
+};
+ez.action = null;
+
+/* Intent matcher (EN/ES/PT), word-boundary matched like ezWakeMatch.
+   Returns "dance" | "samba" | "fly" | "wave" | "stop" | null.
+   "stop" is only an ACTION intent — the ezHeard wrap below honors
+   it as stop-the-action only while an action is playing; otherwise
+   the original stop words still put EZ to sleep, untouched. */
+function ezActionIntent(txt) {
+  const s = " " + String(txt || "").toLowerCase().replace(/[^a-záéíóúàâêôãõçñ ]/gi, " ").replace(/\s+/g, " ") + " ";
+  const has = (words) => words.some(w => s.includes(" " + w + " "));
+  if (has(["stop", "para", "parar", "detente", "basta"])) return "stop";
+  if (has(["samba"])) return "samba";
+  if (has(["dance", "dancing", "danca", "dança", "dançar", "dancar", "dançando", "danza", "baila", "bailar", "bailando", "bachata"])) return "dance";
+  if (has(["fly", "flying", "vuela", "volar", "voando", "voar", "voa"])) return "fly";
+  if (has(["wave", "waving", "acena", "acenar", "acenando", "saluda", "saludar", "saludando"])) return "wave";
+  return null;
+}
+
+/* ----- The stage + the chips (built once, lazily) ----- */
+let ezActEls = null;
+let ezActTimer = null;
+function ezActBuild() {
+  if (ezActEls) return ezActEls;
+  const fab = document.getElementById("ez-fab");
+  if (!fab) return null;
+  const stage = document.createElement("div");
+  stage.id = "ez-stage";
+  stage.className = "ez-stage hidden";
+  stage.innerHTML = '<video id="ez-stage-video" muted playsinline preload="none"></video>' +
+    '<button type="button" id="ez-stage-stop" class="ez-stage-stop">' + EZACT_ICONS.stop + '<span></span></button>';
+  document.body.appendChild(stage);
+  const chips = document.createElement("div");
+  chips.id = "ez-actions";
+  chips.className = "ez-actions hidden";
+  chips.innerHTML = ["dance", "samba", "fly", "wave"].map(a =>
+    '<button type="button" class="ez-act-chip" data-ezact="' + a + '">' + EZACT_ICONS[a] + '<span></span></button>').join("");
+  document.body.appendChild(chips);
+  ezActEls = { stage, video: stage.querySelector("video"), stopBtn: stage.querySelector("#ez-stage-stop"), chips };
+  ezActEls.stopBtn.addEventListener("click", () => ezStopAction());
+  ezActEls.video.addEventListener("ended", () => ezStopAction());
+  chips.querySelectorAll("[data-ezact]").forEach(b => b.addEventListener("click", () => ezPlayAction(b.dataset.ezact)));
+  return ezActEls;
+}
+function ezActLabels() {
+  if (!ezActEls) return;
+  ezActEls.chips.querySelectorAll("[data-ezact]").forEach(b => { const sp = b.querySelector("span"); if (sp) sp.textContent = t("ezact_" + b.dataset.ezact); });
+  const ss = ezActEls.stopBtn.querySelector("span"); if (ss) ss.textContent = t("ezact_stop");
+}
+function ezActPlace() {
+  if (!ezActEls) return;
+  const fab = document.getElementById("ez-fab");
+  if (!fab) return;
+  const r = fab.getBoundingClientRect();
+  const W = 220, H = 440;
+  let left = Math.round(r.left + r.width / 2 - W / 2);
+  left = Math.max(8, Math.min(window.innerWidth - W - 8, left));
+  let top = Math.round(r.bottom - H);
+  top = Math.max(8, Math.min(window.innerHeight - H - 8, top));
+  ezActEls.stage.style.left = left + "px";
+  ezActEls.stage.style.top = top + "px";
+  const c = ezActEls.chips;
+  const cw = c.offsetWidth || 320, ch = c.offsetHeight || 46;
+  let cl = Math.max(8, Math.min(window.innerWidth - cw - 8, Math.round(r.left + r.width / 2 - cw / 2)));
+  let ct = Math.round(r.top - ch - 10);
+  if (ct < 8) ct = Math.round(r.bottom + 10);
+  c.style.left = cl + "px";
+  c.style.top = ct + "px";
+}
+function ezActShowChips() {
+  const els = ezActBuild(); if (!els) return;
+  if (ez.action) return; /* the stage (with its Stop chip) is up instead */
+  ezActLabels();
+  els.chips.classList.remove("hidden");
+  ezActPlace();
+}
+function ezActHideChips() { if (ezActEls) ezActEls.chips.classList.add("hidden"); }
+
+/* Play an action: voice line FIRST through the existing chain,
+   then the real clip on the stage. */
+function ezPlayAction(name) {
+  const def = EZ_ACT_DEFS[name];
+  if (!def) return false;
+  const els = ezActBuild(); if (!els) return false;
+  ezStopAction(true);
+  ez.action = name;
+  try { ezSpeak(t("ezact_line"), () => { if (ez.awake && !ez.listening) { try { ezListen(ezHeard); } catch { /* ear already busy */ } } }); } catch { /* voice is a bonus */ }
+  const v = els.video;
+  v.loop = !!def.loop;
+  v.muted = true;
+  if (v.getAttribute("src") !== def.file) v.src = def.file;
+  els.stage.classList.remove("hidden");
+  const fab = document.getElementById("ez-fab");
+  if (fab) fab.classList.add("acting");
+  ezActHideChips();
+  ezActPlace();
+  const p = v.play();
+  if (p && p.catch) p.catch(() => { /* blocked autoplay: the voice line still played; the stage stays up with the Stop chip */ });
+  if (name === "wave") { clearTimeout(ezActTimer); ezActTimer = setTimeout(() => ezStopAction(), 6500); }
+  return true;
+}
+function ezStopAction(silent) {
+  clearTimeout(ezActTimer);
+  if (ezActEls) {
+    const v = ezActEls.video;
+    try { v.pause(); } catch { /* already still */ }
+    v.removeAttribute("src");
+    try { v.load(); } catch { /* nothing loaded */ }
+    ezActEls.stage.classList.add("hidden");
+  }
+  const fab = document.getElementById("ez-fab");
+  if (fab) fab.classList.remove("acting");
+  ez.action = null;
+  if (!silent && ez.awake) ezActShowChips();
+}
+window.addEventListener("resize", () => { if (ez.action || (ezActEls && !ezActEls.chips.classList.contains("hidden"))) ezActPlace(); });
+
+/* ----- Trigger (c): the ear + the type bar (both flow through
+   ezHeard). An action word is a command, not conversation; a stop
+   word stops the ACTION first when one is playing — otherwise the
+   original ezHeard runs exactly as before (sleep-stop included). */
+const _ezHeardT32A = ezHeard;
+ezHeard = function (txt) {
+  if (txt) {
+    const act = ezActionIntent(txt);
+    if (act === "stop" && ez.action) { ezStopAction(); return; }
+    if (act && act !== "stop") { ezPlayAction(act); return; }
+  }
+  return _ezHeardT32A(txt);
+};
+
+/* ----- Chips follow wake/sleep. ----- */
+const _ezWakeT32A = ezWake;
+ezWake = function () { _ezWakeT32A(); ezActShowChips(); };
+const _ezSleepT32A = ezSleep;
+ezSleep = function () { ezStopAction(true); ezActHideChips(); _ezSleepT32A(); };
+
+/* ----- Trigger (b): the Board change bar. Matched BEFORE the
+   local draft-edit engine and BEFORE the signed-in brain, so an
+   action command never becomes a draft edit or a paid brain call. */
+const _boardApplyT32A = boardApplyChange;
+boardApplyChange = function (raw) {
+  const act = ezActionIntent(raw);
+  if (act === "stop" && ez.action) { ezStopAction(); return { ok: true, reply: t("ezact_reply_stop") }; }
+  if (act && act !== "stop") { ezPlayAction(act); return { ok: true, reply: t("ezact_reply_" + act) }; }
+  return _boardApplyT32A(raw);
+};
+const _boardSendBrainT32A = boardSendBrain;
+boardSendBrain = async function (root, text) {
+  const act = ezActionIntent(text);
+  if ((act && act !== "stop") || (act === "stop" && ez.action)) {
+    if (act === "stop") ezStopAction(); else ezPlayAction(act);
+    const replyHere = root ? root.querySelector("[data-board-reply]") : null;
+    if (replyHere) replyHere.textContent = "EZ: " + t(act === "stop" ? "ezact_reply_stop" : "ezact_reply_" + act);
+    return;
+  }
+  return _boardSendBrainT32A(root, text);
+};
+
+/* ----- SOUND AUDIT FIX 3: ezSpeak cancel-race mitigation. When
+   the speech queue is busy, cancel first and let the real call
+   land ~60ms later on an empty queue, instead of the same-tick
+   cancel() → speak() pair that iOS/Chrome can silently drop. */
+const _ezSpeakT32A = ezSpeak;
+ezSpeak = function (text, after) {
+  try {
+    if (("speechSynthesis" in window) && (speechSynthesis.speaking || speechSynthesis.pending)) {
+      speechSynthesis.cancel();
+      setTimeout(() => _ezSpeakT32A(text, after), 60);
+      return;
+    }
+  } catch { /* fall through to the direct call */ }
+  _ezSpeakT32A(text, after);
+};
+
+/* ----- SOUND AUDIT FIXES 1+2: gesture primers on EZ himself.
+   Runs alongside theater31's src primer (which stays untouched). */
+let ezT32SpeechWarmed = false;
+{ const fab32 = document.getElementById("ez-fab");
+  if (fab32) fab32.addEventListener("pointerdown", () => {
+    if (!ezT32SpeechWarmed) {
+      ezT32SpeechWarmed = true;
+      try { if ("speechSynthesis" in window) { const w = new SpeechSynthesisUtterance(" "); w.volume = 0; speechSynthesis.speak(w); } } catch { /* no speech on this device */ }
+    }
+    try {
+      const au = (typeof ezGreetEl === "function") ? ezGreetEl() : null;
+      if (au && au.paused && ezGreetFile[LANG] && EZ_GREET_FILES[LANG]) {
+        if (au.getAttribute("src") !== EZ_GREET_FILES[LANG]) au.src = EZ_GREET_FILES[LANG];
+        au.volume = 0;
+        const p = au.play();
+        if (p && p.then) p.then(() => {
+          if (!ez.greetAudio) { try { au.pause(); au.currentTime = 0; } catch { /* done */ } }
+          try { au.volume = 1; } catch { /* done */ }
+        }).catch(() => { try { au.volume = 1; } catch { /* done */ } });
+      }
+    } catch { /* the primer is a bonus, never a blocker */ }
+  });
+}
