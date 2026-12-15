@@ -51,7 +51,15 @@ const FREE_ROUTES = {
   voices: { free: true, kind: "local",
     route: "CosyVoice (local, $0) or Piper ($0)" },
   images: { free: true, kind: "bridge",
-    route: "Grok chat bridge (subscription, $0 extra) or Flux free tier" },
+    route: "Dreamina first (≈120 free credits/day, bridge — no API key), then Magnific free route, Grok chat bridge, Flux free tier" },
+  /* Dreamina (dreamina.capcut.com, ByteDance/CapCut): a BRIDGE tool
+     like Google Flow — no API key exists. ≈120 FREE credits every
+     day for character portraits, photo enhance + upscale and test
+     clips; free outputs are watermarked. FIRST for portraits/photos
+     in every FREE route display (Rodrigo's free-first rule). */
+  dreamina: { free: true, kind: "bridge",
+    route: "Dreamina — ≈120 free credits daily (bridge, no API key); portraits, photo enhance + upscale, test clips; free outputs watermarked",
+    url: "https://dreamina.capcut.com" },
   video:  { free: true, kind: "quota",
     route: "Google Flow daily free credits first, then Hailuo free credits",
     quota: "Google Flow daily free credits", resets: "daily" },
@@ -110,7 +118,7 @@ en: {
   step3_t:"Watch the FREE preview", step3_d:"See the movie as a photo-motion preview before spending anything.",
   step4_t:"Listen & pick voices", step4_d:"Hear every voice first. Your pick locks.",
   step5_t:"Copy-paste build + PDF", step5_d:"Prompts ready for your video tools, plus the script PDF.",
-  generate:"AI Smart — build my package",
+  generate:"Generate the script",
   nav_home:"Home", nav_prompt_editor:"Prompt Editor", nav_result:"Package",
   nav_console:"Production Console", nav_console_short:"Console",
   nav_projects:"My Projects", nav_settings:"Settings",
@@ -272,7 +280,7 @@ en: {
   calc_used:"Plan in use — the Render button follows this plan",
   calc_plan_active:"Budget plan",
   calc_faces_no:"Not included at this budget (cheapest ≈ $1.00/min)",
-  calc_img_free:"Magnific free route",
+  calc_img_free:"Dreamina free (≈120 credits/day) · Magnific free route",
   calc_bridge:"Subscription bridge",
   calc_heroes:"heroes",
   calc_rest:"rest",
@@ -317,7 +325,7 @@ es: {
   step3_t:"Mira la vista previa GRATIS", step3_d:"Ve la película como avance foto-movimiento antes de gastar nada.",
   step4_t:"Escucha y elige voces", step4_d:"Escucha cada voz primero. Tu elección queda bloqueada.",
   step5_t:"Copiar-pegar + PDF", step5_d:"Prompts listos para tus herramientas de video, más el PDF del guion.",
-  generate:"AI Smart — crea mi paquete",
+  generate:"Generar el guion",
   nav_home:"Inicio", nav_prompt_editor:"Editor de Prompts", nav_result:"Paquete",
   nav_console:"Consola de Producción", nav_console_short:"Consola",
   nav_projects:"Mis Proyectos", nav_settings:"Ajustes",
@@ -479,7 +487,7 @@ es: {
   calc_used:"Plan en uso — el botón Renderizar sigue este plan",
   calc_plan_active:"Plan de presupuesto",
   calc_faces_no:"No incluido con este presupuesto (lo más barato ≈ $1.00/min)",
-  calc_img_free:"Ruta gratis de Magnific",
+  calc_img_free:"Dreamina gratis (≈120 créditos/día) · Ruta gratis de Magnific",
   calc_bridge:"Puente de suscripción",
   calc_heroes:"héroes",
   calc_rest:"resto",
@@ -524,7 +532,7 @@ pt: {
   step3_t:"Assista à prévia GRÁTIS", step3_d:"Veja o filme como prévia foto-movimento antes de gastar qualquer coisa.",
   step4_t:"Ouça e escolha as vozes", step4_d:"Ouça cada voz primeiro. Sua escolha fica travada.",
   step5_t:"Copiar-colar + PDF", step5_d:"Prompts prontos para suas ferramentas de vídeo, mais o PDF do roteiro.",
-  generate:"AI Smart — montar meu pacote",
+  generate:"Gerar o roteiro",
   nav_home:"Início", nav_prompt_editor:"Editor de Prompts", nav_result:"Pacote",
   nav_console:"Console de Produção", nav_console_short:"Console",
   nav_projects:"Meus Projetos", nav_settings:"Ajustes",
@@ -686,7 +694,7 @@ pt: {
   calc_used:"Plano em uso — o botão Renderizar segue este plano",
   calc_plan_active:"Plano de orçamento",
   calc_faces_no:"Não incluído neste orçamento (o mais barato ≈ $1.00/min)",
-  calc_img_free:"Rota grátis da Magnific",
+  calc_img_free:"Dreamina grátis (≈120 créditos/dia) · Rota grátis da Magnific",
   calc_bridge:"Ponte de assinatura",
   calc_heroes:"heróis",
   calc_rest:"resto",
@@ -720,6 +728,153 @@ pt: {
   sheet_close:"Fechar",
 }};
 
+/* ==================== theater11 JOURNEY STRINGS ====================
+   Merged into the three dictionaries so every journey string exists
+   in EN/ES/PT like the rest of the app. */
+const I18N_JOURNEY = {
+en: {
+  create_title:"What are you creating?",
+  cat_trailer:"Movie Trailer", cat_short:"Short Film", cat_scene:"Full Movie Scene",
+  cat_animation:"Animation / Cartoon", cat_social:"Social Media Video", cat_ad:"Marketing / Ad",
+  cat_music:"Music Video", cat_explainer:"Explainer / Tutorial", cat_image:"Image / Photo Only",
+  enhance_btn:"Enhance my prompt", save_prompt:"Save prompt", saved_ok:"Saved",
+  enhance_before:"Before — your words", enhance_after:"After — enhanced (you can edit it)",
+  enhance_approve:"Approve — use this", enhance_keep:"Keep mine",
+  enhance_pending_hint:"Approve the enhanced prompt — or keep yours — before anything is generated.",
+  enhanced_ok:"Enhanced prompt approved", sim_note:"Preview build: results are simulated on this phone until you sign in — the live brains plug into these same buttons.",
+  script_title:"Your script", script_sub:"Read every line. Tap any line to fix it — your edits are what gets produced.",
+  script_save:"Save script", script_saved:"Script saved — it lives in the Library",
+  script_continue:"Continue — Free or Paid", script_empty:"No script yet — write an idea on Home and tap Generate the script.",
+  script_dialogue_ph:"Dialogue line…", script_prompts:"Prompts for this shot",
+  back_step:"Back", back_script:"Back to Script", back_route:"Back to Free / Paid", back_cast:"Back to Cast", back_watch:"Back to Watch",
+  route_title:"Free or Paid?", route_sub:"Same script, two roads. Free is ready to go — tap Paid only if you want the best-looking version.",
+  route_free_name:"FREE", route_paid_name:"PAID — Best quality",
+  route_free_look:"Clean draft look, up to 720p, built from short chained clips. Slower (daily free credits), costs nothing.",
+  route_paid_look:"The best-looking version: true 1080p hero shots, premium voices, fastest render.",
+  route_pick_sel:"Selected", route_pick_tap:"Tap to choose",
+  route_cont_free:"Continue — FREE $0", route_cont_paid:"Continue — PAID ≈ {x}",
+  route_badge_free:"FREE $0", route_badge_paid:"PAID ≈ {x}", route_bridge_short:"Subscription bridge",
+  route_days:"about {d} day(s) of free credits", route_watermark:"Free Dreamina pictures carry a small watermark.",
+  route_open_dreamina:"Open Dreamina", route_tools_h:"The tools on this road",
+  cast_ai_pick:"AI Pick — the AI casts for you", cast_ai_on:"AI Pick is ON: any photo you skip, the AI creates for you — free. Your own photos always win.",
+  cast_ai_off:"AI Pick is OFF: production waits for your real photos.",
+  ai_badge:"AI · FREE", ai_by:"Created by AI Pick — free", ai_hd:"HD",
+  upgrade_hd:"Upgrade to high resolution", upgrade_go:"Upgrade — {x}", upgrade_notnow:"Not now", upgraded_ok:"Upgraded to HD",
+  dreamina_t:"Dreamina — free photos first", dreamina_d:"≈120 free credits every day. Character portraits, photo enhance + upscale, test clips. No API key — it opens in the browser.",
+  produce_free:"Produce — FREE $0", produce_paid:"Produce — ≈ {x}",
+  prod_done:"Your movie is ready", watch_btn:"Watch", adjust_btn:"Adjust in the Cut Room",
+  road_prompt:"Prompt", road_script:"Script", road_route:"Free/Paid", road_cast:"Cast", road_produce:"Produce", road_watch:"Watch",
+  road_enhance:"Enhance", road_result:"Result",
+  continue_t:"Continue your movie", continue_step:"You stopped at: {step}", continue_btn:"Continue", continue_ready:"Your movie is ready — watch it",
+  nav_library:"Library", lib_sub:"Everything you create, saved in one place — prompts and scripts never vanish.",
+  lib_scripts:"Saved Scripts & Projects", lib_prompts:"My Saved Prompts",
+  lib_read:"Read", lib_pdf:"Make PDF", lib_share:"Share", lib_use:"Use this prompt", lib_copy:"Copy", lib_view:"View",
+  lib_empty_s:"No scripts yet — generate your first one from Home.", lib_empty_p:"No saved prompts yet — every prompt you create is saved here automatically.",
+  lib_copied:"Copied — paste it anywhere to send it", lib_from:"From", lib_image_badge:"IMAGE",
+  img_title:"Your image", img_sub:"Made from your approved prompt — and already saved to your Library.",
+  img_download:"Download image", img_share:"Share", img_again:"Make another", img_saved:"Saved to your Library",
+  img_create:"Create my image", img_prompt_used:"The prompt that made it",
+  img_free_d:"Dreamina first (≈120 free credits/day), then Flow free credits. $0.00.",
+  img_paid_d:"Your image credits (Magnific) — the sharpest version. The price is shown before anything is spent.",
+  img_price_line:"1 photo ≈ {x} in image credits",
+  step_script_j:"Lock the script", why_script_j:"the words every later step obeys",
+},
+es: {
+  create_title:"¿Qué vas a crear?",
+  cat_trailer:"Tráiler de película", cat_short:"Cortometraje", cat_scene:"Escena de película completa",
+  cat_animation:"Animación / Dibujos", cat_social:"Video para redes sociales", cat_ad:"Marketing / Anuncio",
+  cat_music:"Video musical", cat_explainer:"Explicativo / Tutorial", cat_image:"Solo imagen / foto",
+  enhance_btn:"Mejorar mi prompt", save_prompt:"Guardar prompt", saved_ok:"Guardado",
+  enhance_before:"Antes — tus palabras", enhance_after:"Después — mejorado (puedes editarlo)",
+  enhance_approve:"Aprobar — usar este", enhance_keep:"Quedarme con el mío",
+  enhance_pending_hint:"Aprueba el prompt mejorado — o quédate con el tuyo — antes de generar nada.",
+  enhanced_ok:"Prompt mejorado aprobado", sim_note:"Vista previa: los resultados se simulan en este teléfono hasta que inicies sesión — los cerebros reales se conectan a estos mismos botones.",
+  script_title:"Tu guion", script_sub:"Lee cada línea. Toca cualquier línea para corregirla — tus ediciones son lo que se produce.",
+  script_save:"Guardar guion", script_saved:"Guion guardado — vive en la Biblioteca",
+  script_continue:"Continuar — Gratis o Pagado", script_empty:"Aún no hay guion — escribe una idea en Inicio y toca Generar el guion.",
+  script_dialogue_ph:"Línea de diálogo…", script_prompts:"Prompts de esta toma",
+  back_step:"Atrás", back_script:"Volver al guion", back_route:"Volver a Gratis / Pagado", back_cast:"Volver al reparto", back_watch:"Volver a Ver",
+  route_title:"¿Gratis o Pagado?", route_sub:"El mismo guion, dos caminos. Gratis ya está listo — toca Pagado solo si quieres la versión más bonita.",
+  route_free_name:"GRATIS", route_paid_name:"PAGADO — Mejor calidad",
+  route_free_look:"Aspecto de borrador limpio, hasta 720p, hecho con clips cortos encadenados. Más lento (créditos gratis diarios), cuesta cero.",
+  route_paid_look:"La versión más bonita: tomas héroe en 1080p real, voces premium, render más rápido.",
+  route_pick_sel:"Seleccionado", route_pick_tap:"Toca para elegir",
+  route_cont_free:"Continuar — GRATIS $0", route_cont_paid:"Continuar — PAGADO ≈ {x}",
+  route_badge_free:"GRATIS $0", route_badge_paid:"PAGADO ≈ {x}", route_bridge_short:"Puente de suscripción",
+  route_days:"unos {d} día(s) de créditos gratis", route_watermark:"Las fotos gratis de Dreamina llevan una pequeña marca de agua.",
+  route_open_dreamina:"Abrir Dreamina", route_tools_h:"Las herramientas de este camino",
+  cast_ai_pick:"AI Pick — la IA elige el reparto", cast_ai_on:"AI Pick está ON: la foto que saltes, la IA la crea por ti — gratis. Tus fotos siempre ganan.",
+  cast_ai_off:"AI Pick está OFF: la producción espera tus fotos reales.",
+  ai_badge:"IA · GRATIS", ai_by:"Creado por AI Pick — gratis", ai_hd:"HD",
+  upgrade_hd:"Subir a alta resolución", upgrade_go:"Mejorar — {x}", upgrade_notnow:"Ahora no", upgraded_ok:"Mejorado a HD",
+  dreamina_t:"Dreamina — fotos gratis primero", dreamina_d:"≈120 créditos gratis cada día. Retratos de personajes, mejora de fotos + upscale, clips de prueba. Sin clave API — se abre en el navegador.",
+  produce_free:"Producir — GRATIS $0", produce_paid:"Producir — ≈ {x}",
+  prod_done:"Tu película está lista", watch_btn:"Ver", adjust_btn:"Ajustar en la Sala de Corte",
+  road_prompt:"Prompt", road_script:"Guion", road_route:"Gratis/Pagado", road_cast:"Reparto", road_produce:"Producir", road_watch:"Ver",
+  road_enhance:"Mejorar", road_result:"Resultado",
+  continue_t:"Continúa tu película", continue_step:"Te quedaste en: {step}", continue_btn:"Continuar", continue_ready:"Tu película está lista — mírala",
+  nav_library:"Biblioteca", lib_sub:"Todo lo que creas, guardado en un solo lugar — prompts y guiones nunca se pierden.",
+  lib_scripts:"Guiones y proyectos guardados", lib_prompts:"Mis prompts guardados",
+  lib_read:"Leer", lib_pdf:"Crear PDF", lib_share:"Compartir", lib_use:"Usar este prompt", lib_copy:"Copiar", lib_view:"Ver",
+  lib_empty_s:"Aún no hay guiones — genera el primero desde Inicio.", lib_empty_p:"Aún no hay prompts guardados — cada prompt que creas se guarda aquí automáticamente.",
+  lib_copied:"Copiado — pégalo donde quieras para enviarlo", lib_from:"De", lib_image_badge:"IMAGEN",
+  img_title:"Tu imagen", img_sub:"Hecha desde tu prompt aprobado — y ya guardada en tu Biblioteca.",
+  img_download:"Descargar imagen", img_share:"Compartir", img_again:"Hacer otra", img_saved:"Guardada en tu Biblioteca",
+  img_create:"Crear mi imagen", img_prompt_used:"El prompt que la creó",
+  img_free_d:"Dreamina primero (≈120 créditos gratis/día), luego créditos gratis de Flow. $0.00.",
+  img_paid_d:"Tus créditos de imagen (Magnific) — la versión más nítida. El precio se muestra antes de gastar nada.",
+  img_price_line:"1 foto ≈ {x} en créditos de imagen",
+  step_script_j:"Cerrar el guion", why_script_j:"las palabras que cada paso siguiente obedece",
+},
+pt: {
+  create_title:"O que você vai criar?",
+  cat_trailer:"Trailer de filme", cat_short:"Curta-metragem", cat_scene:"Cena completa de filme",
+  cat_animation:"Animação / Desenho", cat_social:"Vídeo para redes sociais", cat_ad:"Marketing / Anúncio",
+  cat_music:"Clipe musical", cat_explainer:"Explicativo / Tutorial", cat_image:"Somente imagem / foto",
+  enhance_btn:"Melhorar meu prompt", save_prompt:"Salvar prompt", saved_ok:"Salvo",
+  enhance_before:"Antes — suas palavras", enhance_after:"Depois — melhorado (você pode editar)",
+  enhance_approve:"Aprovar — usar este", enhance_keep:"Ficar com o meu",
+  enhance_pending_hint:"Aprove o prompt melhorado — ou fique com o seu — antes de gerar qualquer coisa.",
+  enhanced_ok:"Prompt melhorado aprovado", sim_note:"Prévia: os resultados são simulados neste telefone até você entrar — os cérebros reais se conectam a estes mesmos botões.",
+  script_title:"Seu roteiro", script_sub:"Leia cada linha. Toque em qualquer linha para corrigir — suas edições são o que será produzido.",
+  script_save:"Salvar roteiro", script_saved:"Roteiro salvo — ele fica na Biblioteca",
+  script_continue:"Continuar — Grátis ou Pago", script_empty:"Ainda não há roteiro — escreva uma ideia no Início e toque em Gerar o roteiro.",
+  script_dialogue_ph:"Fala do diálogo…", script_prompts:"Prompts desta cena",
+  back_step:"Voltar", back_script:"Voltar ao roteiro", back_route:"Voltar a Grátis / Pago", back_cast:"Voltar ao elenco", back_watch:"Voltar a Assistir",
+  route_title:"Grátis ou Pago?", route_sub:"O mesmo roteiro, dois caminhos. O grátis já está pronto — toque em Pago só se quiser a versão mais bonita.",
+  route_free_name:"GRÁTIS", route_paid_name:"PAGO — Melhor qualidade",
+  route_free_look:"Visual de rascunho limpo, até 720p, feito de clipes curtos encadeados. Mais lento (créditos grátis diários), custa zero.",
+  route_paid_look:"A versão mais bonita: cenas hero em 1080p real, vozes premium, render mais rápido.",
+  route_pick_sel:"Selecionado", route_pick_tap:"Toque para escolher",
+  route_cont_free:"Continuar — GRÁTIS $0", route_cont_paid:"Continuar — PAGO ≈ {x}",
+  route_badge_free:"GRÁTIS $0", route_badge_paid:"PAGO ≈ {x}", route_bridge_short:"Ponte de assinatura",
+  route_days:"cerca de {d} dia(s) de créditos grátis", route_watermark:"As fotos grátis da Dreamina têm uma pequena marca d'água.",
+  route_open_dreamina:"Abrir Dreamina", route_tools_h:"As ferramentas deste caminho",
+  cast_ai_pick:"AI Pick — a IA monta o elenco", cast_ai_on:"AI Pick está ON: a foto que você pular, a IA cria para você — grátis. Suas fotos sempre vencem.",
+  cast_ai_off:"AI Pick está OFF: a produção espera suas fotos reais.",
+  ai_badge:"IA · GRÁTIS", ai_by:"Criado pelo AI Pick — grátis", ai_hd:"HD",
+  upgrade_hd:"Subir para alta resolução", upgrade_go:"Melhorar — {x}", upgrade_notnow:"Agora não", upgraded_ok:"Melhorado para HD",
+  dreamina_t:"Dreamina — fotos grátis primeiro", dreamina_d:"≈120 créditos grátis todo dia. Retratos de personagens, melhoria de foto + upscale, clipes de teste. Sem chave de API — abre no navegador.",
+  produce_free:"Produzir — GRÁTIS $0", produce_paid:"Produzir — ≈ {x}",
+  prod_done:"Seu filme está pronto", watch_btn:"Assistir", adjust_btn:"Ajustar na Sala de Corte",
+  road_prompt:"Prompt", road_script:"Roteiro", road_route:"Grátis/Pago", road_cast:"Elenco", road_produce:"Produzir", road_watch:"Assistir",
+  road_enhance:"Melhorar", road_result:"Resultado",
+  continue_t:"Continue seu filme", continue_step:"Você parou em: {step}", continue_btn:"Continuar", continue_ready:"Seu filme está pronto — assista",
+  nav_library:"Biblioteca", lib_sub:"Tudo o que você cria, salvo em um só lugar — prompts e roteiros nunca somem.",
+  lib_scripts:"Roteiros e projetos salvos", lib_prompts:"Meus prompts salvos",
+  lib_read:"Ler", lib_pdf:"Criar PDF", lib_share:"Compartilhar", lib_use:"Usar este prompt", lib_copy:"Copiar", lib_view:"Ver",
+  lib_empty_s:"Ainda não há roteiros — gere o primeiro no Início.", lib_empty_p:"Ainda não há prompts salvos — cada prompt que você cria é salvo aqui automaticamente.",
+  lib_copied:"Copiado — cole onde quiser para enviar", lib_from:"De", lib_image_badge:"IMAGEM",
+  img_title:"Sua imagem", img_sub:"Feita a partir do seu prompt aprovado — e já salva na sua Biblioteca.",
+  img_download:"Baixar imagem", img_share:"Compartilhar", img_again:"Fazer outra", img_saved:"Salva na sua Biblioteca",
+  img_create:"Criar minha imagem", img_prompt_used:"O prompt que a criou",
+  img_free_d:"Dreamina primeiro (≈120 créditos grátis/dia), depois créditos grátis do Flow. $0.00.",
+  img_paid_d:"Seus créditos de imagem (Magnific) — a versão mais nítida. O preço aparece antes de gastar qualquer coisa.",
+  img_price_line:"1 foto ≈ {x} em créditos de imagem",
+  step_script_j:"Fechar o roteiro", why_script_j:"as palavras que cada passo seguinte obedece",
+}};
+for (const L of Object.keys(I18N_JOURNEY)) { if (I18N[L]) Object.assign(I18N[L], I18N_JOURNEY[L]); }
+
 let LANG = localStorage.getItem("ad_lang") || "en";
 const t = (k) => (I18N[LANG] && I18N[LANG][k]) || I18N.en[k] || k;
 
@@ -730,15 +885,20 @@ function applyLang() {
   document.documentElement.lang = LANG;
 }
 document.querySelectorAll(".lang-btn").forEach(b =>
-  b.addEventListener("click", () => { LANG = b.dataset.lang; localStorage.setItem("ad_lang", LANG); applyLang(); buildKeysList(); renderBridges(); applyFreeMode(); renderGauges(); renderPrep(); renderChain(); renderCutRoom(); paintTheater(); }));
+  b.addEventListener("click", () => { LANG = b.dataset.lang; localStorage.setItem("ad_lang", LANG); applyLang(); buildKeysList(); renderBridges(); applyFreeMode(); renderGauges(); renderPrep(); renderChain(); renderCutRoom(); paintTheater(); renderCategoryPicker(); renderRoad(); renderContinue(); renderScript(); renderRoute(); renderLibrary(); renderImageResult(); }));
 
 /* ============================ NAV ============================ */
+let currentScreen = "home";
 function go(screen) {
+  currentScreen = screen;
   document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === "screen-" + screen));
-  /* Prep Room and Cut Room belong to the Package flow — keep its tab lit. */
-  const tabFor = (screen === "prep" || screen === "cutroom") ? "result" : screen;
+  /* Script, Route, Prep Room and Cut Room belong to the Package flow —
+     keep its tab lit. The Image result belongs to the Home road. */
+  const tabFor = (screen === "prep" || screen === "cutroom" || screen === "script" || screen === "route") ? "result"
+    : screen === "image" ? "home" : screen;
   document.querySelectorAll(".tab").forEach(tb => tb.classList.toggle("active", tb.dataset.nav === tabFor));
   window.scrollTo({ top: 0 });
+  renderRoad();
 }
 document.querySelectorAll("[data-nav]").forEach(el => el.addEventListener("click", () => go(el.dataset.nav)));
 
@@ -892,64 +1052,29 @@ function renderPackage(pkg, opts = {}) {
   renderChain();
   renderCutRoom();
   renderJobCards();
+  /* theater11 journey hooks: a generated package is persisted (it can
+     never vanish), auto-saved to the Library, cast by AI Pick, and it
+     feeds the Script + Route screens and the road. The built-in
+     sample (opts.sample) does none of this — it is a demo, not his. */
+  if (!opts.sample) {
+    persistCurrentPackage();
+    if (opts.library !== false) saveScriptRecord(pkg);
+    ensureAiCast();
+    renderScript();
+    renderRoute();
+    renderRoad();
+    renderContinue();
+  }
   if (opts.navigate !== false) go("result");
 }
 
-document.getElementById("generate-btn").addEventListener("click", async () => {
-  const status = document.getElementById("generate-status");
-  const idea = document.getElementById("idea-input").value.trim();
-  if (!idea) { status.textContent = t("need_idea"); return; }
-  if (!backendReady()) { status.textContent = t("need_backend"); return; }
-  status.textContent = t("working");
-  try {
-    /* AI Smart chain: DeepSeek drafts → Grok angles → Claude directs/judges.
-       Each call is server-side; the MASTER prompt is prepended there. */
-    const meta = { format: document.getElementById("fmt-select").value,
-                   duration: document.getElementById("dur-select").value,
-                   language: LANG, captions: document.getElementById("captions-toggle").checked };
-    const draft  = await runBrain("deepseek",  "draft_package",  { idea, ...meta });
-    const angles = await runBrain("xai",       "hook_angles",    { idea, draft: draft.text });
-    const final  = await runBrain("anthropic", "direct_package", { idea, draft: draft.text, angles: angles.text, ...meta });
-    /* "This movie will eat": the brain functions return the same
-       cost_usd they log to spend_log — keep it per provider. */
-    lastMovieSpend = { free: false, byProvider: {
-      deepseek: draft.cost_usd || 0, xai: angles.cost_usd || 0, anthropic: final.cost_usd || 0 } };
-    localStorage.setItem("ad_last_movie", JSON.stringify(lastMovieSpend));
-    const total = Object.values(lastMovieSpend.byProvider).reduce((a, b) => a + b, 0);
-    localStorage.setItem("ad_spent_total", String(Number(localStorage.getItem("ad_spent_total") || 0) + total));
-    renderPackage(JSON.parse(final.text));
-    renderGauges();
-    status.textContent = "";
-  } catch (e) { status.textContent = t("key_fail") + " (" + e.message + ")"; }
-});
+document.getElementById("generate-btn").addEventListener("click", () => generateScript("home"));
 
 /* ==================== PROMPT EDITOR ==================== */
 document.getElementById("pe-pull").addEventListener("click", () => {
   document.getElementById("pe-input").value = document.getElementById("idea-input").value;
 });
-document.getElementById("pe-create").addEventListener("click", async () => {
-  const st = document.getElementById("pe-status");
-  const idea = document.getElementById("pe-input").value.trim();
-  if (!idea) { st.textContent = t("need_idea"); return; }
-  if (!backendReady()) { st.textContent = t("need_backend"); return; }
-  st.textContent = t("working");
-  try {
-    const d = await runBrain("deepseek", "prompt_draft", { idea });
-    const g = await runBrain("xai", "prompt_angles", { idea });
-    const w = await runBrain("anthropic", "prompt_judge", { idea, deepseek: d.text, grok: g.text });
-    document.getElementById("pe-drafts").innerHTML =
-      [["DeepSeek", d.text], ["Grok", g.text]].map(([n, x]) =>
-        `<div class="card"><h3>${n}</h3><p class="meta" style="white-space:pre-wrap">${x}</p></div>`).join("");
-    document.getElementById("pe-winner").value = w.text;
-    lastMovieSpend = { free: false, byProvider: {
-      deepseek: d.cost_usd || 0, xai: g.cost_usd || 0, anthropic: w.cost_usd || 0 } };
-    localStorage.setItem("ad_last_movie", JSON.stringify(lastMovieSpend));
-    const peTotal = Object.values(lastMovieSpend.byProvider).reduce((a, b) => a + b, 0);
-    localStorage.setItem("ad_spent_total", String(Number(localStorage.getItem("ad_spent_total") || 0) + peTotal));
-    renderGauges();
-    st.textContent = "";
-  } catch (e) { st.textContent = t("key_fail") + " (" + e.message + ")"; }
-});
+document.getElementById("pe-create").addEventListener("click", () => createBestPrompt());
 document.getElementById("pe-copy").addEventListener("click", async () => {
   await navigator.clipboard.writeText(document.getElementById("pe-winner").value).catch(() => {});
 });
@@ -957,19 +1082,14 @@ document.getElementById("pe-paste-idea").addEventListener("click", () => {
   document.getElementById("idea-input").value = document.getElementById("pe-winner").value;
   go("home");
 });
-document.getElementById("pe-enhance").addEventListener("click", async () => {
-  const box = document.getElementById("pe-winner");
-  if (!backendReady() || !box.value.trim()) return;
-  try { const r = await runBrain("anthropic", "prompt_enhance", { prompt: box.value }); box.value = r.text; } catch {}
-});
+document.getElementById("pe-enhance").addEventListener("click", () => enhanceWinner());
 document.getElementById("pe-build-script").addEventListener("click", () => {
   const prompt = document.getElementById("pe-winner").value.trim();
-  if (!prompt) return;
-  document.getElementById("idea-input").value = prompt;
+  if (!prompt) { document.getElementById("pe-status").textContent = t("need_idea"); return; }
+  if (pePending) { document.getElementById("pe-status").textContent = t("enhance_pending_hint"); return; }
   const banner = document.getElementById("result-banner");
   banner.textContent = t("from_prompt"); banner.classList.remove("hidden");
-  go("home");
-  document.getElementById("generate-btn").click();
+  generateScript("editor");
 });
 
 /* ==================== FREE MODE: JOB CARDS + BRIDGES ==================== */
@@ -1070,15 +1190,20 @@ function renderJobCards() {
     </div>`;
   const rb = document.getElementById("render-btn");
   if (rb) {
-    /* ZERO-RISK GATE: creation stays locked until every required Prep
-       Room photo is Ready or owner-accepted. The reason names them. */
+    /* theater11: this button IS Produce now. The Zero-Risk Gate still
+       guards it — but with AI Pick ON (the default) the AI cast fills
+       every missing photo first, so the gate passes and characters
+       never block. With AI Pick OFF and photos missing, it locks and
+       names them, as before. */
+    ensureAiCast();
     const gate = computeGate();
+    rb.innerHTML = ic("clapper") + " " + esc(produceLabel());
     if (currentPackage && !gate.pass) {
       rb.disabled = true;
       const rs = document.getElementById("render-status");
       if (rs) rs.innerHTML = ic("lock") + " " + esc(t("gate_locked").replace("{names}", gate.blocking.join(", ")));
     }
-    rb.addEventListener("click", () => { document.getElementById("render-status").textContent = t("render_soon"); });
+    rb.addEventListener("click", () => startProduction());
   }
   const sb = document.getElementById("save-btn");
   if (sb) sb.addEventListener("click", openSaveMenu);
@@ -1159,11 +1284,12 @@ function applyFreeMode() {
     const el = document.getElementById(id);
     if (el) el.checked = FREE_MODE;
   }
-  /* FREE MODE replaces the paid buttons with the free path. */
-  document.getElementById("generate-btn").classList.toggle("hidden", FREE_MODE);
+  /* theater11: FREE MODE no longer HIDES the journey buttons — hiding
+     Generate / Create / Enhance is exactly what made the app feel
+     dead (Rodrigo's report). The buttons always work; FREE MODE now
+     only pre-selects the FREE route and prices job cards at $0. The
+     subscription bridges stay available as an extra path. */
   document.getElementById("bridge-aismart").classList.toggle("hidden", !FREE_MODE);
-  document.getElementById("pe-create").classList.toggle("hidden", FREE_MODE);
-  document.getElementById("pe-enhance").classList.toggle("hidden", FREE_MODE);
   document.getElementById("bridge-pe").classList.toggle("hidden", !FREE_MODE);
   renderJobCards();
 }
@@ -1753,12 +1879,16 @@ const $ = (id) => document.getElementById(id);
 
 function buildSteps() {
   const pkg = studioPkg();
-  const steps = [{ icon: "spark", label: t("step_script"), provider: "Claude", why: t("why_script"), cost: 0.06, shot: -1 }];
+  /* theater11: the steps follow the chosen ROUTE. FREE: every line is
+     $0.00 and the providers are the free stack (bridge brains, Flow
+     free credits, CosyVoice). PAID: the AI Pick engines, real cents. */
+  const free = journeyRoute() === "free";
+  const steps = [{ icon: "spark", label: t("step_script"), provider: free ? t("route_bridge_short") : "Claude", why: t("why_script"), cost: free ? 0 : 0.06, shot: -1 }];
   for (const c of (pkg.characters || [])) {
-    if (c && c.name) steps.push({ icon: "mic", label: t("step_voice").replace("{name}", c.name), provider: "MiniMax", why: t("why_voice"), cost: 0.04, shot: -1 });
+    if (c && c.name) steps.push({ icon: "mic", label: t("step_voice").replace("{name}", c.name), provider: free ? "CosyVoice" : "MiniMax", why: t("why_voice"), cost: free ? 0 : 0.04, shot: -1 });
   }
   studioShots().forEach((sh, i) => {
-    steps.push({ icon: "clapper", label: t("step_shot").replace("{n}", i + 1), provider: "ZZAI", why: t("why_shot"), cost: 0.09 + (i % 3) * 0.03, shot: i });
+    steps.push({ icon: "clapper", label: t("step_shot").replace("{n}", i + 1), provider: free ? "Google Flow" : "ZZAI", why: t("why_shot"), cost: free ? 0 : 0.09 + (i % 3) * 0.03, shot: i });
   });
   steps.push({ icon: "music", label: t("step_music"), provider: "Free library", why: t("why_music"), cost: 0, shot: -1 });
   steps.push({ icon: "chat", label: t("step_captions"), provider: "Easy Prompt", why: t("why_captions"), cost: 0, shot: -1 });
@@ -1794,6 +1924,14 @@ function studioControls() {
     studio.mode === "paused" ? t("studio_paused") :
     studio.mode === "done" ? t("studio_done") :
     studio.mode === "stopped" ? t("studio_stopped") : t("console_idle");
+  /* theater11: the finished state offers Watch + Adjust, and the
+     road's last step lights up. */
+  const da = $("console-done-actions");
+  if (da) da.classList.toggle("hidden", studio.mode !== "done");
+  if (studio.mode === "done" && journey.step !== "watch") {
+    journey.step = "watch"; saveJourney(); renderRoad(); renderContinue();
+  }
+  renderConsoleBadge();
 }
 
 /* ----- player ----- */
@@ -1998,7 +2136,7 @@ function startDemo() {
   stopPlayback();
   studio.steps = buildSteps();
   studio.idx = 0; studio.spent = 0; studio.finished = 0; studio.pending = null;
-  studio.planned = Math.max(
+  studio.planned = journeyRoute() === "free" ? 0 : Math.max(
     studio.steps.reduce((a, s) => a + s.cost, 0),
     (loadBudgetPlan() || {}).total || 0);
   studio.mode = "running";
@@ -2570,6 +2708,13 @@ function renderPrep() {
   const summary = document.getElementById("prep-summary");
   const flash = document.getElementById("prep-flash");
   if (flash) flash.innerHTML = prepFlash ? `<div class="banner warn">${esc(prepFlash)}</div>` : "";
+  /* theater11: AI Pick header (toggle + Dreamina free-team card), the
+     AI cast itself, and the Produce bar ride along with every Prep
+     render. ensureAiCast runs BEFORE the gate summary below so the
+     counts already include the AI photos. */
+  renderPrepTop();
+  ensureAiCast();
+  renderPrepProduce();
   if (!wrap || !summary) return;
   if (!currentPackage) {
     summary.innerHTML = "";
@@ -2598,6 +2743,7 @@ function renderPrep() {
       </div>
       <p class="why">${esc(slotWhy(slot))}</p>
       ${asset ? `<img class="thumb" src="${asset.dataUrl}" alt="${esc(slot.name)}">` : ""}
+      ${asset && asset.ai ? aiAssetHTML(asset) : ""}
       ${status === "weak" && asset ? `<ul class="warn-list">${(asset.quality.warnings || []).map(wk => `<li>${t(wk)}</li>`).join("")}</ul>` : ""}
       <div class="row gap wrap">
         <button class="btn ${asset ? "btn-ghost" : "btn-gold"} small" type="button" data-slot-upload="${esc(slot.id)}">${asset ? t("slot_replace") : t("slot_upload")}</button>
@@ -2634,6 +2780,15 @@ function renderPrep() {
   wrap.querySelectorAll("[data-slot-unskip]").forEach(b => b.addEventListener("click", () => {
     const s2 = prepState(); delete s2[b.dataset.slotUnskip];
     setPrepState(s2); refreshPrepUI();
+  }));
+  wrap.querySelectorAll("[data-ai-upgrade]").forEach(b => b.addEventListener("click", () => {
+    aiUpgradeArm = b.dataset.aiUpgrade; renderPrep();
+  }));
+  wrap.querySelectorAll("[data-ai-upgrade-no]").forEach(b => b.addEventListener("click", () => {
+    aiUpgradeArm = null; renderPrep();
+  }));
+  wrap.querySelectorAll("[data-ai-upgrade-go]").forEach(b => b.addEventListener("click", () => {
+    upgradeAiAsset(b.dataset.aiUpgradeGo);
   }));
 }
 
@@ -2980,6 +3135,1402 @@ applyTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "day");
 document.getElementById("theme-toggle").addEventListener("click", () =>
   applyTheme(document.documentElement.dataset.theme === "day" ? "dark" : "day"));
 
+/* ==================== theater11: THE JOURNEY ====================
+   One road through the app, in three flavors:
+     VIDEO:        Prompt → Script → Free/Paid → Cast → Produce → Watch
+     PHOTO:        Prompt → Enhance → Free/Paid → Result
+     PRESENTATION: Prompt → Enhance → Options → Result
+   Everything the owner creates is auto-saved (prompts, scripts,
+   images, decks) into ONE Library. AI Pick (default ON) casts any
+   missing photo for free. In this preview the brains are simulated
+   on-device when nobody is signed in — every button still works;
+   with a session, the real Supabase brain chain runs instead. */
+
+/* Extra icons for the doors / deck (same SVG family). */
+ICONS.phone = '<rect x="7" y="2.8" width="10" height="18.4" rx="2.4"/><path d="M10.8 18.4h2.4"/>';
+ICONS.mega = '<path d="m4 10.6v3l9.5 4.5V6.3L4 10.6Z"/><path d="M13.5 8.4a4.3 4.3 0 0 1 0 7.7"/><path d="M6.6 14.3v3.1a1.9 1.9 0 0 0 3.8 0v-2"/>';
+
+/* Deck/door strings (merged like the journey strings above). */
+const I18N_MORE = {
+en: { door_video:"Video", door_photo:"Photo", door_presentation:"Presentation",
+  deck_continue:"Continue — deck options", deck_options_t:"Design your deck",
+  deck_options_sub:"AI Pick already chose for you — change anything with one tap.",
+  deck_theme:"Theme", deck_layout:"Layout", deck_colors:"Colors", deck_heading:"Heading style", deck_art:"Slide art",
+  deck_theme_orb:"Chrome Orb", deck_theme_porcelain:"Porcelain Day", deck_theme_midnight:"Midnight Cinema",
+  deck_layout_bullets:"Title + bullets", deck_layout_image:"Big image", deck_layout_columns:"Two columns", deck_layout_quote:"Big quote",
+  deck_pal_cyan:"Cyan Chrome", deck_pal_gold:"Gold Night", deck_pal_ocean:"Ocean", deck_pal_rose:"Rose Dusk",
+  deck_h_syne:"Bold Display", deck_h_serif:"Classic Serif", deck_h_mono:"Tech Mono",
+  deck_art_free:"Free art — $0", deck_art_paid:"Paid art — ≈ {x}",
+  deck_art_free_d:"Dreamina free pictures + app art. $0.00.",
+  deck_art_paid_d:"Your image credits, priced per art slide. The price is always shown before anything is spent.",
+  deck_aipick:"AI Pick — for you", deck_build:"Build my deck",
+  deck_title_screen:"Your deck", deck_slide:"Slide", deck_save:"Save deck",
+  deck_saved:"Deck saved — it lives in the Library", deck_pdf:"Make PDF", deck_share:"Share",
+  deck_empty:"No deck yet — start one from Home.", back_options:"Back to Options",
+  lib_deck_badge:"DECK", road_options:"Options" },
+es: { door_video:"Video", door_photo:"Foto", door_presentation:"Presentación",
+  deck_continue:"Continuar — opciones del deck", deck_options_t:"Diseña tu presentación",
+  deck_options_sub:"AI Pick ya eligió por ti — cambia lo que quieras con un toque.",
+  deck_theme:"Tema", deck_layout:"Diseño", deck_colors:"Colores", deck_heading:"Estilo de títulos", deck_art:"Arte de diapositivas",
+  deck_theme_orb:"Chrome Orb", deck_theme_porcelain:"Día Porcelana", deck_theme_midnight:"Cine Medianoche",
+  deck_layout_bullets:"Título + puntos", deck_layout_image:"Imagen grande", deck_layout_columns:"Dos columnas", deck_layout_quote:"Cita grande",
+  deck_pal_cyan:"Cromo Cian", deck_pal_gold:"Noche Dorada", deck_pal_ocean:"Océano", deck_pal_rose:"Atardecer Rosa",
+  deck_h_syne:"Display fuerte", deck_h_serif:"Serif clásica", deck_h_mono:"Mono tech",
+  deck_art_free:"Arte gratis — $0", deck_art_paid:"Arte pagado — ≈ {x}",
+  deck_art_free_d:"Fotos gratis de Dreamina + arte de la app. $0.00.",
+  deck_art_paid_d:"Tus créditos de imagen, con precio por diapositiva con arte. El precio siempre se muestra antes de gastar.",
+  deck_aipick:"AI Pick — para ti", deck_build:"Crear mi presentación",
+  deck_title_screen:"Tu presentación", deck_slide:"Diapositiva", deck_save:"Guardar presentación",
+  deck_saved:"Presentación guardada — vive en la Biblioteca", deck_pdf:"Crear PDF", deck_share:"Compartir",
+  deck_empty:"Aún no hay presentación — empieza una desde Inicio.", back_options:"Volver a Opciones",
+  lib_deck_badge:"DECK", road_options:"Opciones" },
+pt: { door_video:"Vídeo", door_photo:"Foto", door_presentation:"Apresentação",
+  deck_continue:"Continuar — opções do deck", deck_options_t:"Monte sua apresentação",
+  deck_options_sub:"O AI Pick já escolheu por você — mude o que quiser com um toque.",
+  deck_theme:"Tema", deck_layout:"Layout", deck_colors:"Cores", deck_heading:"Estilo dos títulos", deck_art:"Arte dos slides",
+  deck_theme_orb:"Chrome Orb", deck_theme_porcelain:"Dia Porcelana", deck_theme_midnight:"Cinema Meia-noite",
+  deck_layout_bullets:"Título + tópicos", deck_layout_image:"Imagem grande", deck_layout_columns:"Duas colunas", deck_layout_quote:"Citação grande",
+  deck_pal_cyan:"Cromo Ciano", deck_pal_gold:"Noite Dourada", deck_pal_ocean:"Oceano", deck_pal_rose:"Entardecer Rosa",
+  deck_h_syne:"Display forte", deck_h_serif:"Serif clássica", deck_h_mono:"Mono tech",
+  deck_art_free:"Arte grátis — $0", deck_art_paid:"Arte paga — ≈ {x}",
+  deck_art_free_d:"Fotos grátis da Dreamina + arte do app. $0.00.",
+  deck_art_paid_d:"Seus créditos de imagem, com preço por slide com arte. O preço sempre aparece antes de gastar.",
+  deck_aipick:"AI Pick — para você", deck_build:"Criar minha apresentação",
+  deck_title_screen:"Sua apresentação", deck_slide:"Slide", deck_save:"Salvar apresentação",
+  deck_saved:"Apresentação salva — ela fica na Biblioteca", deck_pdf:"Criar PDF", deck_share:"Compartilhar",
+  deck_empty:"Ainda não há apresentação — comece uma no Início.", back_options:"Voltar às Opções",
+  lib_deck_badge:"DECK", road_options:"Opções" }};
+for (const L of Object.keys(I18N_MORE)) { if (I18N[L]) Object.assign(I18N[L], I18N_MORE[L]); }
+
+/* ---------- doors + video categories (Step 0) ---------- */
+const DOORS = [
+  { id: "video", icon: "clapper" },
+  { id: "photo", icon: "image" },
+  { id: "presentation", icon: "film" },
+];
+const CATEGORIES = [
+  { id: "trailer",   icon: "clapper", fmt: "trailer", dur: 30, aspect: "16:9", shot: [3, 4], scenes: [3, 3, 2] },
+  { id: "short",     icon: "film",    fmt: "short",   dur: 60, aspect: "16:9", shot: [4, 6], scenes: [3, 3, 3] },
+  { id: "scene",     icon: "camera",  fmt: "short",   dur: 90, aspect: "16:9", shot: [5, 8], scenes: [4, 4, 3] },
+  { id: "animation", icon: "spark",   fmt: "short",   dur: 30, aspect: "16:9", shot: [3, 4], scenes: [3, 3, 2], style: "animated" },
+  { id: "social",    icon: "phone",   fmt: "short",   dur: 30, aspect: "9:16", shot: [2, 3], scenes: [3, 3, 3] },
+  { id: "ad",        icon: "mega",    fmt: "ad",      dur: 30, aspect: "16:9", shot: [3, 4], scenes: [3, 2, 2] },
+  { id: "music",     icon: "music",   fmt: "short",   dur: 60, aspect: "16:9", shot: [4, 4], scenes: [3, 3, 3] },
+  { id: "explainer", icon: "bulb",    fmt: "short",   dur: 60, aspect: "16:9", shot: [5, 6], scenes: [3, 3, 2] },
+];
+const catDef = () => CATEGORIES.find(c => c.id === journey.category) || CATEGORIES[0];
+
+/* ---------- journey state (persisted — nothing gets lost) ---------- */
+let journey = { step: "prompt", route: null, imgRoute: null, promptFrom: "home",
+  enhancedOk: false, category: "trailer", door: "video" };
+function loadJourney() {
+  try { const j = JSON.parse(localStorage.getItem("ad_journey") || "null"); if (j) journey = Object.assign(journey, j); } catch { /* fresh */ }
+}
+function saveJourney() { try { localStorage.setItem("ad_journey", JSON.stringify(journey)); } catch { /* private mode */ } }
+const door = () => journey.door || "video";
+const journeyMode = () => door() === "photo" ? "photo" : door() === "presentation" ? "deck" : "video";
+const journeyRoute = () => journey.route || "free";
+function hasUserPkg() { try { return !!localStorage.getItem("ad_current_pkg"); } catch { return false; } }
+function persistCurrentPackage() {
+  if (!currentPackage) return;
+  try { localStorage.setItem("ad_current_pkg", JSON.stringify(currentPackage)); } catch { /* quota */ }
+}
+function loadCurrentPackage() {
+  try {
+    const p = JSON.parse(localStorage.getItem("ad_current_pkg") || "null");
+    return (p && p.title && Array.isArray(p.scenes)) ? p : null;
+  } catch { return null; }
+}
+let lastIdeaText = "";
+let lastGenSimulated = false;
+
+/* ---------- money for the PAID road (Budget Calculator rates) ---------- */
+function paidEstimate() {
+  const secs = currentPackage ? movieSeconds() : Number((document.getElementById("dur-select") || {}).value || 30);
+  const budget = (loadBudgetPlan() || {}).budget || 5;
+  const plans = buildPlans(Math.max(budget, 1), Math.max(secs, 5));
+  const bal = plans.find(p => p.id === "balanced") || plans[0];
+  return bal ? bal.total : JOB_ESTIMATES.render[30];
+}
+function safeRoute() {
+  /* studioControls() runs once at script top level, before the journey
+     state declarations below are initialized — never let the badge
+     crash that early pass (it aborted the whole script after a reload
+     once a package was saved). */
+  try { return journeyRoute(); } catch { return "free"; }
+}
+function produceLabel() {
+  return safeRoute() === "free" ? t("produce_free") : t("produce_paid").replace("{x}", money(paidEstimate()));
+}
+function routeBadgeHTML() {
+  return safeRoute() === "free"
+    ? `<span class="route-badge">${ic("check")} ${t("route_badge_free")}</span>`
+    : `<span class="route-badge paid">${ic("money")} ${t("route_badge_paid").replace("{x}", money(paidEstimate()))}</span>`;
+}
+function renderConsoleBadge() {
+  const el = document.getElementById("console-route-badge");
+  if (el) el.innerHTML = hasUserPkg() ? routeBadgeHTML() : "";
+}
+
+/* ---------- the road (step-path bar) ---------- */
+const ROAD_SETS = {
+  video: ["prompt", "script", "route", "cast", "produce", "watch"],
+  photo: ["prompt", "enhance", "route", "result"],
+  deck:  ["prompt", "enhance", "options", "result"],
+};
+const ROAD_ICONS = { prompt: "edit", script: "film", route: "money", cast: "user",
+  produce: "render", watch: "play", enhance: "wand", options: "sliders", result: "check" };
+const ROAD_LABELS = { prompt: "road_prompt", script: "road_script", route: "road_route", cast: "road_cast",
+  produce: "road_produce", watch: "road_watch", enhance: "road_enhance", options: "road_options", result: "road_result" };
+const JOURNEY_SCREENS = ["home", "prompt-editor", "script", "route", "prep", "result", "console", "cutroom", "image", "deck-options", "deck"];
+let homePending = null;   // { original, enhanced } awaiting the owner's OK
+let pePending = false;    // Prompt Editor winner awaiting the owner's OK
+
+function roadStepDone(step) {
+  switch (step) {
+    case "prompt": return Boolean((document.getElementById("idea-input") || {}).value?.trim() || savedPrompts().length || hasUserPkg() || deckState);
+    case "enhance": return journey.enhancedOk === true;
+    case "script": return hasUserPkg();
+    case "route": return journeyMode() === "photo" ? !!journey.imgRoute : !!journey.route;
+    case "cast": return hasUserPkg() && computeGate().pass;
+    case "produce": return studio.finished > 0;
+    case "watch": return studio.mode === "done";
+    case "options": return !!deckState;
+    case "result": return journeyMode() === "photo" ? !!currentImage : !!deckState;
+    default: return false;
+  }
+}
+function roadStepForScreen(s) {
+  switch (s) {
+    case "script": return "script";
+    case "route": return "route";
+    case "prep": return "cast";
+    case "console": return studio.mode === "done" ? "watch" : "produce";
+    case "cutroom": return "watch";
+    case "image": case "deck": return "result";
+    case "deck-options": return "options";
+    case "result": return "script";
+    default: return (journeyMode() !== "video" && (homePending || pePending)) ? "enhance" : "prompt";
+  }
+}
+function stepGo(step) {
+  switch (step) {
+    case "prompt": case "enhance": go("home"); break;
+    case "script": if (currentPackage) go("script"); break;
+    case "route": go("route"); break;
+    case "cast": go("prep"); break;
+    case "produce": go("console"); break;
+    case "watch": go("console"); if (studio.mode === "done") openTheaterFull(); break;
+    case "options": if (deckDraft || deckState) { if (!deckDraft && deckState) deckDraft = deckFromState(); go("deck-options"); } break;
+    case "result": go(journeyMode() === "photo" ? "image" : "deck"); break;
+  }
+}
+function renderRoad() {
+  const bar = document.getElementById("roadbar");
+  if (!bar) return;
+  if (!JOURNEY_SCREENS.includes(currentScreen)) { bar.classList.add("hidden"); return; }
+  bar.classList.remove("hidden");
+  const steps = ROAD_SETS[journeyMode()];
+  const cur = roadStepForScreen(currentScreen);
+  let prevDone = true;
+  bar.innerHTML = steps.map((step, i) => {
+    const done = roadStepDone(step);
+    const isCur = step === cur;
+    const enabled = done || isCur || prevDone;
+    prevDone = done;
+    const cls = isCur ? "current" : done ? "done" : enabled ? "" : "locked";
+    const icon = done && !isCur ? "check" : ROAD_ICONS[step];
+    let sub = "";
+    if (step === "route" && journeyMode() === "video" && journey.route)
+      sub = `<span class="road-sub ${journey.route === "paid" ? "paid" : ""}">${journey.route === "paid" ? money(paidEstimate()) : "$0"}</span>`;
+    if (step === "route" && journeyMode() === "photo" && journey.imgRoute)
+      sub = `<span class="road-sub ${journey.imgRoute === "paid" ? "paid" : ""}">${journey.imgRoute === "paid" ? money(IMG_PAID_COST) : "$0"}</span>`;
+    return `${i ? '<span class="road-link"></span>' : ""}<button type="button" class="road-step ${cls}" data-road="${step}" ${enabled ? "" : "disabled"}>${ic(icon)}<span>${t(ROAD_LABELS[step])}</span>${sub}</button>`;
+  }).join("");
+  bar.querySelectorAll("[data-road]").forEach(b => b.addEventListener("click", () => stepGo(b.dataset.road)));
+}
+
+/* ---------- Continue your movie (Home) ---------- */
+function renderContinue() {
+  const wrap = document.getElementById("continue-card");
+  if (!wrap) return;
+  const mode = journeyMode();
+  const active = hasUserPkg() || deckState || currentImage || journey.step !== "prompt";
+  if (!active) { wrap.innerHTML = ""; return; }
+  const title = mode === "deck" && deckState ? deckState.title
+    : mode === "photo" && currentImage ? currentImage.prompt
+    : currentPackage ? currentPackage.title : "";
+  if (!title) { wrap.innerHTML = ""; return; }
+  const stepName = t(ROAD_LABELS[journey.step] || "road_prompt");
+  const ready = studio.mode === "done" && mode === "video";
+  wrap.innerHTML = `<div class="card continue-card">
+      <h3>${ic("render")} ${t("continue_t")}</h3>
+      <p class="meta"><strong>${esc(String(title).slice(0, 90))}</strong></p>
+      <p class="meta">${ready ? t("continue_ready") : t("continue_step").replace("{step}", stepName)}</p>
+      <div class="row gap"><button class="btn btn-gold small" type="button" id="continue-btn">${ic("arrowR")} ${t("continue_btn")}</button></div>
+    </div>`;
+  const b = document.getElementById("continue-btn");
+  if (b) b.addEventListener("click", () => stepGo(journey.step || "prompt"));
+}
+
+/* ---------- Library: prompts + scripts + images + decks ---------- */
+const slug = (s) => String(s || "file").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "file";
+const hashId = (s) => { let h = 0; const x = String(s || ""); for (let i = 0; i < x.length; i++) h = (h * 31 + x.charCodeAt(i)) | 0; return "id" + Math.abs(h).toString(36); };
+
+function savedPrompts() { try { return JSON.parse(localStorage.getItem("ad_saved_prompts") || "[]"); } catch { return []; } }
+function savePrompt(text, source) {
+  const clean = String(text || "").trim();
+  if (!clean) return;
+  const list = savedPrompts();
+  if (list.some(p => p.text === clean)) return;
+  list.unshift({ id: hashId(clean), text: clean, source: source || "home", ts: Date.now() });
+  try { localStorage.setItem("ad_saved_prompts", JSON.stringify(list.slice(0, 60))); } catch { /* quota */ }
+  renderLibrary();
+}
+function libraryItems() { try { return JSON.parse(localStorage.getItem("ad_library") || "[]"); } catch { return []; } }
+function saveLibraryItem(rec) {
+  const list = libraryItems().filter(r => r.id !== rec.id);
+  list.unshift(rec);
+  try { localStorage.setItem("ad_library", JSON.stringify(list.slice(0, 40))); } catch { /* quota — keep the newest only */
+    try { localStorage.setItem("ad_library", JSON.stringify(list.slice(0, 8))); } catch { /* give up quietly */ } }
+  renderLibrary();
+}
+function saveScriptRecord(pkg) {
+  if (!pkg) return;
+  saveLibraryItem({ kind: "script", id: hashId((pkg.title || "") + "|" + (pkg.logline || "")),
+    title: pkg.title || "", logline: pkg.logline || "", idea: lastIdeaText, pkg,
+    route: journey.route, category: pkg.category || journey.category, ts: Date.now() });
+}
+
+/* ----- a real, minimal PDF writer (no library, no network) ----- */
+function pdfEscape(s) {
+  return String(s ?? "")
+    .replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/—/g, "-").replace(/–/g, "-")
+    .replace(/≈/g, "~").replace(/·/g, "-").replace(/[^\x20-\x7E]/g, "")
+    .replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+}
+function wrapText(s, n) {
+  const words = String(s || "").split(/\s+/).filter(Boolean);
+  const lines = []; let cur = "";
+  for (const w of words) {
+    if ((cur + " " + w).trim().length > n) { if (cur) lines.push(cur); cur = w; }
+    else cur = (cur + " " + w).trim();
+  }
+  if (cur) lines.push(cur);
+  return lines.length ? lines : [""];
+}
+/* pages: [{t, s(size), b(bold), g(gap after)}] laid out top-down. */
+function buildPDF(pages, W, H) {
+  const objs = [];
+  objs[1] = "<< /Type /Catalog /Pages 2 0 R >>";
+  objs[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>";
+  objs[4] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>";
+  const kids = [];
+  pages.forEach((lines, i) => {
+    const pageObj = 5 + i * 2, contObj = 6 + i * 2;
+    kids.push(pageObj + " 0 R");
+    let y = H - 54, stream = "";
+    for (const ln of lines) {
+      const size = ln.s || 12;
+      if (y < 48) break;
+      stream += `BT /${ln.b ? "F2" : "F1"} ${size} Tf 54 ${y.toFixed(1)} Td (${pdfEscape(ln.t)}) Tj ET\n`;
+      y -= size * 1.4 + (ln.g || 3);
+    }
+    objs[pageObj] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${contObj} 0 R >>`;
+    objs[contObj] = `<< /Length ${stream.length} >>\nstream\n${stream}endstream`;
+  });
+  objs[2] = `<< /Type /Pages /Kids [${kids.join(" ")}] /Count ${pages.length} >>`;
+  let pdf = "%PDF-1.4\n"; const offsets = [0];
+  for (let i = 1; i < objs.length; i++) {
+    if (!objs[i]) continue;
+    offsets[i] = pdf.length;
+    pdf += `${i} 0 obj\n${objs[i]}\nendobj\n`;
+  }
+  const xrefAt = pdf.length;
+  pdf += `xref\n0 ${objs.length}\n0000000000 65535 f \n`;
+  for (let i = 1; i < objs.length; i++) pdf += String(offsets[i] || 0).padStart(10, "0") + " 00000 n \n";
+  pdf += `trailer\n<< /Size ${objs.length} /Root 1 0 R >>\nstartxref\n${xrefAt}\n%%EOF`;
+  return new Blob([pdf], { type: "application/pdf" });
+}
+function paginate(lines, H) {
+  const pages = []; let cur = [], used = 54;
+  for (const ln of lines) {
+    const h = (ln.s || 12) * 1.4 + (ln.g || 3);
+    if (used + h > H - 48 && cur.length) { pages.push(cur); cur = []; used = 54; }
+    cur.push(ln); used += h;
+  }
+  if (cur.length || !pages.length) pages.push(cur);
+  return pages;
+}
+function downloadBlob(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+function scriptText(pkg) {
+  const out = [pkg.title || "", pkg.logline || "", ""];
+  for (const c of (pkg.characters || [])) out.push(`${c.name} — ${c.desc || ""}`);
+  if ((pkg.characters || []).length) out.push("");
+  (pkg.beats || []).forEach((b, i) => out.push(`${i + 1}. ${b}`));
+  if ((pkg.beats || []).length) out.push("");
+  for (const sc of (pkg.scenes || [])) {
+    out.push((sc.name || "").toUpperCase());
+    for (const sh of (sc.shots || [])) {
+      out.push(`  [${sh.duration || ""}s] ${sh.action || ""}`);
+      if (sh.dialogue) out.push(`  "${sh.dialogue}"`);
+    }
+    out.push("");
+  }
+  return out.join("\n");
+}
+function makeScriptPDF(rec) {
+  const pkg = rec.pkg || {};
+  const L = [];
+  L.push({ t: pkg.title || "Script", s: 22, b: true, g: 6 });
+  for (const w of wrapText(pkg.logline || "", 78)) L.push({ t: w, s: 12, g: 2 });
+  L.push({ t: "", s: 8, g: 6 });
+  for (const c of (pkg.characters || [])) L.push({ t: `${c.name} - ${c.desc || ""}`, s: 12, g: 3 });
+  if ((pkg.characters || []).length) L.push({ t: "", s: 8, g: 6 });
+  (pkg.beats || []).forEach((b, i) => L.push({ t: `${i + 1}. ${b}`, s: 12, g: 3 }));
+  if ((pkg.beats || []).length) L.push({ t: "", s: 8, g: 6 });
+  for (const sc of (pkg.scenes || [])) {
+    L.push({ t: (sc.name || "").toUpperCase(), s: 14, b: true, g: 5 });
+    for (const sh of (sc.shots || [])) {
+      for (const w of wrapText(`[${sh.duration || ""}s] ${sh.action || ""}`, 84)) L.push({ t: w, s: 11.5, g: 2 });
+      if (sh.dialogue) for (const w of wrapText(`"${sh.dialogue}"`, 84)) L.push({ t: "   " + w, s: 11.5, g: 2 });
+      L.push({ t: "", s: 6, g: 3 });
+    }
+  }
+  downloadBlob(buildPDF(paginate(L, 792), 612, 792), slug(rec.title) + "-script.pdf");
+}
+async function shareText(title, text, statusEl) {
+  try {
+    if (navigator.share) { await navigator.share({ title, text }); return; }
+    throw new Error("no-share");
+  } catch {
+    try { await navigator.clipboard.writeText(text); if (statusEl) statusEl.textContent = t("lib_copied"); } catch { /* clipboard denied */ }
+  }
+}
+
+function renderLibrary() {
+  const sWrap = document.getElementById("library-scripts");
+  const pWrap = document.getElementById("library-prompts");
+  if (!sWrap || !pWrap) return;
+  const items = libraryItems();
+  sWrap.innerHTML = items.length ? "" : `<p class="hint">${t("lib_empty_s")}</p>`;
+  for (const rec of items) {
+    const card = document.createElement("div");
+    card.className = "card lib-card";
+    const date = new Date(rec.ts || Date.now()).toLocaleDateString();
+    if (rec.kind === "script") {
+      card.innerHTML = `<h3>${esc(rec.title || "")}</h3>
+        <p class="meta">${esc(rec.logline || "")}</p>
+        <p class="meta">${date}${rec.route ? " · " + (rec.route === "paid" ? t("route_badge_paid").replace("{x}", "") : t("route_badge_free")) : ""}</p>
+        <div class="row gap">
+          <button class="btn btn-gold small" type="button" data-lib-read="${rec.id}">${ic("film")} ${t("lib_read")}</button>
+          <button class="btn btn-ghost small" type="button" data-lib-pdf="${rec.id}">${ic("save")} ${t("lib_pdf")}</button>
+          <button class="btn btn-ghost small" type="button" data-lib-share="${rec.id}">${ic("share")} ${t("lib_share")}</button>
+          <span class="hint lib-status" data-lib-status="${rec.id}"></span>
+        </div>`;
+    } else if (rec.kind === "image") {
+      card.innerHTML = `<div class="vault-item"><img class="thumb sm" src="${rec.thumb || ""}" alt="">
+        <div class="vmeta"><strong>${esc(String(rec.title || "").slice(0, 60))}</strong> <span class="badge ai">${t("lib_image_badge")}</span>
+        <p class="meta">${date} · ${rec.route === "paid" ? t("route_badge_paid").replace("{x}", "") : t("route_badge_free")}</p></div></div>
+        <div class="row gap">
+          <button class="btn btn-gold small" type="button" data-lib-viewimg="${rec.id}">${ic("image")} ${t("lib_view")}</button>
+          <button class="btn btn-ghost small" type="button" data-lib-dlimg="${rec.id}">${ic("save")} ${t("img_download")}</button>
+          <button class="btn btn-ghost small" type="button" data-lib-share="${rec.id}">${ic("share")} ${t("lib_share")}</button>
+          <span class="hint lib-status" data-lib-status="${rec.id}"></span>
+        </div>`;
+    } else if (rec.kind === "deck") {
+      card.innerHTML = `<h3>${esc(rec.title || "")}</h3>
+        <p class="meta"><span class="badge gold">${t("lib_deck_badge")}</span> ${date} · ${(rec.deck && rec.deck.slides ? rec.deck.slides.length : 0)} ${t("deck_slide")}</p>
+        <div class="row gap">
+          <button class="btn btn-gold small" type="button" data-lib-deck="${rec.id}">${ic("film")} ${t("lib_read")}</button>
+          <button class="btn btn-ghost small" type="button" data-lib-deckpdf="${rec.id}">${ic("save")} ${t("lib_pdf")}</button>
+          <button class="btn btn-ghost small" type="button" data-lib-share="${rec.id}">${ic("share")} ${t("lib_share")}</button>
+          <span class="hint lib-status" data-lib-status="${rec.id}"></span>
+        </div>`;
+    }
+    sWrap.appendChild(card);
+  }
+  const prompts = savedPrompts();
+  pWrap.innerHTML = prompts.length ? "" : `<p class="hint">${t("lib_empty_p")}</p>`;
+  for (const p of prompts) {
+    const card = document.createElement("div");
+    card.className = "card lib-card";
+    card.innerHTML = `<p class="meta">${new Date(p.ts || Date.now()).toLocaleDateString()} · ${t("lib_from")} ${p.source === "editor" ? "Prompt Editor" : "Home"}</p>
+      <p class="lib-text">${esc(p.text)}</p>
+      <div class="row gap">
+        <button class="btn btn-gold small" type="button" data-lib-use="${p.id}">${ic("arrowR")} ${t("lib_use")}</button>
+        <button class="btn btn-ghost small" type="button" data-lib-copy="${p.id}">${ic("copy")} ${t("lib_copy")}</button>
+        <span class="hint lib-status" data-lib-pstatus="${p.id}"></span>
+      </div>`;
+    pWrap.appendChild(card);
+  }
+  const find = (id) => libraryItems().find(r => r.id === id);
+  const statusFor = (id) => sWrap.querySelector(`[data-lib-status="${CSS.escape(id)}"]`);
+  sWrap.querySelectorAll("[data-lib-read]").forEach(b => b.addEventListener("click", () => {
+    const rec = find(b.dataset.libRead); if (!rec || !rec.pkg) return;
+    journey.step = "script"; saveJourney();
+    renderPackage(JSON.parse(JSON.stringify(rec.pkg)), { navigate: false, library: false });
+    go("script");
+  }));
+  sWrap.querySelectorAll("[data-lib-pdf]").forEach(b => b.addEventListener("click", () => {
+    const rec = find(b.dataset.libPdf); if (rec) makeScriptPDF(rec);
+  }));
+  sWrap.querySelectorAll("[data-lib-viewimg]").forEach(b => b.addEventListener("click", () => {
+    const rec = find(b.dataset.libViewimg); if (!rec) return;
+    currentImage = { id: rec.id, prompt: rec.prompt || rec.title || "", route: rec.route || "free", dataUrl: rec.thumb, thumb: rec.thumb, ts: rec.ts };
+    renderImageResult(); go("image");
+  }));
+  sWrap.querySelectorAll("[data-lib-dlimg]").forEach(b => b.addEventListener("click", () => {
+    const rec = find(b.dataset.libDlimg); if (!rec || !rec.thumb) return;
+    const a = document.createElement("a"); a.href = rec.thumb; a.download = slug(rec.title) + ".jpg";
+    document.body.appendChild(a); a.click(); a.remove();
+  }));
+  sWrap.querySelectorAll("[data-lib-deck]").forEach(b => b.addEventListener("click", () => {
+    const rec = find(b.dataset.libDeck); if (!rec || !rec.deck) return;
+    deckState = JSON.parse(JSON.stringify(rec.deck));
+    journey.step = "result"; saveJourney(); renderDeck(); go("deck");
+  }));
+  sWrap.querySelectorAll("[data-lib-deckpdf]").forEach(b => b.addEventListener("click", () => {
+    const rec = find(b.dataset.libDeckpdf); if (rec && rec.deck) makeDeckPDF(rec.deck);
+  }));
+  sWrap.querySelectorAll("[data-lib-share]").forEach(b => b.addEventListener("click", () => {
+    const rec = find(b.dataset.libShare); if (!rec) return;
+    const text = rec.kind === "script" ? scriptText(rec.pkg || {})
+      : rec.kind === "deck" ? deckText(rec.deck || {})
+      : (rec.prompt || rec.title || "");
+    shareText(rec.title || "Easy Prompt", text, statusFor(rec.id));
+  }));
+  pWrap.querySelectorAll("[data-lib-use]").forEach(b => b.addEventListener("click", () => {
+    const p = savedPrompts().find(x => x.id === b.dataset.libUse); if (!p) return;
+    document.getElementById("idea-input").value = p.text;
+    try { localStorage.setItem("ad_idea_draft", p.text); } catch { /* ignore */ }
+    go("home");
+  }));
+  pWrap.querySelectorAll("[data-lib-copy]").forEach(b => b.addEventListener("click", async () => {
+    const p = savedPrompts().find(x => x.id === b.dataset.libCopy); if (!p) return;
+    try { await navigator.clipboard.writeText(p.text); } catch { /* denied */ }
+    const st = pWrap.querySelector(`[data-lib-pstatus="${CSS.escape(p.id)}"]`);
+    if (st) st.textContent = t("lib_copied");
+  }));
+}
+
+/* ---------- Enhance: his words in, the better prompt back, his OK ---------- */
+function enhancePromptText(txt) {
+  const core = String(txt || "").trim().replace(/\s+/g, " ");
+  if (!core) return "";
+  if (core.includes("Easy Prompt enhanced")) return core;
+  const cat = catDef();
+  const noun = t("cat_" + cat.id).toLowerCase();
+  return core + " — Easy Prompt enhanced: a " + noun + " with one clear action per shot, a hook in the first 3 seconds, motivated light and shadow, shallow depth of field, one locked face per character, dialogue that fits each shot (seconds x 2.5 = max words), captions on, " +
+    (cat.aspect === "9:16" ? "vertical 9:16 framing." : "cinematic 16:9 framing.");
+}
+function renderEnhanceCard() {
+  const wrap = document.getElementById("enhance-card");
+  if (!wrap) return;
+  if (!homePending) {
+    wrap.innerHTML = journey.enhancedOk && enhanceApprovedText
+      ? `<div class="card enhance-card"><p class="meta" style="margin:0">${ic("check")} <strong>${t("enhanced_ok")}</strong></p><p class="ba-after" style="margin-top:6px">${esc(enhanceApprovedText)}</p></div>`
+      : "";
+    return;
+  }
+  wrap.innerHTML = `<div class="card enhance-card">
+      <p class="ba-lbl">${t("enhance_before")}</p>
+      <p class="ba-before">${esc(homePending.original)}</p>
+      <p class="ba-lbl">${t("enhance_after")}</p>
+      <textarea id="enhance-after" rows="5">${esc(homePending.enhanced)}</textarea>
+      <p class="hint">${t("enhance_pending_hint")}</p>
+      <div class="row gap wrap">
+        <button class="btn btn-gold small" type="button" id="enhance-approve">${ic("check")} ${t("enhance_approve")}</button>
+        <button class="btn btn-ghost small" type="button" id="enhance-keep">${t("enhance_keep")}</button>
+      </div>
+    </div>`;
+  document.getElementById("enhance-approve").addEventListener("click", () => {
+    const after = document.getElementById("enhance-after").value.trim();
+    if (after) {
+      document.getElementById("idea-input").value = after;
+      try { localStorage.setItem("ad_idea_draft", after); } catch { /* ignore */ }
+      enhanceApprovedText = after;
+      savePrompt(after, "home");
+    }
+    journey.enhancedOk = true; saveJourney();
+    homePending = null;
+    renderEnhanceCard(); renderRoad();
+  });
+  document.getElementById("enhance-keep").addEventListener("click", () => {
+    homePending = null;
+    renderEnhanceCard(); renderRoad();
+  });
+}
+let enhanceApprovedText = "";
+function homeEnhance() {
+  const box = document.getElementById("idea-input");
+  const original = box.value.trim();
+  const status = document.getElementById("generate-status");
+  if (!original) { status.textContent = t("need_idea"); return; }
+  homePending = { original, enhanced: enhancePromptText(original) };
+  status.textContent = "";
+  renderEnhanceCard(); renderRoad();
+  const card = document.getElementById("enhance-card");
+  if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+/* The gate: while an enhanced prompt waits for his OK, nothing generates. */
+function enhanceGateBlocked(statusEl) {
+  if (!homePending) return false;
+  if (statusEl) statusEl.textContent = t("enhance_pending_hint");
+  renderEnhanceCard();
+  const card = document.getElementById("enhance-card");
+  if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+  return true;
+}
+
+/* ---------- Prompt Editor chain (works signed-in or simulated) ---------- */
+async function createBestPrompt() {
+  const st = document.getElementById("pe-status");
+  const idea = document.getElementById("pe-input").value.trim();
+  if (!idea) { st.textContent = t("need_idea"); return; }
+  st.textContent = t("working");
+  savePrompt(idea, "editor");
+  try {
+    if (!session()) throw new Error("sim");
+    const d = await runBrain("deepseek", "prompt_draft", { idea });
+    const g = await runBrain("xai", "prompt_angles", { idea });
+    const w = await runBrain("anthropic", "prompt_judge", { idea, deepseek: d.text, grok: g.text });
+    document.getElementById("pe-drafts").innerHTML =
+      [["DeepSeek", d.text], ["Grok", g.text]].map(([n, x]) =>
+        `<div class="card"><h3>${n}</h3><p class="meta" style="white-space:pre-wrap">${esc(x)}</p></div>`).join("");
+    document.getElementById("pe-winner").value = w.text;
+    lastMovieSpend = { free: false, byProvider: { deepseek: d.cost_usd || 0, xai: g.cost_usd || 0, anthropic: w.cost_usd || 0 } };
+    localStorage.setItem("ad_last_movie", JSON.stringify(lastMovieSpend));
+    renderGauges();
+  } catch {
+    /* Simulated chain: DeepSeek structures it, Grok hooks it, Claude's
+       merge wins — the same three voices, on-device. */
+    const structured = idea.replace(/\s+/g, " ").trim() + " — structured as a single cinematic moment: subject, one action, one emotion, one location, golden motivated light.";
+    const hooky = "OPEN ON THE HOOK: " + idea.replace(/\s+/g, " ").trim() + " — the most surprising frame first, then the story in one breath.";
+    document.getElementById("pe-drafts").innerHTML =
+      [["DeepSeek", structured], ["Grok", hooky]].map(([n, x]) =>
+        `<div class="card"><h3>${n}</h3><p class="meta" style="white-space:pre-wrap">${esc(x)}</p></div>`).join("");
+    document.getElementById("pe-winner").value = enhancePromptText(idea);
+  }
+  pePending = true;
+  renderPeApprove();
+  st.textContent = t("enhance_pending_hint");
+}
+function enhanceWinner() {
+  const box = document.getElementById("pe-winner");
+  if (!box.value.trim()) return;
+  box.value = enhancePromptText(box.value);
+  pePending = true;
+  renderPeApprove();
+  document.getElementById("pe-status").textContent = t("enhance_pending_hint");
+}
+function renderPeApprove() {
+  let btn = document.getElementById("pe-approve");
+  if (!btn) {
+    btn = document.createElement("button");
+    btn.id = "pe-approve"; btn.type = "button"; btn.className = "btn btn-gold small";
+    btn.innerHTML = ic("check") + ' <span data-i18n="enhance_approve"></span>';
+    btn.querySelector("span").textContent = t("enhance_approve");
+    document.getElementById("pe-winner").after(btn);
+    btn.addEventListener("click", () => {
+      pePending = false;
+      savePrompt(document.getElementById("pe-winner").value, "editor");
+      document.getElementById("pe-status").textContent = t("enhanced_ok");
+      renderPeApprove();
+    });
+  }
+  btn.classList.toggle("hidden", !pePending);
+  btn.style.marginTop = "10px";
+}
+
+/* ---------- Step 0: doors + categories ---------- */
+function renderCategoryPicker() {
+  const wrap = document.getElementById("create-picker");
+  if (!wrap) return;
+  const d = door();
+  wrap.innerHTML = `<div class="door-grid">${DOORS.map(dr =>
+    `<button type="button" class="door-card ${d === dr.id ? "sel" : ""}" data-door="${dr.id}">${ic(dr.icon)}<span>${t("door_" + dr.id)}</span></button>`).join("")}</div>` +
+    (d === "video" ? `<div class="create-grid">${CATEGORIES.map(c =>
+      `<button type="button" class="create-card ${journey.category === c.id ? "sel" : ""}" data-cat="${c.id}">${ic(c.icon)}<span>${t("cat_" + c.id)}</span><span class="create-aspect">${c.aspect}</span></button>`).join("")}</div>` : "");
+  wrap.querySelectorAll("[data-door]").forEach(b => b.addEventListener("click", () => {
+    journey.door = b.dataset.door; journey.step = "prompt"; saveJourney();
+    renderCategoryPicker(); renderRoad(); renderContinue();
+  }));
+  wrap.querySelectorAll("[data-cat]").forEach(b => b.addEventListener("click", () => {
+    journey.category = b.dataset.cat; saveJourney();
+    const cat = catDef();
+    const fmt = document.getElementById("fmt-select"); if (fmt) fmt.value = cat.fmt;
+    const dur = document.getElementById("dur-select"); if (dur) dur.value = String(cat.dur);
+    renderCategoryPicker(); renderJobCards();
+  }));
+  const fmtRow = document.getElementById("fmt-row");
+  if (fmtRow) fmtRow.style.display = d === "video" ? "" : "none";
+  const genSpan = document.querySelector("#generate-btn span");
+  if (genSpan) genSpan.textContent = d === "photo" ? t("img_create") : d === "presentation" ? t("deck_continue") : t("generate");
+}
+
+/* ---------- the simulated brain (preview) ----------
+   Deterministic, on-device, shaped by the Step-0 category: shot
+   lengths, scene counts, aspect and style all follow the pick. With
+   a signed-in session the real chain runs instead (generateVideoScript). */
+function deriveTitle(idea) {
+  const STOP = new Set(["the", "and", "with", "that", "this", "from", "into", "about", "una", "que", "los", "las", "para", "com", "uma", "dos", "das", "sobre", "del"]);
+  const words = String(idea || "").replace(/[^\p{L}\p{N} ]/gu, "").split(/\s+/).filter(w => w.length > 2 && !STOP.has(w.toLowerCase()));
+  const tw = words.slice(0, 4).map(w => w.charAt(0).toUpperCase() + w.slice(1));
+  return { title: (tw.join(" ") || "The Moment").toUpperCase(), kw: words[0] || "the moment", words };
+}
+const SIM_LOGLINE = {
+  en: (s) => `One idea, fully staged: "${s}" — a hero, a turn, and a final image nobody forgets.`,
+  es: (s) => `Una idea, puesta en escena por completo: "${s}" — un héroe, un giro y una imagen final que nadie olvida.`,
+  pt: (s) => `Uma ideia, encenada por completo: "${s}" — um herói, uma virada e uma imagem final que ninguém esquece.`,
+};
+function simulatePackage(idea) {
+  const cat = catDef();
+  const clean = String(idea || "").replace(/\s+/g, " ").trim();
+  const snippet = clean.length > 90 ? clean.slice(0, 90) + "…" : clean;
+  const { title, kw } = deriveTitle(clean);
+  const frameTag = cat.aspect === "9:16" ? "vertical 9:16" : "cinematic 16:9";
+  const styleTag = cat.style === "animated" ? "animated cartoon style, " : "";
+  const durAt = (i) => cat.shot[i % cat.shot.length];
+  const mkShot = (action, dialogue, i) => ({
+    duration: durAt(i), action, dialogue: dialogue || "",
+    image_prompt: `${styleTag}${action.charAt(0).toLowerCase() + action.slice(1, 90)}, ${frameTag}, motivated light, shallow depth of field`,
+    video_prompt: "slow push-in, one clear action, locked character face",
+    negative_prompt: "blurry, extra people, extra hands, text, watermark",
+  });
+  const sceneDefs = [
+    { name: `The World of ${kw.charAt(0).toUpperCase() + kw.slice(1)}`, shots: [
+      mkShot(`Wide shot — the world of ${kw} wakes up; one figure steps into frame and owns it.`, "Every story starts with a door.", 0),
+      mkShot("Close on hands, then the face: the decision is made before a word is spoken.", "", 1),
+      mkShot(`The hook lands: something about ${kw} is not what it seemed.`, "You knew this day would come.", 2),
+      mkShot("A detail nobody else notices — she does. The plan changes in her eyes.", "", 3),
+    ]},
+    { name: "The Turn", shots: [
+      mkShot("The turn: a door, a message, an arrival — the plan breaks in one beat.", "", 0),
+      mkShot("Two-shot: the lead and the keeper argue without raising their voices.", "Then we do it my way.", 1),
+      mkShot("Push-in: the spark enters and changes the temperature of the room.", "", 2),
+      mkShot("Silence. One object on the table says everything.", "Look closer.", 3),
+    ]},
+    { name: "The Payoff", shots: [
+      mkShot("The payoff image the whole piece was aiming at — hold it one beat longer.", "Some moments only open once.", 0),
+      mkShot("Final line, final look. Cut to black on the breath.", "", 1),
+      mkShot("One last wide: the world, changed, keeps moving without them.", "", 2),
+    ]},
+  ];
+  const scenes = sceneDefs.map((sd, i) => ({ name: sd.name, shots: sd.shots.slice(0, cat.scenes[i] || 3) }));
+  return {
+    title,
+    logline: (SIM_LOGLINE[LANG] || SIM_LOGLINE.en)(snippet),
+    characters: [
+      { name: "Mara Voss", desc: `The lead — carries ${kw} in her face; quiet, exact, impossible to ignore` },
+      { name: "Old Tomas", desc: "The keeper of the place — few words, all weight" },
+      { name: "The Voice", desc: "V.O. narrator — warm, low, never on screen" },
+    ],
+    beats: ["Hook in the first 3 seconds", `The world of ${kw} is established`, "The turn nobody expects", "The price of the choice", "The payoff image"],
+    scenes,
+    category: cat.id, aspect: cat.aspect,
+  };
+}
+
+/* ---------- Generate: one button, three roads ---------- */
+async function generateScript(from) {
+  if (door() === "photo") return createImageFlow(from);
+  if (door() === "presentation") return deckStart(from);
+  return generateVideoScript(from);
+}
+async function generateVideoScript(from) {
+  const status = document.getElementById("generate-status");
+  let idea = "";
+  if (from === "editor") {
+    if (pePending) { document.getElementById("pe-status").textContent = t("enhance_pending_hint"); return; }
+    idea = document.getElementById("pe-winner").value.trim();
+    if (idea) document.getElementById("idea-input").value = idea;
+  } else {
+    if (enhanceGateBlocked(status)) return;
+    idea = document.getElementById("idea-input").value.trim();
+  }
+  if (!idea) { status.textContent = t("need_idea"); return; }
+  status.textContent = t("working");
+  lastIdeaText = idea;
+  savePrompt(idea, from === "editor" ? "editor" : "home");
+  const meta = { format: document.getElementById("fmt-select").value,
+                 duration: document.getElementById("dur-select").value,
+                 language: LANG, captions: document.getElementById("captions-toggle").checked };
+  let pkg = null;
+  lastGenSimulated = false;
+  try {
+    if (!session()) throw new Error("sim");
+    const draft  = await runBrain("deepseek",  "draft_package",  { idea, ...meta });
+    const angles = await runBrain("xai",       "hook_angles",    { idea, draft: draft.text });
+    const fin    = await runBrain("anthropic", "direct_package", { idea, draft: draft.text, angles: angles.text, ...meta });
+    pkg = JSON.parse(fin.text);
+    lastMovieSpend = { free: false, byProvider: { deepseek: draft.cost_usd || 0, xai: angles.cost_usd || 0, anthropic: fin.cost_usd || 0 } };
+    localStorage.setItem("ad_last_movie", JSON.stringify(lastMovieSpend));
+    const total = Object.values(lastMovieSpend.byProvider).reduce((a, b) => a + b, 0);
+    localStorage.setItem("ad_spent_total", String(Number(localStorage.getItem("ad_spent_total") || 0) + total));
+  } catch {
+    pkg = simulatePackage(idea);
+    lastGenSimulated = true;
+    lastMovieSpend = { free: false, byProvider: {} };
+  }
+  if (!pkg || !pkg.title || !Array.isArray(pkg.scenes)) { pkg = simulatePackage(idea); lastGenSimulated = true; }
+  pkg.category = journey.category;
+  pkg.aspect = catDef().aspect;
+  journey.promptFrom = from === "editor" ? "editor" : "home";
+  journey.step = "script";
+  saveJourney();
+  renderPackage(pkg, { navigate: false });
+  renderGauges();
+  status.textContent = "";
+  go("script");
+}
+
+/* ---------- Script screen: read it, tap a line, fix it ---------- */
+function renderScript() {
+  const body = document.getElementById("script-body");
+  if (!body) return;
+  if (!currentPackage || !hasUserPkg()) { body.innerHTML = `<p class="hint">${t("script_empty")}</p>`; return; }
+  const pkg = currentPackage;
+  const shots = flatShots(pkg);
+  const totalSecs = shots.reduce((a, s) => a + (Number(s.duration) || 0), 0);
+  let n = 0;
+  body.innerHTML = `
+    <div class="script-head">
+      <h2>${esc(pkg.title || "")}</h2>
+      <p class="meta">${esc(pkg.logline || "")}</p>
+      <p class="meta">${(pkg.characters || []).map(c => `<strong>${esc(c.name)}</strong> — ${esc(c.desc || "")}`).join("<br>")}</p>
+      <p class="meta">${routeBadgeHTML()} <span class="badge gold">${esc(t("cat_" + (pkg.category || journey.category)))}</span> <span class="badge">${esc(pkg.aspect || catDef().aspect)}</span> <span class="badge">${shots.length} ${t("chain_shots_lbl")} · ${fmtDur(totalSecs)}</span></p>
+      ${lastGenSimulated ? `<p class="hint">${t("sim_note")}</p>` : ""}
+    </div>
+    ${(pkg.scenes || []).map((sc, si) => `
+      <div class="script-scene"><h3>${esc(sc.name || "")}</h3>
+      ${(sc.shots || []).map((sh, shi) => `
+        <div class="script-shot">
+          <p class="ss-lbl">${t("step_shot").replace("{n}", ++n)} · ${sh.duration || ""}s</p>
+          <textarea data-sa="${si}:${shi}" rows="2">${esc(sh.action || "")}</textarea>
+          <div class="dlg-row">${ic("chat")}<input type="text" data-sd="${si}:${shi}" value="${esc(sh.dialogue || "")}" placeholder="${t("script_dialogue_ph")}"></div>
+          <details class="ss-prompts"><summary>${t("script_prompts")}</summary>
+            <p><span class="lbl">Image</span> ${esc(sh.image_prompt || "")}</p>
+            <p><span class="lbl">Video</span> ${esc(sh.video_prompt || "")}</p>
+            <p><span class="lbl">Negative</span> ${esc(sh.negative_prompt || "")}</p>
+          </details>
+        </div>`).join("")}
+      </div>`).join("")}`;
+  body.querySelectorAll("[data-sa]").forEach(inp => inp.addEventListener("input", () => {
+    const [si, shi] = inp.dataset.sa.split(":").map(Number);
+    if (pkg.scenes[si] && pkg.scenes[si].shots[shi]) pkg.scenes[si].shots[shi].action = inp.value;
+  }));
+  body.querySelectorAll("[data-sd]").forEach(inp => inp.addEventListener("input", () => {
+    const [si, shi] = inp.dataset.sd.split(":").map(Number);
+    if (pkg.scenes[si] && pkg.scenes[si].shots[shi]) pkg.scenes[si].shots[shi].dialogue = inp.value;
+  }));
+}
+
+/* ---------- Free / Paid route screen ---------- */
+function renderRoute() {
+  const body = document.getElementById("route-body");
+  if (!body) return;
+  if (journeyMode() === "photo") { renderRouteImage(body); return; }
+  if (!currentPackage || !hasUserPkg()) { body.innerHTML = `<p class="hint">${t("script_empty")}</p>`; setRouteContinue(); return; }
+  const secs = movieSeconds();
+  const est = paidEstimate();
+  const budget = (loadBudgetPlan() || {}).budget || 5;
+  const plans = buildPlans(Math.max(budget, 1), Math.max(secs, 5));
+  const bal = plans.find(p => p.id === "balanced") || plans[0];
+  const days = Math.ceil(secs / CALC.freeSecsPerDay);
+  const sel = journeyRoute();
+  const line = (a, b) => `<div class="route-line"><span>${esc(a)}</span><strong>${esc(b)}</strong></div>`;
+  body.innerHTML = `
+    <div class="route-card free ${sel === "free" ? "sel" : ""}" data-route-pick="free" role="button" tabindex="0">
+      <div class="route-head"><span class="route-name">${t("route_free_name")}</span><span class="route-price">$0.00</span></div>
+      <p class="route-look">${t("route_free_look")}</p>
+      <label class="field-label">${t("route_tools_h")}</label>
+      <div class="route-lines">
+        ${line(t("cat_image"), t("calc_img_free"))}
+        ${line("Video", FREE_ROUTES.video.route)}
+        ${line("Voices", FREE_ROUTES.voices.route)}
+        ${line("Brains", FREE_ROUTES.brains.route)}
+      </div>
+      <p class="route-look">${t("route_days").replace("{d}", days)} · ${t("route_watermark")}</p>
+      <p style="margin:10px 0 0"><a class="btn btn-ghost small" href="${FREE_ROUTES.dreamina.url}" target="_blank" rel="noopener">${ic("image")} ${t("route_open_dreamina")}</a></p>
+      <div class="route-pick">${ic(sel === "free" ? "check" : "spark")} ${sel === "free" ? t("route_pick_sel") : t("route_pick_tap")}</div>
+    </div>
+    <div class="route-card paid ${sel === "paid" ? "sel" : ""}" data-route-pick="paid" role="button" tabindex="0">
+      <div class="route-head"><span class="route-name">${t("route_paid_name")}</span><span class="route-price">≈ ${money(est)}</span></div>
+      <p class="route-look">${t("route_paid_look")}</p>
+      <label class="field-label">${t("route_tools_h")}</label>
+      <div class="route-lines">
+        ${(bal ? bal.lines : []).map(l => line(l.detail, money(l.cost))).join("")}
+        ${line(t("calc_plan_balanced") || "Balanced — AI Pick", money(est))}
+      </div>
+      <div class="route-pick">${ic(sel === "paid" ? "check" : "spark")} ${sel === "paid" ? t("route_pick_sel") : t("route_pick_tap")}</div>
+    </div>`;
+  body.querySelectorAll("[data-route-pick]").forEach(c => c.addEventListener("click", () => {
+    journey.route = c.dataset.routePick; saveJourney();
+    renderRoute(); renderRoad(); renderConsoleBadge(); renderPrepProduce();
+  }));
+  setRouteContinue();
+}
+function renderRouteImage(body) {
+  const sel = journey.imgRoute || "free";
+  const line = (a, b) => `<div class="route-line"><span>${esc(a)}</span><strong>${esc(b)}</strong></div>`;
+  body.innerHTML = `
+    <div class="route-card free ${sel === "free" ? "sel" : ""}" data-imgroute-pick="free" role="button" tabindex="0">
+      <div class="route-head"><span class="route-name">${t("route_free_name")}</span><span class="route-price">$0.00</span></div>
+      <p class="route-look">${t("img_free_d")}</p>
+      <div class="route-lines">
+        ${line(t("cat_image"), t("calc_img_free"))}
+        ${line("Dreamina", "≈120 free credits/day")}
+      </div>
+      <p class="route-look">${t("route_watermark")}</p>
+      <p style="margin:10px 0 0"><a class="btn btn-ghost small" href="${FREE_ROUTES.dreamina.url}" target="_blank" rel="noopener">${ic("image")} ${t("route_open_dreamina")}</a></p>
+      <div class="route-pick">${ic(sel === "free" ? "check" : "spark")} ${sel === "free" ? t("route_pick_sel") : t("route_pick_tap")}</div>
+    </div>
+    <div class="route-card paid ${sel === "paid" ? "sel" : ""}" data-imgroute-pick="paid" role="button" tabindex="0">
+      <div class="route-head"><span class="route-name">${t("route_paid_name")}</span><span class="route-price">≈ ${money(IMG_PAID_COST)}</span></div>
+      <p class="route-look">${t("img_paid_d")}</p>
+      <div class="route-lines">${line("Magnific", t("img_price_line").replace("{x}", money(IMG_PAID_COST)))}</div>
+      <div class="route-pick">${ic(sel === "paid" ? "check" : "spark")} ${sel === "paid" ? t("route_pick_sel") : t("route_pick_tap")}</div>
+    </div>`;
+  body.querySelectorAll("[data-imgroute-pick]").forEach(c => c.addEventListener("click", () => {
+    journey.imgRoute = c.dataset.imgroutePick; saveJourney();
+    renderRoute(); renderRoad();
+  }));
+  setRouteContinue();
+}
+function setRouteContinue() {
+  const lbl = document.getElementById("route-continue-label");
+  if (!lbl) return;
+  if (journeyMode() === "photo") {
+    const free = (journey.imgRoute || "free") === "free";
+    lbl.textContent = t("img_create") + (free ? " — $0.00" : " — ≈ " + money(IMG_PAID_COST));
+    return;
+  }
+  lbl.textContent = journeyRoute() === "paid"
+    ? t("route_cont_paid").replace("{x}", money(paidEstimate()))
+    : t("route_cont_free");
+}
+
+/* ---------- AI art (free, on-device, app style) ---------- */
+function rngFrom(seed) {
+  let h = 2166136261;
+  const s = String(seed || "seed");
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return function () {
+    h = Math.imul(h ^ (h >>> 15), 2246822507);
+    h = Math.imul(h ^ (h >>> 13), 3266489909);
+    return ((h ^= h >>> 16) >>> 0) / 4294967296;
+  };
+}
+/* A generated placeholder in the app's own language: black chrome,
+   one cyan glow, a motif per kind. HD adds particles + a rim light —
+   visibly finer, still $0 in this preview (the paid button exists to
+   show the price first, per Rodrigo's image rule). */
+function aiArtCanvas({ kind, seed, w, h, hd }) {
+  const cv = document.createElement("canvas");
+  cv.width = w; cv.height = h;
+  const x = cv.getContext("2d");
+  const rnd = rngFrom(seed);
+  const hues = [208, 222, 262, 18, 336, 190];
+  const hue = hues[Math.floor(rnd() * hues.length)];
+  const g = x.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, `hsl(${hue},48%,${hd ? 16 : 12}%)`);
+  g.addColorStop(0.55, `hsl(${hue + 24},42%,24%)`);
+  g.addColorStop(1, "#04060a");
+  x.fillStyle = g; x.fillRect(0, 0, w, h);
+  const gx = w * (0.3 + rnd() * 0.4), gy = h * 0.3;
+  const glow = x.createRadialGradient(gx, gy, 4, gx, gy, w * 0.55);
+  glow.addColorStop(0, "rgba(53,196,255,.5)");
+  glow.addColorStop(1, "rgba(53,196,255,0)");
+  x.fillStyle = glow; x.fillRect(0, 0, w, h);
+  if (hd) {
+    x.fillStyle = "rgba(255,255,255,.5)";
+    for (let i = 0; i < 90; i++) { const r = rnd() * 1.6 + 0.4; x.beginPath(); x.arc(rnd() * w, rnd() * h * 0.7, r, 0, 7); x.fill(); }
+  }
+  const cx = w / 2;
+  if (kind === "character") {
+    const headR = w * 0.16, headY = h * 0.38;
+    const rim = x.createRadialGradient(cx - headR * 0.4, headY - headR * 0.4, headR * 0.2, cx, headY, headR * 1.6);
+    rim.addColorStop(0, "#e8eef5"); rim.addColorStop(0.55, "#8d99a8"); rim.addColorStop(1, "#14181f");
+    x.fillStyle = rim;
+    x.beginPath(); x.arc(cx, headY, headR, 0, 7); x.fill();
+    x.beginPath(); x.ellipse(cx, h * 0.86, w * 0.3, h * 0.24, 0, Math.PI, 0); x.fill();
+    x.fillStyle = "rgba(53,196,255,.9)";
+    x.beginPath(); x.moveTo(cx - headR * 0.28, headY - headR * 0.34);
+    x.lineTo(cx + headR * 0.42, headY); x.lineTo(cx - headR * 0.28, headY + headR * 0.34); x.closePath(); x.fill();
+  } else if (kind === "place" || kind === "image") {
+    const horizon = h * 0.62;
+    x.fillStyle = "rgba(255,214,150,.92)";
+    x.beginPath(); x.arc(w * (0.3 + rnd() * 0.4), h * 0.3, w * 0.055, 0, 7); x.fill();
+    x.fillStyle = "rgba(4,6,10,.85)";
+    let bx = 0;
+    while (bx < w) { const bw = w * (0.06 + rnd() * 0.1), bh = h * (0.1 + rnd() * 0.22); x.fillRect(bx, horizon - bh, bw, bh); bx += bw + w * 0.015; }
+    x.fillRect(0, horizon, w, h - horizon);
+    x.fillStyle = "rgba(53,196,255,.16)"; x.fillRect(0, horizon, w, 3);
+    x.beginPath(); x.moveTo(0, h); x.lineTo(w * 0.3, horizon + 4); x.lineTo(w * 0.52, h); x.closePath();
+    x.fillStyle = "rgba(10,14,20,.9)"; x.fill();
+    x.beginPath(); x.moveTo(w * 0.42, h); x.lineTo(w * 0.74, horizon + 4); x.lineTo(w, h); x.closePath(); x.fill();
+  } else {
+    const s = Math.min(w, h) * 0.44, x0 = cx - s / 2, y0 = h / 2 - s / 2;
+    const metal = x.createLinearGradient(x0, y0, x0 + s, y0 + s);
+    metal.addColorStop(0, "#eef2f6"); metal.addColorStop(0.5, "#98a3b1"); metal.addColorStop(1, "#2b3038");
+    x.fillStyle = metal;
+    x.beginPath(); x.roundRect(x0, y0, s, s, s * 0.18); x.fill();
+    x.fillStyle = "#0a0d11";
+    x.font = `800 ${s * 0.52}px Syne, sans-serif`;
+    x.textAlign = "center"; x.textBaseline = "middle";
+    x.fillText(String(seed || "P").replace(/^.*\|/, "").charAt(0).toUpperCase() || "P", cx, h / 2 + s * 0.03);
+  }
+  if (hd) {
+    x.strokeStyle = "rgba(53,196,255,.55)"; x.lineWidth = Math.max(2, w * 0.006);
+    x.strokeRect(x.lineWidth, x.lineWidth, w - x.lineWidth * 2, h - x.lineWidth * 2);
+  }
+  return cv;
+}
+function downscaleCanvas(cv, maxDim) {
+  const s = Math.min(1, maxDim / Math.max(cv.width, cv.height));
+  const out = document.createElement("canvas");
+  out.width = Math.max(1, Math.round(cv.width * s));
+  out.height = Math.max(1, Math.round(cv.height * s));
+  out.getContext("2d").drawImage(cv, 0, 0, out.width, out.height);
+  return out.toDataURL("image/jpeg", 0.82);
+}
+
+/* ---------- AI Pick cast: characters never block ---------- */
+const AI_UPGRADE_COST = { character: 0.65, place: 0.45, prop: 0.35 };
+let aiUpgradeArm = null;
+function aiPickOn() { try { return localStorage.getItem("ad_ai_pick") !== "0"; } catch { return true; } }
+function makeAiAsset(slot) {
+  const seed = slot.id + "|" + slot.name;
+  const cv = aiArtCanvas({ kind: slot.kind, seed, w: slot.kind === "character" ? 512 : 640, h: slot.kind === "character" ? 640 : 400, hd: false });
+  return { id: "ai" + Date.now().toString(36) + Math.floor(Math.random() * 9999),
+    name: slot.name, kind: slot.kind, seed, dataUrl: downscaleCanvas(cv, 640),
+    ai: true, hd: false, quality: { verdict: "ready", warnings: [] } };
+}
+function ensureAiCast() {
+  if (!currentPackage || !aiPickOn()) return;
+  const st = prepState();
+  let changed = false;
+  for (const slot of analyzePackage(currentPackage)) {
+    const link = st[slot.id] || {};
+    if (link.skipped) continue;
+    if (link.assetId && vaultAsset(link.assetId)) continue;
+    const list = vaultAssets();
+    const a = makeAiAsset(slot);
+    list.push(a);
+    if (!saveVaultAssets(list)) return;
+    st[slot.id] = { assetId: a.id };
+    changed = true;
+  }
+  if (changed) setPrepState(st);
+}
+function aiAssetHTML(asset) {
+  const cost = AI_UPGRADE_COST[asset.kind] || 0.5;
+  if (asset.hd) return `<p class="meta" style="margin-top:8px">${ic("spark")} ${t("ai_by")} <span class="badge ok">${t("ai_hd")} · ${t("upgraded_ok")}</span></p>`;
+  if (aiUpgradeArm === asset.id) return `<p class="meta" style="margin-top:8px">${ic("spark")} ${t("ai_by")}</p>
+    <div class="ai-upgrade-row">
+      <button class="btn btn-gold small" type="button" data-ai-upgrade-go="${asset.id}">${ic("image")} ${t("upgrade_go").replace("{x}", money(cost))}</button>
+      <button class="btn btn-ghost small" type="button" data-ai-upgrade-no="1">${t("upgrade_notnow")}</button>
+    </div>`;
+  return `<p class="meta" style="margin-top:8px">${ic("spark")} ${t("ai_by")} <span class="badge ai">${t("ai_badge")}</span></p>
+    <div class="ai-upgrade-row">
+      <button class="btn btn-ghost small" type="button" data-ai-upgrade="${asset.id}">${ic("image")} ${t("upgrade_hd")} — ${money(cost)}</button>
+    </div>`;
+}
+function upgradeAiAsset(id) {
+  const list = vaultAssets();
+  const a = list.find(v => v.id === id);
+  if (!a) return;
+  const cv = aiArtCanvas({ kind: a.kind, seed: a.seed || (a.kind + "|" + a.name), w: 1024, h: a.kind === "character" ? 1280 : 800, hd: true });
+  a.dataUrl = downscaleCanvas(cv, 1024);
+  a.hd = true;
+  saveVaultAssets(list);
+  aiUpgradeArm = null;
+  refreshPrepUI();
+}
+function renderPrepTop() {
+  const el = document.getElementById("prep-top");
+  if (!el) return;
+  if (!currentPackage) { el.innerHTML = ""; return; }
+  const on = aiPickOn();
+  el.innerHTML = `
+    <div class="card aipick-card">
+      <h3>${ic("spark")} ${t("cast_ai_pick")}</h3>
+      <label class="toggle-row">
+        <input type="checkbox" id="aipick-toggle" ${on ? "checked" : ""}>
+        <span>${on ? t("cast_ai_on") : t("cast_ai_off")}</span>
+      </label>
+    </div>
+    <div class="card dreamina-card">
+      <h3>${ic("image")} ${t("dreamina_t")}</h3>
+      <p class="meta">${t("dreamina_d")}</p>
+      <p class="meta">${t("route_watermark")}</p>
+      <div class="row gap"><a class="btn btn-ghost small" href="${FREE_ROUTES.dreamina.url}" target="_blank" rel="noopener">${ic("arrowR")} ${t("route_open_dreamina")}</a></div>
+    </div>`;
+  const tg = document.getElementById("aipick-toggle");
+  if (tg) tg.addEventListener("change", () => {
+    try { localStorage.setItem("ad_ai_pick", tg.checked ? "1" : "0"); } catch { /* ignore */ }
+    if (tg.checked) ensureAiCast();
+    refreshPrepUI();
+  });
+}
+function renderPrepProduce() {
+  const el = document.getElementById("prep-produce");
+  if (!el) return;
+  if (!currentPackage) { el.innerHTML = ""; return; }
+  const gate = computeGate();
+  el.innerHTML = `<div class="prep-produce">
+      <p class="meta" style="margin-bottom:8px">${routeBadgeHTML()}</p>
+      <button class="btn btn-gold big" type="button" id="prep-produce-btn" ${gate.pass ? "" : "disabled"}>${ic("render")} ${esc(produceLabel())}</button>
+      ${gate.pass ? "" : `<p class="hint" style="margin-top:8px">${ic("lock")} ${esc(t("gate_locked").replace("{names}", gate.blocking.join(", ")))}</p>`}
+    </div>`;
+  const b = document.getElementById("prep-produce-btn");
+  if (b) b.addEventListener("click", () => startProduction());
+}
+function startProduction() {
+  if (!currentPackage) { go("home"); return; }
+  journey.step = "produce";
+  saveJourney(); renderRoad();
+  go("console");
+  startDemo();
+}
+
+/* ---------- PHOTO road ---------- */
+const IMG_PAID_COST = 0.65;
+let currentImage = null;
+function createImageFlow() {
+  const status = document.getElementById("generate-status");
+  if (enhanceGateBlocked(status)) return;
+  const idea = document.getElementById("idea-input").value.trim();
+  if (!idea) { status.textContent = t("need_idea"); return; }
+  lastIdeaText = idea;
+  savePrompt(idea, "home");
+  journey.step = "route"; saveJourney();
+  renderRoute(); go("route");
+}
+function makeImage() {
+  const prompt = document.getElementById("idea-input").value.trim() || lastIdeaText;
+  const paid = (journey.imgRoute || "free") === "paid";
+  const cv = aiArtCanvas({ kind: "image", seed: prompt, w: 1024, h: 1024, hd: paid });
+  currentImage = { id: hashId(prompt + "|" + Date.now()), prompt, route: journey.imgRoute || "free",
+    dataUrl: cv.toDataURL("image/jpeg", 0.88), thumb: downscaleCanvas(cv, 560), ts: Date.now() };
+  saveLibraryItem({ kind: "image", id: currentImage.id, title: prompt.slice(0, 80), prompt,
+    thumb: currentImage.thumb, route: currentImage.route, ts: currentImage.ts });
+  journey.step = "result"; saveJourney();
+  renderImageResult(); renderRoad(); go("image");
+}
+function renderImageResult() {
+  const body = document.getElementById("image-body");
+  if (!body) return;
+  if (!currentImage) { body.innerHTML = `<p class="hint">${t("deck_empty")}</p>`; return; }
+  body.innerHTML = `<img class="image-result" src="${currentImage.dataUrl || currentImage.thumb}" alt="">
+    <div class="card" style="margin-top:12px">
+      <label class="field-label" style="margin-top:0">${t("img_prompt_used")}</label>
+      <p class="image-prompt-used">${esc(currentImage.prompt || "")}</p>
+      <p class="meta">${currentImage.route === "paid" ? t("route_badge_paid").replace("{x}", money(IMG_PAID_COST)) : t("route_badge_free")} · ${t("img_saved")}</p>
+    </div>`;
+}
+
+/* ---------- PRESENTATION road ---------- */
+const DECK_THEMES = {
+  orb:       { bg: "#0a0d12", fg: "#f4f7fb", accent: "#35c4ff" },
+  porcelain: { bg: "#eef1f5", fg: "#12151a", accent: "#0878ad" },
+  midnight:  { bg: "#131022", fg: "#f3e9d2", accent: "#d8a94e" },
+};
+const DECK_PALS = { cyan: "#35c4ff", gold: "#d8a94e", ocean: "#3ec6e0", rose: "#ff7d9c" };
+const DECK_FONTS = { syne: "'Syne',sans-serif", serif: "Georgia,'Times New Roman',serif", mono: "'JetBrains Mono',monospace" };
+let deckDraft = null;
+let deckState = null;
+const DECK_T = {
+  en: { problem: "The Problem", idea: "The Idea", how: "How It Works", proof: "The Proof", offer: "The Offer", next: "The Next Step",
+    b_problem: ["What is broken today", "What it costs to leave it broken", "Why now is the moment"],
+    b_idea: ["In one sentence: {s}", "Why this, why us", "The difference nobody else offers"],
+    b_how: ["Step 1 — start simple", "Step 2 — prove it fast", "Step 3 — scale what works"],
+    b_proof: ["Real numbers, real people", "Before / after", "What the first users say"],
+    b_offer: ["What you get", "What it costs", "The guarantee"],
+    b_next: ["One clear ask", "One date", "One owner"] },
+  es: { problem: "El problema", idea: "La idea", how: "Cómo funciona", proof: "La prueba", offer: "La oferta", next: "El siguiente paso",
+    b_problem: ["Qué está roto hoy", "Lo que cuesta dejarlo roto", "Por qué ahora es el momento"],
+    b_idea: ["En una frase: {s}", "Por qué esto, por qué nosotros", "La diferencia que nadie más ofrece"],
+    b_how: ["Paso 1 — empezar simple", "Paso 2 — probarlo rápido", "Paso 3 — escalar lo que funciona"],
+    b_proof: ["Números reales, gente real", "Antes / después", "Lo que dicen los primeros usuarios"],
+    b_offer: ["Lo que recibes", "Lo que cuesta", "La garantía"],
+    b_next: ["Una petición clara", "Una fecha", "Un responsable"] },
+  pt: { problem: "O problema", idea: "A ideia", how: "Como funciona", proof: "A prova", offer: "A oferta", next: "O próximo passo",
+    b_problem: ["O que está quebrado hoje", "O que custa deixar quebrado", "Por que agora é o momento"],
+    b_idea: ["Em uma frase: {s}", "Por que isto, por que nós", "A diferença que ninguém mais oferece"],
+    b_how: ["Passo 1 — começar simples", "Passo 2 — provar rápido", "Passo 3 — escalar o que funciona"],
+    b_proof: ["Números reais, pessoas reais", "Antes / depois", "O que os primeiros usuários dizem"],
+    b_offer: ["O que você recebe", "O que custa", "A garantia"],
+    b_next: ["Um pedido claro", "Uma data", "Um responsável"] },
+};
+function simulateDeck(idea) {
+  const clean = String(idea || "").replace(/\s+/g, " ").trim();
+  const snippet = clean.length > 110 ? clean.slice(0, 110) + "…" : clean;
+  const { title } = deriveTitle(clean);
+  const T = DECK_T[LANG] || DECK_T.en;
+  const fill = (arr) => arr.map(b => b.replace("{s}", snippet));
+  return {
+    title, ideaSnippet: snippet,
+    slides: [
+      { heading: title, bullets: [snippet] },
+      { heading: T.problem, bullets: fill(T.b_problem) },
+      { heading: T.idea, bullets: fill(T.b_idea) },
+      { heading: T.how, bullets: fill(T.b_how) },
+      { heading: T.proof, bullets: fill(T.b_proof) },
+      { heading: T.offer, bullets: fill(T.b_offer) },
+      { heading: T.next, bullets: fill(T.b_next) },
+    ],
+  };
+}
+function aiDeckOptions(idea) {
+  const low = String(idea || "").toLowerCase();
+  let theme = "orb", colors = "cyan", heading = "syne";
+  if (/wedding|love|romance|boda|amor|casamento/.test(low)) { theme = "porcelain"; colors = "rose"; }
+  else if (/money|invest|business|negocio|dinero|negócio|dinheiro|salon|beauty/.test(low)) { theme = "midnight"; colors = "gold"; }
+  else if (/ocean|beach|travel|viaje|praia|playa/.test(low)) { colors = "ocean"; }
+  if (/tech|code|software|app/.test(low)) heading = "mono";
+  else if (/law|legal|classic|historia|history|história/.test(low)) heading = "serif";
+  return { theme, layout: "bullets", colors, heading, art: "free" };
+}
+function deckArtCostFor(d) {
+  if (!d || !d.options) return 0;
+  const artSlides = d.options.layout === "image" ? d.slides.length : 1;
+  return r2(0.65 * artSlides);
+}
+function deckStart() {
+  const status = document.getElementById("generate-status");
+  if (enhanceGateBlocked(status)) return;
+  const idea = document.getElementById("idea-input").value.trim();
+  if (!idea) { status.textContent = t("need_idea"); return; }
+  lastIdeaText = idea;
+  savePrompt(idea, "home");
+  deckDraft = simulateDeck(idea);
+  deckDraft.options = aiDeckOptions(idea);
+  deckDraft.ai = { ...deckDraft.options };
+  journey.step = "options"; saveJourney();
+  renderDeckOptions(); go("deck-options");
+}
+function deckFromState() {
+  return { title: deckState.title, ideaSnippet: deckState.ideaSnippet || "", slides: deckState.slides,
+    options: { ...deckState.options }, ai: deckState.ai || { ...deckState.options } };
+}
+function renderDeckOptions() {
+  const body = document.getElementById("deck-options-body");
+  if (!body) return;
+  if (!deckDraft) { body.innerHTML = `<p class="hint">${t("deck_empty")}</p>`; return; }
+  const o = deckDraft.options, ai = deckDraft.ai || {};
+  const groups = [
+    { id: "theme", title: t("deck_theme"), opts: [
+      { v: "orb", label: t("deck_theme_orb"), chip: "linear-gradient(160deg,#23272e,#05070a)" },
+      { v: "porcelain", label: t("deck_theme_porcelain"), chip: "linear-gradient(160deg,#ffffff,#d6dde5)" },
+      { v: "midnight", label: t("deck_theme_midnight"), chip: "linear-gradient(160deg,#241d3a,#0d0a18)" } ] },
+    { id: "layout", title: t("deck_layout"), opts: ["bullets", "image", "columns", "quote"].map(v => ({ v, label: t("deck_layout_" + v) })) },
+    { id: "colors", title: t("deck_colors"), opts: [
+      { v: "cyan", label: t("deck_pal_cyan"), sw: ["#35c4ff", "#aeb9c8", "#05070a"] },
+      { v: "gold", label: t("deck_pal_gold"), sw: ["#d8a94e", "#8a6a2f", "#171208"] },
+      { v: "ocean", label: t("deck_pal_ocean"), sw: ["#3ec6e0", "#2e7fb8", "#0a1a26"] },
+      { v: "rose", label: t("deck_pal_rose"), sw: ["#ff7d9c", "#c65b78", "#1c0f14"] } ] },
+    { id: "heading", title: t("deck_heading"), opts: ["syne", "serif", "mono"].map(v => ({ v, label: t("deck_h_" + v) })) },
+    { id: "art", title: t("deck_art"), opts: [
+      { v: "free", label: t("deck_art_free"), sub: t("deck_art_free_d") },
+      { v: "paid", label: t("deck_art_paid").replace("{x}", money(deckArtCostFor(deckDraft))), sub: t("deck_art_paid_d") } ] },
+  ];
+  body.innerHTML = `<div class="card"><h3>${esc(deckDraft.title)}</h3><p class="meta">${deckDraft.slides.length} ${t("deck_slide")} · ${esc(deckDraft.ideaSnippet || "")}</p></div>` +
+    groups.map(g => `<div class="opt-group"><h3>${g.title}</h3><div class="opt-row">${g.opts.map(op => `
+      <button type="button" class="opt-card ${o[g.id] === op.v ? "sel" : ""}" data-deck-opt="${g.id}:${op.v}">
+        ${ai[g.id] === op.v ? `<span class="aipick-badge">${t("deck_aipick")}</span>` : ""}
+        ${op.chip ? `<span class="theme-chip" style="display:block;background:${op.chip}"></span>` : ""}
+        ${op.sw ? `<span class="swatches">${op.sw.map(c => `<i style="background:${c}"></i>`).join("")}</span>` : ""}
+        ${esc(op.label)}${op.sub ? `<span class="opt-sub">${esc(op.sub)}</span>` : ""}
+      </button>`).join("")}</div></div>`).join("");
+  body.querySelectorAll("[data-deck-opt]").forEach(b => b.addEventListener("click", () => {
+    const parts = b.dataset.deckOpt.split(":");
+    deckDraft.options[parts[0]] = parts[1];
+    renderDeckOptions();
+  }));
+}
+function persistDeck() {
+  if (!deckState) return;
+  try { localStorage.setItem("ad_deck", JSON.stringify(deckState)); } catch { /* quota */ }
+  saveLibraryItem({ kind: "deck", id: deckState.id, title: deckState.title, deck: deckState, ts: Date.now() });
+}
+function slidePreviewHTML(s, o, th, accent, font) {
+  const bullets = (s.bullets || []).map(b => esc(b)).join("<br>");
+  const head = `<div class="sp-h" style="font-family:${font};color:${accent}">${esc(s.heading)}</div>`;
+  if (o.layout === "image") return `<div class="sp-art" style="background:linear-gradient(140deg, ${accent}, ${th.bg})"></div>${head}<div class="sp-b">${esc((s.bullets || [])[0] || "")}</div>`;
+  if (o.layout === "columns") {
+    const half = Math.ceil((s.bullets || []).length / 2);
+    return `${head}<div class="sp-cols"><div class="sp-b">${(s.bullets || []).slice(0, half).map(b => esc(b)).join("<br>")}</div><div class="sp-b">${(s.bullets || []).slice(half).map(b => esc(b)).join("<br>")}</div></div>`;
+  }
+  if (o.layout === "quote") return `<div class="sp-quote" style="font-family:${font}">"${esc((s.bullets || [])[0] || s.heading)}"</div>`;
+  return `${head}<div class="sp-b">${bullets}</div>`;
+}
+function renderDeck() {
+  const body = document.getElementById("deck-body");
+  if (!body) return;
+  if (!deckState) { body.innerHTML = `<p class="hint">${t("deck_empty")}</p>`; return; }
+  const th = DECK_THEMES[deckState.options.theme] || DECK_THEMES.orb;
+  const accent = DECK_PALS[deckState.options.colors] || th.accent;
+  const font = DECK_FONTS[deckState.options.heading] || DECK_FONTS.syne;
+  body.innerHTML = `<div class="card"><h3>${esc(deckState.title)}</h3>
+      <p class="meta">${t("deck_theme_" + deckState.options.theme)} · ${t("deck_layout_" + deckState.options.layout)} · ${t("deck_pal_" + deckState.options.colors)} · ${deckState.options.art === "paid" ? t("deck_art_paid").replace("{x}", money(deckArtCostFor(deckState))) : t("deck_art_free")}</p></div>` +
+    deckState.slides.map((s, i) => `
+    <div class="card slide-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <span style="display:flex;gap:8px;align-items:center"><span class="slide-num">${i + 1}</span><strong>${t("deck_slide")} ${i + 1}</strong></span>
+        <span class="row gap" style="margin-top:0">
+          <button class="btn btn-ghost small" type="button" data-deck-up="${i}" ${i === 0 ? "disabled" : ""}>${ic("up")}</button>
+          <button class="btn btn-ghost small" type="button" data-deck-down="${i}" ${i === deckState.slides.length - 1 ? "disabled" : ""}>${ic("down")}</button>
+        </span>
+      </div>
+      <div class="slide-preview" style="background:${th.bg};color:${th.fg};margin-top:10px">${slidePreviewHTML(s, deckState.options, th, accent, font)}</div>
+      <label class="field-label">${t("deck_slide")} ${i + 1}</label>
+      <input type="text" value="${esc(s.heading)}" data-deck-h="${i}">
+      <textarea rows="3" data-deck-b="${i}" style="margin-top:8px">${esc((s.bullets || []).join("\n"))}</textarea>
+    </div>`).join("");
+  body.querySelectorAll("[data-deck-up]").forEach(b => b.addEventListener("click", () => {
+    const i = Number(b.dataset.deckUp);
+    [deckState.slides[i - 1], deckState.slides[i]] = [deckState.slides[i], deckState.slides[i - 1]];
+    persistDeck(); renderDeck();
+  }));
+  body.querySelectorAll("[data-deck-down]").forEach(b => b.addEventListener("click", () => {
+    const i = Number(b.dataset.deckDown);
+    [deckState.slides[i + 1], deckState.slides[i]] = [deckState.slides[i], deckState.slides[i + 1]];
+    persistDeck(); renderDeck();
+  }));
+  body.querySelectorAll("[data-deck-h]").forEach(inp => inp.addEventListener("input", () => {
+    deckState.slides[Number(inp.dataset.deckH)].heading = inp.value;
+  }));
+  body.querySelectorAll("[data-deck-b]").forEach(inp => inp.addEventListener("input", () => {
+    deckState.slides[Number(inp.dataset.deckB)].bullets = inp.value.split("\n");
+  }));
+}
+function deckText(d) {
+  const out = [d.title || "", ""];
+  (d.slides || []).forEach((s, i) => {
+    out.push(`${i + 1}. ${s.heading}`);
+    (s.bullets || []).forEach(b => out.push(`   - ${b}`));
+    out.push("");
+  });
+  return out.join("\n");
+}
+function makeDeckPDF(d) {
+  const pages = (d.slides || []).map((s, i) => {
+    const L = [{ t: s.heading || "", s: 21, b: true, g: 10 }];
+    for (const b of (s.bullets || [])) for (const w of wrapText("- " + b, 92)) L.push({ t: w, s: 12.5, g: 4 });
+    L.push({ t: "", s: 10, g: 16 });
+    L.push({ t: `${t("deck_slide")} ${i + 1} · ${t("deck_theme_" + d.options.theme)} · Easy Prompt`, s: 9.5, g: 2 });
+    return L;
+  });
+  downloadBlob(buildPDF(pages.length ? pages : [[{ t: d.title || "Deck", s: 20, b: true }]], 792, 612), slug(d.title) + "-deck.pdf");
+}
+
+/* ---------- journey bindings (static buttons) ---------- */
+document.getElementById("home-enhance").addEventListener("click", homeEnhance);
+document.getElementById("home-save").addEventListener("click", () => {
+  savePrompt(document.getElementById("idea-input").value, "home");
+  const st = document.getElementById("home-save-status");
+  if (st) st.innerHTML = ic("check") + " " + t("saved_ok");
+});
+document.getElementById("pe-save").addEventListener("click", () => {
+  savePrompt(document.getElementById("pe-winner").value, "editor");
+  const st = document.getElementById("pe-save-status");
+  if (st) st.innerHTML = ic("check") + " " + t("saved_ok");
+});
+document.getElementById("idea-input").addEventListener("input", (e) => {
+  try { localStorage.setItem("ad_idea_draft", e.target.value); } catch { /* ignore */ }
+});
+document.getElementById("pe-winner").addEventListener("input", () => {
+  if (pePending) {
+    pePending = false;
+    renderPeApprove();
+    document.getElementById("pe-status").textContent = t("enhanced_ok");
+  }
+});
+document.getElementById("script-save").addEventListener("click", () => {
+  if (!currentPackage) return;
+  persistCurrentPackage();
+  saveScriptRecord(currentPackage);
+  renderPackage(currentPackage, { navigate: false, library: false });
+  const st = document.getElementById("script-status");
+  if (st) st.innerHTML = ic("check") + " " + t("script_saved");
+});
+document.getElementById("script-continue").addEventListener("click", () => {
+  journey.step = "route"; saveJourney();
+  renderRoute(); go("route");
+});
+document.getElementById("script-back").addEventListener("click", () => go(journey.promptFrom === "editor" ? "prompt-editor" : "home"));
+document.getElementById("script-package").addEventListener("click", () => go("result"));
+document.getElementById("route-continue").addEventListener("click", () => {
+  if (journeyMode() === "photo") {
+    if (!journey.imgRoute) journey.imgRoute = "free";
+    saveJourney(); makeImage(); return;
+  }
+  if (!journey.route) journey.route = "free";
+  journey.step = "cast"; saveJourney();
+  renderPrep(); go("prep");
+});
+document.getElementById("route-back").addEventListener("click", () => go(journeyMode() === "photo" ? "home" : "script"));
+document.getElementById("result-back").addEventListener("click", () => go("script"));
+document.getElementById("prep-back").addEventListener("click", () => go("route"));
+document.getElementById("cut-back").addEventListener("click", () => go("console"));
+document.getElementById("console-back").addEventListener("click", () => go("prep"));
+document.getElementById("done-watch").addEventListener("click", () => { openTheaterFull(); playPreview(); });
+document.getElementById("done-adjust").addEventListener("click", () => go("cutroom"));
+document.getElementById("deck-build-btn").addEventListener("click", () => {
+  if (!deckDraft) return;
+  deckState = { id: hashId(deckDraft.title + "|" + Date.now()), title: deckDraft.title,
+    ideaSnippet: deckDraft.ideaSnippet, options: { ...deckDraft.options }, ai: deckDraft.ai,
+    slides: JSON.parse(JSON.stringify(deckDraft.slides)), ts: Date.now() };
+  journey.step = "result"; saveJourney();
+  persistDeck(); renderDeck(); go("deck");
+});
+document.getElementById("deck-options-back").addEventListener("click", () => go("home"));
+document.getElementById("deck-back").addEventListener("click", () => {
+  if (deckState) { deckDraft = deckFromState(); renderDeckOptions(); }
+  go("deck-options");
+});
+document.getElementById("deck-save").addEventListener("click", () => {
+  persistDeck();
+  const st = document.getElementById("deck-status");
+  if (st) st.innerHTML = ic("check") + " " + t("deck_saved");
+});
+document.getElementById("deck-pdf").addEventListener("click", () => { if (deckState) makeDeckPDF(deckState); });
+document.getElementById("deck-share").addEventListener("click", () => {
+  if (deckState) shareText(deckState.title, deckText(deckState), document.getElementById("deck-status"));
+});
+document.getElementById("img-download").addEventListener("click", async () => {
+  if (!currentImage) return;
+  const src = currentImage.dataUrl || currentImage.thumb;
+  try {
+    const blob = await (await fetch(src)).blob();
+    downloadBlob(blob, slug(currentImage.prompt || "image") + ".jpg");
+  } catch {
+    const a = document.createElement("a"); a.href = src; a.download = "easy-prompt-image.jpg";
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+});
+document.getElementById("img-share").addEventListener("click", () => {
+  if (currentImage) shareText("Easy Prompt", currentImage.prompt || "", document.getElementById("img-status"));
+});
+document.getElementById("img-again").addEventListener("click", () => go("home"));
+
+function restoreDrafts() {
+  try {
+    const d = localStorage.getItem("ad_idea_draft");
+    if (d && !document.getElementById("idea-input").value) document.getElementById("idea-input").value = d;
+    const dk = JSON.parse(localStorage.getItem("ad_deck") || "null");
+    if (dk && dk.title && Array.isArray(dk.slides)) deckState = dk;
+  } catch { /* fresh start is fine */ }
+}
+
 /* ==================== INIT ==================== */
 document.getElementById("master-text").textContent = MASTER_PROMPT;
 /* Theater safety net: whatever state the stylesheet arrived in, the
@@ -3012,8 +4563,14 @@ document.getElementById("master-text").textContent = MASTER_PROMPT;
    opens with the built-in THE LAST ROSE sample package in place, so
    the Package screen, the Render card, Save movie and the Budget
    Calculator are all reachable and usable immediately. Generating a
-   real package replaces it. */
-if (!currentPackage) renderPackage(SAMPLE_PACKAGE, { navigate: false });
+   real package replaces it. theater11: if the owner already made a
+   movie on this phone, HIS package is restored instead — nothing he
+   creates ever vanishes. */
+loadJourney();
+{ const savedPkg = loadCurrentPackage();
+  if (savedPkg) renderPackage(savedPkg, { navigate: false, library: false });
+  else if (!currentPackage) renderPackage(SAMPLE_PACKAGE, { navigate: false, sample: true });
+}
 applyLang();
 buildKeysList();
 buildSignIn();
@@ -3025,3 +4582,13 @@ renderPrep();
 renderChain();
 renderCutRoom();
 loadProjects();
+/* theater11 journey surfaces */
+restoreDrafts();
+renderCategoryPicker();
+renderLibrary();
+renderScript();
+renderRoute();
+renderDeck();
+renderRoad();
+renderContinue();
+renderConsoleBadge();

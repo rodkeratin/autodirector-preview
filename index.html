@@ -41,7 +41,15 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
    by the ic() helper in app.js and inline SVGs in this file.
    theater10: installable Home Screen app — manifest.json plus
    apple-touch-icon / icon-192 / icon-512 PNGs cropped from the
-   Chrome Orb in logo.webp; apple-mobile-web-app meta tags added. */
+   Chrome Orb in logo.webp; apple-mobile-web-app meta tags added.
+   theater11: THE JOURNEY — one connected road (Prompt → Script →
+   Free/Paid → Cast → Produce → Watch) with a step-path bar under
+   the theater, a readable/editable Script screen, a Free-vs-Paid
+   route screen (FREE first, pre-selected), AI Pick auto-cast with
+   free AI photos (Dreamina first), a working Produce button that
+   runs the Studio engine, a saved Library (prompts + scripts,
+   PDF + Share), and a Continue-your-movie card. Every button in
+   the journey works in the preview (simulated results). */
 .theater{position:relative;height:100px;overflow:hidden;contain:layout paint}
 .th-frame{position:relative;height:88px;overflow:hidden;clip-path:inset(0 round 16px)}
 .player-frame{position:relative;overflow:hidden;clip-path:inset(0 round 19px)}
@@ -49,7 +57,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=theater10">
+<link rel="stylesheet" href="styles.css?v=theater11">
 </head>
 <body>
 
@@ -89,12 +97,25 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
       <div class="th-bar"><i id="th-bar-fill"></i></div>
     </div>
   </div>
+
+  <!-- ============ THE ROAD (theater11) ============
+       One road through the whole journey: Prompt → Script →
+       Free/Paid → Cast → Produce → Watch. Pinned under the Theater
+       on every journey screen; the current step glows cyan, finished
+       steps carry a check and can be tapped to jump back with all
+       data intact. Built by renderRoad() in app.js. -->
+  <div class="roadbar hidden" id="roadbar" role="navigation" aria-label="Journey steps"></div>
 </div>
 
 <main id="app">
 
   <!-- ============ SCREEN: HOME ============ -->
   <section class="screen active" id="screen-home">
+    <!-- Continue your movie (theater11): shown whenever a journey is
+         in progress — title, the step he stopped at, one Continue
+         button that resumes exactly there. Built by renderContinue(). -->
+    <div id="continue-card"></div>
+
     <!-- Home hero = the Studio Window preview player: the current
          project's latest preview state, chrome-framed, one tap to play. -->
     <div class="player" id="home-player">
@@ -113,9 +134,24 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
     <h1 class="hero-title" data-i18n="hero_title">Turn any idea into a cinematic trailer</h1>
     <p class="hero-sub" data-i18n="hero_sub">Type or dictate your idea. Easy Prompt builds the full movie package.</p>
 
+    <!-- Step 0 — CREATE PICKER (theater11): one tap picks what this
+         journey makes; the pick shapes the package (shot lengths,
+         aspect) and is saved with the project. "Image / Photo Only"
+         switches to the short image road. Built by
+         renderCategoryPicker() in app.js. -->
+    <h2 class="section-title" data-i18n="create_title" style="margin-top:20px">What are you creating?</h2>
+    <div id="create-picker"></div>
+
     <label class="field-label" for="idea-input" data-i18n="idea_label">Your idea</label>
     <textarea id="idea-input" rows="4" data-i18n-ph="idea_placeholder"
       placeholder="Example: a rose that blooms in reverse while a city falls asleep…"></textarea>
+
+    <div class="row gap wrap">
+      <button id="home-enhance" class="btn btn-ghost" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5.5 18.5 8.7-8.7"/><path d="M17.2 3.4l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8.8-2.1Z"/><path d="M20.6 12.4l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5.5-1.3Z"/></svg> <span data-i18n="enhance_btn">Enhance my prompt</span></button>
+      <button id="home-save" class="btn btn-ghost" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.8v10.4"/><path d="m7.4 10.4 4.6 4.6 4.6-4.6"/><path d="M4.5 15.5v3A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-3"/></svg> <span data-i18n="save_prompt">Save prompt</span></button>
+      <span class="hint" id="home-save-status"></span>
+    </div>
+    <div id="enhance-card"></div>
 
     <div class="row gap">
       <!-- Pass 2: wire real SpeechRecognition dictation with the red-word review gate. -->
@@ -123,7 +159,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
       <span class="hint" id="mic-hint" data-i18n="mic_soon">Voice dictation arrives in the next pass.</span>
     </div>
 
-    <div class="row gap">
+    <div class="row gap" id="fmt-row">
       <label class="field-label small" for="fmt-select" data-i18n="format">Format</label>
       <select id="fmt-select">
         <option value="trailer">Trailer</option>
@@ -165,7 +201,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
 
     <div class="row gap center">
       <button class="btn btn-ghost" data-nav="prompt-editor" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg> <span data-i18n="nav_prompt_editor">Prompt Editor</span></button>
-      <button class="btn btn-ghost" data-nav="projects" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6.8A1.8 1.8 0 0 1 5.3 5h3.9a1.8 1.8 0 0 1 1.4.7L12.4 8h6.3a1.8 1.8 0 0 1 1.8 1.8V17a1.8 1.8 0 0 1-1.8 1.8H5.3A1.8 1.8 0 0 1 3.5 17V6.8Z"/></svg> <span data-i18n="nav_projects">My Projects</span></button>
+      <button class="btn btn-ghost" data-nav="projects" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="4.2" rx="1"/><path d="M5 8.2V18a1.8 1.8 0 0 0 1.8 1.8h10.4A1.8 1.8 0 0 0 19 18V8.2"/><path d="M10 12.6h4"/></svg> <span data-i18n="nav_library">Library</span></button>
     </div>
   </section>
 
@@ -193,6 +229,95 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
       <button id="pe-paste-idea" class="btn btn-ghost" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12h15"/><path d="m13.7 6.2 5.8 5.8-5.8 5.8"/></svg> <span data-i18n="pe_paste">Paste into idea box</span></button>
       <button id="pe-enhance" class="btn btn-ghost" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5.5 18.5 8.7-8.7"/><path d="M17.2 3.4l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8.8-2.1Z"/><path d="M20.6 12.4l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5.5-1.3Z"/></svg> <span data-i18n="pe_enhance">Enhance it</span></button>
       <button id="pe-build-script" class="btn btn-gold" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.4 10.2h17.2V18a1.8 1.8 0 0 1-1.8 1.8H5.2A1.8 1.8 0 0 1 3.4 18v-7.8Z"/><path d="m3.9 9.7 1-4.9 15.9 1.9-.9 3.5"/><path d="m8.6 5.4-.9 4.1M13.4 6l-.9 4M18.2 6.6l-.9 3.9"/></svg> <span data-i18n="pe_build">Create the script from this prompt</span></button>
+      <button id="pe-save" class="btn btn-ghost" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.8v10.4"/><path d="m7.4 10.4 4.6 4.6 4.6-4.6"/><path d="M4.5 15.5v3A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-3"/></svg> <span data-i18n="save_prompt">Save prompt</span></button>
+      <span class="hint" id="pe-save-status"></span>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN: SCRIPT (theater11) ============
+       The full script, readable scene by scene — dialogue visible,
+       every line editable, Save persists. Reached from Generate;
+       Continue walks the road to the Free/Paid choice. -->
+  <section class="screen" id="screen-script">
+    <h1 class="screen-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg> <span data-i18n="script_title">Your script</span></h1>
+    <p class="hero-sub" data-i18n="script_sub">Read every line. Tap any line to fix it — your edits are what gets produced.</p>
+    <div id="script-body"></div>
+    <div class="row gap wrap">
+      <button class="btn btn-ghost" id="script-save" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.8v10.4"/><path d="m7.4 10.4 4.6 4.6 4.6-4.6"/><path d="M4.5 15.5v3A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-3"/></svg> <span data-i18n="script_save">Save script</span></button>
+      <span class="hint" id="script-status"></span>
+    </div>
+    <button class="btn btn-gold big" id="script-continue" type="button"><span data-i18n="script_continue">Continue — Free or Paid</span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12h15"/><path d="m13.7 6.2 5.8 5.8-5.8 5.8"/></svg></button>
+    <div class="row gap wrap">
+      <button class="btn btn-ghost" id="script-back" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12H5"/><path d="m10.8 6.2L5 12l5.8 5.8"/></svg> <span data-i18n="back_step">Back</span></button>
+      <button class="btn btn-ghost" id="script-package" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M7.5 4.5v15M16.5 4.5v15M3 9h4.5M3 15h4.5M16.5 9H21M16.5 15H21"/></svg> <span data-i18n="nav_result">Package</span></button>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN: FREE OR PAID (theater11) ============
+       Two clearly different displays, FREE first and pre-selected
+       (Rodrigo's free-first rule). The pick rides along as a badge
+       on every later screen and sets the Produce price. -->
+  <section class="screen" id="screen-route">
+    <h1 class="screen-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M15.3 9.1c-.6-1-1.8-1.5-3.2-1.5-1.9 0-3.3 1-3.3 2.5 0 3.3 6.6 1.7 6.6 4.5 0 1.5-1.5 2.5-3.4 2.5-1.5 0-2.8-.6-3.5-1.7"/><path d="M12 5.2v13.6"/></svg> <span data-i18n="route_title">Free or Paid?</span></h1>
+    <p class="hero-sub" data-i18n="route_sub">Same script, two roads. Free is ready to go — tap Paid only if you want the best-looking version.</p>
+    <div id="route-body"></div>
+    <button class="btn btn-gold big" id="route-continue" type="button"><span id="route-continue-label">Continue</span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12h15"/><path d="m13.7 6.2 5.8 5.8-5.8 5.8"/></svg></button>
+    <div class="row gap wrap">
+      <button class="btn btn-ghost" id="route-back" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12H5"/><path d="m10.8 6.2L5 12l5.8 5.8"/></svg> <span data-i18n="back_step">Back</span></button>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN: IMAGE RESULT (theater11) ============
+       The short image road ends here: the picture made from the
+       approved prompt, already saved to the Library, with real
+       Download + Share. -->
+  <section class="screen" id="screen-image">
+    <h1 class="screen-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4.5 17.5 4.7-3.8 3.6 3 2.9-2.4 3.8 3.2"/></svg> <span data-i18n="img_title">Your image</span></h1>
+    <p class="hero-sub" data-i18n="img_sub">Made from your approved prompt — and already saved to your Library.</p>
+    <div id="image-body"></div>
+    <div class="row gap wrap">
+      <button class="btn btn-gold" id="img-download" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.8v10.4"/><path d="m7.4 10.4 4.6 4.6 4.6-4.6"/><path d="M4.5 15.5v3A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-3"/></svg> <span data-i18n="img_download">Download image</span></button>
+      <button class="btn btn-ghost" id="img-share" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 14.8V4.2"/><path d="m7 7.8 5-4.4 5 4.4"/><path d="M5 13.2V19a1.6 1.6 0 0 0 1.6 1.6h10.8A1.6 1.6 0 0 0 19 19v-5.8"/></svg> <span data-i18n="img_share">Share</span></button>
+      <span class="hint" id="img-status"></span>
+    </div>
+    <div class="row gap wrap">
+      <button class="btn btn-ghost" id="img-again" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.6 12a7.6 7.6 0 1 1-2.3-5.4"/><path d="M19.9 3.6v4.2h-4.2"/></svg> <span data-i18n="img_again">Make another</span></button>
+      <button class="btn btn-ghost" data-nav="projects" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="4.2" rx="1"/><path d="M5 8.2V18a1.8 1.8 0 0 0 1.8 1.8h10.4A1.8 1.8 0 0 0 19 18V8.2"/><path d="M10 12.6h4"/></svg> <span data-i18n="nav_library">Library</span></button>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN: DECK OPTIONS (theater11) ============
+       Presentation road, step 3: Theme / Layout / Colors / Heading
+       style / Slide art as tappable cards. AI Pick has already
+       chosen the recommended default in every group — one tap
+       changes any of them. FREE-first: the deck itself is brain
+       work ($0 bridge); only paid slide art costs, price first. -->
+  <section class="screen" id="screen-deck-options">
+    <h1 class="screen-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M7.5 4.5v15M16.5 4.5v15M3 9h4.5M3 15h4.5M16.5 9H21M16.5 15H21"/></svg> <span data-i18n="deck_options_t">Design your deck</span></h1>
+    <p class="hero-sub" data-i18n="deck_options_sub">AI Pick already chose for you — change anything with one tap.</p>
+    <div id="deck-options-body"></div>
+    <button class="btn btn-gold big" id="deck-build-btn" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 13.9 9.3 20 11.2l-6.1 1.9L12 19.2l-1.9-6.1L4 11.2l6.1-1.9L12 3.2Z"/><path d="M18.6 15.4l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7.7-1.9Z"/></svg> <span data-i18n="deck_build">Build my deck</span></button>
+    <div class="row gap wrap">
+      <button class="btn btn-ghost" id="deck-options-back" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12H5"/><path d="m10.8 6.2L5 12l5.8 5.8"/></svg> <span data-i18n="back_step">Back</span></button>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN: DECK (theater11) ============
+       The built deck: numbered slides with heading + content,
+       styled by the chosen theme, reorderable, editable, saved to
+       the Library, with a real PDF export. -->
+  <section class="screen" id="screen-deck">
+    <h1 class="screen-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M7.5 4.5v15M16.5 4.5v15M3 9h4.5M3 15h4.5M16.5 9H21M16.5 15H21"/></svg> <span data-i18n="deck_title_screen">Your deck</span></h1>
+    <div id="deck-body"></div>
+    <div class="row gap wrap">
+      <button class="btn btn-gold" id="deck-save" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.8v10.4"/><path d="m7.4 10.4 4.6 4.6 4.6-4.6"/><path d="M4.5 15.5v3A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-3"/></svg> <span data-i18n="deck_save">Save deck</span></button>
+      <button class="btn btn-ghost" id="deck-pdf" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10A1.5 1.5 0 0 0 18.5 19V8L14 3.5Z"/><path d="M14 3.5V8h4.5"/></svg> <span data-i18n="deck_pdf">Make PDF</span></button>
+      <button class="btn btn-ghost" id="deck-share" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 14.8V4.2"/><path d="m7 7.8 5-4.4 5 4.4"/><path d="M5 13.2V19a1.6 1.6 0 0 0 1.6 1.6h10.8A1.6 1.6 0 0 0 19 19v-5.8"/></svg> <span data-i18n="deck_share">Share</span></button>
+      <span class="hint" id="deck-status"></span>
+    </div>
+    <div class="row gap wrap">
+      <button class="btn btn-ghost" id="deck-back" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12H5"/><path d="m10.8 6.2L5 12l5.8 5.8"/></svg> <span data-i18n="back_options">Back to Options</span></button>
+      <button class="btn btn-ghost" data-nav="projects" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="4.2" rx="1"/><path d="M5 8.2V18a1.8 1.8 0 0 0 1.8 1.8h10.4A1.8 1.8 0 0 0 19 18V8.2"/><path d="M10 12.6h4"/></svg> <span data-i18n="nav_library">Library</span></button>
     </div>
   </section>
 
@@ -211,7 +336,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
     <div id="cut-entry"></div>
     <div class="row gap wrap">
       <button class="btn btn-ghost" data-nav="console" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9"/><circle cx="15.5" cy="7" r="2.1"/><path d="M18 7h2"/><path d="M4 12h2.5"/><circle cx="7.5" cy="12" r="2.1"/><path d="M10.5 12H20"/><path d="M4 17h10.4"/><circle cx="17" cy="17" r="2.1"/></svg> <span data-i18n="nav_console">Production Console</span></button>
-      <button class="btn btn-ghost" data-nav="home" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12H5"/><path d="m10.8 6.2L5 12l5.8 5.8"/></svg> <span data-i18n="back_home">Back to Home</span></button>
+      <button class="btn btn-ghost" id="result-back" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12H5"/><path d="m10.8 6.2L5 12l5.8 5.8"/></svg> <span data-i18n="back_script">Back to Script</span></button>
     </div>
   </section>
 
@@ -219,6 +344,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
   <section class="screen" id="screen-prep">
     <h1 class="screen-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M14.8 3.9 12 9.6M20 9.7l-6.2.6M18.9 17.4l-5.4-3.2M9.2 20.1 12 14.4M4 14.3l6.2-.6M5.1 6.6l5.4 3.2"/></svg> <span data-i18n="prep_title">Prep Room</span></h1>
     <p class="hero-sub" data-i18n="prep_sub">Easy Prompt reads the script and lists every photo this movie needs. Fill each slot once — the movie is built from YOUR photos, not imagination.</p>
+    <div id="prep-top"></div>
     <div id="prep-flash"></div>
     <div id="prep-summary"></div>
     <div id="prep-slots" class="cards"></div>
@@ -227,8 +353,10 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
     <p class="hero-sub" data-i18n="vault_d">Upload once — every movie reuses it.</p>
     <div id="prep-vault" class="cards"></div>
 
+    <div id="prep-produce"></div>
+
     <div class="row gap wrap">
-      <button class="btn btn-ghost" data-nav="result" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12H5"/><path d="m10.8 6.2L5 12l5.8 5.8"/></svg> <span data-i18n="back_package">Back to Package</span></button>
+      <button class="btn btn-ghost" id="prep-back" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12H5"/><path d="m10.8 6.2L5 12l5.8 5.8"/></svg> <span data-i18n="back_route">Back to Free / Paid</span></button>
       <button class="btn btn-ghost" data-nav="cutroom" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6.8" r="2.6"/><circle cx="6" cy="17.2" r="2.6"/><path d="M8.1 8.6 19.5 17"/><path d="M8.1 15.4 19.5 7"/></svg> <span data-i18n="nav_cut">Cut Room</span></button>
     </div>
   </section>
@@ -239,7 +367,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
     <p class="hero-sub" data-i18n="cut_sub">Trim the shots, set the captions, choose the layouts. Captions are always ON — there is no off switch.</p>
     <div id="cut-body"></div>
     <div class="row gap wrap">
-      <button class="btn btn-ghost" data-nav="result" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12H5"/><path d="m10.8 6.2L5 12l5.8 5.8"/></svg> <span data-i18n="back_package">Back to Package</span></button>
+      <button class="btn btn-ghost" id="cut-back" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12H5"/><path d="m10.8 6.2L5 12l5.8 5.8"/></svg> <span data-i18n="back_watch">Back to Watch</span></button>
       <button class="btn btn-ghost" data-nav="prep" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M14.8 3.9 12 9.6M20 9.7l-6.2.6M18.9 17.4l-5.4-3.2M9.2 20.1 12 14.4M4 14.3l6.2-.6M5.1 6.6l5.4 3.2"/></svg> <span data-i18n="nav_prep">Prep Room</span></button>
     </div>
   </section>
@@ -248,6 +376,10 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
   <section class="screen" id="screen-console">
     <h1 class="screen-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9"/><circle cx="15.5" cy="7" r="2.1"/><path d="M18 7h2"/><path d="M4 12h2.5"/><circle cx="7.5" cy="12" r="2.1"/><path d="M10.5 12H20"/><path d="M4 17h10.4"/><circle cx="17" cy="17" r="2.1"/></svg> <span data-i18n="nav_console">Production Console</span></h1>
     <p class="hero-sub" data-i18n="console_sub">Watch every job, what it costs, and talk to the crew while it works. Any change that costs money asks you first.</p>
+    <div class="row gap wrap" style="margin-top:0">
+      <button class="btn btn-ghost small" id="console-back" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12H5"/><path d="m10.8 6.2L5 12l5.8 5.8"/></svg> <span data-i18n="back_cast">Back to Cast</span></button>
+      <span id="console-route-badge"></span>
+    </div>
 
     <!-- ============ STUDIO WINDOW ============ -->
     <div class="studio-box">
@@ -289,6 +421,14 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
 
       <div id="studio-change-card" class="hidden"></div>
 
+      <div id="console-done-actions" class="hidden">
+        <p class="save-done" style="margin-top:12px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.8 12.6 4.6 4.6L19.2 7.4"/></svg> <span data-i18n="prod_done">Your movie is ready</span></p>
+        <div class="row gap wrap">
+          <button class="btn btn-gold" id="done-watch" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.2 5.4v13.2c0 .8.9 1.3 1.6.9l10-6.6c.6-.4.6-1.4 0-1.8l-10-6.6c-.7-.4-1.6.1-1.6.9Z" fill="currentColor" stroke="none"/></svg> <span data-i18n="watch_btn">Watch</span></button>
+          <button class="btn btn-ghost" id="done-adjust" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6.8" r="2.6"/><circle cx="6" cy="17.2" r="2.6"/><path d="M8.1 8.6 19.5 17"/><path d="M8.1 15.4 19.5 7"/></svg> <span data-i18n="adjust_btn">Adjust in the Cut Room</span></button>
+        </div>
+      </div>
+
       <div id="console-feed" class="console-feed">
         <p class="hint" data-i18n="console_empty">No jobs yet. Jobs appear here when a production runs.</p>
       </div>
@@ -305,12 +445,18 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
     <div id="gauge-console"></div>
   </section>
 
-  <!-- ============ SCREEN: MY PROJECTS ============ -->
+  <!-- ============ SCREEN: LIBRARY (theater11) ============
+       ONE place for everything the owner creates: saved scripts &
+       projects, and My Saved Prompts. Nothing created in the app
+       lives anywhere else. Lists are built by renderLibrary(). -->
   <section class="screen" id="screen-projects">
-    <h1 class="screen-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6.8A1.8 1.8 0 0 1 5.3 5h3.9a1.8 1.8 0 0 1 1.4.7L12.4 8h6.3a1.8 1.8 0 0 1 1.8 1.8V17a1.8 1.8 0 0 1-1.8 1.8H5.3A1.8 1.8 0 0 1 3.5 17V6.8Z"/></svg> <span data-i18n="nav_projects">My Projects</span></h1>
-    <div id="projects-list" class="cards">
-      <p class="hint" data-i18n="projects_empty">No saved projects yet. Projects you build are saved here once the backend is connected.</p>
-    </div>
+    <h1 class="screen-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="4.2" rx="1"/><path d="M5 8.2V18a1.8 1.8 0 0 0 1.8 1.8h10.4A1.8 1.8 0 0 0 19 18V8.2"/><path d="M10 12.6h4"/></svg> <span data-i18n="nav_library">Library</span></h1>
+    <p class="hero-sub" data-i18n="lib_sub">Everything you create, saved in one place — prompts and scripts never vanish.</p>
+    <h2 class="section-title" data-i18n="lib_scripts">Saved Scripts &amp; Projects</h2>
+    <div id="library-scripts" class="cards"></div>
+    <div id="projects-list" class="cards"></div>
+    <h2 class="section-title" data-i18n="lib_prompts">My Saved Prompts</h2>
+    <div id="library-prompts" class="cards"></div>
     <button class="btn btn-ghost" data-nav="home" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12H5"/><path d="m10.8 6.2L5 12l5.8 5.8"/></svg> <span data-i18n="back_home">Back to Home</span></button>
   </section>
 
@@ -393,6 +539,6 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
   <button data-nav="settings" class="tab" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 19.5 7.5v9L12 20.8 4.5 16.5v-9L12 3.2Z"/><circle cx="12" cy="12" r="3.1"/></svg><span data-i18n="nav_settings">Settings</span></button>
 </nav>
 
-<script src="app.js?v=theater10"></script>
+<script src="app.js?v=theater11"></script>
 </body>
 </html>
