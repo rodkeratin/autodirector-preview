@@ -15795,3 +15795,378 @@ applyLang = function () {
      form re-renders, the build keeps building. */
   if (currentScreen === "quick" && !qkState.building) qkRender();
 };
+
+/* ================= THEATER 36 — SAMPLES & DEMO =================
+   Rodrigo's order (2026-12-15): the Precision Sheets + demo films
+   live in the app as SAMPLES. A new Library shelf "Samples & Demo"
+   holds the 8 TYPE sheets, the 4 STYLE sheets and the demo films
+   that exist (Movie Trailer + Short Film, 30s each); Home gains a
+   DEMO section at the very bottom — a horizontal row of the 8 type
+   sheets, WATCH where a film exists, an honest "Video coming" tag
+   where it doesn't (NO fake play buttons). Samples are app
+   furniture: badged SAMPLES, locked (no Recipe / REDO / Delete),
+   never in libraryItems(), never on the Studio Board. Sheets open
+   in the theater31 full-screen zoom lightbox; films play in a
+   simple sheet player (no theater35 player exists on disk yet). */
+const I18N_T36 = {
+  en: {
+    shelf_samples: "Samples & Demo",
+    t36_badge: "SAMPLES", t36_type: "TYPE", t36_style: "STYLE", t36_film_badge: "DEMO FILM",
+    t36_watch: "Watch", t36_view: "Open full-screen", t36_coming: "Video coming",
+    t36_film_meta: "30s demo film · Precision Sheet",
+    t36_shelf_d: "Built-in samples — always here, never mixed with your creations.",
+    t36_demo_d: "Precision Sheets + demo films. Tap a sheet to see it full-screen — then make your own.",
+    t36_n_trailer: "Movie Trailer", t36_n_short: "Short Film", t36_n_scene: "Full Movie Scene",
+    t36_n_anim: "Animation / Cartoon", t36_n_social: "Social Media", t36_n_ad: "Marketing / Ad",
+    t36_n_music: "Music Video", t36_n_explainer: "Explainer / Tutorial",
+    t36_n_sreal: "Style · Real", t36_n_sanim: "Style · Animation", t36_n_s3d: "Style · 3D Movie", t36_n_sp3d: "Style · Photo to 3D",
+  },
+  es: {
+    shelf_samples: "Muestras y demo",
+    t36_badge: "MUESTRAS", t36_type: "TIPO", t36_style: "ESTILO", t36_film_badge: "DEMO",
+    t36_watch: "Ver", t36_view: "Abrir pantalla completa", t36_coming: "Vídeo próximamente",
+    t36_film_meta: "Demo de 30 s · Ficha de precisión",
+    t36_shelf_d: "Muestras integradas — siempre aquí, nunca mezcladas con tus creaciones.",
+    t36_demo_d: "Fichas de precisión + demos. Toca una ficha para verla en pantalla completa — y luego crea la tuya.",
+    t36_n_trailer: "Tráiler de película", t36_n_short: "Cortometraje", t36_n_scene: "Escena completa de película",
+    t36_n_anim: "Animación / Dibujos", t36_n_social: "Redes sociales", t36_n_ad: "Marketing / Publicidad",
+    t36_n_music: "Video musical", t36_n_explainer: "Explicativo / Tutorial",
+    t36_n_sreal: "Estilo · Real", t36_n_sanim: "Estilo · Animación", t36_n_s3d: "Estilo · Película 3D", t36_n_sp3d: "Estilo · Foto a 3D",
+  },
+  pt: {
+    shelf_samples: "Amostras e demo",
+    t36_badge: "AMOSTRAS", t36_type: "TIPO", t36_style: "ESTILO", t36_film_badge: "DEMO",
+    t36_watch: "Assistir", t36_view: "Abrir tela cheia", t36_coming: "Vídeo em breve",
+    t36_film_meta: "Demo de 30s · Ficha de precisão",
+    t36_shelf_d: "Amostras do app — sempre aqui, nunca misturadas com suas criações.",
+    t36_demo_d: "Fichas de precisão + demos. Toque numa ficha para ver em tela cheia — depois crie a sua.",
+    t36_n_trailer: "Trailer de filme", t36_n_short: "Curta-metragem", t36_n_scene: "Cena completa de filme",
+    t36_n_anim: "Animação / Desenho", t36_n_social: "Redes sociais", t36_n_ad: "Marketing / Anúncio",
+    t36_n_music: "Videoclipe", t36_n_explainer: "Explicativo / Tutorial",
+    t36_n_sreal: "Estilo · Real", t36_n_sanim: "Estilo · Animação", t36_n_s3d: "Estilo · Filme 3D", t36_n_sp3d: "Estilo · Foto para 3D",
+  },
+};
+for (const L of Object.keys(I18N_T36)) { if (I18N[L]) Object.assign(I18N[L], I18N_T36[L]); }
+
+const T36_TYPES = [
+  { sheet: "demo/sheets/01-movie-trailer.webp", nameKey: "t36_n_trailer", video: "demo/videos/demo-trailer.mp4" },
+  { sheet: "demo/sheets/02-short-film.webp", nameKey: "t36_n_short", video: "demo/videos/demo-shortfilm.mp4" },
+  { sheet: "demo/sheets/03-full-movie-scene.webp", nameKey: "t36_n_scene" },
+  { sheet: "demo/sheets/04-animation-cartoon.webp", nameKey: "t36_n_anim" },
+  { sheet: "demo/sheets/05-social-media.webp", nameKey: "t36_n_social" },
+  { sheet: "demo/sheets/06-marketing-ad.webp", nameKey: "t36_n_ad" },
+  { sheet: "demo/sheets/07-music-video.webp", nameKey: "t36_n_music" },
+  { sheet: "demo/sheets/08-explainer-tutorial.webp", nameKey: "t36_n_explainer" },
+];
+const T36_STYLES = [
+  { sheet: "demo/sheets/style-real.webp", nameKey: "t36_n_sreal" },
+  { sheet: "demo/sheets/style-animation.webp", nameKey: "t36_n_sanim" },
+  { sheet: "demo/sheets/style-3d-movie.webp", nameKey: "t36_n_s3d" },
+  { sheet: "demo/sheets/style-photo-to-3d.webp", nameKey: "t36_n_sp3d" },
+];
+const T36_COUNT = T36_TYPES.length + T36_STYLES.length + T36_TYPES.filter(x => x.video).length; /* 14 */
+
+/* The shelf rides the existing SHELVES list, so the shelf tabs AND
+   the theater31 Library module sheet pick it up with no other edits. */
+if (!SHELVES.includes("samples")) SHELVES.push("samples");
+
+function t36SheetCard(item, kind) {
+  return `<div class="card lib-card t36-card">
+    <div class="vault-item"><img class="thumb sm t36-thumb" src="${item.sheet}" alt="" data-t36-zoom="${item.sheet}"><div class="vmeta"><strong>${esc(t(item.nameKey))}</strong> <span class="badge ai">${t(kind === "style" ? "t36_style" : "t36_type")}</span> <span class="badge gold">${t("t36_badge")}</span><p class="meta">${esc(t(item.nameKey))} · Precision Sheet</p></div></div>
+    <div class="row gap"><button class="btn btn-gold small" type="button" data-t36-zoom="${item.sheet}">${ic("image")} ${t("t36_view")}</button></div>
+  </div>`;
+}
+function t36VideoCard(item) {
+  return `<div class="card lib-card t36-card">
+    <div class="vault-item"><img class="thumb sm t36-thumb" src="${item.sheet}" alt="" data-t36-zoom="${item.sheet}"><div class="vmeta"><strong>${esc(t(item.nameKey))}</strong> <span class="badge ai">${t("t36_film_badge")}</span> <span class="badge gold">${t("t36_badge")}</span><p class="meta">${t("t36_film_meta")}</p></div></div>
+    <div class="row gap"><button class="btn btn-gold small" type="button" data-t36-play="${item.video}" data-t36-pname="${item.nameKey}">${ic("play")} ${t("t36_watch")}</button></div>
+  </div>`;
+}
+function t36Wire(root) {
+  if (!root) return;
+  root.querySelectorAll("[data-t36-zoom]").forEach(b => b.addEventListener("click", () => t31OpenZoom(b.dataset.t36Zoom)));
+  root.querySelectorAll("[data-t36-play]").forEach(b => b.addEventListener("click", () => t36PlayVideo(b.dataset.t36Play, t(b.dataset.t36Pname))));
+}
+function t36PlayVideo(src, title) {
+  openSheet(`<h3>${ic("film")} ${esc(title || "")}</h3>
+    <video class="t36-vid" src="${src}" controls playsinline autoplay></video>
+    <div class="row gap"><button class="btn btn-gold small" type="button" data-close>${t("sheet_close")}</button></div>`);
+}
+/* Pause the demo film whenever the sheet closes. */
+const _t36CloseSheet = closeSheet;
+closeSheet = function () {
+  document.querySelectorAll(".t36-vid").forEach(v => { try { v.pause(); v.removeAttribute("src"); v.load(); } catch { /* ignore */ } });
+  _t36CloseSheet();
+};
+/* The shelf tab count: samples are static, so the count is fixed. */
+const _t36RenderShelves = renderShelves;
+renderShelves = function (items) {
+  _t36RenderShelves(items);
+  const n = document.querySelector('#library-shelves [data-shelf="samples"] .shelf-n');
+  if (n) n.textContent = T36_COUNT;
+};
+const _t36RenderLibrary = renderLibrary;
+renderLibrary = function () {
+  _t36RenderLibrary();
+  t36RenderSamples();
+};
+function t36RenderSamples() {
+  const wrap = document.getElementById("t36-samples");
+  if (!wrap) return;
+  const on = (typeof libShelf !== "undefined" && libShelf === "samples");
+  wrap.style.display = on ? "" : "none";
+  document.querySelectorAll('#screen-projects [data-accwrap="libscripts"], #screen-projects [data-accwrap="libprompts"]').forEach(a => { a.style.display = on ? "none" : ""; });
+  if (!on) return;
+  wrap.innerHTML = `<p class="hint t36-shelf-note">${ic("lock")} ${t("t36_shelf_d")}</p>`
+    + T36_TYPES.map(it => t36SheetCard(it, "type")).join("")
+    + T36_STYLES.map(it => t36SheetCard(it, "style")).join("")
+    + T36_TYPES.filter(it => it.video).map(t36VideoCard).join("");
+  t36Wire(wrap);
+}
+function t36RenderDemo() {
+  const host = document.getElementById("t36-demo");
+  if (!host) return;
+  host.innerHTML = `<div class="t36-demo-head"><h2 class="section-title" style="margin:0">DEMO</h2><span class="badge gold">${t("t36_badge")}</span></div>
+    <p class="hint">${t("t36_demo_d")}</p>
+    <div class="t36-row">${T36_TYPES.map(it => `<div class="t36-dcard">
+      <img src="${it.sheet}" alt="" data-t36-zoom="${it.sheet}">
+      <span class="t36-dname">${esc(t(it.nameKey))}</span>
+      ${it.video
+        ? `<button class="btn btn-gold small" type="button" data-t36-play="${it.video}" data-t36-pname="${it.nameKey}">${ic("play")} ${t("t36_watch")}</button>`
+        : `<span class="t36-coming">${t("t36_coming")}</span>`}
+    </div>`).join("")}</div>`;
+  t36Wire(host);
+}
+const _t36ApplyLang = applyLang;
+applyLang = function () {
+  _t36ApplyLang();
+  t36RenderSamples();
+  t36RenderDemo();
+};
+/* ----- Boot: mount the two containers, render the Home row ----- */
+(function t36Boot() {
+  const shelvesEl = document.getElementById("library-shelves");
+  if (shelvesEl && !document.getElementById("t36-samples")) {
+    const d = document.createElement("div");
+    d.id = "t36-samples"; d.className = "cards"; d.style.display = "none";
+    shelvesEl.insertAdjacentElement("afterend", d);
+  }
+  const home = document.getElementById("screen-home");
+  if (home && !document.getElementById("t36-demo")) {
+    const d = document.createElement("div");
+    d.id = "t36-demo";
+    home.appendChild(d);
+  }
+  t36RenderDemo();
+  t36RenderSamples();
+})();
+
+/* ==================== THEATER35 — SHOWCASE REEL = THE DEFAULT PREVIEW VIDEO ====================
+   Rodrigo's order (2026-12-15): the all-types showcase reel (EZ flies
+   in, Alan names all 8 types, EZ dances out — real footage, $0)
+   becomes the DEFAULT preview video of the app:
+   (a) HOME — the feature card's ▶ opens a real in-app video player
+       (overlay sheet with <video controls playsinline>) playing
+       showcase-reel.mp4, and the card is honestly relabeled SHOWCASE.
+       The legacy handler (jump to Console + animatic) is intercepted
+       in the capture phase on document, so only the reel opens.
+   (b) CONSOLE / Studio Window — while the loaded project has NO
+       produced video of its own, the player frame's default content
+       is the reel, badged "SHOWCASE REEL — every type, real footage"
+       so it never pretends to be that project's own film. This
+       covers the featured sample (isFeaturedSample) until its own
+       demo production exists, and every other project the same way.
+       The moment the owner runs the demo, plays the animatic,
+       listens, or views a frame, the layer steps aside; it returns
+       at the poster only while the project still has no production
+       of its own (studio frames finished, or its Studio Board sim
+       record is done → the layer never covers it again).
+   The Compare Window clips and the theater29/33 flows are untouched. */
+
+const I18N_T35 = {
+  en: {
+    t35_home_kicker: "SHOWCASE",
+    t35_home_title: "Every type Easy Prompt makes",
+    t35_home_sub: "Real footage · 0:36",
+    t35_home_tag: "SHOWCASE — every type Easy Prompt makes · real footage · 0:36",
+    t35_badge: "SHOWCASE REEL — every type, real footage",
+    t35_close: "Close player",
+    t35_play_label: "Play the showcase reel",
+  },
+  es: {
+    t35_home_kicker: "SHOWCASE",
+    t35_home_title: "Todos los tipos que Easy Prompt crea",
+    t35_home_sub: "Imágenes reales · 0:36",
+    t35_home_tag: "SHOWCASE — todos los tipos que Easy Prompt crea · imágenes reales · 0:36",
+    t35_badge: "SHOWCASE — todos los tipos, imágenes reales",
+    t35_close: "Cerrar el reproductor",
+    t35_play_label: "Reproducir el video showcase",
+  },
+  pt: {
+    t35_home_kicker: "VITRINE",
+    t35_home_title: "Todos os tipos que o Easy Prompt faz",
+    t35_home_sub: "Imagens reais · 0:36",
+    t35_home_tag: "VITRINE — todos os tipos que o Easy Prompt faz · imagens reais · 0:36",
+    t35_badge: "VITRINE — todos os tipos, imagens reais",
+    t35_close: "Fechar o player",
+    t35_play_label: "Tocar o vídeo de vitrine",
+  },
+};
+for (const L of Object.keys(I18N_T35)) { if (I18N[L]) Object.assign(I18N[L], I18N_T35[L]); }
+
+const T35_SRC = "showcase-reel.mp4";
+const T35_X_SVG = `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>`;
+
+/* ----- (a) Home feature card: SHOWCASE label + reel overlay ----- */
+function t35HomeCard() {
+  const hp = document.getElementById("home-player");
+  if (!hp) return;
+  const k = hp.querySelector(".pf-k"), v = hp.querySelector(".pf-v"), s = hp.querySelector(".pf-s");
+  if (k) { k.setAttribute("data-i18n", "t35_home_kicker"); k.textContent = t("t35_home_kicker"); }
+  if (v) { v.setAttribute("data-i18n", "t35_home_title"); v.textContent = t("t35_home_title"); }
+  if (s) { s.setAttribute("data-i18n", "t35_home_sub"); s.textContent = t("t35_home_sub"); }
+  const tag = hp.nextElementSibling && hp.nextElementSibling.classList.contains("player-tag")
+    ? hp.nextElementSibling : document.querySelector(".player-tag");
+  if (tag && !tag.dataset.t35) {
+    tag.dataset.t35 = "1";
+    tag.innerHTML = `<span data-i18n="t35_home_tag"></span>`;
+  }
+  if (tag) { const sp = tag.querySelector("[data-i18n]"); if (sp) sp.textContent = t("t35_home_tag"); }
+  const play = document.getElementById("home-play");
+  if (play) play.setAttribute("aria-label", t("t35_play_label"));
+}
+
+let t35Overlay = null, t35Video = null;
+/* The overlay's <video> uses the same file under a query-suffixed URL
+   ("?ov=1", ignored by static hosts): Chromium stalls a SECOND media
+   element that loads the exact URL another element already holds —
+   verified locally (layer at readyState 4 while the overlay sat at
+   readyState 0 until the URLs differed). The console layer keeps the
+   bare src; the two never block each other. */
+function t35BuildOverlay() {
+  if (t35Overlay) return;
+  const wrap = document.createElement("div");
+  wrap.className = "t35-overlay";
+  wrap.id = "t35-overlay";
+  wrap.hidden = true;
+  wrap.innerHTML = `
+    <div class="t35-card" role="dialog" aria-modal="true" aria-label="Showcase">
+      <div class="t35-head">
+        <span class="t35-title" id="t35-title">${esc(t("t35_home_tag"))}</span>
+        <button type="button" class="t35-x" id="t35-close" aria-label="${esc(t("t35_close"))}">${T35_X_SVG}</button>
+      </div>
+      <video id="t35-video" src="${T35_SRC}?ov=1" controls playsinline preload="metadata"></video>
+    </div>`;
+  document.body.appendChild(wrap);
+  t35Overlay = wrap;
+  t35Video = wrap.querySelector("#t35-video");
+  wrap.querySelector("#t35-close").addEventListener("click", t35ClosePlayer);
+  wrap.addEventListener("click", (e) => { if (e.target === wrap) t35ClosePlayer(); });
+}
+function t35OpenPlayer() {
+  t35BuildOverlay();
+  const title = document.getElementById("t35-title");
+  if (title) title.textContent = t("t35_home_tag");
+  const x = document.getElementById("t35-close");
+  if (x) x.setAttribute("aria-label", t("t35_close"));
+  t35Overlay.hidden = false;
+  document.body.classList.add("t35-lock");
+  if (t35Video) {
+    const p = t35Video.play();
+    if (p && p.catch) p.catch(() => { /* iOS may still want a tap on the video itself — controls are right there */ });
+  }
+}
+function t35ClosePlayer() {
+  if (!t35Overlay) return;
+  if (t35Video) { try { t35Video.pause(); } catch { /* already stopped */ } }
+  t35Overlay.hidden = true;
+  document.body.classList.remove("t35-lock");
+}
+/* Capture phase on document: the tap is claimed BEFORE the legacy
+   #home-play handler (Console + animatic) can see it. */
+document.addEventListener("click", (e) => {
+  const btn = e.target && e.target.closest ? e.target.closest("#home-play") : null;
+  if (!btn) return;
+  e.preventDefault();
+  e.stopPropagation();
+  t35OpenPlayer();
+}, true);
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && t35Overlay && !t35Overlay.hidden) t35ClosePlayer();
+});
+
+/* ----- (b) Console / Studio Window: the reel as the default frame ----- */
+let t35Layer = null, t35LayerVideo = null, t35Badge = null;
+function t35BuildLayer() {
+  if (t35Layer) return;
+  const frame = document.getElementById("studio-frame");
+  if (!frame) return;
+  const layer = document.createElement("div");
+  layer.className = "t35-reel-layer";
+  layer.id = "t35-reel-layer";
+  layer.hidden = true;
+  layer.innerHTML = `
+    <video id="t35-reel-video" src="${T35_SRC}" controls playsinline preload="metadata"></video>
+    <div class="t35-reel-badge" id="t35-reel-badge">${esc(t("t35_badge"))}</div>`;
+  frame.appendChild(layer);
+  t35Layer = layer;
+  t35LayerVideo = layer.querySelector("#t35-reel-video");
+  t35Badge = layer.querySelector("#t35-reel-badge");
+}
+function t35HasOwnVideo(pkg) {
+  if (!pkg) return false;
+  if (studioPkg() === pkg && studio.finished > 0) return true;
+  const sim = projSims()[hashId((pkg.title || "") + "|" + (pkg.logline || ""))];
+  return !!(sim && sim.status === "done");
+}
+function t35ReelApplies() {
+  const pkg = studioPkg();
+  if (!pkg) return false;
+  if (t35HasOwnVideo(pkg)) return false;
+  if (studio.playing || studio.mode === "running" || studio.mode === "paused") return false;
+  if (typeof listen !== "undefined" && listen.active) return false;
+  if (studio.viewIdx !== -1) return false;
+  return true;
+}
+function t35HideReel() {
+  if (!t35Layer) return;
+  if (t35LayerVideo) { try { t35LayerVideo.pause(); } catch { /* noop */ } }
+  t35Layer.hidden = true;
+}
+function t35RefreshReel() {
+  t35BuildLayer();
+  if (!t35Layer) return;
+  if (t35Badge) t35Badge.textContent = t("t35_badge");
+  if (t35ReelApplies()) t35Layer.hidden = false;
+  else t35HideReel();
+}
+
+/* Additive wraps: refresh when the console is entered or the package
+   changes; step aside the moment the project's own preview takes over. */
+const _t35go = go;
+go = function (screen) { _t35go(screen); if (screen === "console") t35RefreshReel(); };
+const _t35renderPackage = renderPackage;
+renderPackage = function (pkg, opts) { const r = _t35renderPackage(pkg, opts); t35RefreshReel(); return r; };
+const _t35showPoster = showPoster;
+showPoster = function () { _t35showPoster(); t35RefreshReel(); };
+const _t35showFrame = showFrame;
+showFrame = function (i) { t35HideReel(); _t35showFrame(i); };
+const _t35playPreview = playPreview;
+playPreview = function () { t35HideReel(); _t35playPreview(); };
+const _t35playListen = playListen;
+playListen = function () { t35HideReel(); _t35playListen(); };
+const _t35startDemo = startDemo;
+startDemo = function () { t35HideReel(); _t35startDemo(); };
+const _t35stopDemo = stopDemo;
+stopDemo = function () { _t35stopDemo(); t35RefreshReel(); };
+
+/* ----- Boot + language re-render ----- */
+t35HomeCard();
+t35BuildLayer();
+t35RefreshReel();
+const _t35ApplyLang = applyLang;
+applyLang = function () {
+  _t35ApplyLang();
+  t35HomeCard();
+  t35RefreshReel();
+};
