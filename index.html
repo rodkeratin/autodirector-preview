@@ -49,7 +49,13 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
    free AI photos (Dreamina first), a working Produce button that
    runs the Studio engine, a saved Library (prompts + scripts,
    PDF + Share), and a Continue-your-movie card. Every button in
-   the journey works in the preview (simulated results). */
+   the journey works in the preview (simulated results).
+   theater12: THE FREE SHELF — a Free Team of $0 bridge tools in
+   Settings (Pollinations first: no account, no API key, plugs
+   straight in; then Dreamina, Pexels, Pixabay, PixVerse, Suno,
+   CapCut, Canva, SkyReels), a free-stock picker in Prep Room and
+   the Cut Room, one-tap sizes on the finished movie, a Hook Tester
+   on the Script screen, and My Style — the app learns his picks. */
 .theater{position:relative;height:100px;overflow:hidden;contain:layout paint}
 .th-frame{position:relative;height:88px;overflow:hidden;clip-path:inset(0 round 16px)}
 .player-frame{position:relative;overflow:hidden;clip-path:inset(0 round 19px)}
@@ -57,7 +63,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=theater11">
+<link rel="stylesheet" href="styles.css?v=theater12">
 </head>
 <body>
 
@@ -242,6 +248,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
     <h1 class="screen-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg> <span data-i18n="script_title">Your script</span></h1>
     <p class="hero-sub" data-i18n="script_sub">Read every line. Tap any line to fix it — your edits are what gets produced.</p>
     <div id="script-body"></div>
+    <div id="hook-panel"></div>
     <div class="row gap wrap">
       <button class="btn btn-ghost" id="script-save" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.8v10.4"/><path d="m7.4 10.4 4.6 4.6 4.6-4.6"/><path d="M4.5 15.5v3A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-3"/></svg> <span data-i18n="script_save">Save script</span></button>
       <span class="hint" id="script-status"></span>
@@ -427,6 +434,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
           <button class="btn btn-gold" id="done-watch" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.2 5.4v13.2c0 .8.9 1.3 1.6.9l10-6.6c.6-.4.6-1.4 0-1.8l-10-6.6c-.7-.4-1.6.1-1.6.9Z" fill="currentColor" stroke="none"/></svg> <span data-i18n="watch_btn">Watch</span></button>
           <button class="btn btn-ghost" id="done-adjust" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6.8" r="2.6"/><circle cx="6" cy="17.2" r="2.6"/><path d="M8.1 8.6 19.5 17"/><path d="M8.1 15.4 19.5 7"/></svg> <span data-i18n="adjust_btn">Adjust in the Cut Room</span></button>
         </div>
+        <div id="done-extras"></div>
       </div>
 
       <div id="console-feed" class="console-feed">
@@ -472,6 +480,21 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
       <span data-i18n="free_mode">FREE MODE — $0 route</span>
     </label>
     <p class="hint" data-i18n="free_mode_d">On: every job runs on the free stack — subscriptions you already pay, local tools, daily free credits. $0 extra. Off: job cards show both prices.</p>
+
+    <!-- ============ FREE TEAM (theater12) ============
+         The $0 shelf: bridge tools that open in the browser.
+         Pollinations first — no account, no API key. Cards are
+         built by renderFreeTeam() in app.js. -->
+    <h2 class="section-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.8 18.6h18.4"/><path d="M6.6 18.6V9.8M17.4 18.6V9.8"/><path d="M6.6 9.8c2.8 3.4 8 3.4 10.8 0"/><path d="M2.8 12.4c1.3.7 2.6 1.1 3.8 1.2M17.4 13.6c1.2-.1 2.5-.5 3.8-1.2"/></svg> <span data-i18n="ft_title">Free Team — $0 tools</span></h2>
+    <p class="hero-sub" data-i18n="ft_sub">Free tools that work with Easy Prompt. They open in the browser — nothing here costs money.</p>
+    <div id="free-team" class="cards"></div>
+
+    <!-- ============ MY STYLE (theater12) ============
+         The app learns his actual picks (routes, deck looks, hooks,
+         sizes) on this phone and AI Pick reads them. Seeded empty —
+         no fake data. Built by renderStyle() in app.js. -->
+    <h2 class="section-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 13.9 9.3 20 11.2l-6.1 1.9L12 19.2l-1.9-6.1L4 11.2l6.1-1.9L12 3.2Z"/><path d="M18.6 15.4l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7.7-1.9Z"/></svg> <span data-i18n="style_title">My Style</span></h2>
+    <div id="style-card"></div>
 
     <h2 class="section-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 19.2a9 9 0 1 1 14.8 0"/><path d="m12 15.2 4.2-5.4"/><circle cx="12" cy="15.2" r="1.3"/><path d="M5.8 15.4h1.8M16.4 15.4h1.8M12 7.2v1.8"/></svg> <span data-i18n="fuel_title">Credit Fuel Gauge</span></h2>
     <p class="hero-sub" data-i18n="fuel_d">One row per provider: the pot you have, what one typical movie eats, and how many movies are left. Edit a balance when you top up — it saves on this phone.</p>
@@ -539,6 +562,6 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
   <button data-nav="settings" class="tab" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 19.5 7.5v9L12 20.8 4.5 16.5v-9L12 3.2Z"/><circle cx="12" cy="12" r="3.1"/></svg><span data-i18n="nav_settings">Settings</span></button>
 </nav>
 
-<script src="app.js?v=theater11"></script>
+<script src="app.js?v=theater12"></script>
 </body>
 </html>

@@ -51,7 +51,7 @@ const FREE_ROUTES = {
   voices: { free: true, kind: "local",
     route: "CosyVoice (local, $0) or Piper ($0)" },
   images: { free: true, kind: "bridge",
-    route: "Dreamina first (≈120 free credits/day, bridge — no API key), then Magnific free route, Grok chat bridge, Flux free tier" },
+    route: "Pollinations first (no account, no API key — Flux images free, plugs straight in), then Dreamina (≈120 free credits/day, bridge), Magnific free route, Grok chat bridge" },
   /* Dreamina (dreamina.capcut.com, ByteDance/CapCut): a BRIDGE tool
      like Google Flow — no API key exists. ≈120 FREE credits every
      day for character portraits, photo enhance + upscale and test
@@ -64,13 +64,22 @@ const FREE_ROUTES = {
     route: "Google Flow daily free credits first, then Hailuo free credits",
     quota: "Google Flow daily free credits", resets: "daily" },
   music:  { free: true, kind: "free",
-    route: "Free music library ($0)" },
+    route: "Suno — free songs every day ($0); the Music Brain's free engine" },
   /* HeyGen faces / lip sync / dubbing has NO free source. Honest line,
      cheapest paid shown — never faked as $0. */
   faces:  { free: false, kind: "none",
     route: "HeyGen faces / lip sync / dubbing",
     cheapestPaid: "$1.00/min (est.)" },
 };
+
+/* theater12: one-tap size table — declared up here because
+   studioControls() runs at script top level and reads it (via
+   renderDoneExtras) before the theater12 section at the file's end
+   is reached. */
+const MOVIE_SIZES = [
+  { id: "orig", key: "size_orig" }, { id: "916", key: "size_916" },
+  { id: "169", key: "size_169" }, { id: "11", key: "size_11" },
+];
 
 /* AI Pick (paid API) estimates for one job, USD. Brain figures come
    from the per-token prices in supabase/functions/_shared/providers.ts
@@ -875,6 +884,166 @@ pt: {
 }};
 for (const L of Object.keys(I18N_JOURNEY)) { if (I18N[L]) Object.assign(I18N[L], I18N_JOURNEY[L]); }
 
+/* ==================== theater12 FREE SHELF STRINGS ====================
+   The Free Team cards, the stock picker, one-tap sizes, the Hook
+   Tester and My Style — EN/ES/PT like everything else. Also carries
+   the Pollinations-first override of calc_img_free: when the real
+   wiring lands, Pollinations (no account, no API key, direct API,
+   $0) is the engine that generates AI Pick photos. */
+const I18N_FREE = {
+en: {
+  calc_img_free:"Pollinations (no key, $0) · Dreamina free (≈120 credits/day)",
+  ft_title:"Free Team — $0 tools", ft_sub:"Free tools that work with Easy Prompt. They open in the browser — nothing here costs money.",
+  ft_open:"Open", ft_free:"$0 FREE",
+  pol_t:"Pollinations — AI photos, no key", pol_badge:"NO KEY NEEDED — PLUGS STRAIGHT IN",
+  pol_d:"Open-source AI for images, text, audio and video. The free tier needs NO account and NO API key — Flux images are free.",
+  pol_use:"When the real wiring lands, Pollinations is the engine that generates AI Pick photos — direct API, $0.",
+  dreamina_use:"First in line for portraits and photo enhancement on the FREE road.",
+  pexels_t:"Pexels — free real photos + video", pexels_d:"Real photos and video clips — free, no watermark, legal for business use.",
+  pexels_use:"Real footage and real photos inside your movies.",
+  pixabay_t:"Pixabay — free real photos + video", pixabay_d:"Real photos and video clips — free, no watermark, legal for business use.",
+  pixabay_use:"A second shelf of real footage and photos for your movies.",
+  pixverse_t:"PixVerse — free video effects", pixverse_d:"≈30 free video credits every day.",
+  pixverse_use:"Effects and transformations for social videos.",
+  suno_t:"Suno — free music", suno_d:"Free songs every day — the Music Brain's free engine.",
+  suno_use:"Soundtracks and songs for your movies.",
+  capcut_t:"CapCut — free finishing editor", capcut_d:"The free editor from the Dreamina family.",
+  capcut_use:"Finish and polish the final cut.", capcut_finish:"Finish in CapCut",
+  canva_t:"Canva — free deck design", canva_d:"Free presentation themes and layouts.",
+  canva_use:"A design hand-off for your decks.", canva_open:"Open in Canva",
+  skyreels_t:"SkyReels — free AI video", skyreels_d:"Free plan for text-to-video and image-to-video.",
+  skyreels_use:"Has an API — can plug in with a key later.", skyreels_badge:"API — PLUGS IN LATER",
+  leonardo_t:"Leonardo AI — free images daily", leonardo_d:"150 free tokens every day (≈75 images a day), no credit card.",
+  leonardo_use:"Images and portraits. API exists — free-plan API access not confirmed; bridge first.",
+  deckrun_t:"Deckrun — free presentation PDFs", deckrun_d:"The free plan generates presentation PDFs instantly — NO API key needed. Paid unlocks narrated video and audio.",
+  deckrun_use:"The free PDF engine option on the Presentation road.",
+  cf_t:"Cloudflare Workers AI — images by API", cf_d:"Free tier: 10,000 neurons a day ≈ ~50 images a day (Flux Schnell). A real API — free account + token.",
+  cf_use:"Images at developer scale.", cf_badge:"API — PLUGS IN LATER",
+  mr_title:"MACHINE ROOM — runs on your own computer",
+  oga_t:"Open-Generative-AI — 600+ models, self-hosted", oga_d:"Open-source aggregator — MIT license, $0 license. You provide the GPU.",
+  oga_use:"Every model family in one local machine room.",
+  ltxv_t:"LTXV — local video in ComfyUI", ltxv_d:"Lightricks' open-source video model for ComfyUI — fast local drafts, $0.",
+  ltxv_use:"Draft clips on your own GPU — no credits at all.",
+  a2e_t:"A2E AI — many video models, one account", a2e_d:"Daily free credits, no credit card. A REST API that aggregates 20+ video models (Kling, Veo, Seedance…) in one account.",
+  a2e_use:"Trying many video models from one account.", a2e_badge:"API — PLUGS IN LATER",
+  ai_engine_note:"When the real wiring lands, Pollinations generates the AI Pick photos — direct API, $0, no key.",
+  stock_t:"Free stock", stock_d:"Opens the site with your search ready — download there, then upload it back into this slot. $0.",
+  size_t:"Size", size_orig:"Original", size_916:"Reel / TikTok 9:16", size_169:"YouTube 16:9", size_11:"Square 1:1",
+  size_note:"Preview only — the export crop arrives with the render wiring.",
+  hook_t:"Test the hook", hook_d:"The first 3 seconds decide if anyone watches. Pick the opener for Shot 1.",
+  hook_use:"Use this hook", hook_score:"Hook", hook_set:"Hook set — it is now Shot 1's opening line.",
+  hook_k_line:"Straight from the script", hook_k_question:"The question", hook_k_promise:"The promise",
+  hook_q:"What if {x}?", hook_p:"Watch what happens when {x}.",
+  style_title:"My Style", style_empty:"My Style is learning — as you use the app, your real picks show up here. No fake data.",
+  style_clear:"Clear My Style", style_cleared:"My Style cleared — it starts learning again.",
+  style_learn_note:"AI Pick reads your style when it chooses for you.",
+  style_pick_line:"You pick {what} {p}% of the time", style_free:"FREE", style_paid:"PAID",
+  style_theme:"Favorite deck look", style_colors:"Favorite deck colors", style_layout:"Favorite deck layout",
+  style_hook:"Favorite hook style", style_size:"Favorite size", style_from:"picked from your style",
+},
+es: {
+  calc_img_free:"Pollinations (sin clave, $0) · Dreamina gratis (≈120 créditos/día)",
+  ft_title:"Equipo Gratis — herramientas $0", ft_sub:"Herramientas gratis que funcionan con Easy Prompt. Se abren en el navegador — nada aquí cuesta dinero.",
+  ft_open:"Abrir", ft_free:"$0 GRATIS",
+  pol_t:"Pollinations — fotos IA, sin clave", pol_badge:"SIN CLAVE — SE CONECTA DIRECTO",
+  pol_d:"IA de código abierto para imágenes, texto, audio y video. El nivel gratis NO necesita cuenta NI clave API — las imágenes Flux son gratis.",
+  pol_use:"Cuando llegue el cableado real, Pollinations será el motor que genera las fotos de AI Pick — API directa, $0.",
+  dreamina_use:"Primero en la fila para retratos y mejora de fotos en el camino GRATIS.",
+  pexels_t:"Pexels — fotos + video reales gratis", pexels_d:"Fotos y clips de video reales — gratis, sin marca de agua, legales para uso comercial.",
+  pexels_use:"Material real y fotos reales dentro de tus películas.",
+  pixabay_t:"Pixabay — fotos + video reales gratis", pixabay_d:"Fotos y clips de video reales — gratis, sin marca de agua, legales para uso comercial.",
+  pixabay_use:"Un segundo estante de material real y fotos para tus películas.",
+  pixverse_t:"PixVerse — efectos de video gratis", pixverse_d:"≈30 créditos de video gratis cada día.",
+  pixverse_use:"Efectos y transformaciones para videos sociales.",
+  suno_t:"Suno — música gratis", suno_d:"Canciones gratis cada día — el motor gratis del Music Brain.",
+  suno_use:"Bandas sonoras y canciones para tus películas.",
+  capcut_t:"CapCut — editor de acabado gratis", capcut_d:"El editor gratis de la familia Dreamina.",
+  capcut_use:"Termina y pule el corte final.", capcut_finish:"Terminar en CapCut",
+  canva_t:"Canva — diseño de presentaciones gratis", canva_d:"Temas y diseños de presentación gratis.",
+  canva_use:"Un relevo de diseño para tus presentaciones.", canva_open:"Abrir en Canva",
+  skyreels_t:"SkyReels — video IA gratis", skyreels_d:"Plan gratis para texto-a-video e imagen-a-video.",
+  skyreels_use:"Tiene API — se puede conectar con una clave después.", skyreels_badge:"API — SE CONECTA DESPUÉS",
+  leonardo_t:"Leonardo AI — imágenes gratis cada día", leonardo_d:"150 tokens gratis cada día (≈75 imágenes al día), sin tarjeta.",
+  leonardo_use:"Imágenes y retratos. La API existe — el acceso API del plan gratis no está confirmado; primero el puente.",
+  deckrun_t:"Deckrun — PDFs de presentación gratis", deckrun_d:"El plan gratis genera PDFs de presentación al instante — NO necesita clave API. El pagado desbloquea video narrado y audio.",
+  deckrun_use:"La opción de motor PDF gratis en el camino de Presentación.",
+  cf_t:"Cloudflare Workers AI — imágenes por API", cf_d:"Nivel gratis: 10.000 neuronas al día ≈ ~50 imágenes al día (Flux Schnell). Una API real — cuenta gratis + token.",
+  cf_use:"Imágenes a escala de desarrollador.", cf_badge:"API — SE CONECTA DESPUÉS",
+  mr_title:"SALA DE MÁQUINAS — corre en tu propia computadora",
+  oga_t:"Open-Generative-AI — 600+ modelos, autoalojado", oga_d:"Agregador de código abierto — licencia MIT, licencia $0. Tú pones la GPU.",
+  oga_use:"Todas las familias de modelos en una sala de máquinas local.",
+  ltxv_t:"LTXV — video local en ComfyUI", ltxv_d:"El modelo de video de código abierto de Lightricks para ComfyUI — borradores locales rápidos, $0.",
+  ltxv_use:"Clips de borrador en tu propia GPU — sin créditos.",
+  a2e_t:"A2E AI — muchos modelos de video, una cuenta", a2e_d:"Créditos gratis diarios, sin tarjeta. Una API REST que reúne 20+ modelos de video (Kling, Veo, Seedance…) en una cuenta.",
+  a2e_use:"Probar muchos modelos de video desde una sola cuenta.", a2e_badge:"API — SE CONECTA DESPUÉS",
+  ai_engine_note:"Cuando llegue el cableado real, Pollinations genera las fotos de AI Pick — API directa, $0, sin clave.",
+  stock_t:"Stock gratis", stock_d:"Abre el sitio con tu búsqueda lista — descarga ahí y luego súbelo de vuelta a este espacio. $0.",
+  size_t:"Tamaño", size_orig:"Original", size_916:"Reel / TikTok 9:16", size_169:"YouTube 16:9", size_11:"Cuadrado 1:1",
+  size_note:"Solo vista previa — el recorte de exportación llega con el cableado de render.",
+  hook_t:"Prueba el gancho", hook_d:"Los primeros 3 segundos deciden si alguien mira. Elige la apertura de la Toma 1.",
+  hook_use:"Usar este gancho", hook_score:"Gancho", hook_set:"Gancho fijado — ahora es la línea de apertura de la Toma 1.",
+  hook_k_line:"Directo del guion", hook_k_question:"La pregunta", hook_k_promise:"La promesa",
+  hook_q:"¿Y si {x}?", hook_p:"Mira lo que pasa cuando {x}.",
+  style_title:"Mi Estilo", style_empty:"Mi Estilo está aprendiendo — a medida que uses la app, tus elecciones reales aparecerán aquí. Sin datos falsos.",
+  style_clear:"Borrar Mi Estilo", style_cleared:"Mi Estilo borrado — empieza a aprender de nuevo.",
+  style_learn_note:"AI Pick lee tu estilo cuando elige por ti.",
+  style_pick_line:"Eliges {what} el {p}% de las veces", style_free:"GRATIS", style_paid:"PAGADO",
+  style_theme:"Aspecto de presentación favorito", style_colors:"Colores de presentación favoritos", style_layout:"Diseño de presentación favorito",
+  style_hook:"Estilo de gancho favorito", style_size:"Tamaño favorito", style_from:"elegido de tu estilo",
+},
+pt: {
+  calc_img_free:"Pollinations (sem chave, $0) · Dreamina grátis (≈120 créditos/dia)",
+  ft_title:"Time Grátis — ferramentas $0", ft_sub:"Ferramentas grátis que funcionam com o Easy Prompt. Abrem no navegador — nada aqui custa dinheiro.",
+  ft_open:"Abrir", ft_free:"$0 GRÁTIS",
+  pol_t:"Pollinations — fotos IA, sem chave", pol_badge:"SEM CHAVE — CONECTA DIRETO",
+  pol_d:"IA de código aberto para imagens, texto, áudio e vídeo. O nível grátis NÃO precisa de conta NEM de chave API — as imagens Flux são grátis.",
+  pol_use:"Quando a ligação real chegar, o Pollinations será o motor que gera as fotos do AI Pick — API direta, $0.",
+  dreamina_use:"Primeiro da fila para retratos e melhoria de fotos no caminho GRÁTIS.",
+  pexels_t:"Pexels — fotos + vídeo reais grátis", pexels_d:"Fotos e clipes de vídeo reais — grátis, sem marca d'água, legais para uso comercial.",
+  pexels_use:"Filmagens reais e fotos reais dentro dos seus filmes.",
+  pixabay_t:"Pixabay — fotos + vídeo reais grátis", pixabay_d:"Fotos e clipes de vídeo reais — grátis, sem marca d'água, legais para uso comercial.",
+  pixabay_use:"Uma segunda prateleira de filmagens reais e fotos para os seus filmes.",
+  pixverse_t:"PixVerse — efeitos de vídeo grátis", pixverse_d:"≈30 créditos de vídeo grátis todo dia.",
+  pixverse_use:"Efeitos e transformações para vídeos sociais.",
+  suno_t:"Suno — música grátis", suno_d:"Músicas grátis todo dia — o motor grátis do Music Brain.",
+  suno_use:"Trilhas sonoras e músicas para os seus filmes.",
+  capcut_t:"CapCut — editor de acabamento grátis", capcut_d:"O editor grátis da família Dreamina.",
+  capcut_use:"Finalize e dê polimento no corte final.", capcut_finish:"Finalizar no CapCut",
+  canva_t:"Canva — design de apresentações grátis", canva_d:"Temas e layouts de apresentação grátis.",
+  canva_use:"Uma passagem de design para os seus decks.", canva_open:"Abrir no Canva",
+  skyreels_t:"SkyReels — vídeo IA grátis", skyreels_d:"Plano grátis para texto-para-vídeo e imagem-para-vídeo.",
+  skyreels_use:"Tem API — pode conectar com uma chave depois.", skyreels_badge:"API — CONECTA DEPOIS",
+  leonardo_t:"Leonardo AI — imagens grátis todo dia", leonardo_d:"150 tokens grátis todo dia (≈75 imagens por dia), sem cartão.",
+  leonardo_use:"Imagens e retratos. A API existe — o acesso API do plano grátis não foi confirmado; ponte primeiro.",
+  deckrun_t:"Deckrun — PDFs de apresentação grátis", deckrun_d:"O plano grátis gera PDFs de apresentação na hora — NÃO precisa de chave API. O pago libera vídeo narrado e áudio.",
+  deckrun_use:"A opção de motor PDF grátis no caminho de Apresentação.",
+  cf_t:"Cloudflare Workers AI — imagens por API", cf_d:"Nível grátis: 10.000 neurônios por dia ≈ ~50 imagens por dia (Flux Schnell). Uma API real — conta grátis + token.",
+  cf_use:"Imagens em escala de desenvolvedor.", cf_badge:"API — CONECTA DEPOIS",
+  mr_title:"SALA DE MÁQUINAS — roda no seu próprio computador",
+  oga_t:"Open-Generative-AI — 600+ modelos, auto-hospedado", oga_d:"Agregador de código aberto — licença MIT, licença $0. Você fornece a GPU.",
+  oga_use:"Todas as famílias de modelos em uma sala de máquinas local.",
+  ltxv_t:"LTXV — vídeo local no ComfyUI", ltxv_d:"O modelo de vídeo de código aberto da Lightricks para ComfyUI — rascunhos locais rápidos, $0.",
+  ltxv_use:"Clipes de rascunho na sua própria GPU — sem créditos.",
+  a2e_t:"A2E AI — muitos modelos de vídeo, uma conta", a2e_d:"Créditos grátis diários, sem cartão. Uma API REST que reúne 20+ modelos de vídeo (Kling, Veo, Seedance…) em uma conta.",
+  a2e_use:"Testar muitos modelos de vídeo de uma conta só.", a2e_badge:"API — CONECTA DEPOIS",
+  ai_engine_note:"Quando a ligação real chegar, o Pollinations gera as fotos do AI Pick — API direta, $0, sem chave.",
+  stock_t:"Stock grátis", stock_d:"Abre o site com a sua busca pronta — baixe lá e depois envie de volta para este espaço. $0.",
+  size_t:"Tamanho", size_orig:"Original", size_916:"Reel / TikTok 9:16", size_169:"YouTube 16:9", size_11:"Quadrado 1:1",
+  size_note:"Somente prévia — o corte de exportação chega com a ligação do render.",
+  hook_t:"Teste o gancho", hook_d:"Os primeiros 3 segundos decidem se alguém assiste. Escolha a abertura da Cena 1.",
+  hook_use:"Usar este gancho", hook_score:"Gancho", hook_set:"Gancho definido — agora é a fala de abertura da Cena 1.",
+  hook_k_line:"Direto do roteiro", hook_k_question:"A pergunta", hook_k_promise:"A promessa",
+  hook_q:"E se {x}?", hook_p:"Veja o que acontece quando {x}.",
+  style_title:"Meu Estilo", style_empty:"Meu Estilo está aprendendo — conforme você usa o app, suas escolhas reais aparecem aqui. Sem dados falsos.",
+  style_clear:"Limpar Meu Estilo", style_cleared:"Meu Estilo limpo — ele começa a aprender de novo.",
+  style_learn_note:"O AI Pick lê o seu estilo quando escolhe por você.",
+  style_pick_line:"Você escolhe {what} {p}% das vezes", style_free:"GRÁTIS", style_paid:"PAGO",
+  style_theme:"Visual de deck favorito", style_colors:"Cores de deck favoritas", style_layout:"Layout de deck favorito",
+  style_hook:"Estilo de gancho favorito", style_size:"Tamanho favorito", style_from:"escolhido do seu estilo",
+},
+};
+for (const L of Object.keys(I18N_FREE)) { if (I18N[L]) Object.assign(I18N[L], I18N_FREE[L]); }
+
 let LANG = localStorage.getItem("ad_lang") || "en";
 const t = (k) => (I18N[LANG] && I18N[LANG][k]) || I18N.en[k] || k;
 
@@ -885,7 +1054,7 @@ function applyLang() {
   document.documentElement.lang = LANG;
 }
 document.querySelectorAll(".lang-btn").forEach(b =>
-  b.addEventListener("click", () => { LANG = b.dataset.lang; localStorage.setItem("ad_lang", LANG); applyLang(); buildKeysList(); renderBridges(); applyFreeMode(); renderGauges(); renderPrep(); renderChain(); renderCutRoom(); paintTheater(); renderCategoryPicker(); renderRoad(); renderContinue(); renderScript(); renderRoute(); renderLibrary(); renderImageResult(); }));
+  b.addEventListener("click", () => { LANG = b.dataset.lang; localStorage.setItem("ad_lang", LANG); applyLang(); buildKeysList(); renderBridges(); renderFreeTeam(); renderStyle(); applyFreeMode(); renderGauges(); renderPrep(); renderChain(); renderCutRoom(); paintTheater(); renderCategoryPicker(); renderRoad(); renderContinue(); renderScript(); renderRoute(); renderLibrary(); renderImageResult(); }));
 
 /* ============================ NAV ============================ */
 let currentScreen = "home";
@@ -1890,7 +2059,7 @@ function buildSteps() {
   studioShots().forEach((sh, i) => {
     steps.push({ icon: "clapper", label: t("step_shot").replace("{n}", i + 1), provider: free ? "Google Flow" : "ZZAI", why: t("why_shot"), cost: free ? 0 : 0.09 + (i % 3) * 0.03, shot: i });
   });
-  steps.push({ icon: "music", label: t("step_music"), provider: "Free library", why: t("why_music"), cost: 0, shot: -1 });
+  steps.push({ icon: "music", label: t("step_music"), provider: free ? "Suno" : "Free library", why: t("why_music"), cost: 0, shot: -1 });
   steps.push({ icon: "chat", label: t("step_captions"), provider: "Easy Prompt", why: t("why_captions"), cost: 0, shot: -1 });
   return steps;
 }
@@ -1928,6 +2097,7 @@ function studioControls() {
      road's last step lights up. */
   const da = $("console-done-actions");
   if (da) da.classList.toggle("hidden", studio.mode !== "done");
+  renderDoneExtras();
   if (studio.mode === "done" && journey.step !== "watch") {
     journey.step = "watch"; saveJourney(); renderRoad(); renderContinue();
   }
@@ -2403,9 +2573,14 @@ function openSaveMenu() {
     <div class="sheet-head"><strong>${ic("save")} ${t("save_title")}</strong><button class="sheet-x" data-close type="button" aria-label="${t("sheet_close")}">${ic("x")}</button></div>
     <p class="meta">${t("save_pick")}</p>
     <p class="meta">${t("save_tier_now")}: <strong>${cur}</strong> · ${fmtDur(secs)}</p>
+    <label class="field-label">${ic("film")} ${t("size_t")}</label>
+    <div class="size-chips" id="sheet-sizes">${sizeChipsHTML()}</div>
+    <p class="hint">${t("size_note")}</p>
     <div class="save-rows">${rows}</div>
     <div id="save-status"></div>
-    <p class="hint">${t("save_size_note")}</p>`);
+    <p class="hint">${t("save_size_note")}</p>
+    <div class="row gap wrap" style="margin-top:10px"><a class="btn btn-ghost" href="https://www.capcut.com" target="_blank" rel="noopener">${ic("scissors")} ${t("capcut_finish")}</a></div>`);
+  bindSizeChips($("sheet-body"));
   document.querySelectorAll("[data-save-tier]").forEach(b => b.addEventListener("click", () => {
     const tier = b.dataset.saveTier;
     if (RES_TIERS.indexOf(tier) <= RES_TIERS.indexOf(renderTier())) simulateSave(tier);
@@ -2752,7 +2927,8 @@ function renderPrep() {
         ${status === "weak" ? `<button class="btn btn-ghost small" type="button" data-slot-accept="${esc(slot.id)}">${t("slot_use_anyway")}</button>` : ""}
         ${slot.kind !== "character" && status !== "skipped" ? `<button class="btn btn-ghost small" type="button" data-slot-skip="${esc(slot.id)}">${t("slot_not_needed")}</button>` : ""}
         ${status === "skipped" ? `<button class="btn btn-ghost small" type="button" data-slot-unskip="${esc(slot.id)}">${t("slot_undo")}</button>` : ""}
-      </div>`;
+      </div>
+      ${stockLinksHTML(slot.name)}`;
     wrap.appendChild(card);
   }
   wrap.querySelectorAll("[data-slot-upload]").forEach(b => b.addEventListener("click", () => {
@@ -3076,7 +3252,8 @@ function renderCutRoom() {
       <select data-cut-ovasset="${idx}" style="width:100%">
         <option value="">${t("cut_pick_photo")}</option>
         ${vault.map(a => `<option value="${a.id}" ${ed.overlayAssetId === a.id ? "selected" : ""}>${esc(a.name)}</option>`).join("")}
-      </select>` : ""}`;
+      </select>
+      ${stockLinksHTML(sh.scene || (currentPackage && currentPackage.title) || "")}` : ""}`;
     wrap.appendChild(card);
   });
   renderCutPreview();
@@ -3201,6 +3378,16 @@ pt: { door_video:"Vídeo", door_photo:"Foto", door_presentation:"Apresentação"
   deck_empty:"Ainda não há apresentação — comece uma no Início.", back_options:"Voltar às Opções",
   lib_deck_badge:"DECK", road_options:"Opções" }};
 for (const L of Object.keys(I18N_MORE)) { if (I18N[L]) Object.assign(I18N[L], I18N_MORE[L]); }
+
+/* theater12 late override: I18N_MORE (merged just above) owns the
+   deck strings, so the Deckrun naming for the Presentation road's
+   FREE art option must be applied AFTER it. */
+const I18N_FREE2 = {
+en: { deck_art_free_d:"Dreamina free pictures + app art — or export via Deckrun, free. $0.00." },
+es: { deck_art_free_d:"Fotos gratis de Dreamina + arte de la app — o exporta vía Deckrun, gratis. $0.00." },
+pt: { deck_art_free_d:"Fotos grátis da Dreamina + arte do app — ou exporte via Deckrun, grátis. $0.00." },
+};
+for (const L of Object.keys(I18N_FREE2)) { if (I18N[L]) Object.assign(I18N[L], I18N_FREE2[L]); }
 
 /* ---------- doors + video categories (Step 0) ---------- */
 const DOORS = [
@@ -3895,7 +4082,7 @@ async function generateVideoScript(from) {
 function renderScript() {
   const body = document.getElementById("script-body");
   if (!body) return;
-  if (!currentPackage || !hasUserPkg()) { body.innerHTML = `<p class="hint">${t("script_empty")}</p>`; return; }
+  if (!currentPackage || !hasUserPkg()) { body.innerHTML = `<p class="hint">${t("script_empty")}</p>`; renderHookPanel(); return; }
   const pkg = currentPackage;
   const shots = flatShots(pkg);
   const totalSecs = shots.reduce((a, s) => a + (Number(s.duration) || 0), 0);
@@ -3930,6 +4117,7 @@ function renderScript() {
     const [si, shi] = inp.dataset.sd.split(":").map(Number);
     if (pkg.scenes[si] && pkg.scenes[si].shots[shi]) pkg.scenes[si].shots[shi].dialogue = inp.value;
   }));
+  renderHookPanel();
 }
 
 /* ---------- Free / Paid route screen ---------- */
@@ -3955,6 +4143,7 @@ function renderRoute() {
         ${line(t("cat_image"), t("calc_img_free"))}
         ${line("Video", FREE_ROUTES.video.route)}
         ${line("Voices", FREE_ROUTES.voices.route)}
+        ${line(t("free_music"), FREE_ROUTES.music.route)}
         ${line("Brains", FREE_ROUTES.brains.route)}
       </div>
       <p class="route-look">${t("route_days").replace("{d}", days)} · ${t("route_watermark")}</p>
@@ -3973,6 +4162,7 @@ function renderRoute() {
     </div>`;
   body.querySelectorAll("[data-route-pick]").forEach(c => c.addEventListener("click", () => {
     journey.route = c.dataset.routePick; saveJourney();
+    styleRecord("route", c.dataset.routePick);
     renderRoute(); renderRoad(); renderConsoleBadge(); renderPrepProduce();
   }));
   setRouteContinue();
@@ -4000,6 +4190,7 @@ function renderRouteImage(body) {
     </div>`;
   body.querySelectorAll("[data-imgroute-pick]").forEach(c => c.addEventListener("click", () => {
     journey.imgRoute = c.dataset.imgroutePick; saveJourney();
+    styleRecord("route", c.dataset.imgroutePick);
     renderRoute(); renderRoad();
   }));
   setRouteContinue();
@@ -4166,6 +4357,7 @@ function renderPrepTop() {
         <input type="checkbox" id="aipick-toggle" ${on ? "checked" : ""}>
         <span>${on ? t("cast_ai_on") : t("cast_ai_off")}</span>
       </label>
+      <p class="meta" style="margin-top:8px">${ic("spark")} ${t("ai_engine_note")}</p>
     </div>
     <div class="card dreamina-card">
       <h3>${ic("image")} ${t("dreamina_t")}</h3>
@@ -4313,6 +4505,13 @@ function deckStart() {
   savePrompt(idea, "home");
   deckDraft = simulateDeck(idea);
   deckDraft.options = aiDeckOptions(idea);
+  /* theater12: My Style teaches AI Pick — a learned tendency for the
+     deck's theme or colors beats the keyword guess, and the options
+     screen badges it "picked from your style". */
+  deckDraft.aiFromStyle = {};
+  const stTheme = styleTop("deck_theme"), stColors = styleTop("deck_colors");
+  if (stTheme) { deckDraft.options.theme = stTheme.v; deckDraft.aiFromStyle.theme = true; }
+  if (stColors) { deckDraft.options.colors = stColors.v; deckDraft.aiFromStyle.colors = true; }
   deckDraft.ai = { ...deckDraft.options };
   journey.step = "options"; saveJourney();
   renderDeckOptions(); go("deck-options");
@@ -4345,7 +4544,7 @@ function renderDeckOptions() {
   body.innerHTML = `<div class="card"><h3>${esc(deckDraft.title)}</h3><p class="meta">${deckDraft.slides.length} ${t("deck_slide")} · ${esc(deckDraft.ideaSnippet || "")}</p></div>` +
     groups.map(g => `<div class="opt-group"><h3>${g.title}</h3><div class="opt-row">${g.opts.map(op => `
       <button type="button" class="opt-card ${o[g.id] === op.v ? "sel" : ""}" data-deck-opt="${g.id}:${op.v}">
-        ${ai[g.id] === op.v ? `<span class="aipick-badge">${t("deck_aipick")}</span>` : ""}
+        ${ai[g.id] === op.v ? `<span class="aipick-badge">${t("deck_aipick")}${deckDraft.aiFromStyle && deckDraft.aiFromStyle[g.id] ? " · " + t("style_from") : ""}</span>` : ""}
         ${op.chip ? `<span class="theme-chip" style="display:block;background:${op.chip}"></span>` : ""}
         ${op.sw ? `<span class="swatches">${op.sw.map(c => `<i style="background:${c}"></i>`).join("")}</span>` : ""}
         ${esc(op.label)}${op.sub ? `<span class="opt-sub">${esc(op.sub)}</span>` : ""}
@@ -4353,6 +4552,7 @@ function renderDeckOptions() {
   body.querySelectorAll("[data-deck-opt]").forEach(b => b.addEventListener("click", () => {
     const parts = b.dataset.deckOpt.split(":");
     deckDraft.options[parts[0]] = parts[1];
+    styleRecord("deck_" + parts[0], parts[1]);
     renderDeckOptions();
   }));
 }
@@ -4380,7 +4580,8 @@ function renderDeck() {
   const accent = DECK_PALS[deckState.options.colors] || th.accent;
   const font = DECK_FONTS[deckState.options.heading] || DECK_FONTS.syne;
   body.innerHTML = `<div class="card"><h3>${esc(deckState.title)}</h3>
-      <p class="meta">${t("deck_theme_" + deckState.options.theme)} · ${t("deck_layout_" + deckState.options.layout)} · ${t("deck_pal_" + deckState.options.colors)} · ${deckState.options.art === "paid" ? t("deck_art_paid").replace("{x}", money(deckArtCostFor(deckState))) : t("deck_art_free")}</p></div>` +
+      <p class="meta">${t("deck_theme_" + deckState.options.theme)} · ${t("deck_layout_" + deckState.options.layout)} · ${t("deck_pal_" + deckState.options.colors)} · ${deckState.options.art === "paid" ? t("deck_art_paid").replace("{x}", money(deckArtCostFor(deckState))) : t("deck_art_free")}</p>
+      <div class="row gap wrap" style="margin-top:10px"><a class="btn btn-ghost small" href="https://www.canva.com" target="_blank" rel="noopener">${ic("arrowR")} ${t("canva_open")}</a><span class="hint">${t("canva_d")}</span></div></div>` +
     deckState.slides.map((s, i) => `
     <div class="card slide-card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
@@ -4559,6 +4760,210 @@ document.getElementById("master-text").textContent = MASTER_PROMPT;
     }
   });
 })();
+/* ==================== theater12: THE FREE SHELF ====================
+   A) FREE TEAM — $0 bridge cards in Settings. Pollinations FIRST and
+   badged apart: open-source, unified API, and its free tier needs
+   NO account and NO API key — it is the first real-wiring candidate
+   (the engine that will generate AI Pick photos, direct API, $0).
+   SkyReels and A2E carry real APIs too ("plugs in later"). The rest
+   are honest bridges: they open in the browser.
+   B) STOCK PICKER — Pexels / Pixabay search links beside Upload /
+   Vault / AI Pick in Prep slots and the Cut Room overlay picker.
+   C) ONE-TAP SIZES — chips reframe every player frame (CSS aspect),
+   persisted per project; the export crop is render-pass work and
+   the note says so.
+   D) HOOK TESTER — 3 scored openers for Shot 1 on the Script screen.
+   E) MY STYLE — his real picks, counted on this phone (ad_style);
+   AI Pick reads the tendencies. Seeded empty: no fake data. */
+const FREE_TEAM = [
+  { id: "pollinations", name: "Pollinations", icon: "spark", url: "https://pollinations.ai", hero: true },
+  { id: "dreamina", name: "Dreamina", icon: "image", url: "https://dreamina.capcut.com" },
+  { id: "pexels", name: "Pexels", icon: "camera", url: "https://www.pexels.com" },
+  { id: "pixabay", name: "Pixabay", icon: "image", url: "https://pixabay.com" },
+  { id: "pixverse", name: "PixVerse", icon: "wand", url: "https://pixverse.ai" },
+  { id: "leonardo", name: "Leonardo AI", icon: "image", url: "https://leonardo.ai" },
+  { id: "suno", name: "Suno", icon: "music", url: "https://suno.com" },
+  { id: "capcut", name: "CapCut", icon: "scissors", url: "https://www.capcut.com" },
+  { id: "canva", name: "Canva", icon: "film", url: "https://www.canva.com" },
+  { id: "deckrun", name: "Deckrun", icon: "film", url: "https://deckrun.com" },
+  { id: "skyreels", name: "SkyReels", icon: "render", url: "https://skyreels.ai", badge: "skyreels_badge" },
+  { id: "a2e", name: "A2E AI", icon: "film", url: "https://a2e.ai", badge: "a2e_badge" },
+  { id: "cf", name: "Cloudflare", icon: "globe", url: "https://www.cloudflare.com", badge: "cf_badge" },
+  { id: "oga", name: "Open-Generative-AI", icon: "gauge", url: "https://github.com/search?q=open-generative-ai&type=repositories", group: "machine" },
+  { id: "ltxv", name: "LTXV", icon: "render", url: "https://github.com/Lightricks/LTX-Video", group: "machine" },
+];
+function renderFreeTeam() {
+  const el = document.getElementById("free-team");
+  if (!el) return;
+  let html = "", mrShown = false;
+  for (const m of FREE_TEAM) {
+    if (m.group === "machine" && !mrShown) {
+      html += `<h3 class="ft-group">${ic("gauge")} ${t("mr_title")}</h3>`;
+      mrShown = true;
+    }
+    html += `
+    <div class="card freeteam-card ${m.hero ? "ft-hero" : ""}">
+      <h3>${ic(m.icon)} ${t(m.id + "_t")} <span class="badge ok">${t("ft_free")}</span></h3>
+      ${m.hero ? `<p style="margin:8px 0 0"><span class="ft-badge">${t("pol_badge")}</span></p>` : ""}
+      ${m.badge ? `<p style="margin:8px 0 0"><span class="ft-badge alt">${t(m.badge)}</span></p>` : ""}
+      <p class="meta">${t(m.id + "_d")}</p>
+      <p class="meta">${t(m.id + "_use")}</p>
+      <div class="row gap"><a class="btn btn-ghost small" href="${m.url}" target="_blank" rel="noopener">${ic("arrowR")} ${t("ft_open")} ${m.name}</a></div>
+    </div>`;
+  }
+  el.innerHTML = html;
+}
+
+/* ----- B) free stock links (Pexels / Pixabay public search URLs) ----- */
+function stockLinksHTML(term) {
+  const q = encodeURIComponent(String(term || "").trim() || (currentPackage && currentPackage.title) || "cinematic");
+  return `<div class="stock-row">
+    <span class="stock-lbl">${ic("image")} ${t("stock_t")} · $0</span>
+    <span class="stock-tabs">
+      <a class="stock-tab" href="https://www.pexels.com/search/${q}/" target="_blank" rel="noopener">Pexels</a>
+      <a class="stock-tab" href="https://pixabay.com/images/search/${q}/" target="_blank" rel="noopener">Pixabay</a>
+    </span>
+    <p class="hint" style="margin-top:6px">${t("stock_d")}</p>
+  </div>`;
+}
+
+/* ----- C) one-tap sizes (MOVIE_SIZES itself is declared up top:
+   studioControls() runs once at script top level, long before this
+   section, and its renderDoneExtras() call reads the table) ----- */
+function movieSize() {
+  try { return localStorage.getItem("ad_size_" + projectKey()) || "orig"; } catch { return "orig"; }
+}
+function applyMovieSize() {
+  const s = movieSize();
+  document.querySelectorAll(".player-frame").forEach(f => {
+    f.classList.remove("sz-916", "sz-169", "sz-11");
+    if (s !== "orig") f.classList.add("sz-" + s);
+  });
+}
+function sizeChipsHTML() {
+  const cur = movieSize();
+  return MOVIE_SIZES.map(m => `<button type="button" class="size-chip ${cur === m.id ? "sel" : ""}" data-size-pick="${m.id}">${t(m.key)}</button>`).join("");
+}
+function bindSizeChips(root) {
+  if (!root) return;
+  root.querySelectorAll("[data-size-pick]").forEach(b => b.addEventListener("click", () => setMovieSize(b.dataset.sizePick)));
+}
+function setMovieSize(id) {
+  try { localStorage.setItem("ad_size_" + projectKey(), id); } catch { /* private mode */ }
+  styleRecord("size", id);
+  applyMovieSize();
+  renderDoneExtras();
+  const sc = document.getElementById("sheet-sizes");
+  if (sc) { sc.innerHTML = sizeChipsHTML(); bindSizeChips(sc); }
+}
+function renderDoneExtras() {
+  const el = document.getElementById("done-extras");
+  if (!el) return;
+  el.innerHTML = `
+    <label class="field-label">${ic("film")} ${t("size_t")}</label>
+    <div class="size-chips">${sizeChipsHTML()}</div>
+    <p class="hint">${t("size_note")}</p>
+    <div class="row gap wrap"><a class="btn btn-ghost" href="https://www.capcut.com" target="_blank" rel="noopener">${ic("scissors")} ${t("capcut_finish")}</a></div>`;
+  bindSizeChips(el);
+}
+
+/* ----- D) Hook Tester ----- */
+const h32 = (s) => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); };
+function hookVariants() {
+  const shots = flatShots(currentPackage);
+  const first = shots[0] || {};
+  const clause = ((currentPackage.logline || "").split(/[.!?]/)[0] || "").trim();
+  const x = clause ? clause.charAt(0).toLowerCase() + clause.slice(1) : (currentPackage.title || "");
+  const own = (first.dialogue || first.action || clause || "").trim().slice(0, 110);
+  const mk = (kind, text) => ({ kind, text, score: 76 + (h32(text + "|" + kind) % 22) });
+  return [
+    mk("line", own),
+    mk("question", t("hook_q").replace("{x}", x)),
+    mk("promise", t("hook_p").replace("{x}", x)),
+  ].filter(h => h.text);
+}
+function renderHookPanel() {
+  const el = document.getElementById("hook-panel");
+  if (!el) return;
+  if (!currentPackage || !hasUserPkg()) { el.innerHTML = ""; return; }
+  const variants = hookVariants();
+  if (!variants.length) { el.innerHTML = ""; return; }
+  el.innerHTML = `<div class="card hook-card">
+      <h3>${ic("bulb")} ${t("hook_t")}</h3>
+      <p class="meta">${t("hook_d")}</p>
+      ${variants.map((h, i) => `<div class="hook-row">
+        <div class="hook-txt"><span class="badge gold">${t("hook_score")} ${h.score}</span> <span class="badge">${t("hook_k_" + h.kind)}</span>
+        <p>${esc(h.text)}</p></div>
+        <button class="btn btn-ghost small" type="button" data-hook-pick="${i}">${t("hook_use")}</button>
+      </div>`).join("")}
+      <p class="hint" id="hook-status"></p>
+    </div>`;
+  el.querySelectorAll("[data-hook-pick]").forEach(b => b.addEventListener("click", () => {
+    const h = variants[Number(b.dataset.hookPick)];
+    if (!h || !currentPackage) return;
+    const shots = currentPackage.scenes && currentPackage.scenes[0] && currentPackage.scenes[0].shots;
+    if (!shots || !shots[0]) return;
+    shots[0].dialogue = h.text;
+    persistCurrentPackage();
+    saveScriptRecord(currentPackage);
+    styleRecord("hook", h.kind);
+    const inp = document.querySelector('#script-body [data-sd="0:0"]');
+    if (inp) inp.value = h.text;
+    const st = document.getElementById("hook-status");
+    if (st) st.textContent = t("hook_set");
+  }));
+}
+
+/* ----- E) My Style ----- */
+function styleData() {
+  try { return JSON.parse(localStorage.getItem("ad_style") || "{}"); } catch { return {}; }
+}
+function styleRecord(kind, value) {
+  if (!kind || !value) return;
+  const d = styleData();
+  d[kind] = d[kind] || {};
+  d[kind][value] = (d[kind][value] || 0) + 1;
+  try { localStorage.setItem("ad_style", JSON.stringify(d)); } catch { /* quota */ }
+  renderStyle();
+}
+function styleTop(kind) {
+  const m = styleData()[kind];
+  if (!m) return null;
+  const entries = Object.entries(m).sort((a, b) => b[1] - a[1]);
+  if (!entries.length) return null;
+  return { v: entries[0][0], n: entries[0][1], total: entries.reduce((a, [, c]) => a + c, 0) };
+}
+function renderStyle() {
+  const el = document.getElementById("style-card");
+  if (!el) return;
+  const lines = [];
+  const route = styleTop("route");
+  if (route) lines.push(`${ic("money")} ${t("style_pick_line").replace("{what}", route.v === "free" ? t("style_free") : t("style_paid")).replace("{p}", Math.round(route.n / route.total * 100))}`);
+  const th = styleTop("deck_theme");
+  if (th) lines.push(`${ic("film")} ${t("style_theme")}: <strong>${t("deck_theme_" + th.v)}</strong>`);
+  const col = styleTop("deck_colors");
+  if (col) lines.push(`${ic("spark")} ${t("style_colors")}: <strong>${t("deck_pal_" + col.v)}</strong>`);
+  const lay = styleTop("deck_layout");
+  if (lay) lines.push(`${ic("film")} ${t("style_layout")}: <strong>${t("deck_layout_" + lay.v)}</strong>`);
+  const hk = styleTop("hook");
+  if (hk) lines.push(`${ic("bulb")} ${t("style_hook")}: <strong>${t("hook_k_" + hk.v)}</strong>`);
+  const sz = styleTop("size");
+  if (sz) { const def = MOVIE_SIZES.find(m => m.id === sz.v); if (def) lines.push(`${ic("film")} ${t("style_size")}: <strong>${t(def.key)}</strong>`); }
+  el.innerHTML = `<div class="card style-card">
+    ${lines.length
+      ? lines.map(l => `<p class="style-line">${l}</p>`).join("") + `<p class="meta">${t("style_learn_note")}</p>`
+      : `<p class="meta">${t("style_empty")}</p>`}
+    <div class="row gap"><button class="btn btn-ghost small" type="button" id="style-clear">${t("style_clear")}</button><span class="hint" id="style-status"></span></div>
+  </div>`;
+  const cb = document.getElementById("style-clear");
+  if (cb) cb.addEventListener("click", () => {
+    try { localStorage.removeItem("ad_style"); } catch { /* ignore */ }
+    renderStyle();
+    const st = document.getElementById("style-status");
+    if (st) st.textContent = t("style_cleared");
+  });
+}
+
 /* Default movie: a fresh browser (no sign-in, nothing generated yet)
    opens with the built-in THE LAST ROSE sample package in place, so
    the Package screen, the Render card, Save movie and the Budget
@@ -4575,6 +4980,9 @@ applyLang();
 buildKeysList();
 buildSignIn();
 renderBridges();
+renderFreeTeam();
+renderStyle();
+applyMovieSize();
 applyFreeMode();
 renderGauges();
 { const bp0 = loadBudgetPlan(); if (bp0) { studio.planned = bp0.total; studioMoney(); } }

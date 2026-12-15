@@ -794,3 +794,50 @@ h3 .ic{width:16px; height:16px; vertical-align:-3px}
 .change-card .ic{width:15px; height:15px; vertical-align:-2.5px}
 .tf-title .ic{width:16px; height:16px; vertical-align:-3px}
 .th-meta .ic{width:13px; height:13px; vertical-align:-2px}
+
+/* ---------- theater12: THE FREE SHELF ---------- */
+/* Free Team cards — same chrome family as the Dreamina card; the
+   Pollinations hero card carries the orb's cyan edge + glow. */
+.freeteam-card h3 .badge{vertical-align:2px}
+.ft-hero{border-color:var(--accent); box-shadow:0 0 18px var(--accent-glow), var(--card-shadow)}
+.ft-badge{
+  display:inline-block; padding:4px 10px; border-radius:99px;
+  background:var(--accent); color:#04263b; font-weight:800; font-size:11px; letter-spacing:.07em;
+}
+.ft-badge.alt{background:transparent; color:var(--accent-text); border:1px solid var(--accent)}
+
+/* Free-stock picker row (Prep slots + Cut Room overlay) */
+.stock-row{margin-top:12px; padding-top:10px; border-top:1px dashed var(--border)}
+.stock-lbl{font-weight:700; font-size:13px}
+.stock-lbl .ic{width:15px; height:15px; vertical-align:-2.5px}
+.stock-tabs{display:inline-flex; gap:8px; margin-left:10px; flex-wrap:wrap}
+.stock-tab{
+  padding:6px 12px; border-radius:99px; border:1px solid var(--border);
+  background:var(--surface); color:var(--text); font-size:13px; font-weight:600; text-decoration:none;
+}
+.stock-tab:active{border-color:var(--accent); color:var(--accent-text)}
+
+/* One-tap sizes */
+.size-chips{display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 2px}
+.size-chip{
+  padding:8px 13px; border-radius:99px; border:1px solid var(--border);
+  background:var(--surface); color:var(--text); font:inherit; font-size:13px; font-weight:600; cursor:pointer;
+}
+.size-chip.sel{border-color:var(--accent); color:var(--accent-text); box-shadow:0 0 12px var(--accent-glow)}
+/* Reframed player frames (the slim top bar is NOT a .player-frame
+   and keeps its fixed 88px height on purpose). */
+.player-frame.sz-916{aspect-ratio:9/16; max-width:250px; margin-inline:auto}
+.player-frame.sz-11{aspect-ratio:1/1; max-width:430px; margin-inline:auto}
+.player-frame.sz-169{aspect-ratio:16/9}
+
+/* Hook Tester */
+.hook-row{display:flex; gap:10px; align-items:flex-start; padding:10px 0; border-top:1px dashed var(--border)}
+.hook-row .hook-txt{flex:1; min-width:0}
+.hook-row .hook-txt p{margin:5px 0 0; font-size:14.5px; line-height:1.45}
+.hook-row .btn{flex:none}
+
+/* My Style */
+.style-line{margin:6px 0; font-size:14.5px}
+.style-line .ic{width:15px; height:15px; vertical-align:-2.5px}
+.ft-group{margin:18px 0 4px; font-size:13px; letter-spacing:.08em; color:var(--accent-text)}
+.ft-group .ic{width:16px; height:16px; vertical-align:-3px}
