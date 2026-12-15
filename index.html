@@ -77,7 +77,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=theater17">
+<link rel="stylesheet" href="styles.css?v=theater19">
 </head>
 <body>
 
@@ -108,6 +108,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
       <div class="th-poster" id="th-poster">
         <div class="th-k">FEATURE PRESENTATION</div>
         <div class="th-v" id="th-title">THE LAST ROSE</div>
+        <span id="th-sample" class="badge gold" data-i18n="sample_tag">SAMPLE</span>
       </div>
       <div class="th-num hidden" id="th-num"></div>
       <div class="th-meta" id="th-built"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.4 10.2h17.2V18a1.8 1.8 0 0 1-1.8 1.8H5.2A1.8 1.8 0 0 1 3.4 18v-7.8Z"/><path d="m3.9 9.7 1-4.9 15.9 1.9-.9 3.5"/><path d="m8.6 5.4-.9 4.1M13.4 6l-.9 4M18.2 6.6l-.9 3.9"/></svg> THE LAST ROSE · 0:00 built</div>
@@ -140,6 +141,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
          in progress — title, the step he stopped at, one Continue
          button that resumes exactly there. Built by renderContinue(). -->
     <div id="continue-card"></div>
+    <div id="studio-board"></div>
 
     <!-- Home hero = the Studio Window preview player: the current
          project's latest preview state, chrome-framed, one tap to play. -->
@@ -158,7 +160,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
     <div class="player-tag"><span data-i18n="home_preview">Latest preview</span> · Studio Window</div>
     <h1 class="hero-title" data-i18n="hero_title">Turn any idea into a cinematic trailer</h1>
     <p class="hero-sub" data-i18n="hero_sub">Type or dictate your idea. Easy Prompt builds the full movie package.</p>
-    <p class="ez-greet"><img class="ez-face sm" src="ez-hero.webp" alt="" aria-hidden="true"> <span data-i18n="ez_greet">EZ here — tell me the idea, and I'll line up the engines, the faces and the free fuel.</span></p>
+    <p class="ez-greet"><img class="ez-face sm" src="ez-hero-clear.png" alt="" aria-hidden="true"> <span data-i18n="ez_greet">EZ here — tell me the idea, and I'll line up the engines, the faces and the free fuel.</span></p>
 
     <!-- Step 0 — CREATE PICKER (theater11): one tap picks what this
          journey makes; the pick shapes the package (shot lengths,
@@ -510,15 +512,24 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
        projects, and My Saved Prompts. Nothing created in the app
        lives anywhere else. Lists are built by renderLibrary(). -->
   <section class="screen" id="screen-projects">
+    <div id="studio-board-lib"></div>
     <h1 class="screen-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="4.2" rx="1"/><path d="M5 8.2V18a1.8 1.8 0 0 0 1.8 1.8h10.4A1.8 1.8 0 0 0 19 18V8.2"/><path d="M10 12.6h4"/></svg> <span data-i18n="nav_library">Library</span></h1>
     <p class="hero-sub" data-i18n="lib_sub">Everything you create, saved in one place — prompts and scripts never vanish.</p>
     <!-- theater15: EIGHT SHELVES — tabs filter the one library. -->
     <div id="library-shelves" class="shelf-tabs"></div>
-    <h2 class="section-title" data-i18n="lib_scripts">Saved Scripts &amp; Projects</h2>
-    <div id="library-scripts" class="cards"></div>
-    <div id="projects-list" class="cards"></div>
-    <h2 class="section-title" data-i18n="lib_prompts">My Saved Prompts</h2>
-    <div id="library-prompts" class="cards"></div>
+    <div class="acc open" data-accwrap="libscripts" data-accdefault="open">
+      <button class="acc-head" type="button" data-acc="libscripts"><span class="acc-hd"><span class="acc-t" data-i18n="lib_scripts">Saved Scripts &amp; Projects</span><span class="acc-d" data-i18n="acc_scripts_d">Scripts and projects you saved.</span></span><span class="acc-chev"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5v15"/><path d="m6.2 13.8L12 19.6l5.8-5.8"/></svg></span></button>
+      <div class="acc-body">
+        <div id="library-scripts" class="cards"></div>
+        <div id="projects-list" class="cards"></div>
+      </div>
+    </div>
+    <div class="acc" data-accwrap="libprompts" data-accdefault="closed">
+      <button class="acc-head" type="button" data-acc="libprompts"><span class="acc-hd"><span class="acc-t" data-i18n="lib_prompts">My Saved Prompts</span><span class="acc-d" data-i18n="acc_prompts_d">Prompts and briefs you saved.</span></span><span class="acc-chev"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5v15"/><path d="m6.2 13.8L12 19.6l5.8-5.8"/></svg></span></button>
+      <div class="acc-body" hidden>
+        <div id="library-prompts" class="cards"></div>
+      </div>
+    </div>
     <button class="btn btn-ghost" data-nav="home" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12H5"/><path d="m10.8 6.2L5 12l5.8 5.8"/></svg> <span data-i18n="back_home">Back to Home</span></button>
   </section>
 
@@ -566,7 +577,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
        news-source pickers, topic toggles and the free web-push
        alerts block. Built by renderRadar(). -->
   <section class="screen" id="screen-radar">
-    <h1 class="screen-title radar-title"><img class="ez-face sm" src="ez-hero.webp" alt="" aria-hidden="true"> <span data-i18n="radar_title">Radar — what's new in AI</span></h1>
+    <h1 class="screen-title radar-title"><img class="ez-face sm" src="ez-hero-clear.png" alt="" aria-hidden="true"> <span data-i18n="radar_title">Radar — what's new in AI</span></h1>
     <div id="radar-body"></div>
     <button class="btn btn-ghost" data-nav="home" type="button"><span data-i18n="back_home">Back to Home</span></button>
   </section>
@@ -594,6 +605,11 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
          every free engine, built by renderFreeGaugeBoard(). -->
     <!-- theater15: DIRECTOR'S RULES — his standing orders, as toggles. -->
     <div id="rules-mount"></div>
+    <div class="card" id="ez-card">
+      <h3>EZ</h3>
+      <p class="hint" data-i18n="ez_wake_note">On some browsers EZ wakes by tap, not by voice — yet.</p>
+      <p class="hint" id="ez-voice-line"></p>
+    </div>
     <div id="free-gauge-board"></div>
     <div id="free-team" class="cards"></div>
 
@@ -670,36 +686,11 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
      anywhere, he snaps to an edge, and parks mostly off-screen
      when pushed fully to a side (ezFabInit in app.js). -->
 <button id="ez-fab" type="button" aria-label="EZ">
-  <img class="ez-face ez-body" id="ez-orb-fab" src="ez-sleepy.webp" alt="" aria-hidden="true" draggable="false">
+  <img class="ez-face ez-body" id="ez-orb-fab" src="ez-sleepy-clear.png" alt="" aria-hidden="true" draggable="false">
+    <span class="ez-ring" aria-hidden="true"></span>
+    <span class="ez-waves" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
   <span class="ez-fab-lbl" data-i18n="ez_open">Ask EZ</span>
 </button>
-<div id="ez-sheet" class="hidden" role="dialog" aria-label="EZ">
-  <div class="ez-head">
-    <strong data-i18n="ez_title">EZ — your director's assistant</strong>
-    <button class="btn btn-ghost small" id="ez-close" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  </div>
-  <!-- VOICE-ONLY: EZ listens, then answers by voice. The line under
-       him is a caption of what he said (accessibility), the chips
-       are tappable shortcuts, and "type instead" is a minor backup. -->
-  <div class="ez-stage">
-    <img class="ez-face xl" id="ez-orb-main" src="ez-sleepy.webp" alt="" aria-hidden="true">
-    <div class="ez-wave" id="ez-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <p class="ez-line" id="ez-line"></p>
-    <p class="ez-state" id="ez-state"></p>
-  </div>
-  <div id="ez-chips" class="ez-chips"></div>
-  <div class="row gap ez-actions">
-    <button class="btn btn-gold" id="ez-start" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.8" width="6" height="11" rx="3"/><path d="M5.8 11.2a6.2 6.2 0 0 0 12.4 0"/><path d="M12 17.4V21"/><path d="M8.8 21h6.4"/></svg> <span data-i18n="ez_start">Start a creation with EZ</span></button>
-    <button class="btn btn-ghost" id="ez-stop" type="button"><span data-i18n="ez_stop">Stop</span></button>
-  </div>
-  <p class="hint" data-i18n="ez_voice_note">EZ's free device voice — his studio voice (ElevenLabs) arrives with wiring.</p>
-  <button class="ez-type-link" id="ez-type-toggle" type="button"><span data-i18n="ez_type">type instead</span></button>
-  <div class="row gap hidden" id="ez-type-row">
-    <input type="text" id="ez-input" style="flex:1">
-    <button class="btn btn-gold small" id="ez-send" type="button"><span data-i18n="ez_send">Send</span></button>
-  </div>
-</div>
-
 <nav class="tabbar">
   <button data-nav="home" class="tab active" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.2 12 4l8 7.2"/><path d="M6.2 9.3V20h11.6V9.3"/><path d="M10 20v-4.8h4V20"/></svg><span data-i18n="nav_home">Home</span></button>
   <button data-nav="prompt-editor" class="tab" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg><span data-i18n="nav_prompt_editor">Prompt Editor</span></button>
@@ -708,6 +699,14 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
   <button data-nav="settings" class="tab" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 19.5 7.5v9L12 20.8 4.5 16.5v-9L12 3.2Z"/><circle cx="12" cy="12" r="3.1"/></svg><span data-i18n="nav_settings">Settings</span></button>
 </nav>
 
-<script src="app.js?v=theater17"></script>
+<script src="app.js?v=theater19"></script>
+<div id="ez-menu" class="hidden" role="menu">
+  <button type="button" id="ez-menu-help" data-i18n="ez_menu_help">How to move EZ</button>
+  <button type="button" id="ez-menu-type" data-i18n="ez_menu_type">Type instead</button>
+</div>
+<div id="ez-typebar" class="hidden">
+  <input type="text" id="ez-type-input" autocomplete="off">
+  <button type="button" class="btn btn-gold small" id="ez-type-send" data-i18n="ez_send">Send</button>
+</div>
 </body>
 </html>

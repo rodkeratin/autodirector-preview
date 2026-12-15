@@ -1702,14 +1702,17 @@ function renderPackage(pkg, opts = {}) {
   currentPackage = pkg;
   const body = document.getElementById("result-body");
   const shots = (pkg.scenes || []).flatMap(sc => (sc.shots || []).map(sh => ({ scene: sc.name, ...sh })));
+  const isSamplePkg = !!opts.sample || pkg === SAMPLE_PACKAGE;
   body.innerHTML = `
-    <div class="card">
-      <h3 style="font-family:'Syne',sans-serif;font-weight:800;font-size:21px;letter-spacing:.01em">${pkg.title || ""}</h3>
-      <p class="meta">${pkg.logline || ""}</p>
-      <p class="meta">${(pkg.characters || []).map(c => `<strong>${c.name}</strong> — ${c.desc || ""}`).join("<br>")}</p>
-      <p class="meta">${(pkg.beats || []).map((b, i) => `${i + 1}. ${b}`).join("<br>")}</p>
-    </div>
-    ${shots.map((sh, i) => `
+    ${pkgControlsHTML("pkg")}
+    ${isSamplePkg ? `<p class="hint">${t("sample_note")}</p>` : ""}
+    ${accHTML("pkg-story", t("acc_story"), t("acc_story_d"), `<div class="card">
+      <h3 style="font-family:'Syne',sans-serif;font-weight:800;font-size:21px;letter-spacing:.01em">${esc(pkg.title || "")} ${isSamplePkg ? `<span class="badge gold">${t("sample_tag")}</span>` : ""}</h3>
+      <p class="meta">${esc(pkg.logline || "")}</p>
+      <p class="meta">${(pkg.beats || []).map((b, i) => `${i + 1}. ${esc(b)}`).join("<br>")}</p>
+    </div>`, true)}
+    ${accHTML("pkg-cast", t("acc_cast"), t("acc_cast_d"), `<div class="card"><p class="meta">${(pkg.characters || []).map(c => `<strong>${esc(c.name)}</strong> — ${esc(c.desc || "")}`).join("<br>")}</p></div>`, false)}
+    ${accHTML("pkg-shots", t("acc_shots"), t("acc_shots_d"), shots.map((sh, i) => `
       <div class="shot">
         <p><span class="lbl">Shot ${i + 1} · ${sh.scene || ""} · ${sh.duration || ""}s</span></p>
         <p>${sh.action || ""}</p>
@@ -1717,7 +1720,8 @@ function renderPackage(pkg, opts = {}) {
         <p><span class="lbl">Image</span> ${sh.image_prompt || ""}</p>
         <p><span class="lbl">Video</span> ${sh.video_prompt || ""}</p>
         <p><span class="lbl">Negative</span> ${sh.negative_prompt || ""}</p>
-      </div>`).join("")}`;
+      </div>`).join(""), false)}`;
+  wirePkgControls(body);
   /* A new package re-opens the whole downstream flow: Prep Room slots,
      the Zero-Risk Gate on the Render button, the Chain map, the Cut Room. */
   cutState = null; cutSelectedPos = 0;
@@ -1739,6 +1743,7 @@ function renderPackage(pkg, opts = {}) {
     renderRoute();
     renderRoad();
     renderContinue();
+    upsertProject();
   }
   if (opts.navigate !== false) go("result");
 }
@@ -1853,7 +1858,7 @@ function renderJobCards() {
   const rc = document.getElementById("jobcard-render");
   const bp = loadBudgetPlan();
   const renderEst = bp && !FREE_MODE ? bp.total : (JOB_ESTIMATES.render[dur] || JOB_ESTIMATES.render[30]);
-  if (rc) rc.innerHTML = `<div class="jobcard ${FREE_MODE ? "free" : ""}">
+  if (rc) rc.innerHTML = accHTML("route", t("acc_route"), t("acc_route_d"), `<div class="jobcard ${FREE_MODE ? "free" : ""}">
       <strong>${ic("clapper")} ${t("job_render")}</strong> · ${priceLine(renderEst)}
       ${bp ? `<p class="meta">${ic("money")} ${t("calc_plan_active")}: <strong>${esc(bp.name)}</strong> · ${esc(bp.res)} · ${money(bp.total)}</p>` : ""}
       <p class="meta">${FREE_MODE ? t("render_d_free") : t("render_d_paid")}</p>
@@ -1863,7 +1868,7 @@ function renderJobCards() {
       <p class="nofree">${t("faces_step")} (${esc(FREE_ROUTES.faces.route)}): ${t("no_free")} ${esc(FREE_ROUTES.faces.cheapestPaid)}</p>
       <div class="row gap"><button class="btn ${FREE_MODE ? "btn-gold" : "btn-ghost"} small" id="render-btn" type="button">${ic("clapper")} ${t("render_btn")} ${FREE_MODE ? "· $0.00" : "≈ " + money(renderEst)}</button><button class="btn btn-ghost small" id="save-btn" type="button">${ic("save")} ${t("save_movie")}</button></div>
       <p class="hint" id="render-status"></p>
-    </div>`;
+    </div>`, true);
   const rb = document.getElementById("render-btn");
   if (rb) {
     /* theater11: this button IS Produce now. The Zero-Risk Gate still
@@ -2987,6 +2992,7 @@ function paintTheater() {
   const i = studio.viewIdx, showing = i >= 0 && i < shots.length;
   const set = (id, txt) => { const el = $(id); if (el) el.textContent = txt; };
   set("th-title", title);
+  { const st = $("th-sample"); if (st) { st.textContent = t("sample_tag"); st.classList.toggle("hidden", pkg !== SAMPLE_PACKAGE || sampleGone()); } }
   { const el = $("tf-title"); if (el) el.innerHTML = ic("clapper") + " " + esc(title); }
   set("tf-poster-v", title);
   { const el = $("th-built"); if (el) el.innerHTML = ic("clapper") + " " + esc(title) + " · " + fmtDur(builtSecs()) + " " + esc(t("th_built")); }
@@ -3562,12 +3568,11 @@ function renderPrepEntry() {
   if (!el) return;
   if (!currentPackage) { el.innerHTML = ""; return; }
   const gate = computeGate();
-  el.innerHTML = `<div class="card prep-entry-card">
-      <h3>${ic("aperture")} ${t("prep_card_t")}</h3>
+  el.innerHTML = accHTML("prep-entry", t("prep_card_t"), t("acc_prep_d"), `<div class="card prep-entry-card">
       <p class="meta">${t("prep_card_d")}</p>
       <p class="meta"><strong>${t("gate_summary").replace("{x}", gate.ready).replace("{y}", gate.total)}</strong>${gate.pass ? " · " + ic("check") + " " + t("gate_ready") : ""}</p>
       <div class="row gap"><button class="btn btn-gold small" type="button" id="prep-open-btn">${ic("aperture")} ${t("prep_open")}</button></div>
-    </div>`;
+    </div>`, false);
   const btn = document.getElementById("prep-open-btn");
   if (btn) btn.addEventListener("click", () => go("prep"));
 }
@@ -3800,7 +3805,7 @@ function renderCutRoom() {
   if (!cutState) loadCutState();
   const shots = flatShots(currentPackage);
   const vault = vaultAssets();
-  body.innerHTML = `
+  body.innerHTML = accHTML("cutroom", t("cut_title"), t("acc_cut_d"), `
     <h2 class="section-title" style="margin-top:6px">${t("cut_preview_lbl")}</h2>
     <div id="cut-stage" class="stage none"></div>
     ${timelineHTML()}
@@ -3809,7 +3814,7 @@ function renderCutRoom() {
       <button class="btn btn-gold" type="button" id="cut-save">${t("cut_save")}</button>
       <span class="hint" id="cut-status"></span>
     </div>
-    <p class="hint" style="margin-top:10px">${t("cut_note")}</p>`;
+    <p class="hint" style="margin-top:10px">${t("cut_note")}</p>`, true);
   wireTimeline();
   const wrap = document.getElementById("cut-shots");
   cutState.order.forEach((idx, pos) => {
@@ -4103,6 +4108,7 @@ function roadStepForScreen(s) {
   }
 }
 function stepGo(step) {
+  try { upsertProject(); } catch { /* board is best-effort */ }
   switch (step) {
     case "prompt": case "enhance": go("home"); break;
     case "script": if (currentPackage) go("script"); break;
@@ -4121,8 +4127,9 @@ function renderRoad() {
   bar.classList.remove("hidden");
   const steps = ROAD_SETS[journeyMode()];
   const cur = roadStepForScreen(currentScreen);
+  const roadTitle = (currentPackage && hasUserPkg()) ? currentPackage.title : "";
   let prevDone = true;
-  bar.innerHTML = steps.map((step, i) => {
+  bar.innerHTML = (roadTitle ? `<div class="road-title">${ic("film")} ${esc(roadTitle)}</div>` : "") + steps.map((step, i) => {
     const done = roadStepDone(step);
     const isCur = step === cur;
     const enabled = done || isCur || prevDone;
@@ -4154,7 +4161,7 @@ function renderContinue() {
   const ready = studio.mode === "done" && mode === "video";
   wrap.innerHTML = `<div class="card continue-card">
       <h3>${ic("render")} ${t("continue_t")}</h3>
-      <p class="meta"><strong>${esc(String(title).slice(0, 90))}</strong></p>
+      <p class="meta"><strong>${esc(String(title).slice(0, 90))}</strong>${currentPackage === SAMPLE_PACKAGE ? ` <span class="badge gold">${t("sample_tag")}</span>` : ""}</p>
       <p class="meta">${ready ? t("continue_ready") : t("continue_step").replace("{step}", stepName)}</p>
       <div class="row gap"><button class="btn btn-gold small" type="button" id="continue-btn">${ic("arrowR")} ${t("continue_btn")}</button></div>
     </div>`;
@@ -4746,6 +4753,7 @@ function renderScript() {
   const totalSecs = shots.reduce((a, s) => a + (Number(s.duration) || 0), 0);
   let n = 0;
   body.innerHTML = `
+    ${pkgControlsHTML("scr")}
     <div class="script-head">
       <h2>${esc(pkg.title || "")}</h2>
       <p class="meta">${esc(pkg.logline || "")}</p>
@@ -4811,6 +4819,7 @@ function renderScript() {
     try { localStorage.setItem("ad_cap_style", b.dataset.capStyle); } catch { /* ignore */ }
     renderScript();
   }));
+  wirePkgControls(body);
   const srtB = document.getElementById("cap-srt"), vttB = document.getElementById("cap-vtt");
   if (srtB) srtB.addEventListener("click", () => downloadBlob(new Blob([buildSRT(pkg)], { type: "text/plain" }), slug(pkg.title) + ".srt"));
   if (vttB) vttB.addEventListener("click", () => downloadBlob(new Blob([buildVTT(pkg)], { type: "text/vtt" }), slug(pkg.title) + ".vtt"));
@@ -5681,14 +5690,16 @@ function renderFreeTeam() {
   renderFreeGaugeBoard();
   const el = document.getElementById("free-team");
   if (!el) return;
-  let html = "", lastGroup = null;
+  const ftGroups = [];
+  let ftCur = null;
   for (const m of FREE_TEAM) {
-    const g = m.group || null;
-    if (g !== lastGroup) {
-      if (g && FT_GROUPS[g]) html += `<h3 class="ft-group">${ic("gauge")} ${t(FT_GROUPS[g])}</h3>`;
-      lastGroup = g;
-    }
-    html += `
+    const g = m.group || "main";
+    if (!ftCur || ftCur.g !== g) { ftCur = { g, cards: [] }; ftGroups.push(ftCur); }
+    ftCur.cards.push(m);
+  }
+  let html = "";
+  for (const gr of ftGroups) {
+    html += accHTML("ft-" + gr.g, gr.g === "main" ? t("ft_title") : t(FT_GROUPS[gr.g] || gr.g), t("acc_ft_d"), gr.cards.map(m => `
     <div class="card freeteam-card ${m.hero ? "ft-hero" : ""}">
       <h3>${ic(m.icon)} ${t(m.id + "_t")} <span class="badge ok">${t("ft_free")}</span> ${licBadge(m.id)}</h3>
       ${m.hero ? `<p style="margin:8px 0 0"><span class="ft-badge">${t("pol_badge")}</span></p>` : ""}
@@ -5698,7 +5709,7 @@ function renderFreeTeam() {
       ${freeThermoHTML(m.id, "mini")}
       <div class="row gap"><a class="btn btn-ghost small" href="${m.url}" target="_blank" rel="noopener">${ic("arrowR")} ${t("ft_open")} ${m.name}</a>
       <button class="btn btn-ghost small bell-btn ${bellOn(m.id) ? "on" : ""}" type="button" data-bell="${m.id}" title="${t("bell_t")}">${ic("bell")} ${bellOn(m.id) ? t("bell_on") : t("bell_off")}</button></div>
-    </div>`;
+    </div>`).join(""), ftGroups.indexOf(gr) === 0);
   }
   el.innerHTML = html;
   el.querySelectorAll("[data-bell]").forEach(b => b.addEventListener("click", () => { toggleBell(b.dataset.bell); renderFreeTeam(); }));
@@ -5839,7 +5850,7 @@ function renderStyle() {
   if (hk) lines.push(`${ic("bulb")} ${t("style_hook")}: <strong>${t("hook_k_" + hk.v)}</strong>`);
   const sz = styleTop("size");
   if (sz) { const def = MOVIE_SIZES.find(m => m.id === sz.v); if (def) lines.push(`${ic("film")} ${t("style_size")}: <strong>${t(def.key)}</strong>`); }
-  el.innerHTML = `<div class="card style-card">
+  el.innerHTML = accHTML("style", t("style_acc_t"), t("acc_style_d"), `<div class="card style-card">
     ${lines.length
       ? lines.map(l => `<p class="style-line">${l}</p>`).join("") + `<p class="meta">${t("style_learn_note")}</p>`
       : `<p class="meta">${t("style_empty")}</p>`}
@@ -5855,7 +5866,7 @@ function renderStyle() {
       <p class="hint">${t("brand_logo_note")}</p>
       <p class="hint" id="brand-status"></p>
     </div>
-  </div>`;
+  </div>`, false) + "";
   const brandBind = (id, key) => {
     const inp = document.getElementById(id);
     if (inp) inp.addEventListener("change", () => {
@@ -6160,9 +6171,9 @@ function freeThermoHTML(id, size) {
   const miniNote = [s.micro ? t(s.micro) : "", extras].filter(Boolean).join(" · ");
   const renew = ffRenewText(id);
   return `<div class="thermo ${mini ? "mini" : ""}">
-    <span class="thermo-bulb"></span>
+    <span class="thermo-top"><span class="thermo-bulb"></span>
     <span class="thermo-track"><i class="${low ? "low" : ""}" style="width:${pct}%"></i></span>
-    <span class="thermo-txt">${esc(ffLeftText(id))}</span>
+    <span class="thermo-txt">${esc(ffLeftText(id))}</span></span>
     ${mini ? (miniNote ? `<span class="thermo-note">${esc(miniNote)}</span>` : "") : `<span class="thermo-note">${esc(ffNote(id))}${extras ? " · " + esc(extras) : ""}</span>`}
     ${renew ? `<span class="thermo-renew">${esc(renew)}</span>` : ""}
   </div>`;
@@ -6182,11 +6193,9 @@ function renderConsoleFF() {
 function renderFreeGaugeBoard() {
   const el = document.getElementById("free-gauge-board");
   if (!el) return;
-  el.innerHTML = `<div class="card ff-board">
-    <h3>${ic("gauge")} ${t("ff_board_title")} <span class="badge ok">${t("ft_free")}</span></h3>
-    <p class="meta">${t("ff_board_sub")}</p>
+  el.innerHTML = accHTML("fuel-board", t("ff_board_title"), t("ff_board_sub"), `<div class="card ff-board">
     ${FREE_FUEL_ORDER.map(id => `<div class="ff-row"><span class="ff-name">${esc(FREE_FUEL[id].name)}</span>${freeThermoHTML(id, "full")}</div>`).join("")}
-  </div>`;
+  </div>`, true);
 }
 
 /* Default movie: a fresh browser (no sign-in, nothing generated yet)
@@ -6905,14 +6914,14 @@ function renderSocialBar() {
   el.innerHTML = `<div class="social-row">${ARMY.map(c => {
     const ig = c.ig ? `https://www.instagram.com/${c.ig}` : `https://www.instagram.com/explore/search/keyword/?q=${encodeURIComponent(c.name)}`;
     const tt = c.tt ? `https://www.tiktok.com/@${c.tt}` : `https://www.tiktok.com/search?q=${encodeURIComponent(c.name)}`;
-    return `<span class="social-chip"><span class="social-name">${esc(c.name)}</span><a href="${ig}" target="_blank" rel="noopener" aria-label="${esc(c.name)} on Instagram">${IG_SVG}</a><a href="${tt}" target="_blank" rel="noopener" aria-label="${esc(c.name)} on TikTok">${TT_SVG}</a></span>`;
+    return `<span class="social-chip"><a class="social-name" href="${ig}" target="_blank" rel="noopener">${esc(c.name)}</a><a href="${ig}" target="_blank" rel="noopener" aria-label="${esc(c.name)} on Instagram">${IG_SVG}</a><a href="${tt}" target="_blank" rel="noopener" aria-label="${esc(c.name)} on TikTok">${TT_SVG}</a></span>`;
   }).join("")}<button class="btn btn-gold small radar-btn" type="button" id="social-radar">${ic("gauge")} ${t("social_radar")}</button></div>`;
   document.getElementById("social-radar").addEventListener("click", () => { renderRadar(); go("radar"); });
 }
 const RADAR_FEED = [
-  { co: "Kling", date: "2026-12-14", tag: "radar_add", pri: "breaking", tk: "rf1_t", wk: "rf1_w" },
-  { co: "Google Flow", date: "2026-12-14", tag: "radar_watch", pri: "daily", tk: "rf2_t", wk: "rf2_w" },
-  { co: "Luma", date: "2026-12-14", tag: "radar_watch", pri: "monday", tk: "rf3_t", wk: "rf3_w" },
+  { co: "Kling", date: "2026-12-14", tag: "radar_add", pri: "breaking", tk: "rf1_t", wk: "rf1_w", url: "https://kling.ai/" },
+  { co: "Google Flow", date: "2026-12-14", tag: "radar_watch", pri: "daily", tk: "rf2_t", wk: "rf2_w", url: "https://labs.google/flow" },
+  { co: "Luma", date: "2026-12-14", tag: "radar_watch", pri: "monday", tk: "rf3_t", wk: "rf3_w", url: "https://lumalabs.ai/" },
 ];
 const RADAR_PRESS = ["TechCrunch AI", "The Verge AI", "Product Hunt"];
 const RADAR_NEWS = ["The Rundown AI", "Ben's Bites", "TLDR AI"];
@@ -6928,7 +6937,7 @@ function renderRadar() {
   const tog = (key, on) => `<button type="button" class="mini-tog ${on ? "on" : ""}" data-rtog="${key}">${on ? "ON" : "OFF"}</button>`;
   el.innerHTML = `
     <p class="hero-sub" style="margin-top:0">${t("radar_sub")}</p>
-    <div class="card alerts-card">
+    ${accHTML("radar-alerts", t("acc_radar_alerts"), t("acc_radar_alerts_d"), `<div class="card alerts-card">
       <h3>${ic("bell")} ${t("alerts_t")}</h3>
       <p class="meta">${t("alerts_d")}</p>
       <p class="meta"><strong>${ps === "on" ? t("alerts_state_on") : ps === "denied" ? t("alerts_state_denied") : ps === "no" ? t("alerts_state_no") : t("alerts_state_off")}</strong></p>
@@ -6937,19 +6946,19 @@ function renderRadar() {
         <button class="btn btn-ghost small" type="button" id="push-test">${ic("spark")} ${t("alerts_test")}</button>
       </div>
       <p class="meta">${t("alerts_breaking_note")}</p>
-    </div>
+    </div>`, true)}
     <div class="pri-rules">
       <p><span class="badge pri-b">${t("pri_breaking")}</span> ${t("pri_breaking_d")}</p>
       <p><span class="badge pri-d">${t("pri_daily")}</span> ${t("pri_daily_d")}</p>
       <p><span class="badge pri-m">${t("pri_monday")}</span> ${t("pri_monday_d")}</p>
     </div>
-    ${RADAR_FEED.map(f => `<div class="card radar-card">
+    ${accHTML("radar-feed", t("acc_radar_feed"), t("acc_radar_feed_d"), RADAR_FEED.map(f => `<a class="card radar-card" href="${f.url}" target="_blank" rel="noopener">
       <p class="meta">${esc(f.co)} · ${esc(f.date)} · <span class="badge gold">${t("radar_example")}</span> <span class="badge ${f.pri === "breaking" ? "pri-b" : f.pri === "daily" ? "pri-d" : "pri-m"}">${t("pri_" + f.pri)}</span></p>
       <h3>${t(f.tk)}</h3><p class="meta">${t(f.wk)}</p>
       <p style="margin:6px 0 0"><span class="ft-badge ${f.tag === "radar_add" ? "" : "alt"}">${t(f.tag)}</span></p>
-    </div>`).join("")}
+    </a>`).join(""), true)}
     <p class="hint">${t("radar_refreshed")}</p>
-    <div class="card src-card">
+    ${accHTML("radar-src", t("acc_radar_src"), t("acc_radar_src_d"), `<div class="card src-card">
       <h3>${ic("globe")} ${t("src_t")}</h3>
       <p class="ba-lbl">${t("src_official")}</p>
       ${ARMY.map((c, i) => `<div class="src-row"><span class="src-name">${esc(c.name)}</span>${["blog", "ig", "tt", "yt"].map(k => `<span class="src-tog"><span>${k === "blog" ? t("src_blog") : k === "ig" ? "IG" : k === "tt" ? "TikTok" : "YouTube"}</span>${tog(`src_${i}_${k}`, radarPref(`ad_src_${i}_${k}`, true))}</span>`).join("")}</div>`).join("")}
@@ -6959,7 +6968,7 @@ function renderRadar() {
       ${RADAR_NEWS.map((n, i) => `<div class="src-row"><span class="src-name">${esc(n)}</span>${tog(`news_${i}`, radarPref(`ad_news_${i}`, true))}</div>`).join("")}
       <p class="ba-lbl">${t("topics_t")}</p>
       ${RADAR_TOPICS.map(([id, k]) => `<div class="src-row"><span class="src-name">${t(k)}</span>${tog(`topic_${id}`, radarPref(`ad_topic_${id}`, true))}</div>`).join("")}
-    </div>`;
+    </div>`, false)}`;
   el.querySelectorAll("[data-rtog]").forEach(b => b.addEventListener("click", () => {
     const key = b.dataset.rtog;
     const storeKey = key.startsWith("src_") ? "ad_" + key : key.startsWith("press_") ? "ad_" + key : key.startsWith("news_") ? "ad_" + key : "ad_" + key;
@@ -7384,51 +7393,329 @@ function wireTimeline() {
   });
 }
 
-/* ----- theater15: EZ — VOICE-ONLY assistant -----
-   Tap EZ → he listens (waveform + listening face) → he answers BY
-   VOICE (device speechSynthesis in the preview; his mouth pulses
-   while speaking) → the conversation continues hands-free until
-   Stop. The Brief interview runs the same way: spoken questions,
-   spoken answers, chips as backup for noisy rooms. Answers land
-   on the Brief form itself — that assembled command is the review
-   surface, so nothing generates unreviewed. */
-const ez = { open: false, walk: null, recog: null, busy: false };
-/* theater16: EZ's real portraits — one face per state. idle rests
-   (sleepy), listening presents (hero), thinking ponders, speaking
-   smiles (happy), and success / QC-pass moments celebrate. Pointing
-   (his presenting gesture) reuses the hero portrait. */
+/* ================= THEATER18/19 — ACCORDIONS, PROJECT CONTROLS, STUDIO BOARD =================
+   Layout discipline: every major section is an accordion (closed =
+   name + one-line description only; state persists per section in
+   localStorage ad_acc_<id>). Project controls: Save to Library with a
+   proof line, two-tap Delete, New prompt — on Package + Script.
+   THEATER19 Studio Board: many projects at once. Each project keeps
+   its own package, road position and production state; background
+   production below is a PREVIEW SIMULATION (per-project timers
+   persisted in localStorage ad_proj_sim) — real background rendering
+   arrives with the server runner, and every project's Recipe says
+   so through its saved record. Parallel Enhance works because the
+   brief/ enhance flow always applies to the ACTIVE project only:
+   switch projects and the other one's production keeps running. */
+ICONS.trash = '<path d="M4.5 6.2h15"/><path d="M9.5 6V4.8A1.3 1.3 0 0 1 10.8 3.5h2.4A1.3 1.3 0 0 1 14.5 4.8V6"/><path d="M6.5 6.2 7.4 19a1.6 1.6 0 0 0 1.6 1.5h6A1.6 1.6 0 0 0 16.6 19l.9-12.8"/><path d="M10 10.5v6M14 10.5v6"/>';
+const I18N_T18B = {
+en: { acc_scripts_d: "Scripts and projects you saved.", acc_prompts_d: "Prompts and briefs you saved.", board_active: "ACTIVE", style_acc_t: "My Style & Brand" },
+es: { acc_scripts_d: "Guiones y proyectos que guardaste.", acc_prompts_d: "Prompts y briefs que guardaste.", board_active: "ACTIVO", style_acc_t: "Mi estilo y marca" },
+pt: { acc_scripts_d: "Roteiros e projetos que você salvou.", acc_prompts_d: "Prompts e briefs que você salvou.", board_active: "ATIVO", style_acc_t: "Meu estilo e marca" } };
+for (const L of Object.keys(I18N_T18B)) { if (I18N[L]) Object.assign(I18N[L], I18N_T18B[L]); }
+
+function accState(id, dflt) { try { const v = localStorage.getItem("ad_acc_" + id); return v === null ? !!dflt : v === "1"; } catch { return !!dflt; } }
+function accHTML(id, title, desc, bodyHTML, openDefault) {
+  const open = accState(id, openDefault);
+  return `<div class="acc ${open ? "open" : ""}" data-accwrap="${id}">
+    <button type="button" class="acc-head" data-acc="${id}" aria-expanded="${open}"><span class="acc-hd"><span class="acc-t">${title}</span>${desc ? `<span class="acc-d">${desc}</span>` : ""}</span><span class="acc-chev">${ic("down")}</span></button>
+    <div class="acc-body" ${open ? "" : "hidden"}>${bodyHTML}</div>
+  </div>`;
+}
+document.addEventListener("click", (e) => {
+  const h = e.target.closest("[data-acc]");
+  if (!h) return;
+  const wrap = h.closest("[data-accwrap]");
+  if (!wrap) return;
+  const body = wrap.querySelector(".acc-body");
+  const open = wrap.classList.toggle("open");
+  if (body) body.hidden = !open;
+  h.setAttribute("aria-expanded", String(open));
+  try { localStorage.setItem("ad_acc_" + h.dataset.acc, open ? "1" : "0"); } catch { /* private mode */ }
+});
+function initAccordions() {
+  /* Static shells only (they carry data-accdefault in index.html);
+     dynamic accordions set their own state inside accHTML. */
+  document.querySelectorAll("[data-accwrap][data-accdefault]").forEach(w => {
+    const h = w.querySelector("[data-acc]");
+    if (!h || w.querySelector(".acc-body") === null) return;
+    const open = accState(h.dataset.acc, w.dataset.accdefault !== "closed");
+    w.classList.toggle("open", open);
+    const body = w.querySelector(".acc-body");
+    if (body) body.hidden = !open;
+    h.setAttribute("aria-expanded", String(open));
+  });
+}
+
+/* ----- Project controls (Package + Script) ----- */
+function sampleGone() { try { return localStorage.getItem("ad_sample_gone") === "1"; } catch { return false; } }
+function pkgId() { return currentPackage ? hashId((currentPackage.title || "") + "|" + (currentPackage.logline || "")) : ""; }
+function pkgIsSaved() { const id = pkgId(); return !!id && libraryItems().some(r => r.id === id); }
+function pkgControlsHTML(where) {
+  if (!currentPackage) return "";
+  const saved = pkgIsSaved();
+  return `<div class="pkg-controls" data-pkgctl="${where}">
+    <div class="row gap wrap">
+      <button type="button" class="btn btn-gold small pkg-save">${ic("save")} ${saved ? t("pkg_saved_btn") : t("pkg_save")}</button>
+      <button type="button" class="btn btn-danger small pkg-del">${ic("trash")} ${t("pkg_del")}</button>
+      ${where === "pkg" ? `<button type="button" class="btn btn-ghost small pkg-new">${ic("spark")} ${t("pkg_new")}</button>` : ""}
+    </div>
+    <p class="pkg-note meta" role="status"></p>
+    <div class="pkg-choice hidden">
+      <p class="meta">${t("pkg_new_q")}</p>
+      <div class="row gap wrap">
+        <button type="button" class="btn btn-gold small pkg-choice-save">${t("pkg_choice_save")}</button>
+        <button type="button" class="btn btn-danger small pkg-choice-del">${t("pkg_choice_del")}</button>
+        <button type="button" class="btn btn-ghost small pkg-choice-cancel">${t("pkg_choice_cancel")}</button>
+      </div>
+    </div>
+  </div>`;
+}
+function wirePkgControls(root) {
+  if (!root) return;
+  root.querySelectorAll(".pkg-controls").forEach(ctl => {
+    const note = ctl.querySelector(".pkg-note");
+    const saveBtn = ctl.querySelector(".pkg-save");
+    if (saveBtn) saveBtn.addEventListener("click", () => {
+      if (!currentPackage) return;
+      saveScriptRecord(currentPackage);
+      document.querySelectorAll(".pkg-save").forEach(b => { b.innerHTML = ic("save") + " " + t("pkg_saved_btn"); });
+      if (note) note.textContent = t("pkg_saved_to").replace("{shelf}", t("shelf_scripts"));
+      upsertProject();
+    });
+    const delBtn = ctl.querySelector(".pkg-del");
+    if (delBtn) delBtn.addEventListener("click", () => {
+      if (!currentPackage) return;
+      if (!delBtn.dataset.armed) {
+        delBtn.dataset.armed = "1";
+        delBtn.innerHTML = ic("trash") + " " + t("pkg_del_q").replace("{title}", esc(currentPackage.title || ""));
+        setTimeout(() => { if (delBtn.isConnected) { delete delBtn.dataset.armed; delBtn.innerHTML = ic("trash") + " " + t("pkg_del"); } }, 5000);
+        return;
+      }
+      deleteProject();
+    });
+    const newBtn = ctl.querySelector(".pkg-new");
+    if (newBtn) newBtn.addEventListener("click", () => {
+      if (currentPackage && hasUserPkg() && !pkgIsSaved()) {
+        const ch = ctl.querySelector(".pkg-choice");
+        if (ch) ch.classList.remove("hidden");
+        return;
+      }
+      doNewPrompt();
+    });
+    const cs = ctl.querySelector(".pkg-choice-save");
+    if (cs) cs.addEventListener("click", () => { if (currentPackage) { saveScriptRecord(currentPackage); } doNewPrompt(); });
+    const cd = ctl.querySelector(".pkg-choice-del");
+    if (cd) cd.addEventListener("click", () => deleteProject());
+    const cc = ctl.querySelector(".pkg-choice-cancel");
+    if (cc) cc.addEventListener("click", () => { const ch = ctl.querySelector(".pkg-choice"); if (ch) ch.classList.add("hidden"); });
+  });
+}
+function deleteProject() {
+  const pkg = currentPackage;
+  if (!pkg) return;
+  const id = pkgId();
+  const vid = "vid" + projectKey();
+  try {
+    const list = libraryItems().filter(r => r.id !== id && r.id !== vid && !(r.pkg && hashId((r.pkg.title || "") + "|" + (r.pkg.logline || "")) === id));
+    localStorage.setItem("ad_library", JSON.stringify(list));
+  } catch { /* quota */ }
+  removeProject(id);
+  if (pkg === SAMPLE_PACKAGE) { try { localStorage.setItem("ad_sample_gone", "1"); } catch { /* ignore */ } }
+  currentPackage = null;
+  try { localStorage.removeItem("ad_current_pkg"); } catch { /* ignore */ }
+  journey.step = "prompt"; journey.route = null; saveJourney();
+  studio.mode = "idle"; studio.finished = 0; studio.steps = []; studio.idx = 0; studio.spent = 0;
+  const rb = document.getElementById("result-body");
+  if (rb) rb.innerHTML = `<p class="hint">${t("result_empty")}</p>`;
+  const sb = document.getElementById("script-body");
+  if (sb) sb.innerHTML = `<p class="hint">${t("script_empty")}</p>`;
+  renderLibrary(); renderContinue(); renderRoad(); renderStudioBoard();
+  try { paintTheater(); } catch { /* theater guards itself */ }
+  go("home");
+}
+function doNewPrompt() {
+  journey.step = "prompt"; saveJourney();
+  renderRoad(); renderContinue();
+  go("home");
+  const inp = document.getElementById("idea-input");
+  if (inp) { inp.value = ""; try { inp.focus({ preventScroll: true }); } catch { /* no keyboard */ } }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* ----- THEATER19: Studio Board — simultaneous projects ----- */
+function projectsList() { try { return JSON.parse(localStorage.getItem("ad_projects") || "[]"); } catch { return []; } }
+function saveProjectsList(list) { try { localStorage.setItem("ad_projects", JSON.stringify(list.slice(0, 24))); } catch { /* quota */ } }
+function projSims() { try { return JSON.parse(localStorage.getItem("ad_proj_sim") || "{}"); } catch { return {}; } }
+function saveProjSims(s) { try { localStorage.setItem("ad_proj_sim", JSON.stringify(s)); } catch { /* quota */ } }
+function projTotal(pkg) { try { return flatShots(pkg || {}).length; } catch { return 0; } }
+const projTimers = {};
+function projStage(rec) {
+  const sim = projSims()[rec.id];
+  if (sim && sim.status === "done") return { key: "st_done", cls: "ok" };
+  if (sim && sim.status === "producing") return { key: "st_producing", cls: "gold", n: Math.min((sim.done || 0) + 1, sim.total || 1), m: sim.total || 1 };
+  if (sim && sim.status === "qc") return { key: "st_qc", cls: "gold" };
+  const step = (rec.journey && rec.journey.step) || "prompt";
+  if (step === "prompt") return { key: "st_drafting", cls: "" };
+  if (step === "script") return { key: "st_script", cls: "" };
+  if (step === "cast") return { key: "st_casting", cls: "" };
+  if (step === "produce") return { key: "st_ready", cls: "" };
+  if (step === "watch") return { key: "st_done", cls: "ok" };
+  return { key: "st_enhancing", cls: "" };
+}
+function upsertProject() {
+  if (!currentPackage || !hasUserPkg()) return;
+  const id = pkgId(); if (!id) return;
+  const list = projectsList();
+  const sims = projSims();
+  const total = projTotal(currentPackage);
+  let done = sims[id] ? (sims[id].done || 0) : 0;
+  if (studio.mode === "done") done = total;
+  const rec = { id, title: currentPackage.title || "", cat: currentPackage.category || journey.category || "movie",
+    pkg: JSON.parse(JSON.stringify(currentPackage)),
+    journey: { step: journey.step, route: journey.route, category: journey.category },
+    screen: currentScreen, done, total, ts: Date.now() };
+  const i = list.findIndex(r => r.id === id);
+  if (i >= 0) list[i] = rec; else list.unshift(rec);
+  saveProjectsList(list);
+  renderStudioBoard();
+}
+function removeProject(id) {
+  saveProjectsList(projectsList().filter(r => r.id !== id));
+  const sims = projSims(); delete sims[id]; saveProjSims(sims);
+  if (projTimers[id]) { clearInterval(projTimers[id]); delete projTimers[id]; }
+}
+function projSimStart(id) {
+  const rec = projectsList().find(r => r.id === id);
+  if (!rec) return;
+  const sims = projSims();
+  const total = rec.total || projTotal(rec.pkg) || 1;
+  const sim = sims[id] || { done: 0, total, status: "idle" };
+  sim.total = total;
+  if (sim.status === "done") sim.done = 0;
+  sim.status = "producing";
+  sims[id] = sim; saveProjSims(sims);
+  if (projTimers[id]) clearInterval(projTimers[id]);
+  projTimers[id] = setInterval(() => {
+    const s2 = projSims(); const sm = s2[id];
+    if (!sm || sm.status !== "producing") { clearInterval(projTimers[id]); delete projTimers[id]; return; }
+    sm.done = Math.min(sm.total, (sm.done || 0) + 1);
+    if (sm.done >= sm.total) {
+      sm.status = "qc"; s2[id] = sm; saveProjSims(s2); renderStudioBoard();
+      clearInterval(projTimers[id]); delete projTimers[id];
+      setTimeout(() => { const s3 = projSims(); if (s3[id] && s3[id].status === "qc") { s3[id].status = "done"; saveProjSims(s3); renderStudioBoard(); } }, 1600);
+      return;
+    }
+    s2[id] = sm; saveProjSims(s2); renderStudioBoard();
+  }, 1400);
+  renderStudioBoard();
+}
+function projSimPause(id) {
+  const sims = projSims();
+  if (sims[id]) { sims[id].status = "paused"; saveProjSims(sims); }
+  if (projTimers[id]) { clearInterval(projTimers[id]); delete projTimers[id]; }
+  renderStudioBoard();
+}
+function projSimResumeAll() {
+  const sims = projSims();
+  for (const id of Object.keys(sims)) if (sims[id].status === "producing") projSimStart(id);
+}
+function boardCardHTML(rec) {
+  const sim = projSims()[rec.id];
+  const isActive = !!(currentPackage && hasUserPkg() && pkgId() === rec.id);
+  const total = rec.total || projTotal(rec.pkg);
+  let done = sim ? (sim.done || 0) : (rec.done || 0);
+  if (isActive && studio.mode === "done") done = total;
+  const st = projStage(rec);
+  const stTxt = st.key === "st_producing" ? t("st_producing").replace("{n}", st.n).replace("{m}", st.m) : t(st.key);
+  const pct = total ? Math.round(done / total * 100) : 0;
+  const producing = !!(sim && sim.status === "producing");
+  const catKey = "cat_" + (rec.cat || "trailer");
+  const catTxt = t(catKey) === catKey ? "" : t(catKey);
+  return `<div class="card board-card" data-board="${rec.id}">
+    <div class="board-top">
+      <span class="thumb-ph">${ic("clapper")}</span>
+      <div class="board-meta">
+        <p class="board-title">${esc(rec.title || "")}${isActive ? ` <span class="badge ok">${t("board_active")}</span>` : ""}</p>
+        <p class="board-sub">${catTxt ? esc(catTxt) + " · " : ""}${t("board_shots").replace("{n}", done).replace("{m}", total)} · <span class="badge ${st.cls}">${stTxt}</span></p>
+        <div class="board-bar"><i style="width:${pct}%"></i></div>
+      </div>
+    </div>
+    <div class="board-actions">
+      <button class="btn btn-gold small" type="button" data-board-open="${rec.id}">${ic("arrowR")} ${t("board_open")}</button>
+      ${producing
+        ? `<button class="btn btn-ghost small" type="button" data-board-pause="${rec.id}">${ic("pause")} ${t("board_pause")}</button>`
+        : (sim && sim.status === "done" ? "" : `<button class="btn btn-ghost small" type="button" data-board-produce="${rec.id}">${ic("play")} ${t("board_produce")}</button>`)}
+    </div>
+  </div>`;
+}
+function renderStudioBoard() {
+  const list = projectsList();
+  const html = `<h2 class="section-title">${ic("clapper")} ${t("board_t")}</h2>` +
+    (list.length ? `<p class="hero-sub">${t("board_d")}</p>` + list.map(boardCardHTML).join("") : `<p class="hint">${t("board_empty")}</p>`);
+  for (const id of ["studio-board", "studio-board-lib"]) {
+    const el = document.getElementById(id);
+    if (!el) continue;
+    el.innerHTML = html;
+    el.querySelectorAll("[data-board-open]").forEach(b => b.addEventListener("click", () => openProject(b.dataset.boardOpen)));
+    el.querySelectorAll("[data-board-produce]").forEach(b => b.addEventListener("click", () => projSimStart(b.dataset.boardProduce)));
+    el.querySelectorAll("[data-board-pause]").forEach(b => b.addEventListener("click", () => projSimPause(b.dataset.boardPause)));
+  }
+}
+function openProject(id) {
+  const rec = projectsList().find(r => r.id === id);
+  if (!rec || !rec.pkg) return;
+  upsertProject();
+  const pkg = JSON.parse(JSON.stringify(rec.pkg));
+  if (rec.journey) {
+    journey.step = rec.journey.step || "script";
+    journey.route = rec.journey.route;
+    if (rec.journey.category) journey.category = rec.journey.category;
+  }
+  renderPackage(pkg, { navigate: false, library: false });
+  saveJourney();
+  stepGo(journey.step || "script");
+  renderStudioBoard();
+}
+
+/* ----- theater18: EZ — PURE VOICE, IN PLACE -----
+   No sheet, no panel, no chat. Tap EZ -> he wakes IN PLACE: greets
+   Rod by name in the app language (the recorded greeting file
+   ez-greet-<lang>.mp3 when it exists in the repo root, device speech
+   otherwise), adds one line if an unfinished project is waiting,
+   then LISTENS — his face states plus a soft ring and waveform
+   around the floating EZ are the only UI. Stop words ("stop",
+   "shut off", "quiet", "para", "cállate", "silencio", "quieto")
+   put him back to sleep. While the app is open and the mic is
+   allowed, a wake-word listener watches for "EZ" / "Hey EZ" /
+   "Easy" / "Ei, EZ"; where SpeechRecognition does not exist (iOS
+   in-app browser), the tap IS the wake and Settings carries the
+   one honest line. A long-press opens the only menu: move help +
+   "type instead". The Brief interview runs the same voice loop
+   and writes into the same brief state the form uses. */
+const ez = { awake: false, walk: null, recog: null, pendingText: null, greetAudio: null, walkOpts: [] };
+/* theater18: TRANSPARENT portraits (ez-*-clear.png) — the black
+   square is gone; CSS drop-shadows ground him on any background. */
 const EZ_FACES = {
-  idle: "ez-sleepy.webp",
-  listening: "ez-hero.webp",
-  thinking: "ez-thinking.webp",
-  speaking: "ez-happy.webp",
-  happy: "ez-celebrating.webp",
-  pointing: "ez-hero.webp"
+  idle: "ez-sleepy-clear.png",
+  listening: "ez-hero-clear.png",
+  thinking: "ez-thinking-clear.png",
+  speaking: "ez-happy-clear.png",
+  happy: "ez-celebrating-clear.png",
+  pointing: "ez-hero-clear.png"
 };
 for (const f of new Set(Object.values(EZ_FACES))) { const im = new Image(); im.src = f; }
 function ezOrb(state) {
   const s = state || "idle";
   const face = EZ_FACES[s] || EZ_FACES.idle;
-  for (const id of ["ez-orb-main", "ez-orb-fab"]) {
-    const o = document.getElementById(id);
-    if (o) { o.dataset.state = s; if (o.getAttribute("src") !== face) o.src = face; }
-  }
-  const w = document.getElementById("ez-wave");
-  if (w) w.classList.toggle("on", s === "listening");
-}
-function ezLine(text) { const el = document.getElementById("ez-line"); if (el) el.textContent = text || ""; }
-function ezStateLine(text) { const el = document.getElementById("ez-state"); if (el) el.textContent = text || ""; }
-function ezChips(list) {
-  const el = document.getElementById("ez-chips");
-  if (!el) return;
-  el.innerHTML = list.map((c, i) => `<button class="brief-chip" type="button" data-ez-chip="${i}">${esc(c.label)}</button>`).join("");
-  el.querySelectorAll("[data-ez-chip]").forEach(b => b.addEventListener("click", () => { const c = list[Number(b.dataset.ezChip)]; if (c) c.fn(); }));
+  const o = document.getElementById("ez-orb-fab");
+  if (o) { o.dataset.state = s; if (o.getAttribute("src") !== face) o.src = face; }
+  const fab = document.getElementById("ez-fab");
+  if (fab) fab.classList.toggle("listening", s === "listening");
 }
 function ezSpeak(text, after) {
-  ezLine(text);
-  ezOrb("speaking"); ezStateLine(t("ez_speaking"));
+  ezOrb("speaking");
   let done = false;
-  const finish = () => { if (done) return; done = true; ezOrb("idle"); ezStateLine(""); if (ez.open && after) after(); };
+  const finish = () => { if (done) return; done = true; ezOrb("idle"); if (after) after(); };
   try {
     const u = new SpeechSynthesisUtterance(text);
     u.lang = LANG === "es" ? "es-US" : LANG === "pt" ? "pt-BR" : "en-US";
@@ -7436,12 +7723,53 @@ function ezSpeak(text, after) {
     u.onend = finish; u.onerror = finish;
     speechSynthesis.cancel();
     speechSynthesis.speak(u);
-    setTimeout(finish, Math.min(12000, 1600 + text.length * 95));
+    setTimeout(finish, Math.min(14000, 1800 + text.length * 95));
   } catch { setTimeout(finish, 900); }
 }
+/* Greeting audio: the parent drops Rodrigo's cloned-voice files
+   (ez-greet-en/es/pt.mp3) into the repo root later. Probe once per
+   language; file present -> play it, absent -> device speech. The
+   Settings voice line follows the probe result, so "device voice
+   until your clone lands" only shows while no file exists. */
+const EZ_GREET_FILES = { en: "ez-greet-en.mp3", es: "ez-greet-es.mp3", pt: "ez-greet-pt.mp3" };
+const ezGreetFile = {};
+function ezProbeGreet() {
+  ezUpdateVoiceLine();
+  const f = EZ_GREET_FILES[LANG];
+  if (!f || ezGreetFile[LANG] !== undefined) return;
+  ezGreetFile[LANG] = false;
+  try {
+    fetch(f, { method: "HEAD" })
+      .then(r => { ezGreetFile[LANG] = !!r.ok; ezUpdateVoiceLine(); })
+      .catch(() => { ezGreetFile[LANG] = false; ezUpdateVoiceLine(); });
+  } catch { ezGreetFile[LANG] = false; }
+}
+function ezUpdateVoiceLine() {
+  const el = document.getElementById("ez-voice-line");
+  if (el) el.textContent = ezGreetFile[LANG] ? t("ez_voice_clone_note") : t("ez_voice_note");
+}
+function ezGreetSpeak(after) {
+  const text = t("ez_name_hi");
+  if (ezGreetFile[LANG]) {
+    ezOrb("speaking");
+    let settled = false;
+    const viaSpeech = () => { if (settled) return; settled = true; ezSpeak(text, after); };
+    try {
+      const au = new Audio(EZ_GREET_FILES[LANG]);
+      ez.greetAudio = au;
+      au.onended = () => { if (settled) return; settled = true; ez.greetAudio = null; ezOrb("idle"); if (after) after(); };
+      au.onerror = viaSpeech;
+      const pr = au.play();
+      if (pr && pr.catch) pr.catch(viaSpeech);
+      setTimeout(() => { if (!settled) { settled = true; ezOrb("idle"); if (after) after(); } }, 15000);
+      return;
+    } catch { viaSpeech(); return; }
+  }
+  ezSpeak(text, after);
+}
 function ezListen(onHeard) {
-  if (!ez.open) return;
-  ezOrb("listening"); ezStateLine(t("ez_listening"));
+  if (!ez.awake) return;
+  ezOrb("listening");
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (SR) {
     try {
@@ -7450,21 +7778,29 @@ function ezListen(onHeard) {
       r.lang = LANG === "es" ? "es-US" : LANG === "pt" ? "pt-BR" : "en-US";
       r.interimResults = false;
       let got = false;
-      r.onresult = (e) => { got = true; const txt = e.results[0][0].transcript || ""; ezOrb("thinking"); onHeard(txt); };
+      r.onresult = (e) => { got = true; const txt = (e.results[0] && e.results[0][0].transcript) || ""; ezOrb("thinking"); onHeard(txt); };
       r.onend = () => { if (!got) { ezOrb("idle"); onHeard(null); } };
       r.onerror = () => { if (!got) { got = true; ezOrb("idle"); onHeard(null); } };
       r.start();
       return;
-    } catch { /* fall through to the simulated ear */ }
+    } catch { /* fall through to the honest ear */ }
   }
-  /* preview ear: no mic in this browser — waveform, then he asks
-     for a chip tap or the typed line. Honest, never fake-heard. */
-  setTimeout(() => { if (ez.open) { ezOrb("idle"); ezStateLine(t("ez_heard_none")); onHeard(null); } }, 1800);
+  /* No recognition in this browser: he "listens" briefly, hears
+     nothing, and stays awake — the long-press "type instead" is
+     the honest path in. Never fake-heard. */
+  setTimeout(() => { if (ez.awake) { ezOrb("idle"); onHeard(null); } }, 1800);
+}
+const EZ_STOP_WORDS = ["stop", "shut off", "quiet", "para", "cállate", "callate", "silencio", "quieto"];
+function ezIsStop(txt) {
+  const s = String(txt || "").toLowerCase().trim().replace(/\s+/g, " ");
+  if (!s || s.split(" ").length > 4) return false;
+  return EZ_STOP_WORDS.some(w => s === w || s.startsWith(w + " ") || s.endsWith(" " + w) || s.includes(" " + w + " "));
 }
 function ezAnswer(text) {
   const s = (text || "").toLowerCase();
   ezOrb("thinking");
   setTimeout(() => {
+    if (!ez.awake) return;
     if (/qc|check|quality|calidad|qualidade/.test(s)) { ezOrb("happy"); ezSpeak(t("ez_a_qc"), () => ezListen(ezHeard)); }
     else if (/free|fuel|credit|gratis|grátis|combust/.test(s)) ezSpeak(t("ez_a_free"), () => ezListen(ezHeard));
     else if (/next|step|siguiente|próximo|proximo/.test(s)) { ezOrb("pointing"); ezSpeak(t("ez_a_next"), () => ezListen(ezHeard)); }
@@ -7472,42 +7808,120 @@ function ezAnswer(text) {
   }, 450);
 }
 function ezHeard(txt) {
-  if (!ez.open) return;
+  if (!ez.awake) return;
+  if (txt && ezIsStop(txt)) { ezSleep(); return; }
   if (ez.walk) { ezWalkHeard(txt); return; }
-  if (txt) ezAnswer(txt);
+  if (!txt) return;
+  const s = String(txt).toLowerCase();
+  if (/(brief|create|crear|criar|make a|start a|new movie|nueva|novo)/.test(s)) { ezStartWalk(); return; }
+  ezAnswer(txt);
 }
-function ezGreeting() {
-  const map = { home: "ez_hi_home", script: "ez_hi_script", prep: "ez_hi_prep", console: "ez_hi_console", cutroom: "ez_hi_cut", projects: "ez_hi_lib", settings: "ez_hi_set" };
-  return t(map[currentScreen] || "ez_hi_gen");
+function ezContinueTitle() {
+  try {
+    const mode = journeyMode();
+    if (mode === "deck" && deckState && deckState.title) return String(deckState.title);
+    if (mode === "photo" && currentImage && currentImage.prompt) return String(currentImage.prompt);
+    if (currentPackage && hasUserPkg()) return String(currentPackage.title || "");
+  } catch { /* no continue data */ }
+  return "";
 }
-function ezHomeChips() {
-  ezChips([
-    { label: t("ez_sug_brief"), fn: () => ezStartWalk() },
-    { label: t("ez_sug_qc"), fn: () => ezAnswer("qc") },
-    { label: t("ez_sug_free"), fn: () => ezAnswer("free") },
-    { label: t("ez_sug_next"), fn: () => ezAnswer("next") },
-  ]);
+function ezWakeCount() {
+  try { const n = Number(localStorage.getItem("ad_ez_wakes") || 0) + 1; localStorage.setItem("ad_ez_wakes", String(n)); return n; }
+  catch { return 1; }
 }
-function ezOpen() {
-  ez.open = true;
-  document.getElementById("ez-sheet").classList.remove("hidden");
+function ezWake() {
+  if (ez.awake) return;
+  ez.awake = true;
+  ezWakeStop();
+  ezHideMenu(); ezHideTypebar();
+  const fab = document.getElementById("ez-fab");
+  if (fab) fab.classList.add("awake");
   ezOrb("pointing");
-  ezHomeChips();
-  ezSpeak(ezGreeting(), () => ezListen(ezHeard));
+  const n = ezWakeCount();
+  ezGreetSpeak(() => {
+    if (!ez.awake) return;
+    const chain = () => {
+      if (!ez.awake) return;
+      if (ez.pendingText) { const tx = ez.pendingText; ez.pendingText = null; ezHeard(tx); }
+      else ezListen(ezHeard);
+    };
+    const title = ezContinueTitle();
+    if (title) ezSpeak(t(n % 2 ? "ez_remind_1" : "ez_remind_2").replace("{project}", title.slice(0, 60)), chain);
+    else chain();
+  });
 }
-function ezClose() {
-  ez.open = false; ez.walk = null;
+function ezSleep() {
+  ez.awake = false; ez.walk = null; ez.walkOpts = []; ez.pendingText = null;
   try { speechSynthesis.cancel(); } catch { /* no speech here */ }
+  if (ez.greetAudio) { try { ez.greetAudio.pause(); } catch { /* done */ } ez.greetAudio = null; }
   try { if (ez.recog) ez.recog.stop(); } catch { /* already stopped */ }
-  document.getElementById("ez-sheet").classList.add("hidden");
-  ezOrb("idle");
+  const fab = document.getElementById("ez-fab");
+  if (fab) fab.classList.remove("awake", "listening");
+  ezOrb("idle"); ezHideMenu(); ezHideTypebar();
+  ezWakeStart();
 }
+/* Wake word: continuous recognition while the app is open and the
+   mic is allowed. Armed on the first touch (browsers want a user
+   gesture first). Any "not-allowed" disarms it for the session. */
+let ezWakeRecog = null, ezWakeArmed = false;
+function ezWakeMatch(txt) {
+  const s = " " + String(txt || "").toLowerCase().replace(/[^a-záéíóúàâêôãõçñ ]/gi, " ") + " ";
+  return / ez /.test(s) || s.includes(" hey ez ") || / easy /.test(s) || s.includes(" ei ez ") || s.includes(" hey easy ");
+}
+function ezWakeStart() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR || !ezWakeArmed || ez.awake || ezWakeRecog || document.hidden) return;
+  try {
+    const r = new SR();
+    ezWakeRecog = r;
+    r.continuous = true; r.interimResults = true;
+    r.lang = LANG === "es" ? "es-US" : LANG === "pt" ? "pt-BR" : "en-US";
+    r.onresult = (e) => {
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const tx = (e.results[i][0] && e.results[i][0].transcript) || "";
+        if (ezWakeMatch(tx)) { ezWakeStop(); ezWake(); return; }
+      }
+    };
+    r.onend = () => { ezWakeRecog = null; if (ezWakeArmed && !ez.awake && !document.hidden) setTimeout(ezWakeStart, 600); };
+    r.onerror = (e) => {
+      ezWakeRecog = null;
+      if (e && (e.error === "not-allowed" || e.error === "service-not-allowed")) { ezWakeArmed = false; return; }
+      if (ezWakeArmed && !ez.awake) setTimeout(ezWakeStart, 1200);
+    };
+    r.start();
+  } catch { ezWakeRecog = null; }
+}
+function ezWakeStop() {
+  if (!ezWakeRecog) return;
+  try { ezWakeRecog.onend = null; ezWakeRecog.onerror = null; ezWakeRecog.stop(); } catch { /* stopped */ }
+  ezWakeRecog = null;
+}
+/* Long-press menu + type-instead (accessibility) */
+function ezShowMenu() {
+  const m = document.getElementById("ez-menu"), fab = document.getElementById("ez-fab");
+  if (!m || !fab) return;
+  const r = fab.getBoundingClientRect();
+  m.classList.remove("hidden");
+  m.style.left = Math.max(8, Math.min(window.innerWidth - 196, r.left - 30)) + "px";
+  m.style.top = Math.max(8, r.top - 104) + "px";
+}
+function ezHideMenu() { const m = document.getElementById("ez-menu"); if (m) m.classList.add("hidden"); }
+function ezShowTypebar() {
+  const b = document.getElementById("ez-typebar");
+  if (!b) return;
+  b.classList.remove("hidden");
+  const inp = document.getElementById("ez-type-input");
+  if (inp) { inp.placeholder = t("ez_type_ph"); setTimeout(() => { try { inp.focus(); } catch { /* keyboard optional */ } }, 60); }
+}
+function ezHideTypebar() { const b = document.getElementById("ez-typebar"); if (b) b.classList.add("hidden"); }
 /* The Brief interview, by voice. One road, two entrances: the
-   answers write into the same brief state the form uses. */
+   answers write into the same brief state the form uses. Spoken
+   answers keyword-match the step's options (kept in memory —
+   there is no chip panel anymore). */
 const EZ_STEPS = ["what", "who", "story", "look", "lang", "money"];
 function ezStartWalk() {
   switchDoor("video");
-  ez.walk = { step: 0, b: briefFor("video") };
+  ez.walk = { step: 0, b: briefFor("video"), nulls: 0 };
   ezWalkAsk();
 }
 function ezWalkAsk() {
@@ -7515,48 +7929,42 @@ function ezWalkAsk() {
   const step = EZ_STEPS[w.step];
   const q = t("ez_q_" + step);
   if (step === "what") {
-    ezChips(CATEGORIES.map(c => ({ label: t("cat_" + c.id), fn: () => { w.b.what = c.id; w.b.ai.what = false; ezWalkNext(); } })));
-    ezSpeak(q, () => ezListen(ezHeard));
+    ez.walkOpts = CATEGORIES.map(c => ({ label: t("cat_" + c.id), fn: () => { w.b.what = c.id; w.b.ai.what = false; ezWalkNext(); } }));
   } else if (step === "who") {
-    ezChips([
+    ez.walkOpts = [
       { label: t("brief_who_ai_b"), fn: () => { w.b.whoMode = "aipick"; w.b.ai.who = false; ezWalkNext(); } },
       { label: t("brief_who_lib_b"), fn: () => { w.b.whoMode = "library"; w.b.ai.who = false; ezWalkNext(); } },
       { label: t("brief_who_desc_b"), fn: () => { w.b.whoMode = "describe"; w.b.ai.who = false; ezWalkNext(); } },
-    ]);
-    ezSpeak(q, () => ezListen(ezHeard));
+    ];
   } else if (step === "story") {
-    ezChips([]);
-    ezSpeak(q, () => ezListen(ezHeard));
+    ez.walkOpts = [];
   } else if (step === "look") {
-    ezChips(BRIEF_STYLES.map(s => ({ label: t("brief_st_" + s), fn: () => { w.b.style = s; w.b.ai.style = false; ezWalkNext(); } })));
-    ezSpeak(q, () => ezListen(ezHeard));
+    ez.walkOpts = BRIEF_STYLES.map(s => ({ label: t("brief_st_" + s), fn: () => { w.b.style = s; w.b.ai.style = false; ezWalkNext(); } }));
   } else if (step === "lang") {
-    ezChips(["en", "es", "pt"].map(l => ({ label: l.toUpperCase(), fn: () => { w.b.lang = l; w.b.ai.lang = false; ezWalkNext(); } })));
-    ezSpeak(q, () => ezListen(ezHeard));
+    ez.walkOpts = ["en", "es", "pt"].map(l => ({ label: l.toUpperCase(), fn: () => { w.b.lang = l; w.b.ai.lang = false; ezWalkNext(); } }));
   } else if (step === "money") {
-    ezChips([
+    ez.walkOpts = [
       { label: t("brief_money_free"), fn: () => { w.b.money = "free"; w.b.ai.money = false; ezWalkNext(); } },
       { label: t("brief_money_hero"), fn: () => { w.b.money = "hero"; w.b.ai.money = false; ezWalkNext(); } },
       { label: t("brief_money_both"), fn: () => { w.b.money = "both"; w.b.ai.money = false; ezWalkNext(); } },
-    ]);
-    ezSpeak(q, () => ezListen(ezHeard));
+    ];
   }
+  ezSpeak(q, () => ezListen(ezHeard));
 }
 function ezWalkHeard(txt) {
   const w = ez.walk; if (!w) return;
   const step = EZ_STEPS[w.step];
-  if (step === "story") {
-    if (txt) { w.b.story = txt; ezWalkNext(); }
-    else ezSpeak(t("ez_q_story"), () => ezListen(ezHeard));
+  if (!txt) {
+    w.nulls = (w.nulls || 0) + 1;
+    if (w.nulls >= 2) { ez.walk = null; ez.walkOpts = []; ezSpeak(t("ez_walk_type")); return; }
+    ezWalkAsk();
     return;
   }
-  /* spoken answers on chip steps: keyword-match, else re-ask */
-  if (txt) {
-    const s = txt.toLowerCase();
-    const chips = [...document.querySelectorAll("#ez-chips [data-ez-chip]")];
-    const hit = chips.find(c => s.includes(c.textContent.trim().toLowerCase().split(" ")[0]));
-    if (hit) { hit.click(); return; }
-  }
+  w.nulls = 0;
+  if (step === "story") { w.b.story = txt; ezWalkNext(); return; }
+  const s = txt.toLowerCase();
+  const hit = (ez.walkOpts || []).find(o => o.label.toLowerCase().split(/[^a-záéíóúàâêôãõçñ]+/).filter(x => x.length > 2).some(word => s.includes(word)));
+  if (hit) { hit.fn(); return; }
   ezWalkAsk();
 }
 function ezWalkNext() {
@@ -7566,24 +7974,21 @@ function ezWalkNext() {
     const b = w.b;
     b.previewEdited = false;
     saveBriefState(b);
-    ez.walk = null;
+    ez.walk = null; ez.walkOpts = [];
     go("home"); renderBrief(); renderCategoryPicker();
     ezOrb("happy");
-    ezChips([{ label: t("ez_sug_next"), fn: () => ezAnswer("next") }]);
     ezSpeak(t("ez_done_brief"), () => ezListen(ezHeard));
     return;
   }
   ezWalkAsk();
 }
-/* theater17: EZ is FULL BODY and MOVABLE. The floating EZ shows
-   his whole figure (the tall portrait, presented as a rounded
-   card — the black portrait background reads as the card). He
-   can be dragged anywhere on screen; on release he SNAPS to the
-   nearest side edge, and if he was pushed fully to an edge he
-   PARKS — sliding mostly off-screen with a slim sliver showing.
-   A tap on the sliver brings him back; a tap anywhere else on
-   him (movement under the drag threshold) opens his voice sheet.
-   His spot persists in localStorage ad_ez_pos. */
+/* theater17 + 18: EZ is FULL BODY and MOVABLE. He can be dragged
+   anywhere; on release he SNAPS to the nearest side edge, and if
+   pushed fully to an edge he PARKS — sliding mostly off-screen
+   with a slim sliver showing. A tap on the sliver brings him
+   back; a tap anywhere else on him wakes/sleeps his voice; a
+   LONG-PRESS opens the mini menu. His spot persists in
+   localStorage ad_ez_pos. */
 const ezPos = { x: null, y: null, side: "right", parked: false };
 function ezFabSave() { try { localStorage.setItem("ad_ez_pos", JSON.stringify(ezPos)); } catch { /* ignore */ } }
 function ezFabLoad() {
@@ -7603,28 +8008,33 @@ function ezFabPlace() {
 function ezFabInit() {
   const fab = document.getElementById("ez-fab"); if (!fab) return;
   ezFabLoad(); ezFabPlace();
-  let drag = null;
+  let drag = null, lpTimer = null, lpFired = false;
   fab.addEventListener("pointerdown", (e) => {
     drag = { sx: e.clientX, sy: e.clientY, ox: ezPos.x, oy: ezPos.y, moved: false };
+    lpFired = false;
+    clearTimeout(lpTimer);
+    lpTimer = setTimeout(() => { if (drag && !drag.moved) { lpFired = true; ezShowMenu(); } }, 550);
     try { fab.setPointerCapture(e.pointerId); } catch { /* mouse fine without */ }
   });
   fab.addEventListener("pointermove", (e) => {
     if (!drag) return;
     const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
     if (!drag.moved && Math.hypot(dx, dy) < 9) return;
-    if (!drag.moved) { drag.moved = true; fab.classList.add("dragging"); fab.classList.remove("parked-l", "parked-r"); }
+    if (!drag.moved) { drag.moved = true; clearTimeout(lpTimer); fab.classList.add("dragging"); fab.classList.remove("parked-l", "parked-r"); }
     const w = fab.offsetWidth, h = fab.offsetHeight;
     ezPos.x = Math.max(-w * 0.4, Math.min(window.innerWidth - w * 0.6, drag.ox + dx));
     ezPos.y = Math.max(4, Math.min(window.innerHeight - h - 4, drag.oy + dy));
     fab.style.left = ezPos.x + "px"; fab.style.top = ezPos.y + "px";
   });
   fab.addEventListener("pointerup", (e) => {
+    clearTimeout(lpTimer);
     if (!drag) return;
     const wasDrag = drag.moved; drag = null;
     fab.classList.remove("dragging");
+    if (lpFired) { lpFired = false; return; }
     if (!wasDrag) {
       if (ezPos.parked) { ezPos.parked = false; ezFabPlace(); ezFabSave(); }
-      else if (ez.open) ezClose(); else ezOpen();
+      else if (ez.awake) ezSleep(); else ezWake();
       return;
     }
     const w = fab.offsetWidth;
@@ -7633,27 +8043,36 @@ function ezFabInit() {
     ezPos.x = ezPos.side === "left" ? 4 : window.innerWidth - w - 4;
     ezFabPlace(); ezFabSave();
   });
-  fab.addEventListener("pointercancel", () => { drag = null; fab.classList.remove("dragging"); ezFabPlace(); });
+  fab.addEventListener("pointercancel", () => { clearTimeout(lpTimer); drag = null; fab.classList.remove("dragging"); ezFabPlace(); });
   window.addEventListener("resize", () => ezFabPlace());
 }
 function wireEZ() {
   ezFabInit();
-  const close = document.getElementById("ez-close");
-  if (close) close.addEventListener("click", ezClose);
-  const stop = document.getElementById("ez-stop");
-  if (stop) stop.addEventListener("click", ezClose);
-  const start = document.getElementById("ez-start");
-  if (start) start.addEventListener("click", ezStartWalk);
-  const tt = document.getElementById("ez-type-toggle");
-  if (tt) tt.addEventListener("click", () => document.getElementById("ez-type-row").classList.toggle("hidden"));
-  const send = document.getElementById("ez-send");
+  ezProbeGreet();
+  const help = document.getElementById("ez-menu-help");
+  if (help) help.addEventListener("click", () => { ezHideMenu(); if (!ez.awake) ez.pendingText = null; ezWake(); setTimeout(() => { if (ez.awake) ezSpeak(t("ez_help_move")); }, 350); });
+  const typeBtn = document.getElementById("ez-menu-type");
+  if (typeBtn) typeBtn.addEventListener("click", () => { ezHideMenu(); ezShowTypebar(); });
+  const send = document.getElementById("ez-type-send");
   if (send) send.addEventListener("click", () => {
-    const inp = document.getElementById("ez-input");
+    const inp = document.getElementById("ez-type-input");
     const txt = (inp.value || "").trim();
     if (!txt) return;
     inp.value = "";
-    ezHeard(txt);
+    ezHideTypebar();
+    if (!ez.awake) { ez.pendingText = txt; ezWake(); }
+    else ezHeard(txt);
   });
+  document.addEventListener("pointerdown", (e) => {
+    if (!ezWakeArmed) { ezWakeArmed = true; ezWakeStart(); }
+    const m = document.getElementById("ez-menu");
+    if (m && !m.classList.contains("hidden") && !m.contains(e.target) && !document.getElementById("ez-fab").contains(e.target)) ezHideMenu();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) ezWakeStop();
+    else ezWakeStart();
+  });
+  document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => setTimeout(() => { ezProbeGreet(); }, 0)));
 }
 
 /* ================= THEATER15 — THE DISCIPLINE SYSTEM =================
@@ -7735,6 +8154,126 @@ pt: {
 },
 };
 for (const L of Object.keys(I18N_T15)) { if (I18N[L]) Object.assign(I18N[L], I18N_T15[L]); }
+
+const I18N_T18 = {
+en: {
+  ez_name_hi: "Hey Rod, what's up?",
+  ez_remind_1: "Rod — your {project} is waiting. Want to finish it?",
+  ez_remind_2: "Rod — your {project} is still there. Shall we finish it?",
+  ez_voice_note: "Device voice for now — your own cloned voice lands here soon.",
+  ez_voice_clone_note: "That's your own cloned voice greeting you.",
+  ez_wake_note: "On some browsers EZ wakes by tap, not by voice — yet.",
+  ez_menu_help: "How to move EZ",
+  ez_menu_type: "Type instead",
+  ez_send: "Send",
+  ez_type_ph: "Type what you'd say to EZ…",
+  ez_help_move: "Drag me anywhere. Push me to an edge and I park there — tap my edge to bring me back. Tap me to talk, tap again to stop.",
+  ez_walk_type: "I can't hear well in this browser. Long-press me and tap Type instead — same road.",
+  acc_story: "The story", acc_story_d: "Title, logline and the beats of this package.",
+  acc_cast: "Cast", acc_cast_d: "The characters in this package.",
+  acc_shots: "Shots", acc_shots_d: "Every shot with its prompts, dialogue and sound.",
+  acc_route: "Route & free fuel", acc_route_d: "The engines on this run and the free fuel left.",
+  acc_prep: "Prep Room", acc_prep_d: "Cast, places and props for this package.",
+  acc_ft_d: "Free tools in this group — tap one to open it.",
+  acc_rules_d: "Your standing orders — EZ and the studio obey them.",
+  acc_style_d: "Your colors and the picks EZ learned from you.",
+  acc_radar_alerts: "Alerts", acc_radar_alerts_d: "Push alerts for the tools you follow.",
+  acc_radar_feed: "Latest signals", acc_radar_feed_d: "What changed out there — tap a card to open the source.",
+  acc_radar_src: "Sources", acc_radar_src_d: "The blogs, press and newsletters the Radar watches.",
+  acc_cut_d: "Trim, captions and export for this cut.",
+  acc_lib_d: "{n} saved here.",
+  pkg_save: "Save to Library", pkg_saved_btn: "Saved ✓ in Library",
+  pkg_saved_to: "Saved → Library · {shelf}",
+  pkg_del: "Delete project", pkg_del_q: "Delete {title}? This removes it from Package, Continue and its Library entries — tap again to confirm.",
+  pkg_new: "New prompt", pkg_new_q: "This project has unsaved changes. Save it first, delete it, or cancel?",
+  pkg_choice_save: "Save & new", pkg_choice_del: "Delete & new", pkg_choice_cancel: "Cancel",
+  sample_tag: "SAMPLE", sample_note: "Sample project — here so you can see a finished package. Delete it anytime.",
+  board_t: "My Studio", board_d: "Every project, live — tap one to open it where you left it.",
+  board_empty: "No projects yet — your first movie lands here.",
+  board_open: "Open", board_produce: "Produce", board_pause: "Pause",
+  st_drafting: "Drafting", st_enhancing: "Enhancing", st_script: "Script ready", st_casting: "Casting",
+  st_ready: "Ready to produce", st_producing: "Producing — Shot {n} of {m}", st_qc: "QC check", st_done: "Done",
+  board_shots: "{n}/{m} shots",
+},
+es: {
+  ez_name_hi: "¿Qué pasa, Rod?",
+  ez_remind_1: "Rod — tu {proyecto} te espera. ¿Lo terminamos?",
+  ez_remind_2: "Rod — tu {proyecto} sigue ahí. ¿Lo terminamos?",
+  ez_voice_note: "Por ahora, la voz del dispositivo — tu voz clonada llega pronto.",
+  ez_voice_clone_note: "Esa es tu propia voz clonada saludándote.",
+  ez_wake_note: "En algunos navegadores EZ despierta con un toque, no con la voz — todavía.",
+  ez_menu_help: "Cómo mover a EZ",
+  ez_menu_type: "Escribir en su lugar",
+  ez_send: "Enviar",
+  ez_type_ph: "Escribe lo que le dirías a EZ…",
+  ez_help_move: "Arrástrame a donde quieras. Empújame a un borde y me quedo ahí — toca mi borde para traerme de vuelta. Tócame para hablar, tócame otra vez para parar.",
+  ez_walk_type: "No escucho bien en este navegador. Mantenme presionado y toca Escribir — es el mismo camino.",
+  acc_story: "La historia", acc_story_d: "Título, logline y los beats de este paquete.",
+  acc_cast: "Reparto", acc_cast_d: "Los personajes de este paquete.",
+  acc_shots: "Tomas", acc_shots_d: "Cada toma con sus prompts, diálogo y sonido.",
+  acc_route: "Ruta y combustible gratis", acc_route_d: "Los motores de esta corrida y el combustible gratis que queda.",
+  acc_prep: "Sala de preparación", acc_prep_d: "Reparto, lugares y props de este paquete.",
+  acc_ft_d: "Herramientas gratis de este grupo — toca una para abrirla.",
+  acc_rules_d: "Tus órdenes permanentes — EZ y el estudio las obedecen.",
+  acc_style_d: "Tus colores y lo que EZ aprendió de tus elecciones.",
+  acc_radar_alerts: "Alertas", acc_radar_alerts_d: "Alertas push de las herramientas que sigues.",
+  acc_radar_feed: "Señales recientes", acc_radar_feed_d: "Lo que cambió allá afuera — toca una tarjeta para abrir la fuente.",
+  acc_radar_src: "Fuentes", acc_radar_src_d: "Los blogs, prensa y newsletters que el Radar vigila.",
+  acc_cut_d: "Recorte, subtítulos y exportar de este corte.",
+  acc_lib_d: "{n} guardados aquí.",
+  pkg_save: "Guardar en la Biblioteca", pkg_saved_btn: "Guardado ✓ en la Biblioteca",
+  pkg_saved_to: "Guardado → Biblioteca · {shelf}",
+  pkg_del: "Borrar proyecto", pkg_del_q: "¿Borrar {title}? Sale del Paquete, de Continuar y de su Biblioteca — toca otra vez para confirmar.",
+  pkg_new: "Nuevo prompt", pkg_new_q: "Este proyecto tiene cambios sin guardar. ¿Guardarlo, borrarlo o cancelar?",
+  pkg_choice_save: "Guardar y nuevo", pkg_choice_del: "Borrar y nuevo", pkg_choice_cancel: "Cancelar",
+  sample_tag: "MUESTRA", sample_note: "Proyecto de muestra — está aquí para que veas un paquete terminado. Bórralo cuando quieras.",
+  board_t: "Mi Estudio", board_d: "Cada proyecto, en vivo — toca uno para abrirlo donde lo dejaste.",
+  board_empty: "Todavía no hay proyectos — tu primera película llega aquí.",
+  board_open: "Abrir", board_produce: "Producir", board_pause: "Pausar",
+  st_drafting: "Borrador", st_enhancing: "Mejorando", st_script: "Guion listo", st_casting: "Reparto",
+  st_ready: "Listo para producir", st_producing: "Produciendo — Toma {n} de {m}", st_qc: "Control de calidad", st_done: "Listo",
+  board_shots: "{n}/{m} tomas",
+},
+pt: {
+  ez_name_hi: "Qual é a boa, Rod?",
+  ez_remind_1: "Rod — seu {projeto} está te esperando. Vamos terminar?",
+  ez_remind_2: "Rod — seu {projeto} ainda está lá. Vamos terminar?",
+  ez_voice_note: "Por enquanto, a voz do aparelho — sua voz clonada chega em breve.",
+  ez_voice_clone_note: "Essa é a sua própria voz clonada te cumprimentando.",
+  ez_wake_note: "Em alguns navegadores o EZ acorda com um toque, não com a voz — ainda.",
+  ez_menu_help: "Como mover o EZ",
+  ez_menu_type: "Digitar em vez de falar",
+  ez_send: "Enviar",
+  ez_type_ph: "Digite o que você diria ao EZ…",
+  ez_help_move: "Me arraste para onde quiser. Me empurre para uma borda e eu fico lá — toque na minha borda para me trazer de volta. Toque em mim para falar, toque de novo para parar.",
+  ez_walk_type: "Não escuto bem neste navegador. Me segure e toque em Digitar — é o mesmo caminho.",
+  acc_story: "A história", acc_story_d: "Título, logline e os beats deste pacote.",
+  acc_cast: "Elenco", acc_cast_d: "Os personagens deste pacote.",
+  acc_shots: "Planos", acc_shots_d: "Cada plano com seus prompts, diálogo e som.",
+  acc_route: "Rota e combustível grátis", acc_route_d: "Os motores desta rodada e o combustível grátis restante.",
+  acc_prep: "Sala de preparação", acc_prep_d: "Elenco, lugares e props deste pacote.",
+  acc_ft_d: "Ferramentas grátis deste grupo — toque em uma para abrir.",
+  acc_rules_d: "Suas ordens permanentes — o EZ e o estúdio obedecem.",
+  acc_style_d: "Suas cores e o que o EZ aprendeu das suas escolhas.",
+  acc_radar_alerts: "Alertas", acc_radar_alerts_d: "Alertas push das ferramentas que você segue.",
+  acc_radar_feed: "Sinais recentes", acc_radar_feed_d: "O que mudou lá fora — toque em um card para abrir a fonte.",
+  acc_radar_src: "Fontes", acc_radar_src_d: "Os blogs, imprensa e newsletters que o Radar vigia.",
+  acc_cut_d: "Corte, legendas e exportação deste corte.",
+  acc_lib_d: "{n} salvos aqui.",
+  pkg_save: "Salvar na Biblioteca", pkg_saved_btn: "Salvo ✓ na Biblioteca",
+  pkg_saved_to: "Salvo → Biblioteca · {shelf}",
+  pkg_del: "Apagar projeto", pkg_del_q: "Apagar {title}? Sai do Pacote, do Continuar e da sua Biblioteca — toque de novo para confirmar.",
+  pkg_new: "Novo prompt", pkg_new_q: "Este projeto tem mudanças não salvas. Salvar, apagar ou cancelar?",
+  pkg_choice_save: "Salvar e novo", pkg_choice_del: "Apagar e novo", pkg_choice_cancel: "Cancelar",
+  sample_tag: "AMOSTRA", sample_note: "Projeto de amostra — está aqui para você ver um pacote pronto. Apague quando quiser.",
+  board_t: "Meu Estúdio", board_d: "Cada projeto, ao vivo — toque em um para abrir onde você parou.",
+  board_empty: "Nenhum projeto ainda — seu primeiro filme chega aqui.",
+  board_open: "Abrir", board_produce: "Produzir", board_pause: "Pausar",
+  st_drafting: "Rascunho", st_enhancing: "Melhorando", st_script: "Roteiro pronto", st_casting: "Elenco",
+  st_ready: "Pronto para produzir", st_producing: "Produzindo — Plano {n} de {m}", st_qc: "Checagem de qualidade", st_done: "Pronto",
+  board_shots: "{n}/{m} planos",
+} };
+for (const L of Object.keys(I18N_T18)) { if (I18N[L]) Object.assign(I18N[L], I18N_T18[L]); }
 
 /* ================= THEATER17 — INSIGHT LINES + THERMOMETER LAW =================
    Rodrigo's order from his Fuel Gauge screenshot: every choice in
@@ -7892,9 +8431,9 @@ function renderRules() {
   const el = document.getElementById("rules-mount");
   if (!el) return;
   const s = rulesState();
-  el.innerHTML = `<div class="card rules-card"><h3>${ic("lock")} ${t("rules_t")} <span class="badge ok">${rulesOnCount()}/8</span></h3>
+  el.innerHTML = accHTML("rules", t("rules_t"), t("acc_rules_d"), `<div class="card rules-card"><p class="meta">${rulesOnCount()}/8</p>
     ${RULES.map(r => `<label class="toggle-row"><input type="checkbox" data-rule="${r}" ${s[r] ? "checked" : ""}><span>${t("rule_" + r)}</span></label>`).join("")}
-  </div>`;
+  </div>`, true);
   el.querySelectorAll("[data-rule]").forEach(cb => cb.addEventListener("change", () => {
     const st = rulesState();
     if (!cb.checked && !window.confirm(t("rules_off_q"))) { cb.checked = true; return; }
@@ -7967,7 +8506,7 @@ function ladderSummary(pkg) {
 loadJourney();
 { const savedPkg = loadCurrentPackage();
   if (savedPkg) renderPackage(savedPkg, { navigate: false, library: false });
-  else if (!currentPackage) renderPackage(SAMPLE_PACKAGE, { navigate: false, sample: true });
+  else if (!currentPackage && !sampleGone()) renderPackage(SAMPLE_PACKAGE, { navigate: false, sample: true });
 }
 applyLang();
 buildKeysList();
@@ -7985,6 +8524,9 @@ wireChain();
 renderSocialBar();
 renderRadar();
 renderRules();
+initAccordions();
+renderStudioBoard();
+projSimResumeAll();
 wireEZ();
 { const feed = document.getElementById("console-feed");
   if (feed) feed.addEventListener("click", (e) => {
