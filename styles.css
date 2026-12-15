@@ -1503,3 +1503,96 @@ html,body{overflow-x:clip}
 .t30-script-row{margin:10px 0 4px}
 .t30-cmp-save{margin:8px 0 2px}
 .lib-actions [data-t30-lib-save]{white-space:nowrap}
+
+/* ================= THEATER31 — THE OWNER'S FIX LIST =================
+   A  The BIG DOCK: taller than theater30's, bigger icons + labels,
+      still pinned to the bottom with safe-area padding. The Back
+      slot is narrower (icon-led). */
+.tabbar{padding:9px 8px calc(9px + env(safe-area-inset-bottom)); left:10px; right:10px; bottom:calc(8px + env(safe-area-inset-bottom))}
+.tabbar .tab{min-height:68px; padding:8px 1px 7px; gap:3px}
+.tabbar .tab .ic{width:27px; height:27px}
+.tabbar .tab span{font-size:9.5px; font-weight:700; letter-spacing:.01em; white-space:nowrap}
+.tabbar .tab-back{flex:.62}
+/* D  Mobile fit: the top stack clears the Dynamic Island / notch
+      (viewport-fit=cover + black-translucent status bar put the app
+      UNDER the clock — this padding is what moves it back down). */
+.topbar{padding-top:calc(12px + env(safe-area-inset-top))}
+/* A  Module sheet rows */
+.t31-modlist{display:flex; flex-direction:column; gap:8px}
+.t31-mod{
+  display:flex; align-items:center; gap:12px; width:100%; text-align:left;
+  min-height:58px; padding:10px 12px; border-radius:16px; cursor:pointer;
+  background:var(--surface2); border:1px solid var(--border); color:var(--text);
+  box-shadow:var(--card-shadow);
+}
+.t31-mod-ic{
+  flex:none; width:40px; height:40px; border-radius:12px;
+  display:flex; align-items:center; justify-content:center;
+  background:var(--surface); border:1px solid var(--border); color:var(--accent-text);
+}
+.t31-mod-ic .ic{width:22px; height:22px}
+.t31-mod-tx{flex:1; display:flex; flex-direction:column; gap:1px; min-width:0}
+.t31-mod-tx strong{font-size:15.5px}
+.t31-mod-tx small{color:var(--muted); font-size:12px}
+.t31-mod > .ic{flex:none; color:var(--muted); width:18px; height:18px}
+/* G  Voice Picker */
+.t31-voices .t31-testbox{margin:12px 0; padding:12px; border:1px dashed var(--border); border-radius:14px}
+.t31-vcard{
+  display:flex; flex-direction:column; gap:8px;
+  border:1px solid var(--border); border-radius:16px; padding:12px;
+  background:var(--surface2); margin-top:10px; box-shadow:var(--card-shadow);
+}
+.t31-vcard.clone{border-color:var(--accent); outline:1px solid var(--accent)}
+.t31-vcard.is-def{border-color:#3fae6a}
+.t31-vmain{display:flex; flex-direction:column; gap:2px}
+.t31-vmain strong{font-size:16px}
+.t31-vrow{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+.t31-star.on{color:#f5b301; border-color:#f5b301}
+.t31-star.on .ic{fill:#f5b301}
+.t31-more{
+  display:flex; align-items:center; justify-content:center; gap:6px;
+  width:100%; margin-top:12px; padding:10px; min-height:46px;
+  background:none; border:1px dashed var(--border); border-radius:999px;
+  color:var(--muted); font-weight:700; font-size:13px; cursor:pointer;
+}
+.t31-more .ic{width:18px; height:18px}
+/* H  Full-screen zoom */
+#t31-lb{
+  position:fixed; inset:0; z-index:120; background:rgba(2,4,8,.95);
+  display:flex; align-items:center; justify-content:center; overflow:hidden;
+  touch-action:none;
+}
+#t31-lb.hidden{display:none!important}
+#t31-lb-img{max-width:100%; max-height:100%; object-fit:contain; user-select:none; -webkit-user-drag:none}
+.t31-lb-bar{
+  position:absolute; right:14px; bottom:calc(16px + env(safe-area-inset-bottom));
+  display:flex; gap:10px;
+}
+.t31-lb-btn{
+  width:54px; height:54px; border-radius:50%; border:1px solid rgba(255,255,255,.4);
+  background:rgba(10,16,24,.8); color:#fff; font-size:24px; font-weight:700;
+  display:flex; align-items:center; justify-content:center; cursor:pointer;
+}
+.t31-lb-btn .ic{width:24px; height:24px}
+.t31-zhost{position:relative}
+.t31-zoom-btn{
+  position:absolute; top:6px; right:6px; z-index:3;
+  width:34px; height:34px; border-radius:50%; cursor:pointer;
+  background:rgba(5,10,16,.72); color:#fff; border:1px solid rgba(255,255,255,.35);
+  display:flex; align-items:center; justify-content:center;
+}
+.t31-zoom-btn .ic{width:18px; height:18px}
+/* I  Enhance gate panel */
+.t31-enh{margin-top:12px; border-top:1px dashed var(--border); padding-top:10px}
+.t31-enh-cards{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.t31-enh-card{border:1px solid var(--border); border-radius:14px; padding:10px 12px; background:var(--surface2)}
+.t31-enh-card.free{border-color:#3fae6a}
+.t31-enh-card.paid{border-color:var(--accent)}
+.t31-enh-name{font-weight:800; letter-spacing:.1em; font-size:12px; margin:0}
+.t31-enh-price{font-size:19px; font-weight:800; margin:2px 0 4px}
+.t31-grade-strip{display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
+.t31-grade{margin:0}
+.t31-grade img{width:100%; aspect-ratio:16/10; object-fit:cover; border-radius:10px; display:block; border:1px solid var(--border)}
+.t31-grade figcaption{font-size:11px; color:var(--muted); margin-top:4px; text-align:center}
+/* K  Top-up marker */
+.t31-topup-mark{color:#3fae6a; font-weight:600}

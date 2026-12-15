@@ -1652,7 +1652,26 @@ document.querySelectorAll("[data-nav]").forEach(el => el.addEventListener("click
 
 /* ==================== SUPABASE PLUMBING ==================== */
 const backendReady = () => Boolean(CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY);
-const session = () => { try { return JSON.parse(sessionStorage.getItem("ad_session") || "null"); } catch { return null; } };
+/* theater31 (Rodrigo's order): the session lives in localStorage so
+   his phone STAYS signed in across app restarts. One-time migration:
+   any sessionStorage copy is moved over, then removed. */
+function adSessionRead() {
+  try {
+    let raw = localStorage.getItem("ad_session");
+    if (!raw) {
+      raw = sessionStorage.getItem("ad_session");
+      if (raw) { localStorage.setItem("ad_session", raw); sessionStorage.removeItem("ad_session"); }
+    }
+    return JSON.parse(raw || "null");
+  } catch { return null; }
+}
+function adSessionWrite(data) {
+  try {
+    if (data) localStorage.setItem("ad_session", JSON.stringify(data));
+    else { localStorage.removeItem("ad_session"); sessionStorage.removeItem("ad_session"); }
+  } catch { /* private mode */ }
+}
+const session = () => adSessionRead();
 
 async function callFn(name, body) {
   if (!backendReady()) throw new Error("backend_off");
@@ -1680,7 +1699,7 @@ async function signIn(email, password) {
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error_description || data.msg || "sign-in failed");
-  sessionStorage.setItem("ad_session", JSON.stringify(data));
+  adSessionWrite(data);
   return data;
 }
 
@@ -1748,14 +1767,14 @@ function buildSignIn() {
        <button class="btn btn-ghost small" id="signout-btn">${t("signin_out")}</button>`
     : `<h3>${t("signin_title")}</h3><p class="meta">${t("signin_note")}</p>
        <div class="key-row">
-         <input type="text" id="si-email" placeholder="${t("signin_email")}" autocomplete="username">
-         <input type="password" id="si-pass" placeholder="${t("signin_pass")}" autocomplete="current-password">
+         <input type="email" id="si-email" name="email" placeholder="${t("signin_email")}" autocomplete="email">
+         <input type="password" id="si-pass" name="password" placeholder="${t("signin_pass")}" autocomplete="current-password">
          <button class="btn btn-gold small" id="signin-btn">${t("signin_btn")}</button>
          <p class="hint" id="si-status"></p>
        </div>`;
   document.getElementById("keys-list").before(card);
   const out = document.getElementById("signout-btn");
-  if (out) out.addEventListener("click", () => { sessionStorage.removeItem("ad_session"); location.reload(); });
+  if (out) out.addEventListener("click", () => { adSessionWrite(null); location.reload(); });
   const btn = document.getElementById("signin-btn");
   if (btn) btn.addEventListener("click", async () => {
     const st = document.getElementById("si-status");
@@ -2825,6 +2844,29 @@ function playListen() {
   listen.upto = upto;
   listen.idx = studio.viewIdx >= 0 && studio.viewIdx < upto ? studio.viewIdx : 0;
   setListenGlyphs();
+  /* theater31: the speaker button first ANNOUNCES the movie — the
+     current project's title + logline, spoken with the same male
+     voice picker — then the table-read steps the shots. */
+  const pkg = currentPackage;
+  const announce = pkg && (pkg.title || pkg.logline)
+    ? [pkg.title, pkg.logline].filter(Boolean).join(". ")
+    : (ezContinueTitle() || "");
+  if (announce && "speechSynthesis" in window) {
+    try {
+      const u = new SpeechSynthesisUtterance(announce);
+      u.lang = LISTEN_LANG[LANG] || "en-US";
+      const mv = listenVoice();
+      if (mv) u.voice = mv;
+      u.rate = 1.02;
+      let stepped = false;
+      const step = () => { if (!stepped) { stepped = true; listenStep(); } };
+      u.onend = step; u.onerror = step;
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+      setTimeout(step, 1200 + announce.length * 110);
+      return;
+    } catch { /* fall through to the plain table-read */ }
+  }
   listenStep();
 }
 function listenStep() {
@@ -7150,11 +7192,12 @@ const TT_SVG = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentC
 function renderSocialBar() {
   const el = document.getElementById("social-bar");
   if (!el) return;
-  el.innerHTML = `<div class="social-row">${ARMY.map(c => {
+  /* theater31 (Rodrigo's order): RADAR sits at the FRONT of the row. */
+  el.innerHTML = `<div class="social-row"><button class="btn btn-gold small radar-btn" type="button" id="social-radar">${ic("gauge")} ${t("social_radar")}</button>${ARMY.map(c => {
     const ig = c.ig ? `https://www.instagram.com/${c.ig}` : `https://www.instagram.com/explore/search/keyword/?q=${encodeURIComponent(c.name)}`;
     const tt = c.tt ? `https://www.tiktok.com/@${c.tt}` : `https://www.tiktok.com/search?q=${encodeURIComponent(c.name)}`;
     return `<span class="social-chip"><a class="social-name" href="${ig}" target="_blank" rel="noopener">${esc(c.name)}</a><a href="${ig}" target="_blank" rel="noopener" aria-label="${esc(c.name)} on Instagram">${IG_SVG}</a><a href="${tt}" target="_blank" rel="noopener" aria-label="${esc(c.name)} on TikTok">${TT_SVG}</a></span>`;
-  }).join("")}<button class="btn btn-gold small radar-btn" type="button" id="social-radar">${ic("gauge")} ${t("social_radar")}</button></div>`;
+  }).join("")}</div>`;
   document.getElementById("social-radar").addEventListener("click", () => { renderRadar(); go("radar"); });
 }
 const RADAR_FEED = [
@@ -8049,11 +8092,12 @@ function ezSpeak(text, after) {
 }
 /* Greeting audio: Rodrigo's cloned-voice files
    (ez-greet-en/es/pt.mp3) live in the repo root. Probe once per
-   language; file present -> play it. THEATER23 — Rodrigo's rule:
-   EZ greets with HIS voice or not at all. Absent or unplayable ->
-   he wakes SILENTLY (face + ring only), never a device voice.
-   (The old fallback spoke the greeting with speechSynthesis —
-   on his phone that was a woman's voice saying the line. Gone.) */
+   language; file present -> play it. THEATER31 — Rodrigo's new
+   order ("the bot not talking") supersedes theater23's silence:
+   the file plays through ONE persistent Audio element inside the
+   wake tap; if the file is absent or unplayable, the greeting is
+   spoken by speechSynthesis with the MALE voice picker — never a
+   woman's voice, and silent only when no male voice exists. */
 const EZ_GREET_FILES = { en: "ez-greet-en.mp3", es: "ez-greet-es.mp3", pt: "ez-greet-pt.mp3" };
 const ezGreetFile = {};
 const ezGreetProbed = {};
@@ -8073,10 +8117,32 @@ function ezUpdateVoiceLine() {
   if (el) el.textContent = ezGreetFile[LANG] ? t("ez_voice_clone_note") : t("ez_voice_note");
 }
 function ezGreetSilent(after) {
-  /* No clone greeting for this language: EZ wakes with face + ring
-     only — a short speaking-face beat, no sound at all. */
+  /* Last resort only (theater31): no clone file AND no male device
+     voice exists on this device — EZ wakes with face + ring only.
+     A woman's voice is never used, and silence is never chosen
+     while a male voice exists (see ezGreetSpeak's fallback). */
   ezOrb("speaking");
   setTimeout(() => { ezOrb("idle"); if (after) after(); }, 900);
+}
+/* theater31 (Rodrigo: "the bot not talking"): ONE persistent Audio
+   element for the greeting, created once and re-used, so play()
+   lands inside the wake tap's user gesture (iOS unlocks a played
+   element, not a fresh one). ezGreetEl is that element. */
+let ezGreetAudioEl = null;
+function ezGreetEl() {
+  if (!ezGreetAudioEl) {
+    try { ezGreetAudioEl = new Audio(); ezGreetAudioEl.preload = "auto"; } catch { ezGreetAudioEl = null; }
+  }
+  return ezGreetAudioEl;
+}
+/* The fallback voice: speechSynthesis with the MALE picker saying
+   the greeting line (ez_name_hi). Only when no male voice exists
+   does EZ stay silent. */
+function ezGreetDeviceVoice(after) {
+  const langCode = LANG === "es" ? "es-US" : LANG === "pt" ? "pt-BR" : "en-US";
+  const mv = pickMaleVoice(langCode);
+  if (!mv) { ezGreetSilent(after); return; }
+  ezSpeak(t("ez_name_hi"), after);
 }
 function ezGreetSpeak(after) {
   /* Probe still in flight? Wait for it (max ~3s) instead of
@@ -8093,14 +8159,18 @@ function ezGreetSpeak(after) {
   if (ezGreetFile[LANG]) {
     ezOrb("speaking");
     let settled = false;
-    const viaSilent = () => { if (settled) return; settled = true; ez.greetAudio = null; ezOrb("idle"); if (after) after(); };
+    /* theater31: a failed file no longer means silence — the male
+       device voice says the greeting instead (never a woman's). */
+    const viaVoice = () => { if (settled) return; settled = true; ez.greetAudio = null; ezGreetDeviceVoice(after); };
     try {
-      const au = new Audio(EZ_GREET_FILES[LANG]);
+      const au = ezGreetEl();
+      if (!au) { viaVoice(); return; }
+      if (au.getAttribute("src") !== EZ_GREET_FILES[LANG]) au.src = EZ_GREET_FILES[LANG];
       ez.greetAudio = au;
       au.onended = () => { if (settled) return; settled = true; ez.greetAudio = null; ezOrb("idle"); if (after) after(); };
-      au.onerror = viaSilent;
+      au.onerror = viaVoice;
       const pr = au.play();
-      if (pr && pr.catch) pr.catch(viaSilent);
+      if (pr && pr.catch) pr.catch(viaVoice);
       /* theater22: Rodrigo's chosen PT greeting is ~44s long — the
          old fixed 15s safety timer settled early and opened the
          ear over his own voice. Safety now follows the file's
@@ -8112,9 +8182,12 @@ function ezGreetSpeak(after) {
         safety = setTimeout(() => { if (!settled) { settled = true; ezOrb("idle"); if (after) after(); } }, au.duration * 1000 + 2500);
       };
       return;
-    } catch { viaSilent(); return; }
+    } catch { viaVoice(); return; }
   }
-  ezGreetSilent(after);
+  /* theater31: no clone file for this language — the male device
+     voice greets instead of silence (silent only if no male voice
+     exists on the device at all). */
+  ezGreetDeviceVoice(after);
 }
 function ezListen(onHeard) {
   if (!ez.awake) return;
@@ -11135,13 +11208,13 @@ const SB_ANON = "sb_publishable_hQ3FKNIbMn6SjDVGVaIDfw_EZObxHbe";
 
 function sbSession() {
   try {
-    const s = JSON.parse(sessionStorage.getItem("ad_session") || "null");
+    const s = adSessionRead();
     if (!s || !s.access_token) return null;
     if (s.expires_at && Date.now() / 1000 > s.expires_at - 30) return null;
     return s;
   } catch { return null; }
 }
-function sbClearSession() { try { sessionStorage.removeItem("ad_session"); } catch { /* ignore */ } }
+function sbClearSession() { adSessionWrite(null); }
 
 async function sbSignIn(email, password) {
   const res = await fetch(`${SB_URL}/auth/v1/token?grant_type=password`, {
@@ -11151,7 +11224,7 @@ async function sbSignIn(email, password) {
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error_description || data.msg || "sign-in failed");
-  sessionStorage.setItem("ad_session", JSON.stringify(data));
+  adSessionWrite(data);
   return data;
 }
 
@@ -11172,8 +11245,8 @@ function renderBrainCard() {
       <h3>${t("brain_title")}</h3>
       <p class="hint">${t("brain_d")}</p>
       <div class="row gap wrap">
-        <input type="email" id="brain-email" autocomplete="username" placeholder="${t("brain_email_ph")}">
-        <input type="password" id="brain-pass" autocomplete="current-password" placeholder="${t("brain_pass_ph")}">
+        <input type="email" id="brain-email" name="email" autocomplete="email" placeholder="${t("brain_email_ph")}">
+        <input type="password" id="brain-pass" name="password" autocomplete="current-password" placeholder="${t("brain_pass_ph")}">
         <button class="btn btn-gold small" type="button" id="brain-signin">${t("brain_signin")}</button>
       </div>
       <p class="hint" id="brain-status"></p>`;
@@ -12362,3 +12435,876 @@ buildCmpCards = async function (sample) { await _t30BuildCmpCards(sample); t30Cm
   const sb2 = document.getElementById("script-body"); if (sb2) { t30BoardPass(sb2); t30ScriptTxtPass(sb2); }
   t30LibraryPass();
 }
+
+/* ==================== THEATER31 — THE OWNER'S FIX LIST ====================
+   Rodrigo's orders from his phone screenshots + dictation
+   (2026-12-15 13:37 EST), items A–K:
+   A  The BIG DOCK: taller, bigger icons + labels, pinned to the
+      bottom with safe-area padding. Tabs with more than one screen
+      (Create / Library / Settings) open a MODULE SHEET —
+      EasyBeautyAI-style — instead of only switching screens.
+   B  RADAR first in the Home social row (edited in renderSocialBar).
+   C  A standing BACK button in the dock + a rightward swipe from
+      the left side goes back a page (screen-history stack below).
+   D  Mobile fit: safe-area top on the top stack (Dynamic Island),
+      dock clearance, no horizontal overflow (CSS block in
+      styles.css + the audit in this build's verification).
+   E  EZ talks: persistent greeting Audio element + male device
+      voice fallback (edited in the EZ block above); the Listen
+      speaker first announces title + logline (edited in playListen).
+   F  Stay signed in: session in localStorage (edited above —
+      adSessionRead/adSessionWrite) + iOS saved-password fields.
+   G  Voice Picker: his clone FIRST, the 25 real ElevenLabs sample
+      files under voices/, star favorites, Set as default, and a
+      TEST BOX that reads his line with the device voice.
+   H  Full-screen zoom lightbox for project images.
+   I  Every Enhance gate shows FREE / PAID / exact price and a
+      QUALITY TEST strip (the theater28 graded-frame pattern)
+      BEFORE he chooses.
+   J  Asset Vault items show the REAL image where one exists.
+   K  Fuel Gauge top-up sheet (approve here, pay on their page).
+      KEYS STATUS: intentionally NOT wired — provider_keys has no
+      client SELECT policy by design (service-role only), so the
+      browser cannot read last4 back. Needs a keys-status edge
+      function; the cards are left honest until then. */
+
+const I18N_T31 = {
+en: {
+  t31_back: "Back", t31_create: "Create",
+  t31_modules_create: "Create — pick a door", t31_modules_library: "Library — pick a shelf", t31_modules_settings: "Settings — pick a section",
+  t31_grp_doors: "The doors", t31_grp_steps: "Your movie — the steps",
+  t31_voices_t: "Voices — hear them, star them, pick your default",
+  t31_voices_d: "Your clone is first. Tap play to hear the real sample. Star the ones you love — they rise to the top. Set ONE as default; you can change it anytime. Nothing is chosen for you.",
+  t31_clone_name: "My clone — Rodrigo", t31_clone_meta: "Your own voice · EN · ES · PT",
+  t31_more_voices: "All the voices — scroll",
+  t31_default: "DEFAULT", t31_set_default: "Set as default",
+  t31_test_t: "Test box — type a line, hear how it reads",
+  t31_test_ph: "Type the line the voice should say…",
+  t31_test_go: "Hear it",
+  t31_test_note: "The test box uses your phone's device voice to read your line — the real voice speaks at production.",
+  t31_enh_t: "Enhance — your two roads, priced before you choose",
+  t31_enh_free: "FREE", t31_enh_paid: "PAID",
+  t31_enh_free_pv: "The polish pass on this screen — brighter, cleaner, your photos untouched underneath. $0.00.",
+  t31_enh_paid_pv: "AI hi-res enhance, per photo — new detail, faces rebuilt at full resolution.",
+  t31_enh_free_img: "Dreamina free route (≈120 credits/day) — enhance + upscale at $0.00.",
+  t31_enh_paid_img: "Magnific hi-res enhance — the sharpest still, priced per photo.",
+  t31_enh_free_fix: "Every fix on this screen, preview pass — $0.00.",
+  t31_enh_paid_fix: "Pro engine pass, per minute of footage (est.) — arrives with the render wiring.",
+  t31_enh_free_ai: "Keep the current AI photo — $0.00.",
+  t31_enh_paid_ai: "The HD upgrade for this photo, priced before it runs.",
+  t31_enh_test: "Quality test — the same frame at every level",
+  t31_enh_example: "example frame",
+  t31_topup: "Top up / Connect", t31_topup_t: "Top up",
+  t31_topup_amt: "Amount", t31_topup_approve: "Approve top-up",
+  t31_topup_pay: "Open their secure payment page",
+  t31_topup_note: "Approve records your top-up here and updates the balance you see. The charge itself happens on their secure page — this app never touches your card.",
+  t31_topup_done: "Recorded — your balance above now includes it.",
+  t31_you_set: "Includes your approved top-up of {x} · {d} — you set this",
+  ez_voice_note: "EZ greets you with your cloned voice file. If the file can't play, a male device voice says it — never a woman's voice, never silent while a male voice exists.",
+},
+es: {
+  t31_back: "Atrás", t31_create: "Crear",
+  t31_modules_create: "Crear — elige una puerta", t31_modules_library: "Biblioteca — elige un estante", t31_modules_settings: "Ajustes — elige una sección",
+  t31_grp_doors: "Las puertas", t31_grp_steps: "Tu película — los pasos",
+  t31_voices_t: "Voces — escúchalas, márcalas, elige tu predeterminada",
+  t31_voices_d: "Tu clon va primero. Toca reproducir para oír la muestra real. Marca con estrella las que amas — suben arriba. Fija UNA como predeterminada; puedes cambiarla cuando quieras. Nada se elige por ti.",
+  t31_clone_name: "Mi clon — Rodrigo", t31_clone_meta: "Tu propia voz · EN · ES · PT",
+  t31_more_voices: "Todas las voces — desliza",
+  t31_default: "PREDETERMINADA", t31_set_default: "Fijar predeterminada",
+  t31_test_t: "Caja de prueba — escribe una línea y escúchala",
+  t31_test_ph: "Escribe la línea que dirá la voz…",
+  t31_test_go: "Escucharla",
+  t31_test_note: "La caja de prueba usa la voz del teléfono para leer tu línea — la voz real habla en producción.",
+  t31_enh_t: "Mejorar — tus dos caminos, con precio antes de elegir",
+  t31_enh_free: "GRATIS", t31_enh_paid: "PAGO",
+  t31_enh_free_pv: "El pulido de esta pantalla — más luz, más limpio, tus fotos intactas debajo. $0.00.",
+  t31_enh_paid_pv: "Mejora IA de alta resolución, por foto — detalle nuevo, rostros reconstruidos a resolución completa.",
+  t31_enh_free_img: "Ruta gratis de Dreamina (≈120 créditos/día) — mejora + ampliación a $0.00.",
+  t31_enh_paid_img: "Mejora Magnific de alta resolución — la imagen más nítida, precio por foto.",
+  t31_enh_free_fix: "Cada arreglo de esta pantalla, pasada de vista previa — $0.00.",
+  t31_enh_paid_fix: "Pasada de motor pro, por minuto de video (est.) — llega con el cableado de render.",
+  t31_enh_free_ai: "Quedarte con la foto IA actual — $0.00.",
+  t31_enh_paid_ai: "La mejora HD de esta foto, con precio antes de ejecutarla.",
+  t31_enh_test: "Prueba de calidad — el mismo cuadro en cada nivel",
+  t31_enh_example: "cuadro de ejemplo",
+  t31_topup: "Recargar / Conectar", t31_topup_t: "Recargar",
+  t31_topup_amt: "Cantidad", t31_topup_approve: "Aprobar recarga",
+  t31_topup_pay: "Abrir su página segura de pago",
+  t31_topup_note: "Aprobar registra tu recarga aquí y actualiza el saldo que ves. El cobro ocurre en su página segura — esta app nunca toca tu tarjeta.",
+  t31_topup_done: "Registrado — tu saldo ya lo incluye.",
+  t31_you_set: "Incluye tu recarga aprobada de {x} · {d} — tú lo fijaste",
+  ez_voice_note: "EZ te saluda con tu archivo de voz clonada. Si el archivo no suena, lo dice una voz masculina del teléfono — nunca una voz de mujer, nunca silencio mientras exista una voz masculina.",
+},
+pt: {
+  t31_back: "Voltar", t31_create: "Criar",
+  t31_modules_create: "Criar — escolha uma porta", t31_modules_library: "Biblioteca — escolha uma prateleira", t31_modules_settings: "Ajustes — escolha uma seção",
+  t31_grp_doors: "As portas", t31_grp_steps: "Seu filme — os passos",
+  t31_voices_t: "Vozes — ouça, favorite, escolha o padrão",
+  t31_voices_d: "Seu clone vem primeiro. Toque em ouvir para escutar a amostra real. Favorite as que você ama — elas sobem. Defina UMA como padrão; você pode mudar quando quiser. Nada é escolhido por você.",
+  t31_clone_name: "Meu clone — Rodrigo", t31_clone_meta: "Sua própria voz · EN · ES · PT",
+  t31_more_voices: "Todas as vozes — role",
+  t31_default: "PADRÃO", t31_set_default: "Definir padrão",
+  t31_test_t: "Caixa de teste — digite uma frase e ouça",
+  t31_test_ph: "Digite a frase que a voz vai dizer…",
+  t31_test_go: "Ouvir",
+  t31_test_note: "A caixa de teste usa a voz do telefone para ler sua frase — a voz real fala na produção.",
+  t31_enh_t: "Melhorar — seus dois caminhos, com preço antes de escolher",
+  t31_enh_free: "GRÁTIS", t31_enh_paid: "PAGO",
+  t31_enh_free_pv: "O polimento desta tela — mais luz, mais limpo, suas fotos intactas por baixo. $0.00.",
+  t31_enh_paid_pv: "Melhoria IA em alta resolução, por foto — detalhe novo, rostos reconstruídos em resolução total.",
+  t31_enh_free_img: "Rota grátis da Dreamina (≈120 créditos/dia) — melhoria + upscale a $0.00.",
+  t31_enh_paid_img: "Melhoria Magnific em alta resolução — a imagem mais nítida, preço por foto.",
+  t31_enh_free_fix: "Cada correção desta tela, passe de prévia — $0.00.",
+  t31_enh_paid_fix: "Passe de motor pro, por minuto de vídeo (est.) — chega com a fiação de render.",
+  t31_enh_free_ai: "Ficar com a foto IA atual — $0.00.",
+  t31_enh_paid_ai: "O upgrade HD desta foto, com preço antes de rodar.",
+  t31_enh_test: "Teste de qualidade — o mesmo quadro em cada nível",
+  t31_enh_example: "quadro de exemplo",
+  t31_topup: "Recarregar / Conectar", t31_topup_t: "Recarregar",
+  t31_topup_amt: "Valor", t31_topup_approve: "Aprovar recarga",
+  t31_topup_pay: "Abrir a página segura de pagamento",
+  t31_topup_note: "Aprovar registra sua recarga aqui e atualiza o saldo que você vê. A cobrança acontece na página segura deles — este app nunca toca no seu cartão.",
+  t31_topup_done: "Registrado — seu saldo já inclui o valor.",
+  t31_you_set: "Inclui sua recarga aprovada de {x} · {d} — você definiu",
+  ez_voice_note: "O EZ te cumprimenta com seu arquivo de voz clonada. Se o arquivo não tocar, uma voz masculina do telefone diz — nunca uma voz de mulher, nunca silêncio enquanto houver uma voz masculina.",
+},
+};
+for (const L of Object.keys(I18N_T31)) { if (I18N[L]) Object.assign(I18N[L], I18N_T31[L]); }
+Object.assign(ICONS, {
+  expand: '<path d="M9 4.5H4.5V9M15 4.5h4.5V9M9 19.5H4.5V15M15 19.5h4.5V15"/>',
+  chevR: '<path d="m9.5 6 6 6-6 6"/>',
+});
+
+/* ----- A + C: screen-history stack, the wrapped go(), tab light --- */
+const T31_TAB_FOR = {
+  home: "home", "prompt-editor": "create", script: "create", route: "create",
+  prep: "create", cutroom: "create", result: "create", image: "create",
+  "deck-options": "create", deck: "create", photovid: "create", voice: "create",
+  avatar: "create", pdf: "create", music: "create",
+  projects: "library", console: "console", radar: "radar", adult: "adult", settings: "settings",
+};
+let t31Hist = [];
+let t31BackNav = false;
+function t31LightTabs(screen) {
+  const want = T31_TAB_FOR[screen];
+  document.querySelectorAll(".tabbar .tab").forEach(tb => {
+    const key = tb.dataset.nav || tb.dataset.t31mod;
+    tb.classList.toggle("active", !!want && key === want);
+  });
+}
+const _t31Go = go;
+go = function (screen) {
+  const prev = currentScreen;
+  if (prev === "adult" && screen !== "adult" && typeof a18Lock === "function") { try { a18Lock(); } catch { /* not armed */ } }
+  _t31Go(screen);
+  if (!t31BackNav && prev && prev !== screen) {
+    t31Hist.push(prev);
+    if (t31Hist.length > 40) t31Hist.shift();
+  }
+  if (screen === "adult" && typeof renderAdult === "function") setTimeout(renderAdult, 0);
+  t31LightTabs(screen);
+  if (screen === "voice") t31RenderVoicePickers();
+};
+function t31Back() {
+  const sheet = document.getElementById("ad-sheet");
+  if (sheet && !sheet.classList.contains("hidden")) { closeSheet(); return; }
+  if (t31LbState.open) { t31CloseZoom(); return; }
+  /* On Home, Back never leaves Home (Rodrigo's no-trap rule) — it
+     just returns to the top, whatever older entries remain. */
+  if (currentScreen === "home") { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+  let target = t31Hist.pop();
+  if (!target || target === currentScreen) {
+    if (currentScreen === "home") window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
+  t31BackNav = true;
+  go(target);
+  t31BackNav = false;
+}
+/* The swipe back: a rightward swipe that starts in the left 40% of
+   the screen and travels more than 70px goes back a page. */
+let t31TouchStart = null;
+document.addEventListener("touchstart", (e) => {
+  const tch = e.changedTouches && e.changedTouches[0];
+  t31TouchStart = tch ? { x: tch.clientX, y: tch.clientY } : null;
+}, { passive: true });
+document.addEventListener("touchend", (e) => {
+  if (!t31TouchStart) return;
+  const tch = e.changedTouches && e.changedTouches[0];
+  const start = t31TouchStart; t31TouchStart = null;
+  if (!tch) return;
+  const dx = tch.clientX - start.x, dy = Math.abs(tch.clientY - start.y);
+  if (start.x < window.innerWidth * 0.4 && dx > 70 && dy < 60) t31Back();
+}, { passive: true });
+
+/* ----- A: the MODULE SHEET ----------------------------------------
+   One sheet, three doors into it. Rows are big tappable modules;
+   picking one closes the sheet and goes. */
+function t31ModuleSheet(title, groups) {
+  const rows = groups.map(g => `
+    ${g.title ? `<p class="ba-lbl" style="margin-top:12px">${g.title}</p>` : ""}
+    <div class="t31-modlist">${g.rows.map(r => `
+      <button type="button" class="t31-mod" data-t31act="${esc(r.act)}">
+        <span class="t31-mod-ic">${ic(r.icon)}</span>
+        <span class="t31-mod-tx"><strong>${esc(r.label)}</strong>${r.sub ? `<small>${esc(r.sub)}</small>` : ""}</span>
+        ${ic("chevR")}
+      </button>`).join("")}</div>`).join("");
+  openSheet(`
+    <div class="sheet-head"><strong>${esc(title)}</strong><button class="sheet-x" data-close type="button" aria-label="${t("sheet_close")}">${ic("x")}</button></div>
+    ${rows}`);
+  document.querySelectorAll("[data-t31act]").forEach(b => b.addEventListener("click", () => t31ModuleGo(b.dataset.t31act)));
+}
+function t31OpenModules(which) {
+  if (which === "create") {
+    t31ModuleSheet(t("t31_modules_create"), [
+      { title: t("t31_grp_doors"), rows: [
+        { act: "door:video", icon: "clapper", label: t("door_video") },
+        { act: "door:photo", icon: "image", label: t("door_photo") },
+        { act: "door:presentation", icon: "film", label: t("door_presentation") },
+        { act: "go:photovid", icon: "camera", label: t("t29_title") },
+        { act: "door:pdf", icon: "save", label: t("door_pdf") },
+        { act: "go:voice", icon: "mic", label: t("door_voice") },
+        { act: "go:avatar", icon: "user", label: t("door_avatar") },
+        { act: "door:music", icon: "music", label: t("door_music") },
+      ]},
+      { title: t("t31_grp_steps"), rows: [
+        { act: "go:prompt-editor", icon: "edit", label: t("nav_prompt_editor") },
+        { act: "go:result", icon: "film", label: t("nav_result") },
+        { act: "go:script", icon: "edit", label: t("script_title") },
+        { act: "go:prep", icon: "aperture", label: t("prep_title") },
+        { act: "go:cutroom", icon: "scissors", label: t("cut_title") },
+      ]},
+    ]);
+  } else if (which === "library") {
+    t31ModuleSheet(t("t31_modules_library"), [
+      { title: "", rows: SHELVES.map(s => ({ act: "shelf:" + s, icon: "archive", label: t("shelf_" + s) })) },
+    ]);
+  } else if (which === "settings") {
+    t31ModuleSheet(t("t31_modules_settings"), [
+      { title: "", rows: [
+        { act: "set:keys-list", icon: "key", label: t("keys_title") },
+        { act: "set:ez-brain-card", icon: "spark", label: t("brain_title") },
+        { act: "set:free-toggle-settings", icon: "money", label: t("free_mode") },
+        { act: "set:rules-mount", icon: "lock", label: t("rules_t") },
+        { act: "set:free-team", icon: "bridge", label: t("ft_title") },
+        { act: "set:free-gauge-board", icon: "gauge", label: t("ff_board_title") },
+        { act: "set:style-card", icon: "spark", label: t("style_title") },
+        { act: "set:gauge-settings", icon: "gauge", label: t("fuel_title") },
+        { act: "set:settings-vault", icon: "archive", label: t("vault_title") },
+        { act: "set:master-text", icon: "edit", label: t("master_title") },
+      ]},
+    ]);
+  }
+}
+function t31ModuleGo(act) {
+  closeSheet();
+  if (act.startsWith("door:")) {
+    const d = act.slice(5);
+    go("home");
+    switchDoor(d);
+    setTimeout(() => {
+      const pk = document.querySelector(".door-picker, #category-picker, .cat-picker");
+      if (pk) pk.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 80);
+    return;
+  }
+  if (act.startsWith("shelf:")) {
+    libShelf = act.slice(6);
+    renderLibrary();
+    go("projects");
+    return;
+  }
+  if (act.startsWith("set:")) {
+    const id = act.slice(4);
+    go("settings");
+    if (id === "ez-brain-card" && typeof renderBrainCard === "function") setTimeout(renderBrainCard, 60);
+    setTimeout(() => {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 90);
+    return;
+  }
+  if (act.startsWith("go:")) {
+    const s = act.slice(3);
+    if (s === "photovid" && typeof renderPhotoVid === "function") renderPhotoVid();
+    if (s === "voice" && typeof renderVoiceRoad === "function") renderVoiceRoad();
+    if (s === "avatar" && typeof renderAvatarRoad === "function") renderAvatarRoad();
+    go(s);
+  }
+}
+
+/* ----- G: the VOICE PICKER ----------------------------------------
+   His clone first (three real files: EN / ES / PT), then his
+   starred voices, then the 25 ElevenLabs catalog samples — every
+   card plays its REAL file from voices/. Stars and the default
+   persist (ad_voice_favs / ad_voice_default). Nothing auto-picks. */
+const T31_VOICES = [
+  { id: "01-bella", file: "voices/01-bella.mp3", name: "Bella", lang: "en", gender: "female", desc: "Professional, Bright, Warm" },
+  { id: "02-roger", file: "voices/02-roger.mp3", name: "Roger", lang: "en", gender: "male", desc: "Laid-Back, Casual, Resonant" },
+  { id: "03-sarah", file: "voices/03-sarah.mp3", name: "Sarah", lang: "en", gender: "female", desc: "Mature, Reassuring, Confident" },
+  { id: "04-laura", file: "voices/04-laura.mp3", name: "Laura", lang: "en", gender: "female", desc: "Enthusiast, Quirky Attitude" },
+  { id: "05-charlie", file: "voices/05-charlie.mp3", name: "Charlie", lang: "en", gender: "male", desc: "Deep, Confident, Energetic" },
+  { id: "06-george", file: "voices/06-george.mp3", name: "George", lang: "en", gender: "male", desc: "Warm, Captivating Storyteller" },
+  { id: "07-callum", file: "voices/07-callum.mp3", name: "Callum", lang: "en", gender: "male", desc: "Husky Trickster" },
+  { id: "08-river", file: "voices/08-river.mp3", name: "River", lang: "en", gender: "neutral", desc: "Relaxed, Neutral, Informative" },
+  { id: "09-harry", file: "voices/09-harry.mp3", name: "Harry", lang: "en", gender: "male", desc: "Fierce Warrior" },
+  { id: "10-athena", file: "voices/10-athena.mp3", name: "Athena", lang: "en", gender: "female", desc: "Clear, Professional, Human" },
+  { id: "11-emilio-es", file: "voices/11-emilio-es.mp3", name: "Emilio", lang: "es", gender: "male", desc: "Expressive & Engaging" },
+  { id: "12-emily", file: "voices/12-emily.mp3", name: "Emily", lang: "en", gender: "female", desc: "Trustworthy, Warm, Conversational" },
+  { id: "13-enzo-victor-pt", file: "voices/13-enzo-victor-pt.mp3", name: "Enzo Victor", lang: "pt", gender: "male", desc: "Calm & Friendly" },
+  { id: "14-eryn", file: "voices/14-eryn.mp3", name: "Eryn", lang: "en", gender: "female", desc: "Friendly, AI Assistant, Customer Service" },
+  { id: "15-ester-pt", file: "voices/15-ester-pt.mp3", name: "Ester", lang: "pt", gender: "female", desc: "Natural & engaging" },
+  { id: "16-lawrence-mayles", file: "voices/16-lawrence-mayles.mp3", name: "Lawrence Mayles", lang: "en", gender: "male", desc: "Deep and Smooth" },
+  { id: "17-leonardo-alano-pt", file: "voices/17-leonardo-alano-pt.mp3", name: "Leonardo Alano", lang: "pt", gender: "male", desc: "Mature, Welcoming" },
+  { id: "18-ryo-ja", file: "voices/18-ryo-ja.mp3", name: "Ryo", lang: "ja", gender: "male", desc: "Warm, Friendly, Casual Kansai" },
+  { id: "19-guido-es", file: "voices/19-guido-es.mp3", name: "Guido", lang: "es", gender: "male", desc: "Friendly & Natural AI Agent" },
+  { id: "20-mohammed-ar", file: "voices/20-mohammed-ar.mp3", name: "Mohammed", lang: "ar", gender: "male", desc: "Kuwaiti Arabic" },
+  { id: "21-saleh-ar", file: "voices/21-saleh-ar.mp3", name: "Saleh", lang: "ar", gender: "male", desc: "" },
+  { id: "22-alejandro-es", file: "voices/22-alejandro-es.mp3", name: "Alejandro", lang: "es", gender: "male", desc: "Warm & Calm Narrator" },
+  { id: "23-chepetuber-es", file: "voices/23-chepetuber-es.mp3", name: "ChepeTuber", lang: "es", gender: "neutral", desc: "Youthful & Expressive" },
+  { id: "24-buu-nghi-vi", file: "voices/24-buu-nghi-vi.mp3", name: "Buu Nghi", lang: "vi", gender: "male", desc: "Southern Vietnamese" },
+  { id: "25-athena-fa", file: "voices/25-athena-fa.mp3", name: "Athena", lang: "fa", gender: "female", desc: "" },
+];
+const T31_CLONE_FILES = [
+  { lang: "EN", file: "voices/clone-en.mp3" },
+  { lang: "ES", file: "voices/clone-es.mp3" },
+  { lang: "PT", file: "voices/clone-pt.mp3" },
+];
+function t31VoiceFavs() { try { return JSON.parse(localStorage.getItem("ad_voice_favs") || "[]"); } catch { return []; } }
+function t31VoiceDefault() { try { return localStorage.getItem("ad_voice_default") || ""; } catch { return ""; } }
+let t31VoiceAudio = null, t31VoicePlaying = "";
+function t31VoicePlay(file, btn) {
+  if (t31VoicePlaying === file && t31VoiceAudio) {
+    try { t31VoiceAudio.pause(); } catch { /* done */ }
+    t31VoicePlaying = "";
+    t31VoiceGlyphs();
+    return;
+  }
+  if (!t31VoiceAudio) { try { t31VoiceAudio = new Audio(); } catch { return; } }
+  t31VoiceAudio.src = file;
+  t31VoicePlaying = file;
+  t31VoiceAudio.onended = () => { t31VoicePlaying = ""; t31VoiceGlyphs(); };
+  const pr = t31VoiceAudio.play();
+  if (pr && pr.catch) pr.catch(() => { t31VoicePlaying = ""; t31VoiceGlyphs(); });
+  t31VoiceGlyphs();
+}
+function t31VoiceGlyphs() {
+  document.querySelectorAll("[data-t31play]").forEach(b => {
+    const on = t31VoicePlaying === b.dataset.t31play;
+    b.innerHTML = (on ? ic("stop") : ic("play")) + " " + esc(b.dataset.t31playLabel || t("vc_play"));
+    b.classList.toggle("btn-gold", on);
+  });
+}
+function t31VoiceCardHTML(v, favs, def) {
+  const isFav = favs.includes(v.id), isDef = def === v.id;
+  return `<div class="t31-vcard ${isDef ? "is-def" : ""}" data-t31vcard="${v.id}">
+    <div class="t31-vmain">
+      <strong>${esc(v.name)}</strong>
+      <span class="meta">${esc(v.lang.toUpperCase())} · ${esc(v.desc || v.gender || "")}</span>
+      ${isDef ? `<span class="badge ok">${t("t31_default")}</span>` : ""}
+    </div>
+    <div class="t31-vrow">
+      <button class="btn btn-ghost small" type="button" data-t31play="${esc(v.file)}" data-t31play-label="${t("vc_play")}">${ic("play")} ${t("vc_play")}</button>
+      <button class="btn btn-ghost small t31-star ${isFav ? "on" : ""}" type="button" data-t31fav="${v.id}" aria-label="${t("t31_set_default")}">${ic("star")}</button>
+      ${isDef ? "" : `<button class="btn btn-ghost small" type="button" data-t31def="${v.id}">${t("t31_set_default")}</button>`}
+    </div>
+  </div>`;
+}
+function t31VoicePanelHTML() {
+  const favs = t31VoiceFavs(), def = t31VoiceDefault();
+  const sorted = [...T31_VOICES].sort((a, b) => (favs.includes(b.id) ? 1 : 0) - (favs.includes(a.id) ? 1 : 0));
+  const cloneDef = def === "clone";
+  return `<div class="card t31-voices">
+    <h3>${ic("mic")} ${t("t31_voices_t")}</h3>
+    <p class="meta">${t("t31_voices_d")}</p>
+    <div class="t31-testbox">
+      <label class="field-label" style="margin-top:0">${t("t31_test_t")}</label>
+      <div class="row gap">
+        <input type="text" class="t31-test-input" placeholder="${t("t31_test_ph")}" style="flex:1;min-width:140px">
+        <button class="btn btn-gold small t31-test-go" type="button">${ic("speaker")} ${t("t31_test_go")}</button>
+      </div>
+      <p class="hint">${t("t31_test_note")}</p>
+    </div>
+    <div class="t31-vcard clone ${cloneDef ? "is-def" : ""}" data-t31vcard="clone">
+      <div class="t31-vmain">
+        <strong>${t("t31_clone_name")}</strong>
+        <span class="meta">${t("t31_clone_meta")}</span>
+        ${cloneDef ? `<span class="badge ok">${t("t31_default")}</span>` : ""}
+      </div>
+      <div class="t31-vrow">
+        ${T31_CLONE_FILES.map(c => `<button class="btn btn-ghost small" type="button" data-t31play="${esc(c.file)}" data-t31play-label="${c.lang}">${ic("play")} ${c.lang}</button>`).join("")}
+        <button class="btn btn-ghost small t31-star ${favs.includes("clone") ? "on" : ""}" type="button" data-t31fav="clone">${ic("star")}</button>
+        ${cloneDef ? "" : `<button class="btn btn-ghost small" type="button" data-t31def="clone">${t("t31_set_default")}</button>`}
+      </div>
+    </div>
+    <button class="t31-more" type="button" data-t31more>${t("t31_more_voices")} ${ic("down")}</button>
+    <div class="t31-vlist">${sorted.map(v => t31VoiceCardHTML(v, favs, def)).join("")}</div>
+  </div>`;
+}
+function t31WireVoicePanel(root) {
+  if (!root) return;
+  root.querySelectorAll("[data-t31play]").forEach(b => b.addEventListener("click", () => t31VoicePlay(b.dataset.t31play, b)));
+  root.querySelectorAll("[data-t31fav]").forEach(b => b.addEventListener("click", () => {
+    const id = b.dataset.t31fav;
+    let favs = t31VoiceFavs();
+    favs = favs.includes(id) ? favs.filter(x => x !== id) : [...favs, id];
+    try { localStorage.setItem("ad_voice_favs", JSON.stringify(favs)); } catch { /* private */ }
+    t31RenderVoicePickers();
+  }));
+  root.querySelectorAll("[data-t31def]").forEach(b => b.addEventListener("click", () => {
+    try { localStorage.setItem("ad_voice_default", b.dataset.t31def); } catch { /* private */ }
+    t31RenderVoicePickers();
+  }));
+  const more = root.querySelector("[data-t31more]");
+  if (more) more.addEventListener("click", () => {
+    const list = root.querySelector(".t31-vlist");
+    if (list) list.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  const goBtn = root.querySelector(".t31-test-go");
+  const inp = root.querySelector(".t31-test-input");
+  if (goBtn && inp) goBtn.addEventListener("click", () => t31TestSpeak(inp.value.trim()));
+}
+function t31TestSpeak(text) {
+  if (!text || !("speechSynthesis" in window)) return;
+  const def = t31VoiceDefault();
+  const v = T31_VOICES.find(x => x.id === def);
+  const langCode = LANG === "es" ? "es-US" : LANG === "pt" ? "pt-BR" : "en-US";
+  try {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = langCode;
+    let voice = null;
+    if (!v || def === "clone" || v.gender === "male") voice = pickMaleVoice(langCode);
+    if (!voice && v) {
+      const vs = speechSynthesis.getVoices() || [];
+      voice = vs.find(x => (x.name || "").toLowerCase().includes(v.name.toLowerCase().split(" ")[0])) || null;
+    }
+    if (voice) u.voice = voice;
+    u.rate = 1.02;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  } catch { /* no speech on this device */ }
+}
+function t31RenderVoicePickers() {
+  const mount = document.getElementById("voice-picker-mount");
+  if (mount) { mount.innerHTML = t31VoicePanelHTML(); t31WireVoicePanel(mount); }
+  const lib = document.getElementById("t31-voices-lib");
+  if (lib) { lib.innerHTML = t31VoicePanelHTML(); t31WireVoicePanel(lib); }
+}
+
+/* ----- the Library gets the Voice Picker on its Voices shelf ----- */
+const _t31RenderLibrary = renderLibrary;
+renderLibrary = function () {
+  _t31RenderLibrary();
+  const sWrap = document.getElementById("library-scripts");
+  if (!sWrap) return;
+  const old = document.getElementById("t31-voices-lib");
+  if (old) old.remove();
+  if (libShelf === "voices") {
+    const host = document.createElement("div");
+    host.id = "t31-voices-lib";
+    host.innerHTML = t31VoicePanelHTML();
+    sWrap.prepend(host);
+    t31WireVoicePanel(host);
+  }
+  t31ZoomButtons(sWrap);
+};
+
+/* ----- H: the FULL-SCREEN ZOOM ------------------------------------
+   One reusable viewer. Tapping a project image (or its expand
+   button) opens it full screen: pinch / wheel / buttons to zoom,
+   drag to pan, big ✕ to close. Images inside buttons or links keep
+   their own tap — the viewer never steals a working action. */
+const t31LbState = { open: false, scale: 1, x: 0, y: 0 };
+function t31LbEl() {
+  let el = document.getElementById("t31-lb");
+  if (el) return el;
+  el = document.createElement("div");
+  el.id = "t31-lb";
+  el.className = "hidden";
+  el.innerHTML = `
+    <img id="t31-lb-img" alt="">
+    <div class="t31-lb-bar">
+      <button type="button" class="t31-lb-btn" data-t31lb="out" aria-label="Zoom out">−</button>
+      <button type="button" class="t31-lb-btn" data-t31lb="in" aria-label="Zoom in">+</button>
+      <button type="button" class="t31-lb-btn close" data-t31lb="close" aria-label="Close">${ic("x")}</button>
+    </div>`;
+  document.body.appendChild(el);
+  const img = el.querySelector("#t31-lb-img");
+  const apply = () => { img.style.transform = `translate(${t31LbState.x}px, ${t31LbState.y}px) scale(${t31LbState.scale})`; };
+  el._apply = apply;
+  el.querySelectorAll("[data-t31lb]").forEach(b => b.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const a = b.dataset.t31lb;
+    if (a === "close") t31CloseZoom();
+    else {
+      t31LbState.scale = Math.min(4, Math.max(1, t31LbState.scale + (a === "in" ? 0.5 : -0.5)));
+      if (t31LbState.scale === 1) { t31LbState.x = 0; t31LbState.y = 0; }
+      apply();
+    }
+  }));
+  el.addEventListener("click", (e) => { if (e.target === el) t31CloseZoom(); });
+  img.addEventListener("dblclick", () => {
+    t31LbState.scale = t31LbState.scale > 1 ? 1 : 2;
+    if (t31LbState.scale === 1) { t31LbState.x = 0; t31LbState.y = 0; }
+    apply();
+  });
+  el.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    t31LbState.scale = Math.min(4, Math.max(1, t31LbState.scale * (e.deltaY < 0 ? 1.15 : 0.87)));
+    if (t31LbState.scale === 1) { t31LbState.x = 0; t31LbState.y = 0; }
+    apply();
+  }, { passive: false });
+  const ptrs = new Map();
+  let pinchD = 0;
+  img.addEventListener("pointerdown", (e) => {
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ptrs.size === 2) { const p = [...ptrs.values()]; pinchD = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y); }
+    try { img.setPointerCapture(e.pointerId); } catch { /* mouse fine */ }
+  });
+  img.addEventListener("pointermove", (e) => {
+    if (!ptrs.has(e.pointerId)) return;
+    const prev = ptrs.get(e.pointerId);
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ptrs.size === 2) {
+      const p = [...ptrs.values()];
+      const d = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
+      if (pinchD > 0) t31LbState.scale = Math.min(4, Math.max(1, t31LbState.scale * (d / pinchD)));
+      pinchD = d;
+      apply();
+    } else if (t31LbState.scale > 1) {
+      t31LbState.x += e.clientX - prev.x;
+      t31LbState.y += e.clientY - prev.y;
+      apply();
+    }
+  });
+  const dropPtr = (e) => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinchD = 0; };
+  img.addEventListener("pointerup", dropPtr);
+  img.addEventListener("pointercancel", dropPtr);
+  return el;
+}
+function t31OpenZoom(src) {
+  if (!src) return;
+  const el = t31LbEl();
+  const img = el.querySelector("#t31-lb-img");
+  t31LbState.open = true; t31LbState.scale = 1; t31LbState.x = 0; t31LbState.y = 0;
+  img.src = src;
+  el._apply();
+  el.classList.remove("hidden");
+  document.body.style.overflow = "hidden";
+}
+function t31CloseZoom() {
+  const el = document.getElementById("t31-lb");
+  t31LbState.open = false;
+  if (el) el.classList.add("hidden");
+  const sheet = document.getElementById("ad-sheet");
+  const tf = document.getElementById("theater-full");
+  if ((!sheet || sheet.classList.contains("hidden")) && (!tf || tf.classList.contains("hidden"))) document.body.style.overflow = "";
+}
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && t31LbState.open) t31CloseZoom(); });
+/* Tap-to-zoom by delegation: a bare image inside a project surface
+   opens the viewer; an image inside a button/link keeps its job. */
+const T31_ZOOM_SURFACES = "#board-body, #script-body, .pv-cell, .r28-cmp-media, #library-scripts, .vault-item, #prep-slots, #photovid-body, .board-char, .board-env, .cut-imgwrap";
+document.addEventListener("click", (e) => {
+  const zb = e.target && e.target.closest ? e.target.closest("[data-t31zoom]") : null;
+  if (zb) { e.preventDefault(); e.stopPropagation(); t31OpenZoom(zb.dataset.t31zoom); return; }
+  const img = e.target;
+  if (!img || img.tagName !== "IMG") return;
+  if (img.closest("button, a, #ez-fab, .tabbar, #t31-lb")) return;
+  if (!img.closest(T31_ZOOM_SURFACES)) return;
+  const src = img.getAttribute("src");
+  if (src) t31OpenZoom(src);
+}, true);
+/* The visible expand affordance on image surfaces that aren't
+   already buttons (vault thumbs, library images, album photos,
+   board frames). */
+function t31ZoomButtons(root) {
+  if (!root) return;
+  root.querySelectorAll("img").forEach(img => {
+    const host = img.parentElement;
+    if (!host || host.querySelector(":scope > [data-t31zoom]")) return;
+    if (img.closest("button, a")) return;
+    if (!img.closest(".vault-item, .lib-card, .pv-cell, .cut-imgwrap, .board-char, .board-env, .r28-cmp-media")) return;
+    const src = img.getAttribute("src");
+    if (!src) return;
+    host.classList.add("t31-zhost");
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "t31-zoom-btn";
+    b.dataset.t31zoom = src;
+    b.setAttribute("aria-label", "Zoom");
+    b.innerHTML = ic("expand");
+    host.appendChild(b);
+  });
+}
+
+/* ----- I: ENHANCE = FREE / PAID / PRICE / QUALITY TEST ------------
+   One panel, dropped into every Enhance-type gate: the FREE card
+   ($0, what it does), the PAID card (the exact price, what
+   improves), and the quality-test strip — the same frame graded
+   TEST / FREE / PLAN 3 with the theater28 recipe (gradeStill),
+   shown BEFORE he chooses. Choosing stays with each gate's own
+   buttons — this panel is the price tag and the proof. */
+function t31EnhPanel(o) {
+  const rungs = ["test", "free", "plan3"];
+  return `<div class="t31-enh">
+    <p class="ba-lbl">${ic("wand")} ${t("t31_enh_t")}</p>
+    <div class="t31-enh-cards">
+      <div class="t31-enh-card free"><p class="t31-enh-name">${t("t31_enh_free")}</p><p class="t31-enh-price">$0.00</p><p class="meta">${o.freeD}</p></div>
+      <div class="t31-enh-card paid"><p class="t31-enh-name">${t("t31_enh_paid")}</p><p class="t31-enh-price">${o.paid}</p><p class="meta">${o.paidD}</p></div>
+    </div>
+    <p class="ba-lbl" style="margin-top:10px">${t("t31_enh_test")}${o.example ? ` · <span class="badge gold">${t("t31_enh_example")}</span>` : ""}</p>
+    <div class="t31-grade-strip" data-t31base="${esc(o.base || "")}">${rungs.map(r => {
+      const rung = RLADDER.find(x => x.id === r) || {};
+      return `<figure class="t31-grade"><img src="${esc(o.base || "")}" alt=""><figcaption>${t("t28_rung_" + r)} · ~${rung.label || ""}%</figcaption></figure>`;
+    }).join("")}</div>
+  </div>`;
+}
+async function t31FillGradeStrip(strip) {
+  if (!strip || strip.dataset.t31done) return;
+  strip.dataset.t31done = "1";
+  const base = strip.dataset.t31base;
+  if (!base) return;
+  const rungs = ["test", "free", "plan3"];
+  const figs = strip.querySelectorAll("figure");
+  for (let i = 0; i < figs.length && i < rungs.length; i++) {
+    const g = await gradeStill(base, rungs[i]);
+    const img = figs[i].querySelector("img");
+    if (img && g) img.src = g;
+  }
+}
+function t31EnhPass(root, anchor, panelHTML) {
+  if (!root || !anchor || anchor.querySelector(".t31-enh")) return;
+  anchor.insertAdjacentHTML("beforeend", panelHTML);
+  const strip = anchor.querySelector(".t31-grade-strip");
+  if (strip) t31FillGradeStrip(strip);
+}
+/* Photo-Video enhance gate */
+const _t31RenderPhotoVid = renderPhotoVid;
+renderPhotoVid = function () {
+  _t31RenderPhotoVid();
+  const mount = document.getElementById("photovid-body");
+  if (!mount || typeof pvFirst !== "function" || !pvFirst()) return;
+  const btn = mount.querySelector("[data-pv-enh]");
+  const card = btn ? btn.closest(".pv-card") : null;
+  if (!card) return;
+  const n = (typeof pvState !== "undefined" && pvState.photos) ? pvState.photos.length : 1;
+  t31EnhPass(mount, card, t31EnhPanel({
+    base: pvFirst(),
+    paid: money(IMG_PAID_COST * Math.max(1, n)),
+    freeD: t("t31_enh_free_pv"),
+    paidD: t("t31_enh_paid_pv") + " " + money(IMG_PAID_COST) + " × " + Math.max(1, n) + ".",
+  }));
+  t31ZoomButtons(mount);
+};
+/* Photo road result */
+const _t31RenderImageResult = renderImageResult;
+renderImageResult = function () {
+  _t31RenderImageResult();
+  const body = document.getElementById("image-body");
+  if (!body || !currentImage) return;
+  const card = body.querySelector(".card");
+  if (!card) return;
+  t31EnhPass(body, card, t31EnhPanel({
+    base: currentImage.dataUrl || currentImage.thumb || "",
+    paid: money(IMG_PAID_COST),
+    freeD: t("t31_enh_free_img"),
+    paidD: t("t31_enh_paid_img"),
+  }));
+};
+/* Upload-and-Fix */
+const _t31RenderFixSection = renderFixSection;
+renderFixSection = function () {
+  _t31RenderFixSection();
+  const el = document.getElementById("fix-mount");
+  if (!el) return;
+  const card = el.querySelector(".fix-card");
+  if (!card) return;
+  t31EnhPass(el, card, t31EnhPanel({
+    base: "compare/cmp-rose-plan3.jpg",
+    paid: "≈ " + money(2) + "/min",
+    freeD: t("t31_enh_free_fix"),
+    paidD: t("t31_enh_paid_fix"),
+    example: true,
+  }));
+};
+/* Prep Room: the armed AI-photo HD upgrade gets the same treatment */
+const _t31RenderPrep = renderPrep;
+renderPrep = function () {
+  _t31RenderPrep();
+  const wrap = document.getElementById("prep-slots");
+  if (!wrap) return;
+  const goBtn = wrap.querySelector("[data-ai-upgrade-go]");
+  if (goBtn) {
+    const card = goBtn.closest(".slot");
+    const img = card ? card.querySelector("img.thumb") : null;
+    if (card && img) {
+      const cost = (typeof AI_UPGRADE_COST !== "undefined" && vaultAsset(goBtn.dataset.aiUpgradeGo))
+        ? (AI_UPGRADE_COST[(vaultAsset(goBtn.dataset.aiUpgradeGo) || {}).kind] || 0.5) : 0.5;
+      t31EnhPass(wrap, card, t31EnhPanel({
+        base: img.getAttribute("src") || "",
+        paid: money(cost),
+        freeD: t("t31_enh_free_ai"),
+        paidD: t("t31_enh_paid_ai"),
+      }));
+    }
+  }
+  t31ZoomButtons(wrap);
+};
+/* Board + Compare get their expand buttons too */
+const _t31RenderBoard = renderBoard;
+renderBoard = function () {
+  _t31RenderBoard();
+  const m = document.getElementById("board-body");
+  if (m) t31ZoomButtons(m);
+};
+const _t31BuildCmpCards = buildCmpCards;
+buildCmpCards = async function (sample) {
+  await _t31BuildCmpCards(sample);
+  const strip = document.getElementById("r28-cmp-strip");
+  if (strip) t31ZoomButtons(strip);
+};
+
+/* ----- J: Asset Vault — the REAL image where one exists ----------
+   renderVaultAll already shows an item's own dataUrl. The pass
+   below upgrades items whose stored image is procedural AI art (or
+   empty): a matching real Library photo wins; a character falls
+   back to the SAME portrait the Board's reference sheet uses
+   (seed "char:<name>|board"); a place falls back to the still of
+   its scene's first shot. Only when nothing real exists anywhere
+   does the art tile stay. */
+function t31VaultRealImg(a) {
+  if (a.dataUrl && !a.ai) return a.dataUrl;
+  const lib = libraryItems().find(r => (r.kind === "face" || r.kind === "image") && r.thumb && (r.title || "") === (a.name || ""));
+  if (lib) return lib.thumb;
+  if (a.kind === "character") {
+    try { return downscaleCanvas(aiArtCanvas({ kind: "character", seed: "char:" + a.name + "|board", w: 256, h: 320 }), 256); } catch { /* keep art */ }
+  }
+  if (a.kind === "place" && currentPackage) {
+    let idx = 0, found = -1;
+    for (const sc of (currentPackage.scenes || [])) {
+      if ((sc.name || "") === (a.name || "")) { found = idx; break; }
+      idx += (sc.shots || []).length;
+    }
+    if (found >= 0) { try { return sceneStillURL(found); } catch { /* keep art */ } }
+  }
+  return a.dataUrl || "";
+}
+function t31VaultPass() {
+  const list = vaultAssets();
+  for (const wid of ["prep-vault", "settings-vault"]) {
+    const wrap = document.getElementById(wid);
+    if (!wrap) continue;
+    wrap.querySelectorAll(".vault-item").forEach((item, i) => {
+      const a = list[i];
+      const img = item.querySelector("img.thumb");
+      if (!a || !img) return;
+      const real = t31VaultRealImg(a);
+      if (real && img.getAttribute("src") !== real) img.src = real;
+    });
+    t31ZoomButtons(wrap);
+  }
+}
+const _t31RenderVaultAll = renderVaultAll;
+renderVaultAll = function () { _t31RenderVaultAll(); t31VaultPass(); };
+
+/* ----- K: the TOP-UP SHEET -----------------------------------------
+   Approve here (recorded in ad_topups, balance updated, marked
+   "you set this"); the charge itself happens on the provider's own
+   secure page — this app never touches his card. */
+const T31_BILLING = {
+  deepseek: "https://platform.deepseek.com/",
+  anthropic: "https://console.anthropic.com/",
+  xai: "https://console.x.ai/",
+  elevenlabs: "https://elevenlabs.io/",
+  heygen: "https://app.heygen.com/",
+  zzai: "https://seedance.nz/",
+  magnific: "https://www.magnific.com/",
+  minimax: "https://platform.minimax.io/",
+};
+const T31_CHIPS = {
+  deepseek: [5, 10, 20], anthropic: [5, 10, 20], xai: [5, 10, 20], zzai: [5, 10, 20],
+  elevenlabs: [10000, 30000, 100000], minimax: [10000, 30000, 100000],
+  heygen: [10, 50, 100], magnific: [100, 500, 1000],
+};
+function t31Topups() { try { return JSON.parse(localStorage.getItem("ad_topups") || "[]"); } catch { return []; } }
+function t31OpenTopup(id) {
+  const f = FUEL_SPECS.find(x => x.id === id);
+  if (!f) return;
+  const chips = T31_CHIPS[id] || [5, 10, 20];
+  openSheet(`
+    <div class="sheet-head"><strong>${ic("money")} ${t("t31_topup_t")} — ${esc(f.name)}</strong><button class="sheet-x" data-close type="button" aria-label="${t("sheet_close")}">${ic("x")}</button></div>
+    <p class="meta">${t("fuel_balance")}: <strong>${fmtNum(fuelBalance(id))}</strong> · ${t(f.fuel)}</p>
+    <p class="ba-lbl" style="margin-top:10px">${t("t31_topup_amt")} (${t(f.fuel)})</p>
+    <div class="row gap wrap">
+      ${chips.map(c => `<button class="btn btn-ghost small" type="button" data-t31chip="${c}">${fmtNum(c)}</button>`).join("")}
+      <input type="number" id="t31-topup-amt" min="0" step="any" value="${chips[1] !== undefined ? chips[1] : chips[0]}" style="flex:1;min-width:110px">
+    </div>
+    <div class="row gap wrap" style="margin-top:12px">
+      <button class="btn btn-gold" type="button" id="t31-topup-approve">${ic("check")} ${t("t31_topup_approve")}</button>
+      <a class="btn btn-ghost" target="_blank" rel="noopener" href="${T31_BILLING[id] || "#"}">${ic("globe")} ${t("t31_topup_pay")}</a>
+    </div>
+    <p class="hint" style="margin-top:10px">${t("t31_topup_note")}</p>
+    <p class="hint" id="t31-topup-status"></p>`);
+  const amt = document.getElementById("t31-topup-amt");
+  document.querySelectorAll("[data-t31chip]").forEach(b => b.addEventListener("click", () => { if (amt) amt.value = b.dataset.t31chip; }));
+  const ap = document.getElementById("t31-topup-approve");
+  if (ap) ap.addEventListener("click", () => {
+    const amount = Math.max(0, Number(amt && amt.value) || 0);
+    const st = document.getElementById("t31-topup-status");
+    if (!amount) { if (st) st.textContent = "0"; return; }
+    const all = t31Topups();
+    all.push({ provider: id, amount, ts: Date.now() });
+    try { localStorage.setItem("ad_topups", JSON.stringify(all)); } catch { /* private */ }
+    try { localStorage.setItem("ad_fuel_" + id, String(fuelBalance(id) + amount)); } catch { /* private */ }
+    renderGauges();
+    if (st) st.textContent = t("t31_topup_done");
+  });
+}
+function t31GaugePass() {
+  for (const wid of ["gauge-settings", "gauge-console"]) {
+    const wrap = document.getElementById(wid);
+    if (!wrap) continue;
+    wrap.querySelectorAll(".fuel-row").forEach((row, i) => {
+      const f = FUEL_SPECS[i];
+      if (!f) return;
+      const last = t31Topups().filter(x => x.provider === f.id).pop();
+      if (last && !row.querySelector(".t31-topup-mark")) {
+        const p = document.createElement("p");
+        p.className = "meta t31-topup-mark";
+        p.innerHTML = ic("check") + " " + esc(t("t31_you_set").replace("{x}", fmtNum(last.amount)).replace("{d}", new Date(last.ts).toLocaleDateString()));
+        row.appendChild(p);
+      }
+      if (wid === "gauge-settings" && !row.querySelector("[data-t31topup]")) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "btn btn-ghost small";
+        b.dataset.t31topup = f.id;
+        b.style.marginTop = "8px";
+        b.innerHTML = ic("money") + " " + esc(t("t31_topup"));
+        b.addEventListener("click", () => t31OpenTopup(f.id));
+        row.appendChild(b);
+      }
+    });
+  }
+}
+const _t31RenderGauges = renderGauges;
+renderGauges = function () { _t31RenderGauges(); t31GaugePass(); };
+
+/* ----- boot: dock wiring, EZ greeting primer, first paints ------- */
+document.querySelectorAll("[data-t31mod]").forEach(b => b.addEventListener("click", () => t31OpenModules(b.dataset.t31mod)));
+{ const bb = document.getElementById("t31-back");
+  if (bb) bb.addEventListener("click", t31Back); }
+/* E: prime the persistent greeting element inside the wake gesture —
+   pointerdown on EZ creates/unlocks it and points it at the file,
+   so the pointerup wake plays it inside the same interaction. */
+{ const fab = document.getElementById("ez-fab");
+  if (fab) fab.addEventListener("pointerdown", () => {
+    const au = ezGreetEl();
+    if (au && ezGreetFile[LANG] && EZ_GREET_FILES[LANG] && au.getAttribute("src") !== EZ_GREET_FILES[LANG]) au.src = EZ_GREET_FILES[LANG];
+  }); }
+t31RenderVoicePickers();
+renderSocialBar(); /* B: re-render so RADAR-first applies on first paint */
+t31GaugePass();
+if (typeof ezUpdateVoiceLine === "function") ezUpdateVoiceLine();
+applyLang();
+t31LightTabs(currentScreen);
