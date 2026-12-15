@@ -8319,12 +8319,15 @@ function ezWalkNext() {
   ezWalkAsk();
 }
 /* theater17 + 18: EZ is FULL BODY and MOVABLE. He can be dragged
-   anywhere; on release he SNAPS to the nearest side edge, and if
-   pushed fully to an edge he PARKS — sliding mostly off-screen
-   with a slim sliver showing. A tap on the sliver brings him
-   back; a tap anywhere else on him wakes/sleeps his voice; a
-   LONG-PRESS opens the mini menu. His spot persists in
-   localStorage ad_ez_pos. */
+   anywhere. A tap on him wakes/sleeps his voice; a LONG-PRESS
+   opens the mini menu. His spot persists in localStorage
+   ad_ez_pos.
+   theater27 (owner order): NO edge snap — a drop away from the
+   edges stays EXACTLY where he was dropped, any spot on screen is
+   home. Only a drop within 28px of a side edge PARKS him, and
+   parking is display-only: ezFabPlace hugs that edge with a thin
+   ~20px peek while ezPos keeps the restore spot. A tap on the
+   peek (or dragging him off the edge) brings him back. */
 const ezPos = { x: null, y: null, side: "right", parked: false };
 function ezFabSave() { try { localStorage.setItem("ad_ez_pos", JSON.stringify(ezPos)); } catch { /* ignore */ } }
 function ezFabLoad() {
@@ -8336,7 +8339,11 @@ function ezFabPlace() {
   if (ezPos.x === null) { ezPos.x = window.innerWidth - w - 14; ezPos.y = window.innerHeight - h - 118; }
   ezPos.x = Math.max(0, Math.min(window.innerWidth - w, ezPos.x));
   ezPos.y = Math.max(6, Math.min(window.innerHeight - h - 6, ezPos.y));
-  fab.style.left = ezPos.x + "px"; fab.style.top = ezPos.y + "px";
+  /* theater27: parked is a DISPLAY state only — the figure hugs the
+     parked edge (the CSS clip + shift shows the ~20px peek) while
+     ezPos.x/y keep the spot he returns to on tap. */
+  fab.style.left = (ezPos.parked ? (ezPos.side === "left" ? 0 : window.innerWidth - w) : ezPos.x) + "px";
+  fab.style.top = ezPos.y + "px";
   fab.style.right = "auto"; fab.style.bottom = "auto";
   fab.classList.toggle("parked-l", !!(ezPos.parked && ezPos.side === "left"));
   fab.classList.toggle("parked-r", !!(ezPos.parked && ezPos.side !== "left"));
@@ -8374,9 +8381,10 @@ function ezFabInit() {
       return;
     }
     const w = fab.offsetWidth;
-    ezPos.side = (ezPos.x + w / 2) < window.innerWidth / 2 ? "left" : "right";
-    ezPos.parked = e.clientX <= 26 || e.clientX >= window.innerWidth - 26;
-    ezPos.x = ezPos.side === "left" ? 4 : window.innerWidth - w - 4;
+    const nearL = e.clientX <= 28, nearR = e.clientX >= window.innerWidth - 28;
+    ezPos.parked = nearL || nearR;
+    ezPos.side = nearL ? "left" : nearR ? "right" : ((ezPos.x + w / 2) < window.innerWidth / 2 ? "left" : "right");
+    /* theater27: no snap — ezPos.x/y stay exactly where he was dropped. */
     ezFabPlace(); ezFabSave();
   });
   fab.addEventListener("pointercancel", () => { clearTimeout(lpTimer); drag = null; fab.classList.remove("dragging"); ezFabPlace(); });

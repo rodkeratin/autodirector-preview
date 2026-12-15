@@ -1021,23 +1021,29 @@ html[data-theme="day"] .viewfinder{background:#e8ecf4}
    label under him, figure 115px wide (was 96), headset removed
    from every portrait. JS (ezFabInit) owns left/top; the CSS
    right/bottom below is only the pre-JS default. He is
-   draggable (touch-action:none), snaps to an edge on release,
-   and parks mostly off-screen.
+   draggable (touch-action:none); theater27: he stays where he
+   is dropped, and parks mostly off-screen only at the edges.
    theater24: the parked sliver was invisible on a real phone —
    now parking CLIPS him to a 38px center strip (his head +
    shoulder + chest mark, the recognizable part) sitting exactly
    at the screen edge, with a soft cyan glow that breathes on a
    2.4s cycle. Parked right, he is mirrored so his face/pose
    looks INTO the screen. No label, ever. Tap the peek and he
-   slides back to his pre-park spot (JS behaviour unchanged). */
+   slides back to his pre-park spot (JS behaviour unchanged).
+   theater27 (owner order): the 38px peek still blocked content —
+   the clip strip narrows to the center 17.4% (~20px of the 115px
+   figure) and the shift grows to 47.5px, so exactly ~20px shows
+   at the very edge. ezFabPlace parks the figure flush to the
+   side (left:0 / right:0 of the viewport), which is what makes
+   the strip land exactly on the edge at any drop position. */
 #ez-fab{position:fixed;right:14px;bottom:118px;z-index:60;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;padding:0;outline:none;box-shadow:none;cursor:pointer;touch-action:none;animation:ezBob 3.2s ease-in-out infinite;transition:left .25s ease,top .25s ease,transform .3s ease}
 #ez-fab.dragging{animation:none;transition:none}
-#ez-fab.parked-l,#ez-fab.parked-r{animation:none;clip-path:inset(0 33.9% 0 33%)}
-#ez-fab.parked-l{transform:translateX(-42px)}
-#ez-fab.parked-r{transform:translateX(43px)}
+#ez-fab.parked-l,#ez-fab.parked-r{animation:none;clip-path:inset(0 41.3% 0 41.3%)}
+#ez-fab.parked-l{transform:translateX(-47.5px)}
+#ez-fab.parked-r{transform:translateX(47.5px)}
 #ez-fab.parked-l .ez-face.ez-body,#ez-fab.parked-r .ez-face.ez-body{filter:drop-shadow(0 0 9px rgba(53,196,255,.6)) drop-shadow(0 6px 8px rgba(0,0,0,.45))}
 #ez-fab.parked-r .ez-face.ez-body{scale:-1 1}
-#ez-fab.parked-l::after,#ez-fab.parked-r::after{content:"";position:absolute;left:33%;width:34%;top:2%;height:46%;z-index:-1;pointer-events:none;
+#ez-fab.parked-l::after,#ez-fab.parked-r::after{content:"";position:absolute;left:41.3%;width:17.4%;top:2%;height:46%;z-index:-1;pointer-events:none;
   background:radial-gradient(ellipse at center,rgba(53,196,255,.55),rgba(53,196,255,0) 70%);filter:blur(4px);animation:ezParkPulse 2.4s ease-in-out infinite}
 @keyframes ezParkPulse{0%,100%{opacity:.45}50%{opacity:.95}}
 @media (prefers-reduced-motion: reduce){#ez-fab.parked-l::after,#ez-fab.parked-r::after{animation:none;opacity:.7}}
@@ -1289,12 +1295,17 @@ html,body{overflow-x:clip}
 .cc-item.pend{color:var(--muted)}
 .cc-sep{color:var(--muted)}
 .board-actions{margin-top:14px; align-items:center}
-.board-changebar{position:sticky; bottom:92px; z-index:6; margin-top:16px; background:var(--glass); border:1px solid var(--accent); border-radius:14px; padding:10px; backdrop-filter:blur(8px)}
-.board-reply{margin:0 0 8px; font-size:13px; color:var(--accent-text); min-height:0}
+/* theater27 (owner order): the talk-to-EZ change bar shrinks ~25% —
+   padding, input font-size and button size at ~75% of theater25;
+   input, mic and Send all keep working exactly as before. */
+.board-changebar{position:sticky; bottom:92px; z-index:6; margin-top:16px; background:var(--glass); border:1px solid var(--accent); border-radius:11px; padding:7.5px; backdrop-filter:blur(8px)}
+.board-reply{margin:0 0 6px; font-size:10px; color:var(--accent-text); min-height:0}
 .board-reply:empty{display:none}
-.cb-row{display:flex; gap:8px; align-items:center}
-.cb-row input{flex:1; min-width:0}
-.cb-btns{margin-top:8px; justify-content:flex-start}
+.board-changebar .hint{font-size:10px}
+.cb-row{display:flex; gap:6px; align-items:center}
+.cb-row input{flex:1; min-width:0; font-size:12px; padding:8px 11px; border-radius:14px}
+.cb-btns{margin-top:6px; justify-content:flex-start}
+.board-changebar .btn{min-height:36px; padding:9px 12px; font-size:11.5px; border-radius:12px}
 .cb-row [data-board-mic].listening{border-color:var(--rec); color:var(--rec)}
 /* ================= theater26: +18 PRIVATE ================= */
 .tab-adult span{color:#ff5d7a;font-weight:800;letter-spacing:.02em}
