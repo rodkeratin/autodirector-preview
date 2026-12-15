@@ -131,13 +131,13 @@ en: {
   keys_sub:"Your keys are sent once to your private vault and never stored in this browser. Only the last 4 characters are ever shown.",
   master_title:"Master Lock Prompt — the law every brain obeys",
   backend_off:"Backend not connected yet. This app is built and ready — once the Supabase project is created and its URL + anon key are added to the config at the top of app.js, sign-in, the key vault and the AI brains switch on. Nothing here is broken.",
-  key_save:"Save key", key_test:"Test", key_saved:"Saved ✓ ••••", key_notset:"Not connected",
+  key_save:"Save key", key_test:"Test", key_saved:"Saved ••••", key_notset:"Not connected",
   key_placeholder:"Paste key…", key_saving:"Saving…", key_saved_ok:"Key saved.",
-  key_test_ok:"Works ✓", key_fail:"Failed — check the key and try again.",
+  key_test_ok:"Works", key_fail:"Failed — check the key and try again.",
   need_backend:"Connect the backend first (see the note above).",
   need_idea:"Write your idea first.",
   working:"Working… the brains are on it.",
-  from_prompt:"Script built from your best prompt ✓",
+  from_prompt:"Script built from your best prompt",
   signin_title:"Sign in", signin_email:"Email", signin_pass:"Password",
   signin_btn:"Sign in", signin_out:"Sign out", signin_note:"Your private owner account.",
   free_mode:"FREE MODE — $0 route",
@@ -146,10 +146,10 @@ en: {
   job_aismart:"AI Smart — brains", job_pe:"Prompt Editor chain", job_render:"Render this movie",
   bridge_title:"Subscription bridge",
   bridge_d:"Copy the exact prompt (Master Lock included), paste it into your Claude or Grok chat app, then paste the whole answer back here. Your subscription does the work — $0 extra.",
-  copy_prompt_chat:"Copy prompt for chat", copied:"Copied ✓",
+  copy_prompt_chat:"Copy prompt for chat", copied:"Copied",
   paste_back_ph:"Paste the chat answer here…", use_pasted:"Use pasted answer",
   paste_bad:"That is not the package yet — paste the chat app's whole answer.",
-  paste_ok:"Got it ✓",
+  paste_ok:"Got it",
   free_brains:"Brains", free_voices:"Voices", free_images:"Images", free_video:"Video", free_music:"Music",
   faces_step:"Faces / lip sync", no_free:"No free source for this step — cheapest paid:",
   quota_uses:"Uses quota:", quota_resets_daily:"resets daily",
@@ -180,7 +180,7 @@ en: {
   slot_use_anyway:"Use anyway — my risk", slot_not_needed:"Not needed", slot_undo:"Undo",
   slot_skip_confirm:"Skip this photo? The movie will invent this instead.",
   slot_skipped:"Skipped — the movie will invent this",
-  verdict_ready:"Ready ✓", verdict_weak:"Weak ⚠️", verdict_missing:"Missing ✗",
+  verdict_ready:"Ready", verdict_weak:"Weak", verdict_missing:"Missing",
   slot_accepted:"Accepted — your call",
   warn_small:"Photo is small — faces may come out soft",
   warn_dark:"Too dark", warn_bright:"Too bright / washed out",
@@ -189,7 +189,7 @@ en: {
   warn_facesmall:"Face too small", warn_invalid:"That file is not a working image",
   gate_summary:"Prep Room: {x} of {y} required photos ready",
   gate_locked:"Locked — missing: {names}",
-  gate_ready:"All required photos ready ✓ — creation is unlocked",
+  gate_ready:"All required photos ready — creation is unlocked",
   vault_title:"Asset Vault",
   vault_d:"Upload once — every movie reuses it.",
   vault_empty:"No saved photos yet. Photos you upload into slots land here.",
@@ -200,7 +200,7 @@ en: {
   chain_clip:"Clip {n}", chain_first_char:"First frame: {name}'s locked photo",
   chain_first_prev:"First frame: last frame of Clip {n}",
   chain_first_shot:"First frame: this clip's opening image prompt",
-  chain_link:"⬇ last frame becomes first frame of ⬇",
+  chain_link:"last frame becomes first frame of",
   chain_seam:"Seam check: after this clip, compare the seam — if a face drifted, stop and fix that clip only.",
   chain_orders:"Standing orders: same face reference · same style · same negative prompt",
   chain_copy:"Copy clip prompts", chain_shots_lbl:"Shots",
@@ -216,14 +216,14 @@ en: {
   ov_none:"None", ov_split_tb:"Split — top + bottom", ov_split_ss:"Split — side by side",
   ov_pip:"Picture-in-picture", ov_shrink:"Shrink-and-share (main shrinks, photo big)",
   cut_preview_lbl:"Preview", cut_main_lbl:"Main scene", cut_photo_lbl:"Photo",
-  cut_save:"Save edit plan", cut_saved:"Edit plan saved ✓",
+  cut_save:"Save edit plan", cut_saved:"Edit plan saved",
   cut_note:"Layouts and captions are saved into the plan and shown in the FREE preview. The final export that burns them into the video arrives with the render pass.",
   cut_pick_photo:"Pick a photo…",
   studio_title:"Studio Window", studio_planned:"Planned total",
   studio_run:"Run demo job", studio_pause:"Pause", studio_resume:"Resume", studio_stop:"Stop",
-  studio_running:"Running", studio_paused:"Paused", studio_done:"Done ✓", studio_stopped:"Stopped",
+  studio_running:"Running", studio_paused:"Paused", studio_done:"Done", studio_stopped:"Stopped",
   studio_demo_note:"Demo run — real jobs arrive with the render wiring.",
-  studio_poster_s:"Press ▶ Run demo job — watch it build here",
+  studio_poster_s:"Press Run demo job — watch it build here",
   home_preview:"Latest preview",
   studio_working:"working…", studio_step_done:"done",
   step_script:"Script lock", why_script:"Master Lock on — faces, voices and captions locked before pictures cost a cent",
@@ -231,22 +231,22 @@ en: {
   step_shot:"Shot {n}", why_shot:"cheapest draft first — upgrade only the shots you love",
   step_music:"Music", why_music:"free library track",
   step_captions:"Captions", why_captions:"captions always ON — burned into every frame",
-  studio_all_done:"All steps done — the preview above is your movie so far. 🎬",
+  studio_all_done:"All steps done — the preview above is your movie so far.",
   studio_run_stopped:"Run stopped — finished shots stay in the player.",
   studio_no_shots:"No finished shots yet — run the demo job to build them.",
   studio_change_applied:"Change applied", studio_change_cancelled:"Change cancelled — nothing spent.",
   studio_change_free:"$0.00 — free, apply?", studio_change_paid:"≈ +{x} (est.) — OK?",
-  studio_apply:"Apply ✓", studio_cancel:"Cancel",
+  studio_apply:"Apply", studio_cancel:"Cancel",
   listen:"Listen", listen_stop:"Stop listening",
   listen_note:"Sound today: your phone's built-in voice reading the lines. Your real voices (ElevenLabs / MiniMax) plug into this same button with the render wiring.",
   calc_title:"Budget Calculator",
   calc_sub:"Type what you want to spend. Easy Prompt makes the money work — engines, resolution and the look — before you spend a cent.",
-  calc_spend:"💰 I want to spend",
+  calc_spend:"I want to spend",
   calc_length:"Movie length (seconds)",
   calc_go:"Make my money work",
   calc_plan_minutes:"Most minutes",
   calc_plan_beauty:"Best looking",
-  calc_plan_balanced:"★ Balanced — AI Pick",
+  calc_plan_balanced:"Balanced — AI Pick",
   calc_total:"Total",
   calc_brains:"Brains", calc_voices:"Voices", calc_images:"Images", calc_video:"Video", calc_faces:"Faces / lip sync",
   calc_res:"Resolution",
@@ -269,7 +269,7 @@ en: {
   calc_next_faces:"faces / lip sync for {s} of the movie",
   calc_fuel_warn:"{p} pot has ≈ {x} left — this plan needs {y}",
   calc_use:"Use this plan",
-  calc_used:"Plan in use ✓ — the Render button follows this plan",
+  calc_used:"Plan in use — the Render button follows this plan",
   calc_plan_active:"Budget plan",
   calc_faces_no:"Not included at this budget (cheapest ≈ $1.00/min)",
   calc_img_free:"Magnific free route",
@@ -288,9 +288,9 @@ en: {
   save_pick:"Pick the definition. At or below your render tier the file is the true render — above it, the Upgrade panel opens first. Nothing is ever upscaled silently.",
   save_tier_now:"Your render tier",
   save_size_note:"Estimated sizes: 480p ≈ 10 MB/min · 720p ≈ 22 MB/min · 1080p ≈ 45 MB/min · 2K ≈ 85 MB/min · 4K ≈ 160 MB/min.",
-  save_needs:"upgrade ⬆",
+  save_needs:"upgrade",
   save_working:"Saving…",
-  save_done:"Saved ✓ — {tier} · {size}",
+  save_done:"Saved — {tier} · {size}",
   save_note:"Preview only: the real file export arrives with the render pass — nothing was downloaded.",
   upg_title:"Upgrade quality",
   upg_now:"Now",
@@ -301,7 +301,7 @@ en: {
   upg_btn:"Upgrade",
   upg_notnow:"Not now",
   upg_working:"Upgrading…",
-  upg_done:"Upgraded ✓ — your movie is now {tier} ({tag}). The Save menu follows the new tier.",
+  upg_done:"Upgraded — your movie is now {tier} ({tag}). The Save menu follows the new tier.",
   upg_save_now:"Save now",
   sheet_close:"Close",
 },
@@ -338,13 +338,13 @@ es: {
   keys_sub:"Tus claves se envían una sola vez a tu bóveda privada y nunca se guardan en este navegador. Solo se muestran los últimos 4 caracteres.",
   master_title:"Prompt Maestro Bloqueado — la ley que obedece cada cerebro",
   backend_off:"Backend aún no conectado. La app está construida y lista — cuando se cree el proyecto de Supabase y se agreguen su URL y clave anónima a la config al inicio de app.js, se activan el inicio de sesión, la bóveda de claves y los cerebros de IA. Nada está roto.",
-  key_save:"Guardar clave", key_test:"Probar", key_saved:"Guardada ✓ ••••", key_notset:"Sin conectar",
+  key_save:"Guardar clave", key_test:"Probar", key_saved:"Guardada ••••", key_notset:"Sin conectar",
   key_placeholder:"Pega la clave…", key_saving:"Guardando…", key_saved_ok:"Clave guardada.",
-  key_test_ok:"Funciona ✓", key_fail:"Falló — revisa la clave e inténtalo de nuevo.",
+  key_test_ok:"Funciona", key_fail:"Falló — revisa la clave e inténtalo de nuevo.",
   need_backend:"Conecta primero el backend (ver la nota arriba).",
   need_idea:"Escribe primero tu idea.",
   working:"Trabajando… los cerebros están en ello.",
-  from_prompt:"Guion creado desde tu mejor prompt ✓",
+  from_prompt:"Guion creado desde tu mejor prompt",
   signin_title:"Iniciar sesión", signin_email:"Correo", signin_pass:"Contraseña",
   signin_btn:"Entrar", signin_out:"Salir", signin_note:"Tu cuenta privada de propietario.",
   free_mode:"MODO GRATIS — ruta $0",
@@ -353,10 +353,10 @@ es: {
   job_aismart:"AI Smart — cerebros", job_pe:"Cadena del Editor de Prompts", job_render:"Renderizar esta película",
   bridge_title:"Puente de suscripción",
   bridge_d:"Copia el prompt exacto (con el Bloqueo Maestro), pégalo en tu app de chat de Claude o Grok, y pega aquí la respuesta completa. Tu suscripción hace el trabajo — $0 extra.",
-  copy_prompt_chat:"Copiar prompt para el chat", copied:"Copiado ✓",
+  copy_prompt_chat:"Copiar prompt para el chat", copied:"Copiado",
   paste_back_ph:"Pega aquí la respuesta del chat…", use_pasted:"Usar la respuesta pegada",
   paste_bad:"Eso aún no es el paquete — pega la respuesta completa de la app de chat.",
-  paste_ok:"Recibido ✓",
+  paste_ok:"Recibido",
   free_brains:"Cerebros", free_voices:"Voces", free_images:"Imágenes", free_video:"Video", free_music:"Música",
   faces_step:"Rostros / sincronía de labios", no_free:"Sin fuente gratis para este paso — pago más barato:",
   quota_uses:"Usa cupo:", quota_resets_daily:"se renueva a diario",
@@ -387,7 +387,7 @@ es: {
   slot_use_anyway:"Usar igual — mi riesgo", slot_not_needed:"No hace falta", slot_undo:"Deshacer",
   slot_skip_confirm:"¿Saltar esta foto? La película la inventará en su lugar.",
   slot_skipped:"Saltada — la película la inventará",
-  verdict_ready:"Lista ✓", verdict_weak:"Débil ⚠️", verdict_missing:"Falta ✗",
+  verdict_ready:"Lista", verdict_weak:"Débil", verdict_missing:"Falta",
   slot_accepted:"Aceptada — tu decisión",
   warn_small:"La foto es pequeña — los rostros pueden salir suaves",
   warn_dark:"Muy oscura", warn_bright:"Muy clara / quemada",
@@ -396,7 +396,7 @@ es: {
   warn_facesmall:"Rostro muy pequeño", warn_invalid:"Ese archivo no es una imagen válida",
   gate_summary:"Preparación: {x} de {y} fotos requeridas listas",
   gate_locked:"Bloqueado — falta: {names}",
-  gate_ready:"Todas las fotos requeridas están listas ✓ — la creación está desbloqueada",
+  gate_ready:"Todas las fotos requeridas están listas — la creación está desbloqueada",
   vault_title:"Bóveda de Fotos",
   vault_d:"Sube una vez — cada película la reusa.",
   vault_empty:"Aún no hay fotos guardadas. Las fotos que subas a los espacios caen aquí.",
@@ -407,7 +407,7 @@ es: {
   chain_clip:"Clip {n}", chain_first_char:"Primer fotograma: la foto bloqueada de {name}",
   chain_first_prev:"Primer fotograma: último fotograma del Clip {n}",
   chain_first_shot:"Primer fotograma: el prompt de imagen inicial de este clip",
-  chain_link:"⬇ el último fotograma se convierte en el primero de ⬇",
+  chain_link:"el último fotograma se convierte en el primero de",
   chain_seam:"Revisión de unión: después de este clip, compara la unión — si un rostro cambió, detente y arregla solo ese clip.",
   chain_orders:"Órdenes fijas: misma referencia de rostro · mismo estilo · mismo prompt negativo",
   chain_copy:"Copiar prompts del clip", chain_shots_lbl:"Tomas",
@@ -423,14 +423,14 @@ es: {
   ov_none:"Ninguno", ov_split_tb:"Dividida — arriba + abajo", ov_split_ss:"Dividida — lado a lado",
   ov_pip:"Imagen en imagen", ov_shrink:"Encoger y compartir (la principal se encoge, la foto grande)",
   cut_preview_lbl:"Vista previa", cut_main_lbl:"Escena principal", cut_photo_lbl:"Foto",
-  cut_save:"Guardar plan de edición", cut_saved:"Plan de edición guardado ✓",
+  cut_save:"Guardar plan de edición", cut_saved:"Plan de edición guardado",
   cut_note:"Los diseños y subtítulos se guardan en el plan y se muestran en la vista previa GRATIS. La exportación final que los graba en el video llega con la fase de render.",
   cut_pick_photo:"Elige una foto…",
   studio_title:"Ventana del Estudio", studio_planned:"Total planeado",
   studio_run:"Correr trabajo demo", studio_pause:"Pausar", studio_resume:"Seguir", studio_stop:"Parar",
-  studio_running:"Corriendo", studio_paused:"Pausado", studio_done:"Listo ✓", studio_stopped:"Parado",
+  studio_running:"Corriendo", studio_paused:"Pausado", studio_done:"Listo", studio_stopped:"Parado",
   studio_demo_note:"Corrida demo — los trabajos reales llegan con la conexión de render.",
-  studio_poster_s:"Toca ▶ Correr trabajo demo — mira cómo se construye aquí",
+  studio_poster_s:"Toca Correr trabajo demo — mira cómo se construye aquí",
   home_preview:"Última previa",
   studio_working:"trabajando…", studio_step_done:"listo",
   step_script:"Guion bloqueado", why_script:"Master Lock activo — caras, voces y subtítulos se bloquean antes de gastar en imágenes",
@@ -438,22 +438,22 @@ es: {
   step_shot:"Toma {n}", why_shot:"borrador más barato primero — mejora solo las tomas que amas",
   step_music:"Música", why_music:"pista de la biblioteca gratis",
   step_captions:"Subtítulos", why_captions:"subtítulos siempre ACTIVOS — grabados en cada cuadro",
-  studio_all_done:"Todos los pasos listos — la previa de arriba es tu película hasta ahora. 🎬",
+  studio_all_done:"Todos los pasos listos — la previa de arriba es tu película hasta ahora.",
   studio_run_stopped:"Corrida parada — las tomas listas se quedan en el reproductor.",
   studio_no_shots:"Aún no hay tomas listas — corre el trabajo demo para construirlas.",
   studio_change_applied:"Cambio aplicado", studio_change_cancelled:"Cambio cancelado — no se gastó nada.",
   studio_change_free:"$0.00 — gratis, ¿aplicar?", studio_change_paid:"≈ +{x} (est.) — ¿OK?",
-  studio_apply:"Aplicar ✓", studio_cancel:"Cancelar",
+  studio_apply:"Aplicar", studio_cancel:"Cancelar",
   listen:"Escuchar", listen_stop:"Parar de escuchar",
   listen_note:"Sonido hoy: la voz integrada de tu teléfono leyendo las líneas. Tus voces reales (ElevenLabs / MiniMax) se conectan a este mismo botón con la conexión de render.",
   calc_title:"Calculadora de Presupuesto",
   calc_sub:"Escribe lo que quieres gastar. Easy Prompt hace rendir el dinero — motores, resolución y el look — antes de que gastes un centavo.",
-  calc_spend:"💰 Quiero gastar",
+  calc_spend:"Quiero gastar",
   calc_length:"Duración de la película (segundos)",
   calc_go:"Haz rendir mi dinero",
   calc_plan_minutes:"Más minutos",
   calc_plan_beauty:"Mejor imagen",
-  calc_plan_balanced:"★ Equilibrado — AI Pick",
+  calc_plan_balanced:"Equilibrado — AI Pick",
   calc_total:"Total",
   calc_brains:"Cerebros", calc_voices:"Voces", calc_images:"Imágenes", calc_video:"Video", calc_faces:"Caras / lip sync",
   calc_res:"Resolución",
@@ -476,7 +476,7 @@ es: {
   calc_next_faces:"caras / lip sync para {s} de la película",
   calc_fuel_warn:"El saldo de {p} tiene ≈ {x} — este plan necesita {y}",
   calc_use:"Usar este plan",
-  calc_used:"Plan en uso ✓ — el botón Renderizar sigue este plan",
+  calc_used:"Plan en uso — el botón Renderizar sigue este plan",
   calc_plan_active:"Plan de presupuesto",
   calc_faces_no:"No incluido con este presupuesto (lo más barato ≈ $1.00/min)",
   calc_img_free:"Ruta gratis de Magnific",
@@ -495,9 +495,9 @@ es: {
   save_pick:"Elige la definición. En tu nivel de render o por debajo, el archivo es el render real — por encima, primero se abre el panel de Mejora. Nada se escala en silencio.",
   save_tier_now:"Tu nivel de render",
   save_size_note:"Tamaños estimados: 480p ≈ 10 MB/min · 720p ≈ 22 MB/min · 1080p ≈ 45 MB/min · 2K ≈ 85 MB/min · 4K ≈ 160 MB/min.",
-  save_needs:"mejora ⬆",
+  save_needs:"mejora",
   save_working:"Guardando…",
-  save_done:"Guardada ✓ — {tier} · {size}",
+  save_done:"Guardada — {tier} · {size}",
   save_note:"Solo vista previa: la exportación real del archivo llega con la fase de render — no se descargó nada.",
   upg_title:"Mejorar calidad",
   upg_now:"Ahora",
@@ -508,7 +508,7 @@ es: {
   upg_btn:"Mejorar",
   upg_notnow:"Ahora no",
   upg_working:"Mejorando…",
-  upg_done:"Mejorada ✓ — tu película ahora es {tier} ({tag}). El menú Guardar sigue el nuevo nivel.",
+  upg_done:"Mejorada — tu película ahora es {tier} ({tag}). El menú Guardar sigue el nuevo nivel.",
   upg_save_now:"Guardar ahora",
   sheet_close:"Cerrar",
 },
@@ -545,13 +545,13 @@ pt: {
   keys_sub:"Suas chaves são enviadas uma única vez ao seu cofre privado e nunca ficam neste navegador. Só os últimos 4 caracteres são mostrados.",
   master_title:"Prompt Mestre Travado — a lei que cada cérebro obedece",
   backend_off:"Backend ainda não conectado. O app está construído e pronto — quando o projeto Supabase for criado e sua URL e chave anônima forem adicionadas à config no topo do app.js, entram o login, o cofre de chaves e os cérebros de IA. Nada está quebrado.",
-  key_save:"Salvar chave", key_test:"Testar", key_saved:"Salva ✓ ••••", key_notset:"Não conectada",
+  key_save:"Salvar chave", key_test:"Testar", key_saved:"Salva ••••", key_notset:"Não conectada",
   key_placeholder:"Cole a chave…", key_saving:"Salvando…", key_saved_ok:"Chave salva.",
-  key_test_ok:"Funciona ✓", key_fail:"Falhou — confira a chave e tente de novo.",
+  key_test_ok:"Funciona", key_fail:"Falhou — confira a chave e tente de novo.",
   need_backend:"Conecte o backend primeiro (veja a nota acima).",
   need_idea:"Escreva sua ideia primeiro.",
   working:"Trabalhando… os cérebros estão nisso.",
-  from_prompt:"Roteiro criado a partir do seu melhor prompt ✓",
+  from_prompt:"Roteiro criado a partir do seu melhor prompt",
   signin_title:"Entrar", signin_email:"E-mail", signin_pass:"Senha",
   signin_btn:"Entrar", signin_out:"Sair", signin_note:"Sua conta privada de proprietário.",
   free_mode:"MODO GRÁTIS — rota $0",
@@ -560,10 +560,10 @@ pt: {
   job_aismart:"AI Smart — cérebros", job_pe:"Cadeia do Editor de Prompts", job_render:"Renderizar este filme",
   bridge_title:"Ponte de assinatura",
   bridge_d:"Copie o prompt exato (com o Trava Mestra), cole no seu app de chat do Claude ou Grok, e cole a resposta inteira de volta aqui. Sua assinatura faz o trabalho — $0 extra.",
-  copy_prompt_chat:"Copiar prompt para o chat", copied:"Copiado ✓",
+  copy_prompt_chat:"Copiar prompt para o chat", copied:"Copiado",
   paste_back_ph:"Cole aqui a resposta do chat…", use_pasted:"Usar a resposta colada",
   paste_bad:"Isso ainda não é o pacote — cole a resposta inteira do app de chat.",
-  paste_ok:"Recebido ✓",
+  paste_ok:"Recebido",
   free_brains:"Cérebros", free_voices:"Vozes", free_images:"Imagens", free_video:"Vídeo", free_music:"Música",
   faces_step:"Rostos / sincronia labial", no_free:"Sem fonte grátis para este passo — pago mais barato:",
   quota_uses:"Usa cota:", quota_resets_daily:"renova todo dia",
@@ -594,7 +594,7 @@ pt: {
   slot_use_anyway:"Usar mesmo assim — meu risco", slot_not_needed:"Não precisa", slot_undo:"Desfazer",
   slot_skip_confirm:"Pular esta foto? O filme vai inventá-la no lugar.",
   slot_skipped:"Pulada — o filme vai inventá-la",
-  verdict_ready:"Pronta ✓", verdict_weak:"Fraca ⚠️", verdict_missing:"Faltando ✗",
+  verdict_ready:"Pronta", verdict_weak:"Fraca", verdict_missing:"Faltando",
   slot_accepted:"Aceita — sua decisão",
   warn_small:"A foto é pequena — os rostos podem sair suaves",
   warn_dark:"Muito escura", warn_bright:"Muito clara / estourada",
@@ -603,7 +603,7 @@ pt: {
   warn_facesmall:"Rosto muito pequeno", warn_invalid:"Esse arquivo não é uma imagem válida",
   gate_summary:"Preparação: {x} de {y} fotos obrigatórias prontas",
   gate_locked:"Bloqueado — faltando: {names}",
-  gate_ready:"Todas as fotos obrigatórias estão prontas ✓ — a criação está desbloqueada",
+  gate_ready:"Todas as fotos obrigatórias estão prontas — a criação está desbloqueada",
   vault_title:"Cofre de Fotos",
   vault_d:"Envie uma vez — cada filme reutiliza.",
   vault_empty:"Nenhuma foto salva ainda. As fotos que você envia aos espaços caem aqui.",
@@ -614,7 +614,7 @@ pt: {
   chain_clip:"Clipe {n}", chain_first_char:"Primeiro quadro: a foto travada de {name}",
   chain_first_prev:"Primeiro quadro: último quadro do Clipe {n}",
   chain_first_shot:"Primeiro quadro: o prompt de imagem inicial deste clipe",
-  chain_link:"⬇ o último quadro vira o primeiro de ⬇",
+  chain_link:"o último quadro vira o primeiro de",
   chain_seam:"Checagem da emenda: depois deste clipe, compare a emenda — se um rosto mudou, pare e conserte só esse clipe.",
   chain_orders:"Ordens fixas: mesma referência de rosto · mesmo estilo · mesmo prompt negativo",
   chain_copy:"Copiar prompts do clipe", chain_shots_lbl:"Cenas",
@@ -630,14 +630,14 @@ pt: {
   ov_none:"Nenhum", ov_split_tb:"Dividida — cima + baixo", ov_split_ss:"Dividida — lado a lado",
   ov_pip:"Picture-in-picture", ov_shrink:"Encolher e compartilhar (a principal encolhe, a foto fica grande)",
   cut_preview_lbl:"Prévia", cut_main_lbl:"Cena principal", cut_photo_lbl:"Foto",
-  cut_save:"Salvar plano de edição", cut_saved:"Plano de edição salvo ✓",
+  cut_save:"Salvar plano de edição", cut_saved:"Plano de edição salvo",
   cut_note:"Os layouts e as legendas ficam salvos no plano e aparecem na prévia GRÁTIS. A exportação final que grava tudo no vídeo chega com a fase de renderização.",
   cut_pick_photo:"Escolha uma foto…",
   studio_title:"Janela do Estúdio", studio_planned:"Total planejado",
   studio_run:"Rodar trabalho demo", studio_pause:"Pausar", studio_resume:"Continuar", studio_stop:"Parar",
-  studio_running:"Rodando", studio_paused:"Pausado", studio_done:"Pronto ✓", studio_stopped:"Parado",
+  studio_running:"Rodando", studio_paused:"Pausado", studio_done:"Pronto", studio_stopped:"Parado",
   studio_demo_note:"Rodada demo — os trabalhos reais chegam com a conexão de renderização.",
-  studio_poster_s:"Toque ▶ Rodar trabalho demo — veja construir aqui",
+  studio_poster_s:"Toque Rodar trabalho demo — veja construir aqui",
   home_preview:"Última prévia",
   studio_working:"trabalhando…", studio_step_done:"pronto",
   step_script:"Roteiro travado", why_script:"Master Lock ativo — rostos, vozes e legendas travados antes de gastar com imagens",
@@ -645,22 +645,22 @@ pt: {
   step_shot:"Cena {n}", why_shot:"rascunho mais barato primeiro — melhore só as cenas que você amar",
   step_music:"Música", why_music:"faixa da biblioteca grátis",
   step_captions:"Legendas", why_captions:"legendas sempre ATIVAS — gravadas em cada quadro",
-  studio_all_done:"Todos os passos prontos — a prévia acima é o seu filme até agora. 🎬",
+  studio_all_done:"Todos os passos prontos — a prévia acima é o seu filme até agora.",
   studio_run_stopped:"Rodada parada — as cenas prontas ficam no player.",
   studio_no_shots:"Ainda não há cenas prontas — rode o trabalho demo para construí-las.",
   studio_change_applied:"Mudança aplicada", studio_change_cancelled:"Mudança cancelada — nada foi gasto.",
   studio_change_free:"$0.00 — grátis, aplicar?", studio_change_paid:"≈ +{x} (est.) — OK?",
-  studio_apply:"Aplicar ✓", studio_cancel:"Cancelar",
+  studio_apply:"Aplicar", studio_cancel:"Cancelar",
   listen:"Ouvir", listen_stop:"Parar de ouvir",
   listen_note:"Som hoje: a voz integrada do seu telefone lendo as falas. Suas vozes reais (ElevenLabs / MiniMax) se conectam a este mesmo botão com a conexão de renderização.",
   calc_title:"Calculadora de Orçamento",
   calc_sub:"Digite quanto quer gastar. O Easy Prompt faz o dinheiro render — motores, resolução e o visual — antes de você gastar um centavo.",
-  calc_spend:"💰 Quero gastar",
+  calc_spend:"Quero gastar",
   calc_length:"Duração do filme (segundos)",
   calc_go:"Faça meu dinheiro render",
   calc_plan_minutes:"Mais minutos",
   calc_plan_beauty:"Melhor imagem",
-  calc_plan_balanced:"★ Equilibrado — AI Pick",
+  calc_plan_balanced:"Equilibrado — AI Pick",
   calc_total:"Total",
   calc_brains:"Cérebros", calc_voices:"Vozes", calc_images:"Imagens", calc_video:"Vídeo", calc_faces:"Rostos / lip sync",
   calc_res:"Resolução",
@@ -683,7 +683,7 @@ pt: {
   calc_next_faces:"rostos / lip sync para {s} do filme",
   calc_fuel_warn:"O saldo de {p} tem ≈ {x} — este plano precisa de {y}",
   calc_use:"Usar este plano",
-  calc_used:"Plano em uso ✓ — o botão Renderizar segue este plano",
+  calc_used:"Plano em uso — o botão Renderizar segue este plano",
   calc_plan_active:"Plano de orçamento",
   calc_faces_no:"Não incluído neste orçamento (o mais barato ≈ $1.00/min)",
   calc_img_free:"Rota grátis da Magnific",
@@ -702,9 +702,9 @@ pt: {
   save_pick:"Escolha a definição. No seu nível de renderização ou abaixo, o arquivo é o render real — acima, o painel de Melhoria abre primeiro. Nada é ampliado em silêncio.",
   save_tier_now:"Seu nível de renderização",
   save_size_note:"Tamanhos estimados: 480p ≈ 10 MB/min · 720p ≈ 22 MB/min · 1080p ≈ 45 MB/min · 2K ≈ 85 MB/min · 4K ≈ 160 MB/min.",
-  save_needs:"melhoria ⬆",
+  save_needs:"melhoria",
   save_working:"Salvando…",
-  save_done:"Salvo ✓ — {tier} · {size}",
+  save_done:"Salvo — {tier} · {size}",
   save_note:"Apenas prévia: a exportação real do arquivo chega com a fase de renderização — nada foi baixado.",
   upg_title:"Melhorar qualidade",
   upg_now:"Agora",
@@ -715,7 +715,7 @@ pt: {
   upg_btn:"Melhorar",
   upg_notnow:"Agora não",
   upg_working:"Melhorando…",
-  upg_done:"Melhorado ✓ — seu filme agora é {tier} ({tag}). O menu Salvar segue o novo nível.",
+  upg_done:"Melhorado — seu filme agora é {tier} ({tag}). O menu Salvar segue o novo nível.",
   upg_save_now:"Salvar agora",
   sheet_close:"Fechar",
 }};
@@ -789,7 +789,7 @@ function buildKeysList() {
     card.innerHTML = `
       <div class="row gap" style="justify-content:space-between;margin-top:0">
         <h3>${p.name}</h3>
-        <span class="badge ${last4 ? "ok" : ""}">${last4 ? t("key_saved") + last4 : t("key_notset")}</span>
+        <span class="badge ${last4 ? "ok" : ""}">${last4 ? ic("check") + " " + t("key_saved") + last4 : t("key_notset")}</span>
       </div>
       <p class="meta">${p.role}${p.wired ? "" : " · Pass 2"}</p>
       <div class="row gap">
@@ -878,7 +878,7 @@ function renderPackage(pkg, opts = {}) {
       <div class="shot">
         <p><span class="lbl">Shot ${i + 1} · ${sh.scene || ""} · ${sh.duration || ""}s</span></p>
         <p>${sh.action || ""}</p>
-        ${sh.dialogue ? `<p>💬 ${sh.dialogue}</p>` : ""}
+        ${sh.dialogue ? `<p>${ic("chat")} ${sh.dialogue}</p>` : ""}
         <p><span class="lbl">Image</span> ${sh.image_prompt || ""}</p>
         <p><span class="lbl">Video</span> ${sh.video_prompt || ""}</p>
         <p><span class="lbl">Negative</span> ${sh.negative_prompt || ""}</p>
@@ -976,6 +976,65 @@ document.getElementById("pe-build-script").addEventListener("click", () => {
 const money = (n) => "$" + Number(n || 0).toFixed(2);
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
+/* ==================== ICON FAMILY (theater9) ====================
+   One inline SVG family in the Chrome Orb style — thin chrome strokes
+   (currentColor, so each theme tints them), 24x24 grid, round caps.
+   ic(name) returns the markup for templates; index.html carries the
+   same drawings inline for its static markup. No emoji icons anywhere. */
+const ICONS = {
+  home: '<path d="M4 11.2 12 4l8 7.2"/><path d="M6.2 9.3V20h11.6V9.3"/><path d="M10 20v-4.8h4V20"/>',
+  edit: '<path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>',
+  film: '<rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M7.5 4.5v15M16.5 4.5v15M3 9h4.5M3 15h4.5M16.5 9H21M16.5 15H21"/>',
+  sliders: '<path d="M4 7h9"/><circle cx="15.5" cy="7" r="2.1"/><path d="M18 7h2"/><path d="M4 12h2.5"/><circle cx="7.5" cy="12" r="2.1"/><path d="M10.5 12H20"/><path d="M4 17h10.4"/><circle cx="17" cy="17" r="2.1"/>',
+  gear: '<path d="M12 3.2 19.5 7.5v9L12 20.8 4.5 16.5v-9L12 3.2Z"/><circle cx="12" cy="12" r="3.1"/>',
+  mic: '<rect x="9" y="2.8" width="6" height="11" rx="3"/><path d="M5.8 11.2a6.2 6.2 0 0 0 12.4 0"/><path d="M12 17.4V21"/><path d="M8.8 21h6.4"/>',
+  play: '<path d="M8.2 5.4v13.2c0 .8.9 1.3 1.6.9l10-6.6c.6-.4.6-1.4 0-1.8l-10-6.6c-.7-.4-1.6.1-1.6.9Z" fill="currentColor" stroke="none"/>',
+  pause: '<path d="M7 5h3.4v14H7V5Zm6.6 0H17v14h-3.4V5Z" fill="currentColor" stroke="none"/>',
+  stop: '<rect x="6.2" y="6.2" width="11.6" height="11.6" rx="1.8" fill="currentColor" stroke="none"/>',
+  speaker: '<path d="M4 9.3v5.4h3.4L12 18.6V5.4L7.4 9.3H4Z"/><path d="M15.3 9.8a3.4 3.4 0 0 1 0 4.4"/><path d="M17.8 7.3a7 7 0 0 1 0 9.4"/>',
+  save: '<path d="M12 3.8v10.4"/><path d="m7.4 10.4 4.6 4.6 4.6-4.6"/><path d="M4.5 15.5v3A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-3"/>',
+  calculator: '<rect x="6" y="3.5" width="12" height="17" rx="2"/><path d="M9.2 7.3h5.6"/><path d="M9.2 12h.01M12 12h.01M14.8 12h.01M9.2 15.2h.01M12 15.2h.01M14.8 15.2h.01"/>',
+  scissors: '<circle cx="6" cy="6.8" r="2.6"/><circle cx="6" cy="17.2" r="2.6"/><path d="M8.1 8.6 19.5 17"/><path d="M8.1 15.4 19.5 7"/>',
+  aperture: '<circle cx="12" cy="12" r="8.6"/><path d="M14.8 3.9 12 9.6M20 9.7l-6.2.6M18.9 17.4l-5.4-3.2M9.2 20.1 12 14.4M4 14.3l6.2-.6M5.1 6.6l5.4 3.2"/>',
+  camera: '<rect x="3.5" y="7.5" width="17" height="12" rx="2.2"/><circle cx="12" cy="13.5" r="3.3"/><path d="M9.2 7.5 10.4 5h3.2l1.2 2.5"/>',
+  chain: '<path d="M10.2 13.8a4.2 4.2 0 0 0 6 0l2.9-2.9a4.24 4.24 0 1 0-6-6L11.6 6.4"/><path d="M13.8 10.2a4.2 4.2 0 0 0-6 0l-2.9 2.9a4.24 4.24 0 1 0 6 6l1.5-1.5"/>',
+  sun: '<circle cx="12" cy="12" r="3.6"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/>',
+  moon: '<path d="M20.2 14.8A8.4 8.4 0 1 1 9.2 3.8a6.8 6.8 0 0 0 11 11Z"/>',
+  back: '<path d="M19.5 12H5"/><path d="m10.8 6.2L5 12l5.8 5.8"/>',
+  arrowR: '<path d="M4.5 12h15"/><path d="m13.7 6.2 5.8 5.8-5.8 5.8"/>',
+  up: '<path d="M12 19.5v-15"/><path d="m6.2 10.2L12 4.4l5.8 5.8"/>',
+  down: '<path d="M12 4.5v15"/><path d="m6.2 13.8L12 19.6l5.8-5.8"/>',
+  check: '<path d="m4.8 12.6 4.6 4.6L19.2 7.4"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  warn: '<path d="M12 4 21.2 19.8H2.8L12 4Z"/><path d="M12 9.8v4.4"/><path d="M12 17.1h.01"/>',
+  lock: '<rect x="5.3" y="10.4" width="13.4" height="9.8" rx="2"/><path d="M8.4 10.4V7.9a3.6 3.6 0 0 1 7.2 0v2.5"/><path d="M12 14.6v1.9"/>',
+  unlock: '<rect x="5.3" y="10.4" width="13.4" height="9.8" rx="2"/><path d="M8.4 10.4V7.9a3.6 3.6 0 0 1 7.1-.9"/><path d="M12 14.6v1.9"/>',
+  music: '<path d="M9.6 18.3V6.2L19.4 4.2v11.9"/><circle cx="7.1" cy="18.3" r="2.5"/><circle cx="16.9" cy="16.1" r="2.5"/>',
+  share: '<path d="M12 14.8V4.2"/><path d="m7 7.8 5-4.4 5 4.4"/><path d="M5 13.2V19a1.6 1.6 0 0 0 1.6 1.6h10.8A1.6 1.6 0 0 0 19 19v-5.8"/>',
+  star: '<path d="m12 3.8 2.4 5 5.5.7-4 3.8 1 5.4-4.9-2.6-4.9 2.6 1-5.4-4-3.8 5.5-.7L12 3.8Z"/>',
+  spark: '<path d="M12 3.2 13.9 9.3 20 11.2l-6.1 1.9L12 19.2l-1.9-6.1L4 11.2l6.1-1.9L12 3.2Z"/><path d="M18.6 15.4l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7.7-1.9Z"/>',
+  money: '<circle cx="12" cy="12" r="8.6"/><path d="M15.3 9.1c-.6-1-1.8-1.5-3.2-1.5-1.9 0-3.3 1-3.3 2.5 0 3.3 6.6 1.7 6.6 4.5 0 1.5-1.5 2.5-3.4 2.5-1.5 0-2.8-.6-3.5-1.7"/><path d="M12 5.2v13.6"/>',
+  folder: '<path d="M3.5 6.8A1.8 1.8 0 0 1 5.3 5h3.9a1.8 1.8 0 0 1 1.4.7L12.4 8h6.3a1.8 1.8 0 0 1 1.8 1.8V17a1.8 1.8 0 0 1-1.8 1.8H5.3A1.8 1.8 0 0 1 3.5 17V6.8Z"/>',
+  archive: '<rect x="3.5" y="4" width="17" height="4.2" rx="1"/><path d="M5 8.2V18a1.8 1.8 0 0 0 1.8 1.8h10.4A1.8 1.8 0 0 0 19 18V8.2"/><path d="M10 12.6h4"/>',
+  globe: '<circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2"/><path d="M12 3.4c2.3 2.3 3.5 5.2 3.5 8.6s-1.2 6.3-3.5 8.6c-2.3-2.3-3.5-5.2-3.5-8.6S9.7 5.7 12 3.4Z"/>',
+  key: '<circle cx="8.2" cy="14.8" r="4.6"/><path d="m11.4 11.4 8-8"/><path d="M16.2 6.6l2.6 2.6"/><path d="M13.7 9.1l2.2 2.2"/>',
+  gauge: '<path d="M4.6 19.2a9 9 0 1 1 14.8 0"/><path d="m12 15.2 4.2-5.4"/><circle cx="12" cy="15.2" r="1.3"/><path d="M5.8 15.4h1.8M16.4 15.4h1.8M12 7.2v1.8"/>',
+  upload: '<path d="M12 13.4V4"/><path d="m7.4 7.8L12 3.4l4.6 4.4"/><path d="M4.5 15.8V19A1.6 1.6 0 0 0 6.1 20.6h11.8A1.6 1.6 0 0 0 19.5 19v-3.2"/>',
+  refresh: '<path d="M19.6 12a7.6 7.6 0 1 1-2.3-5.4"/><path d="M19.9 3.6v4.2h-4.2"/>',
+  copy: '<rect x="9" y="9" width="11.5" height="11.5" rx="2"/><path d="M5.5 15H5A1.8 1.8 0 0 1 3.2 13.2V5A1.8 1.8 0 0 1 5 3.2h7.8A1.8 1.8 0 0 1 14.6 5v.5"/>',
+  wand: '<path d="m5.5 18.5 8.7-8.7"/><path d="M17.2 3.4l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8.8-2.1Z"/><path d="M20.6 12.4l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5.5-1.3Z"/>',
+  bulb: '<path d="M12 3.4a6.1 6.1 0 0 1 3.6 10.9c-.7.5-1 1.1-1 2H9.4c0-.9-.3-1.5-1-2A6.1 6.1 0 0 1 12 3.4Z"/><path d="M9.6 19.2h4.8"/><path d="M10.4 21.4h3.2"/>',
+  render: '<circle cx="12" cy="12" r="8.6"/><path d="M10.2 8.7 15.8 12l-5.6 3.3V8.7Z" fill="currentColor" stroke="none"/>',
+  chat: '<path d="M20.5 14.6a1.9 1.9 0 0 1-1.9 1.9H13L7.6 20.6v-4.1H5.4a1.9 1.9 0 0 1-1.9-1.9V6.1A1.9 1.9 0 0 1 5.4 4.2h13.2a1.9 1.9 0 0 1 1.9 1.9v8.5Z"/>',
+  user: '<circle cx="12" cy="8" r="3.7"/><path d="M4.8 20.2a7.4 7.4 0 0 1 14.4 0"/>',
+  image: '<rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4.5 17.5 4.7-3.8 3.6 3 2.9-2.4 3.8 3.2"/>',
+  calendar: '<rect x="4" y="5.8" width="16" height="14.4" rx="2"/><path d="M4 10.4h16"/><path d="M8.2 3.8v3.6M15.8 3.8v3.6"/>',
+  bridge: '<path d="M2.8 18.6h18.4"/><path d="M6.6 18.6V9.8M17.4 18.6V9.8"/><path d="M6.6 9.8c2.8 3.4 8 3.4 10.8 0"/><path d="M2.8 12.4c1.3.7 2.6 1.1 3.8 1.2M17.4 13.6c1.2-.1 2.5-.5 3.8-1.2"/>',
+  seam: '<circle cx="5" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7.2 12h9.6" stroke-dasharray="2.6 2.6"/>',
+  clapper: '<path d="M3.4 10.2h17.2V18a1.8 1.8 0 0 1-1.8 1.8H5.2A1.8 1.8 0 0 1 3.4 18v-7.8Z"/><path d="m3.9 9.7 1-4.9 15.9 1.9-.9 3.5"/><path d="m8.6 5.4-.9 4.1M13.4 6l-.9 4M18.2 6.6l-.9 3.9"/>',
+};
+const ic = (name, cls) => `<svg class="ic${cls ? " " + cls : ""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ""}</svg>`;
+
 function priceLine(estUsd) {
   /* FREE-FIRST (standing rule): wherever both routes appear, the FREE
      route is named FIRST, the paid AI Pick second. FREE MODE ON: the
@@ -988,25 +1047,25 @@ function renderJobCards() {
   const dur = document.getElementById("dur-select").value || "30";
   const ai = document.getElementById("jobcard-aismart");
   if (ai) ai.innerHTML = `<div class="jobcard ${FREE_MODE ? "free" : ""}">
-      <strong>🧠 ${t("job_aismart")}</strong> · ${priceLine(JOB_ESTIMATES.ai_smart)}
+      <strong>${ic("spark")} ${t("job_aismart")}</strong> · ${priceLine(JOB_ESTIMATES.ai_smart)}
       <p class="meta">${FREE_MODE ? esc(FREE_ROUTES.brains.route) : "DeepSeek → Grok → Claude (API) · " + t("route_free") + ": " + esc(FREE_ROUTES.brains.route)}</p>
     </div>`;
   const pe = document.getElementById("jobcard-pe");
   if (pe) pe.innerHTML = `<div class="jobcard ${FREE_MODE ? "free" : ""}">
-      <strong>✍️ ${t("job_pe")}</strong> · ${priceLine(JOB_ESTIMATES.pe_chain)}
+      <strong>${ic("edit")} ${t("job_pe")}</strong> · ${priceLine(JOB_ESTIMATES.pe_chain)}
       <p class="meta">${FREE_MODE ? esc(FREE_ROUTES.brains.route) : "DeepSeek → Grok → Claude (API) · " + t("route_free") + ": " + esc(FREE_ROUTES.brains.route)}</p>
     </div>`;
   const rc = document.getElementById("jobcard-render");
   const bp = loadBudgetPlan();
   const renderEst = bp && !FREE_MODE ? bp.total : (JOB_ESTIMATES.render[dur] || JOB_ESTIMATES.render[30]);
   if (rc) rc.innerHTML = `<div class="jobcard ${FREE_MODE ? "free" : ""}">
-      <strong>🎬 ${t("job_render")}</strong> · ${priceLine(renderEst)}
-      ${bp ? `<p class="meta">💰 ${t("calc_plan_active")}: <strong>${esc(bp.name)}</strong> · ${esc(bp.res)} · ${money(bp.total)}</p>` : ""}
+      <strong>${ic("clapper")} ${t("job_render")}</strong> · ${priceLine(renderEst)}
+      ${bp ? `<p class="meta">${ic("money")} ${t("calc_plan_active")}: <strong>${esc(bp.name)}</strong> · ${esc(bp.res)} · ${money(bp.total)}</p>` : ""}
       <p class="meta">${FREE_MODE ? t("render_d_free") : t("render_d_paid")}</p>
       <p class="meta">${t("free_voices")}: ${esc(FREE_ROUTES.voices.route)} · ${t("free_images")}: ${esc(FREE_ROUTES.images.route)} · ${t("free_music")}: ${esc(FREE_ROUTES.music.route)}</p>
       <p class="meta">${t("free_video")}: ${esc(FREE_ROUTES.video.route)} — ${t("quota_uses")} ${esc(FREE_ROUTES.video.quota)}, ${t("quota_resets_daily")}</p>
       <p class="nofree">${t("faces_step")} (${esc(FREE_ROUTES.faces.route)}): ${t("no_free")} ${esc(FREE_ROUTES.faces.cheapestPaid)}</p>
-      <div class="row gap"><button class="btn ${FREE_MODE ? "btn-gold" : "btn-ghost"} small" id="render-btn" type="button">🎬 ${t("render_btn")} ${FREE_MODE ? "· $0.00" : "≈ " + money(renderEst)}</button><button class="btn btn-ghost small" id="save-btn" type="button">💾 ${t("save_movie")}</button></div>
+      <div class="row gap"><button class="btn ${FREE_MODE ? "btn-gold" : "btn-ghost"} small" id="render-btn" type="button">${ic("clapper")} ${t("render_btn")} ${FREE_MODE ? "· $0.00" : "≈ " + money(renderEst)}</button><button class="btn btn-ghost small" id="save-btn" type="button">${ic("save")} ${t("save_movie")}</button></div>
       <p class="hint" id="render-status"></p>
     </div>`;
   const rb = document.getElementById("render-btn");
@@ -1017,7 +1076,7 @@ function renderJobCards() {
     if (currentPackage && !gate.pass) {
       rb.disabled = true;
       const rs = document.getElementById("render-status");
-      if (rs) rs.textContent = "🔒 " + t("gate_locked").replace("{names}", gate.blocking.join(", "));
+      if (rs) rs.innerHTML = ic("lock") + " " + esc(t("gate_locked").replace("{names}", gate.blocking.join(", ")));
     }
     rb.addEventListener("click", () => { document.getElementById("render-status").textContent = t("render_soon"); });
   }
@@ -1047,14 +1106,14 @@ function bridgePrompt(kind) {
 function renderBridges() {
   const mk = (kind) => `
     <div class="card bridge-card">
-      <h3>🌉 ${t("bridge_title")} — $0.00</h3>
+      <h3>${ic("bridge")} ${t("bridge_title")} — $0.00</h3>
       <p class="meta">${t("bridge_d")}</p>
       <div class="row gap wrap">
-        <button class="btn btn-gold small" data-bridge-copy="${kind}" type="button">📋 ${t("copy_prompt_chat")}</button>
+        <button class="btn btn-gold small" data-bridge-copy="${kind}" type="button">${ic("copy")} ${t("copy_prompt_chat")}</button>
       </div>
       <textarea rows="4" data-bridge-paste="${kind}" placeholder="${t("paste_back_ph")}"></textarea>
       <div class="row gap">
-        <button class="btn btn-gold small" data-bridge-use="${kind}" type="button">➡️ ${t("use_pasted")}</button>
+        <button class="btn btn-gold small" data-bridge-use="${kind}" type="button">${ic("arrowR")} ${t("use_pasted")}</button>
         <span class="hint" data-bridge-status="${kind}"></span>
       </div>
     </div>`;
@@ -1142,7 +1201,7 @@ function eatLineHTML() {
 function renderEatLine() {
   const el = document.getElementById("eat-line");
   if (el) el.innerHTML = lastMovieSpend
-    ? `<div class="card eat-card"><h3>⛽ ${t("eat_title")}</h3>${eatLineHTML()}</div>` : "";
+    ? `<div class="card eat-card"><h3>${ic("gauge")} ${t("eat_title")}</h3>${eatLineHTML()}</div>` : "";
 }
 
 function renderGauge(wrap, editable) {
@@ -1165,7 +1224,7 @@ function renderGauge(wrap, editable) {
     </div>`;
   }).join("");
   wrap.innerHTML = `<div class="fuel">${rows}</div>
-    <div class="card eat-card" style="margin-top:10px"><h3>⛽ ${t("eat_title")}</h3>${eatLineHTML()}</div>`;
+    <div class="card eat-card" style="margin-top:10px"><h3>${ic("gauge")} ${t("eat_title")}</h3>${eatLineHTML()}</div>`;
   wrap.querySelectorAll("[data-fuel-input]").forEach(inp => inp.addEventListener("change", () => {
     localStorage.setItem("ad_fuel_" + inp.dataset.fuelInput, String(Math.max(0, Number(inp.value) || 0)));
     renderGauges();
@@ -1182,7 +1241,7 @@ function renderGauges() {
 /* ==================== BUDGET CALCULATOR ====================
    Lives on the Package screen, above the Render card. The owner types
    what he wants to spend; the calculator makes the money work: THREE
-   plans (Most minutes / Best looking / ★ Balanced), each with the
+   plans (Most minutes / Best looking / Balanced), each with the
    engine per job, the honest resolution (an upscale is CALLED an
    upscale, never sold as true), and a per-line breakdown whose total
    never exceeds the typed budget. If the money honestly cannot buy
@@ -1332,7 +1391,7 @@ function buildPlans(B, S) {
         ...(cfg.voice === "eleven" ? { elevenlabs: r2(cfg.voiceCost) } : {}) } };
   })();
 
-  /* ---- ★ Balanced — AI Pick: drafts everywhere, heroes upgraded ---- */
+  /* ---- Balanced — AI Pick: drafts everywhere, heroes upgraded ---- */
   const bal = (() => {
     let video = M * zzaiRate("720p") + heroM * (zzaiRate("1080p") - zzaiRate("720p"));
     let voice = "minimax", voiceCost = CALC.voiceRate.minimax * dlg;
@@ -1524,10 +1583,10 @@ function calcResultsHTML() {
   const stored = loadBudgetPlan();
   const planCards = plans.map((p, i) => `
     <div class="plan-card ${i === selected ? "sel" : ""}${p.id === "free" ? " free-plan" : ""}" data-plan="${i}">
-      <div class="plan-head"><strong>${t(p.nameKey)}</strong><span class="plan-total">${money(p.total)}</span></div>
+      <div class="plan-head"><strong>${p.id === "balanced" ? ic("star") + " " : ""}${t(p.nameKey)}</strong><span class="plan-total">${money(p.total)}</span></div>
       <p class="meta">${t("calc_res")}: <strong>${esc(p.res)}</strong> <span class="badge">${tierTag(p, p.res)}</span>
         · ${t("calc_youget")}: <strong>${fmtDur(p.out)}</strong> ${t("calc_of_movie")}</p>
-      ${p.id === "free" ? `<p class="meta">🔗 ${esc(p.chainNote)}</p><p class="meta">🗓️ ${esc(p.daysNote)}</p>${p.capNote ? `<p class="plan-short">${esc(p.capNote)}</p>` : ""}` : ""}
+      ${p.id === "free" ? `<p class="meta">${ic("chain")} ${esc(p.chainNote)}</p><p class="meta">${ic("calendar")} ${esc(p.daysNote)}</p>${p.capNote ? `<p class="plan-short">${esc(p.capNote)}</p>` : ""}` : ""}
       ${p.out < S ? `<p class="plan-short">${t("calc_short")}</p>` : ""}
       <div class="plan-lines">
         ${p.lines.map(l => `<div class="plan-line"><span>${t("calc_" + l.k)} · ${esc(l.detail)}</span><strong>${money(l.cost)}</strong></div>`).join("")}
@@ -1546,7 +1605,7 @@ function calcResultsHTML() {
   return `
     ${verdictHTML}
     <div class="plan-cards">${planCards}</div>
-    <h3 class="calc-h">📸 ${t("calc_see_look")}</h3>
+    <h3 class="calc-h">${ic("camera")} ${t("calc_see_look")}</h3>
     <p class="meta">${t("calc_sample_scene")}</p>
     <canvas id="calc-canvas" class="calc-canvas" width="640" height="360"></canvas>
     <div class="tier-row">
@@ -1554,9 +1613,9 @@ function calcResultsHTML() {
     </div>
     <p class="hint">${t("calc_sample_free")}</p>
     <p class="calc-next">${t("calc_next").replace("{u}", esc(nextUpgrade(sel)))}</p>
-    ${warns.map(w => `<p class="calc-fuel">⚠️ ${esc(w)}</p>`).join("")}
-    <div class="row gap"><button class="btn btn-gold" id="calc-use" type="button">💰 ${t("calc_use")} · ${t(sel.nameKey)} · ${money(sel.total)}</button></div>
-    ${isUsed ? `<p class="hint">${t("calc_used")}</p>` : ""}`;
+    ${warns.map(w => `<p class="calc-fuel">${ic("warn")} ${esc(w)}</p>`).join("")}
+    <div class="row gap"><button class="btn btn-gold" id="calc-use" type="button">${ic("money")} ${t("calc_use")} · ${t(sel.nameKey)} · ${money(sel.total)}</button></div>
+    ${isUsed ? `<p class="hint">${ic("check")} ${t("calc_used")}</p>` : ""}`;
 }
 
 function renderCalc() {
@@ -1574,9 +1633,9 @@ function renderCalc() {
     `<button type="button" class="chip ${calcState.budget === v ? "sel" : ""}" data-budget="${v}">$${v}</button>`).join("");
   wrap.innerHTML = `
     <div class="jobcard calc-card">
-      <strong>💰 ${t("calc_title")}</strong>
+      <strong>${ic("money")} ${t("calc_title")}</strong>
       <p class="meta">${t("calc_sub")}</p>
-      <label class="field-label" for="calc-budget">${t("calc_spend")}</label>
+      <label class="field-label" for="calc-budget">${ic("money")} ${t("calc_spend")}</label>
       <div class="calc-presets">${presets}</div>
       <div class="calc-inputs">
         <input type="number" id="calc-budget" min="0" step="any" value="${calcState.budget}">
@@ -1585,7 +1644,7 @@ function renderCalc() {
           <input type="number" id="calc-seconds" min="5" step="5" value="${calcState.seconds}">
         </div>
       </div>
-      <div class="row gap"><button class="btn btn-gold" id="calc-go" type="button">🧮 ${t("calc_go")}</button></div>
+      <div class="row gap"><button class="btn btn-gold" id="calc-go" type="button">${ic("calculator")} ${t("calc_go")}</button></div>
       <div id="calc-results">${calcState.plans ? calcResultsHTML() : ""}</div>
     </div>`;
   wrap.querySelectorAll("[data-budget]").forEach(ch => ch.addEventListener("click", () => {
@@ -1694,15 +1753,15 @@ const $ = (id) => document.getElementById(id);
 
 function buildSteps() {
   const pkg = studioPkg();
-  const steps = [{ icon: "🧠", label: t("step_script"), provider: "Claude", why: t("why_script"), cost: 0.06, shot: -1 }];
+  const steps = [{ icon: "spark", label: t("step_script"), provider: "Claude", why: t("why_script"), cost: 0.06, shot: -1 }];
   for (const c of (pkg.characters || [])) {
-    if (c && c.name) steps.push({ icon: "🎙️", label: t("step_voice").replace("{name}", c.name), provider: "MiniMax", why: t("why_voice"), cost: 0.04, shot: -1 });
+    if (c && c.name) steps.push({ icon: "mic", label: t("step_voice").replace("{name}", c.name), provider: "MiniMax", why: t("why_voice"), cost: 0.04, shot: -1 });
   }
   studioShots().forEach((sh, i) => {
-    steps.push({ icon: "🎬", label: t("step_shot").replace("{n}", i + 1), provider: "ZZAI", why: t("why_shot"), cost: 0.09 + (i % 3) * 0.03, shot: i });
+    steps.push({ icon: "clapper", label: t("step_shot").replace("{n}", i + 1), provider: "ZZAI", why: t("why_shot"), cost: 0.09 + (i % 3) * 0.03, shot: i });
   });
-  steps.push({ icon: "🎵", label: t("step_music"), provider: "Free library", why: t("why_music"), cost: 0, shot: -1 });
-  steps.push({ icon: "💬", label: t("step_captions"), provider: "Easy Prompt", why: t("why_captions"), cost: 0, shot: -1 });
+  steps.push({ icon: "music", label: t("step_music"), provider: "Free library", why: t("why_music"), cost: 0, shot: -1 });
+  steps.push({ icon: "chat", label: t("step_captions"), provider: "Easy Prompt", why: t("why_captions"), cost: 0, shot: -1 });
   return steps;
 }
 
@@ -1717,7 +1776,7 @@ function feedLine(html, cls) {
   return p;
 }
 const stepLine = (s, tail) =>
-  `${s.icon} <strong>${esc(s.label)}</strong> · ${esc(s.provider)} · ${esc(s.why)} · <strong>${money(s.cost)}</strong>${tail ? " — " + tail : ""}`;
+  `${ic(s.icon)} <strong>${esc(s.label)}</strong> · ${esc(s.provider)} · ${esc(s.why)} · <strong>${money(s.cost)}</strong>${tail ? " — " + tail : ""}`;
 
 function studioMoney() {
   $("studio-spent").textContent = money(studio.spent);
@@ -1755,7 +1814,7 @@ function showFrame(i) {
   meta.textContent = `${t("step_shot").replace("{n}", i + 1)} · ${sh.scene || ""} · ${sh.duration || ""}s`;
   meta.classList.remove("hidden");
   act.textContent = sh.action || ""; act.classList.remove("hidden");
-  $("pf-cap").textContent = sh.dialogue ? "💬 " + sh.dialogue : "";
+  $("pf-cap").innerHTML = sh.dialogue ? ic("chat") + " " + esc(sh.dialogue) : "";
   $("pf-bar-fill").style.width = ((i + 1) / shots.length * 100) + "%";
   document.querySelectorAll("#studio-strip .cell").forEach((c, ci) => c.classList.toggle("now", ci === i));
   paintTheater();
@@ -1783,13 +1842,13 @@ function renderStrip() {
   paintTheater();
 }
 /* ----- listen (watch + hear) -----
-   🔊 plays the same animatic WITH SOUND: frames step exactly like
+   Listen plays the same animatic WITH SOUND: frames step exactly like
    ▶, but each shot's dialogue is spoken aloud by the device's
    built-in speechSynthesis voice, in the app's current language.
    Speech drives the stepping (utterance end → next shot); a shot
    with no dialogue is held in silence for its own duration. A
    fallback timer steps anyway if an utterance never ends. While
-   listening, every 🔊 becomes ⏹ — tapping any of them stops the
+   listening, every Listen button becomes Stop — tapping any of them stops the
    stepping and the speech at once. The honest note in the UI says
    the real ElevenLabs / MiniMax voices plug into this same button
    with the render wiring. Voice choice is language-match only. */
@@ -1801,7 +1860,7 @@ function setListenGlyphs() {
   for (const id of ["studio-listen", "th-listen", "tf-listen"]) {
     const b = $(id);
     if (b) {
-      b.textContent = on ? "⏹" : "🔊";
+      b.innerHTML = on ? ic("stop") : ic("speaker");
       b.setAttribute("aria-label", t(on ? "listen_stop" : "listen"));
     }
   }
@@ -1837,7 +1896,7 @@ function listenStep() {
   if (listen.idx >= listen.upto || listen.idx >= shots.length) {
     /* Natural end: rewind to the first frame. stopListen() alone left
        viewIdx on the last frame, and playListen() seeds from viewIdx —
-       so the next 🔊 tap restarted at the final shot and the player
+       so the next Listen tap restarted at the final shot and the player
        looked frozen until reload. */
     stopListen();
     listen.idx = 0;
@@ -1910,7 +1969,7 @@ function armStep() {
 function tickStep() {
   if (studio.idx >= studio.steps.length) {
     studio.mode = "done"; studio.pending = null;
-    feedLine(t("studio_all_done"), "job-done");
+    feedLine(ic("clapper") + " " + t("studio_all_done"), "job-done");
     studioControls();
     return;
   }
@@ -1924,7 +1983,7 @@ function completeStep() {
   if (!p) return;
   studio.pending = null;
   studio.spent += p.step.cost;
-  p.line.innerHTML = stepLine(p.step, "✅ " + t("studio_step_done"));
+  p.line.innerHTML = stepLine(p.step, ic("check") + " " + t("studio_step_done"));
   p.line.classList.add("job-done");
   if (p.step.shot >= 0) {
     studio.finished = Math.max(studio.finished, p.step.shot + 1);
@@ -1947,7 +2006,7 @@ function startDemo() {
   renderStrip();
   studioMoney();
   studioControls();
-  feedLine(`🎬 <strong>${esc(studioPkg().title || "")}</strong> · ${studio.steps.length} steps · ${money(studio.planned)}`);
+  feedLine(`${ic("clapper")} <strong>${esc(studioPkg().title || "")}</strong> · ${studio.steps.length} steps · ${money(studio.planned)}`);
   tickStep();
 }
 function pauseDemo() {
@@ -1966,7 +2025,7 @@ function stopDemo() {
   if (studio.mode !== "running" && studio.mode !== "paused") return;
   clearTimeout(studio.timer);
   if (studio.pending) {
-    studio.pending.line.innerHTML = stepLine(studio.pending.step, "⏹ " + t("studio_stopped"));
+    studio.pending.line.innerHTML = stepLine(studio.pending.step, ic("stop") + " " + t("studio_stopped"));
     studio.pending = null;
   }
   studio.mode = "stopped";
@@ -1982,7 +2041,7 @@ function submitChange() {
   if (!text) return;
   input.value = "";
   if (studio.mode !== "running" && studio.mode !== "paused") {
-    feedLine("🧑 " + esc(text));
+    feedLine(ic("user") + " " + esc(text));
     return;
   }
   pauseDemo();
@@ -1992,10 +2051,10 @@ function submitChange() {
   const card = $("studio-change-card");
   card.className = "change-card";
   card.innerHTML = `
-    <div>✏️ <strong>${esc(text)}</strong></div>
+    <div>${ic("edit")} <strong>${esc(text)}</strong></div>
     <div class="cc-cost">${paid ? t("studio_change_paid").replace("{x}", money(est)) : t("studio_change_free")}</div>
     <div class="row gap">
-      <button id="cc-apply" class="btn btn-gold small" type="button">${t("studio_apply")}</button>
+      <button id="cc-apply" class="btn btn-gold small" type="button">${ic("check")} ${t("studio_apply")}</button>
       <button id="cc-cancel" class="btn small" type="button">${t("studio_cancel")}</button>
     </div>`;
   $("cc-apply").addEventListener("click", applyChange);
@@ -2008,7 +2067,7 @@ function applyChange() {
   $("studio-change-card").className = "hidden";
   $("studio-change-card").innerHTML = "";
   if (ch.est > 0) { studio.spent += ch.est; studio.planned += ch.est; studioMoney(); }
-  feedLine(`✏️ <strong>${t("studio_change_applied")}</strong>: “${esc(ch.text)}” · ${money(ch.est)}`, "job-done");
+  feedLine(`${ic("edit")} <strong>${t("studio_change_applied")}</strong>: “${esc(ch.text)}” · ${money(ch.est)}`, "job-done");
   if (studio.mode === "paused" && studio.idx < studio.steps.length) resumeDemo();
 }
 function cancelChange() {
@@ -2054,10 +2113,10 @@ studioControls();
    × minutes, shown as paid A · adds B · new total A+B. */
 
 function setPlayGlyphs() {
-  const g = studio.playing ? "⏸" : "▶";
+  const g = studio.playing ? ic("pause") : ic("play");
   for (const id of ["studio-play", "th-play", "tf-play"]) {
     const b = $(id);
-    if (b) b.textContent = g;
+    if (b) b.innerHTML = g;
   }
 }
 /* A function declaration, not a const: paintTheater() is already
@@ -2073,9 +2132,9 @@ function paintTheater() {
   const i = studio.viewIdx, showing = i >= 0 && i < shots.length;
   const set = (id, txt) => { const el = $(id); if (el) el.textContent = txt; };
   set("th-title", title);
-  set("tf-title", "🎬 " + title);
+  { const el = $("tf-title"); if (el) el.innerHTML = ic("clapper") + " " + esc(title); }
   set("tf-poster-v", title);
-  set("th-built", "🎬 " + title + " · " + fmtDur(builtSecs()) + " " + t("th_built"));
+  { const el = $("th-built"); if (el) el.innerHTML = ic("clapper") + " " + esc(title) + " · " + fmtDur(builtSecs()) + " " + esc(t("th_built")); }
   const totalSecs = shots.reduce((a, s) => a + (Number(s.duration) || 0), 0);
   set("tf-poster-s", fmtDur(totalSecs) + " · " + shots.length + " " + t("chain_shots_lbl") + " · " +
     (pkg.characters || []).map(c => c.name).join(" + "));
@@ -2095,7 +2154,7 @@ function paintTheater() {
         meta.classList.remove("hidden");
       }
       if (act) { act.textContent = sh.action || ""; act.classList.remove("hidden"); }
-      if (cap) cap.textContent = sh.dialogue ? "💬 " + sh.dialogue : "";
+      if (cap) cap.innerHTML = sh.dialogue ? ic("chat") + " " + esc(sh.dialogue) : "";
       if (fill) fill.style.width = ((i + 1) / shots.length * 100) + "%";
     } else {
       poster.classList.remove("hidden");
@@ -2199,11 +2258,11 @@ function openSaveMenu() {
       <span class="sr-tier">${tier}</span>
       <span class="badge ${isTrue ? "ok" : "warn"}">${isTrue ? t("calc_true") : t("calc_upscaled")}</span>
       <span class="sr-size">≈ ${fmtSize(SAVE_MB_MIN[tier] * secs / 60)}</span>
-      <span class="sr-act">${isTrue ? "💾" : t("save_needs")}</span>
+      <span class="sr-act">${isTrue ? ic("save") : ic("up") + " " + t("save_needs")}</span>
     </button>`;
   }).join("");
   openSheet(`
-    <div class="sheet-head"><strong>💾 ${t("save_title")}</strong><button class="sheet-x" data-close type="button" aria-label="${t("sheet_close")}">✕</button></div>
+    <div class="sheet-head"><strong>${ic("save")} ${t("save_title")}</strong><button class="sheet-x" data-close type="button" aria-label="${t("sheet_close")}">${ic("x")}</button></div>
     <p class="meta">${t("save_pick")}</p>
     <p class="meta">${t("save_tier_now")}: <strong>${cur}</strong> · ${fmtDur(secs)}</p>
     <div class="save-rows">${rows}</div>
@@ -2229,7 +2288,7 @@ function simulateSave(tier) {
     if (!bar) { clearInterval(iv); return; }
     if (w >= 100) {
       clearInterval(iv);
-      st.innerHTML = `<p class="save-done">${t("save_done").replace("{tier}", tier).replace("{size}", size)}</p><p class="hint">${t("save_note")}</p>`;
+      st.innerHTML = `<p class="save-done">${ic("check")} ${t("save_done").replace("{tier}", tier).replace("{size}", size)}</p><p class="hint">${t("save_note")}</p>`;
     } else bar.style.width = w + "%";
   }, 110);
 }
@@ -2253,7 +2312,7 @@ function openUpgrade(target) {
   const A = paidAmount(), B = upgradeAddCost(cur, target);
   const tag = targetTag(target, free);
   openSheet(`
-    <div class="sheet-head"><strong>⬆️ ${t("upg_title")} — ${target}</strong><button class="sheet-x" data-close type="button" aria-label="${t("sheet_close")}">✕</button></div>
+    <div class="sheet-head"><strong>${ic("up")} ${t("upg_title")} — ${target}</strong><button class="sheet-x" data-close type="button" aria-label="${t("sheet_close")}">${ic("x")}</button></div>
     <div class="upg-vs">
       <figure><canvas id="upg-cv-cur" width="480" height="270"></canvas><figcaption>${t("upg_now")} · ${cur} · ${t("calc_true")}</figcaption></figure>
       <figure><canvas id="upg-cv-tgt" width="480" height="270"></canvas><figcaption>${target} · ${tag}</figcaption></figure>
@@ -2263,7 +2322,7 @@ function openUpgrade(target) {
          <button class="btn btn-gold big" id="upg-go" type="button">${t("upg_free_btn")}</button>`
       : `<p class="meta">${t("upg_paid_d").replace("{engine}", "ZZAI (Seedance)").replace("{tier}", target)}</p>
          <p class="upg-line">${t("upg_paid_line").replace("{a}", money(A)).replace("{b}", money(B)).replace("{c}", money(r2(A + B)))}</p>
-         <button class="btn btn-gold big" id="upg-go" type="button">⬆️ ${t("upg_btn")} · +${money(B)}</button>`}
+         <button class="btn btn-gold big" id="upg-go" type="button">${ic("up")} ${t("upg_btn")} · +${money(B)}</button>`}
     <div class="row gap"><button class="btn" id="upg-no" type="button">${t("upg_notnow")}</button></div>
     <div id="upg-status"></div>`);
   drawTierInto($("upg-cv-cur"), cur);
@@ -2284,8 +2343,8 @@ function runUpgrade(target, tag) {
     if (w >= 100) {
       clearInterval(iv);
       try { localStorage.setItem("ad_render_tier", target); } catch { /* private mode */ }
-      if (st) st.innerHTML = `<p class="save-done">${t("upg_done").replace("{tier}", target).replace("{tag}", tag)}</p>
-        <div class="row gap"><button class="btn btn-gold small" id="upg-save" type="button">💾 ${t("upg_save_now")}</button></div>`;
+      if (st) st.innerHTML = `<p class="save-done">${ic("check")} ${t("upg_done").replace("{tier}", target).replace("{tag}", tag)}</p>
+        <div class="row gap"><button class="btn btn-gold small" id="upg-save" type="button">${ic("save")} ${t("upg_save_now")}</button></div>`;
       const sv = $("upg-save");
       if (sv) sv.addEventListener("click", openSaveMenu);
     } else bar.style.width = w + "%";
@@ -2497,11 +2556,11 @@ function slotWhy(slot) {
   return base + " · " + t("why_shots").replace("{n}", slot.shots);
 }
 function verdictBadge(st) {
-  if (st === "ready") return `<span class="badge ok">${t("verdict_ready")}</span>`;
-  if (st === "weak") return `<span class="badge warn">${t("verdict_weak")}</span>`;
+  if (st === "ready") return `<span class="badge ok">${ic("check")} ${t("verdict_ready")}</span>`;
+  if (st === "weak") return `<span class="badge warn">${ic("warn")} ${t("verdict_weak")}</span>`;
   if (st === "accepted") return `<span class="badge gold">${t("slot_accepted")}</span>`;
   if (st === "skipped") return `<span class="badge">${t("slot_skipped")}</span>`;
-  return `<span class="badge bad">${t("verdict_missing")}</span>`;
+  return `<span class="badge bad">${ic("x")} ${t("verdict_missing")}</span>`;
 }
 
 function renderPrep() {
@@ -2520,7 +2579,7 @@ function renderPrep() {
   const gate = computeGate();
   summary.innerHTML = `<div class="gatebar ${gate.pass ? "ok" : ""}">
       <strong>${t("gate_summary").replace("{x}", gate.ready).replace("{y}", gate.total)}</strong><br>
-      ${gate.pass ? t("gate_ready") : "🔒 " + t("gate_locked").replace("{names}", gate.blocking.join(", "))}
+      ${gate.pass ? ic("check") + " " + t("gate_ready") : ic("lock") + " " + t("gate_locked").replace("{names}", gate.blocking.join(", "))}
     </div>`;
   const st = prepState();
   wrap.innerHTML = "";
@@ -2585,10 +2644,10 @@ function renderPrepEntry() {
   if (!currentPackage) { el.innerHTML = ""; return; }
   const gate = computeGate();
   el.innerHTML = `<div class="card prep-entry-card">
-      <h3>🧳 ${t("prep_card_t")}</h3>
+      <h3>${ic("aperture")} ${t("prep_card_t")}</h3>
       <p class="meta">${t("prep_card_d")}</p>
-      <p class="meta"><strong>${t("gate_summary").replace("{x}", gate.ready).replace("{y}", gate.total)}</strong>${gate.pass ? " · " + t("gate_ready") : ""}</p>
-      <div class="row gap"><button class="btn btn-gold small" type="button" id="prep-open-btn">🧳 ${t("prep_open")}</button></div>
+      <p class="meta"><strong>${t("gate_summary").replace("{x}", gate.ready).replace("{y}", gate.total)}</strong>${gate.pass ? " · " + ic("check") + " " + t("gate_ready") : ""}</p>
+      <div class="row gap"><button class="btn btn-gold small" type="button" id="prep-open-btn">${ic("aperture")} ${t("prep_open")}</button></div>
     </div>`;
   const btn = document.getElementById("prep-open-btn");
   if (btn) btn.addEventListener("click", () => go("prep"));
@@ -2604,8 +2663,8 @@ function renderVaultAll() {
         <div class="vmeta">
           <strong>${esc(a.name)}</strong> <span class="badge gold">${t("kind_" + a.kind)}</span>
           ${a.quality ? (a.quality.verdict === "weak"
-            ? `<span class="badge warn">${t("verdict_weak")}</span>`
-            : `<span class="badge ok">${t("verdict_ready")}</span>`) : ""}
+            ? `<span class="badge warn">${ic("warn")} ${t("verdict_weak")}</span>`
+            : `<span class="badge ok">${ic("check")} ${t("verdict_ready")}</span>`) : ""}
           ${a.quality && a.quality.warnings && a.quality.warnings.length ? `<p class="meta">${a.quality.warnings.map(wk => t(wk)).join(" · ")}</p>` : ""}
         </div>
         <button class="btn btn-ghost small" type="button" data-vault-del="${a.id}">${t("vault_delete")}</button>
@@ -2675,7 +2734,7 @@ function clipPromptsText(clip, clipIdx) {
   for (const s of clip.shots) {
     lines.push(`Shot ${s.idx + 1} · ${s.sh.scene || ""} · ${s.dur}s`);
     if (s.sh.action) lines.push(s.sh.action);
-    if (s.sh.dialogue) lines.push("💬 " + s.sh.dialogue);
+    if (s.sh.dialogue) lines.push("Dialogue: " + s.sh.dialogue);
     lines.push("Image: " + (s.sh.image_prompt || ""));
     lines.push("Video: " + (s.sh.video_prompt || ""));
     lines.push("Negative: " + (s.sh.negative_prompt || ""));
@@ -2693,12 +2752,12 @@ function renderChain() {
   const tool = CHAIN_TOOLS.find(x => x.id === toolId) || CHAIN_TOOLS[0];
   const clips = chainClips(tool.secs);
   panel.innerHTML = `<div class="card">
-      <h3>🔗 ${t("chain_title")}</h3>
+      <h3>${ic("chain")} ${t("chain_title")}</h3>
       <div class="row gap">
         <label class="field-label small" for="chain-tool">${t("chain_tool_lbl")}</label>
         <select id="chain-tool">${CHAIN_TOOLS.map(x => `<option value="${x.id}" ${x.id === tool.id ? "selected" : ""}>${x.name} · ~${x.secs}s</option>`).join("")}</select>
       </div>
-      <p class="meta" style="margin-top:8px">🎙️ ${t("chain_voice")}</p>
+      <p class="meta" style="margin-top:8px">${ic("mic")} ${t("chain_voice")}</p>
       <div id="chain-clips"></div>
     </div>`;
   const wrap = document.getElementById("chain-clips");
@@ -2707,7 +2766,7 @@ function renderChain() {
     if (ci > 0) {
       const link = document.createElement("p");
       link.className = "chain-link";
-      link.textContent = t("chain_link");
+      link.innerHTML = ic("down") + " " + esc(t("chain_link")) + " " + ic("down");
       wrap.appendChild(link);
     }
     const div = document.createElement("div");
@@ -2715,11 +2774,11 @@ function renderChain() {
     div.innerHTML = `
       <h3>${t("chain_clip").replace("{n}", ci + 1)} · ${clip.start}–${clip.end}s</h3>
       <p class="meta">${t("chain_shots_lbl")}: ${clip.shots.map(s => s.idx + 1).join(", ")}</p>
-      <p class="meta">🖼️ ${esc(clipFirstFrameText(ci))}</p>
-      <p class="meta">🔒 ${t("chain_orders")}</p>
-      <div class="row gap"><button class="btn btn-ghost small" type="button" data-chain-copy="${ci}">📋 ${t("chain_copy")}</button>
+      <p class="meta">${ic("image")} ${esc(clipFirstFrameText(ci))}</p>
+      <p class="meta">${ic("lock")} ${t("chain_orders")}</p>
+      <div class="row gap"><button class="btn btn-ghost small" type="button" data-chain-copy="${ci}">${ic("copy")} ${t("chain_copy")}</button>
       <span class="hint" data-chain-status="${ci}"></span></div>
-      ${ci < clips.length - 1 ? `<p class="seam-line">🧵 ${t("chain_seam")}</p>` : ""}`;
+      ${ci < clips.length - 1 ? `<p class="seam-line">${ic("seam")} ${t("chain_seam")}</p>` : ""}`;
     wrap.appendChild(div);
   });
   const sel = document.getElementById("chain-tool");
@@ -2775,9 +2834,9 @@ function renderCutEntry() {
   if (!el) return;
   if (!currentPackage) { el.innerHTML = ""; return; }
   el.innerHTML = `<div class="card">
-      <h3>✂️ ${t("cut_card_t")}</h3>
+      <h3>${ic("scissors")} ${t("cut_card_t")}</h3>
       <p class="meta">${t("cut_card_d")}</p>
-      <div class="row gap"><button class="btn btn-gold small" type="button" id="cut-open-btn">✂️ ${t("cut_open")}</button></div>
+      <div class="row gap"><button class="btn btn-gold small" type="button" id="cut-open-btn">${ic("scissors")} ${t("cut_open")}</button></div>
     </div>`;
   const btn = document.getElementById("cut-open-btn");
   if (btn) btn.addEventListener("click", () => go("cutroom"));
@@ -2841,8 +2900,8 @@ function renderCutRoom() {
       <div class="cut-head">
         <h3>${t("cut_shot").replace("{n}", idx + 1)}${sh.scene ? " · " + esc(sh.scene) : ""}</h3>
         <div class="row gap" style="margin-top:0">
-          <button class="btn btn-ghost small" type="button" data-cut-up="${pos}" ${pos === 0 ? "disabled" : ""}>↑</button>
-          <button class="btn btn-ghost small" type="button" data-cut-down="${pos}" ${pos === cutState.order.length - 1 ? "disabled" : ""}>↓</button>
+          <button class="btn btn-ghost small" type="button" data-cut-up="${pos}" ${pos === 0 ? "disabled" : ""}>${ic("up")}</button>
+          <button class="btn btn-ghost small" type="button" data-cut-down="${pos}" ${pos === cutState.order.length - 1 ? "disabled" : ""}>${ic("down")}</button>
           <button class="btn ${pos === cutSelectedPos ? "btn-gold" : "btn-ghost"} small" type="button" data-cut-preview="${pos}">${t("cut_preview_lbl")}</button>
         </div>
       </div>
@@ -2906,7 +2965,7 @@ function renderCutRoom() {
 }
 
 /* ==================== THEME — Chrome (design J reskin) ====================
-   Day (silver-white Chrome, the J look) is the default. The ☀️/🌙
+   Day (silver-white Chrome, the J look) is the default. The sun/moon
    header toggle flips data-theme on <html>; every color in styles.css
    flows from CSS variables, so all screens follow in both modes. The
    choice persists in localStorage ("ad_theme") and the inline script
@@ -2915,7 +2974,7 @@ function applyTheme(name) {
   document.documentElement.dataset.theme = name;
   try { localStorage.setItem("ad_theme", name); } catch { /* private mode */ }
   const btn = document.getElementById("theme-toggle");
-  if (btn) btn.textContent = name === "day" ? "🌙" : "☀️";
+  if (btn) btn.innerHTML = name === "day" ? ic("moon") : ic("sun");
 }
 applyTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "day");
 document.getElementById("theme-toggle").addEventListener("click", () =>
@@ -2951,7 +3010,7 @@ document.getElementById("master-text").textContent = MASTER_PROMPT;
 })();
 /* Default movie: a fresh browser (no sign-in, nothing generated yet)
    opens with the built-in THE LAST ROSE sample package in place, so
-   the Package screen, the Render card, 💾 Save movie and the Budget
+   the Package screen, the Render card, Save movie and the Budget
    Calculator are all reachable and usable immediately. Generating a
    real package replaces it. */
 if (!currentPackage) renderPackage(SAMPLE_PACKAGE, { navigate: false });
