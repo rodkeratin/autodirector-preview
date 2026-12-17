@@ -39734,3 +39734,79 @@ da1Render = function () {
 };
 
 window.lyr1CardHTML = lyr1CardHTML;
+
+/* =====================================================================
+   ace1_ — ACE-STEP 1.5 catalog entry (Rodrigo's order via the main
+   chat, 2026-12-17 18:15 EST: "Do it — park ACE-Step as the free
+   music card in the test copy, $0"). ABSORB pipeline step: QUEUE —
+   a CATALOG ENTRY ONLY in the Power Registry, right after the
+   lyr1_ Lyria 4 card, following the house GUARDADO pattern
+   (cf. mst1_ / lip1_ / lyr1_):
+   - NO signup, NO API key, NO live routing, NO spend. The card is
+     status-only and carries ZERO controls — nothing to tap, nothing
+     that can charge, send, or route.
+   - Honest status: ACE-Step 1.5 is an OPEN music model (MIT
+     license, commercial use allowed) that makes full songs with
+     vocals and runs on free GPU spaces (under 4GB VRAM). It is the
+     FREE-FIRST music lane: Suno/Udio free tiers were checked and
+     rejected for product use (Suno free = no commercial use; Udio
+     free = downloads disabled).
+   - The music order it documents: ACE-Step FREE first → Lyria 4
+     stays parked behind it as the paid backup door — locked, only
+     Rodrigo's tap opens it.
+   - ONE MACHINE law: if ever activated it connects to Command EZ +
+     the thermometer + the ledger like every other lane; while
+     dormant it shows status only.
+   ===================================================================== */
+const I18N_ACE1 = {
+  en: {
+    ace1_t: "ACE-STEP 1.5 — FREE MUSIC LANE (catalog)",
+    ace1_queued: "ABSORB · QUEUED",
+    ace1_d: "ACE-Step 1.5 — open music model · MIT license, commercial use allowed · full songs with vocals · runs on free GPU spaces (under 4GB VRAM) · FREE · NOT wired live · no key · no spend.",
+    ace1_order: "Music order: 1 · ACE-Step = the FREE first lane for original background music and jingles → 2 · Lyria 4 stays parked behind it as the paid backup door — locked, only your tap opens it.",
+    ace1_law: "One Machine law: if ever activated, it connects to Command EZ + the thermometer + the ledger, like every other lane. While dormant it shows status only — nothing here spends, sends, or routes.",
+  },
+  es: {
+    ace1_t: "ACE-STEP 1.5 — VÍA DE MÚSICA GRATIS (catálogo)",
+    ace1_queued: "ABSORB · EN COLA",
+    ace1_d: "ACE-Step 1.5 — modelo de música abierto · licencia MIT, uso comercial permitido · canciones completas con voz · corre en espacios GPU gratis (menos de 4GB VRAM) · GRATIS · NO conectado en vivo · sin clave · sin gasto.",
+    ace1_order: "Orden de música: 1 · ACE-Step = la vía GRATIS primera para música de fondo y jingles originales → 2 · Lyria 4 queda guardada detrás como puerta paga de respaldo — cerrada, solo tu toque la abre.",
+    ace1_law: "Ley de Una Máquina: si alguna vez se activa, se conecta a Command EZ + el termómetro + el registro, como cada vía. Mientras duerme solo muestra estado — nada aquí gasta, envía ni enruta.",
+  },
+  pt: {
+    ace1_t: "ACE-STEP 1.5 — VIA DE MÚSICA GRÁTIS (catálogo)",
+    ace1_queued: "ABSORB · NA FILA",
+    ace1_d: "ACE-Step 1.5 — modelo de música aberto · licença MIT, uso comercial permitido · músicas completas com voz · roda em espaços GPU grátis (menos de 4GB VRAM) · GRÁTIS · NÃO ligado ao vivo · sem chave · sem gasto.",
+    ace1_order: "Ordem da música: 1 · ACE-Step = a via GRÁTIS primeira para música de fundo e jingles originais → 2 · Lyria 4 fica guardada atrás como porta paga de reserva — trancada, só o seu toque abre.",
+    ace1_law: "Lei da Uma Máquina: se algum dia for ativado, ele se conecta ao Command EZ + o termômetro + o registro, como cada via. Enquanto dorme, só mostra status — nada aqui gasta, envia ou roteia.",
+  },
+};
+for (const L of Object.keys(I18N_ACE1)) { if (I18N[L]) Object.assign(I18N[L], I18N_ACE1[L]); }
+
+/* ----- the catalog card: status only, ZERO controls ----- */
+function ace1CardHTML() {
+  return `<div class="card pw1-power-card ace1-card" data-ace1-acestep>
+    <h3>${ic("spark")} ${esc(t("ace1_t"))} <span class="badge">${esc(t("da1_dormant"))}</span> <span class="badge ai">${esc(t("ace1_queued"))}</span></h3>
+    <p class="meta">${esc(t("ace1_d"))}</p>
+    <p class="meta">${esc(t("ace1_order"))}</p>
+    <p class="meta">${esc(t("ace1_law"))}</p>
+  </div>`;
+}
+
+/* ----- into the Power Registry, right after the Lyria 4 card
+   (wraps the current head of the da1Render chain, like lyr1_ did) --- */
+const _ace1Da1Render = da1Render;
+da1Render = function () {
+  _ace1Da1Render();
+  try {
+    const body = document.getElementById("da1-body");
+    if (!body || body.querySelector("[data-ace1-acestep]")) return;
+    const ly = body.querySelector("[data-lyr1-lyria]");
+    if (ly) { ly.insertAdjacentHTML("afterend", ace1CardHTML()); return; }
+    const ms = body.querySelector("[data-mst1-mistral]");
+    if (ms) { ms.insertAdjacentHTML("afterend", ace1CardHTML()); return; }
+    body.insertAdjacentHTML("beforeend", ace1CardHTML());
+  } catch { /* the Arsenal stands on its own */ }
+};
+
+window.ace1CardHTML = ace1CardHTML;
