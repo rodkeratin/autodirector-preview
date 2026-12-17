@@ -2380,3 +2380,13 @@ body.rr-open #ez-fab{display:none}
    J Chrome components (.card/.btn/.badge/.icu2-low/.icu2-transcript). */
 .icu4-pre { white-space: pre-wrap; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.55; color: var(--muted); margin-top: 8px; }
 #icu4-mount .btn[disabled] { opacity: .38; pointer-events: none; }
+
+/* theater62 · icu5_ — ICU v5 SENSES (AAC board, sign chart, everyday
+   OCR, vitals, guardian, cat pain). Standing J Chrome components plus
+   the AAC tile grid + sign chart cells below. */
+.icu5-aac-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:10px 0; }
+.icu5-aac-tile { min-height:56px; font-size:15px; }
+.icu5-sign-chart { display:flex; flex-wrap:wrap; gap:4px; margin:6px 0 10px; }
+.icu5-sign-cell { border:1px solid var(--border); border-radius:6px; padding:4px 0; width:30px; text-align:center; font-weight:700; color:rgb(53,196,255); }
+#icu5-mount .btn[disabled] { opacity:.38; pointer-events:none; }
+#icu5-mount input[type="text"] { min-width:0; }

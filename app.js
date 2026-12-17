@@ -29019,3 +29019,497 @@ window.ICU4_FLAGS = ICU4_FLAGS;
 window.ICU4_SCREEN_FRAMES = ICU4_SCREEN_FRAMES;
 window.ICU4_LANES = ICU4_LANES;
 window.icu4State = icu4State;
+
+/* =====================================================================
+   icu5_ — ICU v5: SENSES (Rodrigo GO 2026-12-16 21:30 EST,
+   THEATER62) — TEST COPY ONLY, on top of icu2_ (t59) + icu3_ (t60)
+   + icu4_ (t61). The camera stops only reading and starts SENSING —
+   five new senses, every one with its honest lane state:
+
+   1. AAC COMMUNICATOR — a big-tile board for people who cannot
+      speak: YES / NO / HUNGRY / BATHROOM / PAIN / HELP / MORE /
+      STOP + custom tiles. Selection math is REAL client-side code,
+      proven in-suite with fed values: gaze DWELL (hold your eyes on
+      a tile for the dwell time and it selects) and BLINK-SELECT on
+      a scanning focus (the focus steps tile to tile; a blink picks
+      the focused tile). A chosen tile SPEAKS through the standing
+      ezSpeak/Bella chain. Lane state: WIRED — the selection math
+      and the voice are live in the app today; live camera gaze
+      starts in the Dec 17 supervised session.
+   2. SIGN READER — ASL fingerspelling chart (A–Z) + a starter
+      vocabulary in ASL and Libras. The classifier lane is
+      WIRED-PENDING: training is a GPU-session job, so today ICU
+      shows the chart and the words, and prints the research
+      numbers LABELED AS RESEARCH (clean test ~96%; a real webcam
+      with a new signer ~50% — the field's own honest re-measure).
+      Nothing here claims to read a sign live yet.
+   3. EVERYDAY OCR PACK — Receipt / Label / Expiry / Meter /
+      Plate / Business card / QR cards riding the v4 OCR pipe,
+      demonstrated on stored samples with REAL parsing math. The
+      receipt parses into vendor / date / total — the exact shape
+      EasyBeautyAI expenses eats.
+   4. VITAL SIGNS — an rPPG lane (heart + breathing from the
+      face's micro color changes). WIRED-PENDING; the stored-sample
+      waveform stats are real math over a recorded sample, and the
+      card carries the law in plain words: WELLNESS SIGNAL, NOT A
+      DIAGNOSIS.
+   5. GUARDIAN WATCH — fall + drowsiness lanes, WIRED-PENDING,
+      with the reference false-alarm honesty printed ON the card
+      (~23% on the standard dataset — sitting on the floor fools
+      it) and PERCLOS explained in plain words (the share of a
+      minute the eyes stay almost shut; drowsy at 15% or more).
+   6. CAT PAIN CHECK — the Feline Grimace Scale's five action
+      units, listed and explained. Lane PENDING-TRAINING: the
+      scorer needs its own training run on the vet dataset, so
+      ICU never scores a cat today — score stays null, always.
+
+   The engine-side twin lives in runner/icu5_stub.py. This block
+   makes ZERO network calls; the engine gate stays FALSE until
+   the Dec 17 supervised session — same discipline as t59–t61.
+   DESIGN: standing J Chrome components only; new CSS scoped icu5_.
+   ===================================================================== */
+const I18N_ICU5 = {
+  en: { icu5_title: "ICU v5 — SENSES",
+    icu5_aac_t: "AAC Communicator — a voice for people who cannot speak",
+    icu5_aac_d: "Big tiles, chosen by eyes or by blink. ICU speaks the tile out loud. Gaze-dwell and blink-select math is live in the app; the live camera gaze starts Dec 17.",
+    icu5_aac_wired: "WIRED — selection math + voice live · live camera gaze Dec 17",
+    icu5_aac_yes: "YES", icu5_aac_no: "NO", icu5_aac_hungry: "HUNGRY", icu5_aac_bathroom: "BATHROOM",
+    icu5_aac_pain: "PAIN", icu5_aac_help: "HELP", icu5_aac_more: "MORE", icu5_aac_stop: "STOP",
+    icu5_aac_dwell: "Gaze dwell (fed test values): hold {ms} ms on a tile → it selects. Sample run selected: {tile}",
+    icu5_aac_blink: "Blink-select on a scanning focus (fed test values): focus steps every {ms} ms, a blink picks the focused tile. Sample blinks picked: {tiles}",
+    icu5_aac_add_ph: "New tile word (e.g. WATER)",
+    icu5_aac_add: "ADD TILE",
+    icu5_aac_spoke: "ICU said: {tile}",
+    icu5_sign_t: "Sign Reader — ASL + Libras",
+    icu5_sign_d: "Fingerspelling chart and a starter vocabulary today. The sign classifier is WIRED-PENDING — its training is a GPU-session job, so ICU does not claim to read signs live yet.",
+    icu5_sign_lane: "WIRED-PENDING — classifier training = GPU session",
+    icu5_sign_chart: "ASL fingerspelling (A–Z)",
+    icu5_sign_asl: "Starter signs — ASL",
+    icu5_sign_libras: "Starter signs — Libras",
+    icu5_sign_honesty: "RESEARCH numbers (published, not our test): ~96% on clean fingerspelling tests — but only ~50% on a real webcam with a signer the model never saw. Full sentences are still research. ICU prints both numbers, always.",
+    icu5_ocr_t: "Everyday OCR pack — receipts, labels, meters, plates",
+    icu5_ocr_d: "The v4 OCR pipe aimed at daily life, proven on stored samples with real parsing math. The live OCR engine lands Dec 17.",
+    icu5_ocr_lane: "WIRED-PENDING — parsing proven on samples · engine Dec 17",
+    icu5_ocr_sample: "RECORDED SAMPLE — stored text, real parsing, $0",
+    icu5_ocr_receipt: "Receipt", icu5_ocr_label: "Product label", icu5_ocr_expiry: "Expiry date",
+    icu5_ocr_meter: "Meter", icu5_ocr_plate: "License plate", icu5_ocr_card: "Business card", icu5_ocr_qr: "QR code",
+    icu5_ocr_vendor: "Vendor", icu5_ocr_date: "Date", icu5_ocr_total: "Total",
+    icu5_ocr_expiry_line: "Expires {exp} — {n} months from Dec 2026",
+    icu5_vitals_t: "Vital Signs — heart + breathing from the face (rPPG)",
+    icu5_vitals_d: "The camera watches micro color changes in the skin. Lane WIRED-PENDING; the numbers below are a recorded sample's real stats.",
+    icu5_vitals_lane: "WIRED-PENDING — engine Dec 17",
+    icu5_vitals_law: "WELLNESS SIGNAL, NOT A DIAGNOSIS — ICU never calls this a medical reading.",
+    icu5_vitals_sample: "RECORDED SAMPLE — stored waveform, real stats, $0",
+    icu5_vitals_hr: "Heart rate avg {avg} bpm (min {min} · max {max})",
+    icu5_vitals_br: "Breathing avg {avg} /min",
+    icu5_guard_t: "Guardian Watch — falls + drowsiness",
+    icu5_guard_d: "Pose + eyelid watching for the people you love. Both lanes WIRED-PENDING — and the false-alarm truth is printed right here, not hidden.",
+    icu5_guard_lane: "WIRED-PENDING — pose engine Dec 17",
+    icu5_guard_fall: "Fall watch",
+    icu5_guard_fall_d: "Reference builds catch ~93% of falls but cry wolf ~23% of the time on the standard dataset — sitting on the floor or lying on a bed fools them. An alert aid, never a certified safety device.",
+    icu5_guard_drow: "Drowsiness watch",
+    icu5_guard_perclos: "PERCLOS in plain words: the share of a minute your eyes stay almost shut. At 15% or more, you are drowsy. Sample: {closed} of {total} frames shut = {pct}% → {verdict}",
+    icu5_guard_drowsy: "DROWSY — alert", icu5_guard_alert_ok: "alert, OK",
+    icu5_cat_t: "Cat Pain Check — Feline Grimace Scale",
+    icu5_cat_d: "Vets score five face signals to spot pain in cats. The automated scorer needs its own training run on the vet dataset first — so today ICU lists the signals and scores NOTHING.",
+    icu5_cat_lane: "PENDING-TRAINING — never scored live yet",
+    icu5_cat_units: "The five action units",
+    icu5_cat_noscore: "Score today: none — ICU will not guess a cat's pain before the scorer is trained and tested.",
+    icu5_sys5_t: "ICU v5 lanes",
+  },
+  es: { icu5_title: "ICU v5 — SENTIDOS",
+    icu5_aac_t: "Comunicador AAC — una voz para quien no puede hablar",
+    icu5_aac_d: "Botones grandes, elegidos con los ojos o con un parpadeo. ICU dice el botón en voz alta. La matemática de selección está en vivo en la app; la mirada por cámara en vivo llega el 17 de dic.",
+    icu5_aac_wired: "CONECTADO — selección + voz en vivo · mirada por cámara 17 de dic",
+    icu5_aac_yes: "SÍ", icu5_aac_no: "NO", icu5_aac_hungry: "HAMBRE", icu5_aac_bathroom: "BAÑO",
+    icu5_aac_pain: "DOLOR", icu5_aac_help: "AYUDA", icu5_aac_more: "MÁS", icu5_aac_stop: "PARAR",
+    icu5_aac_dwell: "Mirada fija (valores de prueba): mantén {ms} ms en un botón → se elige. La muestra eligió: {tile}",
+    icu5_aac_blink: "Parpadeo en foco móvil (valores de prueba): el foco avanza cada {ms} ms, un parpadeo elige el botón enfocado. La muestra eligió: {tiles}",
+    icu5_aac_add_ph: "Palabra nueva (ej. AGUA)",
+    icu5_aac_add: "AÑADIR",
+    icu5_aac_spoke: "ICU dijo: {tile}",
+    icu5_sign_t: "Lector de señas — ASL + Libras",
+    icu5_sign_d: "Alfabeto manual y un vocabulario inicial hoy. El clasificador está CONECTADO-PENDIENTE — su entrenamiento es trabajo de GPU, así que ICU aún no dice leer señas en vivo.",
+    icu5_sign_lane: "CONECTADO-PENDIENTE — entrenamiento = sesión GPU",
+    icu5_sign_chart: "Alfabeto manual ASL (A–Z)",
+    icu5_sign_asl: "Señas iniciales — ASL",
+    icu5_sign_libras: "Señas iniciales — Libras",
+    icu5_sign_honesty: "Números de INVESTIGACIÓN (publicados, no nuestra prueba): ~96% en pruebas limpias de deletreo — pero solo ~50% con cámara real y un señante nuevo. Las frases completas siguen siendo investigación. ICU muestra ambos números, siempre.",
+    icu5_ocr_t: "OCR diario — recibos, etiquetas, medidores, placas",
+    icu5_ocr_d: "El tubo OCR de v4 apuntado a la vida diaria, probado en muestras guardadas con matemática real. El motor OCR en vivo llega el 17 de dic.",
+    icu5_ocr_lane: "CONECTADO-PENDIENTE — análisis probado en muestras · motor 17 de dic",
+    icu5_ocr_sample: "MUESTRA GRABADA — texto guardado, análisis real, $0",
+    icu5_ocr_receipt: "Recibo", icu5_ocr_label: "Etiqueta", icu5_ocr_expiry: "Vencimiento",
+    icu5_ocr_meter: "Medidor", icu5_ocr_plate: "Placa", icu5_ocr_card: "Tarjeta", icu5_ocr_qr: "Código QR",
+    icu5_ocr_vendor: "Negocio", icu5_ocr_date: "Fecha", icu5_ocr_total: "Total",
+    icu5_ocr_expiry_line: "Vence {exp} — {n} meses desde dic 2026",
+    icu5_vitals_t: "Signos vitales — corazón + respiración desde el rostro (rPPG)",
+    icu5_vitals_d: "La cámara mira micro cambios de color en la piel. Vía CONECTADO-PENDIENTE; los números son estadísticas reales de una muestra grabada.",
+    icu5_vitals_lane: "CONECTADO-PENDIENTE — motor 17 de dic",
+    icu5_vitals_law: "SEÑAL DE BIENESTAR, NO UN DIAGNÓSTICO — ICU nunca llama a esto una lectura médica.",
+    icu5_vitals_sample: "MUESTRA GRABADA — onda guardada, estadísticas reales, $0",
+    icu5_vitals_hr: "Corazón prom {avg} bpm (mín {min} · máx {max})",
+    icu5_vitals_br: "Respiración prom {avg} /min",
+    icu5_guard_t: "Guardián — caídas + somnolencia",
+    icu5_guard_d: "Postura + párpados vigilando a los tuyos. Ambas vías CONECTADO-PENDIENTE — y la verdad de las falsas alarmas está impresa aquí, no escondida.",
+    icu5_guard_lane: "CONECTADO-PENDIENTE — motor de postura 17 de dic",
+    icu5_guard_fall: "Vigía de caídas",
+    icu5_guard_fall_d: "Los sistemas de referencia detectan ~93% de las caídas pero se equivocan ~23% de las veces en el dataset estándar — sentarse en el piso los engaña. Una ayuda de alerta, nunca un dispositivo de seguridad certificado.",
+    icu5_guard_drow: "Vigía de somnolencia",
+    icu5_guard_perclos: "PERCLOS en palabras simples: la parte de un minuto con los ojos casi cerrados. Con 15% o más, hay somnolencia. Muestra: {closed} de {total} cuadros cerrados = {pct}% → {verdict}",
+    icu5_guard_drowsy: "SOMNOLENCIA — alerta", icu5_guard_alert_ok: "alerta, bien",
+    icu5_cat_t: "Dolor en gatos — Escala de Muecas Felina",
+    icu5_cat_d: "Los veterinarios miran cinco señales del rostro para detectar dolor en gatos. El evaluador automático necesita su propio entrenamiento con el dataset veterinario — hoy ICU lista las señales y NO evalúa nada.",
+    icu5_cat_lane: "PENDIENTE-ENTRENAMIENTO — nunca evaluado en vivo aún",
+    icu5_cat_units: "Las cinco unidades de acción",
+    icu5_cat_noscore: "Evaluación hoy: ninguna — ICU no adivinará el dolor de un gato antes de entrenar y probar el evaluador.",
+    icu5_sys5_t: "Vías ICU v5",
+  },
+  pt: { icu5_title: "ICU v5 — SENTIDOS",
+    icu5_aac_t: "Comunicador AAC — uma voz para quem não pode falar",
+    icu5_aac_d: "Botões grandes, escolhidos com os olhos ou com uma piscada. O ICU fala o botão em voz alta. A matemática de seleção está ao vivo no app; o olhar pela câmera ao vivo chega em 17 de dez.",
+    icu5_aac_wired: "LIGADO — seleção + voz ao vivo · olhar pela câmera 17 de dez",
+    icu5_aac_yes: "SIM", icu5_aac_no: "NÃO", icu5_aac_hungry: "FOME", icu5_aac_bathroom: "BANHEIRO",
+    icu5_aac_pain: "DOR", icu5_aac_help: "AJUDA", icu5_aac_more: "MAIS", icu5_aac_stop: "PARAR",
+    icu5_aac_dwell: "Olhar fixo (valores de teste): segure {ms} ms num botão → ele é escolhido. A amostra escolheu: {tile}",
+    icu5_aac_blink: "Piscada em foco móvel (valores de teste): o foco anda a cada {ms} ms, uma piscada escolhe o botão focado. A amostra escolheu: {tiles}",
+    icu5_aac_add_ph: "Palavra nova (ex. ÁGUA)",
+    icu5_aac_add: "ADICIONAR",
+    icu5_aac_spoke: "ICU disse: {tile}",
+    icu5_sign_t: "Leitor de sinais — ASL + Libras",
+    icu5_sign_d: "Alfabeto manual e um vocabulário inicial hoje. O classificador está LIGADO-PENDENTE — o treino dele é trabalho de GPU, então o ICU ainda não diz ler sinais ao vivo.",
+    icu5_sign_lane: "LIGADO-PENDENTE — treino = sessão GPU",
+    icu5_sign_chart: "Alfabeto manual ASL (A–Z)",
+    icu5_sign_asl: "Sinais iniciais — ASL",
+    icu5_sign_libras: "Sinais iniciais — Libras",
+    icu5_sign_honesty: "Números de PESQUISA (publicados, não nosso teste): ~96% em testes limpos de datilologia — mas só ~50% com webcam real e um sinalizante novo. Frases completas ainda são pesquisa. O ICU mostra os dois números, sempre.",
+    icu5_ocr_t: "OCR do dia a dia — recibos, rótulos, medidores, placas",
+    icu5_ocr_d: "O tubo OCR da v4 mirado na vida diária, provado em amostras guardadas com matemática real. O motor OCR ao vivo chega em 17 de dez.",
+    icu5_ocr_lane: "LIGADO-PENDENTE — análise provada em amostras · motor 17 de dez",
+    icu5_ocr_sample: "AMOSTRA GRAVADA — texto guardado, análise real, $0",
+    icu5_ocr_receipt: "Recibo", icu5_ocr_label: "Rótulo", icu5_ocr_expiry: "Validade",
+    icu5_ocr_meter: "Medidor", icu5_ocr_plate: "Placa", icu5_ocr_card: "Cartão", icu5_ocr_qr: "QR code",
+    icu5_ocr_vendor: "Loja", icu5_ocr_date: "Data", icu5_ocr_total: "Total",
+    icu5_ocr_expiry_line: "Vence {exp} — {n} meses a partir de dez 2026",
+    icu5_vitals_t: "Sinais vitais — coração + respiração pelo rosto (rPPG)",
+    icu5_vitals_d: "A câmera observa micro mudanças de cor na pele. Via LIGADO-PENDENTE; os números são estatísticas reais de uma amostra gravada.",
+    icu5_vitals_lane: "LIGADO-PENDENTE — motor 17 de dez",
+    icu5_vitals_law: "SINAL DE BEM-ESTAR, NÃO É DIAGNÓSTICO — o ICU nunca chama isto de leitura médica.",
+    icu5_vitals_sample: "AMOSTRA GRAVADA — onda guardada, estatísticas reais, $0",
+    icu5_vitals_hr: "Coração méd {avg} bpm (mín {min} · máx {max})",
+    icu5_vitals_br: "Respiração méd {avg} /min",
+    icu5_guard_t: "Guardião — quedas + sonolência",
+    icu5_guard_d: "Postura + pálpebras vigiando os seus. As duas vias LIGADO-PENDENTE — e a verdade dos falsos alarmes está impressa aqui, não escondida.",
+    icu5_guard_lane: "LIGADO-PENDENTE — motor de postura 17 de dez",
+    icu5_guard_fall: "Vigia de quedas",
+    icu5_guard_fall_d: "Os sistemas de referência pegam ~93% das quedas mas erram ~23% das vezes no dataset padrão — sentar no chão os engana. Uma ajuda de alerta, nunca um aparelho de segurança certificado.",
+    icu5_guard_drow: "Vigia de sonolência",
+    icu5_guard_perclos: "PERCLOS em palavras simples: a parte de um minuto com os olhos quase fechados. Com 15% ou mais, há sonolência. Amostra: {closed} de {total} quadros fechados = {pct}% → {verdict}",
+    icu5_guard_drowsy: "SONOLÊNCIA — alerta", icu5_guard_alert_ok: "alerta, bem",
+    icu5_cat_t: "Dor em gatos — Escala de Careta Felina",
+    icu5_cat_d: "Veterinários olham cinco sinais do rosto para detectar dor em gatos. O avaliador automático precisa do seu próprio treino no dataset veterinário — hoje o ICU lista os sinais e NÃO avalia nada.",
+    icu5_cat_lane: "PENDENTE-TREINO — nunca avaliado ao vivo ainda",
+    icu5_cat_units: "As cinco unidades de ação",
+    icu5_cat_noscore: "Avaliação hoje: nenhuma — o ICU não vai adivinhar a dor de um gato antes de treinar e testar o avaliador.",
+    icu5_sys5_t: "Vias ICU v5",
+  },
+};
+for (const L of Object.keys(I18N_ICU5)) { if (I18N[L]) Object.assign(I18N[L], I18N_ICU5[L]); }
+
+/* ---- AAC COMMUNICATOR — real selection math -------------------------
+   Dwell: gaze samples [{tile, t}] — the first tile whose CONTINUOUS
+   run reaches dwellMs is selected. Blink-select: a scanning focus
+   steps one tile every scanMs; a blink at time t selects the tile
+   focused at t. Both are pure functions of fed values — the suite
+   feeds them; Dec 17 feeds them from the live camera instead. */
+const ICU5_AAC_BASE = ["yes", "no", "hungry", "bathroom", "pain", "help", "more", "stop"];
+const ICU5_AAC_DWELL_MS = 1200, ICU5_AAC_SCAN_MS = 1500;
+const icu5CustomTiles = () => icu2Store.get("ad_icu5_tiles", []);
+function icu5AacTiles() {
+  return ICU5_AAC_BASE.map(id => ({ id, custom: false }))
+    .concat(icu5CustomTiles().map((c, i) => ({ id: "custom" + i, label: c.label, custom: true })));
+}
+function icu5AacLabel(tile) {
+  if (!tile) return "";
+  return tile.custom ? tile.label : t("icu5_aac_" + tile.id);
+}
+function icu5DwellSelect(samples, dwellMs) {
+  const need = dwellMs || ICU5_AAC_DWELL_MS;
+  const ss = (samples || []).slice().sort((a, b) => a.t - b.t);
+  let runTile = null, runStart = 0, best = { tile: null, ms: 0 };
+  for (const s of ss) {
+    if (s.tile !== runTile) { runTile = s.tile; runStart = s.t; }
+    const held = s.t - runStart;
+    if (runTile && held > best.ms) best = { tile: runTile, ms: held };
+    if (runTile && held >= need) return { selected: runTile, atMs: s.t, heldMs: held, dwellMs: need, network: 0, cost: 0 };
+  }
+  return { selected: null, progress: best, dwellMs: need, network: 0, cost: 0 };
+}
+function icu5BlinkSelect(blinkTimes, tiles, scanMs) {
+  const step = scanMs || ICU5_AAC_SCAN_MS;
+  const list = (tiles && tiles.length) ? tiles : icu5AacTiles();
+  const picked = (blinkTimes || []).map(bt => {
+    const idx = Math.floor(bt / step) % list.length;
+    return { atMs: bt, index: idx, tile: list[idx] };
+  });
+  return { picked, scanMs: step, network: 0, cost: 0 };
+}
+const ICU5_AAC_DWELL_SAMPLE = [
+  { tile: "no", t: 0 }, { tile: "no", t: 300 }, { tile: "pain", t: 450 },
+  { tile: "pain", t: 800 }, { tile: "pain", t: 1200 }, { tile: "pain", t: 1650 },
+];
+const ICU5_AAC_BLINK_SAMPLE = [100, 3400];
+function icu5AacSpeak(tileId) {
+  const tile = icu5AacTiles().find(x => x.id === tileId);
+  if (!tile) return { spoken: null, network: 0, cost: 0 };
+  const label = icu5AacLabel(tile);
+  icu2Store.set("ad_icu5_aac_last", { tile: tileId, label, ts: Date.now() });
+  icu2Log("icu5 AAC spoke: " + label);
+  try { ezSpeak(label); } catch { /* device voice unavailable — the tile still shows */ }
+  return { spoken: label, via: "ezSpeak", network: 0, cost: 0 };
+}
+function icu5AacAddTile(label) {
+  const lab = String(label || "").trim().toUpperCase().slice(0, 24);
+  if (!lab) return null;
+  const list = icu5CustomTiles();
+  if (list.some(c => c.label === lab)) return null;
+  list.push({ label: lab, ts: Date.now() });
+  icu2Store.set("ad_icu5_tiles", list.slice(0, 12));
+  icu2Log("icu5 AAC custom tile added: " + lab);
+  return lab;
+}
+function icu5AacDeleteTile(index) {
+  const list = icu5CustomTiles();
+  const gone = list[index];
+  if (!gone) return null;
+  list.splice(index, 1);
+  icu2Store.set("ad_icu5_tiles", list);
+  icu5State.undo = { label: gone.label, fn: () => { const l = icu5CustomTiles(); l.splice(index, 0, gone); icu2Store.set("ad_icu5_tiles", l); } };
+  icu2Log("icu5 AAC custom tile removed: " + gone.label + " (UNDO offered)");
+  return gone;
+}
+
+/* ---- SIGN READER — chart + starter vocab, classifier pending ------- */
+const ICU5_ASL_CHART = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+const ICU5_SIGNS_ASL = ["HELLO", "THANK YOU", "PLEASE", "YES", "NO", "HELP", "MORE", "FINISHED", "PAIN", "WATER"];
+const ICU5_SIGNS_LIBRAS = ["OLÁ", "OBRIGADO", "POR FAVOR", "SIM", "NÃO", "AJUDA", "MAIS", "ACABOU", "DOR", "ÁGUA"];
+const ICU5_SIGN_LANE = { state: "wired_pending_training", engine: "sign classifier slot (MediaPipe landmarks + trained head)",
+  research: { cleanPct: 96, realWebcamNewSignerPct: 50, source: "published research, labeled research — not an ICU measurement" } };
+function icu5SignRead() {
+  /* The classifier is NOT trained. ICU returns its honest state and
+     never a reading. */
+  return { status: "pending_training", reading: null, lane: ICU5_SIGN_LANE, network: 0, cost: 0 };
+}
+
+/* ---- EVERYDAY OCR — stored samples, real parsing math -------------- */
+const ICU5_RECEIPT_TEXT = "MAISON ECLAT SALON\n2026-12-10\nKERATIN TREATMENT .... $180.00\nSHAMPOO .... $24.50\nTOTAL $204.50\nVISA ****4242";
+function icu5ReceiptParse(text) {
+  const lines = String(text || "").split("\n").map(s => s.trim()).filter(Boolean);
+  const vendor = lines.length ? lines[0] : "";
+  const dm = String(text || "").match(/\b(\d{4}-\d{2}-\d{2})\b/);
+  const tm = String(text || "").match(/TOTAL\s*\$?\s*([\d]+[.,]\d{2})/i);
+  return { vendor, date: dm ? dm[1] : null,
+    total: tm ? parseFloat(tm[1].replace(",", ".")) : null, currency: "USD",
+    shape: "easybeautyai-expense", source: "stored-sample", network: 0, cost: 0 };
+}
+function icu5ExpiryParse(text, nowISO) {
+  const m = String(text || "").match(/(\d{2})\/(\d{4})/);
+  if (!m) return { expiry: null, monthsLeft: null, network: 0, cost: 0 };
+  const exp = m[2] + "-" + m[1];
+  const now = new Date((nowISO || "2026-12-16") + "T00:00:00");
+  const monthsLeft = (parseInt(m[2], 10) - now.getFullYear()) * 12 + (parseInt(m[1], 10) - (now.getMonth() + 1));
+  return { expiry: exp, monthsLeft, network: 0, cost: 0 };
+}
+const ICU5_OCR_SAMPLES = {
+  receipt: { text: ICU5_RECEIPT_TEXT },
+  label: { text: "KERATIN COMPLEX SHAMPOO — INGREDIENTS: AQUA, KERATIN, ARGAN OIL — 250 ML" },
+  expiry: { text: "EXP 08/2027 LOT K2214" },
+  meter: { text: "METER 004512 · KWH READING 12847" },
+  plate: { text: "FL ABC-1234" },
+  card: { text: "RODRIGO SILVA — EASYBEAUTYAI — COCONUT CREEK FL" },
+  qr: { text: "https://easybeautyai.com (decoded payload, stored sample)" },
+};
+function icu5MeterParse(text) {
+  const m = String(text || "").match(/READING\s+(\d+)/i);
+  return { reading: m ? parseInt(m[1], 10) : null, unit: "kWh", network: 0, cost: 0 };
+}
+function icu5PlateParse(text) {
+  const m = String(text || "").match(/\b([A-Z]{2})\s+([A-Z]{3}-\d{4})\b/);
+  return { state: m ? m[1] : null, plate: m ? m[2] : null, network: 0, cost: 0 };
+}
+
+/* ---- VITAL SIGNS — rPPG lane, stored-sample stats ------------------- */
+const ICU5_RPPG_SAMPLE = { hr: [72, 73, 72, 74, 73, 72, 73], breath: [14, 14, 15, 14], source: "stored-sample" };
+const ICU5_RPPG_LANE = { state: "wired_pending", engine: "rPPG slot (POS/CHROM classical, deep models = GPU session)", diagnosis: false };
+function icu5RppgStats(sample) {
+  const s = sample || ICU5_RPPG_SAMPLE;
+  const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+  return { hrAvg: avg(s.hr), hrMin: Math.min.apply(null, s.hr), hrMax: Math.max.apply(null, s.hr),
+    breathAvg: avg(s.breath), lane: ICU5_RPPG_LANE, source: s.source, network: 0, cost: 0 };
+}
+
+/* ---- GUARDIAN WATCH — falls + PERCLOS, honesty printed -------------- */
+const ICU5_GUARDIAN = {
+  fall: { state: "wired_pending", sensitivityPct: 93, falseAlarmPct: 23, certified: false },
+  drowsy: { state: "wired_pending", perclosThreshold: 0.15 },
+};
+function icu5Perclos(closedFrames, totalFrames) {
+  const total = totalFrames || 0, closed = closedFrames || 0;
+  if (!total) return { ratio: null, pct: null, drowsy: false, network: 0, cost: 0 };
+  const ratio = closed / total;
+  return { ratio, pct: Math.round(ratio * 100), drowsy: ratio >= ICU5_GUARDIAN.drowsy.perclosThreshold, network: 0, cost: 0 };
+}
+
+/* ---- CAT PAIN — Feline Grimace Scale, never scored yet -------------- */
+const ICU5_FGS_UNITS = ["Ear position", "Orbital tightening (eyes squinting)", "Muzzle tension", "Whiskers change", "Head position"];
+const ICU5_CAT_LANE = { state: "pending_training", engine: "FGS scorer slot (landmarks + trained head, vet dataset)" };
+function icu5CatPain() {
+  /* No trained scorer exists yet, so the score is null — forever,
+     until the training run happens and is tested. */
+  return { status: "pending_training", score: null, units: ICU5_FGS_UNITS.slice(), lane: ICU5_CAT_LANE, network: 0, cost: 0 };
+}
+
+/* ---- state ------------------------------------------------------------ */
+const icu5State = { undo: null };
+
+/* ---- THE v5 SECTION ---------------------------------------------------- */
+function icu5Render() {
+  const host = document.getElementById("icu2-mount");
+  if (!host) return;
+  let m = document.getElementById("icu5-mount");
+  if (!m) { m = document.createElement("div"); m.id = "icu5-mount"; host.appendChild(m); }
+  const tiles = icu5AacTiles();
+  const dwell = icu5DwellSelect(ICU5_AAC_DWELL_SAMPLE);
+  const dwellTile = dwell.selected ? (icu5AacTiles().find(x => x.id === dwell.selected) || { id: dwell.selected }) : null;
+  const blink = icu5BlinkSelect(ICU5_AAC_BLINK_SAMPLE, tiles);
+  const receipt = icu5ReceiptParse(ICU5_RECEIPT_TEXT);
+  const expiry = icu5ExpiryParse(ICU5_OCR_SAMPLES.expiry.text, "2026-12-16");
+  const meter = icu5MeterParse(ICU5_OCR_SAMPLES.meter.text);
+  const plate = icu5PlateParse(ICU5_OCR_SAMPLES.plate.text);
+  const vit = icu5RppgStats();
+  const perc = icu5Perclos(18, 100);
+  const last = icu2Store.get("ad_icu5_aac_last", null);
+  m.innerHTML = `
+  <div class="card icu2-card">
+    <h2 class="wl1-h">${ic("eye")} ${esc(t("icu5_title"))}</h2>
+
+    <p class="ba-lbl">${esc(t("icu5_aac_t"))}</p>
+    <p class="hint">${esc(t("icu5_aac_d"))}</p>
+    <p><span class="badge gold">${esc(t("icu5_aac_wired"))}</span></p>
+    <div class="icu5-aac-grid">
+      ${tiles.map(tile => `<button type="button" class="btn ${tile.custom ? "btn-ghost" : "btn-gold"} icu5-aac-tile" data-icu5-aac="${tile.id}">${esc(icu5AacLabel(tile))}</button>`).join("")}
+    </div>
+    ${last ? `<p class="hint" id="icu5-aac-last">${esc(t("icu5_aac_spoke").replace("{tile}", last.label))}</p>` : `<p class="hint" id="icu5-aac-last"></p>`}
+    <p class="meta">${esc(t("icu5_aac_dwell").replace("{ms}", ICU5_AAC_DWELL_MS).replace("{tile}", dwellTile ? icu5AacLabel(dwellTile) : "—"))}</p>
+    <p class="meta">${esc(t("icu5_aac_blink").replace("{ms}", ICU5_AAC_SCAN_MS).replace("{tiles}", blink.picked.map(p => icu5AacLabel(p.tile)).join(" · ")))}</p>
+    <div class="row gap wrap">
+      <input type="text" id="icu5-aac-new" placeholder="${esc(t("icu5_aac_add_ph"))}" />
+      <button type="button" class="btn btn-ghost small" id="icu5-aac-add">${esc(t("icu5_aac_add"))}</button>
+    </div>
+    ${icu5CustomTiles().map((c, i) => `<div class="icu3-sys-row"><div><strong>${esc(c.label)}</strong></div><button type="button" class="btn btn-ghost small" data-icu5-aac-del="${i}">✕</button></div>`).join("")}
+    ${icu5State.undo ? `<div class="row gap wrap"><span class="meta">${esc(icu5State.undo.label)}</span><button type="button" class="btn btn-ghost small" id="icu5-undo">${esc(t("icu2_undo") || "UNDO")}</button></div>` : ""}
+  </div>
+
+  <div class="card icu2-card">
+    <h2 class="wl1-h">${ic("eye")} ${esc(t("icu5_sign_t"))}</h2>
+    <p class="hint">${esc(t("icu5_sign_d"))}</p>
+    <p><span class="badge">${esc(t("icu5_sign_lane"))}</span></p>
+    <p class="ba-lbl">${esc(t("icu5_sign_chart"))}</p>
+    <div class="icu5-sign-chart">${ICU5_ASL_CHART.map(L => `<span class="icu5-sign-cell">${L}</span>`).join("")}</div>
+    <p class="ba-lbl">${esc(t("icu5_sign_asl"))}</p>
+    <p class="meta">${ICU5_SIGNS_ASL.map(esc).join(" · ")}</p>
+    <p class="ba-lbl">${esc(t("icu5_sign_libras"))}</p>
+    <p class="meta">${ICU5_SIGNS_LIBRAS.map(esc).join(" · ")}</p>
+    <p class="hint">${esc(t("icu5_sign_honesty"))}</p>
+  </div>
+
+  <div class="card icu2-card">
+    <h2 class="wl1-h">${ic("eye")} ${esc(t("icu5_ocr_t"))}</h2>
+    <p class="hint">${esc(t("icu5_ocr_d"))}</p>
+    <p><span class="badge">${esc(t("icu5_ocr_lane"))}</span> <span class="badge gold">${esc(t("icu5_ocr_sample"))}</span></p>
+    <div class="icu3-sys-row"><div><strong>${esc(t("icu5_ocr_receipt"))}</strong><p class="meta">${esc(t("icu5_ocr_vendor"))}: ${esc(receipt.vendor)} · ${esc(t("icu5_ocr_date"))}: ${esc(receipt.date)} · ${esc(t("icu5_ocr_total"))}: $${receipt.total.toFixed(2)}</p></div></div>
+    <div class="icu3-sys-row"><div><strong>${esc(t("icu5_ocr_label"))}</strong><p class="meta">${esc(ICU5_OCR_SAMPLES.label.text)}</p></div></div>
+    <div class="icu3-sys-row"><div><strong>${esc(t("icu5_ocr_expiry"))}</strong><p class="meta">${esc(t("icu5_ocr_expiry_line").replace("{exp}", expiry.expiry).replace("{n}", expiry.monthsLeft))}</p></div></div>
+    <div class="icu3-sys-row"><div><strong>${esc(t("icu5_ocr_meter"))}</strong><p class="meta">${meter.reading} ${esc(meter.unit)}</p></div></div>
+    <div class="icu3-sys-row"><div><strong>${esc(t("icu5_ocr_plate"))}</strong><p class="meta">${esc(plate.state)} ${esc(plate.plate)}</p></div></div>
+    <div class="icu3-sys-row"><div><strong>${esc(t("icu5_ocr_card"))}</strong><p class="meta">${esc(ICU5_OCR_SAMPLES.card.text)}</p></div></div>
+    <div class="icu3-sys-row"><div><strong>${esc(t("icu5_ocr_qr"))}</strong><p class="meta">${esc(ICU5_OCR_SAMPLES.qr.text)}</p></div></div>
+  </div>
+
+  <div class="card icu2-card">
+    <h2 class="wl1-h">${ic("eye")} ${esc(t("icu5_vitals_t"))}</h2>
+    <p class="hint">${esc(t("icu5_vitals_d"))}</p>
+    <p><span class="badge">${esc(t("icu5_vitals_lane"))}</span> <span class="badge gold">${esc(t("icu5_vitals_sample"))}</span></p>
+    <p class="meta">${esc(t("icu5_vitals_hr").replace("{avg}", Math.round(vit.hrAvg)).replace("{min}", vit.hrMin).replace("{max}", vit.hrMax))}</p>
+    <p class="meta">${esc(t("icu5_vitals_br").replace("{avg}", vit.breathAvg.toFixed(1)))}</p>
+    <p class="hint"><strong>${esc(t("icu5_vitals_law"))}</strong></p>
+  </div>
+
+  <div class="card icu2-card">
+    <h2 class="wl1-h">${ic("eye")} ${esc(t("icu5_guard_t"))}</h2>
+    <p class="hint">${esc(t("icu5_guard_d"))}</p>
+    <p><span class="badge">${esc(t("icu5_guard_lane"))}</span></p>
+    <p class="ba-lbl">${esc(t("icu5_guard_fall"))}</p>
+    <p class="meta">${esc(t("icu5_guard_fall_d"))}</p>
+    <p class="ba-lbl">${esc(t("icu5_guard_drow"))}</p>
+    <p class="meta" id="icu5-perclos-line">${esc(t("icu5_guard_perclos").replace("{closed}", 18).replace("{total}", 100).replace("{pct}", perc.pct).replace("{verdict}", t(perc.drowsy ? "icu5_guard_drowsy" : "icu5_guard_alert_ok")))}</p>
+  </div>
+
+  <div class="card icu2-card">
+    <h2 class="wl1-h">${ic("eye")} ${esc(t("icu5_cat_t"))}</h2>
+    <p class="hint">${esc(t("icu5_cat_d"))}</p>
+    <p><span class="badge">${esc(t("icu5_cat_lane"))}</span></p>
+    <p class="ba-lbl">${esc(t("icu5_cat_units"))}</p>
+    ${ICU5_FGS_UNITS.map(u => `<div class="icu3-sys-row"><div><strong>${esc(u)}</strong></div></div>`).join("")}
+    <p class="hint">${esc(t("icu5_cat_noscore"))}</p>
+  </div>
+
+  <div class="card icu2-card">
+    <h2 class="wl1-h">${esc(t("icu5_sys5_t"))}</h2>
+    <div class="icu3-sys-row"><div><strong>AAC Communicator</strong></div><span class="badge gold">${esc(t("icu5_aac_wired"))}</span></div>
+    <div class="icu3-sys-row"><div><strong>Sign Reader</strong></div><span class="badge">${esc(t("icu5_sign_lane"))}</span></div>
+    <div class="icu3-sys-row"><div><strong>Everyday OCR</strong></div><span class="badge">${esc(t("icu5_ocr_lane"))}</span></div>
+    <div class="icu3-sys-row"><div><strong>Vital Signs (rPPG)</strong></div><span class="badge">${esc(t("icu5_vitals_lane"))}</span></div>
+    <div class="icu3-sys-row"><div><strong>Guardian Watch</strong></div><span class="badge">${esc(t("icu5_guard_lane"))}</span></div>
+    <div class="icu3-sys-row"><div><strong>Cat Pain (FGS)</strong></div><span class="badge">${esc(t("icu5_cat_lane"))}</span></div>
+  </div>`;
+  icu5Wire(m);
+}
+function icu5Wire(m) {
+  const q = (s, r) => (r || m).querySelector(s), qa = (s, r) => Array.from((r || m).querySelectorAll(s));
+  qa("[data-icu5-aac]").forEach(b => b.addEventListener("click", () => { icu5AacSpeak(b.dataset.icu5Aac); icu2Render(); }));
+  const add = q("#icu5-aac-add");
+  if (add) add.addEventListener("click", () => {
+    const inp = q("#icu5-aac-new");
+    if (inp && icu5AacAddTile(inp.value)) icu2Render();
+  });
+  qa("[data-icu5-aac-del]").forEach(b => b.addEventListener("click", () => { icu5AacDeleteTile(parseInt(b.dataset.icu5AacDel, 10)); icu2Render(); }));
+  const undo = q("#icu5-undo");
+  if (undo) undo.addEventListener("click", () => { if (icu5State.undo) { icu5State.undo.fn(); icu5State.undo = null; icu2Render(); } });
+}
+
+/* ride the standing render chain (icu2 -> icu3 -> icu4 -> icu5) */
+const _icu5Render0 = icu2Render;
+icu2Render = function () { _icu5Render0(); icu5Render(); };
+
+window.icu5DwellSelect = icu5DwellSelect;
+window.icu5BlinkSelect = icu5BlinkSelect;
+window.icu5AacTiles = icu5AacTiles;
+window.icu5AacSpeak = icu5AacSpeak;
+window.icu5AacAddTile = icu5AacAddTile;
+window.icu5AacDeleteTile = icu5AacDeleteTile;
+window.icu5SignRead = icu5SignRead;
+window.icu5ReceiptParse = icu5ReceiptParse;
+window.icu5ExpiryParse = icu5ExpiryParse;
+window.icu5MeterParse = icu5MeterParse;
+window.icu5PlateParse = icu5PlateParse;
+window.icu5RppgStats = icu5RppgStats;
+window.icu5Perclos = icu5Perclos;
+window.icu5CatPain = icu5CatPain;
+window.ICU5_ASL_CHART = ICU5_ASL_CHART;
+window.ICU5_SIGNS_ASL = ICU5_SIGNS_ASL;
+window.ICU5_SIGNS_LIBRAS = ICU5_SIGNS_LIBRAS;
+window.ICU5_FGS_UNITS = ICU5_FGS_UNITS;
+window.ICU5_GUARDIAN = ICU5_GUARDIAN;
+window.ICU5_SIGN_LANE = ICU5_SIGN_LANE;
+window.icu5State = icu5State;
