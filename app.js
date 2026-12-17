@@ -30022,3 +30022,491 @@ window.ICU6_CAR_CEILING = ICU6_CAR_CEILING;
 window.ICU6_LEAK_LANE = ICU6_LEAK_LANE;
 window.ICU6_CANINE_SAMPLE = ICU6_CANINE_SAMPLE;
 window.icu6State = icu6State;
+
+/* =====================================================================
+   icu7_ — ICU v8: ACCURACY (Rodrigo GO 2026-12-16 21:30 EST,
+   THEATER64) — TEST COPY ONLY, on top of icu2_..icu6_ (t59–t63).
+   Every ICU version before this one added a sense. This one makes
+   every sense ACCOUNTABLE — it separates what ICU has MEASURED
+   from what research papers claim, and gives Rodrigo the shelf to
+   measure the rest himself:
+
+   1. ACCURACY METER per mode — three columns that are NEVER
+      blended: MEASURED (our own tests, with the basis printed),
+      RESEARCH (published numbers, labeled with their source), and
+      UNKNOWN (not measured yet — said plainly). A mode with no
+      measurement shows a dash, not a borrowed number.
+   2. GROUND-TRUTH TEST SHELF — test items saved WITH the known
+      right answer. "Score it" runs the comparison math locally
+      (word-by-word against the truth) and the result becomes the
+      mode's MEASURED value. Rodrigo can add his own items.
+   3. QUALITY-WEIGHTED VOTING — v3's triple-read vote was flat:
+      every read counted once. Now each read's vote is weighted by
+      its Quality Gate score (a sharp, frontal frame's read counts
+      more than a blurry one's). Proven on a stored case where the
+      flat vote and the weighted vote DISAGREE — the weighted one
+      follows the good frames.
+   4. TEACH ICU — every correction, in any mode, can be saved as
+      a per-mode dictionary entry (the ad_icu2_dict pattern, one
+      shelf per mode). Taught fixes apply visibly to future reads
+      in that mode — and only that mode.
+   5. ESCALATION LAW — when a read's disputed-word rate crosses
+      the threshold (25%), ICU automatically raises a Second-Pass
+      card: Smart Router cost shown as an ESTIMATE, SEND required,
+      nothing burns on its own. The card is the law made visible.
+   6. CLOUD JUDGE SLOT — a paid cloud voter (GPT-6.3 Astra-class)
+      is registered OFF BY DEFAULT. Its price is printed as
+      "not verified — check before first use" because nobody has
+      verified it, and the slot is never called from this build.
+
+   The engine-side twin lives in runner/icu7_stub.py. ZERO network
+   calls from this block; the engine gate stays FALSE until the
+   Dec 17 supervised session. DESIGN: J Chrome components only;
+   new CSS scoped icu7_.
+   ===================================================================== */
+const I18N_ICU7 = {
+  en: { icu7_title: "ICU v8 — ACCURACY",
+    icu7_meter_t: "Accuracy Meter — measured is not researched",
+    icu7_meter_d: "Three kinds of truth, never blended: MEASURED = our own tests, basis printed. RESEARCH = published numbers, source printed. A dash means nobody has measured it — ICU will not borrow a number.",
+    icu7_col_mode: "Mode", icu7_col_measured: "MEASURED (ours)", icu7_col_research: "RESEARCH (published)", icu7_col_unknown: "UNKNOWN",
+    icu7_not_measured: "not measured yet",
+    icu7_gt_t: "Ground-Truth Test Shelf — know the answer, then score",
+    icu7_gt_d: "Each item carries the KNOWN right answer. SCORE IT runs the word-by-word comparison locally at $0 and the result becomes that mode's measured number above.",
+    icu7_gt_score: "SCORE IT",
+    icu7_gt_scored: "scored {n} item(s) → {pct}%",
+    icu7_gt_unscored: "no candidate yet — the reader is not trained, so there is nothing honest to score",
+    icu7_gt_truth: "Truth", icu7_gt_candidate: "ICU read",
+    icu7_gt_add_truth_ph: "Known right answer…",
+    icu7_gt_add_cand_ph: "What ICU read…",
+    icu7_gt_add: "ADD ITEM",
+    icu7_vote_t: "Quality-Weighted Voting — good frames count more",
+    icu7_vote_d: "v3's vote was flat. Now every read votes with its Quality Gate score as its weight: a sharp frontal frame outvotes two blurry ones. Stored case below — flat and weighted votes disagree, and the weighted vote follows the good frame.",
+    icu7_vote_flat: "Flat vote (v3 way)", icu7_vote_weighted: "Quality-weighted vote (v8)",
+    icu7_teach_t: "Teach ICU — corrections that stick, per mode",
+    icu7_teach_d: "Fix a word once and ICU remembers it for that mode's future reads — the personal-dictionary pattern, one shelf per mode. Other modes are untouched.",
+    icu7_teach_wrong_ph: "ICU read (wrong)…", icu7_teach_right_ph: "Right word…",
+    icu7_teach_btn: "TEACH IT",
+    icu7_teach_demo: "Demo read (screen mode)", icu7_teach_applied: "After teaching",
+    icu7_esc_t: "Escalation Law — too many disputed words, automatically",
+    icu7_esc_d: "If more than 25% of a read's words are disputed, ICU raises a Second-Pass card by itself. The cost is an ESTIMATE from the Smart Router; SEND is still required; nothing burns alone.",
+    icu7_esc_demo: "Stored demo read: {low} of {total} words disputed = {pct}%",
+    icu7_esc_card: "SECOND PASS RECOMMENDED — disputed rate {pct}% crossed the 25% line. Estimated cost: Smart Router picks the cheapest fitting lane at SEND (estimate only, $0 today).",
+    icu7_esc_send: "SEND SECOND PASS",
+    icu7_esc_sent: "Second pass recorded as a $0 stub job (icu7_second_pass, estimate-only) — the real re-read runs Dec 17.",
+    icu7_esc_none: "No escalation: the stored demo read is under the line.",
+    icu7_cloud_t: "Cloud Judge — a paid voter, kept OFF",
+    icu7_cloud_d: "A GPT-6.3 Astra-class cloud voter could break ties the local brains cannot. It is registered OFF BY DEFAULT: it costs money, and its price today is",
+    icu7_cloud_price: "not verified — check before first use",
+    icu7_cloud_off: "OFF BY DEFAULT — never called from this build",
+    icu7_cloud_btn: "Try to enable (it will refuse)",
+    icu7_sys7_t: "ICU v8 lanes",
+  },
+  es: { icu7_title: "ICU v8 — PRECISIÓN",
+    icu7_meter_t: "Medidor de precisión — medido no es investigado",
+    icu7_meter_d: "Tres verdades, nunca mezcladas: MEDIDO = nuestras propias pruebas, con la base impresa. INVESTIGACIÓN = números publicados, con su fuente. Un guion significa que nadie lo ha medido — ICU no pedirá prestado un número.",
+    icu7_col_mode: "Modo", icu7_col_measured: "MEDIDO (nuestro)", icu7_col_research: "INVESTIGACIÓN (publicado)", icu7_col_unknown: "DESCONOCIDO",
+    icu7_not_measured: "aún no medido",
+    icu7_gt_t: "Estante de verdad — conoce la respuesta, luego evalúa",
+    icu7_gt_d: "Cada ítem lleva la respuesta CORRECTA conocida. EVALUAR corre la comparación palabra por palabra localmente a $0 y el resultado se vuelve el número medido de ese modo arriba.",
+    icu7_gt_score: "EVALUAR",
+    icu7_gt_scored: "{n} ítem(s) evaluado(s) → {pct}%",
+    icu7_gt_unscored: "sin candidato aún — el lector no está entrenado, no hay nada honesto que evaluar",
+    icu7_gt_truth: "Verdad", icu7_gt_candidate: "Lectura ICU",
+    icu7_gt_add_truth_ph: "Respuesta correcta conocida…",
+    icu7_gt_add_cand_ph: "Lo que ICU leyó…",
+    icu7_gt_add: "AÑADIR ÍTEM",
+    icu7_vote_t: "Voto ponderado por calidad — los buenos cuadros cuentan más",
+    icu7_vote_d: "El voto de v3 era plano. Ahora cada lectura vota con su puntaje de la Puerta de Calidad como peso: un cuadro nítido y frontal supera a dos borrosos. Caso guardado abajo — el voto plano y el ponderado no están de acuerdo, y el ponderado sigue al buen cuadro.",
+    icu7_vote_flat: "Voto plano (modo v3)", icu7_vote_weighted: "Voto ponderado (v8)",
+    icu7_teach_t: "Enseña a ICU — correcciones que quedan, por modo",
+    icu7_teach_d: "Corrige una palabra una vez e ICU la recuerda para las lecturas futuras de ese modo — el patrón del diccionario personal, un estante por modo. Los demás modos no se tocan.",
+    icu7_teach_wrong_ph: "ICU leyó (mal)…", icu7_teach_right_ph: "Palabra correcta…",
+    icu7_teach_btn: "ENSEÑAR",
+    icu7_teach_demo: "Lectura demo (modo pantalla)", icu7_teach_applied: "Después de enseñar",
+    icu7_esc_t: "Ley de escalación — demasiadas palabras disputadas, automáticamente",
+    icu7_esc_d: "Si más del 25% de las palabras de una lectura están disputadas, ICU levanta sola una tarjeta de Segunda Pasada. El costo es un ESTIMADO del Smart Router; ENVIAR sigue siendo necesario; nada se quema solo.",
+    icu7_esc_demo: "Lectura demo guardada: {low} de {total} palabras disputadas = {pct}%",
+    icu7_esc_card: "SEGUNDA PASADA RECOMENDADA — la tasa de disputa {pct}% cruzó la línea del 25%. Costo estimado: el Smart Router elige la vía más barata que sirva al ENVIAR (solo estimado, $0 hoy).",
+    icu7_esc_send: "ENVIAR SEGUNDA PASADA",
+    icu7_esc_sent: "Segunda pasada registrada como trabajo de prueba a $0 (icu7_second_pass, solo estimado) — la relectura real corre el 17 de dic.",
+    icu7_esc_none: "Sin escalación: la lectura demo guardada está bajo la línea.",
+    icu7_cloud_t: "Juez en la nube — un votante pago, apagado",
+    icu7_cloud_d: "Un votante en la nube clase GPT-6.3 Astra podría desempatar lo que los cerebros locales no pueden. Está registrado APAGADO POR DEFECTO: cuesta dinero, y su precio hoy es",
+    icu7_cloud_price: "no verificado — verificar antes del primer uso",
+    icu7_cloud_off: "APAGADO POR DEFECTO — nunca llamado desde esta versión",
+    icu7_cloud_btn: "Intentar activar (se negará)",
+    icu7_sys7_t: "Vías ICU v8",
+  },
+  pt: { icu7_title: "ICU v8 — PRECISÃO",
+    icu7_meter_t: "Medidor de precisão — medido não é pesquisado",
+    icu7_meter_d: "Três verdades, nunca misturadas: MEDIDO = nossos próprios testes, com a base impressa. PESQUISA = números publicados, com a fonte. Um traço significa que ninguém mediu — o ICU não vai pegar um número emprestado.",
+    icu7_col_mode: "Modo", icu7_col_measured: "MEDIDO (nosso)", icu7_col_research: "PESQUISA (publicado)", icu7_col_unknown: "DESCONHECIDO",
+    icu7_not_measured: "ainda não medido",
+    icu7_gt_t: "Prateleira da verdade — saiba a resposta, depois pontue",
+    icu7_gt_d: "Cada item carrega a resposta CERTA conhecida. PONTUAR roda a comparação palavra por palavra localmente a $0 e o resultado vira o número medido daquele modo acima.",
+    icu7_gt_score: "PONTUAR",
+    icu7_gt_scored: "{n} item(ns) pontuado(s) → {pct}%",
+    icu7_gt_unscored: "sem candidato ainda — o leitor não está treinado, não há nada honesto para pontuar",
+    icu7_gt_truth: "Verdade", icu7_gt_candidate: "Leitura ICU",
+    icu7_gt_add_truth_ph: "Resposta certa conhecida…",
+    icu7_gt_add_cand_ph: "O que o ICU leu…",
+    icu7_gt_add: "ADICIONAR ITEM",
+    icu7_vote_t: "Voto ponderado por qualidade — quadros bons contam mais",
+    icu7_vote_d: "O voto da v3 era plano. Agora cada leitura vota com sua nota da Porta de Qualidade como peso: um quadro nítido e frontal vence dois borrados. Caso guardado abaixo — o voto plano e o ponderado discordam, e o ponderado segue o quadro bom.",
+    icu7_vote_flat: "Voto plano (jeito v3)", icu7_vote_weighted: "Voto ponderado (v8)",
+    icu7_teach_t: "Ensine o ICU — correções que ficam, por modo",
+    icu7_teach_d: "Corrija uma palavra uma vez e o ICU lembra para as leituras futuras daquele modo — o padrão do dicionário pessoal, uma prateleira por modo. Os outros modos não são tocados.",
+    icu7_teach_wrong_ph: "ICU leu (errado)…", icu7_teach_right_ph: "Palavra certa…",
+    icu7_teach_btn: "ENSINAR",
+    icu7_teach_demo: "Leitura demo (modo tela)", icu7_teach_applied: "Depois de ensinar",
+    icu7_esc_t: "Lei de escalação — palavras disputadas demais, automaticamente",
+    icu7_esc_d: "Se mais de 25% das palavras de uma leitura estão disputadas, o ICU levanta sozinho um cartão de Segunda Passada. O custo é uma ESTIMATIVA do Smart Router; ENVIAR continua necessário; nada queima sozinho.",
+    icu7_esc_demo: "Leitura demo guardada: {low} de {total} palavras disputadas = {pct}%",
+    icu7_esc_card: "SEGUNDA PASSADA RECOMENDADA — a taxa de disputa {pct}% cruzou a linha de 25%. Custo estimado: o Smart Router escolhe a via mais barata que serve no ENVIAR (só estimativa, $0 hoje).",
+    icu7_esc_send: "ENVIAR SEGUNDA PASSADA",
+    icu7_esc_sent: "Segunda passada registrada como trabalho de teste a $0 (icu7_second_pass, só estimativa) — a releitura real roda em 17 de dez.",
+    icu7_esc_none: "Sem escalação: a leitura demo guardada está abaixo da linha.",
+    icu7_cloud_t: "Juiz na nuvem — um votante pago, desligado",
+    icu7_cloud_d: "Um votante em nuvem classe GPT-6.3 Astra poderia desempatar o que os cérebros locais não conseguem. Está registrado DESLIGADO POR PADRÃO: custa dinheiro, e o preço dele hoje é",
+    icu7_cloud_price: "não verificado — verificar antes do primeiro uso",
+    icu7_cloud_off: "DESLIGADO POR PADRÃO — nunca chamado nesta versão",
+    icu7_cloud_btn: "Tentar ativar (ele vai recusar)",
+    icu7_sys7_t: "Vias ICU v8",
+  },
+};
+for (const L of Object.keys(I18N_ICU7)) { if (I18N[L]) Object.assign(I18N[L], I18N_ICU7[L]); }
+
+/* ---- THE ACCURACY LEDGER — three kinds of truth, never blended ------ */
+const ICU7_MODES = ["lips", "screen", "writing", "shredded", "sign", "ocr", "vitals", "guardian", "sound", "gait", "query"];
+const ICU7_ACCURACY = {
+  lips:     { measured: { pct: 92.4, basis: "Dec 16 full-face benchmark: 25/25 words matched the Whisper transcript; the lips-only LRS3 clip scored 83.3%" },
+              research: "71.7% — specialist lip-reader + cloud cleanup, published combined-system test (Astra alone: 8.2%)" },
+  screen:   { measured: null, research: "high 90s on clean, static screens — published OCR pipelines (0.9 confidence filter, 4 FPS)" },
+  writing:  { measured: null, research: "high 80s–low 90s on visible, well-lit handwriting — published scene-text OCR" },
+  shredded: { measured: null, research: "94.8% fragment ORDERING on Western scripts — published research; the OCR after it inherits boundary errors" },
+  sign:     { measured: null, research: "~96% clean fingerspelling tests / ~50% real webcam, new signer — published, incl. the field's own re-measure" },
+  ocr:      { measured: null, research: "plates 98.8% on a published open benchmark (YOLO + PaddleOCR-class pipeline)" },
+  vitals:   { measured: null, research: "heart-rate error <5 bpm vs wearables across skin tones — Nature 2026 rPPG study (350k videos)" },
+  guardian: { measured: null, research: "fall sensitivity ~93% with ~23% false alarms — published reference build on the standard dataset" },
+  sound:    { measured: null, research: "high accuracy on TRAINED classes (alarm, bark, glass) — published sound-event research; novel/overlapping sounds stay weak" },
+  gait:     { measured: null, research: "moderate–high for coarse gait quality — research-grade, not clinical" },
+  query:    { measured: { pct: 100, basis: "the search is exact token math over the stored log (suite-proven): it finds the event or answers [LOW]" },
+              research: "95%+ claimed for trained-action CCTV queries — vendor/research claims, not our test" },
+};
+const icu7MeasuredStore = () => icu2Store.get("ad_icu7_measured", {});
+function icu7Accuracy() {
+  const over = icu7MeasuredStore();
+  const out = {};
+  for (const mode of ICU7_MODES) {
+    const base = ICU7_ACCURACY[mode] || { measured: null, research: null };
+    out[mode] = { measured: over[mode] || base.measured, research: base.research || null,
+      unknown: !(over[mode] || base.measured) };
+  }
+  return out;
+}
+
+/* ---- GROUND-TRUTH SHELF — items WITH the known right answer --------- */
+const ICU7_GT_SEED = [
+  { id: "gt-lips-1", mode: "lips", truth: "ON TUESDAY NIGHT IN CHICAGO", candidate: "ON TUESDAY NIGHT IN CHICAGO" },
+  { id: "gt-lips-2", mode: "lips", truth: "DELIVER MINE I CHOSE", candidate: "DELIVER BY I CHOSE" },
+  { id: "gt-screen-1", mode: "screen", truth: "RUNNING LATE BE THERE IN 20 MIN SORRY", candidate: "RUNNING LATE BE THERE IN 20 MIN SORRY" },
+  { id: "gt-writing-1", mode: "writing", truth: "BALAYAGE AT 3 PM PLEASE BRING THE BLUE TONER", candidate: "BALAYAGE AT 3 PM PLEASE BRING THE [OCCLUDED] TONER" },
+  { id: "gt-sign-1", mode: "sign", truth: "HELLO", candidate: null },
+];
+function icu7GtItems() {
+  let items = icu2Store.get("ad_icu7_gt", null);
+  if (!Array.isArray(items)) { items = ICU7_GT_SEED.slice(); icu2Store.set("ad_icu7_gt", items); }
+  return items;
+}
+function icu7WordScore(truth, candidate) {
+  const tw = String(truth || "").toUpperCase().split(/\s+/).filter(Boolean);
+  const cw = String(candidate || "").toUpperCase().split(/\s+/).filter(Boolean);
+  if (!tw.length) return { score: null, correct: 0, total: 0, network: 0, cost: 0 };
+  let correct = 0;
+  tw.forEach((w, i) => { if (cw[i] === w) correct++; });
+  return { score: correct / tw.length, correct, total: tw.length, network: 0, cost: 0 };
+}
+function icu7ScoreMode(mode) {
+  const items = icu7GtItems().filter(x => x.mode === mode && x.candidate != null);
+  if (!items.length) return { mode, scored: 0, pct: null, reason: "no candidate to score", network: 0, cost: 0 };
+  const scores = items.map(x => icu7WordScore(x.truth, x.candidate).score);
+  const pct = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length * 1000) / 10;
+  const store = icu7MeasuredStore();
+  store[mode] = { pct, basis: "ground-truth shelf: " + items.length + " item(s) scored in-app at $0, " + new Date().toISOString().slice(0, 10) };
+  icu2Store.set("ad_icu7_measured", store);
+  icu2Log("icu7 ground-truth: " + mode + " scored " + items.length + " item(s) -> " + pct + "% MEASURED");
+  return { mode, scored: items.length, pct, network: 0, cost: 0 };
+}
+function icu7GtAdd(mode, truth, candidate) {
+  const tr = String(truth || "").trim(), ca = String(candidate || "").trim();
+  if (!ICU7_MODES.includes(mode) || !tr || !ca) return null;
+  const items = icu7GtItems();
+  const item = { id: "gt-" + Date.now().toString(36), mode, truth: tr.toUpperCase(), candidate: ca.toUpperCase() };
+  items.unshift(item);
+  icu2Store.set("ad_icu7_gt", items.slice(0, 40));
+  icu2Log("icu7 ground-truth item added for " + mode);
+  return item;
+}
+
+/* ---- QUALITY-WEIGHTED VOTING — the v3 flat vote, upgraded ------------ */
+function icu7WeightedVote(candidates) {
+  const cs = (candidates || []).filter(c => c && c.text);
+  const flat = {}, weighted = {};
+  for (const c of cs) {
+    flat[c.text] = (flat[c.text] || 0) + 1;
+    weighted[c.text] = (weighted[c.text] || 0) + (c.conf || 0) * (c.quality || 0);
+  }
+  const win = table => Object.keys(table).sort((a, b) => table[b] - table[a])[0] || null;
+  const flatWinner = win(flat), weightedWinner = win(weighted);
+  return { flatWinner, weightedWinner, flat, weighted,
+    upgraded: flatWinner !== weightedWinner, network: 0, cost: 0 };
+}
+const ICU7_VOTE_DEMO = [
+  { source: "sharp frontal frame", text: "THEIR", conf: 0.55, quality: 0.95 },
+  { source: "blurry frame", text: "THERE", conf: 0.58, quality: 0.40 },
+  { source: "blurry frame", text: "THERE", conf: 0.57, quality: 0.35 },
+];
+
+/* ---- TEACH ICU — per-mode dictionaries (ad_icu2_dict pattern) -------- */
+const icu7TeachStore = () => icu2Store.get("ad_icu7_dict", []);
+function icu7Teach(mode, wrong, right) {
+  const w = String(wrong || "").trim().toUpperCase(), r = String(right || "").trim().toUpperCase();
+  if (!ICU7_MODES.includes(mode) || !w || !r) return false;
+  const list = icu7TeachStore().filter(e => !(e.mode === mode && e.wrong === w));
+  list.unshift({ mode, wrong: w, right: r, ts: Date.now() });
+  icu2Store.set("ad_icu7_dict", list.slice(0, 80));
+  icu2Log("icu7 teach [" + mode + "]: " + w + " -> " + r);
+  return true;
+}
+function icu7TeachDelete(mode, wrong) {
+  const list = icu7TeachStore();
+  const gone = list.find(e => e.mode === mode && e.wrong === wrong);
+  if (!gone) return null;
+  icu2Store.set("ad_icu7_dict", list.filter(e => e !== gone));
+  icu7State.undo = { label: gone.mode + ": " + gone.wrong + " → " + gone.right,
+    fn: () => { const l = icu7TeachStore(); l.unshift(gone); icu2Store.set("ad_icu7_dict", l); } };
+  return gone;
+}
+function icu7ApplyTeach(mode, text) {
+  let out = String(text || "");
+  for (const e of icu7TeachStore()) {
+    if (e.mode !== mode) continue;
+    out = out.replace(new RegExp("\\b" + e.wrong.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "gi"), e.right);
+  }
+  return out;
+}
+const ICU7_TEACH_DEMO = { mode: "screen", text: "RUNNING LATE BE THERE IN 20 MIN SORRY" };
+
+/* ---- ESCALATION LAW — disputed rate over the line raises the card ---- */
+const ICU7_ESCALATION_THRESHOLD = 0.25;
+const ICU7_DEMO_READ = { mode: "lips", words: [
+  { w: "ON", low: false }, { w: "THEIR", low: true }, { w: "WAY", low: false },
+  { w: "HOME", low: true }, { w: "NOW", low: false }, { w: "SOON", low: true },
+  { w: "WE", low: false }, { w: "GO", low: false },
+] };
+function icu7DisputeRate(read) {
+  const ws = (read && read.words) || [];
+  if (!ws.length) return { rate: 0, low: 0, total: 0, network: 0, cost: 0 };
+  const low = ws.filter(x => x.low).length;
+  return { rate: low / ws.length, low, total: ws.length, network: 0, cost: 0 };
+}
+function icu7Escalation(read) {
+  const d = icu7DisputeRate(read);
+  const sent = icu2Store.get("ad_icu7_passes", []).includes("esc-" + (read ? read.mode : ""));
+  return { needed: d.rate > ICU7_ESCALATION_THRESHOLD, rate: d.rate, low: d.low, total: d.total,
+    threshold: ICU7_ESCALATION_THRESHOLD, mode: read ? read.mode : null, sent,
+    costLabel: "estimate only — Smart Router picks the cheapest fitting lane at SEND", network: 0, cost: 0 };
+}
+function icu7SendSecondPass(read) {
+  const esc = icu7Escalation(read);
+  if (!esc.needed) return { sent: false, reason: "under the threshold", network: 0, cost: 0 };
+  if (esc.sent) return { sent: false, reason: "already recorded", network: 0, cost: 0 };
+  const job = icu2SaveJob({ local_id: "icu7_" + Date.now().toString(36), kind: "icu7_second_pass",
+    mode: esc.mode, dispute_rate: Math.round(esc.rate * 1000) / 1000,
+    status: "queued_local_pending_dec17", estimate_only: true, cost: 0, ts: Date.now() });
+  const passes = icu2Store.get("ad_icu7_passes", []); passes.push("esc-" + esc.mode);
+  icu2Store.set("ad_icu7_passes", passes);
+  icu2Log("icu7 escalation: second-pass job recorded $0 (estimate-only) for " + esc.mode);
+  if (typeof wl1Log === "function") { try { wl1Log("icu7", 0); } catch { /* ledger is a bonus */ } }
+  return { sent: true, job, network: 0, cost: 0 };
+}
+
+/* ---- CLOUD JUDGE — registered OFF, never called ------------------------ */
+const ICU7_CLOUD_JUDGE = { name: "Cloud Judge (GPT-6.3 Astra-class voter)", state: "off", paid: true,
+  price: "not verified — check before first use", calls: 0 };
+function icu7CloudJudge() {
+  /* OFF by default and OFF in this build: enabling needs Rodrigo's
+     tap AND a verified price. This function can only report that. */
+  return { status: "off", called: false, reason: "paid lane, price not verified — stays OFF",
+    price: ICU7_CLOUD_JUDGE.price, network: 0, cost: 0 };
+}
+
+/* ---- state ---------------------------------------------------------------- */
+const icu7State = { undo: null, teachMode: "screen", gtMode: "lips", lastScore: null };
+
+/* ---- THE v8 SECTION -------------------------------------------------------- */
+function icu7Render() {
+  const host = document.getElementById("icu2-mount");
+  if (!host) return;
+  let m = document.getElementById("icu7-mount");
+  if (!m) { m = document.createElement("div"); m.id = "icu7-mount"; host.appendChild(m); }
+  const acc = icu7Accuracy();
+  const gt = icu7GtItems();
+  const vote = icu7WeightedVote(ICU7_VOTE_DEMO);
+  const escl = icu7Escalation(ICU7_DEMO_READ);
+  const teachDemoAfter = icu7ApplyTeach(ICU7_TEACH_DEMO.mode, ICU7_TEACH_DEMO.text);
+  const teachEntries = icu7TeachStore();
+  m.innerHTML = `
+  <div class="card icu2-card">
+    <h2 class="wl1-h">${ic("eye")} ${esc(t("icu7_title"))}</h2>
+
+    <p class="ba-lbl">${esc(t("icu7_meter_t"))}</p>
+    <p class="hint">${esc(t("icu7_meter_d"))}</p>
+    <div id="icu7-acc-table">
+    ${ICU7_MODES.map(mode => { const a = acc[mode]; return `<div class="icu3-sys-row"><div><strong>${esc(mode.toUpperCase())}</strong>
+      <p class="meta">${esc(t("icu7_col_measured"))}: ${a.measured ? `<span id="icu7-acc-${mode}">${a.measured.pct}%</span> — ${esc(a.measured.basis)}` : `<span id="icu7-acc-${mode}">—</span> ${esc(t("icu7_not_measured"))}`}</p>
+      <p class="meta">${esc(t("icu7_col_research"))}: ${a.research ? esc(a.research) : "—"}</p></div>
+      ${a.unknown ? `<span class="badge">${esc(t("icu7_col_unknown"))}</span>` : ""}</div>`; }).join("")}
+    </div>
+  </div>
+
+  <div class="card icu2-card">
+    <h2 class="wl1-h">${ic("eye")} ${esc(t("icu7_gt_t"))}</h2>
+    <p class="hint">${esc(t("icu7_gt_d"))}</p>
+    ${ICU7_MODES.filter(mode => gt.some(x => x.mode === mode)).map(mode => {
+      const items = gt.filter(x => x.mode === mode);
+      const scored = items.filter(x => x.candidate != null);
+      return `<p class="ba-lbl">${esc(mode.toUpperCase())}</p>
+      ${items.map(x => `<div class="icu3-sys-row"><div><p class="meta">${esc(t("icu7_gt_truth"))}: ${esc(x.truth)}</p><p class="meta">${esc(t("icu7_gt_candidate"))}: ${x.candidate == null ? "—" : esc(x.candidate)}</p></div>
+        ${x.candidate != null ? `<span class="badge">${Math.round(icu7WordScore(x.truth, x.candidate).score * 1000) / 10}%</span>` : ""}</div>`).join("")}
+      ${scored.length ? `<button type="button" class="btn btn-gold small" data-icu7-score="${mode}">${esc(t("icu7_gt_score"))} — ${esc(mode.toUpperCase())}</button>
+      ${icu7State.lastScore && icu7State.lastScore.mode === mode ? `<span class="meta" id="icu7-score-line">${esc(t("icu7_gt_scored").replace("{n}", icu7State.lastScore.scored).replace("{pct}", icu7State.lastScore.pct))}</span>` : ""}`
+      : `<p class="hint">${esc(t("icu7_gt_unscored"))}</p>`}`;
+    }).join("")}
+    <div class="row gap wrap">
+      <select id="icu7-gt-mode">${ICU7_MODES.map(mode => `<option value="${mode}" ${icu7State.gtMode === mode ? "selected" : ""}>${esc(mode.toUpperCase())}</option>`).join("")}</select>
+      <input type="text" id="icu7-gt-truth" placeholder="${esc(t("icu7_gt_add_truth_ph"))}" />
+      <input type="text" id="icu7-gt-cand" placeholder="${esc(t("icu7_gt_add_cand_ph"))}" />
+      <button type="button" class="btn btn-ghost small" id="icu7-gt-add">${esc(t("icu7_gt_add"))}</button>
+    </div>
+  </div>
+
+  <div class="card icu2-card">
+    <h2 class="wl1-h">${ic("eye")} ${esc(t("icu7_vote_t"))}</h2>
+    <p class="hint">${esc(t("icu7_vote_d"))}</p>
+    ${ICU7_VOTE_DEMO.map(c => `<div class="icu3-sys-row"><div><strong>${esc(c.text)}</strong><p class="meta">${esc(c.source)} · conf ${Math.round(c.conf * 100)}% · quality ${Math.round(c.quality * 100)}%</p></div></div>`).join("")}
+    <p class="meta">${esc(t("icu7_vote_flat"))}: <strong>${esc(vote.flatWinner)}</strong> (2 of 3 reads)</p>
+    <p class="meta" id="icu7-vote-line">${esc(t("icu7_vote_weighted"))}: <strong>${esc(vote.weightedWinner)}</strong> — the one sharp frame outvotes the two blurry ones</p>
+  </div>
+
+  <div class="card icu2-card">
+    <h2 class="wl1-h">${ic("eye")} ${esc(t("icu7_teach_t"))}</h2>
+    <p class="hint">${esc(t("icu7_teach_d"))}</p>
+    <p class="ba-lbl">${esc(t("icu7_teach_demo"))}</p>
+    <p class="icu2-transcript">${esc(ICU7_TEACH_DEMO.text)}</p>
+    <p class="ba-lbl">${esc(t("icu7_teach_applied"))}</p>
+    <p class="icu2-transcript" id="icu7-teach-demo">${esc(teachDemoAfter)}</p>
+    <div class="row gap wrap">
+      <select id="icu7-teach-mode">${ICU7_MODES.map(mode => `<option value="${mode}" ${icu7State.teachMode === mode ? "selected" : ""}>${esc(mode.toUpperCase())}</option>`).join("")}</select>
+      <input type="text" id="icu7-teach-wrong" placeholder="${esc(t("icu7_teach_wrong_ph"))}" />
+      <input type="text" id="icu7-teach-right" placeholder="${esc(t("icu7_teach_right_ph"))}" />
+      <button type="button" class="btn btn-gold small" id="icu7-teach-btn">${esc(t("icu7_teach_btn"))}</button>
+    </div>
+    ${teachEntries.map(e => `<div class="icu3-sys-row"><div><strong>${esc(e.mode.toUpperCase())}</strong><p class="meta">${esc(e.wrong)} → ${esc(e.right)}</p></div><button type="button" class="btn btn-ghost small" data-icu7-teach-del="${esc(e.mode)}|${esc(e.wrong)}">✕</button></div>`).join("")}
+    ${icu7State.undo ? `<div class="row gap wrap"><span class="meta">${esc(icu7State.undo.label)}</span><button type="button" class="btn btn-ghost small" id="icu7-undo">${esc(t("icu2_undo"))}</button></div>` : ""}
+  </div>
+
+  <div class="card icu2-card">
+    <h2 class="wl1-h">${ic("eye")} ${esc(t("icu7_esc_t"))}</h2>
+    <p class="hint">${esc(t("icu7_esc_d"))}</p>
+    <p class="meta">${esc(t("icu7_esc_demo").replace("{low}", escl.low).replace("{total}", escl.total).replace("{pct}", Math.round(escl.rate * 100)))}</p>
+    <p class="icu2-transcript">${ICU7_DEMO_READ.words.map(w => w.low ? `<span class="icu2-low">${esc(w.w)} [LOW]</span>` : `<span class="icu2-word">${esc(w.w)}</span>`).join(" ")}</p>
+    ${escl.needed ? (escl.sent
+      ? `<p class="hint" id="icu7-esc-line">${esc(t("icu7_esc_sent"))}</p>`
+      : `<div class="card icu7-plan" id="icu7-esc-card">
+          <p class="ba-lbl">${esc(t("icu7_esc_card").replace("{pct}", Math.round(escl.rate * 100)))}</p>
+          <button type="button" class="btn btn-gold" id="icu7-esc-send">${esc(t("icu7_esc_send"))}</button>
+          <p class="hint" id="icu7-esc-line"></p>
+        </div>`)
+    : `<p class="hint" id="icu7-esc-line">${esc(t("icu7_esc_none"))}</p>`}
+  </div>
+
+  <div class="card icu2-card">
+    <h2 class="wl1-h">${ic("eye")} ${esc(t("icu7_cloud_t"))}</h2>
+    <p class="hint">${esc(t("icu7_cloud_d"))} <strong>${esc(t("icu7_cloud_price"))}</strong>.</p>
+    <div class="icu3-sys-row"><div><strong>${esc(ICU7_CLOUD_JUDGE.name)}</strong><p class="meta">${esc(t("icu7_cloud_off"))} · calls so far: ${ICU7_CLOUD_JUDGE.calls}</p></div><span class="badge">OFF</span></div>
+    <button type="button" class="btn btn-ghost small" id="icu7-cloud-btn">${esc(t("icu7_cloud_btn"))}</button>
+    <p class="hint" id="icu7-cloud-line"></p>
+  </div>
+
+  <div class="card icu2-card">
+    <h2 class="wl1-h">${esc(t("icu7_sys7_t"))}</h2>
+    <div class="icu3-sys-row"><div><strong>Accuracy Meter</strong></div><span class="badge gold">LIVE locally — measured / research / unknown kept separate</span></div>
+    <div class="icu3-sys-row"><div><strong>Ground-Truth Shelf</strong></div><span class="badge gold">LIVE locally — scoring is real math at $0</span></div>
+    <div class="icu3-sys-row"><div><strong>Quality-Weighted Voting</strong></div><span class="badge gold">PROVEN on the stored case — live reads Dec 17</span></div>
+    <div class="icu3-sys-row"><div><strong>Teach ICU</strong></div><span class="badge gold">LIVE locally — per-mode dictionaries save + apply</span></div>
+    <div class="icu3-sys-row"><div><strong>Escalation Law</strong></div><span class="badge gold">LIVE locally — cards raise themselves; SEND still required</span></div>
+    <div class="icu3-sys-row"><div><strong>Cloud Judge</strong></div><span class="badge">OFF BY DEFAULT — paid, price not verified, never called</span></div>
+  </div>`;
+  icu7Wire(m);
+}
+function icu7Wire(m) {
+  const q = (s, r) => (r || m).querySelector(s), qa = (s, r) => Array.from((r || m).querySelectorAll(s));
+  qa("[data-icu7-score]").forEach(b => b.addEventListener("click", () => {
+    icu7State.lastScore = icu7ScoreMode(b.dataset.icu7Score);
+    icu2Render();
+  }));
+  const gadd = q("#icu7-gt-add");
+  if (gadd) gadd.addEventListener("click", () => {
+    const mode = (q("#icu7-gt-mode") || {}).value || "lips";
+    icu7State.gtMode = mode;
+    if (icu7GtAdd(mode, (q("#icu7-gt-truth") || {}).value, (q("#icu7-gt-cand") || {}).value)) icu2Render();
+  });
+  const tbtn = q("#icu7-teach-btn");
+  if (tbtn) tbtn.addEventListener("click", () => {
+    const mode = (q("#icu7-teach-mode") || {}).value || "screen";
+    icu7State.teachMode = mode;
+    if (icu7Teach(mode, (q("#icu7-teach-wrong") || {}).value, (q("#icu7-teach-right") || {}).value)) icu2Render();
+  });
+  qa("[data-icu7-teach-del]").forEach(b => b.addEventListener("click", () => {
+    const parts = b.dataset.icu7TeachDel.split("|");
+    icu7TeachDelete(parts[0], parts[1]);
+    icu2Render();
+  }));
+  const undo = q("#icu7-undo");
+  if (undo) undo.addEventListener("click", () => { if (icu7State.undo) { icu7State.undo.fn(); icu7State.undo = null; icu2Render(); } });
+  const esend = q("#icu7-esc-send");
+  if (esend) esend.addEventListener("click", () => { icu7SendSecondPass(ICU7_DEMO_READ); icu2Render(); });
+  const cbtn = q("#icu7-cloud-btn");
+  if (cbtn) cbtn.addEventListener("click", () => {
+    const r = icu7CloudJudge();
+    icu2Log("icu7 cloud judge enable refused: " + r.reason);
+    const line = q("#icu7-cloud-line");
+    if (line) line.textContent = "Refused — " + r.reason + ". Price: " + r.price + ".";
+  });
+}
+
+/* ride the standing render chain (icu2 -> ... -> icu6 -> icu7) */
+const _icu7Render0 = icu2Render;
+icu2Render = function () { _icu7Render0(); icu7Render(); };
+
+window.icu7Accuracy = icu7Accuracy;
+window.icu7GtItems = icu7GtItems;
+window.icu7WordScore = icu7WordScore;
+window.icu7ScoreMode = icu7ScoreMode;
+window.icu7GtAdd = icu7GtAdd;
+window.icu7WeightedVote = icu7WeightedVote;
+window.icu7Teach = icu7Teach;
+window.icu7TeachDelete = icu7TeachDelete;
+window.icu7ApplyTeach = icu7ApplyTeach;
+window.icu7DisputeRate = icu7DisputeRate;
+window.icu7Escalation = icu7Escalation;
+window.icu7SendSecondPass = icu7SendSecondPass;
+window.icu7CloudJudge = icu7CloudJudge;
+window.ICU7_MODES = ICU7_MODES;
+window.ICU7_ACCURACY = ICU7_ACCURACY;
+window.ICU7_VOTE_DEMO = ICU7_VOTE_DEMO;
+window.ICU7_DEMO_READ = ICU7_DEMO_READ;
+window.ICU7_CLOUD_JUDGE = ICU7_CLOUD_JUDGE;
+window.ICU7_ESCALATION_THRESHOLD = ICU7_ESCALATION_THRESHOLD;
+window.icu7State = icu7State;

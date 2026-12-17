@@ -2398,3 +2398,10 @@ body.rr-open #ez-fab{display:none}
 .icu6-bar > i { display:block; height:100%; background:rgb(53,196,255); border-radius:4px; }
 #icu6-mount .btn[disabled] { opacity:.38; pointer-events:none; }
 #icu6-mount input[type="text"] { min-width:0; }
+
+/* theater64 · icu7_ — ICU v8 ACCURACY (accuracy meter, ground-truth
+   shelf, quality-weighted voting, teach, escalation, cloud judge).
+   Standing J Chrome components only; selects/inputs inherit the app. */
+#icu7-mount .btn[disabled] { opacity:.38; pointer-events:none; }
+#icu7-mount input[type="text"] { min-width:0; }
+#icu7-mount select { min-width:0; }
