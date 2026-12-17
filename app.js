@@ -28517,3 +28517,505 @@ window.icu3MemContext = icu3MemContext;
 window.icu3SetLang = icu3SetLang;
 window.ICU3_ROUTES = ICU3_ROUTES;
 window.icu3State = icu3State;
+
+
+/* =====================================================================
+   icu4_ — ICU v4: READS EVERYTHING (Rodrigo GO 2026-12-16 21:23 EST,
+   THEATER61) — TEST COPY ONLY, on top of icu2_ (t59) + icu3_ (t60).
+   ---------------------------------------------------------------------
+   ICU stops being only a lip reader. FOUR readers behind one mode
+   chip, one fusion brain, one honesty law:
+
+   1. READER MODES — AUTO / LIPS / SCREEN / WRITING / SHREDDED on the
+      ICU tab. AUTO routes through a $0 stub classifier (labeled
+      stub; the recorded benchmark is a talking-head clip, so AUTO
+      lands on LIPS today). Every mode shows its own honest lane
+      state: LIPS = engine TESTED in EN, phone link pending Dec 17;
+      SCREEN / WRITING = WIRED-PENDING (OCR pipe stub-proven below);
+      SHREDDED = WIRED-PENDING BATCH — a batch job, NEVER real-time,
+      labeled batch everywhere it appears.
+   2. SCREEN READER — the recipe is implemented in code and proven on
+      stored sample frames with REAL string math (no network):
+      sample at 4 FPS -> frame-diff gate (Levenshtein change > 20%
+      triggers OCR) -> keep only >= 0.9 confidence -> crop away the
+      top 5% / bottom 10% UI bars -> TEMPORAL VOTE across frames
+      before any text is emitted.
+   3. WRITING READER — scene-text OCR slot (stub) with occlusion
+      honesty: characters a hand/pen covers come back [OCCLUDED],
+      never guessed. Motion-inference (reading the hand's movement
+      when the paper is never visible) is a BONUS-signal lane,
+      PENDING, never the primary source.
+   4. SHREDDED DOC — photo -> fragment order -> reconstructed text,
+      as a BATCH job card: SEND records a $0 stub job (kind
+      icu4_shred_batch) in the Stage-2 runner pattern. Words split
+      across fragment edges are flagged [BOUNDARY]; destroyed spans
+      are [GAP] — never filled with plausible text. Demonstrated on
+      a stored sample, labeled recorded sample.
+   5. HONESTY FLAG LAW — [LOW] [REPAIRED] [OCCLUDED] [BOUNDARY]
+      [GAP] [UNCERTAIN] [TRANSITION], with a plain-language legend
+      card on the tab. Every v4 reader output uses them. The fusion
+      rescore (the Prompt-5 contract) runs over stored candidates
+      in-page and CAN return [UNCERTAIN] — proven in-suite.
+   6. PROMPT PACK — the five reader contracts (silent-video, screen,
+      handwriting, shredded, fusion) live below as named constants
+      (PROMPT_ICU4_*) and are listed in a Reader Contracts card,
+      full text viewable. Every contract carries the hard rule:
+      MARK UNCERTAIN, NEVER INVENT.
+
+   The engine-side twin lives in runner/icu4_stub.py. This block
+   makes ZERO network calls and the engine gate stays FALSE until
+   Rodrigo's Dec 17 supervised session — same discipline as t59/t60.
+   DESIGN: standing J Chrome components only; new CSS scoped icu4_.
+   ===================================================================== */
+const I18N_ICU4 = {
+  en: { icu4_title: "ICU v4 — READS EVERYTHING",
+    icu4_modes_t: "Reader mode", icu4_m_auto: "AUTO", icu4_m_lips: "LIPS", icu4_m_screen: "SCREEN", icu4_m_writing: "WRITING", icu4_m_shredded: "SHREDDED",
+    icu4_auto_line: "AUTO → stub classifier routed this to {mode} (the recorded benchmark is a talking-head clip). The live classifier lands Dec 17.",
+    icu4_lane_lips: "ENGINE TESTED (EN) · phone link pending Dec 17",
+    icu4_lane_screen: "WIRED-PENDING — OCR pipe stub-proven · engine Dec 17",
+    icu4_lane_writing: "WIRED-PENDING — OCR pipe stub-proven · engine Dec 17",
+    icu4_lane_shredded: "WIRED-PENDING · BATCH JOB — never real-time",
+    icu4_lips_d: "The lip reader is the v2 + v3 stack above: gate → Auto-AVSR → Brain Vote, per-word confidence, [LOW] in yellow. The read shown above is the recorded Dec 16 benchmark — not a live read.",
+    icu4_screen_t: "Screen Reader — the recipe, proven on a stored sample",
+    icu4_screen_recipe: "Sample 4 FPS · OCR only when the text changed (frame-diff > 20%) · keep ≥ 90% confidence · crop out the top 5% + bottom 10% (the phone's own bars) · vote across time before emitting.",
+    icu4_screen_sample_badge: "RECORDED SAMPLE — stored frame texts, real string math, $0",
+    icu4_screen_stats: "{n} frames · OCR triggered on {t} · {k} kept after the 90% filter · {f} filtered out",
+    icu4_screen_seg: "Segment {i}: “{text}” — {v} agreeing frames",
+    icu4_screen_emitted: "Emitted (temporal vote winner)",
+    icu4_writing_t: "Writing Reader — handwriting with occlusion honesty",
+    icu4_writing_d: "Scene-text OCR slot (stub today). Where the hand or pen covers characters, ICU returns [OCCLUDED] — it never guesses the covered letters.",
+    icu4_writing_sample_badge: "RECORDED SAMPLE — stored handwriting read, $0",
+    icu4_motion_badge: "Motion-inference (reading the hand's movement, paper never visible) — BONUS signal only · PENDING · never the primary source",
+    icu4_shred_t: "Shredded Doc — batch reconstruction",
+    icu4_shred_d: "Photo of fragments → fragment order → reconstructed text → OCR. This is a BATCH job — minutes, not real-time. Edge words are [BOUNDARY]; destroyed spans stay [GAP].",
+    icu4_shred_sample_badge: "RECORDED SAMPLE — stored fragments, $0",
+    icu4_shred_frags: "Fragment order",
+    icu4_shred_frag_destroyed: "fragment destroyed — nothing recoverable",
+    icu4_shred_recon: "Reconstructed text",
+    icu4_shred_plan: "BATCH PLAN — photo → reconstruct → OCR (records a $0 stub job)",
+    icu4_shred_send: "SEND BATCH JOB", icu4_shred_queued: "Batch job recorded (icu4_shred_batch, estimate-only, $0) — the reconstruction runs in the Dec 17 session. It is a batch job, never real-time.",
+    icu4_fuse_t: "Fusion rescore — readers disagree, the brain settles it",
+    icu4_fuse_d: "The Prompt-5 contract, running over stored candidates at $0: agreement wins, context breaks ties, and when neither works the answer is [UNCERTAIN] — never a guess.",
+    icu4_fuse_case_a: "Case A — lips vs ear on the benchmark word",
+    icu4_fuse_case_b: "Case B — two readers disagree, context is silent",
+    icu4_fuse_final: "Final", icu4_fuse_reason: "Why",
+    icu4_flags_t: "Honesty flags — ICU law",
+    icu4_f_low: "the reader is unsure of this word — shown, never hidden",
+    icu4_f_repaired: "context repaired this word in the second pass — marked, not silent",
+    icu4_f_occluded: "a hand or pen covered these characters — not guessed",
+    icu4_f_boundary: "this word crosses a shredded fragment edge — least reliable",
+    icu4_f_gap: "this span was destroyed — left empty, never filled with plausible text",
+    icu4_f_uncertain: "readers disagree and context cannot settle it — ICU says so",
+    icu4_f_transition: "the screen was moving or blurred — nothing read from that frame",
+    icu4_contracts_t: "Reader contracts — the prompt pack",
+    icu4_contracts_d: "The five contracts every ICU reader works under. Each one ends with the same hard rule: mark uncertain, never invent.",
+    icu4_contract_view: "View contract", icu4_contract_hide: "Hide contract",
+    icu4_sys4_t: "ICU v4 lanes",
+    icu4_sys_fuse: "Fusion rescore (Prompt-5 contract)", icu4_sys_fuse_d: "Runs over stored candidates in-page at $0; the live brain rescore rides the Brain Vote lane, Dec 17.",
+    icu4_sys_fuse_s: "STUB-PROVEN",
+  },
+  es: { icu4_title: "ICU v4 — LEE TODO",
+    icu4_modes_t: "Modo de lectura", icu4_m_auto: "AUTO", icu4_m_lips: "LABIOS", icu4_m_screen: "PANTALLA", icu4_m_writing: "ESCRITURA", icu4_m_shredded: "TRITURADO",
+    icu4_auto_line: "AUTO → el clasificador de prueba lo envió a {mode} (la prueba grabada es un rostro hablando). El clasificador en vivo llega el 17 de dic.",
+    icu4_lane_lips: "MOTOR PROBADO (EN) · enlace con el teléfono pendiente 17 de dic",
+    icu4_lane_screen: "CONECTADO-PENDIENTE — tubería OCR probada a $0 · motor 17 de dic",
+    icu4_lane_writing: "CONECTADO-PENDIENTE — tubería OCR probada a $0 · motor 17 de dic",
+    icu4_lane_shredded: "CONECTADO-PENDIENTE · TRABAJO POR LOTE — nunca en tiempo real",
+    icu4_lips_d: "El lector de labios es la pila v2 + v3 de arriba: puerta → Auto-AVSR → Voto del cerebro, confianza por palabra, [LOW] en amarillo. La lectura de arriba es la prueba grabada del 16 de dic — no es en vivo.",
+    icu4_screen_t: "Lector de pantalla — la receta, probada en una muestra guardada",
+    icu4_screen_recipe: "Muestreo 4 FPS · OCR solo cuando el texto cambió (diferencia > 20%) · solo ≥ 90% de confianza · fuera el 5% superior + 10% inferior (las barras del teléfono) · voto en el tiempo antes de emitir.",
+    icu4_screen_sample_badge: "MUESTRA GRABADA — textos de cuadros guardados, matemática real, $0",
+    icu4_screen_stats: "{n} cuadros · OCR activado en {t} · {k} quedan tras el filtro del 90% · {f} filtrados",
+    icu4_screen_seg: "Segmento {i}: “{text}” — {v} cuadros de acuerdo",
+    icu4_screen_emitted: "Emitido (ganador del voto en el tiempo)",
+    icu4_writing_t: "Lector de escritura — manuscrito con honestidad de oclusión",
+    icu4_writing_d: "Ranura OCR de texto en escena (prueba hoy). Donde la mano o el bolígrafo cubre caracteres, ICU devuelve [OCCLUDED] — nunca adivina las letras cubiertas.",
+    icu4_writing_sample_badge: "MUESTRA GRABADA — lectura de manuscrito guardada, $0",
+    icu4_motion_badge: "Inferencia por movimiento (leer el movimiento de la mano, sin ver el papel) — señal EXTRA solamente · PENDIENTE · nunca la fuente principal",
+    icu4_shred_t: "Documento triturado — reconstrucción por lote",
+    icu4_shred_d: "Foto de fragmentos → orden de fragmentos → texto reconstruido → OCR. Es un trabajo POR LOTE — minutos, no tiempo real. Las palabras de borde son [BOUNDARY]; lo destruido queda [GAP].",
+    icu4_shred_sample_badge: "MUESTRA GRABADA — fragmentos guardados, $0",
+    icu4_shred_frags: "Orden de fragmentos",
+    icu4_shred_frag_destroyed: "fragmento destruido — nada recuperable",
+    icu4_shred_recon: "Texto reconstruido",
+    icu4_shred_plan: "PLAN POR LOTE — foto → reconstruir → OCR (graba un trabajo de prueba a $0)",
+    icu4_shred_send: "ENVIAR TRABAJO POR LOTE", icu4_shred_queued: "Trabajo por lote grabado (icu4_shred_batch, solo estimado, $0) — la reconstrucción corre en la sesión del 17 de dic. Es por lote, nunca en tiempo real.",
+    icu4_fuse_t: "Fusión — los lectores no están de acuerdo, el cerebro decide",
+    icu4_fuse_d: "El contrato Prompt-5, corriendo sobre candidatos guardados a $0: el acuerdo gana, el contexto desempata, y cuando nada funciona la respuesta es [UNCERTAIN] — nunca una adivinanza.",
+    icu4_fuse_case_a: "Caso A — labios contra oído en la palabra de la prueba",
+    icu4_fuse_case_b: "Caso B — dos lectores no están de acuerdo, el contexto calla",
+    icu4_fuse_final: "Final", icu4_fuse_reason: "Por qué",
+    icu4_flags_t: "Marcas de honestidad — ley ICU",
+    icu4_f_low: "el lector no está seguro de esta palabra — se muestra, nunca se esconde",
+    icu4_f_repaired: "el contexto reparó esta palabra en la segunda pasada — marcado, no silencioso",
+    icu4_f_occluded: "una mano o un bolígrafo cubrió estos caracteres — no adivinado",
+    icu4_f_boundary: "esta palabra cruza el borde de un fragmento — la menos confiable",
+    icu4_f_gap: "este tramo fue destruido — queda vacío, nunca rellenado con texto plausible",
+    icu4_f_uncertain: "los lectores no están de acuerdo y el contexto no decide — ICU lo dice",
+    icu4_f_transition: "la pantalla se movía o estaba borrosa — nada se leyó de ese cuadro",
+    icu4_contracts_t: "Contratos de lectura — el paquete de prompts",
+    icu4_contracts_d: "Los cinco contratos bajo los que trabaja cada lector de ICU. Cada uno termina con la misma regla dura: marca lo incierto, nunca inventes.",
+    icu4_contract_view: "Ver contrato", icu4_contract_hide: "Ocultar contrato",
+    icu4_sys4_t: "Vías ICU v4",
+    icu4_sys_fuse: "Fusión (contrato Prompt-5)", icu4_sys_fuse_d: "Corre sobre candidatos guardados en la página a $0; la fusión en vivo va por la vía del Voto del cerebro, 17 de dic.",
+    icu4_sys_fuse_s: "PROBADO A $0",
+  },
+  pt: { icu4_title: "ICU v4 — LÊ TUDO",
+    icu4_modes_t: "Modo de leitura", icu4_m_auto: "AUTO", icu4_m_lips: "LÁBIOS", icu4_m_screen: "TELA", icu4_m_writing: "ESCRITA", icu4_m_shredded: "PICOTADO",
+    icu4_auto_line: "AUTO → o classificador de teste enviou isto para {mode} (a prova gravada é um rosto falando). O classificador ao vivo chega em 17 de dez.",
+    icu4_lane_lips: "MOTOR TESTADO (EN) · ligação com o telefone pendente 17 de dez",
+    icu4_lane_screen: "LIGADO-PENDENTE — tubo OCR provado a $0 · motor 17 de dez",
+    icu4_lane_writing: "LIGADO-PENDENTE — tubo OCR provado a $0 · motor 17 de dez",
+    icu4_lane_shredded: "LIGADO-PENDENTE · TRABALHO EM LOTE — nunca em tempo real",
+    icu4_lips_d: "O leitor de lábios é a pilha v2 + v3 acima: porta → Auto-AVSR → Voto do cérebro, confiança por palavra, [LOW] em amarelo. A leitura acima é a prova gravada de 16 de dez — não é ao vivo.",
+    icu4_screen_t: "Leitor de tela — a receita, provada numa amostra guardada",
+    icu4_screen_recipe: "Amostragem 4 FPS · OCR só quando o texto mudou (diferença > 20%) · só ≥ 90% de confiança · fora os 5% de cima + 10% de baixo (as barras do telefone) · voto no tempo antes de emitir.",
+    icu4_screen_sample_badge: "AMOSTRA GRAVADA — textos de quadros guardados, matemática real, $0",
+    icu4_screen_stats: "{n} quadros · OCR ativado em {t} · {k} ficam após o filtro de 90% · {f} filtrados",
+    icu4_screen_seg: "Segmento {i}: “{text}” — {v} quadros de acordo",
+    icu4_screen_emitted: "Emitido (vencedor do voto no tempo)",
+    icu4_writing_t: "Leitor de escrita — manuscrito com honestidade de oclusão",
+    icu4_writing_d: "Ranura OCR de texto em cena (teste hoje). Onde a mão ou a caneta cobre caracteres, o ICU devolve [OCCLUDED] — nunca adivinha as letras cobertas.",
+    icu4_writing_sample_badge: "AMOSTRA GRAVADA — leitura de manuscrito guardada, $0",
+    icu4_motion_badge: "Inferência por movimento (ler o movimento da mão, sem ver o papel) — sinal EXTRA apenas · PENDENTE · nunca a fonte principal",
+    icu4_shred_t: "Documento picotado — reconstrução em lote",
+    icu4_shred_d: "Foto de fragmentos → ordem dos fragmentos → texto reconstruído → OCR. É um trabalho EM LOTE — minutos, não tempo real. Palavras de borda são [BOUNDARY]; o destruído fica [GAP].",
+    icu4_shred_sample_badge: "AMOSTRA GRAVADA — fragmentos guardados, $0",
+    icu4_shred_frags: "Ordem dos fragmentos",
+    icu4_shred_frag_destroyed: "fragmento destruído — nada recuperável",
+    icu4_shred_recon: "Texto reconstruído",
+    icu4_shred_plan: "PLANO EM LOTE — foto → reconstruir → OCR (grava um trabalho de teste a $0)",
+    icu4_shred_send: "ENVIAR TRABALHO EM LOTE", icu4_shred_queued: "Trabalho em lote gravado (icu4_shred_batch, só estimado, $0) — a reconstrução roda na sessão de 17 de dez. É em lote, nunca em tempo real.",
+    icu4_fuse_t: "Fusão — os leitores discordam, o cérebro decide",
+    icu4_fuse_d: "O contrato Prompt-5, rodando sobre candidatos guardados a $0: o acordo vence, o contexto desempata, e quando nada funciona a resposta é [UNCERTAIN] — nunca um palpite.",
+    icu4_fuse_case_a: "Caso A — lábios contra ouvido na palavra da prova",
+    icu4_fuse_case_b: "Caso B — dois leitores discordam, o contexto cala",
+    icu4_fuse_final: "Final", icu4_fuse_reason: "Por quê",
+    icu4_flags_t: "Marcas de honestidade — lei ICU",
+    icu4_f_low: "o leitor não tem certeza desta palavra — mostrada, nunca escondida",
+    icu4_f_repaired: "o contexto reparou esta palavra na segunda passada — marcado, não silencioso",
+    icu4_f_occluded: "uma mão ou caneta cobriu estes caracteres — não adivinhado",
+    icu4_f_boundary: "esta palavra cruza a borda de um fragmento — a menos confiável",
+    icu4_f_gap: "este trecho foi destruído — fica vazio, nunca preenchido com texto plausível",
+    icu4_f_uncertain: "os leitores discordam e o contexto não decide — o ICU diz isso",
+    icu4_f_transition: "a tela estava movendo ou borrada — nada foi lido desse quadro",
+    icu4_contracts_t: "Contratos de leitura — o pacote de prompts",
+    icu4_contracts_d: "Os cinco contratos sob os quais cada leitor do ICU trabalha. Cada um termina com a mesma regra dura: marque o incerto, nunca invente.",
+    icu4_contract_view: "Ver contrato", icu4_contract_hide: "Ocultar contrato",
+    icu4_sys4_t: "Vias ICU v4",
+    icu4_sys_fuse: "Fusão (contrato Prompt-5)", icu4_sys_fuse_d: "Roda sobre candidatos guardados na página a $0; a fusão ao vivo vai pela via do Voto do cérebro, 17 de dez.",
+    icu4_sys_fuse_s: "PROVADO A $0",
+  },
+};
+for (const L of Object.keys(I18N_ICU4)) { if (I18N[L]) Object.assign(I18N[L], I18N_ICU4[L]); }
+
+/* ---- THE PROMPT PACK — five reader contracts, hard rule in each ---- */
+const PROMPT_ICU4_LIPS = `You are ICU's silent-video reader. Analyze the video and return a JSON array of segments. Each segment: {"start": "MM:SS", "end": "MM:SS", "text": "...", "confidence": "HIGH|MEDIUM|LOW"}. Transcribe only what the lip movements support. If a word is ambiguous, mark it [LOW: word] and never silently guess. After the segments, add a "context_repair" field: using the prior segments, propose corrected readings for any [LOW] words and mark them [REPAIRED]. HARD RULE: mark uncertain, never invent content.`;
+const PROMPT_ICU4_SCREEN = `Extract all visible text from the phone screen in reading order. Return JSON: {"screen_text": "...", "confidence": "HIGH|MEDIUM|LOW", "ui_noise_removed": true}. Preserve line breaks and the original language verbatim. Ignore the status bar (top 5%) and navigation bar (bottom 10%). If the screen is transitioning or blurred, return "screen_text": "[TRANSITION]" and do not guess. HARD RULE: mark uncertain, never invent content.`;
+const PROMPT_ICU4_WRITING = `Read the handwriting in this recording. Return {"text": "...", "confidence": "HIGH|MEDIUM|LOW", "occlusion": "none|partial|heavy"}. If the pen or hand occludes characters, mark those characters [OCCLUDED] rather than guessing. If the paper surface is never visible, use hand and pen motion only as a secondary signal and set "confidence": "LOW". HARD RULE: mark uncertain, never invent content.`;
+const PROMPT_ICU4_SHREDDED = `You are given an image of shredded document fragments. This is a BATCH job, never real-time. First reconstruct the fragment order and return {"fragment_order": [...], "reconstruction_confidence": "HIGH|MEDIUM|LOW"}. Then OCR the reconstructed document and return {"text": "...", "boundary_words_flagged": [...]}. Flag any word that crosses a fragment boundary as [BOUNDARY] — those are the least reliable. Do not fill gaps with plausible text; leave [GAP] markers. HARD RULE: mark uncertain, never invent content.`;
+const PROMPT_ICU4_FUSION = `Multiple readers produced candidates for the same moment. Candidates: [{"source": "lip_reader", "text": "...", "confidence": ...}, {"source": "ocr", "text": "...", "confidence": ...}]. Using the conversation context from the previous 30 seconds, select or merge the best candidate. Return {"final_text": "...", "chosen_source": "...", "reason": "..."}. If candidates disagree and context cannot resolve it, return "final_text": "[UNCERTAIN]". HARD RULE: mark uncertain, never invent content.`;
+const ICU4_PROMPTS = [
+  { id: "lips", name: "Silent-video reader", purpose: "Lips → transcript segments with per-word confidence + context repair", text: PROMPT_ICU4_LIPS },
+  { id: "screen", name: "Phone-screen reader", purpose: "Screen → verbatim text, UI bars stripped, [TRANSITION] on motion", text: PROMPT_ICU4_SCREEN },
+  { id: "writing", name: "Handwriting reader", purpose: "Paper → text with occlusion honesty, [OCCLUDED] never guessed", text: PROMPT_ICU4_WRITING },
+  { id: "shredded", name: "Shredded-doc reader", purpose: "Fragments → order → reconstructed text, [BOUNDARY] + [GAP] flags (batch)", text: PROMPT_ICU4_SHREDDED },
+  { id: "fusion", name: "Fusion rescore", purpose: "Readers disagree → agreement wins, context breaks ties, else [UNCERTAIN]", text: PROMPT_ICU4_FUSION },
+];
+
+/* ---- HONESTY FLAG LAW — the legend every v4 output obeys ----------- */
+const ICU4_FLAGS = [
+  ["[LOW]", "icu4_f_low"], ["[REPAIRED]", "icu4_f_repaired"], ["[OCCLUDED]", "icu4_f_occluded"],
+  ["[BOUNDARY]", "icu4_f_boundary"], ["[GAP]", "icu4_f_gap"], ["[UNCERTAIN]", "icu4_f_uncertain"],
+  ["[TRANSITION]", "icu4_f_transition"],
+];
+
+/* ---- READER MODES + honest lane states ------------------------------ */
+const ICU4_MODES = ["auto", "lips", "screen", "writing", "shredded"];
+const ICU4_LANES = {
+  lips:     { reader: "auto-avsr · forensic-reader v1", state: "tested_link_pending", laneKey: "icu4_lane_lips" },
+  screen:   { reader: "screen-ocr slot (PaddleOCR-class)", state: "wired_pending", laneKey: "icu4_lane_screen" },
+  writing:  { reader: "scene-text OCR slot", state: "wired_pending", laneKey: "icu4_lane_writing" },
+  shredded: { reader: "fragment-match + OCR", state: "wired_pending_batch", laneKey: "icu4_lane_shredded" },
+};
+function icu4RouteMode(requested) {
+  const req = ICU4_MODES.includes(requested) ? requested : "auto";
+  if (req === "auto") {
+    /* $0 stub classifier: the only recorded material ICU holds today is
+       the talking-head benchmark, so AUTO honestly lands on LIPS and
+       labels itself a stub. The live classifier is a Dec 17 item. */
+    return { requested: "auto", mode: "lips", source: "stub-classifier", lane: ICU4_LANES.lips, network: 0, cost: 0 };
+  }
+  return { requested: req, mode: req, source: "manual", lane: ICU4_LANES[req], network: 0, cost: 0 };
+}
+
+/* ---- SCREEN READER — real string math over stored sample frames -----
+   Recipe: 4 FPS sampling -> frame-diff gate (Levenshtein change ratio
+   > 0.20 vs the previous frame triggers OCR) -> >= 0.9 confidence
+   filter -> temporal vote (a text is emitted per stable segment;
+   the last stable segment is the read). Stored sample: a texting
+   screen, frames already cropped past the UI bars. */
+const ICU4_SCREEN_RECIPE = { fps: 4, diffThreshold: 0.20, minConf: 0.90, cropTopPct: 5, cropBottomPct: 10 };
+const ICU4_SCREEN_FRAMES = [
+  { t: 0.00, text: "RUNNING LATE BE THERE IN 10", conf: 0.97 },
+  { t: 0.25, text: "RUNNING LATE BE THERE IN 10", conf: 0.96 },
+  { t: 0.50, text: "RUNNING LATE BE THERE IN 20 MIN SORRY", conf: 0.95 },
+  { t: 0.75, text: "RUNNING LATE BE THERE IN 20 MIN SORRY", conf: 0.88 },
+  { t: 1.00, text: "RUNNING LATE BE THERE IN 20 MIN SORRY", conf: 0.98 },
+];
+function icu4Levenshtein(a, b) {
+  a = String(a || ""); b = String(b || "");
+  const m = a.length, n = b.length;
+  if (!m) return n; if (!n) return m;
+  let prev = Array.from({ length: n + 1 }, (_, j) => j), cur = new Array(n + 1);
+  for (let i = 1; i <= m; i++) {
+    cur[0] = i;
+    for (let j = 1; j <= n; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    const tmp = prev; prev = cur; cur = tmp;
+  }
+  return prev[n];
+}
+function icu4ChangeRatio(a, b) {
+  const mx = Math.max(String(a || "").length, String(b || "").length);
+  if (!mx) return 0;
+  return icu4Levenshtein(a, b) / mx;
+}
+function icu4ScreenPipe(frames) {
+  const fs = frames || ICU4_SCREEN_FRAMES;
+  const triggers = [], kept = [], filtered = [];
+  fs.forEach((f, i) => {
+    if (i > 0 && icu4ChangeRatio(fs[i - 1].text, f.text) > ICU4_SCREEN_RECIPE.diffThreshold) triggers.push(i);
+    if (f.conf >= ICU4_SCREEN_RECIPE.minConf) kept.push(i); else filtered.push(i);
+  });
+  const segments = [];
+  for (const i of kept) {
+    const last = segments[segments.length - 1];
+    if (last && last.text === fs[i].text) { last.frames.push(i); last.votes++; }
+    else segments.push({ text: fs[i].text, votes: 1, frames: [i] });
+  }
+  const stable = segments.filter(s => s.votes >= 2);
+  return { recipe: Object.assign({}, ICU4_SCREEN_RECIPE), frames: fs.length, triggers, kept, filtered,
+    segments, emitted: stable.length ? stable[stable.length - 1].text : (segments.length ? segments[segments.length - 1].text : ""),
+    source: "stored-sample", network: 0, cost: 0 };
+}
+
+/* ---- WRITING READER — stored sample with occlusion honesty ---------- */
+const ICU4_WRITING_SAMPLE = {
+  kind: "recorded_sample", recorded: "2026-12-16",
+  note: "A hand writing a salon note on paper — stored sample read.",
+  words: [
+    { w: "BALAYAGE", c: 0.96 }, { w: "AT", c: 0.95 }, { w: "3", c: 0.93 }, { w: "PM", c: 0.94 },
+    { w: "PLEASE", c: 0.92 }, { w: "BRING", c: 0.90 }, { w: "THE", c: 0.91 },
+    { occluded: true }, { w: "TONER", c: 0.89 },
+  ],
+};
+function icu4WritingRead() {
+  const words = ICU4_WRITING_SAMPLE.words.map(x => x.occluded
+    ? { text: "[OCCLUDED]", conf: null, occluded: true }
+    : { text: x.w, conf: x.c, occluded: false });
+  return { words, text: words.map(w => w.text).join(" "),
+    occluded: words.filter(w => w.occluded).length, occlusion: "partial",
+    motion: { lane: "motion-inference", state: "pending", primary: false },
+    source: "stored-sample", network: 0, cost: 0 };
+}
+
+/* ---- SHREDDED DOC — stored fragments, batch reconstruction ---------- */
+const ICU4_SHRED_FRAGMENTS = [
+  { order: 1, text: "INVOICE 1042 KERA" },
+  { order: 2, text: "TIN TREATMENT TOTAL $180" },
+  { order: 3, text: null },
+  { order: 4, text: "PAID THANK YOU" },
+];
+const ICU4_SHRED_BOUNDARY = [{ word: "KERATIN", split: ["KERA", "TIN"], between: [1, 2] }];
+function icu4ShredReconstruct() {
+  const parts = [{ t: "INVOICE 1042 " }, { t: "KERATIN", flag: "BOUNDARY" },
+    { t: " TREATMENT TOTAL $180 " }, { t: "[GAP]", flag: "GAP" }, { t: " PAID THANK YOU" }];
+  return { fragment_order: ICU4_SHRED_FRAGMENTS.map(f => f.order),
+    fragments: ICU4_SHRED_FRAGMENTS, parts,
+    text: parts.map(p => p.t + (p.flag === "BOUNDARY" ? " [BOUNDARY]" : "")).join(""),
+    boundary_words: ICU4_SHRED_BOUNDARY.map(b => b.word), gaps: 1,
+    batch: true, realtime: false, source: "stored-sample", network: 0, cost: 0 };
+}
+function icu4QueueShredJob() {
+  if (!ICU2_ENGINE_ENABLED) {
+    const job = icu2SaveJob({ local_id: "icu4_" + Date.now().toString(36), kind: "icu4_shred_batch",
+      mode: "shredded", batch: true, realtime: false, context: icu2Context(),
+      status: "queued_local_pending_dec17", estimate_only: true, cost: 0, ts: Date.now() });
+    icu2Log("icu4 shredded BATCH job recorded $0 — pending Dec 17 (batch, never real-time)");
+    return { status: "pending_dec17", job, network: 0, cost: 0 };
+  }
+  return { status: "pending_dec17", job: null, network: 0, cost: 0 };
+}
+
+/* ---- FUSION RESCORE — the Prompt-5 contract over stored candidates --
+   Agreement wins. Context (sentence memory / dictionary) breaks ties.
+   A clear confidence winner (>= 0.85 and >= 0.40 ahead) wins. Anything
+   else is [UNCERTAIN] — the contract's honesty, proven in-suite. */
+function icu4Fuse(candidates, contextText) {
+  const cs = (candidates || []).filter(c => c && c.text);
+  if (!cs.length) return { final_text: "[UNCERTAIN]", chosen_source: null, reason: "no candidates", network: 0, cost: 0 };
+  const sorted = cs.slice().sort((a, b) => (b.confidence || 0) - (a.confidence || 0));
+  const top = sorted[0];
+  if (cs.filter(c => c.text === top.text).length >= 2)
+    return { final_text: top.text, chosen_source: top.source, reason: "readers agree", network: 0, cost: 0 };
+  const ctx = String(contextText || "").toUpperCase();
+  const ctxPick = sorted.find(c => ctx && ctx.includes(String(c.text).toUpperCase()));
+  if (ctxPick) return { final_text: ctxPick.text, chosen_source: ctxPick.source, reason: "context rescore (Prompt-5 contract)", network: 0, cost: 0 };
+  if (sorted.length > 1 && top.confidence >= 0.85 && (top.confidence - sorted[1].confidence) >= 0.40)
+    return { final_text: top.text, chosen_source: top.source, reason: "clear confidence winner", network: 0, cost: 0 };
+  return { final_text: "[UNCERTAIN]", chosen_source: null, reason: "readers disagree and context cannot resolve it", network: 0, cost: 0 };
+}
+const ICU4_FUSION_CASES = {
+  a: [{ source: "lip_reader", text: "MINE", confidence: 0.34 }, { source: "ez_ear", text: "MINE", confidence: 0.90 }],
+  b: [{ source: "lip_reader", text: "THEIR", confidence: 0.55 }, { source: "screen_ocr", text: "THERE", confidence: 0.58 }],
+};
+
+/* ---- state ---------------------------------------------------------- */
+const icu4State = { mode: icu2Store.get("ad_icu4_mode", "auto"), shredArmed: false, shredQueued: false, openContract: "" };
+function icu4SetMode(mode) {
+  icu4State.mode = ICU4_MODES.includes(mode) ? mode : "auto";
+  icu2Store.set("ad_icu4_mode", icu4State.mode);
+  icu2Log("icu4 mode -> " + icu4State.mode.toUpperCase() + " (" + icu4RouteMode(icu4State.mode).source + ")");
+  return icu4State.mode;
+}
+
+/* ---- THE v4 SECTION — modes, per-mode panels, fusion, flags, pack --- */
+function icu4WordsHTML(words) {
+  return (words || []).map(w => w.occluded
+    ? `<span class="icu2-low">[OCCLUDED]</span>`
+    : `<span class="icu2-word" title="${w.conf != null ? (w.conf * 100).toFixed(0) + "%" : ""}">${esc(w.text)}</span>`).join(" ");
+}
+function icu4PanelHTML(route) {
+  const mode = route.mode;
+  if (mode === "lips") {
+    return `<p class="hint">${esc(t("icu4_lips_d"))}</p>`;
+  }
+  if (mode === "screen") {
+    const p = icu4ScreenPipe();
+    return `<p><span class="badge gold">${esc(t("icu4_screen_sample_badge"))}</span></p>
+    <p class="hint">${esc(t("icu4_screen_recipe"))}</p>
+    <p class="meta">${esc(t("icu4_screen_stats").replace("{n}", p.frames).replace("{t}", p.triggers.length).replace("{k}", p.kept.length).replace("{f}", p.filtered.length))}</p>
+    ${p.segments.map((s, i) => `<p class="meta">${esc(t("icu4_screen_seg").replace("{i}", i + 1).replace("{text}", s.text).replace("{v}", s.votes))}</p>`).join("")}
+    <p class="ba-lbl">${esc(t("icu4_screen_emitted"))}</p>
+    <p class="icu2-transcript">${esc(p.emitted)}</p>`;
+  }
+  if (mode === "writing") {
+    const r = icu4WritingRead();
+    return `<p><span class="badge gold">${esc(t("icu4_writing_sample_badge"))}</span></p>
+    <p class="hint">${esc(t("icu4_writing_d"))}</p>
+    <p class="icu2-transcript">${icu4WordsHTML(r.words)}</p>
+    <p><span class="badge">${esc(t("icu4_motion_badge"))}</span></p>`;
+  }
+  /* shredded — batch job card */
+  const r = icu4ShredReconstruct();
+  return `<p><span class="badge gold">${esc(t("icu4_shred_sample_badge"))}</span></p>
+  <p class="hint">${esc(t("icu4_shred_d"))}</p>
+  <p class="ba-lbl">${esc(t("icu4_shred_frags"))}</p>
+  ${r.fragments.map(f => `<p class="meta">#${f.order} — ${f.text ? esc(f.text) : esc(t("icu4_shred_frag_destroyed"))}</p>`).join("")}
+  <p class="ba-lbl">${esc(t("icu4_shred_recon"))}</p>
+  <p class="icu2-transcript">${r.parts.map(p => p.flag === "BOUNDARY"
+    ? `<span class="icu2-low">${esc(p.t)} [BOUNDARY]</span>`
+    : p.flag === "GAP" ? `<span class="icu2-low">[GAP]</span>` : esc(p.t)).join("")}</p>
+  ${icu4State.shredQueued ? `<p class="hint" id="icu4-shred-line">${esc(t("icu4_shred_queued"))}</p>`
+    : icu4State.shredArmed ? `<div class="card icu2-plan">
+      <p class="ba-lbl">${esc(t("icu4_shred_plan"))}</p>
+      <div class="row gap wrap">
+        <button type="button" class="btn btn-gold" id="icu4-shred-send">${esc(t("icu4_shred_send"))}</button>
+        <button type="button" class="btn btn-ghost" id="icu4-shred-cancel">${esc(t("icu2_cancel"))}</button>
+      </div>
+      <p class="hint" id="icu4-shred-line"></p>
+    </div>`
+    : `<button type="button" class="btn btn-gold" id="icu4-shred-arm">${esc(t("icu4_shred_plan"))}</button>
+       <p class="hint" id="icu4-shred-line"></p>`}`;
+}
+function icu4Render() {
+  const host = document.getElementById("icu2-mount");
+  if (!host) return;
+  let m = document.getElementById("icu4-mount");
+  if (!m) { m = document.createElement("div"); m.id = "icu4-mount"; host.appendChild(m); }
+  const route = icu4RouteMode(icu4State.mode);
+  const fuseA = icu4Fuse(ICU4_FUSION_CASES.a, "");
+  const fuseB = icu4Fuse(ICU4_FUSION_CASES.b, "");
+  const chip = (md, label) => `<button type="button" class="btn ${icu4State.mode === md ? "btn-gold" : "btn-ghost"} small" data-icu4-mode="${md}">${label}</button>`;
+  m.innerHTML = `
+  <div class="card icu2-card">
+    <h2 class="wl1-h">${ic("eye")} ${esc(t("icu4_title"))}</h2>
+    <p class="ba-lbl">${esc(t("icu4_modes_t"))}</p>
+    <div class="row gap wrap">
+      ${chip("auto", t("icu4_m_auto"))}${chip("lips", t("icu4_m_lips"))}${chip("screen", t("icu4_m_screen"))}${chip("writing", t("icu4_m_writing"))}${chip("shredded", t("icu4_m_shredded"))}
+    </div>
+    ${route.requested === "auto" ? `<p class="hint" id="icu4-auto-line">${esc(t("icu4_auto_line").replace("{mode}", t("icu4_m_" + route.mode)))}</p>` : ""}
+    <p class="meta" id="icu4-lane-line"><strong>${esc(route.lane.reader)}</strong> · ${esc(t(route.lane.laneKey))}</p>
+  </div>
+
+  <div class="card icu2-card" id="icu4-panel">
+    <h2 class="wl1-h">${ic("eye")} ${esc(t(route.mode === "lips" ? "icu4_m_lips" : route.mode === "screen" ? "icu4_screen_t" : route.mode === "writing" ? "icu4_writing_t" : "icu4_shred_t"))}</h2>
+    ${icu4PanelHTML(route)}
+  </div>
+
+  <div class="card icu2-card">
+    <h2 class="wl1-h">${ic("eye")} ${esc(t("icu4_fuse_t"))}</h2>
+    <p class="hint">${esc(t("icu4_fuse_d"))}</p>
+    <p class="ba-lbl">${esc(t("icu4_fuse_case_a"))}</p>
+    <p class="meta">lip_reader “MINE” 34% · ez_ear “MINE” 90% → ${esc(t("icu4_fuse_final"))}: <strong>${esc(fuseA.final_text)}</strong> · ${esc(t("icu4_fuse_reason"))}: ${esc(fuseA.reason)}</p>
+    <p class="ba-lbl">${esc(t("icu4_fuse_case_b"))}</p>
+    <p class="meta">lip_reader “THEIR” 55% · screen_ocr “THERE” 58% → ${esc(t("icu4_fuse_final"))}: <strong id="icu4-fuse-b">${esc(fuseB.final_text)}</strong> · ${esc(t("icu4_fuse_reason"))}: ${esc(fuseB.reason)}</p>
+  </div>
+
+  <div class="card icu2-card">
+    <h2 class="wl1-h">${ic("eye")} ${esc(t("icu4_flags_t"))}</h2>
+    ${ICU4_FLAGS.map(([f, k]) => `<div class="icu3-sys-row"><div><strong>${esc(f)}</strong><p class="meta">${esc(t(k))}</p></div></div>`).join("")}
+  </div>
+
+  <div class="card icu2-card">
+    <h2 class="wl1-h">${ic("eye")} ${esc(t("icu4_contracts_t"))}</h2>
+    <p class="hint">${esc(t("icu4_contracts_d"))}</p>
+    ${ICU4_PROMPTS.map(p => `<div class="icu3-sys-row"><div><strong>${esc(p.name)}</strong><p class="meta">${esc(p.purpose)}</p>
+      ${icu4State.openContract === p.id ? `<p class="icu4-pre">${esc(p.text)}</p>` : ""}</div>
+      <button type="button" class="btn btn-ghost small" data-icu4-contract="${p.id}">${esc(t(icu4State.openContract === p.id ? "icu4_contract_hide" : "icu4_contract_view"))}</button></div>`).join("")}
+  </div>
+
+  <div class="card icu2-card">
+    <h2 class="wl1-h">${esc(t("icu4_sys4_t"))}</h2>
+    ${Object.keys(ICU4_LANES).map(k => `<div class="icu3-sys-row"><div><strong>${esc(t("icu4_m_" + k))} — ${esc(ICU4_LANES[k].reader)}</strong></div><span class="badge">${esc(t(ICU4_LANES[k].laneKey))}</span></div>`).join("")}
+    <div class="icu3-sys-row"><div><strong>${esc(t("icu4_sys_fuse"))}</strong><p class="meta">${esc(t("icu4_sys_fuse_d"))}</p></div><span class="badge">${esc(t("icu4_sys_fuse_s"))}</span></div>
+  </div>`;
+  icu4Wire(m);
+}
+function icu4Wire(m) {
+  const q = (s, r) => (r || m).querySelector(s), qa = (s, r) => Array.from((r || m).querySelectorAll(s));
+  qa("[data-icu4-mode]").forEach(b => b.addEventListener("click", () => { icu4SetMode(b.dataset.icu4Mode); icu2Render(); }));
+  qa("[data-icu4-contract]").forEach(b => b.addEventListener("click", () => {
+    icu4State.openContract = icu4State.openContract === b.dataset.icu4Contract ? "" : b.dataset.icu4Contract;
+    icu2Render();
+  }));
+  const arm = q("#icu4-shred-arm");
+  if (arm) arm.addEventListener("click", () => { icu4State.shredArmed = true; icu2Log("icu4 shredded batch plan armed — SEND records the $0 stub job"); icu2Render(); });
+  const cancel = q("#icu4-shred-cancel");
+  if (cancel) cancel.addEventListener("click", () => { icu4State.shredArmed = false; icu2Log("icu4 shredded batch plan cancelled"); icu2Render(); });
+  const send = q("#icu4-shred-send");
+  if (send) send.addEventListener("click", () => {
+    icu4QueueShredJob(); icu4State.shredArmed = false; icu4State.shredQueued = true; icu2Render();
+  });
+}
+
+/* ride the standing render chain (icu2 -> icu3 -> icu4) */
+const _icu4Render0 = icu2Render;
+icu2Render = function () { _icu4Render0(); icu4Render(); };
+
+window.icu4RouteMode = icu4RouteMode;
+window.icu4Levenshtein = icu4Levenshtein;
+window.icu4ChangeRatio = icu4ChangeRatio;
+window.icu4ScreenPipe = icu4ScreenPipe;
+window.icu4WritingRead = icu4WritingRead;
+window.icu4ShredReconstruct = icu4ShredReconstruct;
+window.icu4QueueShredJob = icu4QueueShredJob;
+window.icu4Fuse = icu4Fuse;
+window.icu4SetMode = icu4SetMode;
+window.ICU4_PROMPTS = ICU4_PROMPTS;
+window.ICU4_FLAGS = ICU4_FLAGS;
+window.ICU4_SCREEN_FRAMES = ICU4_SCREEN_FRAMES;
+window.ICU4_LANES = ICU4_LANES;
+window.icu4State = icu4State;

@@ -2374,3 +2374,9 @@ body.rr-open #ez-fab{display:none}
 #icu3-mount .btn[disabled] { opacity: .38; pointer-events: none; }
 #icu3-mount .icu2-plan input[type="text"], #icu3-mount input[type="text"] { min-width: 0; }
 .icu3-gate-ok { color: rgb(53,196,255); }
+
+/* theater61 · icu4_ — ICU v4 (four readers, fusion, flags, prompt
+   pack). Scoped rules only; everything else reuses the standing
+   J Chrome components (.card/.btn/.badge/.icu2-low/.icu2-transcript). */
+.icu4-pre { white-space: pre-wrap; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.55; color: var(--muted); margin-top: 8px; }
+#icu4-mount .btn[disabled] { opacity: .38; pointer-events: none; }
