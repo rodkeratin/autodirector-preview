@@ -35303,3 +35303,411 @@ window.rfh1FetchResults = rfh1FetchResults;
 window.rfh1Mount = rfh1Mount;
 window.rfh1Requests = rfh1Requests;
 window.RFH1_SECTIONS = RFH1_SECTIONS;
+/* =====================================================================
+   pw1_ — ABSORBED POWERS PACK (Rodrigo's GO 2026-12-17 11:22 EST via
+   the Higgsfield chat: "BUILD ALL 6 POWERS" from the power-absorption
+   hunt). TEST COPY ONLY. $0 spend, zero generations, nothing topped
+   up. The up1_ catalog entries become BUILT POWERS: each one lives in
+   the POWER REGISTRY (appended into the da1_ Arsenal) with its ABSORB
+   status stamped (TESTING = built in this test copy; Rodrigo's GO is
+   the only road to the real app) AND on its home surface:
+     1. PARALLEL BRAIN — DeepSeek V4.1 Flash target wiring + status on
+        the brn1_ Brain card. The model ID deepseek-flash auto-serves
+        V4.1 Flash (parallel tool calls). UPDATE 2026-12-17 11:27 EST:
+        Rodrigo topped up DeepSeek $5 HIMSELF — the lane is FUNDED and
+        READY (balance never expires), so the card says FUNDED · READY,
+        never waiting-on-top-up. Still: pw1BrainLive() is hard-false in
+        this build and NOTHING here switches live brain routing — the
+        routing switch is a later build on Rodrigo's word. The card
+        also carries the LEGAL FENCE (work product only — DeepSeek API
+        data is processed in China, may train, no opt-out) and the
+        PRICE WINDOW note (scheduled thinks run off-peak; the Brain
+        Pack prompt prefix stays byte-identical for prompt caching).
+     2. WINNER-TAKE — Kling 4.5 draft→promote as a working flow on the
+        zw1_ winner row: DRAFT 480p → WINNER APPROVED → PROMOTE 1080p
+        via draft_id, flow state in localStorage (ad_pw1_wt), WITH the
+        discipline label (only saves money with 2–3 drafts per keeper).
+     3. LAYER SURGEON — Nano Banana 3 power card + workflow (layers,
+        hard mask "change only this", upscale ladder). BRIDGE class:
+        the work happens in the Gemini app / Google Flow — the card is
+        the workflow + honest routing, no fake in-app engine, no
+        buttons. API = pennies, NO free API tier — labeled.
+     4. SONG DUB — ElevenLabs Dubbing v2.5 workflow card inside the
+        tl1_ Total Language sheet: songs re-sung EN/ES/PT, music
+        untouched, LEGAL label (his songs / licensed songs only).
+        Provider capability — no in-app dubbing engine, no fake button.
+     5. HUMAN VOICE — Caramel-2 upgraded in place on the free voice
+        shelf into the cast power card: Mac-local, ENGLISH ONLY,
+        laughs/hesitates; Bella keeps ES/PT + the app default. Still
+        honestly NOT wired to a live engine — no sample, no play button.
+     6. ONE-TAKE MINUTE — PixVerse V7 power card + a power strip on
+        the fl2_ Refill Clock PixVerse row: 60s one-take BETA, 30s =
+        proven target, free tank = taste only, paid/API for the full
+        minute.
+   ===================================================================== */
+const I18N_PW1 = {
+  en: {
+    pw1_reg_t: "POWER REGISTRY — ABSORBED POWERS",
+    pw1_reg_d: "Every power here rode the ABSORB pipeline: spot → verify → brief → queue → TEST in this copy. Your GO is the only road to the real app. Nothing in this registry spends on its own.",
+    pw1_testing: "ABSORB · TESTING",
+    pw1_bridge_badge: "BRIDGE LANE",
+    pw1_pb_t: "PARALLEL BRAIN — DeepSeek V4.1 Flash",
+    pw1_pb_d: "Brain upgrade target, wired and staged: the model ID deepseek-flash auto-serves V4.1 Flash, whose native parallel tool calls fire research + script + shot list + price check in ONE turn instead of one-by-one.",
+    pw1_pb_wait: "STATUS: FUNDED — READY. Rodrigo topped up DeepSeek himself ($5, Dec 17) — the deepseek-flash lane is funded and the balance never expires. Live brain routing is still UNCHANGED in this build: the switch flips in a later build on Rodrigo's word. Nothing was topped up or rerouted by this build.",
+    pw1_pb_cost: "Cost: $0 to switch (same endpoint, new checkpoint) · one movie package ≈ $0.01–0.05 (estimate) · the $5 balance ≈ 100–500 packages (estimate).",
+    pw1_funded: "FUNDED · READY",
+    pw1_fence: "LEGAL FENCE: DeepSeek carries WORK PRODUCT ONLY — never client, family or personal data. Its API data is processed in China and may be used for training; there is no opt-out.",
+    pw1_peak: "PRICE WINDOW: scheduled thinks run OFF-PEAK — DeepSeek peak hours are Florida weekdays 8–11 PM & 1–5 AM ET, so the evening think moves to ~11:05 PM ET and the 7 AM think is already off-peak. The Brain Pack system-prompt prefix stays byte-identical, so prompt caching keeps hits at ~2% of the input price.",
+    pw1_ds_funded: "DeepSeek V4.1 Flash (parallel tool calls) — FUNDED and ready: Rodrigo topped up $5 (Dec 17), and the balance never expires. Live brain routing switches in a later build on his word.",
+    pw1_wt_t: "WINNER-TAKE — Kling 4.5 Draft → Promote",
+    pw1_wt_d: "Draft every shot cheap at 480p. Approve the winning take. Promote THAT take to 1080p by its draft_id — the same take, never a re-roll.",
+    pw1_wt_disc: "Discipline: this only saves money with 2–3 drafts per keeper — draft + promote of a single take costs ~25% MORE than direct 1080p. Drafts stay promotable for 14 days.",
+    pw1_wt_cost: "Cost (fal): draft $0.049/s · promote $0.197/s · a 30s spot (3 drafts → 1 final) ≈ $10.32 vs $17.73 direct.",
+    pw1_wt_s1: "1 · DRAFT 480p",
+    pw1_wt_s2: "2 · WINNER APPROVED",
+    pw1_wt_s3: "3 · PROMOTE 1080p",
+    pw1_wt_draftid: "draft_id: {id}",
+    pw1_wt_promote: "Promote this take",
+    pw1_wt_promoted: "PROMOTED — the 1080p final rides this draft_id",
+    pw1_wt_sheet_t: "Winner-Take — promote the winner",
+    pw1_wt_sheet_d: "Promoting renders THIS approved draft at 1080p via its draft_id — never a re-roll. The render itself runs through the Produce door; this power records the promotion in the flow and the Waste Ledger, so the take's state is never lost.",
+    pw1_wt_sheet_cost: "Promote: {s}s × $0.197/s ≈ ${c} (fal rate)",
+    pw1_wt_confirm: "Record the promotion",
+    pw1_wt_done: "Recorded — this take is stamped PROMOTED, and its draft_id is the 1080p final's identity.",
+    pw1_ls_t: "LAYER SURGEON — Nano Banana 3",
+    pw1_ls_d: "Takes any finished image and hands back its layers: 3–6 full-size layers — background cleaned and filled in, each subject on its own transparent layer — plus hard-mask edits and an 8K upscale.",
+    pw1_ls_flow: "Workflow: 1 · Send the finished frame → 2 · Split into layers → 3 · Edit/move layers only — or paint a mask: white changes, black stays (“change only this”) → 4 · Recombine → 5 · Upscale last (1K → 2K → 8K).",
+    pw1_ls_route: "Bridge lane: the work happens in the Gemini app (free, quota) or Google Flow (your 50 credits/day tank) — EZBot writes the plan and the finish. Layers are repainted, not cut out: backgrounds can shift slightly; hard-mask mode is the one that truly leaves the rest alone. Character faces still go through Character Lock + QC, not this.",
+    pw1_ls_cost: "Cost: free in the Gemini app / Flow tank · API is pennies — 1K $0.0336 · 2K $0.0504 · 8K $0.3402 per image — and there is NO free API tier.",
+    pw1_ls_up: "⚡ Upgraded to a built power: LAYER SURGEON — the full workflow card is in the Power Registry below.",
+    pw1_sd_t: "SONG DUB — ElevenLabs Dubbing v2.5",
+    pw1_sd_d: "One finished music video becomes three products — EN, ES, PT — with the song itself re-sung in each language: same singer's voice, rhythm and pitch, the band untouched. Total Language now covers music, not just narration.",
+    pw1_sd_flow: "Workflow: 1 · Finish the EN master → 2 · Upload the full mix (music + vocals together — no stems needed) to ElevenLabs Dubbing → 3 · Pick the target language → 4 · Lay the dubbed audio on the same video in the editor → 5 · Native-ear check: lyrics come back adapted to sing, not translated word-for-word.",
+    pw1_sd_legal: "LEGAL: dub only songs Rodrigo owns or has a license for. A re-sung vocal is a derivative work — a commercial artist's song is never dubbed for release without a license.",
+    pw1_sd_cost: "Cost: his ElevenLabs free-plan credits cover short tests · the v2.5 price is NOT published yet — budget at Dubbing v2's $2.20/min (a 3-min song ≈ $6.60 per extra language, estimate).",
+    pw1_sd_honest: "Provider capability: the dubbing runs at ElevenLabs — there is no dubbing engine inside this app and no button here pretends there is.",
+    pw1_hv_t: "HUMAN VOICE — Caramel-2",
+    pw1_hv_d: "A free voice actor who laughs, hesitates, stumbles and breathes like a person — EZ's casual lines, character chatter, podcast-style bits. Open TTS by Cloudy (Apache 2.0 — keep the LICENSE + credit), two English voices, six tones, runs locally on the Mac, offline.",
+    pw1_hv_en: "ENGLISH ONLY — Caramel-2 speaks no Spanish or Portuguese. Bella keeps ES/PT and stays the app's default voice.",
+    pw1_hv_honest: "Cast power — still NOT wired to a live engine: no sample exists yet, so there is no play button here. When it runs, every line gets a listen-check (it can skip or mispronounce words).",
+    pw1_hv_cost: "Cost: $0 forever — Mac-local, offline. Optional Salad GPU port: pennies, experimental.",
+    pw1_ot_t: "ONE-TAKE MINUTE — PixVerse V7",
+    pw1_ot_d: "A whole scene in ONE generation — up to 60 seconds, up to 40 shots, dialogue + music + effects in the same pass, directed by 0.1-second timestamps inside the prompt ([0.5s] markers pin cuts, lines and actions).",
+    pw1_ot_labels: "Honest labels: 60s is BETA (nobody has independently tested 60-second consistency) — 30s is the proven target. The free tank is taste only: watermarked, non-commercial. The full minute runs on the paid/API route. V7 dropped first/last-frame, extension and templates — V6 keeps those jobs.",
+    pw1_ot_cost: "Cost: free tank = 480p tests · API ≈ $0.036/s at 480p → a 60s take ≈ $2.13 · 720p ≈ $4.26 · 2K ≈ $16 (estimates from the published list).",
+    pw1_ot_strip: "⚡ POWER — ONE-TAKE MINUTE (PixVerse V7): 60s one-take BETA · 30s = proven target · free tank = taste only · paid/API for the full minute.",
+  },
+  es: {
+    pw1_reg_t: "REGISTRO DE PODERES — PODERES ABSORBIDOS",
+    pw1_reg_d: "Cada poder aquí pasó por el pipeline ABSORB: detectar → verificar → informe → cola → PRUEBA en esta copia. Tu GO es el único camino a la app real. Nada en este registro gasta por sí solo.",
+    pw1_testing: "ABSORB · EN PRUEBA",
+    pw1_bridge_badge: "VÍA PUENTE",
+    pw1_pb_t: "CEREBRO PARALELO — DeepSeek V4.1 Flash",
+    pw1_pb_d: "Objetivo de mejora del cerebro, conectado y en escena: el ID de modelo deepseek-flash sirve automáticamente V4.1 Flash, cuyas llamadas de herramientas en paralelo disparan investigación + guion + lista de tomas + precios en UN solo turno, no uno por uno.",
+    pw1_pb_wait: "ESTADO: FINANCIADO — LISTO. Rodrigo recargó DeepSeek él mismo ($5, 17 dic) — el carril deepseek-flash está financiado y el saldo nunca vence. El enrutamiento en vivo del cerebro sigue SIN CAMBIOS en esta versión: el cambio se activa en una versión posterior con la palabra de Rodrigo. Esta versión no recargó ni redirigió nada.",
+    pw1_pb_cost: "Costo: $0 cambiar (mismo endpoint, nuevo checkpoint) · un paquete de película ≈ $0.01–0.05 (estimado) · el saldo de $5 ≈ 100–500 paquetes (estimado).",
+    pw1_funded: "FINANCIADO · LISTO",
+    pw1_fence: "CERCO LEGAL: DeepSeek lleva SOLO PRODUCTO DE TRABAJO — nunca datos de clientes, familia o personales. Sus datos de API se procesan en China y pueden usarse para entrenamiento; no hay opción de exclusión.",
+    pw1_peak: "VENTANA DE PRECIO: los pensamientos programados corren FUERA DE PICO — el pico de DeepSeek es días laborables de Florida 8–11 PM y 1–5 AM ET, así que el pensamiento de la noche se mueve a ~11:05 PM ET y el de las 7 AM ya está fuera de pico. El prefijo del prompt de sistema del Brain Pack se mantiene idéntico byte a byte, para que el caché de prompt mantenga los aciertos a ~2% del precio de entrada.",
+    pw1_ds_funded: "DeepSeek V4.1 Flash (llamadas de herramientas en paralelo) — FINANCIADO y listo: Rodrigo recargó $5 (17 dic), y el saldo nunca vence. El enrutamiento en vivo del cerebro cambia en una versión posterior con su palabra.",
+    pw1_wt_t: "TOMA GANADORA — Kling 4.5 Borrador → Promoción",
+    pw1_wt_d: "Borrador de cada toma barato a 480p. Aprueba la toma ganadora. Promueve ESA toma a 1080p por su draft_id — la misma toma, nunca una nueva tirada.",
+    pw1_wt_disc: "Disciplina: esto solo ahorra dinero con 2–3 borradores por toma final — borrador + promoción de una sola toma cuesta ~25% MÁS que el 1080p directo. Los borradores se pueden promover por 14 días.",
+    pw1_wt_cost: "Costo (fal): borrador $0.049/s · promoción $0.197/s · un spot de 30s (3 borradores → 1 final) ≈ $10.32 vs $17.73 directo.",
+    pw1_wt_s1: "1 · BORRADOR 480p",
+    pw1_wt_s2: "2 · GANADORA APROBADA",
+    pw1_wt_s3: "3 · PROMOVER 1080p",
+    pw1_wt_draftid: "draft_id: {id}",
+    pw1_wt_promote: "Promover esta toma",
+    pw1_wt_promoted: "PROMOVIDA — el final 1080p usa este draft_id",
+    pw1_wt_sheet_t: "Toma ganadora — promover la ganadora",
+    pw1_wt_sheet_d: "Promover renderiza ESTE borrador aprobado a 1080p vía su draft_id — nunca una nueva tirada. El render en sí corre por la puerta de Producir; este poder registra la promoción en el flujo y en el Registro de Desperdicio, para que el estado de la toma nunca se pierda.",
+    pw1_wt_sheet_cost: "Promoción: {s}s × $0.197/s ≈ ${c} (tarifa fal)",
+    pw1_wt_confirm: "Registrar la promoción",
+    pw1_wt_done: "Registrado — esta toma queda marcada PROMOVIDA, y su draft_id es la identidad del final 1080p.",
+    pw1_ls_t: "CIRUJANO DE CAPAS — Nano Banana 3",
+    pw1_ls_d: "Toma cualquier imagen terminada y devuelve sus capas: 3–6 capas a tamaño completo — fondo limpio y rellenado, cada sujeto en su propia capa transparente — más edición por máscara dura y ampliación a 8K.",
+    pw1_ls_flow: "Flujo: 1 · Envía el cuadro terminado → 2 · Divídelo en capas → 3 · Edita/mueve solo capas — o pinta una máscara: lo blanco cambia, lo negro queda («cambia solo esto») → 4 · Recombina → 5 · Amplía al final (1K → 2K → 8K).",
+    pw1_ls_route: "Vía puente: el trabajo pasa en la app de Gemini (gratis, con cupo) o en Google Flow (tu tanque de 50 créditos/día) — EZBot escribe el plan y el acabado. Las capas se repintan, no se recortan: los fondos pueden moverse un poco; el modo de máscara dura es el que de verdad deja el resto intacto. Los rostros siguen pasando por Character Lock + QC, no por aquí.",
+    pw1_ls_cost: "Costo: gratis en la app de Gemini / tanque Flow · la API cuesta centavos — 1K $0.0336 · 2K $0.0504 · 8K $0.3402 por imagen — y NO hay nivel gratis de API.",
+    pw1_ls_up: "⚡ Subido a poder construido: CIRUJANO DE CAPAS — la tarjeta completa del flujo está en el Registro de Poderes abajo.",
+    pw1_sd_t: "DOBLAJE DE CANCIONES — ElevenLabs Dubbing v2.5",
+    pw1_sd_d: "Un video musical terminado se vuelve tres productos — EN, ES, PT — con la canción misma recantada en cada idioma: misma voz del cantante, ritmo y tono, la banda intacta. Total Language ahora cubre la música, no solo la narración.",
+    pw1_sd_flow: "Flujo: 1 · Termina el máster EN → 2 · Sube la mezcla completa (música + voz juntas — sin pistas separadas) a ElevenLabs Dubbing → 3 · Elige el idioma destino → 4 · Pon el audio doblado sobre el mismo video en el editor → 5 · Revisión de oído nativo: la letra vuelve adaptada para cantar, no traducida palabra por palabra.",
+    pw1_sd_legal: "LEGAL: dobla solo canciones que Rodrigo posee o tiene licencia. Una voz recantada es una obra derivada — la canción de un artista comercial nunca se dobla para publicar sin licencia.",
+    pw1_sd_cost: "Costo: los créditos del plan gratis de ElevenLabs cubren pruebas cortas · el precio de v2.5 aún NO está publicado — presupuesta con los $2.20/min de Dubbing v2 (una canción de 3 min ≈ $6.60 por idioma extra, estimado).",
+    pw1_sd_honest: "Capacidad del proveedor: el doblaje corre en ElevenLabs — no hay motor de doblaje dentro de esta app y ningún botón aquí finge que lo hay.",
+    pw1_hv_t: "VOZ HUMANA — Caramel-2",
+    pw1_hv_d: "Un actor de voz gratis que ríe, duda, tropieza y respira como una persona — las líneas casuales de EZ, charla de personajes, partes tipo podcast. TTS abierto de Cloudy (Apache 2.0 — conserva la LICENCIA + el crédito), dos voces en inglés, seis tonos, corre local en la Mac, sin conexión.",
+    pw1_hv_en: "SOLO INGLÉS — Caramel-2 no habla español ni portugués. Bella conserva ES/PT y sigue siendo la voz predeterminada de la app.",
+    pw1_hv_honest: "Poder de reparto — aún NO conectado a un motor en vivo: todavía no hay muestra, así que aquí no hay botón de play. Cuando corra, cada línea pasa una revisión de oído (puede saltar o pronunciar mal palabras).",
+    pw1_hv_cost: "Costo: $0 para siempre — local en la Mac, sin conexión. Puerto opcional en GPU Salad: centavos, experimental.",
+    pw1_ot_t: "MINUTO EN UNA TOMA — PixVerse V7",
+    pw1_ot_d: "Una escena entera en UNA generación — hasta 60 segundos, hasta 40 tomas, diálogo + música + efectos en la misma pasada, dirigida por marcas de 0.1 segundos dentro del prompt (los marcadores [0.5s] fijan cortes, líneas y acciones).",
+    pw1_ot_labels: "Etiquetas honestas: 60s es BETA (nadie ha probado de forma independiente la consistencia a 60 segundos) — 30s es el objetivo probado. El tanque gratis es solo para probar: con marca de agua, no comercial. El minuto completo corre por la vía pagada/API. V7 quitó primer/último cuadro, extensión y plantillas — V6 conserva esos trabajos.",
+    pw1_ot_cost: "Costo: tanque gratis = pruebas a 480p · API ≈ $0.036/s a 480p → una toma de 60s ≈ $2.13 · 720p ≈ $4.26 · 2K ≈ $16 (estimados de la lista publicada).",
+    pw1_ot_strip: "⚡ PODER — MINUTO EN UNA TOMA (PixVerse V7): 60s en una toma BETA · 30s = objetivo probado · tanque gratis = solo probar · pagado/API para el minuto completo.",
+  },
+  pt: {
+    pw1_reg_t: "REGISTRO DE PODERES — PODERES ABSORVIDOS",
+    pw1_reg_d: "Cada poder aqui passou pelo pipeline ABSORB: detectar → verificar → resumo → fila → TESTE nesta cópia. Seu GO é o único caminho para o app real. Nada neste registro gasta sozinho.",
+    pw1_testing: "ABSORB · EM TESTE",
+    pw1_bridge_badge: "VIA PONTE",
+    pw1_pb_t: "CÉREBRO PARALELO — DeepSeek V4.1 Flash",
+    pw1_pb_d: "Alvo de upgrade do cérebro, ligado e em cena: o ID de modelo deepseek-flash serve automaticamente o V4.1 Flash, cujas chamadas de ferramentas em paralelo disparam pesquisa + roteiro + lista de cenas + preços em UM só turno, não um por um.",
+    pw1_pb_wait: "STATUS: FINANCIADO — PRONTO. O Rodrigo recarregou o DeepSeek ele mesmo ($5, 17 dez) — a faixa deepseek-flash está financiada e o saldo nunca vence. O roteamento ao vivo do cérebro continua INALTERADO nesta versão: a troca acontece numa versão posterior com a palavra do Rodrigo. Esta versão não recarregou nem redirecionou nada.",
+    pw1_pb_cost: "Custo: $0 para trocar (mesmo endpoint, novo checkpoint) · um pacote de filme ≈ $0.01–0.05 (estimativa) · o saldo de $5 ≈ 100–500 pacotes (estimativa).",
+    pw1_funded: "FINANCIADO · PRONTO",
+    pw1_fence: "CERCA LEGAL: o DeepSeek carrega SÓ PRODUTO DE TRABALHO — nunca dados de clientes, família ou pessoais. Os dados da sua API são processados na China e podem ser usados para treinamento; não há opção de exclusão.",
+    pw1_peak: "JANELA DE PREÇO: os pensamentos agendados rodam FORA DO PICO — o pico do DeepSeek é dias úteis da Flórida 8–11 PM e 1–5 AM ET, então o pensamento da noite muda para ~23:05 ET e o das 7 AM já está fora do pico. O prefixo do prompt de sistema do Brain Pack fica idêntico byte a byte, para o cache de prompt manter os acertos a ~2% do preço de entrada.",
+    pw1_ds_funded: "DeepSeek V4.1 Flash (chamadas de ferramentas em paralelo) — FINANCIADO e pronto: Rodrigo recarregou $5 (17 dez), e o saldo nunca vence. O roteamento ao vivo do cérebro muda numa versão posterior com a palavra dele.",
+    pw1_wt_t: "TOMADA VENCEDORA — Kling 4.5 Rascunho → Promoção",
+    pw1_wt_d: "Rascunho de cada cena barato a 480p. Aprove a tomada vencedora. Promova ESSA tomada a 1080p pelo seu draft_id — a mesma tomada, nunca uma nova tiragem.",
+    pw1_wt_disc: "Disciplina: isso só economiza com 2–3 rascunhos por tomada final — rascunho + promoção de uma única tomada custa ~25% MAIS que o 1080p direto. Rascunhos podem ser promovidos por 14 dias.",
+    pw1_wt_cost: "Custo (fal): rascunho $0.049/s · promoção $0.197/s · um spot de 30s (3 rascunhos → 1 final) ≈ $10.32 vs $17.73 direto.",
+    pw1_wt_s1: "1 · RASCUNHO 480p",
+    pw1_wt_s2: "2 · VENCEDORA APROVADA",
+    pw1_wt_s3: "3 · PROMOVER 1080p",
+    pw1_wt_draftid: "draft_id: {id}",
+    pw1_wt_promote: "Promover esta tomada",
+    pw1_wt_promoted: "PROMOVIDA — o final 1080p usa este draft_id",
+    pw1_wt_sheet_t: "Tomada vencedora — promover a vencedora",
+    pw1_wt_sheet_d: "Promover renderiza ESTE rascunho aprovado a 1080p via seu draft_id — nunca uma nova tiragem. O render em si roda pela porta Produzir; este poder registra a promoção no fluxo e no Registro de Desperdício, para o estado da tomada nunca se perder.",
+    pw1_wt_sheet_cost: "Promoção: {s}s × $0.197/s ≈ ${c} (tarifa fal)",
+    pw1_wt_confirm: "Registrar a promoção",
+    pw1_wt_done: "Registrado — esta tomada fica marcada PROMOVIDA, e seu draft_id é a identidade do final 1080p.",
+    pw1_ls_t: "CIRURGIÃO DE CAMADAS — Nano Banana 3",
+    pw1_ls_d: "Pega qualquer imagem pronta e devolve suas camadas: 3–6 camadas em tamanho total — fundo limpo e preenchido, cada sujeito em sua própria camada transparente — além de edição por máscara dura e ampliação para 8K.",
+    pw1_ls_flow: "Fluxo: 1 · Envie o quadro pronto → 2 · Divida em camadas → 3 · Edite/mova só as camadas — ou pinte uma máscara: o branco muda, o preto fica («mude só isto») → 4 · Recombine → 5 · Amplie por último (1K → 2K → 8K).",
+    pw1_ls_route: "Via ponte: o trabalho acontece no app do Gemini (grátis, com cota) ou no Google Flow (seu tanque de 50 créditos/dia) — o EZBot escreve o plano e o acabamento. As camadas são repintadas, não recortadas: os fundos podem mudar um pouco; o modo de máscara dura é o que realmente deixa o resto intacto. Rostos continuam passando por Character Lock + QC, não por aqui.",
+    pw1_ls_cost: "Custo: grátis no app do Gemini / tanque Flow · a API custa centavos — 1K $0.0336 · 2K $0.0504 · 8K $0.3402 por imagem — e NÃO há nível grátis de API.",
+    pw1_ls_up: "⚡ Elevado a poder construído: CIRURGIÃO DE CAMADAS — o cartão completo do fluxo está no Registro de Poderes abaixo.",
+    pw1_sd_t: "DUBLAGEM DE MÚSICA — ElevenLabs Dubbing v2.5",
+    pw1_sd_d: "Um vídeo musical pronto vira três produtos — EN, ES, PT — com a própria música recantada em cada idioma: mesma voz do cantor, ritmo e tom, a banda intocada. O Total Language agora cobre música, não só narração.",
+    pw1_sd_flow: "Fluxo: 1 · Termine o master EN → 2 · Envie a mixagem completa (música + voz juntas — sem trilhas separadas) ao ElevenLabs Dubbing → 3 · Escolha o idioma de destino → 4 · Coloque o áudio dublado sobre o mesmo vídeo no editor → 5 · Revisão de ouvido nativo: a letra volta adaptada para cantar, não traduzida palavra por palavra.",
+    pw1_sd_legal: "LEGAL: duble apenas músicas que Rodrigo possui ou tem licença. Um vocal recantado é obra derivada — a música de um artista comercial nunca é dublada para lançamento sem licença.",
+    pw1_sd_cost: "Custo: os créditos do plano grátis da ElevenLabs cobrem testes curtos · o preço da v2.5 ainda NÃO foi publicado — orce pelos $2.20/min do Dubbing v2 (uma música de 3 min ≈ $6.60 por idioma extra, estimativa).",
+    pw1_sd_honest: "Capacidade do provedor: a dublagem roda na ElevenLabs — não há motor de dublagem dentro deste app e nenhum botão aqui finge que há.",
+    pw1_hv_t: "VOZ HUMANA — Caramel-2",
+    pw1_hv_d: "Um ator de voz grátis que ri, hesita, tropeça e respira como uma pessoa — as falas casuais do EZ, conversa de personagens, trechos tipo podcast. TTS aberto da Cloudy (Apache 2.0 — mantenha a LICENÇA + o crédito), duas vozes em inglês, seis tons, roda local no Mac, offline.",
+    pw1_hv_en: "SÓ INGLÊS — o Caramel-2 não fala espanhol nem português. A Bella mantém ES/PT e continua sendo a voz padrão do app.",
+    pw1_hv_honest: "Poder de elenco — ainda NÃO ligado a um motor ao vivo: ainda não há amostra, então aqui não há botão de play. Quando rodar, cada linha passa por revisão de ouvido (pode pular ou pronunciar palavras errado).",
+    pw1_hv_cost: "Custo: $0 para sempre — local no Mac, offline. Porta opcional em GPU Salad: centavos, experimental.",
+    pw1_ot_t: "MINUTO EM UMA TOMADA — PixVerse V7",
+    pw1_ot_d: "Uma cena inteira em UMA geração — até 60 segundos, até 40 cenas, diálogo + música + efeitos na mesma passada, dirigida por marcas de 0.1 segundo dentro do prompt (os marcadores [0.5s] fixam cortes, falas e ações).",
+    pw1_ot_labels: "Etiquetas honestas: 60s é BETA (ninguém testou de forma independente a consistência de 60 segundos) — 30s é o alvo provado. O tanque grátis é só para provar: com marca d'água, não comercial. O minuto completo roda pela via paga/API. O V7 removeu primeiro/último quadro, extensão e modelos — o V6 mantém esses trabalhos.",
+    pw1_ot_cost: "Custo: tanque grátis = testes a 480p · API ≈ $0.036/s a 480p → uma tomada de 60s ≈ $2.13 · 720p ≈ $4.26 · 2K ≈ $16 (estimativas da lista publicada).",
+    pw1_ot_strip: "⚡ PODER — MINUTO EM UMA TOMADA (PixVerse V7): 60s em uma tomada BETA · 30s = alvo provado · tanque grátis = só provar · pago/API para o minuto completo.",
+  },
+};
+for (const L of Object.keys(I18N_PW1)) { if (I18N[L]) Object.assign(I18N[L], I18N_PW1[L]); }
+
+/* ----- the registry ----- */
+const PW1_POWERS = [
+  { id: "parallelbrain", icon: "spark", tK: "pw1_pb_t", lines: ["pw1_pb_d", "pw1_pb_wait", "pw1_fence", "pw1_peak", "pw1_pb_cost"], badge2: "pw1_funded", badge2cls: "ok" },
+  { id: "winnertake", icon: "render", tK: "pw1_wt_t", lines: ["pw1_wt_d", "pw1_wt_disc", "pw1_wt_cost"] },
+  { id: "layersurgeon", icon: "spark", tK: "pw1_ls_t", lines: ["pw1_ls_d", "pw1_ls_flow", "pw1_ls_route", "pw1_ls_cost"], bridge: true },
+  { id: "songdub", icon: "mic", tK: "pw1_sd_t", lines: ["pw1_sd_d", "pw1_sd_flow", "pw1_sd_legal", "pw1_sd_cost", "pw1_sd_honest"], bridge: true },
+  { id: "humanvoice", icon: "mic", tK: "pw1_hv_t", lines: ["pw1_hv_d", "pw1_hv_en", "pw1_hv_honest", "pw1_hv_cost"] },
+  { id: "onetake", icon: "gauge", tK: "pw1_ot_t", lines: ["pw1_ot_d", "pw1_ot_labels", "pw1_ot_cost"] },
+];
+function pw1PowerCardHTML(p) {
+  const badges = `<span class="badge ai">${esc(t("pw1_testing"))}</span>`
+    + (p.bridge ? ` <span class="badge">${esc(t("pw1_bridge_badge"))}</span>` : "")
+    + (p.badge2 ? ` <span class="badge ${p.badge2cls || "warn"}">${esc(t(p.badge2))}</span>` : "");
+  return `<div class="card pw1-power-card" data-pw1-power="${esc(p.id)}">
+    <h3>${ic(p.icon)} ${esc(t(p.tK))} ${badges}</h3>
+    ${p.lines.map(k => `<p class="meta">${esc(t(k))}</p>`).join("")}
+  </div>`;
+}
+function pw1RegHTML() {
+  return `<div class="pw1-registry"><h2 class="wl1-h pw1-reg-h">${ic("spark")} ${esc(t("pw1_reg_t"))}</h2>
+    <p class="hint">${esc(t("pw1_reg_d"))}</p>`
+    + PW1_POWERS.map(pw1PowerCardHTML).join("") + `</div>`;
+}
+
+/* ----- registry into the da1_ Arsenal (wraps the up1_ wrapper) ----- */
+const _pw1Da1Render = da1Render;
+da1Render = function () {
+  _pw1Da1Render();
+  try {
+    const el = document.getElementById("da1-body");
+    if (!el || el.querySelector(".pw1-registry")) return;
+    el.insertAdjacentHTML("beforeend", pw1RegHTML());
+    const nb = el.querySelector('[data-up1-bridge="nanobanana3"]');
+    if (nb && !nb.querySelector(".pw1-ls-up")) {
+      nb.insertAdjacentHTML("beforeend", `<p class="hint pw1-ls-up">${esc(t("pw1_ls_up"))}</p>`);
+    }
+  } catch { /* the Arsenal stands on its own */ }
+};
+
+/* ----- power 1: PARALLEL BRAIN on the brn1_ card ----- */
+/* Target wiring is STAGED ONLY: live routing never reads this object
+   in pw1 — pw1BrainLive() is the lock, and it stays false until a
+   later build switches routing on Rodrigo's word. The lane itself is
+   FUNDED (Rodrigo's own $5 top-up, 2026-12-17; balance never expires)
+   — funded is a status, not a routing switch. */
+const PW1_BRAIN_TARGET = { provider: "deepseek", model: "deepseek-flash", serves: "DeepSeek V4.1 Flash (1214)", parallelToolCalls: true, staged: true, live: false, funded: true, fundedNote: "$5 top-up by Rodrigo, 2026-12-17 — balance never expires" };
+function pw1BrainLive() { return false; }
+function pw1BrainHTML() {
+  return `<div class="pw1-pb" id="pw1-pb-row">
+    <div class="brn1-row"><span class="brn1-lb">${esc(t("pw1_pb_t"))}</span>
+      <span class="brn1-val"><span class="badge ai">${esc(t("pw1_testing"))}</span> <span class="badge ok">${esc(t("pw1_funded"))}</span></span></div>
+    <p class="meta">${esc(t("pw1_pb_d"))}</p>
+    <p class="meta">${esc(t("pw1_pb_wait"))}</p>
+    <p class="meta">${esc(t("pw1_fence"))}</p>
+    <p class="meta">${esc(t("pw1_peak"))}</p>
+    <p class="meta">${esc(t("pw1_pb_cost"))}</p>
+  </div>`;
+}
+function pw1Tick() {
+  try {
+    /* the up1_ DeepSeek row predates the top-up: restamp it FUNDED so
+       the card never contradicts itself (status only — no routing). */
+    const dsRow = document.getElementById("up1-ds-row");
+    if (dsRow && !dsRow.hasAttribute("data-pw1-funded")) {
+      dsRow.setAttribute("data-pw1-funded", "1");
+      const val = dsRow.querySelector(".brn1-val");
+      if (val) val.innerHTML = `<span class="badge ok">${esc(t("pw1_funded"))}</span> ${esc(t("pw1_ds_funded"))}`;
+    }
+    const card = document.querySelector(".brn1-card");
+    if (!card || card.querySelector("#pw1-pb-row")) return;
+    const tmp = document.createElement("div");
+    tmp.innerHTML = pw1BrainHTML();
+    const hint = card.querySelector("p.hint");
+    if (hint) card.insertBefore(tmp.firstElementChild, hint);
+    else card.appendChild(tmp.firstElementChild);
+  } catch { /* pw1 never breaks the brain card */ }
+}
+setInterval(pw1Tick, 700);
+try { pw1Tick(); } catch { /* the watcher retries */ }
+
+/* ----- power 2: WINNER-TAKE flow on the zw1_ winner row ----- */
+const PW1_WT_KEY = "ad_pw1_wt";
+function pw1WtState() { try { return JSON.parse(localStorage.getItem(PW1_WT_KEY) || "{}"); } catch { return {}; } }
+function pw1WtSave(s) { try { localStorage.setItem(PW1_WT_KEY, JSON.stringify(s)); } catch { /* private mode */ } }
+function pw1DraftId(jobId, shotIdx, takeN) {
+  const j = String(jobId || "job").replace(/[^a-z0-9]/gi, "").slice(-6) || "job";
+  return "k45d-" + j + "-s" + shotIdx + "-t" + takeN;
+}
+function pw1WtKey(jobId, shotIdx, takeN) { return String(jobId || "job") + ":" + shotIdx + ":" + takeN; }
+function pw1WtStripHTML(job, sh, tk) {
+  const key = pw1WtKey(job && job.id, sh.idx, tk.n);
+  const st = pw1WtState()[key] || {};
+  const draftId = st.draftId || pw1DraftId(job && job.id, sh.idx, tk.n);
+  const promoted = st.stage === "promoted";
+  return `<div class="pw1-wt-strip" data-pw1-wt="${esc(key)}">
+    <div class="pw1-flow">
+      <span class="pw1-step done">${esc(t("pw1_wt_s1"))}</span><span class="pw1-arrow">→</span>
+      <span class="pw1-step done">${esc(t("pw1_wt_s2"))}</span><span class="pw1-arrow">→</span>
+      <span class="pw1-step ${promoted ? "done" : ""}">${esc(t("pw1_wt_s3"))}</span>
+      <span class="badge ai">${esc(t("pw1_testing"))}</span>
+    </div>
+    <p class="meta pw1-wt-id">${esc(t("pw1_wt_draftid").replace("{id}", draftId))}</p>
+    ${promoted
+      ? `<p class="meta"><span class="badge ok">${esc(t("pw1_wt_promoted"))}</span></p>`
+      : `<button class="btn btn-ghost small" type="button" data-pw1-promote="${esc(key)}" data-pw1-secs="${esc(String(tk.seconds || 0))}">${ic("render")} ${esc(t("pw1_wt_promote"))}</button>`}
+    <p class="hint">${esc(t("pw1_wt_disc"))}</p>
+    <p class="hint">${esc(t("pw1_wt_cost"))}</p>
+  </div>`;
+}
+const _pw1Zw1Take = zw1TakeHTML;
+zw1TakeHTML = function (job, sh, tk) {
+  const html = _pw1Zw1Take(job, sh, tk);
+  try {
+    if (!tk || tk.status !== "winner") return html;
+    const cut = html.lastIndexOf("</div>");
+    if (cut < 0) return html;
+    return html.slice(0, cut) + pw1WtStripHTML(job, sh, tk) + html.slice(cut);
+  } catch { return html; }
+};
+function pw1PromoteSheet(key, secs) {
+  const s = Number(secs) || 0;
+  const st = pw1WtState()[key] || {};
+  const draftId = st.draftId || ("k45d-" + key.replace(/[^a-z0-9]/gi, "").slice(-10));
+  const cost = (s * 0.197).toFixed(2);
+  openSheet(`<h3>${ic("render")} ${esc(t("pw1_wt_sheet_t"))}</h3>
+    <p class="hint">${esc(t("pw1_wt_sheet_d"))}</p>
+    <p class="meta">${esc(t("pw1_wt_draftid").replace("{id}", draftId))}</p>
+    <p class="meta">${esc(t("pw1_wt_sheet_cost").replace("{s}", String(s)).replace("{c}", cost))}</p>
+    <p class="hint">${esc(t("pw1_wt_disc"))}</p>
+    <div class="row gap" style="margin-top:12px">
+      <button class="btn btn-gold small" type="button" id="pw1-wt-confirm">${esc(t("pw1_wt_confirm"))}</button>
+      <button class="btn btn-ghost small" type="button" data-close>${esc(t("rc1_done"))}</button>
+    </div>`);
+  const go = document.getElementById("pw1-wt-confirm");
+  if (go) go.addEventListener("click", () => {
+    const all = pw1WtState();
+    all[key] = { draftId, stage: "promoted", ts: Date.now() };
+    pw1WtSave(all);
+    try { toast(t("pw1_wt_done")); } catch { /* toast is a bonus */ }
+    try { da1LedgerEvent("Winner-Take (Kling 4.5)", t("pw1_wt_promoted") + " · " + draftId); } catch { /* ledger is best-effort */ }
+    const closer = document.querySelector("[data-close]");
+    if (closer) closer.click();
+    if (typeof zw1JobCardRender === "function") { try { zw1JobCardRender(); } catch { /* the card re-renders on next open */ } }
+  });
+}
+document.addEventListener("click", (e) => {
+  const b = e.target && e.target.closest ? e.target.closest("[data-pw1-promote]") : null;
+  if (b) pw1PromoteSheet(b.getAttribute("data-pw1-promote"), b.getAttribute("data-pw1-secs"));
+});
+
+/* ----- power 4: SONG DUB workflow card on the tl1_ sheet ----- */
+function pw1SongDubHTML() {
+  const p = PW1_POWERS.find(x => x.id === "songdub");
+  return `<div class="pw1-sdub-card" data-pw1-sdub>${pw1PowerCardHTML(p)}</div>`;
+}
+const _pw1Tl1Sheet = tl1RenderSheet;
+tl1RenderSheet = function () {
+  _pw1Tl1Sheet();
+  try {
+    const status = document.getElementById("tl1-status");
+    if (!status || !status.parentNode || status.parentNode.querySelector("[data-pw1-sdub]")) return;
+    status.insertAdjacentHTML("beforebegin", pw1SongDubHTML());
+  } catch { /* the sheet stands on its own */ }
+};
+
+/* ----- power 5: HUMAN VOICE — upgrade the up1_ Caramel card in place ----- */
+function pw1HumanVoiceHTML() {
+  const p = PW1_POWERS.find(x => x.id === "humanvoice");
+  return `<h3>${ic("mic")} ${esc(t("pw1_hv_t"))} <span class="badge ai">${esc(t("pw1_testing"))}</span></h3>
+    <p class="meta">${esc(t("pw1_hv_d"))}</p>
+    <p class="meta">${esc(t("pw1_hv_en"))}</p>
+    <p class="meta">${esc(t("pw1_hv_honest"))}</p>
+    <p class="meta">${esc(t("pw1_hv_cost"))}</p>`;
+}
+const _pw1FtRender = renderFreeTeam;
+renderFreeTeam = function () {
+  _pw1FtRender();
+  try {
+    const card = document.querySelector("[data-up1-caramel]");
+    if (!card || card.hasAttribute("data-pw1-power")) return;
+    card.setAttribute("data-pw1-power", "humanvoice");
+    card.classList.add("pw1-power-card");
+    card.innerHTML = pw1HumanVoiceHTML();
+  } catch { /* the shelf stands on its own */ }
+};
+
+/* ----- power 6: ONE-TAKE MINUTE strip on the fl2_ PixVerse row ----- */
+const _pw1Fl2Panel = fl2PanelHTML;
+fl2PanelHTML = function () {
+  const html = _pw1Fl2Panel();
+  try {
+    const marker = 'data-fl2-tank="pixverse"';
+    const i = html.indexOf(marker);
+    if (i < 0) return html;
+    const close = html.indexOf("</div>", i);
+    if (close < 0) return html;
+    const strip = `<div class="pw1-ot-strip" data-pw1-otstrip><p class="meta">${esc(t("pw1_ot_strip"))}</p><p class="hint">${esc(t("pw1_ot_cost"))}</p></div>`;
+    return html.slice(0, close + 6) + strip + html.slice(close + 6);
+  } catch { return html; }
+};
+
+window.PW1_POWERS = PW1_POWERS;
+window.PW1_BRAIN_TARGET = PW1_BRAIN_TARGET;
+window.pw1BrainLive = pw1BrainLive;
+window.pw1RegHTML = pw1RegHTML;
+window.pw1PowerCardHTML = pw1PowerCardHTML;
+window.pw1SongDubHTML = pw1SongDubHTML;
+window.pw1WtStripHTML = pw1WtStripHTML;
+window.pw1WtState = pw1WtState;

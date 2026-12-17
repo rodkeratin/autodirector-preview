@@ -2628,3 +2628,17 @@ body.rr-open #ez-fab{display:none}
 .rfh1-result-t{margin:4px 0 2px}
 .rfh1-result-b{margin:2px 0}
 .rfh1-cat{margin:2px 0}
+/* pw1_ — absorbed powers */
+.pw1-registry{margin-top:18px}
+.pw1-reg-h{margin-top:6px}
+.pw1-power-card{margin-top:10px}
+.pw1-pb{margin-top:10px;padding-top:8px;border-top:1px dashed rgba(255,255,255,.18)}
+.pw1-wt-strip{flex-basis:100%;margin-top:8px}
+.pw1-flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}
+.pw1-step{font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.25)}
+.pw1-step.done{border-color:#3f7d4e;color:#9fe8b1}
+.pw1-arrow{opacity:.6}
+.pw1-wt-id{margin:2px 0}
+.pw1-ot-strip{margin:6px 0 2px;padding:8px 10px;border:1px dashed rgba(255,255,255,.22);border-radius:10px}
+.pw1-sdub-card{margin:10px 0}
+.pw1-ls-up{margin-top:8px}
