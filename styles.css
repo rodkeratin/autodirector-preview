@@ -2733,3 +2733,6 @@ body.rr-open #ez-fab{display:none}
 .tf1-diary-text{font-size:14px; white-space:pre-wrap; word-break:break-word}
 #tf1-diary-input{width:100%; box-sizing:border-box; min-height:64px}
 .tf1-lab-actions{margin-top:8px}
+
+/* ================= mst1_ — MISTRAL 5 NANO (catalog, GUARDADO) ================= */
+.mst1-card{border-style:dashed}

@@ -38262,3 +38262,72 @@ window.tf1Render = renderTf1;
 window.tf1PersonalOpen = tf1PersonalOpen;
 window.tf1FaceStored = tf1FaceStored;
 window.tf1Lock = tf1Lock;
+
+/* =====================================================================
+   mst1_ — MISTRAL 5 NANO catalog entry (Rodrigo's order via the
+   Higgsfield chat, 2026-12-17 14:29 EST: "do it mistral 5 nano").
+   ABSORB pipeline step: QUEUE — a CATALOG ENTRY ONLY, placed in the
+   Power Registry next to the pw1_ Parallel Brain card (the brain
+   shelf), following the house GUARDADO pattern (cf. up1_ bridge
+   cards):
+   - NO signup, NO API key, NO live routing, NO spend. The card is
+     status-only and carries ZERO controls — nothing to tap, nothing
+     that can charge, send, or route.
+   - The brain order it documents: DeepSeek (funded — the primary
+     strong brain) → free lanes Cloudflare / Groq (routine work) →
+     Mistral 5 Nano = cataloged SPARE brain, activatable later if a
+     job fits it.
+   - ONE MACHINE law: if ever activated it connects to Command EZ +
+     the thermometer + the ledger like every other lane; while
+     dormant it shows status only.
+   ===================================================================== */
+const I18N_MST1 = {
+  en: {
+    mst1_t: "MISTRAL 5 NANO — SPARE BRAIN (catalog)",
+    mst1_queued: "ABSORB · QUEUED",
+    mst1_d: "Mistral 5 Nano — launched Dec 17 as PREVIEW · open weights · 1M context · preview pricing per Mistral's own announcement · NOT wired live · no key · no spend.",
+    mst1_order: "Brain order: 1 · DeepSeek (funded — the primary strong brain) → 2 · free lanes Cloudflare / Groq (routine work) → 3 · Mistral 5 Nano = cataloged SPARE brain, activatable later if a job fits it.",
+    mst1_law: "One Machine law: if ever activated, it connects to Command EZ + the thermometer + the ledger, like every other lane. While dormant it shows status only — nothing here spends, sends, or routes.",
+  },
+  es: {
+    mst1_t: "MISTRAL 5 NANO — CEREBRO DE RESERVA (catálogo)",
+    mst1_queued: "ABSORB · EN COLA",
+    mst1_d: "Mistral 5 Nano — lanzado el 17 dic como PREVIEW · pesos abiertos · contexto de 1M · precios de preview según el anuncio de la propia Mistral · NO conectado en vivo · sin clave · sin gasto.",
+    mst1_order: "Orden del cerebro: 1 · DeepSeek (financiado — el cerebro fuerte principal) → 2 · vías gratis Cloudflare / Groq (trabajo de rutina) → 3 · Mistral 5 Nano = cerebro de RESERVA catalogado, activable después si un trabajo lo pide.",
+    mst1_law: "Ley de Una Máquina: si alguna vez se activa, se conecta a Command EZ + el termómetro + el registro, como cada vía. Mientras duerme solo muestra estado — nada aquí gasta, envía ni enruta.",
+  },
+  pt: {
+    mst1_t: "MISTRAL 5 NANO — CÉREBRO RESERVA (catálogo)",
+    mst1_queued: "ABSORB · NA FILA",
+    mst1_d: "Mistral 5 Nano — lançado em 17 dez como PREVIEW · pesos abertos · contexto de 1M · preços de preview segundo o anúncio da própria Mistral · NÃO ligado ao vivo · sem chave · sem gasto.",
+    mst1_order: "Ordem do cérebro: 1 · DeepSeek (financiado — o cérebro forte principal) → 2 · vias grátis Cloudflare / Groq (trabalho de rotina) → 3 · Mistral 5 Nano = cérebro RESERVA catalogado, ativável depois se um trabalho pedir.",
+    mst1_law: "Lei da Uma Máquina: se algum dia for ativado, ele se conecta ao Command EZ + o termômetro + o registro, como cada via. Enquanto dorme, só mostra status — nada aqui gasta, envia ou roteia.",
+  },
+};
+for (const L of Object.keys(I18N_MST1)) { if (I18N[L]) Object.assign(I18N[L], I18N_MST1[L]); }
+
+/* ----- the catalog card: status only, ZERO controls ----- */
+function mst1CardHTML() {
+  return `<div class="card pw1-power-card mst1-card" data-mst1-mistral>
+    <h3>${ic("spark")} ${esc(t("mst1_t"))} <span class="badge">${esc(t("da1_dormant"))}</span> <span class="badge ai">${esc(t("mst1_queued"))}</span></h3>
+    <p class="meta">${esc(t("mst1_d"))}</p>
+    <p class="meta">${esc(t("mst1_order"))}</p>
+    <p class="meta">${esc(t("mst1_law"))}</p>
+  </div>`;
+}
+
+/* ----- into the Power Registry, right after the Parallel Brain card
+   (wraps the current head of the da1Render chain, like pw1_ did) ----- */
+const _mst1Da1Render = da1Render;
+da1Render = function () {
+  _mst1Da1Render();
+  try {
+    const body = document.getElementById("da1-body");
+    if (!body || body.querySelector("[data-mst1-mistral]")) return;
+    const pb = body.querySelector('.pw1-registry [data-pw1-power="parallelbrain"]');
+    if (pb) { pb.insertAdjacentHTML("afterend", mst1CardHTML()); return; }
+    body.insertAdjacentHTML("beforeend", mst1CardHTML());
+  } catch { /* the Arsenal stands on its own */ }
+};
+
+window.mst1CardHTML = mst1CardHTML;
