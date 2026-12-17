@@ -2736,3 +2736,26 @@ body.rr-open #ez-fab{display:none}
 
 /* ================= mst1_ — MISTRAL 5 NANO (catalog, GUARDADO) ================= */
 .mst1-card{border-style:dashed}
+/* av1_ — ASK BY VOICE: DONE = SEND. Listening state + SEND/CANCEL row. */
+.cam1-askrow { flex-wrap: wrap; }
+#cmd1-ask-btn.av1-listening { border-color: rgba(255, 84, 84, .9); color: #ffb3b3; animation: av1Pulse 1.1s ease-in-out infinite; }
+@keyframes av1Pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(255,84,84,.45); } 50% { box-shadow: 0 0 0 7px rgba(255,84,84,0); } }
+@media (prefers-reduced-motion: reduce) { #cmd1-ask-btn.av1-listening { animation: none; } }
+.av1-voice-row { display: flex; gap: 8px; margin-top: 8px; }
+.av1-voice-row:empty { display: none; }
+.av1-voice-btn { flex: 1; padding: 13px; font-size: 15px; }
+.av1-voice-btn[hidden] { display: none; }
+.av1-voice-row[hidden] { display: none; }
+
+/* av2_ — EZ PRESENCE: face-only fab, be-gone, face-button healing.
+   Face mode: the floating EZ is his HEAD (transparent crop of his
+   own still) — no square, no box, no plate behind him. The fab
+   keeps its standing geometry rules (drag/park read live sizes). */
+body.av2-face #ez-fab { width: 108px; height: 108px; }
+body.av2-face #ez-orb-fab { width: 100%; height: 100%; object-fit: contain; }
+body.av2-face #ez-fab.parked-l .hm1-tip, body.av2-face #ez-fab.parked-r .hm1-tip { top: 50%; transform: translateY(-50%); height: 46px; }
+/* be-gone: EZ is COMPLETELY off screen — only the nav face remains */
+#ez-fab.av2-gone { display: none !important; }
+/* center-button face fallback: hero still, cover-cropped to the head
+   (.hm1-mic img locks transform:none, so position does the work) */
+#hm1-mic-face.av2-face-fallback { object-position: 50% 0%; }

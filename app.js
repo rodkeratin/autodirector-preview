@@ -8685,7 +8685,7 @@ function ezFabInit() {
   fab.addEventListener("pointermove", (e) => {
     if (!drag) return;
     const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
-    if (!drag.moved && Math.hypot(dx, dy) < 9) return;
+    if (!drag.moved && Math.hypot(dx, dy) < 16) return; /* av1: 16px — a real finger on a bobbing robot drifts past 9px on a plain tap, and the tap was being eaten as a drag (Rodrigo: "I tap him and nothing happens") */
     if (!drag.moved) { drag.moved = true; clearTimeout(lpTimer); fab.classList.add("dragging"); fab.classList.remove("parked-l", "parked-r"); }
     const w = fab.offsetWidth, h = fab.offsetHeight;
     ezPos.x = Math.max(-w * 0.4, Math.min(window.innerWidth - w * 0.6, drag.ox + dx));
@@ -22338,15 +22338,15 @@ const I18N_HM1 = {
 en: { hm1_more: "More", hm1_modules_t: "Modules", hm1_search: "Search — ask EZ anything", hm1_alerts: "Alerts — news, best ones, credits",
   hm1_quick_t: "Quick Create", hm1_quick_d: "Start something new",
   hm1_tile_create_d: "The full road — idea, script, board, film",
-  hm1_mic_label: "EZ — open the modules" },
+  hm1_mic_label: "EZ — wake him up" },
 es: { hm1_more: "Más", hm1_modules_t: "Módulos", hm1_search: "Buscar — pregúntale lo que sea a EZ", hm1_alerts: "Alertas — noticias, los mejores, créditos",
   hm1_quick_t: "Creación rápida", hm1_quick_d: "Empieza algo nuevo",
   hm1_tile_create_d: "El camino completo — idea, guion, tablero, película",
-  hm1_mic_label: "EZ — abrir los módulos" },
+  hm1_mic_label: "EZ — despiértalo" },
 pt: { hm1_more: "Mais", hm1_modules_t: "Módulos", hm1_search: "Buscar — pergunte qualquer coisa ao EZ", hm1_alerts: "Alertas — notícias, os melhores, créditos",
   hm1_quick_t: "Criação rápida", hm1_quick_d: "Comece algo novo",
   hm1_tile_create_d: "O caminho completo — ideia, roteiro, quadro, filme",
-  hm1_mic_label: "EZ — abrir os módulos" },
+  hm1_mic_label: "EZ — acorde ele" },
 };
 for (const L of Object.keys(I18N_HM1)) { if (I18N[L]) Object.assign(I18N[L], I18N_HM1[L]); }
 
@@ -27886,10 +27886,14 @@ window.mg1OpenModules = mg1OpenModules;
    ez1_/eb1_ wrappers on that binding add the mode-switch row and
    the Easy Blend entry to the sheet, and they reach this wrapper
    through the mg1OpenModules name at call time. */
-/* ---- DOOR (c): the center home button opens ICU --------------------
+/* ---- DOOR (c): the center home button — av2_ SUPERSEDES the ICU
+   destination (Rodrigo's order, 2026-12-17 ~14:49 EST, from his
+   Home screenshot): the center button is EZ's FACE, and tapping it
+   WAKES EZ (and brings him back from be-gone). ICU keeps its own
+   tab (#icu2-tab), the modules-grid door and the Easy-home row —
+   nothing is orphaned; Modules still opens from the More tab.
    Capture-phase intercept on the tab bar: the #hm1-mic tap is
-   claimed for ICU BEFORE hm1Boot's modules listener sees it.
-   Modules still opens from the More tab, unchanged. The button
+   claimed BEFORE hm1Boot's modules listener sees it. The button
    itself stays pixel-static — only the destination changed. */
 try {
   const bar = document.querySelector(".hm1-bar");
@@ -27897,7 +27901,7 @@ try {
     const mic = e.target && e.target.closest ? e.target.closest("#hm1-mic") : null;
     if (!mic) return;
     e.stopPropagation(); e.preventDefault();
-    icu2Open();
+    if (typeof av2CenterTap === "function") av2CenterTap(); else icu2Open();
   }, true);
 } catch { /* the mic keeps its standing behavior */ }
 /* ---- DOOR (d) is the static #icu2-tab (data-nav="icu2") in
@@ -33775,7 +33779,7 @@ const I18N_CMD1 = {
     cmd1_askvoice: "ASK BY VOICE",
     cmd1_cmd_word: "COMMAND",
     cmd1_voice_na: "Voice ask is not available in this browser — type your command instead.",
-    cmd1_voice_hint: "While recording, tap ASK BY VOICE and say a command — it lands in the log and the recording keeps running. In a browser without speech recognition, the button focuses typing instead.",
+    cmd1_voice_hint: "Tap ASK BY VOICE and talk as long as you want — your words appear in the box while you speak, and the recording keeps running. Say DONE (or tap SEND) and the question sends by itself; CANCEL throws it away. It hears only your own voice commands — the camera stays video-only. In a browser without speech recognition, the button focuses typing instead.",
     cmd1_save_first: "Record something first — SAVE keeps the read log of a recording.",
     cmd1_no_reads: "No saved reads yet. Record, stop, and tap SAVE READS — they will live here.",
     cmd1_reads_t: "Your saved reads",
@@ -33798,7 +33802,7 @@ const I18N_CMD1 = {
     cmd1_askvoice: "PREGUNTA CON LA VOZ",
     cmd1_cmd_word: "COMANDO",
     cmd1_voice_na: "La pregunta por voz no está disponible en este navegador — escribe tu comando.",
-    cmd1_voice_hint: "Mientras grabas, toca PREGUNTA CON LA VOZ y di un comando — queda en el registro y la grabación sigue. En un navegador sin reconocimiento de voz, el botón enfoca el teclado.",
+    cmd1_voice_hint: "Toca PREGUNTA CON LA VOZ y habla todo lo que quieras — tus palabras aparecen en la caja mientras hablas, y la grabación sigue. Di LISTO (o toca ENVIAR) y la pregunta se envía sola; CANCELAR la descarta. Solo escucha tus propios comandos de voz — la cámara sigue siendo solo video. En un navegador sin reconocimiento de voz, el botón enfoca el teclado.",
     cmd1_save_first: "Graba algo primero — GUARDAR conserva el registro de lecturas de una grabación.",
     cmd1_no_reads: "Aún no hay lecturas guardadas. Graba, para y toca GUARDAR LECTURAS — vivirán aquí.",
     cmd1_reads_t: "Tus lecturas guardadas",
@@ -33821,7 +33825,7 @@ const I18N_CMD1 = {
     cmd1_askvoice: "PERGUNTE COM A VOZ",
     cmd1_cmd_word: "COMANDO",
     cmd1_voice_na: "A pergunta por voz não está disponível neste navegador — digite seu comando.",
-    cmd1_voice_hint: "Enquanto grava, toque em PERGUNTE COM A VOZ e diga um comando — ele entra no registro e a gravação continua. Num navegador sem reconhecimento de voz, o botão foca o teclado.",
+    cmd1_voice_hint: "Toque em PERGUNTE COM A VOZ e fale o quanto quiser — suas palavras aparecem na caixa enquanto você fala, e a gravação continua. Diga PRONTO (ou toque ENVIAR) e a pergunta é enviada sozinha; CANCELAR descarta. Ele ouve só os seus comandos de voz — a câmera continua só vídeo. Num navegador sem reconhecimento de voz, o botão foca o teclado.",
     cmd1_save_first: "Grave algo primeiro — SALVAR guarda o registro de leituras de uma gravação.",
     cmd1_no_reads: "Ainda não há leituras salvas. Grave, pare e toque em SALVAR LEITURAS — elas viverão aqui.",
     cmd1_reads_t: "Suas leituras salvas",
@@ -34234,34 +34238,178 @@ function cmd1Try(id) {
   }, already ? 60 : 500);
 }
 
-/* ============ VOICE WHILE RECORDING (tap-to-talk ASK) ============= */
+/* ============ VOICE WHILE RECORDING (tap-to-talk ASK) =============
+   av1_ (Rodrigo's order, 2026-12-17, from his ICU screenshot):
+   "ASK BY VOICE: DONE = SEND". Tap the button and the mic STAYS
+   listening — his words appear live in the ask box (interim
+   results). He talks as long as he wants; the moment he says the
+   send word — DONE (EN) / LISTO (ES) / PRONTO (PT), per the app's
+   current language — listening stops and the question SENDS by
+   itself (the exact same road as tapping ASK: the [COMMAND] log
+   line + cam1Ask). The send word itself is stripped from the
+   question. While listening, the button reads LISTENING… and a
+   SEND button (same thing, by tap) and a CANCEL button (throws
+   the words away, restores what was typed before) sit next to it.
+   This hears ONLY his own voice commands, through the browser's
+   speech service, exactly like the app's other ears — the camera
+   stays VIDEO ONLY and no ambient sound is recorded, ever.
+   If Listen Mode's own ear (eng1) is running, it pauses for this
+   session and resumes after — two ears never fight over one mic.
+   No SpeechRecognition in this browser -> the old honest road:
+   focus typing + the not-available line. Nothing fakes a result. */
+const I18N_AV1 = {
+  en: { av1_listening: "LISTENING… say DONE to send",
+    av1_send: "SEND", av1_cancel: "CANCEL",
+    av1_mic_denied: "The mic was not allowed — tap ASK BY VOICE and allow the microphone, or type your question instead." },
+  es: { av1_listening: "ESCUCHANDO… di LISTO para enviar",
+    av1_send: "ENVIAR", av1_cancel: "CANCELAR",
+    av1_mic_denied: "El micrófono no fue permitido — toca PREGUNTA CON LA VOZ y permite el micrófono, o escribe tu pregunta." },
+  pt: { av1_listening: "ESCUTANDO… diga PRONTO para enviar",
+    av1_send: "ENVIAR", av1_cancel: "CANCELAR",
+    av1_mic_denied: "O microfone não foi permitido — toque em PERGUNTE COM A VOZ e permita o microfone, ou escreva sua pergunta." }
+};
+for (const L of Object.keys(I18N_AV1)) { if (I18N[L]) Object.assign(I18N[L], I18N_AV1[L]); }
+const av1V = { on: false, recog: null, final: "", base: "", preValue: "", session: 0, eng1Paused: false };
+function av1DoneSet() {
+  const w = LANG === "es" ? "listo" : LANG === "pt" ? "pronto" : "done";
+  return [w, "done"];
+}
+function av1Norm(s) {
+  return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9' ]+/g, " ").replace(/\s+/g, " ").trim();
+}
+function av1HasDone(text) {
+  const toks = av1Norm(text).split(" ").filter(Boolean);
+  if (!toks.length) return false;
+  return av1DoneSet().includes(toks[toks.length - 1]);
+}
+function av1StripDone(text) {
+  let s = String(text || "").trim();
+  s = s.replace(/[\s.!?,;]*(i'?m|i am|ya|estoy|estou)\s+(done|listo|pronto)[\s.!?,;]*$/i, "").trim();
+  s = s.replace(/[\s.!?,;]*(done|listo|pronto)[\s.!?,;]*$/i, "").trim();
+  return s;
+}
+function av1VoiceUi(on) {
+  const vb = document.getElementById("cmd1-ask-btn");
+  const send = document.getElementById("cmd1-voice-send");
+  const cancel = document.getElementById("cmd1-voice-cancel");
+  if (vb) { vb.textContent = on ? "🎙 " + t("av1_listening") : "🎙 " + t("cmd1_askvoice"); vb.classList.toggle("av1-listening", !!on); }
+  if (send) send.hidden = !on;
+  if (cancel) cancel.hidden = !on;
+  const row = document.getElementById("cmd1-voice-row");
+  if (row) row.hidden = !on;
+}
+function av1VoicePauseEng1() {
+  try {
+    if (typeof eng1State !== "undefined" && eng1State && eng1State.listen && eng1State.srWanted) {
+      av1V.eng1Paused = true;
+      eng1State.srWanted = false;
+      if (eng1State.sr) { try { eng1State.sr.onend = null; eng1State.sr.stop(); } catch { /* ear already closed */ } }
+    }
+  } catch { /* Listen Mode stands on its own */ }
+}
+function av1VoiceResumeEng1() {
+  if (!av1V.eng1Paused) return;
+  av1V.eng1Paused = false;
+  try {
+    if (typeof eng1State !== "undefined" && eng1State && eng1State.listen && typeof eng1SRStart === "function") {
+      eng1State.srWanted = true;
+      eng1SRStart();
+    }
+  } catch { /* Listen Mode stands on its own */ }
+}
+function av1VoiceFinish(sendIt, fromDoneWord) {
+  if (!av1V.on) return;
+  av1V.on = false;
+  av1V.session++;
+  const r = av1V.recog; av1V.recog = null;
+  if (r) { try { r.onend = null; r.onerror = null; r.onresult = null; r.stop(); } catch { /* already stopped */ } }
+  av1VoiceUi(false);
+  av1VoiceResumeEng1();
+  const input = document.getElementById("cam1-ask-input");
+  if (!sendIt) {                       /* CANCEL — throw the words away */
+    if (input) { input.value = av1V.preValue; input.focus(); }
+    return;
+  }
+  let txt = fromDoneWord ? av1StripDone(av1V.final) : (input ? input.value : av1V.final);
+  txt = String(txt || "").trim();
+  if (!txt) { if (input) { input.value = ""; input.focus(); } return; }
+  cmd1PostCommand(txt);               /* the [COMMAND] line in the log */
+  if (input) input.value = txt;
+  try { window.cam1Ask(); } catch { /* ask stands on its own */ }
+  /* the recording is never touched here — it keeps running */
+}
+function av1VoiceStartRecog() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const input = document.getElementById("cam1-ask-input");
+  const mySession = av1V.session;
+  const baseAtStart = av1V.base;   /* words finalized before this ear (re)opened — restarts never lose them */
+  try {
+    const r = new SR();
+    av1V.recog = r;
+    try { r.lang = (typeof ezEarLang === "function") ? ezEarLang() : (LANG === "es" ? "es-US" : LANG === "pt" ? "pt-BR" : "en-US"); } catch { /* default lang */ }
+    r.interimResults = true;            /* his words appear in the box as he speaks */
+    try { r.continuous = true; } catch { /* some browsers refuse — the restart below covers them */ }
+    r.onresult = (e) => {
+      if (!av1V.on || mySession !== av1V.session) return;
+      let finals = "", interim = "";
+      for (let i = 0; i < e.results.length; i++) {
+        const res = e.results[i], tr = (res[0] && res[0].transcript) || "";
+        if (res.isFinal) { const p = tr.trim(); if (p) finals += (finals ? " " : "") + p; }
+        else interim += tr;
+      }
+      av1V.final = (baseAtStart + " " + finals).trim();
+      if (av1V.final && av1HasDone(av1V.final)) {   /* he said the send word */
+        if (input) input.value = av1V.final;
+        av1VoiceFinish(true, true);
+        return;
+      }
+      if (input) input.value = (av1V.final + (av1V.final && interim ? " " : "") + interim).trim();
+    };
+    r.onerror = (e) => {
+      if (!av1V.on || mySession !== av1V.session) return;
+      if (e && (e.error === "not-allowed" || e.error === "service-not-allowed")) {
+        av1V.on = false; av1V.session++;
+        av1V.recog = null;
+        av1VoiceUi(false);
+        av1VoiceResumeEng1();
+        cmd1DomLog("DEMO", t("av1_mic_denied"));
+        if (input) input.focus();
+      }
+      /* other errors (no-speech, network blips): onend restarts the ear */
+    };
+    r.onend = () => {
+      if (!av1V.on || mySession !== av1V.session) return;
+      /* the browser stopped the ear on its own (silence, iOS) —
+         reopen it: he talks as long as HE wants, not the browser */
+      av1V.base = av1V.final;
+      setTimeout(() => { if (av1V.on && mySession === av1V.session) av1VoiceStartRecog(); }, 250);
+    };
+    r.start();
+  } catch {
+    av1V.on = false;
+    av1VoiceUi(false);
+    av1VoiceResumeEng1();
+    if (input) input.focus();
+  }
+}
 function cmd1VoiceAsk() {
   const input = document.getElementById("cam1-ask-input");
+  if (av1V.on) { av1VoiceFinish(true, false); return; }  /* tap again while listening = SEND */
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) {
     if (input) input.focus();
     cmd1DomLog("DEMO", t("cmd1_voice_na"));
     return;
   }
-  try {
-    const r = new SR();
-    try { r.lang = (typeof ezEarLang === "function") ? ezEarLang() : (LANG === "es" ? "es-US" : LANG === "pt" ? "pt-BR" : "en-US"); } catch { /* default lang */ }
-    r.interimResults = false;
-    r.onresult = (e) => {
-      let txt = "";
-      for (let i = 0; i < e.results.length; i++) {
-        if (e.results[i].isFinal) txt += (e.results[i][0] && e.results[i][0].transcript) || "";
-      }
-      txt = txt.trim();
-      if (!txt) return;
-      cmd1PostCommand(txt);               /* the [COMMAND] line in the log */
-      if (input) input.value = txt;
-      try { window.cam1Ask(); } catch { /* ask stands on its own */ }
-      /* the recording is never touched here — it keeps running */
-    };
-    r.onerror = () => { if (input) input.focus(); };
-    r.start();
-  } catch { if (input) input.focus(); }
+  av1V.preValue = input ? input.value : "";
+  av1V.final = "";
+  av1V.base = "";
+  av1V.on = true;
+  av1V.session++;
+  av1VoiceUi(true);
+  av1VoicePauseEng1();
+  av1VoiceStartRecog();
 }
 
 /* ===== lazy injection into the cam1 window (built on first open) == */
@@ -34284,6 +34432,22 @@ function cmd1Inject() {
     vb.textContent = "🎙 " + t("cmd1_askvoice");
     vb.addEventListener("click", cmd1VoiceAsk);
     askrow.appendChild(vb);
+    /* av1_: SEND + CANCEL in their own row under the ask row,
+       visible only while the voice ear is open */
+    const vrow = document.createElement("div");
+    vrow.className = "av1-voice-row"; vrow.id = "cmd1-voice-row"; vrow.hidden = true;
+    const sb = document.createElement("button");
+    sb.type = "button"; sb.id = "cmd1-voice-send"; sb.className = "btn btn-gold av1-voice-btn"; sb.hidden = true;
+    sb.textContent = "➤ " + t("av1_send");
+    sb.addEventListener("click", () => av1VoiceFinish(true, false));
+    vrow.appendChild(sb);
+    const cb = document.createElement("button");
+    cb.type = "button"; cb.id = "cmd1-voice-cancel"; cb.className = "btn btn-ghost av1-voice-btn"; cb.hidden = true;
+    cb.textContent = "✕ " + t("av1_cancel");
+    cb.addEventListener("click", () => av1VoiceFinish(false, false));
+    vrow.appendChild(cb);
+    if (askrow.nextSibling) askrow.parentNode.insertBefore(vrow, askrow.nextSibling);
+    else askrow.parentNode.appendChild(vrow);
     const hint = document.createElement("p");
     hint.className = "hint"; hint.id = "cmd1-voice-hint"; hint.textContent = t("cmd1_voice_hint");
     if (askrow.nextSibling) askrow.parentNode.insertBefore(hint, askrow.nextSibling);
@@ -38331,3 +38495,203 @@ da1Render = function () {
 };
 
 window.mst1CardHTML = mst1CardHTML;
+/* =====================================================================
+   av1_ — EZ WAKE-ANSWER GUARD (Rodrigo's live test, 2026-12-17:
+   "I tap the bot and nothing happens — not listening, not talking,
+   no voice"). Diagnosis (reproduced in the iPhone harness, both
+   ears): the tap binding itself is NOT broken — the tap wakes EZ
+   every time. The dead end is what happens next in a browser whose
+   ear cannot run (an in-app webview with no SpeechRecognition, or
+   a mic denial): EZ wakes SILENTLY (theater41 — his own standing
+   order: no spoken greeting, ever), shows the listening face for
+   ~2 seconds, then the face falls back to sleepy while he is still
+   awake — he looks dead. The designed answer (theater38's wake
+   watcher opening the Command type panel) only arrives ~1.6s
+   later and is easy to miss. This guard makes the answer certain:
+   900ms after any wake, if EZ is awake, not listening, and the ear
+   is dead (no recognition in this browser / ear blocked / mic
+   denied), the Command panel opens right away with the type box
+   as the hero and the plain blocked-ear line — the same actions
+   the theater38 watcher performs, just guaranteed and fast. With
+   a live ear it does nothing at all. Additive: it wraps ezWake,
+   changes no existing behavior, and never speaks.
+   ===================================================================== */
+ezWake = (function (orig) {
+  return function () {
+    const r = orig.apply(this, arguments);
+    clearTimeout(window.__av1WakeGuard);
+    window.__av1WakeGuard = setTimeout(() => {
+      try {
+        if (typeof ez === "undefined" || !ez.awake || ez.listening || ez.walk) return;
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SR && !ez.earBlocked && !ez.micDenied) return; /* the ear is alive or still opening */
+        const stage = document.getElementById("ez-stage");
+        if (stage && !stage.classList.contains("hidden")) return; /* an action is playing */
+        const sheet = document.getElementById("ad-sheet");
+        if (sheet && !sheet.classList.contains("hidden")) return; /* the panel is already open */
+        if (typeof cmdOpenPanel === "function") cmdOpenPanel();
+        try { cmdSetState(t("t38_ear_blocked")); } catch { /* the panel stands on its own */ }
+        try { t38HeroCmdType(); } catch { /* typing still works without the ring */ }
+      } catch { /* the guard is a bonus, never a blocker */ }
+    }, 900);
+    return r;
+  };
+})(ezWake);
+
+/* =====================================================================
+   av2_ — EZ PRESENCE: FACE, BE-GONE, AND THE FACE BUTTON
+   (Rodrigo's order, 2026-12-17 ~14:49 EST, from his Home screenshot
+   in light mode, where the center button rendered as a plain BLACK
+   CIRCLE and EZ stood as a full body he never asked to see).
+
+   1. THE CENTER BUTTON IS HIS FACE. #hm1-mic already carries the
+      locked face still (hm1-mic-face.png) — but the <img> had NO
+      fallback: one failed load (a network blip, a stale page from
+      before the file existed) and the button showed only its
+      near-black background = the black blob in his screenshot.
+      The face now self-heals: a failed load retries once with a
+      fresh bust, then falls back to EZ's hero still (cropped to
+      the head by CSS) — the circle is never a black blob again.
+      TAPPING the button WAKES EZ (the icu2 intercept above hands
+      the tap to av2CenterTap): gone -> he returns + wakes; asleep
+      -> he wakes (his normal silent wake + listening); awake ->
+      the Command panel opens (his ask surface). ICU keeps its own
+      tab and doors; Modules keeps the More tab.
+   2. FACE ONLY BY DEFAULT. The floating EZ (#ez-fab) now shows
+      his FACE only — head crops cut from his OWN locked clear
+      stills (ez-face-*.png, cropped from ez-*-clear.png, pixels
+      otherwise untouched, transparent all around): no square, no
+      box, no plate — the head floats over the app exactly where
+      the body floated, with the same drag, the same park-at-the-
+      edge ghost and pull-tab. HONEST LIMIT: the crops are STILLS.
+      No still is dragged around as fake motion and no new flying
+      animation was invented — real motion stays where it already
+      lives, in the stage action clips. Transformations (full
+      body, the Ferrari) remain the existing generation flows on
+      their own surfaces, untouched by this block.
+   3. "BE GONE." Voice (be gone / go away / desaparece / vete /
+      some / sai daqui…), the EZ menu's new Be-gone row, or typing
+      it: EZ sleeps AND vanishes completely — only the small face
+      circle in the nav remains. The state persists (ad_ez_gone)
+      so a reload doesn't resurrect him. Tapping the face circle
+      brings him back and wakes him. Every EZ law stands: no
+      spoken greeting, no label, no black square, EN/ES/PT,
+      voice-first.
+   ===================================================================== */
+const I18N_AV2 = {
+  en: { ez_menu_gone: "Be gone" },
+  es: { ez_menu_gone: "Desaparece" },
+  pt: { ez_menu_gone: "Some" }
+};
+for (const L of Object.keys(I18N_AV2)) { if (I18N[L]) Object.assign(I18N[L], I18N_AV2[L]); }
+
+/* ----- 2 · FACE ONLY: the orb wears head crops of his own stills -- */
+const AV2_FACES = {
+  idle: "ez-face-idle.png?v=av2", listening: "ez-face-listening.png?v=av2",
+  thinking: "ez-face-thinking.png?v=av2", speaking: "ez-face-speaking.png?v=av2",
+  happy: "ez-face-happy.png?v=av2", pointing: "ez-face-pointing.png?v=av2"
+};
+for (const f of new Set(Object.values(AV2_FACES))) { const im = new Image(); im.src = f; }
+document.body.classList.add("av2-face");
+ezOrb = (function (orig) {
+  return function (state) {
+    const r = orig.apply(this, arguments);
+    try {
+      const img = document.getElementById("ez-orb-fab");
+      const s = (img && img.dataset.state) || state || "idle";
+      if (img && AV2_FACES[s]) img.src = AV2_FACES[s];
+    } catch { /* the orb stands on its own */ }
+    return r;
+  };
+})(ezOrb);
+try { ezOrb(ez && ez.awake ? "listening" : "idle"); } catch { /* boot orb already set */ }
+try { ezFabPlace(); } catch { /* placement stands on its own */ }
+
+/* ----- 3 · BE GONE ------------------------------------------------- */
+const AV2_GONE_WORDS = ["be gone", "go away", "disappear", "get out of here", "leave me alone",
+  "desaparece", "vete", "fuera de aqui", "fuera de aquí", "dejame en paz", "déjame en paz",
+  "some", "sai daqui", "vai embora", "desaparece", "me deixa em paz"];
+function av2IsGoneWord(txt) {
+  const s = String(txt || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-zñ ]+/g, " ").replace(/\s+/g, " ").trim();
+  if (!s || s.split(" ").length > 5) return false;
+  return AV2_GONE_WORDS.some(w => { const n = w.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); return s === n || s.startsWith("ez " + n) || s.endsWith(" " + n); });
+}
+function ezBeGone() {
+  try { ezSleep(); } catch { /* sleep first: ear + voice stop */ }
+  try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch { /* nothing speaking */ }
+  try { cmdClosePanel(); } catch { /* the panel stands on its own */ }
+  try { closeSheet(); } catch { /* the sheet stands on its own */ }
+  try { ezHideTypebar(); } catch { /* the type bar stands on its own */ }
+  try { ezHideMenu(); } catch { /* the menu stands on its own */ }
+  const fab = document.getElementById("ez-fab");
+  if (fab) fab.classList.add("av2-gone");
+  document.body.classList.add("av2-ez-gone");
+  try { localStorage.setItem("ad_ez_gone", "1"); } catch { /* private mode: gone for this session */ }
+}
+function ezReturn() {
+  const fab = document.getElementById("ez-fab");
+  if (fab) fab.classList.remove("av2-gone");
+  document.body.classList.remove("av2-ez-gone");
+  try { localStorage.removeItem("ad_ez_gone"); } catch { /* private mode */ }
+  ezWake(); /* his normal wake: silent, face up, ear open */
+}
+function av2EzIsGone() {
+  const fab = document.getElementById("ez-fab");
+  return !!(fab && fab.classList.contains("av2-gone"));
+}
+ezHeard = (function (orig) {
+  return function (txt) {
+    if (txt && av2IsGoneWord(txt)) { ezBeGone(); return; }
+    return orig.apply(this, arguments);
+  };
+})(ezHeard);
+/* NOTE: #ez-menu sits AFTER the <script> tag in index.html, so the
+   button does not exist yet when this block first runs — the wiring
+   waits for DOMContentLoaded (the same reason wireEZ's own menu
+   lookups only bite on its later calls). */
+function av2WireGoneMenu() {
+  try {
+    const goneBtn = document.getElementById("ez-menu-gone");
+    if (goneBtn && !goneBtn.dataset.av2Wired) {
+      goneBtn.dataset.av2Wired = "1";
+      goneBtn.addEventListener("click", () => { try { ezHideMenu(); } catch { /* menu */ } ezBeGone(); });
+    }
+  } catch { /* the menu stands on its own */ }
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", av2WireGoneMenu);
+else av2WireGoneMenu();
+/* a reload must not resurrect him */
+try {
+  if (localStorage.getItem("ad_ez_gone") === "1") {
+    const fab = document.getElementById("ez-fab");
+    if (fab) fab.classList.add("av2-gone");
+    document.body.classList.add("av2-ez-gone");
+  }
+} catch { /* private mode */ }
+
+/* ----- 1 · THE FACE BUTTON: wake/return + a face that never blobs - */
+function av2CenterTap() {
+  if (av2EzIsGone()) { ezReturn(); return; }
+  if (typeof ez !== "undefined" && !ez.awake) { ezWake(); return; }
+  cmdOpenPanel(); /* already awake: his ask surface */
+}
+try {
+  const micImg = document.getElementById("hm1-mic-face");
+  if (micImg) {
+    const heal = () => {
+      if (micImg.dataset.av2Healed) { micImg.src = "ez-hero-clear.png?v=ezfix1"; micImg.classList.add("av2-face-fallback"); return; }
+      micImg.dataset.av2Healed = "1";
+      micImg.src = "hm1-mic-face.png?v=av2";
+    };
+    micImg.addEventListener("error", heal);
+    if (micImg.complete && micImg.naturalWidth === 0) heal();
+  }
+  const mic = document.getElementById("hm1-mic");
+  if (mic) mic.setAttribute("aria-label", t("hm1_mic_label"));
+} catch { /* the button stands on its own */ }
+
+window.ezBeGone = ezBeGone;
+window.ezReturn = ezReturn;
+window.av2CenterTap = av2CenterTap;
+window.AV2_FACES = AV2_FACES;
