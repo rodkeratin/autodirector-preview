@@ -31415,3 +31415,77 @@ window.bp1RemovePack = bp1RemovePack;
 window.bp1BuildPayload = bp1BuildPayload;
 window.bp1StubBrainCall = bp1StubBrainCall;
 window.bp1LastCall = bp1LastCall;
+
+/* ================= pf1_ — PRODUCE IN THE RIGHT PLACE (THEATER67) =================
+   Rodrigo's order 2026-12-17 ~03:16 EST: "Put in the right place
+   where it breaking." He walked Create → Preview on his phone and
+   stood on the Production Console reading "Run the production to
+   see the preview here" / "No jobs yet" — with NO Produce button on
+   that screen. The only one lived one screen back on Cast/Prep
+   (prep-produce-btn, renderPrepProduce). pf1_ puts the button where
+   he looks for it: on the console itself, directly under the
+   FREE $0 / Rules chips and ABOVE the Studio Window (mount
+   #pf1-console-produce in index.html, filled on every console
+   render).
+   SAME ROAD, no second engine: a ready tap calls the very same
+   openProduceConfirm() as the Cast-screen button — the visual
+   sheet stays the approval step (SEND law), r28-prod-go still runs
+   startProduction(). The Cast button is untouched.
+   NOT A DEAD BUTTON: the pf1_ button is never disabled. When the
+   project is not ready (gate failing, draft not saved, or no
+   package at all) the honest hint sits under the button naming
+   exactly what is missing (gate_locked names / t25b_save_first,
+   EN/ES/PT via t()), and a tap flashes that hint in place instead
+   of silently doing nothing — a silent disabled button is the bug
+   pattern this theater exists to kill. */
+function pf1BlockedHint() {
+  if (!currentPackage) return t("t25b_save_first");
+  const gate = computeGate();
+  if (!gate.pass) return t("gate_locked").replace("{names}", gate.blocking.join(", "));
+  if (!boardDraftSaved()) return t("t25b_save_first");
+  return "";
+}
+function pf1ProduceLabel() {
+  /* mirror renderPrepProduce: on a paid route, until the free draft
+     exists, the button promises the draft first. */
+  let draftFirst = false;
+  try { draftFirst = journeyRoute() === "paid" && !draftState().done; } catch { /* free label stands */ }
+  return draftFirst ? t("t25_draft_first_btn") : produceLabel();
+}
+function pf1RenderConsoleProduce() {
+  const el = document.getElementById("pf1-console-produce");
+  if (!el) return;
+  const hint = pf1BlockedHint();
+  el.innerHTML = `<div class="pf1-produce">
+      <button class="btn btn-gold big pf1-produce-btn" type="button" id="pf1-produce-btn">${ic("render")} ${esc(pf1ProduceLabel())}</button>
+      ${hint ? `<p class="hint pf1-hint" id="pf1-hint" style="margin-top:8px">${ic("lock")} ${esc(hint)}</p>` : ""}
+    </div>`;
+  const b = document.getElementById("pf1-produce-btn");
+  if (b) b.addEventListener("click", pf1ProduceTap);
+}
+function pf1ProduceTap() {
+  const hint = pf1BlockedHint();
+  if (hint) {
+    /* blocked: answer in place — re-render so the hint is fresh,
+       then flash it. Production does NOT start. */
+    pf1RenderConsoleProduce();
+    const h = document.getElementById("pf1-hint");
+    if (h) {
+      h.classList.add("pf1-hint-flash");
+      setTimeout(() => { const hh = document.getElementById("pf1-hint"); if (hh) hh.classList.remove("pf1-hint-flash"); }, 1800);
+    }
+    return;
+  }
+  openProduceConfirm();
+}
+/* ride the standing render paths: renderConsoleBadge fires on
+   console renders + boot; go("console") covers every road in. */
+const _pf1RenderConsoleBadge = renderConsoleBadge;
+renderConsoleBadge = function () { _pf1RenderConsoleBadge(); try { pf1RenderConsoleProduce(); } catch { /* the console stands on its own */ } };
+const _pf1Go = go;
+go = function (screen) { _pf1Go(screen); if (screen === "console") { try { pf1RenderConsoleProduce(); } catch { /* the console stands on its own */ } } };
+try { pf1RenderConsoleProduce(); } catch { /* mount may not exist yet on early boot paths */ }
+
+window.pf1RenderConsoleProduce = pf1RenderConsoleProduce;
+window.pf1ProduceTap = pf1ProduceTap;
+window.pf1BlockedHint = pf1BlockedHint;

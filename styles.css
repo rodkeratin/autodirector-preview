@@ -2434,3 +2434,12 @@ body.rr-open #ez-fab{display:none}
 /* bp1_ — EBai Brain Pack import slot (theater66): status line only;
    the pack itself is never in this file, only the slot. */
 #bp1-mount .bp1-packname{word-break:break-all}
+
+/* pf1_ — PRODUCE in the right place (theater67): the console's own
+   Produce button, full-width under the FREE/Rules chips, above the
+   Studio Window. The hint flash is how a blocked tap answers — the
+   button is never disabled, the reason lights up in place. */
+#pf1-console-produce{margin:12px 0 4px}
+.pf1-produce-btn{width:100%}
+.pf1-hint{transition:background .3s,border-color .3s;border-radius:10px;padding:6px 8px}
+.pf1-hint-flash{background:var(--banner-warn-bg);border:1px solid var(--banner-warn-border);color:var(--banner-warn-text)}
