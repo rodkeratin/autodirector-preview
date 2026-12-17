@@ -35723,45 +35723,45 @@ window.pw1WtState = pw1WtState;
    (Whisper). The local stub suite proves the first Groq model tried
    is the Llama and that results name the model that answered.
 
-   What is NOT true yet: the live backend has NOT been redeployed, so
-   nothing in production answers with Llama until the ez-brain backend
-   redeploy lands. This row says exactly that — llm1Live() is
-   hard-false here and no status on this card fakes "connected".
+   LIVE UPDATE 2026-12-17 ~12:56 EST: the ez-brain, ez-autopilot and
+   brain backends were REDEPLOYED in Supabase with the Llama-first
+   Groq lane (dashboard confirmed, $0). This row now says LIVE —
+   llm1Live() is true — because the backend switch actually landed.
    ===================================================================== */
 const I18N_LLM1 = {
   en: {
     llm1_t: "LLAMA BRAIN — Llama 3.3 70B via Groq",
     llm1_d: "Meta's free brain, now first in line on the Groq lane: it rides the Groq key already saved in your vault — no new key, no new account. Cost: $0 on Groq's free tier.",
     llm1_best: "Best for: fast drafts, hooks, EN/ES/PT translations and script cleanup. Claude keeps the final say — Llama drafts, Claude judges.",
-    llm1_status: "STATUS: WIRED IN SOURCE — NOT LIVE YET. This row switches on with the ez-brain backend redeploy; until that deploy lands, the live brain still answers on the old model order. Nothing here is faked as connected.",
-    llm1_badge: "BACKEND REDEPLOY PENDING",
+    llm1_status: "STATUS: LIVE — the ez-brain backend was redeployed Dec 17 with Llama first on the Groq lane. Every brain answer now names the model that answered, so Llama answering is provable, not promised.",
+    llm1_badge: "LIVE · $0",
   },
   es: {
     llm1_t: "CEREBRO LLAMA — Llama 3.3 70B vía Groq",
     llm1_d: "El cerebro gratis de Meta, ahora primero en la fila del carril Groq: usa la llave de Groq que ya está guardada en tu bóveda — sin llave nueva, sin cuenta nueva. Costo: $0 en el nivel gratis de Groq.",
     llm1_best: "Ideal para: borradores rápidos, ganchos, traducciones EN/ES/PT y limpieza de guiones. Claude mantiene la última palabra — Llama redacta, Claude juzga.",
-    llm1_status: "ESTADO: CONECTADO EN EL CÓDIGO — AÚN NO ESTÁ EN VIVO. Esta fila se enciende con el redespliegue del backend ez-brain; hasta que ese despliegue llegue, el cerebro en vivo sigue respondiendo con el orden de modelos anterior. Nada aquí se finge como conectado.",
-    llm1_badge: "REDESPLIEGUE PENDIENTE",
+    llm1_status: "ESTADO: EN VIVO — el backend ez-brain se redesplegó el 17 de diciembre con Llama primero en el carril Groq. Cada respuesta del cerebro ahora nombra el modelo que respondió, así que Llama respondiendo es comprobable, no prometido.",
+    llm1_badge: "EN VIVO · $0",
   },
   pt: {
     llm1_t: "CÉREBRO LLAMA — Llama 3.3 70B via Groq",
     llm1_d: "O cérebro grátis da Meta, agora primeiro na fila da faixa Groq: usa a chave Groq já salva no seu cofre — sem chave nova, sem conta nova. Custo: $0 no nível grátis da Groq.",
     llm1_best: "Melhor para: rascunhos rápidos, ganchos, traduções EN/ES/PT e limpeza de roteiros. O Claude mantém a palavra final — o Llama rascunha, o Claude julga.",
-    llm1_status: "STATUS: LIGADO NO CÓDIGO — AINDA NÃO ESTÁ AO VIVO. Esta linha acende com o reimplante do backend ez-brain; até esse implante chegar, o cérebro ao vivo continua respondendo na ordem antiga de modelos. Nada aqui é fingido como conectado.",
-    llm1_badge: "REIMPLANTE PENDENTE",
+    llm1_status: "STATUS: AO VIVO — o backend ez-brain foi reimplantado em 17 de dezembro com o Llama primeiro na faixa Groq. Cada resposta do cérebro agora nomeia o modelo que respondeu, então o Llama respondendo é comprovável, não prometido.",
+    llm1_badge: "AO VIVO · $0",
   },
 };
 for (const L of Object.keys(I18N_LLM1)) { if (I18N[L]) Object.assign(I18N[L], I18N_LLM1[L]); }
 
-/* Staged-only lock, same honesty pattern as pw1BrainLive(): the
-   frontend never claims Llama is live — only the backend redeploy
-   flips that, in a later build. */
-const LLM1_BRAIN = { provider: "groq", model: "llama-3.3-70b-versatile", fallback: "llama-3.1-8b-instant", live: false, pending: "ez-brain backend redeploy" };
-function llm1Live() { return false; }
+/* Live as of the 2026-12-17 ez-brain backend redeploy (Supabase
+   dashboard confirmed). The descriptor and llm1Live() tell the same
+   truth the backend now lives. */
+const LLM1_BRAIN = { provider: "groq", model: "llama-3.3-70b-versatile", fallback: "llama-3.1-8b-instant", live: true, pending: null };
+function llm1Live() { return true; }
 function llm1BrainHTML() {
   return `<div class="llm1-row" id="llm1-llama-row">
     <div class="brn1-row"><span class="brn1-lb">${esc(t("llm1_t"))}</span>
-      <span class="brn1-val"><span class="badge warn">${esc(t("llm1_badge"))}</span></span></div>
+      <span class="brn1-val"><span class="badge ok">${esc(t("llm1_badge"))}</span></span></div>
     <p class="meta">${esc(t("llm1_d"))}</p>
     <p class="meta">${esc(t("llm1_best"))}</p>
     <p class="meta">${esc(t("llm1_status"))}</p>
