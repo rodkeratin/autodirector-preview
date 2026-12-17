@@ -22637,6 +22637,7 @@ function mg1OpenModules() {
     { icon: "sliders", label: t("nav_console_short"), fn: () => { closeSheet(); go("console"); } },
     { icon: "lock", label: "+18", fn: () => { closeSheet(); go("adult"); } },
     { icon: "gear", label: t("nav_settings"), fn: () => t31OpenModules("settings") },
+    { icon: "globe", label: "Computador", fn: () => { closeSheet(); pc1OpenPanel(); } },
   ];
   openSheet(`
     <div class="sheet-head mg1-mod-head"><div class="mg1-mod-tt"><strong>${esc(t("hm1_modules_t"))}</strong><p class="mg1-mod-sub">${esc(t("mg1_modules_d"))}</p></div><button class="sheet-x" data-close type="button" aria-label="${esc(t("sheet_close"))}">${ic("x")}</button></div>
@@ -30510,3 +30511,124 @@ window.ICU7_DEMO_READ = ICU7_DEMO_READ;
 window.ICU7_CLOUD_JUDGE = ICU7_CLOUD_JUDGE;
 window.ICU7_ESCALATION_THRESHOLD = ICU7_ESCALATION_THRESHOLD;
 window.icu7State = icu7State;
+/* ==================== PC1 — THE COMPUTER DOOR (Porteiro v1) ====================
+   The "Computador" panel for the EZBot TEST COPY (preview only).
+
+   What it does:
+     * 3 buttons send ONE command each into the Supabase table
+       `mac_commands` (the Porteiro inbox), using the SAME plumbing
+       the app already uses everywhere: CONFIG.SUPABASE_URL +
+       CONFIG.SUPABASE_ANON_KEY + the signed-in session() token,
+       plain fetch against PostgREST — no SDK, exactly like
+       loadProjects() above.
+     * A status line polls the latest own command every 3s and shows
+       its status/result (queued → claimed → running → done/error).
+     * created_by is set to the signed-in user's id, which is what
+       the RLS policies in supabase_mac_commands.sql check.
+
+   What it can NEVER do: run anything by itself. This panel only
+   writes a row. The Mac agent (porteiro.py) decides — against its
+   hard-coded allowlists — whether anything runs at all. Commands
+   sent from here never carry requires_approval (defaults false);
+   there is no free-text command field, on purpose.
+
+   Integration: see PATCH-NOTES.txt in the ezbot-porteiro folder.
+   ============================================================================ */
+
+const PC1_BUTTONS = [
+  { label: "Abrir Notas", action: "open_app", params: { app: "Notes" } },
+  { label: "Abrir Safari", action: "open_app", params: { app: "Safari" } },
+  { label: "Abrir EZBot", action: "open_url", params: { url: "https://rodkeratin.github.io/autodirector-preview/" } },
+];
+let pc1PollTimer = null;
+let pc1LastId = null;
+
+function pc1Headers() {
+  const s = session();
+  return {
+    "Content-Type": "application/json",
+    "apikey": CONFIG.SUPABASE_ANON_KEY,
+    ...(s ? { "Authorization": `Bearer ${s.access_token}` } : {}),
+  };
+}
+
+async function pc1Send(btn) {
+  const line = document.getElementById("pc1-status");
+  if (!backendReady() || !session()) {
+    if (line) line.textContent = "Entre na sua conta primeiro — o comando precisa do seu login.";
+    return;
+  }
+  if (line) line.textContent = "Enviando…";
+  try {
+    const s = session();
+    const res = await fetch(`${CONFIG.SUPABASE_URL}/rest/v1/mac_commands`, {
+      method: "POST",
+      headers: { ...pc1Headers(), "Prefer": "return=representation" },
+      body: JSON.stringify({
+        created_by: (s.user && s.user.id) || null,
+        action: btn.action,
+        params: btn.params,
+      }),
+    });
+    const rows = await res.json().catch(() => []);
+    if (!res.ok || !Array.isArray(rows) || !rows.length) {
+      if (line) line.textContent = "Não consegui enviar. Confira se a tabela mac_commands já foi criada no Supabase.";
+      return;
+    }
+    pc1LastId = rows[0].id;
+    if (line) line.textContent = `Comando enviado: ${btn.label} — esperando o Mac…`;
+    pc1StartPolling();
+  } catch {
+    if (line) line.textContent = "Sem conexão agora. Tente de novo.";
+  }
+}
+
+async function pc1Poll() {
+  const line = document.getElementById("pc1-status");
+  if (!line) { pc1StopPolling(); return; } // panel closed — stop quietly
+  if (!pc1LastId) return;
+  try {
+    const res = await fetch(
+      `${CONFIG.SUPABASE_URL}/rest/v1/mac_commands?id=eq.${pc1LastId}&select=status,result,exit_code`,
+      { headers: pc1Headers() }
+    );
+    const rows = await res.json().catch(() => []);
+    if (!Array.isArray(rows) || !rows.length) return;
+    const r = rows[0];
+    if (r.status === "done") {
+      line.textContent = `✅ Feito no Mac. ${r.result || ""}`.trim();
+      pc1StopPolling();
+    } else if (r.status === "error") {
+      line.textContent = `⚠️ O Mac respondeu com erro: ${r.result || ("exit " + r.exit_code)}`;
+      pc1StopPolling();
+    } else if (r.status === "expired") {
+      line.textContent = "⏰ Ninguém pegou o comando — o Porteiro parece desligado no Mac.";
+      pc1StopPolling();
+    } else {
+      line.textContent = `… no Mac: ${r.status}`;
+    }
+  } catch { /* keep polling; a hiccup is not a verdict */ }
+}
+
+function pc1StartPolling() {
+  pc1StopPolling();
+  pc1PollTimer = setInterval(pc1Poll, 3000);
+  pc1Poll();
+}
+function pc1StopPolling() {
+  if (pc1PollTimer) { clearInterval(pc1PollTimer); pc1PollTimer = null; }
+}
+
+function pc1OpenPanel() {
+  openSheet(`
+    <div class="sheet-head"><div><strong>Computador</strong>
+    <p class="meta">Comandos seguros para o seu Mac, pelo Porteiro v1. Só abrir — nada apaga, nada envia.</p></div>
+    <button class="sheet-x" data-close type="button" aria-label="Fechar">${ic("x")}</button></div>
+    <div class="row gap" style="flex-wrap:wrap">
+      ${PC1_BUTTONS.map((b, i) => `<button type="button" class="btn btn-gold" data-pc1-btn="${i}">${esc(b.label)}</button>`).join("")}
+    </div>
+    <p class="hint" id="pc1-status" style="margin-top:10px">Toque num botão — o comando vai pra caixinha do Mac.</p>`);
+  document.querySelectorAll("[data-pc1-btn]").forEach(el =>
+    el.addEventListener("click", () => pc1Send(PC1_BUTTONS[Number(el.dataset.pc1Btn)])));
+}
+window.pc1OpenPanel = pc1OpenPanel;
