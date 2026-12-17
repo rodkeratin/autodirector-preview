@@ -2720,3 +2720,16 @@ body.rr-open #ez-fab{display:none}
 .mus1-prog{height:10px; border-radius:6px; background:var(--surface2); border:1px solid var(--border); overflow:hidden; margin-top:8px}
 .mus1-prog > div{height:100%; width:0%; background:var(--accent); transition:width .15s linear}
 .mus1-door{margin-top:8px}
+/* ===== tf1: TWO FACES =====
+   Store Face (default, sellable) / Personal Face (PIN, same hash
+   as the +18 room). Cards inside #tf1-root; the PIN pad reuses the
+   a18 pad classes on purpose — one lock, one look. */
+#tf1-root .card{margin-bottom:12px}
+#tf1-root .a18-lockcard{margin-bottom:12px}
+.tf1-badge-open{color:#4ade80; font-weight:700}
+.tf1-diary-item{border-top:1px solid var(--border); padding:8px 0}
+.tf1-diary-item:first-of-type{border-top:none}
+.tf1-diary-date{color:var(--muted); font-size:12px; margin-bottom:2px}
+.tf1-diary-text{font-size:14px; white-space:pre-wrap; word-break:break-word}
+#tf1-diary-input{width:100%; box-sizing:border-box; min-height:64px}
+.tf1-lab-actions{margin-top:8px}

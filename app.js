@@ -37818,3 +37818,447 @@ window.Mus1 = {
   pieces: MUS1_PIECES, pdLyrics: MUS1_PD_LYRICS,
   pwmLoad: mus1PwmLoad, wlSetAudio: mus1WlSetAudio, wlTranscribe: mus1WlTranscribe, loadBP: mus1LoadBP,
 };
+/* ================= tf1: TWO FACES =================
+   Rodrigo's order 2026-12-17 (Skydive side chat; locked spec:
+   research_notes/icu-personal-vs-commercial/two-faces-spec.md).
+   TEST COPY ONLY — the real app does not carry this block.
+   - STORE FACE is the default face of the app: only what is
+     legally sellable worldwide. No +18, no lab, no personal data.
+   - PERSONAL FACE is Rodrigo's private side. It opens with the
+     SAME PIN as the +18 room: the hash lives in localStorage
+     "ad18_pin_hash" (A18_PIN_KEY) and is checked with the +18
+     room's own a18Hash() — one code for the whole private side,
+     hash only; the PIN itself is never stored anywhere.
+     The unlock is session-only: a reload locks the face again.
+   - While the Personal Face is NOT open, the +18 room cannot be
+     reached: its Modules tile is hidden and go("adult") lands
+     here instead. The +18 room keeps its own library and rules.
+   - Honesty law for the lab panels: LIVE only where the thing is
+     real today (ICU, the +18 room, the Lab Diary, the data
+     controls below). Everything else carries the badge
+     "LAB — design locked, build pending" and has NO controls —
+     nothing here pretends to work, scores nothing, and shows
+     no invented balance.
+   - Never in either face (locked in the spec, do not add):
+     stranger face scanning, scraped face databases, emotion
+     reading of employees / students / clients, hidden capture
+     of other people's conversations, detector claims. */
+const I18N_TF1 = {
+en: {
+  tf1_title: "Two Faces",
+  tf1_now: "You are looking at:",
+  tf1_face_store: "STORE FACE",
+  tf1_face_personal_open: "PERSONAL FACE — OPEN",
+  tf1_face_personal_locked: "PERSONAL FACE — LOCKED",
+  tf1_store_t: "Store Face",
+  tf1_store_d: "The default face. Only what is legally sellable in the whole world: the app, the Consent Vault set, honest labels. No +18, no lab, no personal data. This is the face a customer or a demo sees.",
+  tf1_store_active: "ACTIVE — this is the face on now",
+  tf1_switch_store: "Switch to Store Face",
+  tf1_personal_t: "Personal Face",
+  tf1_personal_d: "Your private side, just for you. It holds your personal lab: everything a private person can legally do, on this device only. It never ships in a sold build — the sold build is compiled without this code.",
+  tf1_create_t: "Create your Personal PIN",
+  tf1_create_d: "First time here. Invent a 4-digit PIN — you choose it. Only a scrambled hash of it is stored on this device, never the PIN itself.",
+  tf1_confirm_t: "Repeat the PIN",
+  tf1_enter_t: "Enter your Personal PIN",
+  tf1_enter_d: "Your Personal Face and everything inside it stay locked until your PIN opens them.",
+  tf1_pin_note: "One code for your whole private side: this is the same PIN as your +18 room, checked the same way, hash only.",
+  tf1_pin_set: "PIN created. Your Personal Face is open.",
+  tf1_unlocked: "Your Personal Face is open on this device.",
+  tf1_lock_now: "Lock Personal Face now",
+  tf1_gate_note: "The +18 room lives inside your Personal Face. Open it there.",
+  tf1_open: "Open",
+  tf1_lab_t: "Your Personal Lab",
+  tf1_live: "LIVE",
+  tf1_lab_badge: "LAB — design locked, build pending",
+  tf1_m_icu_t: "ICU — I See You",
+  tf1_m_icu_d: "Real today: the camera that sees the scene and tells you what is happening, with the confidence shown and honesty flags on.",
+  tf1_m_a18_t: "Private +18",
+  tf1_m_a18_d: "Your +18 room and its own library. It lives only inside this Personal Face — in the Store Face it does not appear and cannot be opened.",
+  tf1_m_lmc_t: "Learn My Child",
+  tf1_m_lmc_d: "The family-taught gesture dictionary for one child: the family teaches what each gesture means, the camera learns on this device, under the parents' control. Support only — never a diagnosis. Design locked 2026-12-17; the build is pending.",
+  tf1_m_night_t: "ICU Night + Full Diary",
+  tf1_m_night_d: "The home night watch and the full day diary, on-device, family only. Design locked; the build is pending.",
+  tf1_m_queme_t: "Quem É — Family Registry",
+  tf1_m_queme_d: "People the family registers with written consent. Face data stays on this device, and a revoke deletes it in one tap. Design locked; the build is pending.",
+  tf1_m_expr_t: "Expression, Described",
+  tf1_m_expr_d: "Describes only what a face is physically doing — mouth, brows, eyes — for film and accessibility. It never claims what a person feels. Design locked; the build is pending.",
+  tf1_m_lip_t: "Lip Reading — Own Conversations",
+  tf1_m_lip_d: "Only your own conversations, and only after every person in the conversation says yes on a consent screen first. Design locked; the build is pending.",
+  tf1_m_guard_t: "Guardian",
+  tf1_m_guard_d: "The official registry map, address alerts, a name check for a person you know, and the report-to-police flow. Design locked; the build is pending.",
+  tf1_m_mem_t: "Where Did I Leave It + Day Diary",
+  tf1_m_mem_d: "Home memory that lives on this device, with short retention. Design locked; the build is pending.",
+  tf1_diary_t: "Lab Diary",
+  tf1_diary_d: "Your dated test log: what you tested, with whom, under what consent. Stored only on this device. Entries delete themselves after 30 days.",
+  tf1_diary_ph: "What did you test? With whom? What consent did you have?",
+  tf1_diary_add: "Add entry",
+  tf1_diary_empty: "No entries yet.",
+  tf1_diary_need: "Write the entry first.",
+  tf1_diary_added: "Entry saved on this device.",
+  tf1_data_t: "Personal Data Controls",
+  tf1_data_d: "Personal Face data lives only on this device: no cloud, no analytics, nothing leaves the phone. The Lab Diary prunes itself at 30 days.",
+  tf1_destroy: "Destroy Personal Face data",
+  tf1_destroy2: "Tap again to destroy it",
+  tf1_destroyed: "Destroyed. The face choice and the Lab Diary on this device are gone. Your +18 room, its PIN and its library live in the +18 room and were not touched.",
+  tf1_mod_t: "Two Faces",
+  tf1_mod_sub_store: "Now: Store Face — the sellable app",
+  tf1_mod_sub_personal: "Now: Personal Face — your private side",
+},
+es: {
+  tf1_title: "Dos Caras",
+  tf1_now: "Estás viendo:",
+  tf1_face_store: "CARA TIENDA",
+  tf1_face_personal_open: "CARA PERSONAL — ABIERTA",
+  tf1_face_personal_locked: "CARA PERSONAL — BLOQUEADA",
+  tf1_store_t: "Cara Tienda",
+  tf1_store_d: "La cara por defecto. Solo lo que se puede vender legalmente en todo el mundo: la app, el conjunto de la Bóveda de Consentimiento, etiquetas honestas. Sin +18, sin laboratorio, sin datos personales. Es la cara que ve un cliente o una demo.",
+  tf1_store_active: "ACTIVA — es la cara encendida ahora",
+  tf1_switch_store: "Cambiar a la Cara Tienda",
+  tf1_personal_t: "Cara Personal",
+  tf1_personal_d: "Tu lado privado, solo para ti. Guarda tu laboratorio personal: todo lo que una persona privada puede hacer legalmente, solo en este dispositivo. Nunca viaja en una versión vendida — la versión vendida se compila sin este código.",
+  tf1_create_t: "Crea tu PIN Personal",
+  tf1_create_d: "Primera vez aquí. Inventa un PIN de 4 dígitos — tú lo eliges. En este dispositivo solo se guarda una versión cifrada (hash), nunca el PIN.",
+  tf1_confirm_t: "Repite el PIN",
+  tf1_enter_t: "Escribe tu PIN Personal",
+  tf1_enter_d: "Tu Cara Personal y todo lo que guarda quedan bloqueados hasta que tu PIN los abra.",
+  tf1_pin_note: "Un solo código para todo tu lado privado: es el mismo PIN de tu sala +18, verificado igual, solo hash.",
+  tf1_pin_set: "PIN creado. Tu Cara Personal está abierta.",
+  tf1_unlocked: "Tu Cara Personal está abierta en este dispositivo.",
+  tf1_lock_now: "Bloquear la Cara Personal ahora",
+  tf1_gate_note: "La sala +18 vive dentro de tu Cara Personal. Ábrela allí.",
+  tf1_open: "Abrir",
+  tf1_lab_t: "Tu Laboratorio Personal",
+  tf1_live: "EN VIVO",
+  tf1_lab_badge: "LAB — diseño cerrado, construcción pendiente",
+  tf1_m_icu_t: "ICU — I See You",
+  tf1_m_icu_d: "Real hoy: la cámara que ve la escena y te dice qué está pasando, con la confianza mostrada y las banderas de honestidad encendidas.",
+  tf1_m_a18_t: "Privado +18",
+  tf1_m_a18_d: "Tu sala +18 y su propia biblioteca. Vive solo dentro de esta Cara Personal — en la Cara Tienda no aparece y no se puede abrir.",
+  tf1_m_lmc_t: "Learn My Child",
+  tf1_m_lmc_d: "El diccionario de gestos enseñado por la familia para un niño: la familia enseña qué significa cada gesto, la cámara aprende en este dispositivo, bajo el control de los padres. Solo apoyo — nunca un diagnóstico. Diseño cerrado el 2026-12-17; la construcción está pendiente.",
+  tf1_m_night_t: "ICU Noche + Diario Completo",
+  tf1_m_night_d: "La guardia nocturna de la casa y el diario completo del día, en el dispositivo, solo familia. Diseño cerrado; construcción pendiente.",
+  tf1_m_queme_t: "Quem É — Registro Familiar",
+  tf1_m_queme_d: "Personas que la familia registra con consentimiento escrito. Los datos de rostro quedan en este dispositivo, y revocar los borra con un toque. Diseño cerrado; construcción pendiente.",
+  tf1_m_expr_t: "Expresión, Descrita",
+  tf1_m_expr_d: "Describe solo lo que un rostro hace físicamente — boca, cejas, ojos — para cine y accesibilidad. Nunca afirma lo que una persona siente. Diseño cerrado; construcción pendiente.",
+  tf1_m_lip_t: "Lectura de Labios — Tus Conversaciones",
+  tf1_m_lip_d: "Solo tus propias conversaciones, y solo después de que cada persona de la conversación diga que sí en una pantalla de consentimiento. Diseño cerrado; construcción pendiente.",
+  tf1_m_guard_t: "Guardian",
+  tf1_m_guard_d: "El mapa oficial del registro, alertas de dirección, una consulta por nombre de una persona que conoces, y el flujo de reporte a la policía. Diseño cerrado; construcción pendiente.",
+  tf1_m_mem_t: "¿Dónde lo Dejé? + Diario del Día",
+  tf1_m_mem_d: "Memoria de la casa que vive en este dispositivo, con retención corta. Diseño cerrado; construcción pendiente.",
+  tf1_diary_t: "Diario del Laboratorio",
+  tf1_diary_d: "Tu registro de pruebas con fecha: qué probaste, con quién, con qué consentimiento. Guardado solo en este dispositivo. Las entradas se borran solas a los 30 días.",
+  tf1_diary_ph: "¿Qué probaste? ¿Con quién? ¿Qué consentimiento tenías?",
+  tf1_diary_add: "Añadir entrada",
+  tf1_diary_empty: "Sin entradas todavía.",
+  tf1_diary_need: "Escribe primero la entrada.",
+  tf1_diary_added: "Entrada guardada en este dispositivo.",
+  tf1_data_t: "Controles de Datos Personales",
+  tf1_data_d: "Los datos de la Cara Personal viven solo en este dispositivo: sin nube, sin analítica, nada sale del teléfono. El Diario del Laboratorio se poda solo a los 30 días.",
+  tf1_destroy: "Destruir los datos de la Cara Personal",
+  tf1_destroy2: "Toca otra vez para destruirlos",
+  tf1_destroyed: "Destruido. La elección de cara y el Diario del Laboratorio de este dispositivo ya no están. Tu sala +18, su PIN y su biblioteca viven en la sala +18 y no fueron tocados.",
+  tf1_mod_t: "Dos Caras",
+  tf1_mod_sub_store: "Ahora: Cara Tienda — la app vendible",
+  tf1_mod_sub_personal: "Ahora: Cara Personal — tu lado privado",
+},
+pt: {
+  tf1_title: "Duas Faces",
+  tf1_now: "Você está vendo:",
+  tf1_face_store: "FACE LOJA",
+  tf1_face_personal_open: "FACE PESSOAL — ABERTA",
+  tf1_face_personal_locked: "FACE PESSOAL — TRANCADA",
+  tf1_store_t: "Face Loja",
+  tf1_store_d: "A face padrão. Só o que pode ser vendido legalmente no mundo inteiro: o app, o conjunto do Cofre do Consentimento, rótulos honestos. Sem +18, sem laboratório, sem dados pessoais. É a face que um cliente ou uma demo vê.",
+  tf1_store_active: "ATIVA — é a face ligada agora",
+  tf1_switch_store: "Mudar para a Face Loja",
+  tf1_personal_t: "Face Pessoal",
+  tf1_personal_d: "Seu lado privado, só para você. Guarda seu laboratório pessoal: tudo que uma pessoa privada pode fazer legalmente, só neste aparelho. Nunca viaja numa versão vendida — a versão vendida é compilada sem este código.",
+  tf1_create_t: "Crie seu PIN Pessoal",
+  tf1_create_d: "Primeira vez aqui. Invente um PIN de 4 dígitos — você escolhe. Neste aparelho fica guardado só um hash embaralhado dele, nunca o PIN.",
+  tf1_confirm_t: "Repita o PIN",
+  tf1_enter_t: "Digite seu PIN Pessoal",
+  tf1_enter_d: "Sua Face Pessoal e tudo dentro dela ficam trancados até o seu PIN abrir.",
+  tf1_pin_note: "Um código só para todo o seu lado privado: é o mesmo PIN da sua sala +18, verificado do mesmo jeito, só hash.",
+  tf1_pin_set: "PIN criado. Sua Face Pessoal está aberta.",
+  tf1_unlocked: "Sua Face Pessoal está aberta neste aparelho.",
+  tf1_lock_now: "Trancar a Face Pessoal agora",
+  tf1_gate_note: "A sala +18 vive dentro da sua Face Pessoal. Abra ela lá.",
+  tf1_open: "Abrir",
+  tf1_lab_t: "Seu Laboratório Pessoal",
+  tf1_live: "NO AR",
+  tf1_lab_badge: "LAB — design travado, construção pendente",
+  tf1_m_icu_t: "ICU — I See You",
+  tf1_m_icu_d: "Real hoje: a câmera que vê a cena e conta o que está acontecendo, com a confiança mostrada e as bandeiras de honestidade ligadas.",
+  tf1_m_a18_t: "Privado +18",
+  tf1_m_a18_d: "Sua sala +18 e a biblioteca própria dela. Vive só dentro desta Face Pessoal — na Face Loja ela não aparece e não pode ser aberta.",
+  tf1_m_lmc_t: "Learn My Child",
+  tf1_m_lmc_d: "O dicionário de gestos ensinado pela família para uma criança: a família ensina o que cada gesto significa, a câmera aprende neste aparelho, sob o controle dos pais. Só apoio — nunca diagnóstico. Design travado em 2026-12-17; a construção está pendente.",
+  tf1_m_night_t: "ICU Noite + Diário Completo",
+  tf1_m_night_d: "A guarda noturna da casa e o diário completo do dia, no aparelho, só família. Design travado; construção pendente.",
+  tf1_m_queme_t: "Quem É — Registro da Família",
+  tf1_m_queme_d: "Pessoas que a família cadastra com consentimento por escrito. Os dados de rosto ficam neste aparelho, e revogar apaga com um toque. Design travado; construção pendente.",
+  tf1_m_expr_t: "Expressão, Descrita",
+  tf1_m_expr_d: "Descreve só o que um rosto está fazendo fisicamente — boca, sobrancelha, olhos — para cinema e acessibilidade. Nunca afirma o que a pessoa sente. Design travado; construção pendente.",
+  tf1_m_lip_t: "Leitura Labial — Suas Conversas",
+  tf1_m_lip_d: "Só as suas próprias conversas, e só depois que cada pessoa da conversa disser sim numa tela de consentimento. Design travado; construção pendente.",
+  tf1_m_guard_t: "Guardian",
+  tf1_m_guard_d: "O mapa oficial do registro, alertas de endereço, uma consulta por nome de uma pessoa que você conhece, e o fluxo de denúncia para a polícia. Design travado; construção pendente.",
+  tf1_m_mem_t: "Onde Deixei + Diário do Dia",
+  tf1_m_mem_d: "Memória da casa que vive neste aparelho, com retenção curta. Design travado; construção pendente.",
+  tf1_diary_t: "Diário do Laboratório",
+  tf1_diary_d: "Seu registro de testes com data: o que você testou, com quem, com qual consentimento. Guardado só neste aparelho. As entradas se apagam sozinhas depois de 30 dias.",
+  tf1_diary_ph: "O que você testou? Com quem? Qual consentimento você tinha?",
+  tf1_diary_add: "Adicionar entrada",
+  tf1_diary_empty: "Nenhuma entrada ainda.",
+  tf1_diary_need: "Escreva a entrada primeiro.",
+  tf1_diary_added: "Entrada salva neste aparelho.",
+  tf1_data_t: "Controles de Dados Pessoais",
+  tf1_data_d: "Os dados da Face Pessoal vivem só neste aparelho: sem nuvem, sem analytics, nada sai do telefone. O Diário do Laboratório se poda sozinho aos 30 dias.",
+  tf1_destroy: "Destruir os dados da Face Pessoal",
+  tf1_destroy2: "Toque de novo para destruir",
+  tf1_destroyed: "Destruído. A escolha de face e o Diário do Laboratório deste aparelho se foram. Sua sala +18, o PIN dela e a biblioteca dela vivem na sala +18 e não foram tocados.",
+  tf1_mod_t: "Duas Faces",
+  tf1_mod_sub_store: "Agora: Face Loja — o app vendável",
+  tf1_mod_sub_personal: "Agora: Face Pessoal — seu lado privado",
+} };
+for (const L of Object.keys(I18N_TF1)) { if (I18N[L]) Object.assign(I18N[L], I18N_TF1[L]); }
+
+const TF1_FACE_KEY = "ad_tf1_face";
+const TF1_DIARY_KEY = "ad_tf1_diary";
+const TF1_DIARY_MAX_AGE = 30 * 24 * 3600 * 1000;
+let tf1Unlocked = false;      /* session only — a reload locks the Personal Face */
+let tf1Entry = "", tf1Stage = null, tf1First = "";
+let tf1Msg = "", tf1MsgKind = "";
+let tf1GateNote = "";
+let tf1DestroyArm = false;
+let tf1DiaryMsg = "", tf1DiaryKind = "";
+
+function tf1FaceStored() { try { return localStorage.getItem(TF1_FACE_KEY) === "personal" ? "personal" : "store"; } catch { return "store"; } }
+function tf1SetFace(f) { try { localStorage.setItem(TF1_FACE_KEY, f); } catch { /* private mode */ } }
+function tf1PersonalOpen() { return tf1Unlocked && tf1FaceStored() === "personal"; }
+function tf1Lock() {
+  tf1Unlocked = false; tf1Entry = ""; tf1Stage = null; tf1First = ""; tf1DestroyArm = false;
+  if (typeof a18Lock === "function") { try { a18Lock(); } catch { /* the +18 room stands on its own */ } }
+}
+function tf1StageNow() { if (tf1Stage) return tf1Stage; return (typeof a18PinHashStored === "function" && a18PinHashStored()) ? "unlock" : "create1"; }
+
+/* ----- the PIN pad: same look, same hash, same storage as +18 ----- */
+function tf1PadHTML() {
+  return `<div class="a18-dots">${[0, 1, 2, 3].map(i => `<span class="a18-dot${tf1Entry.length > i ? " on" : ""}"></span>`).join("")}</div>
+  <div class="a18-pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button class="a18-key" type="button" data-tf1key="${n}">${n}</button>`).join("")}
+    <button class="a18-key fn" type="button" data-tf1key="clear">${esc(t("t26_clear"))}</button>
+    <button class="a18-key" type="button" data-tf1key="0">0</button>
+    <button class="a18-key fn" type="button" data-tf1key="back">&#9003;</button></div>
+  <p class="a18-msg ${tf1MsgKind}">${esc(tf1Msg)}</p>`;
+}
+function tf1Key(k) {
+  if (k === "clear") tf1Entry = "";
+  else if (k === "back") tf1Entry = tf1Entry.slice(0, -1);
+  else if (/^\d$/.test(k) && tf1Entry.length < 4) { tf1Entry += k; tf1Msg = ""; tf1MsgKind = ""; }
+  renderTf1();
+  if (tf1Entry.length === 4) setTimeout(tf1PadDone, 140);
+}
+async function tf1PadDone() {
+  const stage = tf1StageNow();
+  const pin = tf1Entry;
+  if (stage === "create1") { tf1First = pin; tf1Entry = ""; tf1Stage = "create2"; tf1Msg = ""; tf1MsgKind = ""; renderTf1(); return; }
+  if (stage === "create2") {
+    if (pin === tf1First) {
+      try { localStorage.setItem(A18_PIN_KEY, await a18Hash(pin)); } catch { /* private mode */ }
+      tf1Unlocked = true; tf1SetFace("personal"); tf1Entry = ""; tf1First = ""; tf1Stage = null;
+      tf1Msg = ""; tf1DiaryMsg = t("tf1_pin_set"); tf1DiaryKind = "ok";
+    } else {
+      tf1Entry = ""; tf1First = ""; tf1Stage = "create1"; tf1Msg = t("t26_nomatch"); tf1MsgKind = "err";
+    }
+    renderTf1(); return;
+  }
+  /* unlock — the SAME hash the +18 room checks */
+  const ok = (await a18Hash(pin)) === a18PinHashStored();
+  if (ok) {
+    tf1Unlocked = true; tf1SetFace("personal"); tf1Entry = ""; tf1Stage = null; tf1Msg = ""; tf1MsgKind = "";
+    renderTf1();
+  } else {
+    tf1Msg = t("t26_wrong"); tf1MsgKind = "err";
+    const card = document.getElementById("tf1-lockcard");
+    if (card) {
+      card.classList.add("a18-shake");
+      const msgEl = card.querySelector(".a18-msg");
+      if (msgEl) { msgEl.textContent = tf1Msg; msgEl.className = "a18-msg err"; }
+    }
+    setTimeout(() => { tf1Entry = ""; renderTf1(); }, 390);
+  }
+}
+
+/* ----- Lab Diary: real, on-device, self-pruning at 30 days ----- */
+function tf1DiaryItems() { try { return JSON.parse(localStorage.getItem(TF1_DIARY_KEY) || "[]"); } catch { return []; } }
+function tf1DiarySave(list) { try { localStorage.setItem(TF1_DIARY_KEY, JSON.stringify(list.slice(0, 100))); } catch { /* quota */ } }
+function tf1DiaryPruned() {
+  const cut = Date.now() - TF1_DIARY_MAX_AGE;
+  const list = tf1DiaryItems().filter(e => e && (e.ts || 0) >= cut);
+  if (list.length !== tf1DiaryItems().length) tf1DiarySave(list);
+  return list;
+}
+
+/* ----- the lab panels: LIVE doors first, then honest LAB cards ----- */
+function tf1LabCard(icon, titleKey, descKey, live, action) {
+  return `<div class="card tf1-labcard">
+    <h3>${ic(icon)} ${esc(t(titleKey))} <span class="badge ${live ? "gold" : ""}">${esc(t(live ? "tf1_live" : "tf1_lab_badge"))}</span></h3>
+    <p class="meta">${esc(t(descKey))}</p>
+    ${live && action ? `<div class="tf1-lab-actions"><button class="btn btn-ghost small" type="button" data-tf1-go="${action}">${esc(t("tf1_open"))} ${ic("arrowR")}</button></div>` : ""}
+  </div>`;
+}
+function renderTf1() {
+  const root = document.getElementById("tf1-root");
+  if (!root) return;
+  const face = tf1FaceStored();
+  const open = tf1PersonalOpen();
+  const stage = tf1StageNow();
+  const nowBadge = open ? t("tf1_face_personal_open") : (face === "personal" ? t("tf1_face_personal_locked") : t("tf1_face_store"));
+  let html = "";
+  if (tf1GateNote) { html += `<div class="card"><p class="meta">${ic("warn")} ${esc(tf1GateNote)}</p></div>`; }
+  html += `<div class="card">
+    <h3>${esc(t("tf1_now"))} <span class="${open ? "tf1-badge-open" : ""}">${esc(nowBadge)}</span></h3>
+  </div>`;
+  /* STORE FACE card */
+  html += `<div class="card">
+    <h3>${ic("globe")} ${esc(t("tf1_store_t"))}</h3>
+    <p class="meta">${esc(t("tf1_store_d"))}</p>
+    ${face === "store"
+      ? `<p class="meta"><strong>${esc(t("tf1_store_active"))}</strong></p>`
+      : `<div class="tf1-lab-actions"><button class="btn btn-ghost small" type="button" data-tf1-store="1">${esc(t("tf1_switch_store"))}</button></div>`}
+  </div>`;
+  /* PERSONAL FACE card */
+  html += `<div class="card">
+    <h3>${ic("lock")} ${esc(t("tf1_personal_t"))}</h3>
+    <p class="meta">${esc(t("tf1_personal_d"))}</p>`;
+  if (!tf1Unlocked) {
+    const titles = { create1: "tf1_create_t", create2: "tf1_confirm_t", unlock: "tf1_enter_t" };
+    const descs = { create1: "tf1_create_d", create2: "tf1_confirm_t", unlock: "tf1_enter_d" };
+    html += `<div class="a18-lockcard" id="tf1-lockcard">
+      <h3>${esc(t(titles[stage] || "tf1_enter_t"))}</h3>
+      <p class="meta">${esc(t(descs[stage] || "tf1_enter_d"))}</p>
+      ${tf1PadHTML()}
+      <p class="meta">${esc(t("tf1_pin_note"))}</p>
+    </div>`;
+  } else if (!open) {
+    html += `<p class="meta">${esc(t("tf1_unlocked"))}</p>
+      <div class="tf1-lab-actions"><button class="btn btn-gold small" type="button" data-tf1-enter="1">${esc(t("tf1_personal_t"))} ${ic("arrowR")}</button></div>`;
+  } else {
+    html += `<p class="meta"><strong class="tf1-badge-open">${esc(t("tf1_unlocked"))}</strong></p>
+      <div class="tf1-lab-actions"><button class="btn btn-ghost small" type="button" data-tf1-lock="1">${ic("lock")} ${esc(t("tf1_lock_now"))}</button></div>`;
+  }
+  html += `</div>`;
+  /* THE LAB — only inside an open Personal Face */
+  if (open) {
+    html += `<h2 class="screen-title">${ic("key")} ${esc(t("tf1_lab_t"))}</h2>`;
+    html += tf1LabCard("camera", "tf1_m_icu_t", "tf1_m_icu_d", true, "icu2");
+    html += tf1LabCard("lock", "tf1_m_a18_t", "tf1_m_a18_d", true, "adult");
+    html += tf1LabCard("user", "tf1_m_lmc_t", "tf1_m_lmc_d", false, "");
+    html += tf1LabCard("moon", "tf1_m_night_t", "tf1_m_night_d", false, "");
+    html += tf1LabCard("user", "tf1_m_queme_t", "tf1_m_queme_d", false, "");
+    html += tf1LabCard("spark", "tf1_m_expr_t", "tf1_m_expr_d", false, "");
+    html += tf1LabCard("mic", "tf1_m_lip_t", "tf1_m_lip_d", false, "");
+    html += tf1LabCard("lock", "tf1_m_guard_t", "tf1_m_guard_d", false, "");
+    html += tf1LabCard("archive", "tf1_m_mem_t", "tf1_m_mem_d", false, "");
+    /* Lab Diary — real and on-device */
+    const diary = tf1DiaryPruned();
+    html += `<div class="card">
+      <h3>${ic("calendar")} ${esc(t("tf1_diary_t"))} <span class="badge gold">${esc(t("tf1_live"))}</span></h3>
+      <p class="meta">${esc(t("tf1_diary_d"))}</p>
+      <textarea id="tf1-diary-input" placeholder="${esc(t("tf1_diary_ph"))}"></textarea>
+      <div class="tf1-lab-actions"><button class="btn btn-gold small" type="button" data-tf1-diary-add="1">${esc(t("tf1_diary_add"))}</button></div>
+      <p class="a18-msg ${tf1DiaryKind}">${esc(tf1DiaryMsg)}</p>
+      ${diary.length ? diary.map(e => `<div class="tf1-diary-item"><div class="tf1-diary-date">${esc(new Date(e.ts).toLocaleString())}</div><div class="tf1-diary-text">${esc(e.text)}</div></div>`).join("") : `<p class="meta">${esc(t("tf1_diary_empty"))}</p>`}
+    </div>`;
+    /* Data controls — real, and they say exactly what they touch */
+    html += `<div class="card">
+      <h3>${ic("gear")} ${esc(t("tf1_data_t"))} <span class="badge gold">${esc(t("tf1_live"))}</span></h3>
+      <p class="meta">${esc(t("tf1_data_d"))}</p>
+      <div class="tf1-lab-actions"><button class="btn btn-ghost small" type="button" data-tf1-destroy="1">${esc(t(tf1DestroyArm ? "tf1_destroy2" : "tf1_destroy"))}</button></div>
+    </div>`;
+  }
+  root.innerHTML = html;
+  tf1GateNote = "";
+  /* wiring */
+  root.querySelectorAll("[data-tf1key]").forEach(b => b.addEventListener("click", () => tf1Key(b.dataset.tf1key)));
+  const storeBtn = root.querySelector("[data-tf1-store]");
+  if (storeBtn) storeBtn.addEventListener("click", () => { tf1Lock(); tf1SetFace("store"); renderTf1(); });
+  const enterBtn = root.querySelector("[data-tf1-enter]");
+  if (enterBtn) enterBtn.addEventListener("click", () => { tf1SetFace("personal"); renderTf1(); });
+  const lockBtn = root.querySelector("[data-tf1-lock]");
+  if (lockBtn) lockBtn.addEventListener("click", () => { tf1Lock(); renderTf1(); });
+  root.querySelectorAll("[data-tf1-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.tf1Go)));
+  const diaryAdd = root.querySelector("[data-tf1-diary-add]");
+  if (diaryAdd) diaryAdd.addEventListener("click", () => {
+    const ta = document.getElementById("tf1-diary-input");
+    const text = ta ? ta.value.trim() : "";
+    if (!text) { tf1DiaryMsg = t("tf1_diary_need"); tf1DiaryKind = "err"; renderTf1(); return; }
+    const list = tf1DiaryPruned();
+    list.unshift({ ts: Date.now(), text });
+    tf1DiarySave(list);
+    tf1DiaryMsg = t("tf1_diary_added"); tf1DiaryKind = "ok";
+    renderTf1();
+  });
+  const destroyBtn = root.querySelector("[data-tf1-destroy]");
+  if (destroyBtn) destroyBtn.addEventListener("click", () => {
+    if (!tf1DestroyArm) { tf1DestroyArm = true; renderTf1(); return; }
+    try { localStorage.removeItem(TF1_FACE_KEY); localStorage.removeItem(TF1_DIARY_KEY); } catch { /* private mode */ }
+    tf1Lock();
+    tf1GateNote = t("tf1_destroyed");
+    renderTf1();
+  });
+}
+
+/* ----- nav: arriving renders; the +18 room is gated by the face ----- */
+const _tf1Go = go;
+go = function (screen) {
+  if (screen === "adult" && !tf1PersonalOpen()) {
+    tf1GateNote = t("tf1_gate_note");
+    screen = "tf1";
+  }
+  const r = _tf1Go(screen);
+  if (screen === "tf1") setTimeout(renderTf1, 0);
+  return r;
+};
+
+/* ----- Modules sheet: the Two Faces row + the +18 tile rule ----- */
+const _tf1Hm1OpenModules = hm1OpenModules;
+hm1OpenModules = function () {
+  _tf1Hm1OpenModules();
+  try {
+    const body = document.getElementById("sheet-body");
+    if (!body) return;
+    /* The +18 tile exists only while the Personal Face is open. */
+    body.querySelectorAll(".mg1-tile").forEach(el => {
+      const lb = el.querySelector(".mg1-tile-lb");
+      if (lb && lb.textContent.trim() === "+18") el.style.display = tf1PersonalOpen() ? "" : "none";
+    });
+    const grid = body.querySelector(".mg1-grid");
+    if (!grid || body.querySelector("[data-tf1-mod]")) return;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "eb1-mod-row tf1-mod-row";
+    btn.dataset.tf1Mod = "1";
+    btn.innerHTML = `<span class="t31-mod-ic">${ic("key")}</span>
+      <span class="eb1-bar-tx"><strong>${esc(t("tf1_mod_t"))}</strong><small>${esc(t(tf1PersonalOpen() ? "tf1_mod_sub_personal" : "tf1_mod_sub_store"))}</small></span>
+      <span class="badge">${esc(t("tf1_open"))}</span>`;
+    btn.addEventListener("click", () => { try { closeSheet(); } catch { /* the sheet stands on its own */ } go("tf1"); });
+    grid.insertAdjacentElement("afterend", btn);
+  } catch { /* the sheet stands on its own */ }
+};
+window.hm1OpenModules = hm1OpenModules;
+
+/* ----- language: repaint the Two Faces screen in the new tongue ----- */
+const _tf1ApplyLang = applyLang;
+applyLang = function () {
+  _tf1ApplyLang();
+  try { if (currentScreen === "tf1") renderTf1(); } catch { /* the screen stands on its own */ }
+};
+
+window.tf1Render = renderTf1;
+window.tf1PersonalOpen = tf1PersonalOpen;
+window.tf1FaceStored = tf1FaceStored;
+window.tf1Lock = tf1Lock;
