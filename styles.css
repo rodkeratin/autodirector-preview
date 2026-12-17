@@ -2539,3 +2539,64 @@ body.rr-open #ez-fab{display:none}
 .fl1-big-img{width:100%; border-radius:12px; display:block}
 .fl1-big-act{font-size:22px; font-weight:700; line-height:1.3; margin:12px 0 6px}
 #fl1-poster-badge{margin-top:6px; min-height:0}
+
+/* ===== cmd1_ (THEATER69) — COMMAND LIBRARY + cam1 black-frame card =====
+   The cam1 window must be the topmost surface when it opens (Rodrigo's
+   black-screen report: a player sheet sat over the live camera). */
+.cam1-window { z-index: 200; }
+.cmd1-door { width:100%; margin:0 0 12px; }
+.cam1-black { border:1px solid #e05a52; border-radius:12px; padding:14px; margin:12px 0 0; background:rgba(80,18,14,.28); }
+.cam1-black h4 { margin:0 0 6px; font-size:15px; color:#ff9d96; }
+.cam1-black p { margin:0 0 10px; font-size:13.5px; }
+.cam1-flag.cmd { background:rgba(53,120,196,.55); color:#a8d4ff; }
+.cmd1-lib-btn { width:100%; margin:12px 0 0; padding:13px 6px; font-size:14px; font-weight:800; letter-spacing:.3px; }
+.cmd1-sheet { position:fixed; inset:0; z-index:220; overflow-y:auto; background:#070a10; color:#e8eef5; padding:14px 14px calc(20px + env(safe-area-inset-bottom)); }
+.cmd1-sheet[hidden] { display:none; }
+.cmd1-head { display:flex; align-items:center; gap:10px; position:sticky; top:0; background:#070a10; padding:6px 0 10px; z-index:2; }
+.cmd1-head strong { font-size:17px; letter-spacing:.4px; flex:1; }
+.cmd1-cat { margin:18px 0 0; font-size:13px; letter-spacing:1.2px; color:#ffd968; }
+.cmd1-row { display:flex; align-items:center; gap:9px; width:100%; text-align:left; margin:8px 0 0; padding:12px; border:1px solid rgba(53,196,255,.3); border-radius:12px; background:rgba(13,20,29,.7); color:#e8eef5; cursor:pointer; }
+.cmd1-row .cmd1-row-main { flex:1; min-width:0; }
+.cmd1-row .cmd1-row-name { display:block; font-size:15px; font-weight:700; }
+.cmd1-row .cmd1-row-say { display:block; font-size:12.5px; color:#9fb4c8; margin-top:2px; }
+.cmd1-pill { flex:none; font-size:10.5px; font-weight:800; letter-spacing:.6px; padding:3px 8px; border-radius:999px; }
+.cmd1-pill.live { background:rgba(24,68,42,.55); color:#7de2a8; border:1px solid #2e7d4f; }
+.cmd1-pill.sample { background:rgba(84,66,10,.55); color:#ffd968; border:1px solid #d4af37; }
+.cmd1-pill.soon { background:rgba(52,58,70,.55); color:#b9c6d4; border:1px solid #5a6a7d; }
+.cmd1-detail p { font-size:14.5px; }
+.cmd1-say { border:1px solid rgba(53,196,255,.3); border-radius:12px; padding:10px 12px; margin:10px 0 0; background:rgba(13,20,29,.7); }
+.cmd1-say div { font-size:14px; margin:3px 0; }
+.cmd1-say .cmd1-say-lang { display:inline-block; min-width:34px; font-weight:800; color:#ffd968; font-size:12px; letter-spacing:.5px; }
+.cmd1-try { width:100%; padding:16px 4px; font-size:16px; font-weight:800; letter-spacing:.4px; border-radius:14px; margin:14px 0 0; }
+.cmd1-note { border:1px solid #5a6a7d; border-radius:12px; padding:10px 12px; margin:12px 0 0; font-size:13.5px; background:rgba(52,58,70,.25); }
+.cmd1-reads-line { font-size:13px; margin:4px 0; word-break:break-word; }
+
+/* ===== eng1_ — ENGINE WIRING (THEATER70): playback, listen, brain ===== */
+.eng1-listen { margin:12px 0 0; }
+.eng1-listen .cam1-big { width:100%; }
+.eng1-listen .cam1-big.rec-on { background:#a12622 !important; border-color:#e05a52 !important; color:#fff !important; }
+.eng1-pill { display:inline-block; font-size:10.5px; font-weight:800; letter-spacing:.6px; padding:3px 8px; border-radius:999px; background:rgba(24,68,42,.55); color:#7de2a8; border:1px solid #2e7d4f; vertical-align:middle; }
+.eng1-meter-box { border:1px solid rgba(53,196,255,.3); border-radius:12px; padding:12px; margin:10px 0 0; background:rgba(13,20,29,.7); }
+.eng1-meter-box h4 { margin:0 0 8px; font-size:14px; }
+.eng1-meter { height:14px; border-radius:999px; background:rgba(255,255,255,.08); border:1px solid rgba(53,196,255,.3); overflow:hidden; }
+.eng1-meter-fill { height:100%; width:0%; border-radius:999px; background:linear-gradient(90deg,#2e7d4f,#ffd968,#e05a52); transition:width .18s ease-out; }
+.eng1-player-wrap { margin:0 0 10px; }
+.eng1-player-wrap h4 { margin:0 0 6px; font-size:14px; }
+.eng1-player-wrap video { width:100%; border-radius:12px; background:#000; display:block; }
+.eng1-actions { display:flex; flex-direction:column; gap:8px; margin:12px 0 0; }
+.eng1-actions .cam1-big { width:100%; }
+.eng1-actions button[disabled] { opacity:.45; }
+.eng1-brain-box { border-top:1px solid rgba(53,196,255,.25); margin-top:10px; padding-top:4px; }
+.eng1-brain-box .cam1-price { display:inline-block; margin:4px 0; }
+.eng1-brain-out p { word-break:break-word; }
+
+/* ===== cam2_ (THEATER71) — FLIP + DUAL VIEW inside the cam1 window ===== */
+.cam2-bar { display:flex; gap:10px; margin:10px 0 0; }
+.cam2-bar .cam1-big { flex:1; }
+.cam2-bar .cam2-on { background:rgba(24,68,42,.9) !important; border-color:#2e7d4f !important; color:#fff !important; }
+.cam1-stage .cam2-pane { position:absolute; right:8px; bottom:8px; width:36%; z-index:5; border:2px solid #d4af37; border-radius:10px; overflow:hidden; background:#000; cursor:pointer; touch-action:none; box-shadow:0 4px 18px rgba(0,0,0,.55); }
+.cam1-stage .cam2-pane video { width:100%; display:block; max-height:20vh; object-fit:cover; background:#000; }
+.cam2-pane-label { position:absolute; left:6px; top:6px; z-index:6; background:rgba(0,0,0,.68); color:#ffd968; font-size:10.5px; font-weight:800; letter-spacing:.6px; padding:2px 7px; border-radius:999px; pointer-events:none; }
+.cam2-card { border:1px solid #d4af37; border-radius:12px; padding:14px; margin:12px 0 0; background:rgba(84,66,10,.16); }
+.cam2-card h4 { margin:0 0 6px; font-size:15px; color:#ffd968; }
+.cam2-card p { margin:0 0 10px; font-size:13.5px; }

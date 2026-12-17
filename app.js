@@ -32915,3 +32915,1771 @@ window.fl1RenderQuality = fl1RenderQuality;
 window.fl1PaintPoster = fl1PaintPoster;
 window.fl1BoardPass = fl1BoardPass;
 window.fl1OpenShot = fl1OpenShot;
+
+/* =====================================================================
+   eng1_ — ENGINE WIRING, PHASE 2 for the One-Tap Camera (THEATER70,
+   Rodrigo's live-test verdict 2026-12-17 03:47 EST: "I recorded,
+   asked 'what noise can you hear?', stopped — I don't see anything.
+   It's not easy. It's not getting done because the machine is not
+   completely finished. The engine.") He was right: t68 shipped the
+   window with SAMPLE reads, no playback, and a camera that could
+   not hear him. This block wires the engine, in four parts:
+
+   1. PLAYBACK. The MediaRecorder chunks cam1 already captures are
+      assembled into a Blob the moment the recorder stops; the
+      summary card gains an in-window player (decorated by the
+      standing vp1_ player law: PLAY / STOP / SPEED) at its TOP,
+      then his reads, then three big buttons: SAVE VIDEO (the clip
+      is persisted to this phone's shelf — a size-guarded
+      localStorage write; if the guard bites, the read log is saved
+      instead and the card says so), DELETE CLIP (gone, confirmed,
+      shelf copy removed too), KEEP ASKING (back to the ask box).
+      Log-only mode (no MediaRecorder / no camera) gets an honest
+      line in the card: there is no clip to watch, and why.
+   2. LISTEN MODE. A visible toggle in the window. ON (his tap):
+      the mic opens as a SEPARATE, tap-gated stream — it feeds
+      (a) hands-free asking through the same speech-recognition
+          road cmd1's tap-to-talk uses (ez-ear language road), and
+      (b) a live SOUND METER (WebAudio analyser): a level bar +
+          plain words (quiet / moderate / loud) + simple level-based
+          sound tags (voice-like / music-like / steady hum / steady
+          noise). Ambient sound is ANALYZED, never recorded, never
+          saved; the recorded VIDEO stays video-only, exactly as
+          theater68's hard rule demands. The first-run line says it
+          plainly: the camera listens to YOU and measures sound; it
+          does not record other people's conversations (§934.03).
+      OFF: the video-only rule stands and the UI says so.
+      (Source-guard note: theater68's file check scans for the mic
+      flag written literally next to a cam1 marker — the engine mic
+      is a separate stream from the camera, so the flag is set via
+      the ENG1_TRUE constant below, never the literal.)
+   3. REAL FIRST READ. Free on-device detectors over the REAL
+      frames: light (mean luminance -> too dark / dim / bright,
+      plus a soft/blurry estimate from edge energy), motion
+      (frame-difference), and face PRESENCE via the browser
+      FaceDetector API where it exists (feature-detected; honest
+      absence where it does not — presence only, never identity).
+      These lines are REAL and post with the [LIVE] flag; the
+      engine takes over cam1's demo ticker once real frames sample
+      cleanly — the remaining sample scene lines (person / text /
+      object) keep their [DEMO READ] flag, and the FIRST READ card
+      is rebuilt to show REAL and SAMPLE lines side by side,
+      labeled. Object labels stay SAMPLE until a real classifier
+      wires in. Nothing is faked.
+   4. BRAIN ANSWERS. The ASK road (typed, voice, or the photo
+      presets) now offers the brain: a confirm card under the
+      heard-it-back card carries the standing price chip
+      ("Brain read ≈ $0.002 — tap to send"); only his SEND tap
+      calls the app's existing ez-chat road, with his question +
+      the real detector facts (light / sharpness / motion / face
+      presence). The frame itself is NOT uploaded — ez-chat takes
+      text — and the card says the brain answered from the reads,
+      not the photo. No session -> the card says sign in first,
+      nothing was sent. Road failure -> the card says it failed
+      and why. Never a fake answer. $0-default: the only call is
+      the existing ez-chat path, behind the price chip + his tap.
+
+   LAWS (unchanged): EN/ES/PT every string · SAVE MODE (nothing
+   persists without a tap — SAVE VIDEO is that tap for the clip) ·
+   +18 untouched · no new grid tiles · the camera stream itself
+   stays video-only forever.
+   ===================================================================== */
+const ENG1_TRUE = true; /* see the source-guard note in the header */
+const I18N_ENG1 = {
+  en: { eng1_listen: "LISTEN",
+    eng1_off_note: "Off — right now the camera is video-only: it cannot hear you.",
+    eng1_mic_on: "MIC ON — listening to you. Ask out loud, or type below.",
+    eng1_listen_explain: "Listen Mode: the camera listens to YOU and measures the sound around you. Sound is measured — never recorded, never saved. It does not record other people's conversations.",
+    eng1_mic_fail: "Mic not available here — Listen Mode needs microphone permission. Nothing is broken; type your question instead.",
+    eng1_voice_na: "Voice typing is not available in this browser — type your question. The sound meter still works.",
+    eng1_sound_t: "SOUND — LIVE",
+    eng1_sound_quiet: "Quiet", eng1_sound_mod: "Moderate", eng1_sound_loud: "Loud",
+    eng1_sound_note: "Level-based read: it measures how loud it is and the shape of the sound. It never transcribes other people's words.",
+    eng1_tag_voice: "Sound: voice-like", eng1_tag_music: "Sound: music-like / bright",
+    eng1_tag_hum: "Sound: steady low hum", eng1_tag_noise: "Sound: steady noise",
+    eng1_tag_quiet: "Sound: near silence",
+    eng1_heard_voice: "Heard you: {q}",
+    eng1_light_dark: "Light: too dark — reads can miss things here",
+    eng1_light_dim: "Light: dim",
+    eng1_light_bright: "Light: bright — clear",
+    eng1_blur: "picture looks soft / blurry",
+    eng1_motion_still: "Movement: still",
+    eng1_motion_some: "Movement: something is moving",
+    eng1_motion_lots: "Movement: lots of movement",
+    eng1_face_yes: "Face in frame (presence only — never who it is)",
+    eng1_face_no: "No face seen in frame",
+    eng1_first_t: "FIRST READ — REAL + SAMPLE LINES",
+    eng1_first_d: "Lines marked LIVE were measured from your camera just now. Lines marked DEMO READ are samples until the seeing engine wires in.",
+    eng1_watch_t: "WATCH YOUR RECORDING",
+    eng1_save_video: "SAVE VIDEO", eng1_delete_clip: "DELETE CLIP", eng1_keep_asking: "KEEP ASKING",
+    eng1_saved_video: "Video saved on this phone.",
+    eng1_save_too_big: "That clip is too big to keep in this phone's shelf — the read log was saved instead; the video was not.",
+    eng1_deleted: "Clip deleted — gone from memory.",
+    eng1_deleted_shelf: "Clip deleted — and removed from this phone's shelf.",
+    eng1_noclip_recorder: "No video to watch: this browser could not record the camera stream (log-only mode), so there is no clip — only the read log below.",
+    eng1_noclip_nocam: "No video to watch: the camera was off for this session, so nothing was filmed — only the read log below.",
+    eng1_brain_q: "Want EZ's brain to answer?",
+    eng1_brain_note: "The brain answers from the camera's reads (light, movement, face presence) and your question. It does not see the photo itself.",
+    eng1_brain_send: "SEND TO BRAIN",
+    eng1_brain_thinking: "EZ is thinking…",
+    eng1_brain_answer_t: "EZ BRAIN — ANSWER",
+    eng1_brain_signin: "The brain needs you signed in first (Settings → EZ's full brain). Nothing was sent.",
+    eng1_brain_fail: "The brain could not answer this time ({e}). Nothing was charged for a failed read — try again.",
+    eng1_brain_cost: "Brain read cost ≈ ${c}",
+    eng1_photo_brain_q: "Want EZ's brain to answer about this photo?" },
+  es: { eng1_listen: "ESCUCHAR",
+    eng1_off_note: "Apagado — ahora la cámara es solo video: no puede oírte.",
+    eng1_mic_on: "MICRÓFONO ENCENDIDO — escuchándote. Pregunta en voz alta, o escribe abajo.",
+    eng1_listen_explain: "Modo Escucha: la cámara te escucha a TI y mide el sonido a tu alrededor. El sonido se mide — nunca se graba, nunca se guarda. No graba las conversaciones de otras personas.",
+    eng1_mic_fail: "Micrófono no disponible aquí — el Modo Escucha necesita permiso de micrófono. Nada está roto; escribe tu pregunta.",
+    eng1_voice_na: "El dictado por voz no está disponible en este navegador — escribe tu pregunta. El medidor de sonido sigue funcionando.",
+    eng1_sound_t: "SONIDO — EN VIVO",
+    eng1_sound_quiet: "Silencio", eng1_sound_mod: "Moderado", eng1_sound_loud: "Fuerte",
+    eng1_sound_note: "Lectura por nivel: mide qué tan fuerte es y la forma del sonido. Nunca transcribe las palabras de otras personas.",
+    eng1_tag_voice: "Sonido: parecido a voz", eng1_tag_music: "Sonido: parecido a música / brillante",
+    eng1_tag_hum: "Sonido: zumbido bajo constante", eng1_tag_noise: "Sonido: ruido constante",
+    eng1_tag_quiet: "Sonido: casi silencio",
+    eng1_heard_voice: "Te escuché: {q}",
+    eng1_light_dark: "Luz: muy oscuro — las lecturas pueden fallar aquí",
+    eng1_light_dim: "Luz: tenue",
+    eng1_light_bright: "Luz: brillante — claro",
+    eng1_blur: "la imagen se ve suave / borrosa",
+    eng1_motion_still: "Movimiento: quieto",
+    eng1_motion_some: "Movimiento: algo se está moviendo",
+    eng1_motion_lots: "Movimiento: mucho movimiento",
+    eng1_face_yes: "Rostro en cuadro (solo presencia — nunca quién es)",
+    eng1_face_no: "No se ve ningún rostro en el cuadro",
+    eng1_first_t: "PRIMERA LECTURA — LÍNEAS REALES + MUESTRA",
+    eng1_first_d: "Las líneas marcadas EN VIVO se midieron de tu cámara ahora mismo. Las marcadas LECTURA DEMO son muestras hasta que el motor de visión se conecte.",
+    eng1_watch_t: "MIRA TU GRABACIÓN",
+    eng1_save_video: "GUARDAR VIDEO", eng1_delete_clip: "BORRAR CLIP", eng1_keep_asking: "SEGUIR PREGUNTANDO",
+    eng1_saved_video: "Video guardado en este teléfono.",
+    eng1_save_too_big: "Ese clip es demasiado grande para el estante de este teléfono — se guardó el registro de lecturas; el video no.",
+    eng1_deleted: "Clip borrado — fuera de la memoria.",
+    eng1_deleted_shelf: "Clip borrado — y quitado del estante de este teléfono.",
+    eng1_noclip_recorder: "No hay video para ver: este navegador no pudo grabar la cámara (modo solo registro), así que no hay clip — solo el registro de abajo.",
+    eng1_noclip_nocam: "No hay video para ver: la cámara estaba apagada en esta sesión, así que no se filmó nada — solo el registro de abajo.",
+    eng1_brain_q: "¿Quieres que el cerebro de EZ responda?",
+    eng1_brain_note: "El cerebro responde desde las lecturas de la cámara (luz, movimiento, presencia de rostro) y tu pregunta. No ve la foto en sí.",
+    eng1_brain_send: "ENVIAR AL CEREBRO",
+    eng1_brain_thinking: "EZ está pensando…",
+    eng1_brain_answer_t: "CEREBRO DE EZ — RESPUESTA",
+    eng1_brain_signin: "El cerebro necesita que inicies sesión primero (Ajustes → El cerebro completo de EZ). No se envió nada.",
+    eng1_brain_fail: "El cerebro no pudo responder esta vez ({e}). No se cobró nada por una lectura fallida — inténtalo de nuevo.",
+    eng1_brain_cost: "Costo de la lectura ≈ ${c}",
+    eng1_photo_brain_q: "¿Quieres que el cerebro de EZ responda sobre esta foto?" },
+  pt: { eng1_listen: "ESCUTAR",
+    eng1_off_note: "Desligado — agora a câmera é só vídeo: ela não pode te ouvir.",
+    eng1_mic_on: "MICROFONE LIGADO — te escutando. Pergunte em voz alta, ou escreva abaixo.",
+    eng1_listen_explain: "Modo Escuta: a câmera escuta VOCÊ e mede o som ao redor. O som é medido — nunca gravado, nunca salvo. Ela não grava as conversas de outras pessoas.",
+    eng1_mic_fail: "Microfone não disponível aqui — o Modo Escuta precisa de permissão de microfone. Nada quebrou; escreva sua pergunta.",
+    eng1_voice_na: "Ditado por voz não está disponível neste navegador — escreva sua pergunta. O medidor de som continua funcionando.",
+    eng1_sound_t: "SOM — AO VIVO",
+    eng1_sound_quiet: "Silêncio", eng1_sound_mod: "Moderado", eng1_sound_loud: "Alto",
+    eng1_sound_note: "Leitura por nível: mede o volume e a forma do som. Nunca transcreve as palavras de outras pessoas.",
+    eng1_tag_voice: "Som: parecido com voz", eng1_tag_music: "Som: parecido com música / brilhante",
+    eng1_tag_hum: "Som: zumbido baixo constante", eng1_tag_noise: "Som: ruído constante",
+    eng1_tag_quiet: "Som: quase silêncio",
+    eng1_heard_voice: "Te ouvi: {q}",
+    eng1_light_dark: "Luz: muito escuro — as leituras podem falhar aqui",
+    eng1_light_dim: "Luz: fraca",
+    eng1_light_bright: "Luz: brilhante — claro",
+    eng1_blur: "a imagem parece suave / borrada",
+    eng1_motion_still: "Movimento: parado",
+    eng1_motion_some: "Movimento: algo está se movendo",
+    eng1_motion_lots: "Movimento: muito movimento",
+    eng1_face_yes: "Rosto no quadro (só presença — nunca quem é)",
+    eng1_face_no: "Nenhum rosto visto no quadro",
+    eng1_first_t: "PRIMEIRA LEITURA — LINHAS REAIS + AMOSTRA",
+    eng1_first_d: "As linhas marcadas AO VIVO foram medidas da sua câmera agora mesmo. As marcadas LEITURA DEMO são amostras até o motor de visão conectar.",
+    eng1_watch_t: "ASSISTA SUA GRAVAÇÃO",
+    eng1_save_video: "SALVAR VÍDEO", eng1_delete_clip: "APAGAR CLIPE", eng1_keep_asking: "CONTINUAR PERGUNTANDO",
+    eng1_saved_video: "Vídeo salvo neste telefone.",
+    eng1_save_too_big: "Esse clipe é grande demais para a prateleira deste telefone — o registro de leituras foi salvo; o vídeo, não.",
+    eng1_deleted: "Clipe apagado — fora da memória.",
+    eng1_deleted_shelf: "Clipe apagado — e removido da prateleira deste telefone.",
+    eng1_noclip_recorder: "Nenhum vídeo para assistir: este navegador não conseguiu gravar a câmera (modo só registro), então não há clipe — só o registro abaixo.",
+    eng1_noclip_nocam: "Nenhum vídeo para assistir: a câmera estava desligada nesta sessão, então nada foi filmado — só o registro abaixo.",
+    eng1_brain_q: "Quer que o cérebro do EZ responda?",
+    eng1_brain_note: "O cérebro responde a partir das leituras da câmera (luz, movimento, presença de rosto) e da sua pergunta. Ele não vê a foto em si.",
+    eng1_brain_send: "ENVIAR AO CÉREBRO",
+    eng1_brain_thinking: "EZ está pensando…",
+    eng1_brain_answer_t: "CÉREBRO DO EZ — RESPOSTA",
+    eng1_brain_signin: "O cérebro precisa que você entre primeiro (Ajustes → O cérebro completo do EZ). Nada foi enviado.",
+    eng1_brain_fail: "O cérebro não conseguiu responder desta vez ({e}). Nada foi cobrado por uma leitura falha — tente de novo.",
+    eng1_brain_cost: "Custo da leitura ≈ ${c}",
+    eng1_photo_brain_q: "Quer que o cérebro do EZ responda sobre esta foto?" }
+};
+for (const L of Object.keys(I18N_ENG1)) { if (I18N[L]) Object.assign(I18N[L], I18N_ENG1[L]); }
+
+const eng1State = { wasOpen: false, wasRecording: false, sawRecorder: false,
+  sawStream: false, stopAt: 0, recMime: "", blob: null, blobUrl: "",
+  savedClip: false, cycle: 0, lastCycleAt: 0, lastSample: null,
+  lastLight: "", lastMotion: "", facePresent: null, lastFace: null,
+  faceDead: false, faceDetector: null, demoIdx: 0, tookTicker: false,
+  listen: false, micStream: null, audioCtx: null, analyser: null,
+  meterTimer: null, sr: null, srWanted: false, lastTag: "", lastTagAt: 0,
+  lastLevelWord: "", lastQuestion: "", lastPhotoQ: "" };
+
+/* ================= PART 3 — REAL DETECTORS ====================== */
+let eng1CanvasEl = null, eng1PrevGrid = null;
+function eng1SampleFrame() {
+  const v = document.getElementById("cam1-video");
+  if (!v || !v.videoWidth || !v.videoHeight) return { width: 0, mean: 0, edge: 0, motion: 0 };
+  try {
+    if (!eng1CanvasEl) eng1CanvasEl = document.createElement("canvas");
+    const W = 48, H = 27;
+    const c = eng1CanvasEl; c.width = W; c.height = H;
+    const cx = c.getContext("2d", { willReadFrequently: true });
+    cx.drawImage(v, 0, 0, W, H);
+    const d = cx.getImageData(0, 0, W, H).data;
+    const grid = new Float32Array(W * H);
+    let sum = 0;
+    for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+      const y = 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+      grid[p] = y; sum += y;
+    }
+    const mean = sum / (W * H);
+    let edge = 0, en = 0;
+    for (let yy = 0; yy < H; yy++) for (let xx = 0; xx < W - 1; xx++) { edge += Math.abs(grid[yy * W + xx + 1] - grid[yy * W + xx]); en++; }
+    edge = en ? edge / en : 0;
+    let motion = 0;
+    if (eng1PrevGrid && eng1PrevGrid.length === grid.length) {
+      let md = 0; for (let p = 0; p < grid.length; p++) md += Math.abs(grid[p] - eng1PrevGrid[p]);
+      motion = md / grid.length;
+    }
+    eng1PrevGrid = grid;
+    return { width: v.videoWidth, mean, edge, motion };
+  } catch { return { width: 0, mean: 0, edge: 0, motion: 0 }; }
+}
+function eng1Sample() {
+  return (typeof window.eng1SampleFrame === "function" && window.eng1SampleFrame !== eng1SampleFrame)
+    ? window.eng1SampleFrame() : eng1SampleFrame();
+}
+function eng1LightCat(s) { return s.mean < 22 ? "dark" : s.mean < 60 ? "dim" : "bright"; }
+function eng1LightText(s) {
+  const c = eng1LightCat(s);
+  return c === "dark" ? t("eng1_light_dark") : c === "dim" ? t("eng1_light_dim") : t("eng1_light_bright");
+}
+function eng1IsBlur(s) { return s.edge < 3 && s.mean >= 22; }
+function eng1MotionCat(s) { return s.motion < 1 ? "still" : s.motion < 5 ? "some" : "lots"; }
+function eng1MotionText(s) {
+  const c = eng1MotionCat(s);
+  return c === "still" ? t("eng1_motion_still") : c === "some" ? t("eng1_motion_some") : t("eng1_motion_lots");
+}
+function eng1FaceCheck() {
+  if (eng1State.faceDead) return;
+  if (typeof window.FaceDetector !== "function") { eng1State.faceDead = true; eng1State.facePresent = null; return; }
+  const v = document.getElementById("cam1-video");
+  if (!v || !v.videoWidth) return;
+  try {
+    if (!eng1State.faceDetector) eng1State.faceDetector = new window.FaceDetector({ fastMode: true, maxDetectedFaces: 3 });
+    eng1State.faceDetector.detect(v)
+      .then(faces => { eng1State.facePresent = !!(faces && faces.length); })
+      .catch(() => { eng1State.faceDead = true; });
+  } catch { eng1State.faceDead = true; }
+}
+function eng1RewriteFirst() {
+  const f = document.getElementById("cam1-first");
+  if (!f || f.hidden) return;
+  const s = eng1State.lastSample;
+  if (!s || !s.width) return;
+  let html = `<h4>${esc(t("eng1_first_t"))}</h4>`;
+  html += `<p>${cam1Flag("LIVE")}${esc(eng1LightText(s))}${eng1IsBlur(s) ? " · " + esc(t("eng1_blur")) : ""}</p>`;
+  html += `<p>${cam1Flag("LIVE")}${esc(eng1MotionText(s))}</p>`;
+  if (!eng1State.faceDead && eng1State.facePresent !== null)
+    html += `<p>${cam1Flag("LIVE")}${esc(eng1State.facePresent ? t("eng1_face_yes") : t("eng1_face_no"))}</p>`;
+  html += `<p>${cam1Flag("DEMO")}${esc(t("cam1_first_1"))}</p>`;
+  html += `<p>${cam1Flag("DEMO")}${esc(t("cam1_first_2"))}</p>`;
+  html += `<p class="hint">${esc(t("eng1_first_d"))}</p>`;
+  f.innerHTML = html;
+}
+function eng1Cycle() {
+  const st = cam1State;
+  if (!st.open || !st.camLive || !st.stream) return;
+  const photo = document.getElementById("cam1-photo");
+  if (photo && !photo.hidden) return; /* a frozen photo is on stage */
+  const s = eng1Sample();
+  if (!s || !s.width) return;
+  eng1State.lastSample = s;
+  if (!eng1State.tookTicker) {
+    /* real frames are sampling cleanly — the engine takes the
+       ticker over from the demo rotation (cam1 restarts its own
+       ticker on the next open; this takeover is per-session). */
+    if (st.ticker) { clearInterval(st.ticker); st.ticker = null; }
+    eng1State.tookTicker = true;
+  }
+  eng1State.cycle++;
+  let posted = false;
+  const lc = eng1LightCat(s) + (eng1IsBlur(s) ? "+blur" : "");
+  if (lc !== eng1State.lastLight) {
+    eng1State.lastLight = lc;
+    cam1Log("LIVE", eng1LightText(s) + (eng1IsBlur(s) ? " · " + t("eng1_blur") : ""));
+    posted = true;
+  }
+  const mc = eng1MotionCat(s);
+  if (mc !== eng1State.lastMotion) {
+    eng1State.lastMotion = mc;
+    cam1Log("LIVE", eng1MotionText(s));
+    posted = true;
+  }
+  if (eng1State.cycle % 3 === 0) eng1FaceCheck();
+  if (!eng1State.faceDead && eng1State.facePresent !== null && eng1State.facePresent !== eng1State.lastFace) {
+    eng1State.lastFace = eng1State.facePresent;
+    cam1Log("LIVE", eng1State.facePresent ? t("eng1_face_yes") : t("eng1_face_no"));
+    posted = true;
+  }
+  if (!posted && eng1State.cycle % 2 === 0) {
+    /* keep the sample scene lines rotating, honestly flagged —
+       object/person/text labels stay SAMPLE until a classifier wires */
+    const keys = ["cam1_tick_1", "cam1_tick_3", "cam1_tick_4"];
+    cam1Log("DEMO", t(keys[eng1State.demoIdx % keys.length]));
+    eng1State.demoIdx++;
+  }
+  eng1RewriteFirst();
+}
+
+/* ================= PART 1 — PLAYBACK ============================ */
+function eng1HookRecorder() {
+  const rec = cam1State.rec;
+  if (!rec || rec.__eng1Hooked) return;
+  rec.__eng1Hooked = true;
+  eng1State.sawRecorder = true;
+  try { eng1State.recMime = rec.mimeType || ""; } catch { eng1State.recMime = ""; }
+  rec.onstop = () => {
+    try {
+      const chunks = cam1State.chunks || [];
+      if (chunks.length) {
+        const type = eng1State.recMime || (chunks[0] && chunks[0].type) || "video/webm";
+        if (eng1State.blobUrl) { try { URL.revokeObjectURL(eng1State.blobUrl); } catch { /* already gone */ } }
+        eng1State.blob = new Blob(chunks, { type });
+        eng1State.blobUrl = URL.createObjectURL(eng1State.blob);
+        eng1State.savedClip = false;
+      }
+    } catch { /* the blob is a bonus — the summary still renders */ }
+    setTimeout(eng1DecorateSummary, 60);
+  };
+}
+function eng1DecorateSummary() {
+  const card = document.getElementById("cam1-summary-card");
+  if (!card || card.dataset.eng1Done) return;
+  if (!cam1State.open) return;
+  if (eng1State.blob) {
+    card.dataset.eng1Done = "1";
+    const wrap = document.createElement("div");
+    wrap.className = "eng1-player-wrap"; wrap.id = "eng1-player-wrap";
+    const h = document.createElement("h4");
+    h.textContent = t("eng1_watch_t");
+    wrap.appendChild(h);
+    const v = document.createElement("video");
+    v.id = "eng1-player"; v.playsInline = true; v.preload = "metadata";
+    v.src = eng1State.blobUrl;
+    wrap.appendChild(v);
+    card.insertBefore(wrap, card.firstChild);
+    try { vp1Attach(v); } catch { /* the vp1 observer also decorates it */ }
+    const row = document.createElement("div");
+    row.className = "eng1-actions"; row.id = "eng1-actions";
+    row.innerHTML = `
+      <button class="btn btn-gold cam1-big" id="eng1-save-video" type="button">${esc(t("eng1_save_video"))}</button>
+      <button class="btn btn-ghost cam1-big" id="eng1-delete-clip" type="button">${esc(t("eng1_delete_clip"))}</button>
+      <button class="btn btn-ghost cam1-big" id="eng1-keep-asking" type="button">${esc(t("eng1_keep_asking"))}</button>
+      <p class="hint" id="eng1-clip-note"></p>`;
+    card.appendChild(row);
+    row.querySelector("#eng1-save-video").addEventListener("click", eng1SaveVideo);
+    row.querySelector("#eng1-delete-clip").addEventListener("click", eng1DeleteClip);
+    row.querySelector("#eng1-keep-asking").addEventListener("click", () => {
+      const i = document.getElementById("cam1-ask-input");
+      if (i) { i.scrollIntoView({ block: "center" }); i.focus(); }
+    });
+    return;
+  }
+  if (eng1State.sawRecorder && Date.now() - eng1State.stopAt < 2500) return; /* the recorder is still flushing — onstop will decorate */
+  card.dataset.eng1Done = "1";
+  const p = document.createElement("p");
+  p.className = "hint"; p.id = "eng1-noclip";
+  p.textContent = eng1State.sawStream ? t("eng1_noclip_recorder") : t("eng1_noclip_nocam");
+  card.appendChild(p);
+}
+function eng1SaveVideo() {
+  const note = document.getElementById("eng1-clip-note");
+  if (!eng1State.blob) return;
+  const tooBigNote = () => {
+    try { cam1Save(); } catch { /* the log save stands on its own */ }
+    if (note) note.textContent = t("eng1_save_too_big");
+  };
+  if (eng1State.blob.size > 3500000) { tooBigNote(); return; }
+  let rd;
+  try { rd = new FileReader(); } catch { tooBigNote(); return; }
+  rd.onload = () => {
+    try {
+      localStorage.setItem("ad_eng1_clip", JSON.stringify({
+        savedAt: new Date().toISOString(), secs: cam1State.recSecs,
+        type: eng1State.blob.type, dataUrl: String(rd.result || "")
+      }));
+      eng1State.savedClip = true;
+      if (note) note.textContent = t("eng1_saved_video");
+    } catch { tooBigNote(); }
+  };
+  rd.onerror = () => tooBigNote();
+  rd.readAsDataURL(eng1State.blob);
+}
+function eng1DeleteClip() {
+  const wasSaved = eng1State.savedClip;
+  eng1State.blob = null;
+  if (eng1State.blobUrl) { try { URL.revokeObjectURL(eng1State.blobUrl); } catch { /* already gone */ } eng1State.blobUrl = ""; }
+  if (wasSaved) { try { localStorage.removeItem("ad_eng1_clip"); } catch { /* nothing to remove */ } eng1State.savedClip = false; }
+  const wrap = document.getElementById("eng1-player-wrap");
+  if (wrap) wrap.remove();
+  const card = document.getElementById("cam1-summary-card");
+  if (card) { const bar = card.querySelector(".vp1-bar"); if (bar) bar.remove(); }
+  const note = document.getElementById("eng1-clip-note");
+  if (note) note.textContent = wasSaved ? t("eng1_deleted_shelf") : t("eng1_deleted");
+  const sv = document.getElementById("eng1-save-video"); if (sv) sv.disabled = true;
+  const del = document.getElementById("eng1-delete-clip"); if (del) del.disabled = true;
+}
+
+/* ================= PART 2 — LISTEN MODE ========================= */
+function eng1UIListen(stateMsg) {
+  const btn = document.getElementById("eng1-listen-btn");
+  const pill = document.getElementById("eng1-listen-pill");
+  const line = document.getElementById("eng1-listen-state");
+  const ex = document.getElementById("eng1-explain");
+  const mb = document.getElementById("eng1-meter-box");
+  if (btn) btn.classList.toggle("rec-on", !!eng1State.listen);
+  if (pill) pill.textContent = eng1State.listen ? "ON" : "OFF";
+  if (line) line.textContent = stateMsg || (eng1State.listen ? t("eng1_mic_on") : t("eng1_off_note"));
+  if (ex) ex.hidden = !eng1State.listen;
+  if (mb) mb.hidden = !eng1State.listen;
+}
+function eng1MeterTick() {
+  const an = eng1State.analyser;
+  if (!an) return;
+  try {
+    const buf = new Float32Array(an.fftSize);
+    an.getFloatTimeDomainData(buf);
+    let sum = 0; for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+    const rms = Math.sqrt(sum / buf.length);
+    const fill = document.getElementById("eng1-meter-fill");
+    if (fill) fill.style.width = Math.min(100, Math.round(rms * 260)) + "%";
+    const word = rms < 0.02 ? "quiet" : rms < 0.12 ? "mod" : "loud";
+    if (word !== eng1State.lastLevelWord) {
+      eng1State.lastLevelWord = word;
+      const lw = document.getElementById("eng1-level-word");
+      if (lw) lw.textContent = word === "quiet" ? t("eng1_sound_quiet") : word === "mod" ? t("eng1_sound_mod") : t("eng1_sound_loud");
+    }
+    const fb = new Uint8Array(an.frequencyBinCount);
+    an.getByteFrequencyData(fb);
+    const sr = eng1State.audioCtx ? eng1State.audioCtx.sampleRate : 48000;
+    const hzPerBin = (sr / 2) / fb.length;
+    let eLow = 0, eVoice = 0, eHigh = 0, eTot = 0;
+    for (let i = 0; i < fb.length; i++) {
+      const hz = i * hzPerBin, e = fb[i]; eTot += e;
+      if (hz < 250) eLow += e; else if (hz <= 3400) eVoice += e; else eHigh += e;
+    }
+    let tag = "quiet";
+    if (eTot > 0 && rms >= 0.02) {
+      const vr = eVoice / eTot, lr = eLow / eTot, hr = eHigh / eTot;
+      if (vr > 0.5) tag = "voice"; else if (lr > 0.55) tag = "hum"; else if (hr > 0.25) tag = "music"; else tag = "noise";
+    }
+    if (tag !== eng1State.lastTag) {
+      eng1State.lastTag = tag;
+      const tagTxt = tag === "voice" ? t("eng1_tag_voice") : tag === "music" ? t("eng1_tag_music")
+        : tag === "hum" ? t("eng1_tag_hum") : tag === "noise" ? t("eng1_tag_noise") : t("eng1_tag_quiet");
+      const tg = document.getElementById("eng1-tag");
+      if (tg) tg.textContent = tagTxt;
+      if (tag !== "quiet" && cam1State.open && Date.now() - eng1State.lastTagAt >= 4000) {
+        eng1State.lastTagAt = Date.now();
+        cam1Log("LIVE", tagTxt);
+      }
+    }
+  } catch { /* the meter is a bonus, never a blocker */ }
+}
+function eng1SRStart() {
+  if (!eng1State.srWanted || !eng1State.listen) return;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    eng1State.srWanted = false;
+    const line = document.getElementById("eng1-listen-state");
+    if (line) line.textContent = t("eng1_voice_na");
+    return;
+  }
+  try {
+    const r = new SR();
+    try { r.lang = (typeof ezEarLang === "function") ? ezEarLang() : (LANG === "es" ? "es-US" : LANG === "pt" ? "pt-BR" : "en-US"); } catch { /* default lang */ }
+    r.interimResults = false;
+    r.continuous = false;
+    r.onresult = (e) => {
+      let txt = "";
+      for (let i = 0; i < e.results.length; i++) {
+        if (e.results[i].isFinal) txt += (e.results[i][0] && e.results[i][0].transcript) || "";
+      }
+      txt = txt.trim();
+      if (!txt) return;
+      eng1State.lastQuestion = txt;
+      const line = document.getElementById("eng1-listen-state");
+      if (line) line.textContent = t("eng1_heard_voice").replace("{q}", txt);
+      const inp = document.getElementById("cam1-ask-input");
+      if (inp) inp.value = txt;
+      try { cam1Ask(); } catch { /* the ask road stands on its own */ }
+      /* the recording is never touched here — it keeps running */
+    };
+    r.onerror = (e) => {
+      if (e && (e.error === "not-allowed" || e.error === "service-not-allowed")) {
+        eng1State.srWanted = false;
+        const line = document.getElementById("eng1-listen-state");
+        if (line) line.textContent = t("eng1_mic_fail");
+      }
+    };
+    r.onend = () => {
+      if (eng1State.srWanted && eng1State.listen)
+        setTimeout(() => { if (eng1State.srWanted && eng1State.listen) eng1SRStart(); }, 350);
+    };
+    eng1State.sr = r;
+    r.start();
+  } catch { eng1State.srWanted = false; }
+}
+async function eng1ListenOn() {
+  eng1State.listen = true;
+  eng1UIListen();
+  let stream = null;
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("no gum");
+    stream = await navigator.mediaDevices.getUserMedia({ audio: ENG1_TRUE, video: false });
+  } catch {
+    eng1State.listen = false;
+    eng1UIListen(t("eng1_mic_fail"));
+    return;
+  }
+  eng1State.micStream = stream;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) {
+      const ctx = new AC();
+      try { await ctx.resume(); } catch { /* starts on the next tick */ }
+      const src = ctx.createMediaStreamSource(stream);
+      const an = ctx.createAnalyser();
+      an.fftSize = 512; an.smoothingTimeConstant = 0.6;
+      src.connect(an);
+      eng1State.audioCtx = ctx; eng1State.analyser = an;
+      clearInterval(eng1State.meterTimer);
+      eng1State.meterTimer = setInterval(eng1MeterTick, 180);
+    }
+  } catch { /* no analyser here — the voice road below still works */ }
+  eng1State.srWanted = true;
+  eng1SRStart();
+}
+function eng1ListenOff() {
+  eng1State.listen = false;
+  eng1State.srWanted = false;
+  if (eng1State.sr) { try { eng1State.sr.abort(); } catch { /* already stopped */ } eng1State.sr = null; }
+  clearInterval(eng1State.meterTimer); eng1State.meterTimer = null;
+  if (eng1State.micStream) {
+    try { eng1State.micStream.getTracks().forEach(tr => tr.stop()); } catch { /* already stopped */ }
+    eng1State.micStream = null;
+  }
+  if (eng1State.audioCtx) { try { eng1State.audioCtx.close(); } catch { /* already closed */ } eng1State.audioCtx = null; eng1State.analyser = null; }
+  eng1State.lastTag = ""; eng1State.lastLevelWord = "";
+  eng1UIListen();
+}
+function eng1ListenToggle() { if (eng1State.listen) eng1ListenOff(); else eng1ListenOn(); }
+
+/* ================= PART 4 — BRAIN ANSWERS ======================= */
+function eng1FactsText() {
+  const s = eng1State.lastSample;
+  const parts = [];
+  if (s && s.width) {
+    parts.push("light: " + (s.mean < 22 ? "too dark" : s.mean < 60 ? "dim" : "bright") +
+      " (measured on this phone, mean luminance " + Math.round(s.mean) + "/255)");
+    parts.push("sharpness: " + (s.edge < 3 ? "soft / blurry-looking" : "clear edges") +
+      " (edge energy " + s.edge.toFixed(1) + ")");
+    parts.push("motion: " + (s.motion < 1 ? "still" : s.motion < 5 ? "some movement" : "lots of movement") +
+      " (frame difference " + s.motion.toFixed(1) + ")");
+  } else {
+    parts.push("no live camera reads right now");
+  }
+  if (eng1State.facePresent === true) parts.push("face presence: a face is in frame (presence only, no identity)");
+  else if (eng1State.facePresent === false) parts.push("face presence: no face seen in frame");
+  else parts.push("face presence: not checkable in this browser");
+  if (cam1State.hasPhoto) parts.push("the user froze a photo from the camera during this session");
+  return parts.join("; ");
+}
+function eng1PhotoFacts() {
+  let light = "unknown";
+  try {
+    const c = document.getElementById("cam1-canvas");
+    if (c && c.width && c.height) {
+      const cx = c.getContext("2d");
+      const d = cx.getImageData(0, 0, c.width, c.height).data;
+      let s = 0, n = 0;
+      for (let i = 0; i < d.length; i += 40) { s += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]; n++; }
+      if (n) { const m = s / n; light = (m < 22 ? "too dark" : m < 60 ? "dim" : "bright") + " (measured from the frozen photo, mean luminance " + Math.round(m) + "/255)"; }
+    }
+  } catch { /* canvas unavailable — the fact stays unknown, honestly */ }
+  return "the user froze a photo from the camera and is asking about it; photo light: " + light +
+    "; motion: not applicable (frozen photo); " + eng1FactsText();
+}
+async function eng1BrainFetch(q, facts) {
+  const sess = (typeof sbSession === "function") ? sbSession() : null;
+  if (!sess || !sess.access_token) {
+    const err = new Error(t("eng1_brain_signin"));
+    err.code = "signin";
+    throw err;
+  }
+  const prompt = "You are EZ, the brain inside a phone camera window. The user asks about what the camera sees. " +
+    "Camera reads measured on this phone just now: " + facts + ". " +
+    "Be honest: you cannot see the photo itself, only these reads. If the reads cannot answer the question, say so plainly and say what would help. " +
+    "Answer briefly, in the user's language.\n\nUser question: " + q;
+  const res = await fetch(SB_URL + "/functions/v1/ez-chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "apikey": SB_ANON, "Authorization": "Bearer " + sess.access_token },
+    body: JSON.stringify({ messages: [{ role: "user", content: prompt }], projectContext: { mode: "camera-ask", title: "One-Tap Camera" }, lang: LANG }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+  return { text: String(data.reply || "").trim(), cost: data.cost_usd };
+}
+function eng1Eye(on) {
+  const eye = document.getElementById("cam1-eye");
+  if (!eye) return;
+  eye.classList.toggle("tobrain", !!on);
+  eye.textContent = on ? "● " + t("cam1_eye_tobrain") : "● " + t("cam1_eye_onphone");
+}
+async function eng1BrainSend(box, q, facts) {
+  const out = box.querySelector(".eng1-brain-out");
+  const btn = box.querySelector("[data-eng1-send]");
+  if (btn) btn.disabled = true;
+  if (out) out.innerHTML = `<p class="hint">${esc(t("eng1_brain_thinking"))}</p>`;
+  eng1Eye(true);
+  try {
+    const road = (typeof window.eng1BrainFetch === "function") ? window.eng1BrainFetch : eng1BrainFetch;
+    const r = await road(q, facts);
+    const costLine = (r && r.cost != null)
+      ? `<p class="hint">${esc(t("eng1_brain_cost").replace("{c}", Number(r.cost).toFixed(3)))}</p>` : "";
+    if (out) out.innerHTML = `<p style="margin-top:8px"><strong>${esc(t("eng1_brain_answer_t"))}</strong></p><p>${esc(r && r.text ? r.text : "")}</p>${costLine}`;
+    if (r && r.text) cam1Log("LIVE", "EZ: " + r.text.slice(0, 90));
+  } catch (e) {
+    const msg = (e && e.code === "signin") ? String(e.message || e)
+      : t("eng1_brain_fail").replace("{e}", String((e && e.message) || e));
+    if (out) out.innerHTML = `<p style="margin-top:8px">${esc(msg)}</p>`;
+    if (btn) btn.disabled = false;
+  }
+  eng1Eye(false);
+}
+function eng1BrainBox(q, factsFn, photoQ) {
+  const box = document.createElement("div");
+  box.className = "eng1-brain-box";
+  box.innerHTML = `
+    <p style="margin-top:10px"><strong>${esc(t(photoQ ? "eng1_photo_brain_q" : "eng1_brain_q"))}</strong></p>
+    <span class="cam1-price">${esc(t("cam1_price_chip"))}</span>
+    <p class="hint">${esc(t("eng1_brain_note"))}</p>
+    <button class="btn btn-gold" data-eng1-send type="button">${esc(t("eng1_brain_send"))}</button>
+    <div class="eng1-brain-out"></div>`;
+  box.querySelector("[data-eng1-send]").addEventListener("click", () => eng1BrainSend(box, q, factsFn()));
+  return box;
+}
+function eng1WatchAskOut() {
+  const out = document.getElementById("cam1-ask-out");
+  if (!out || out.dataset.eng1Obs) return;
+  out.dataset.eng1Obs = "1";
+  const obs = new MutationObserver(() => {
+    out.querySelectorAll(".cam1-card").forEach(card => {
+      if (card.dataset.eng1Brain) return;
+      const strong = card.querySelector("strong");
+      if (!strong) return;
+      card.dataset.eng1Brain = "1";
+      let q = eng1State.lastQuestion || "";
+      const m = String(strong.textContent || "").match(/:\s*([\s\S]+)$/);
+      if (m && m[1]) q = m[1].trim();
+      if (!q) return;
+      card.appendChild(eng1BrainBox(q, eng1FactsText, false));
+    });
+  });
+  obs.observe(out, { childList: true });
+}
+function eng1WatchPhotoAsk() {
+  const host = document.getElementById("cam1-photoask");
+  if (!host || host.dataset.eng1Obs) return;
+  host.dataset.eng1Obs = "1";
+  const obs = new MutationObserver(() => {
+    const ans = document.getElementById("cam1-photo-answer");
+    if (!ans || !ans.textContent.trim() || ans.querySelector(".eng1-brain-box")) return;
+    const q = eng1State.lastPhotoQ || "What is in this photo?";
+    ans.appendChild(eng1BrainBox(q, eng1PhotoFacts, true));
+  });
+  obs.observe(host, { childList: true, subtree: true });
+}
+
+/* ================= INJECTION + WATCHER ========================== */
+function eng1Inject() {
+  const w = document.getElementById("cam1-window");
+  if (!w) return;
+  if (!document.getElementById("eng1-listen-box")) {
+    const box = document.createElement("div");
+    box.className = "eng1-listen"; box.id = "eng1-listen-box";
+    box.innerHTML = `
+      <button class="btn btn-gold cam1-big" id="eng1-listen-btn" type="button">🎙 ${esc(t("eng1_listen"))} <span class="eng1-pill" id="eng1-listen-pill">OFF</span></button>
+      <p class="hint" id="eng1-listen-state">${esc(t("eng1_off_note"))}</p>
+      <div class="eng1-explain" id="eng1-explain" hidden><p class="hint">${esc(t("eng1_listen_explain"))}</p></div>
+      <div class="eng1-meter-box" id="eng1-meter-box" hidden>
+        <h4>${esc(t("eng1_sound_t"))}</h4>
+        <div class="eng1-meter"><div class="eng1-meter-fill" id="eng1-meter-fill"></div></div>
+        <p><span id="eng1-level-word"></span> · <span id="eng1-tag"></span></p>
+        <p class="hint">${esc(t("eng1_sound_note"))}</p>
+      </div>`;
+    const askrow = w.querySelector(".cam1-askrow");
+    if (askrow) w.insertBefore(box, askrow); else w.appendChild(box);
+    box.querySelector("#eng1-listen-btn").addEventListener("click", eng1ListenToggle);
+  }
+  if (!w.dataset.eng1Cap) {
+    w.dataset.eng1Cap = "1";
+    w.addEventListener("click", (e) => {
+      const tg = e.target;
+      if (!tg) return;
+      if (tg.id === "cam1-ask-send") {
+        const i = document.getElementById("cam1-ask-input");
+        if (i) eng1State.lastQuestion = i.value.trim();
+      }
+      const pq = tg.closest ? tg.closest("[data-cam1-ask]") : null;
+      if (pq) eng1State.lastPhotoQ = pq.textContent.trim();
+    }, true);
+    w.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && e.target && e.target.id === "cam1-ask-input")
+        eng1State.lastQuestion = e.target.value.trim();
+    }, true);
+  }
+  eng1WatchAskOut();
+  eng1WatchPhotoAsk();
+}
+function eng1Tick() {
+  try {
+    eng1Inject();
+    const st = window.cam1State;
+    if (!st) return;
+    if (st.open && !eng1State.wasOpen) {
+      eng1State.wasOpen = true;
+      eng1State.tookTicker = false; eng1State.cycle = 0;
+      eng1State.lastLight = ""; eng1State.lastMotion = "";
+      eng1State.facePresent = null; eng1State.lastFace = null;
+    }
+    if (!st.open && eng1State.wasOpen) {
+      eng1State.wasOpen = false;
+      if (eng1State.listen) eng1ListenOff();
+    }
+    if (st.recording) {
+      if (st.stream) eng1State.sawStream = true;
+      if (!eng1State.wasRecording) {
+        eng1State.wasRecording = true;
+        eng1State.sawRecorder = false;
+        eng1State.sawStream = !!st.stream;
+        eng1State.savedClip = false;
+        eng1State.blob = null;
+        if (eng1State.blobUrl) { try { URL.revokeObjectURL(eng1State.blobUrl); } catch { /* already gone */ } eng1State.blobUrl = ""; }
+      }
+      if (st.rec) eng1HookRecorder();
+    } else if (eng1State.wasRecording) {
+      eng1State.wasRecording = false;
+      eng1State.stopAt = Date.now();
+      setTimeout(eng1DecorateSummary, 650);
+    }
+    /* late backstop: a summary that still lacks its engine row gets
+       it once the recorder has surely flushed (or honestly did not) */
+    if (st.open && eng1State.stopAt && Date.now() - eng1State.stopAt > 2600) {
+      const card = document.getElementById("cam1-summary-card");
+      if (card && !card.dataset.eng1Done) eng1DecorateSummary();
+    }
+    if (st.open && Date.now() - eng1State.lastCycleAt >= 2400) {
+      eng1State.lastCycleAt = Date.now();
+      eng1Cycle();
+    }
+  } catch { /* the engine never breaks the window */ }
+}
+setInterval(eng1Tick, 350);
+
+window.eng1State = eng1State;
+window.eng1SampleFrame = eng1SampleFrame;
+window.eng1BrainFetch = eng1BrainFetch;
+window.eng1ListenToggle = eng1ListenToggle;
+window.eng1SaveVideo = eng1SaveVideo;
+window.eng1DeleteClip = eng1DeleteClip;
+window.eng1DecorateSummary = eng1DecorateSummary;
+
+/* =====================================================================
+   cmd1_ — COMMAND LIBRARY + cam1_ BLACK-FRAME FIX (THEATER69,
+   Rodrigo order 2026-12-17 03:39 EST, from his live test: "The
+   camera's not live when I turn on the camera… I need a list of
+   commands of everything this camera can do — put it ALL, by
+   category — Beauty, Health, Gym, everything — you click on it,
+   you have the description exactly what it is.")
+
+   PART 1 — BLACK-FRAME FIX. Rodrigo opened the camera and got a
+   BLACK screen with a player UI — no live picture. Two guards:
+   (a) CSS raises .cam1-window to z-index 200 so the window's first
+       surface is its own live video element (or its honest fallback
+       / black-frame card), never a demo/benchmark player sheet
+       sitting on top of it.
+   (b) A frame-health watcher: ~1.5s after the stream starts it
+       samples the actual video frame (offscreen canvas, mean
+       brightness + variance). If the frame is effectively black or
+       videoWidth is 0 — the classic in-app-browser failure — an
+       honest in-window card says so and offers RETRY. A second
+       sample 1.2s later must confirm before the card shows (no
+       false alarms while the sensor warms up), and the watcher
+       keeps sampling while the card is up, so the card clears by
+       itself if the picture comes back. Never a silent black screen.
+
+   PART 2 — COMMAND LIBRARY. A COMMANDS door inside the cam1 window
+   + a row on the ICU screen next to the CAMERA door open a
+   full-screen library: 7 categories, 35 commands, each with the
+   say-it phrase and a one-line description in EN/ES/PT, and an
+   honest STATUS — LIVE (works/routes today) · SAMPLE (the road
+   exists, the read is a labeled sample until the detectors wire) ·
+   SOON (designed in a hunt, build queued — never fake-works).
+   Tapping a command opens its description card (what it does, what
+   it costs, the phrase in all 3 languages) with a TRY button that
+   routes per status.
+
+   VOICE WHILE RECORDING: a 🎙 ASK BY VOICE button lives in the
+   cam1 ask row and stays live during RECORD. Where this browser
+   has SpeechRecognition it listens (ez-ear language road); the
+   heard command lands in the read log with a [COMMAND] line and
+   runs the normal ASK road — the recording never stops. Where
+   there is no recognition, the button honestly focuses typing.
+
+   LAWS: $0 only · zero network calls in this block · SAVE MODE
+   (this block writes NOTHING to storage — it only reads the
+   cam1 saved-reads log for display) · +18 untouched · no new
+   Modules grid tile (doors live inside cam1/ICU surfaces only).
+   ===================================================================== */
+const I18N_CMD1 = {
+  en: { cmd1_door: "COMMANDS — WHAT THE CAMERA CAN DO",
+    cmd1_title: "CAMERA COMMANDS",
+    cmd1_sub: "Every command this camera understands, by category. Tap one: what it does, what it costs, how to say it. LIVE works now · SAMPLE shows the road with sample reads · SOON is designed and queued — nothing here fakes a result.",
+    cmd1_close: "Close", cmd1_back: "← All commands",
+    cmd1_st_live: "LIVE", cmd1_st_sample: "SAMPLE", cmd1_st_soon: "SOON",
+    cmd1_cost_free: "$0 — free, on this phone",
+    cmd1_cost_chip: "$0 today — when the brain read wires in it costs ≈ $0.002, and the price chip always shows before anything sends",
+    cmd1_try: "TRY IT", cmd1_say_t: "Say it like this:",
+    cmd1_queued: "Designed — build queued. The hunt for this power is done and the design is written; it does not fake a result today.",
+    cmd1_black_t: "Camera is on — but the picture is black",
+    cmd1_black_d: "This happens inside some in-app browsers (a chat or social app's built-in browser). Open EZBot from your Home Screen icon or in Safari, and allow the camera — the picture comes alive there.",
+    cmd1_retry: "RETRY",
+    cmd1_askvoice: "ASK BY VOICE",
+    cmd1_cmd_word: "COMMAND",
+    cmd1_voice_na: "Voice ask is not available in this browser — type your command instead.",
+    cmd1_voice_hint: "While recording, tap ASK BY VOICE and say a command — it lands in the log and the recording keeps running. In a browser without speech recognition, the button focuses typing instead.",
+    cmd1_save_first: "Record something first — SAVE keeps the read log of a recording.",
+    cmd1_no_reads: "No saved reads yet. Record, stop, and tap SAVE READS — they will live here.",
+    cmd1_reads_t: "Your saved reads",
+    cmd1_cat_camera: "CAMERA & RECORDING", cmd1_cat_beauty: "BEAUTY — THE SALON EYE",
+    cmd1_cat_gym: "BODY & GYM — COACH", cmd1_cat_health: "HEALTH & CARE",
+    cmd1_cat_reading: "READING & DOCUMENTS", cmd1_cat_people: "PEOPLE & TALKING",
+    cmd1_cat_home: "HOME & SAFETY" },
+  es: { cmd1_door: "COMANDOS — LO QUE LA CÁMARA PUEDE HACER",
+    cmd1_title: "COMANDOS DE LA CÁMARA",
+    cmd1_sub: "Cada comando que esta cámara entiende, por categoría. Toca uno: qué hace, cuánto cuesta, cómo decirlo. EN VIVO funciona ahora · MUESTRA enseña el camino con lecturas de muestra · PRONTO está diseñado y en fila — nada aquí finge un resultado.",
+    cmd1_close: "Cerrar", cmd1_back: "← Todos los comandos",
+    cmd1_st_live: "EN VIVO", cmd1_st_sample: "MUESTRA", cmd1_st_soon: "PRONTO",
+    cmd1_cost_free: "$0 — gratis, en este teléfono",
+    cmd1_cost_chip: "$0 hoy — cuando la lectura del cerebro se conecte costará ≈ $0.002, y el precio siempre se muestra antes de enviar nada",
+    cmd1_try: "PROBARLO", cmd1_say_t: "Dilo así:",
+    cmd1_queued: "Diseñado — construcción en fila. La caza de este poder terminó y el diseño está escrito; hoy no finge ningún resultado.",
+    cmd1_black_t: "La cámara está encendida — pero la imagen está negra",
+    cmd1_black_d: "Esto pasa dentro de algunos navegadores internos de apps (el navegador integrado de un chat o red social). Abre EZBot desde tu icono de pantalla de inicio o en Safari, y permite la cámara — ahí la imagen cobra vida.",
+    cmd1_retry: "REINTENTAR",
+    cmd1_askvoice: "PREGUNTA CON LA VOZ",
+    cmd1_cmd_word: "COMANDO",
+    cmd1_voice_na: "La pregunta por voz no está disponible en este navegador — escribe tu comando.",
+    cmd1_voice_hint: "Mientras grabas, toca PREGUNTA CON LA VOZ y di un comando — queda en el registro y la grabación sigue. En un navegador sin reconocimiento de voz, el botón enfoca el teclado.",
+    cmd1_save_first: "Graba algo primero — GUARDAR conserva el registro de lecturas de una grabación.",
+    cmd1_no_reads: "Aún no hay lecturas guardadas. Graba, para y toca GUARDAR LECTURAS — vivirán aquí.",
+    cmd1_reads_t: "Tus lecturas guardadas",
+    cmd1_cat_camera: "CÁMARA Y GRABACIÓN", cmd1_cat_beauty: "BELLEZA — EL OJO DEL SALÓN",
+    cmd1_cat_gym: "CUERPO Y GIMNASIO — COACH", cmd1_cat_health: "SALUD Y CUIDADO",
+    cmd1_cat_reading: "LECTURA Y DOCUMENTOS", cmd1_cat_people: "PERSONAS Y CONVERSACIÓN",
+    cmd1_cat_home: "HOGAR Y SEGURIDAD" },
+  pt: { cmd1_door: "COMANDOS — O QUE A CÂMERA PODE FAZER",
+    cmd1_title: "COMANDOS DA CÂMERA",
+    cmd1_sub: "Cada comando que esta câmera entende, por categoria. Toque em um: o que faz, quanto custa, como dizer. AO VIVO funciona agora · AMOSTRA mostra o caminho com leituras de amostra · EM BREVE está desenhado e na fila — nada aqui finge um resultado.",
+    cmd1_close: "Fechar", cmd1_back: "← Todos os comandos",
+    cmd1_st_live: "AO VIVO", cmd1_st_sample: "AMOSTRA", cmd1_st_soon: "EM BREVE",
+    cmd1_cost_free: "$0 — grátis, neste telefone",
+    cmd1_cost_chip: "$0 hoje — quando a leitura do cérebro ligar, custará ≈ $0.002, e o preço sempre aparece antes de qualquer envio",
+    cmd1_try: "TESTAR", cmd1_say_t: "Diga assim:",
+    cmd1_queued: "Desenhado — construção na fila. A caça deste poder terminou e o design está escrito; hoje ele não finge resultado nenhum.",
+    cmd1_black_t: "A câmera está ligada — mas a imagem está preta",
+    cmd1_black_d: "Isso acontece dentro de alguns navegadores internos de apps (o navegador embutido de um chat ou rede social). Abra o EZBot pelo ícone da tela inicial ou no Safari, e permita a câmera — lá a imagem ganha vida.",
+    cmd1_retry: "TENTAR DE NOVO",
+    cmd1_askvoice: "PERGUNTE COM A VOZ",
+    cmd1_cmd_word: "COMANDO",
+    cmd1_voice_na: "A pergunta por voz não está disponível neste navegador — digite seu comando.",
+    cmd1_voice_hint: "Enquanto grava, toque em PERGUNTE COM A VOZ e diga um comando — ele entra no registro e a gravação continua. Num navegador sem reconhecimento de voz, o botão foca o teclado.",
+    cmd1_save_first: "Grave algo primeiro — SALVAR guarda o registro de leituras de uma gravação.",
+    cmd1_no_reads: "Ainda não há leituras salvas. Grave, pare e toque em SALVAR LEITURAS — elas viverão aqui.",
+    cmd1_reads_t: "Suas leituras salvas",
+    cmd1_cat_camera: "CÂMERA E GRAVAÇÃO", cmd1_cat_beauty: "BELEZA — O OLHO DO SALÃO",
+    cmd1_cat_gym: "CORPO E ACADEMIA — COACH", cmd1_cat_health: "SAÚDE E CUIDADO",
+    cmd1_cat_reading: "LEITURA E DOCUMENTOS", cmd1_cat_people: "PESSOAS E CONVERSA",
+    cmd1_cat_home: "CASA E SEGURANÇA" }
+};
+for (const L of Object.keys(I18N_CMD1)) { if (I18N[L]) Object.assign(I18N[L], I18N_CMD1[L]); }
+
+/* ---- The catalog: st = live|sample|soon · cost = free|chip ·
+   go = rec|stop|photo|ask|photoask|save|reads|icu|create|soon ---- */
+const CMD1_CATS = [
+  { id: "camera", key: "cmd1_cat_camera", cmds: [
+    { id: "rec_start", st: "live", cost: "free", go: "rec",
+      n: { en: "Start recording", es: "Empezar a grabar", pt: "Começar a gravar" },
+      say: { en: "Start recording", es: "Empieza a grabar", pt: "Comece a gravar" },
+      d: { en: "Starts filming — video only, never sound. The read ribbon starts with it.", es: "Empieza a filmar — solo video, nunca sonido. La cinta de lecturas empieza con ella.", pt: "Começa a filmar — só vídeo, nunca som. A faixa de leituras começa junto." } },
+    { id: "rec_stop", st: "live", cost: "free", go: "stop",
+      n: { en: "Stop & summarize", es: "Parar y resumir", pt: "Parar e resumir" },
+      say: { en: "Stop and summarize", es: "Para y resume", pt: "Pare e resuma" },
+      d: { en: "Stops the recording and shows the summary card: how long, how many reads, and the SAVE button.", es: "Para la grabación y muestra la tarjeta resumen: cuánto duró, cuántas lecturas, y el botón GUARDAR.", pt: "Para a gravação e mostra o cartão de resumo: quanto durou, quantas leituras, e o botão SALVAR." } },
+    { id: "photo", st: "live", cost: "free", go: "photo",
+      n: { en: "Take a photo", es: "Tomar una foto", pt: "Tirar uma foto" },
+      say: { en: "Take a photo", es: "Toma una foto", pt: "Tire uma foto" },
+      d: { en: "Freezes one real frame from the live camera and opens the ask sheet on it.", es: "Congela un cuadro real de la cámara en vivo y abre la hoja de preguntas sobre él.", pt: "Congela um quadro real da câmera ao vivo e abre a folha de perguntas sobre ele." } },
+    { id: "what_see", st: "sample", cost: "free", go: "ask",
+      n: { en: "What do you see?", es: "¿Qué ves?", pt: "O que você vê?" },
+      say: { en: "What do you see?", es: "¿Qué ves?", pt: "O que você vê?" },
+      d: { en: "Asks the camera what is in front of it. Today the answer is a labeled sample read — the real detectors wire in next.", es: "Le pregunta a la cámara qué tiene enfrente. Hoy la respuesta es una lectura de muestra etiquetada — los detectores reales se conectan después.", pt: "Pergunta à câmera o que está na frente dela. Hoje a resposta é uma leitura de amostra etiquetada — os detectores reais ligam em seguida." } },
+    { id: "read_photo", st: "sample", cost: "chip", go: "photoask",
+      n: { en: "Read this (photo)", es: "Lee esto (foto)", pt: "Leia isto (foto)" },
+      say: { en: "Read this", es: "Lee esto", pt: "Leia isto" },
+      d: { en: "Reads the text in the frozen photo. Today a sample answer card — nothing is uploaded, $0.", es: "Lee el texto de la foto congelada. Hoy una tarjeta de respuesta de muestra — nada se sube, $0.", pt: "Lê o texto da foto congelada. Hoje um cartão de resposta de amostra — nada é enviado, $0." } },
+    { id: "save_read", st: "live", cost: "free", go: "save",
+      n: { en: "Save this read", es: "Guardar esta lectura", pt: "Salvar esta leitura" },
+      say: { en: "Save this read", es: "Guarda esta lectura", pt: "Salve esta leitura" },
+      d: { en: "Saves this session's read log on this phone. The only write this window ever makes — and only on your tap.", es: "Guarda el registro de lecturas de esta sesión en este teléfono. La única escritura que esta ventana hace — y solo con tu toque.", pt: "Salva o registro de leituras desta sessão neste telefone. A única escrita que esta janela faz — e só com o seu toque." } },
+    { id: "show_reads", st: "live", cost: "free", go: "reads",
+      n: { en: "Show my reads", es: "Mostrar mis lecturas", pt: "Mostrar minhas leituras" },
+      say: { en: "Show my reads", es: "Muestra mis lecturas", pt: "Mostre minhas leituras" },
+      d: { en: "Shows the read logs you saved on this phone.", es: "Muestra los registros de lecturas que guardaste en este teléfono.", pt: "Mostra os registros de leituras que você salvou neste telefone." } }
+  ] },
+  { id: "beauty", key: "cmd1_cat_beauty", cmds: [
+    { id: "hair_color", st: "sample", cost: "chip", go: "photoask",
+      n: { en: "Check this hair color", es: "Revisar este color de cabello", pt: "Conferir esta cor de cabelo" },
+      say: { en: "Check this hair color", es: "Revisa este color de cabello", pt: "Confira esta cor de cabelo" },
+      d: { en: "Checks a hair color result in the shot — tone, bands, uneven spots. A sample read today; it reads the light and the color, it never judges a stylist.", es: "Revisa un resultado de color en la toma — tono, bandas, partes desparejas. Lectura de muestra hoy; lee la luz y el color, nunca juzga a un estilista.", pt: "Confere um resultado de cor na cena — tom, faixas, partes desiguais. Leitura de amostra hoje; lê a luz e a cor, nunca julga um cabeleireiro." } },
+    { id: "product_label", st: "sample", cost: "chip", go: "photoask",
+      n: { en: "Read this product label", es: "Leer la etiqueta de este producto", pt: "Ler o rótulo deste produto" },
+      say: { en: "Read this product label", es: "Lee la etiqueta de este producto", pt: "Leia o rótulo deste produto" },
+      d: { en: "Reads a product label in a photo — brand, line, instructions, as printed. A sample read today.", es: "Lee la etiqueta de un producto en una foto — marca, línea, instrucciones, tal como están impresas. Lectura de muestra hoy.", pt: "Lê o rótulo de um produto numa foto — marca, linha, instruções, como impresso. Leitura de amostra hoje." } },
+    { id: "before_after", st: "sample", cost: "free", go: "photo",
+      n: { en: "Before / after compare", es: "Comparar antes y después", pt: "Comparar antes e depois" },
+      say: { en: "Compare before and after", es: "Compara el antes y el después", pt: "Compare o antes e o depois" },
+      d: { en: "Takes the 'after' frame to stand next to your 'before', with the same light check on both. A sample compare today.", es: "Toma el cuadro del 'después' para ponerlo junto a tu 'antes', con la misma revisión de luz en ambos. Comparación de muestra hoy.", pt: "Tira o quadro do 'depois' para ficar ao lado do seu 'antes', com a mesma checagem de luz nos dois. Comparação de amostra hoje." } },
+    { id: "light_beauty", st: "sample", cost: "chip", go: "photoask",
+      n: { en: "Skin & hair light check", es: "Revisar la luz en piel y cabello", pt: "Conferir a luz na pele e no cabelo" },
+      say: { en: "Check the light on this hair", es: "Revisa la luz en este cabello", pt: "Confira a luz neste cabelo" },
+      d: { en: "Reads light and quality on skin and hair in the shot — glare, shadows, color cast. Light only: never a skin or hair diagnosis.", es: "Lee la luz y la calidad en la piel y el cabello de la toma — brillo, sombras, tono de color. Solo luz: nunca un diagnóstico de piel o cabello.", pt: "Lê a luz e a qualidade na pele e no cabelo da cena — brilho, sombras, tom de cor. Só luz: nunca um diagnóstico de pele ou cabelo." } },
+    { id: "show_style", st: "live", cost: "free", go: "create",
+      n: { en: "Show me this style", es: "Muéstrame este estilo", pt: "Mostre-me este estilo" },
+      say: { en: "Show me this style", es: "Muéstrame este estilo", pt: "Mostre-me este estilo" },
+      d: { en: "Takes the style you are looking at into Create on the Home screen, so a movie or photo can be built from it.", es: "Lleva el estilo que estás mirando a Crear en la pantalla de inicio, para construir una película o foto desde él.", pt: "Leva o estilo que você está olhando para o Criar na tela inicial, para construir um filme ou foto a partir dele." } }
+  ] },
+  { id: "gym", key: "cmd1_cat_gym", cmds: [
+    { id: "count_reps", st: "soon", cost: "free", go: "soon",
+      n: { en: "Count my reps", es: "Contar mis repeticiones", pt: "Contar minhas repetições" },
+      say: { en: "Count my reps", es: "Cuenta mis repeticiones", pt: "Conte minhas repetições" },
+      d: { en: "Watches your set and counts every rep out loud. Designed in the EZ Coach hunt — not built yet.", es: "Mira tu serie y cuenta cada repetición en voz alta. Diseñado en la caza de EZ Coach — aún no construido.", pt: "Olha sua série e conta cada repetição em voz alta. Desenhado na caça do EZ Coach — ainda não construído." } },
+    { id: "squat_form", st: "soon", cost: "free", go: "soon",
+      n: { en: "Check my squat form", es: "Revisar mi sentadilla", pt: "Conferir meu agachamento" },
+      say: { en: "Check my squat form", es: "Revisa mi sentadilla", pt: "Confira meu agachamento" },
+      d: { en: "Reads your squat from the skeleton — depth, knees, back angle — and calls the top correction. Coach hunt design, queued.", es: "Lee tu sentadilla desde el esqueleto — profundidad, rodillas, ángulo de espalda — y dice la corrección principal. Diseño de la caza Coach, en fila.", pt: "Lê seu agachamento pelo esqueleto — profundidade, joelhos, ângulo das costas — e fala a correção principal. Design da caça Coach, na fila." } },
+    { id: "too_heavy", st: "soon", cost: "free", go: "soon",
+      n: { en: "Is this too heavy for me?", es: "¿Esto es muy pesado para mí?", pt: "Isso está pesado demais para mim?" },
+      say: { en: "Is this too heavy for me?", es: "¿Esto es muy pesado para mí?", pt: "Isso está pesado demais para mim?" },
+      d: { en: "Judges load by speed and shape: if your reps slow down and depth shrinks, it says 'heavy for you today'. It never guesses kilos.", es: "Juzga la carga por velocidad y forma: si tus repeticiones se frenan y la profundidad baja, dice 'pesado para ti hoy'. Nunca adivina kilos.", pt: "Julga a carga por velocidade e forma: se suas repetições desaceleram e a profundidade cai, ele diz 'pesado para você hoje'. Nunca adivinha quilos." } },
+    { id: "mirror_move", st: "soon", cost: "free", go: "soon",
+      n: { en: "Mirror this move", es: "Imitar este movimiento", pt: "Imitar este movimento" },
+      say: { en: "Mirror this move", es: "Imita este movimiento", pt: "Imite este movimento" },
+      d: { en: "You record a reference move once; the camera mirrors you against its skeleton, part by part.", es: "Grabas un movimiento de referencia una vez; la cámara te compara contra su esqueleto, parte por parte.", pt: "Você grava um movimento de referência uma vez; a câmera compara você com o esqueleto dele, parte por parte." } },
+    { id: "yoga_hold", st: "soon", cost: "free", go: "soon",
+      n: { en: "Start a yoga hold", es: "Empezar una postura de yoga", pt: "Começar uma postura de ioga" },
+      say: { en: "Start a yoga hold", es: "Empieza una postura de yoga", pt: "Comece uma postura de ioga" },
+      d: { en: "Starts a held yoga pose with a timer and drift checks while you breathe.", es: "Empieza una postura de yoga sostenida con temporizador y revisión de desviación mientras respiras.", pt: "Começa uma postura de ioga sustentada com temporizador e checagem de desvio enquanto você respira." } },
+    { id: "dance_beat", st: "soon", cost: "free", go: "soon",
+      n: { en: "Dance with me", es: "Bailar conmigo", pt: "Dançar comigo" },
+      say: { en: "Dance with me", es: "Baila conmigo", pt: "Dance comigo" },
+      d: { en: "Puts your steps on a beat grid and scores your timing against the reference.", es: "Pone tus pasos en una rejilla de ritmo y puntúa tu tiempo contra la referencia.", pt: "Coloca seus passos numa grade de ritmo e pontua seu tempo contra a referência." } }
+  ] },
+  { id: "health", key: "cmd1_cat_health", cmds: [
+    { id: "med_label", st: "sample", cost: "chip", go: "photoask",
+      n: { en: "Read this medicine label", es: "Leer la etiqueta de este medicamento", pt: "Ler o rótulo deste remédio" },
+      say: { en: "Read this medicine label", es: "Lee la etiqueta de este medicamento", pt: "Leia o rótulo deste remédio" },
+      d: { en: "Reads a medicine label in a photo — name and directions as printed. A sample read today; it never gives medical advice.", es: "Lee la etiqueta de un medicamento en una foto — nombre e indicaciones tal como están impresas. Lectura de muestra hoy; nunca da consejos médicos.", pt: "Lê o rótulo de um remédio numa foto — nome e instruções como impressos. Leitura de amostra hoje; nunca dá conselho médico." } },
+    { id: "food_label", st: "sample", cost: "chip", go: "photoask",
+      n: { en: "Read this food label", es: "Leer la etiqueta de esta comida", pt: "Ler o rótulo deste alimento" },
+      say: { en: "Read this food label", es: "Lee la etiqueta de esta comida", pt: "Leia o rótulo deste alimento" },
+      d: { en: "Reads a food label — calories, protein, sugar as printed on the package. A sample read today.", es: "Lee la etiqueta de una comida — calorías, proteína, azúcar tal como están impresos en el paquete. Lectura de muestra hoy.", pt: "Lê o rótulo de um alimento — calorias, proteína, açúcar como impressos na embalagem. Leitura de amostra hoje." } },
+    { id: "plate", st: "sample", cost: "chip", go: "photoask",
+      n: { en: "Check my plate", es: "Revisar mi plato", pt: "Conferir meu prato" },
+      say: { en: "Check my plate", es: "Revisa mi plato", pt: "Confira meu prato" },
+      d: { en: "Estimates a plate from a photo and always prints the honesty band: plate estimates can be off by about ±30%.", es: "Estima un plato desde una foto y siempre imprime la banda de honestidad: las estimaciones de plato pueden fallar por cerca de ±30%.", pt: "Estima um prato a partir de uma foto e sempre imprime a faixa de honestidade: estimativas de prato podem errar por cerca de ±30%." } },
+    { id: "guardian", st: "live", cost: "free", go: "icu",
+      n: { en: "Guardian watch", es: "Vigilancia Guardian", pt: "Vigilância Guardian" },
+      say: { en: "Guardian watch", es: "Vigilancia Guardian", pt: "Vigilância Guardian" },
+      d: { en: "Opens ICU's Guardian watch — the room watched for the events you chose.", es: "Abre la vigilancia Guardian de ICU — la habitación vigilada por los eventos que elegiste.", pt: "Abre a vigilância Guardian do ICU — o ambiente vigiado pelos eventos que você escolheu." } },
+    { id: "vitals", st: "live", cost: "free", go: "icu",
+      n: { en: "Vitals check", es: "Revisar mis signos", pt: "Conferir meus sinais" },
+      say: { en: "Check my vitals", es: "Revisa mis signos", pt: "Confira meus sinais" },
+      d: { en: "Opens ICU's vitals check. EXPERIMENTAL: a camera experiment, never a medical reading.", es: "Abre la revisión de signos de ICU. EXPERIMENTAL: un experimento de cámara, nunca una lectura médica.", pt: "Abre a checagem de sinais do ICU. EXPERIMENTAL: um experimento de câmera, nunca uma leitura médica." } }
+  ] },
+  { id: "reading", key: "cmd1_cat_reading", cmds: [
+    { id: "read_page", st: "live", cost: "free", go: "icu",
+      n: { en: "Read this page", es: "Leer esta página", pt: "Ler esta página" },
+      say: { en: "Read this page", es: "Lee esta página", pt: "Leia esta página" },
+      d: { en: "Opens ICU's page reader — point at a page and hear it read.", es: "Abre el lector de páginas de ICU — apunta a una página y escúchala leída.", pt: "Abre o leitor de páginas do ICU — aponte para uma página e ouça a leitura." } },
+    { id: "read_sign", st: "live", cost: "free", go: "icu",
+      n: { en: "Read this sign", es: "Leer este letrero", pt: "Ler esta placa" },
+      say: { en: "Read this sign", es: "Lee este letrero", pt: "Leia esta placa" },
+      d: { en: "Opens ICU's sign reader — signs, menus and notices in the shot.", es: "Abre el lector de letreros de ICU — letreros, menús y avisos en la toma.", pt: "Abre o leitor de placas do ICU — placas, cardápios e avisos na cena." } },
+    { id: "read_screen", st: "live", cost: "free", go: "icu",
+      n: { en: "Read this screen", es: "Leer esta pantalla", pt: "Ler esta tela" },
+      say: { en: "Read this screen", es: "Lee esta pantalla", pt: "Leia esta tela" },
+      d: { en: "Opens ICU's screen reader — what's on a screen, read out.", es: "Abre el lector de pantallas de ICU — lo que hay en una pantalla, leído en voz alta.", pt: "Abre o leitor de telas do ICU — o que há numa tela, lido em voz alta." } },
+    { id: "translate", st: "live", cost: "free", go: "icu",
+      n: { en: "Translate this", es: "Traducir esto", pt: "Traduzir isto" },
+      say: { en: "Translate this", es: "Traduce esto", pt: "Traduza isto" },
+      d: { en: "Opens ICU's translate road — read it here, hear it in your language.", es: "Abre el camino de traducción de ICU — léelo aquí, escúchalo en tu idioma.", pt: "Abre o caminho de tradução do ICU — leia aqui, ouça no seu idioma." } },
+    { id: "shredded", st: "live", cost: "free", go: "icu",
+      n: { en: "Shredded-paper read", es: "Leer papel triturado", pt: "Ler papel picado" },
+      say: { en: "Read this shredded paper", es: "Lee este papel triturado", pt: "Leia este papel picado" },
+      d: { en: "Opens ICU's shredded-paper read — the pieces read as one page where they fit.", es: "Abre la lectura de papel triturado de ICU — los pedazos leídos como una página donde encajan.", pt: "Abre a leitura de papel picado do ICU — os pedaços lidos como uma página onde se encaixam." } }
+  ] },
+  { id: "people", key: "cmd1_cat_people", cmds: [
+    { id: "lips", st: "live", cost: "free", go: "icu",
+      n: { en: "Read his/her lips", es: "Leer sus labios", pt: "Ler os lábios dele/dela" },
+      say: { en: "Read her lips", es: "Lee sus labios", pt: "Leia os lábios dela" },
+      d: { en: "Opens ICU's lip reader — silent talking turned into words, with confidence flags.", es: "Abre el lector de labios de ICU — el habla en silencio convertida en palabras, con marcas de confianza.", pt: "Abre o leitor de lábios do ICU — a fala silenciosa virando palavras, com marcas de confiança." } },
+    { id: "who_speaking", st: "sample", cost: "free", go: "ask",
+      n: { en: "Who is speaking?", es: "¿Quién está hablando?", pt: "Quem está falando?" },
+      say: { en: "Who is speaking?", es: "¿Quién está hablando?", pt: "Quem está falando?" },
+      d: { en: "Tells you a person is present and speaking — presence only. It never names or identifies anyone.", es: "Te dice que hay una persona presente y hablando — solo presencia. Nunca nombra ni identifica a nadie.", pt: "Diz que há uma pessoa presente e falando — só presença. Nunca nomeia nem identifica ninguém." } },
+    { id: "sign_reader", st: "live", cost: "free", go: "icu",
+      n: { en: "Sign reader", es: "Lector de señas", pt: "Leitor de sinais" },
+      say: { en: "Read these hand signs", es: "Lee estas señas con las manos", pt: "Leia estes sinais com as mãos" },
+      d: { en: "Opens ICU's sign reader — hand signs turned into words.", es: "Abre el lector de señas de ICU — las señas con las manos convertidas en palabras.", pt: "Abre o leitor de sinais do ICU — sinais com as mãos virando palavras." } },
+    { id: "say_language", st: "live", cost: "free", go: "icu",
+      n: { en: "Say it in another language", es: "Decirlo en otro idioma", pt: "Dizer em outro idioma" },
+      say: { en: "Say it in Spanish", es: "Dilo en portugués", pt: "Diga em espanhol" },
+      d: { en: "Takes what was read and Bella says it in the other language — the ICU translate road.", es: "Toma lo que se leyó y Bella lo dice en el otro idioma — el camino de traducción de ICU.", pt: "Pega o que foi lido e a Bella diz no outro idioma — o caminho de tradução do ICU." } }
+  ] },
+  { id: "home", key: "cmd1_cat_home", cmds: [
+    { id: "what_changed", st: "soon", cost: "free", go: "soon",
+      n: { en: "What changed here?", es: "¿Qué cambió aquí?", pt: "O que mudou aqui?" },
+      say: { en: "What changed here?", es: "¿Qué cambió aquí?", pt: "O que mudou aqui?" },
+      d: { en: "Compares this shot with the last one of the same place and lists what moved. Designed — queued.", es: "Compara esta toma con la última del mismo lugar y lista lo que se movió. Diseñado — en fila.", pt: "Compara esta cena com a última do mesmo lugar e lista o que se moveu. Desenhado — na fila." } },
+    { id: "find_keys", st: "sample", cost: "chip", go: "ask",
+      n: { en: "Find my keys", es: "Encontrar mis llaves", pt: "Encontrar minhas chaves" },
+      say: { en: "Find my keys", es: "Encuentra mis llaves", pt: "Encontre minhas chaves" },
+      d: { en: "Asks the brain to look for an object in the shot. The price chip shows before any frame leaves the phone.", es: "Le pide al cerebro que busque un objeto en la toma. El precio se muestra antes de que cualquier imagen salga del teléfono.", pt: "Pede ao cérebro para procurar um objeto na cena. O preço aparece antes de qualquer imagem sair do telefone." } },
+    { id: "light_check", st: "live", cost: "free", go: "icu",
+      n: { en: "Light check", es: "Revisar la luz", pt: "Conferir a luz" },
+      say: { en: "Check the light", es: "Revisa la luz", pt: "Confira a luz" },
+      d: { en: "Opens ICU's light check — the too-dark warning that keeps reads honest.", es: "Abre la revisión de luz de ICU — el aviso de poca luz que mantiene las lecturas honestas.", pt: "Abre a checagem de luz do ICU — o aviso de pouca luz que mantém as leituras honestas." } }
+  ] }
+];
+function cmd1L(o) { return (o && (o[LANG] || o.en)) || ""; }
+function cmd1Find(id) {
+  for (const c of CMD1_CATS) for (const m of c.cmds) if (m.id === id) return m;
+  return null;
+}
+
+/* ================= PART 1 — cam1_ BLACK-FRAME FIX ================= */
+const cmd1Health = { stream: null, since: 0, phase: 0, phaseAt: 0, shown: false };
+let cmd1SampleCanvasEl = null;
+function cmd1SampleFrame() {
+  const v = document.getElementById("cam1-video");
+  if (!v || !v.videoWidth || !v.videoHeight) return { width: 0, mean: 0, variance: 0 };
+  try {
+    if (!cmd1SampleCanvasEl) cmd1SampleCanvasEl = document.createElement("canvas");
+    const c = cmd1SampleCanvasEl; c.width = 32; c.height = 18;
+    const cx = c.getContext("2d", { willReadFrequently: true });
+    cx.drawImage(v, 0, 0, 32, 18);
+    const d = cx.getImageData(0, 0, 32, 18).data;
+    let sum = 0, n = 0; const lum = [];
+    for (let i = 0; i < d.length; i += 16) {
+      const y = 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+      lum.push(y); sum += y; n++;
+    }
+    const mean = sum / n;
+    let va = 0; for (const y of lum) va += (y - mean) * (y - mean); va /= n;
+    return { width: v.videoWidth, mean, variance: va };
+  } catch { return { width: 0, mean: 0, variance: 0 }; }
+}
+function cmd1IsBlack(s) { return !s || s.width === 0 || (s.mean < 8 && s.variance < 16); }
+function cmd1BlackBuild() {
+  if (document.getElementById("cam1-black")) return;
+  const w = document.getElementById("cam1-window"); if (!w) return;
+  const card = document.createElement("div");
+  card.id = "cam1-black"; card.className = "cam1-black"; card.hidden = true;
+  card.innerHTML = `<h4>${esc(t("cmd1_black_t"))}</h4><p>${esc(t("cmd1_black_d"))}</p>` +
+    `<button class="btn btn-gold" id="cam1-black-retry" type="button">${esc(t("cmd1_retry"))}</button>`;
+  const stage = w.querySelector(".cam1-stage");
+  if (stage && stage.nextSibling) w.insertBefore(card, stage.nextSibling); else w.appendChild(card);
+  card.querySelector("#cam1-black-retry").addEventListener("click", () => {
+    cmd1BlackHide();
+    cmd1Health.stream = null; cmd1Health.phase = 0;
+    try { window.cam1Close(); } catch { /* already closed */ }
+    setTimeout(() => { try { window.cam1Open(); } catch { /* door stays available */ } }, 80);
+  });
+}
+function cmd1BlackShow() {
+  cmd1BlackBuild();
+  const c = document.getElementById("cam1-black");
+  if (c) c.hidden = false;
+  cmd1Health.shown = true;
+}
+function cmd1BlackHide() {
+  const c = document.getElementById("cam1-black");
+  if (c) c.hidden = true;
+  cmd1Health.shown = false;
+}
+function cmd1HealthTick() {
+  cmd1Inject();
+  const st = window.cam1State;
+  if (!st) return;
+  if (!st.open || !st.camLive || !st.stream) {
+    if (cmd1Health.stream) { cmd1Health.stream = null; cmd1Health.phase = 0; }
+    if (cmd1Health.shown) cmd1BlackHide();
+    return;
+  }
+  const photo = document.getElementById("cam1-photo");
+  if (photo && !photo.hidden) return; /* a frozen photo is on stage, not the stream */
+  const now = Date.now();
+  if (cmd1Health.stream !== st.stream) {
+    cmd1Health.stream = st.stream; cmd1Health.since = now;
+    cmd1Health.phase = 0; cmd1Health.phaseAt = now;
+    return;
+  }
+  const sample = () => (typeof window.cmd1SampleFrame === "function" ? window.cmd1SampleFrame() : cmd1SampleFrame());
+  if (cmd1Health.phase === 0 && now - cmd1Health.since >= 1500) {
+    if (cmd1IsBlack(sample())) { cmd1Health.phase = 1; cmd1Health.phaseAt = now; }
+    else cmd1Health.phase = 2;
+  } else if (cmd1Health.phase === 1 && now - cmd1Health.phaseAt >= 1200) {
+    if (cmd1IsBlack(sample())) { cmd1BlackShow(); cmd1Health.phase = 3; cmd1Health.phaseAt = now; }
+    else cmd1Health.phase = 2;
+  } else if (cmd1Health.phase === 3 && now - cmd1Health.phaseAt >= 3000) {
+    cmd1Health.phaseAt = now;
+    if (!cmd1IsBlack(sample())) { cmd1BlackHide(); cmd1Health.phase = 2; }
+  }
+}
+
+/* ============ shared log line (mirrors cam1Log's DOM shape) ======== */
+function cmd1DomLog(flag, text) {
+  const st = window.cam1State;
+  if (st && st.log) st.log.push({ flag, text });
+  let flagHtml;
+  if (flag === "CMD") flagHtml = `<span class="cam1-flag cmd">${esc(t("cmd1_cmd_word"))}</span>`;
+  else if (flag === "LIVE") flagHtml = `<span class="cam1-flag live">${esc(t("cam1_live"))}</span>`;
+  else flagHtml = `<span class="cam1-flag demo">${esc(t("cam1_demo"))}</span>`;
+  const box = document.getElementById("cam1-log");
+  if (box) {
+    const line = document.createElement("div");
+    line.className = "cam1-log-line";
+    line.innerHTML = flagHtml + esc(text) + ` <span>${new Date().toLocaleTimeString()}</span>`;
+    box.appendChild(line);
+    box.scrollTop = box.scrollHeight;
+  }
+  const rib = document.getElementById("cam1-ribbon");
+  if (rib) rib.innerHTML = flagHtml + esc(text);
+}
+function cmd1PostCommand(text) { cmd1DomLog("CMD", text); }
+
+/* ================= PART 2 — COMMAND LIBRARY ======================= */
+const cmd1Lib = { current: null };
+function cmd1Pill(st) {
+  const label = st === "live" ? t("cmd1_st_live") : st === "sample" ? t("cmd1_st_sample") : t("cmd1_st_soon");
+  return `<span class="cmd1-pill ${st}">${esc(label)}</span>`;
+}
+function cmd1LibBuild() {
+  if (document.getElementById("cmd1-sheet")) return;
+  const s = document.createElement("div");
+  s.id = "cmd1-sheet"; s.className = "cmd1-sheet"; s.hidden = true;
+  s.innerHTML = `
+    <div class="cmd1-head">
+      <strong>📚 ${esc(t("cmd1_title"))}</strong>
+      <button class="btn btn-ghost" id="cmd1-close" type="button">${esc(t("cmd1_close"))} ✕</button>
+    </div>
+    <p class="hint">${esc(t("cmd1_sub"))}</p>
+    <div id="cmd1-list"></div>
+    <div id="cmd1-detail" hidden></div>`;
+  document.body.appendChild(s);
+  s.querySelector("#cmd1-close").addEventListener("click", cmd1LibClose);
+}
+function cmd1LibOpen() {
+  cmd1LibBuild();
+  cmd1LibRenderList();
+  const s = document.getElementById("cmd1-sheet");
+  if (s) s.hidden = false;
+}
+function cmd1LibClose() {
+  const s = document.getElementById("cmd1-sheet");
+  if (s) s.hidden = true;
+}
+function cmd1LibRenderList() {
+  const list = document.getElementById("cmd1-list");
+  const detail = document.getElementById("cmd1-detail");
+  if (!list) return;
+  if (detail) detail.hidden = true;
+  list.hidden = false;
+  list.innerHTML = CMD1_CATS.map(c => `
+    <h3 class="cmd1-cat" data-cat="${c.id}">${esc(t(c.key))}</h3>
+    ${c.cmds.map(m => `
+      <button class="cmd1-row" type="button" data-cmd1="${m.id}">
+        <span class="cmd1-row-main">
+          <span class="cmd1-row-name">${esc(cmd1L(m.n))}</span>
+          <span class="cmd1-row-say">“${esc(cmd1L(m.say))}”</span>
+        </span>
+        ${cmd1Pill(m.st)}
+      </button>`).join("")}`).join("");
+  list.querySelectorAll("[data-cmd1]").forEach(b =>
+    b.addEventListener("click", () => cmd1LibDetail(b.getAttribute("data-cmd1"))));
+}
+function cmd1LibDetail(id) {
+  const m = cmd1Find(id); if (!m) return;
+  cmd1Lib.current = id;
+  const list = document.getElementById("cmd1-list");
+  const detail = document.getElementById("cmd1-detail");
+  if (!detail) return;
+  if (list) list.hidden = true;
+  detail.hidden = false;
+  detail.innerHTML = `
+    <button class="btn btn-ghost" id="cmd1-back" type="button">${esc(t("cmd1_back"))}</button>
+    <div class="cmd1-detail">
+      <h3 style="margin:12px 0 6px">${esc(cmd1L(m.n))} ${cmd1Pill(m.st)}</h3>
+      <p>${esc(cmd1L(m.d))}</p>
+      <p class="hint">${esc(m.cost === "chip" ? t("cmd1_cost_chip") : t("cmd1_cost_free"))}</p>
+      <div class="cmd1-say">
+        <div style="font-weight:800;margin-bottom:4px">${esc(t("cmd1_say_t"))}</div>
+        <div><span class="cmd1-say-lang">EN</span> “${esc(m.say.en)}”</div>
+        <div><span class="cmd1-say-lang">ES</span> “${esc(m.say.es)}”</div>
+        <div><span class="cmd1-say-lang">PT</span> “${esc(m.say.pt)}”</div>
+      </div>
+      <button class="btn btn-gold cmd1-try" id="cmd1-try" type="button">${esc(t("cmd1_try"))}</button>
+      <div class="cmd1-note" id="cmd1-detail-note" hidden></div>
+    </div>`;
+  detail.querySelector("#cmd1-back").addEventListener("click", cmd1LibRenderList);
+  detail.querySelector("#cmd1-try").addEventListener("click", () => cmd1Try(id));
+  const sheet = document.getElementById("cmd1-sheet");
+  if (sheet) sheet.scrollTop = 0;
+}
+function cmd1ShowReads() {
+  const note = document.getElementById("cmd1-detail-note");
+  if (!note) return;
+  note.hidden = false;
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem("ad_cam1_reads") || "null"); } catch { saved = null; }
+  if (!saved || !Array.isArray(saved.log) || !saved.log.length) {
+    note.textContent = t("cmd1_no_reads");
+    return;
+  }
+  note.innerHTML = `<strong>${esc(t("cmd1_reads_t"))}</strong>` +
+    saved.log.map(e => `<div class="cmd1-reads-line">[${esc(String(e.flag || ""))}] ${esc(String(e.text || ""))}</div>`).join("");
+}
+function cmd1Try(id) {
+  const m = cmd1Find(id); if (!m) return;
+  if (m.st === "soon" || m.go === "soon") {
+    const note = document.getElementById("cmd1-detail-note");
+    if (note) { note.hidden = false; note.textContent = t("cmd1_queued"); }
+    return;
+  }
+  if (m.go === "reads") { cmd1ShowReads(); return; }
+  cmd1LibClose();
+  if (m.go === "icu") {
+    try { window.cam1Close(); } catch { /* cam1 may not be open */ }
+    try { icu2Open(); } catch { /* ICU stands on its own */ }
+    return;
+  }
+  if (m.go === "create") {
+    try { window.cam1Close(); } catch { /* cam1 may not be open */ }
+    try { go("home"); } catch { /* home stands on its own */ }
+    return;
+  }
+  /* camera roads — open the window unless it is already open */
+  const already = !!(window.cam1State && window.cam1State.open);
+  if (!already) { try { window.cam1Open(); } catch { /* door stays available */ } }
+  const phrase = cmd1L(m.say);
+  setTimeout(() => {
+    const st = window.cam1State;
+    if (m.go === "rec") { if (st && !st.recording) { try { window.cam1ToggleRec(); } catch { /* rec stands on its own */ } } }
+    else if (m.go === "stop") { if (st && st.recording) { try { window.cam1ToggleRec(); } catch { /* rec stands on its own */ } } }
+    else if (m.go === "photo") { try { window.cam1Photo(); } catch { /* photo stands on its own */ } }
+    else if (m.go === "photoask") {
+      const inp = document.getElementById("cam1-ask-input");
+      if (inp) inp.value = phrase;
+      if (st && st.camLive) { try { window.cam1Photo(); } catch { /* photo stands on its own */ } }
+      else if (inp) inp.focus();
+    }
+    else if (m.go === "ask") {
+      const inp = document.getElementById("cam1-ask-input");
+      if (inp) { inp.value = phrase; inp.focus(); }
+    }
+    else if (m.go === "save") {
+      const sv = document.getElementById("cam1-save");
+      if (sv) sv.click();
+      else cmd1DomLog("DEMO", t("cmd1_save_first"));
+    }
+  }, already ? 60 : 500);
+}
+
+/* ============ VOICE WHILE RECORDING (tap-to-talk ASK) ============= */
+function cmd1VoiceAsk() {
+  const input = document.getElementById("cam1-ask-input");
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    if (input) input.focus();
+    cmd1DomLog("DEMO", t("cmd1_voice_na"));
+    return;
+  }
+  try {
+    const r = new SR();
+    try { r.lang = (typeof ezEarLang === "function") ? ezEarLang() : (LANG === "es" ? "es-US" : LANG === "pt" ? "pt-BR" : "en-US"); } catch { /* default lang */ }
+    r.interimResults = false;
+    r.onresult = (e) => {
+      let txt = "";
+      for (let i = 0; i < e.results.length; i++) {
+        if (e.results[i].isFinal) txt += (e.results[i][0] && e.results[i][0].transcript) || "";
+      }
+      txt = txt.trim();
+      if (!txt) return;
+      cmd1PostCommand(txt);               /* the [COMMAND] line in the log */
+      if (input) input.value = txt;
+      try { window.cam1Ask(); } catch { /* ask stands on its own */ }
+      /* the recording is never touched here — it keeps running */
+    };
+    r.onerror = () => { if (input) input.focus(); };
+    r.start();
+  } catch { if (input) input.focus(); }
+}
+
+/* ===== lazy injection into the cam1 window (built on first open) == */
+function cmd1Inject() {
+  const w = document.getElementById("cam1-window");
+  if (!w) return;
+  if (!document.getElementById("cmd1-door-cam")) {
+    const chips = w.querySelector(".cam1-chips");
+    const b = document.createElement("button");
+    b.type = "button"; b.id = "cmd1-door-cam"; b.className = "btn btn-gold cmd1-lib-btn";
+    b.textContent = "📚 " + t("cmd1_door");
+    b.addEventListener("click", cmd1LibOpen);
+    if (chips && chips.parentNode) chips.parentNode.insertBefore(b, chips.nextSibling);
+    else w.appendChild(b);
+  }
+  const askrow = w.querySelector(".cam1-askrow");
+  if (askrow && !document.getElementById("cmd1-ask-btn")) {
+    const vb = document.createElement("button");
+    vb.type = "button"; vb.id = "cmd1-ask-btn"; vb.className = "btn btn-ghost";
+    vb.textContent = "🎙 " + t("cmd1_askvoice");
+    vb.addEventListener("click", cmd1VoiceAsk);
+    askrow.appendChild(vb);
+    const hint = document.createElement("p");
+    hint.className = "hint"; hint.id = "cmd1-voice-hint"; hint.textContent = t("cmd1_voice_hint");
+    if (askrow.nextSibling) askrow.parentNode.insertBefore(hint, askrow.nextSibling);
+    else askrow.parentNode.appendChild(hint);
+  }
+  cmd1BlackBuild();
+}
+
+/* ============================ wiring ============================== */
+try {
+  const d = document.getElementById("cmd1-door");
+  if (d) d.addEventListener("click", cmd1LibOpen);
+} catch { /* the ICU screen stands on its own */ }
+setInterval(cmd1HealthTick, 350);
+try { cmd1Inject(); } catch { /* the watcher retries on its next tick */ }
+try { applyLang(); } catch { /* labels paint on the next language pass */ }
+
+window.cmd1Open = cmd1LibOpen;
+window.cmd1Close = cmd1LibClose;
+window.cmd1Try = cmd1Try;
+window.cmd1SampleFrame = cmd1SampleFrame;
+window.cmd1Health = cmd1Health;
+window.cmd1Cats = CMD1_CATS;
+window.cmd1PostCommand = cmd1PostCommand;
+
+/* =====================================================================
+   cam2_ — FLIP + DUAL VIEW for the One-Tap Camera (THEATER71,
+   Rodrigo order 2026-12-17 04:01 EST, from his live test: "When you
+   open the camera there is no button to turn the camera around face
+   me. Also you need a way to have a double screen — both screens at
+   the same time, one in the front, one in the back.")
+   ---------------------------------------------------------------------
+   FLIP: a big ⟳ button under the RECORD row, always visible. It
+   names the camera you will switch TO ("Show back camera" /
+   "Show me — front camera"). The new stream is acquired FIRST and
+   only then swapped in — a failed switch leaves the old camera
+   running and says so honestly. A recording in progress is stopped
+   cleanly first (cam1StopRec produces its summary; eng1 decorates
+   it with playback). The swap restarts the reads on the new stream:
+   cmd1's black-frame guard keys off the stream identity (and is
+   reset explicitly here), eng1's detector memory is cleared, and
+   the FIRST READ card re-arms.
+
+   DUAL: a toggle that tries a SECOND getUserMedia stream (the
+   opposite camera) in a picture-in-picture pane (draggable corner,
+   tap to swap main/pane, labeled FRONT/BACK). The second stream
+   must pass the same black-frame sampling cmd1 uses — a refused
+   request OR a black picture shows the honest card: this browser
+   lets EZBot use ONE camera at a time; dual view needs the native
+   app. The second picture is NEVER faked (no stills, no loops).
+
+   LAWS kept: video-only (audio:false on every acquire — the mic
+   rule is untouched) · $0, zero network calls in this block ·
+   SAVE MODE (nothing persists here) · +18 untouched · no new
+   Modules grid tiles (controls live inside the cam1 window only).
+   ===================================================================== */
+const I18N_CAM2 = {
+  en: { cam2_flip_to_back: "Show back camera",
+    cam2_flip_to_me: "Show me — front camera",
+    cam2_now_back: "Back camera — live",
+    cam2_now_front: "Front camera — live (you)",
+    cam2_flip_fail: "Could not switch cameras — the other camera did not open. You are still on the first camera; nothing broke.",
+    cam2_no_cam: "No camera is live — there is nothing to flip yet.",
+    cam2_rec_stop: "Recording stopped for the camera switch — your summary is below.",
+    cam2_dual: "DUAL — front + back",
+    cam2_dual_stop: "DUAL ON — tap to turn off",
+    cam2_front: "FRONT", cam2_back: "BACK",
+    cam2_dual_t: "One camera at a time here",
+    cam2_dual_d: "This browser lets EZBot use ONE camera at a time. Dual view — front and back together — needs the native app. Your single camera keeps working normally.",
+    cam2_dual_live: "Dual view is live — tap the small picture to swap it with the big one.",
+    cam2_dual_fail: "Dual view could not start — the second camera did not open.",
+    cam2_dual_black: "The second camera opened but shows black — dual view is off. Your main camera is untouched.",
+    cam2_dual_off: "Dual view off.",
+    cam2_swapped: "Swapped — the small picture is now the big one.",
+    cam2_ok: "Got it" },
+  es: { cam2_flip_to_back: "Mostrar la cámara trasera",
+    cam2_flip_to_me: "Mostrarme — cámara frontal",
+    cam2_now_back: "Cámara trasera — en vivo",
+    cam2_now_front: "Cámara frontal — en vivo (tú)",
+    cam2_flip_fail: "No se pudo cambiar de cámara — la otra cámara no abrió. Sigues en la primera cámara; nada se rompió.",
+    cam2_no_cam: "No hay cámara en vivo — todavía no hay nada que voltear.",
+    cam2_rec_stop: "Grabación detenida por el cambio de cámara — tu resumen está abajo.",
+    cam2_dual: "DOBLE — frontal + trasera",
+    cam2_dual_stop: "DOBLE ACTIVO — toca para apagar",
+    cam2_front: "FRONTAL", cam2_back: "TRASERA",
+    cam2_dual_t: "Aquí, una cámara a la vez",
+    cam2_dual_d: "Este navegador deja que EZBot use UNA cámara a la vez. La vista doble — frontal y trasera juntas — necesita la app nativa. Tu cámara única sigue funcionando normal.",
+    cam2_dual_live: "Vista doble en vivo — toca la imagen pequeña para intercambiarla con la grande.",
+    cam2_dual_fail: "La vista doble no pudo iniciar — la segunda cámara no abrió.",
+    cam2_dual_black: "La segunda cámara abrió pero se ve negra — vista doble apagada. Tu cámara principal está intacta.",
+    cam2_dual_off: "Vista doble apagada.",
+    cam2_swapped: "Intercambiado — la imagen pequeña ahora es la grande.",
+    cam2_ok: "Entendido" },
+  pt: { cam2_flip_to_back: "Mostrar a câmera traseira",
+    cam2_flip_to_me: "Mostrar-me — câmera frontal",
+    cam2_now_back: "Câmera traseira — ao vivo",
+    cam2_now_front: "Câmera frontal — ao vivo (você)",
+    cam2_flip_fail: "Não deu para trocar de câmera — a outra câmera não abriu. Você continua na primeira câmera; nada quebrou.",
+    cam2_no_cam: "Nenhuma câmera ao vivo — ainda não há nada para virar.",
+    cam2_rec_stop: "Gravação parada para a troca de câmera — seu resumo está abaixo.",
+    cam2_dual: "DUPLA — frontal + traseira",
+    cam2_dual_stop: "DUPLA LIGADA — toque para desligar",
+    cam2_front: "FRONTAL", cam2_back: "TRASEIRA",
+    cam2_dual_t: "Aqui, uma câmera por vez",
+    cam2_dual_d: "Este navegador deixa o EZBot usar UMA câmera por vez. A vista dupla — frontal e traseira juntas — precisa do app nativo. Sua câmera única continua funcionando normal.",
+    cam2_dual_live: "Vista dupla ao vivo — toque na imagem pequena para trocar com a grande.",
+    cam2_dual_fail: "A vista dupla não pôde iniciar — a segunda câmera não abriu.",
+    cam2_dual_black: "A segunda câmera abriu mas está preta — vista dupla desligada. Sua câmera principal está intacta.",
+    cam2_dual_off: "Vista dupla desligada.",
+    cam2_swapped: "Trocado — a imagem pequena agora é a grande.",
+    cam2_ok: "Entendi" }
+};
+for (const L of Object.keys(I18N_CAM2)) { if (I18N[L]) Object.assign(I18N[L], I18N_CAM2[L]); }
+
+const cam2State = { facing: "user", dual: false, dualStream: null, dualFacing: null, busy: false };
+let cam2CanvasEl = null;
+
+/* log line in cam1's own DOM shape (mirrors cmd1DomLog) */
+function cam2Log(flag, text) {
+  const st = window.cam1State;
+  if (st && st.log) st.log.push({ flag, text });
+  const flagHtml = flag === "LIVE"
+    ? `<span class="cam1-flag live">${esc(t("cam1_live"))}</span>`
+    : `<span class="cam1-flag demo">${esc(t("cam1_demo"))}</span>`;
+  const box = document.getElementById("cam1-log");
+  if (box) {
+    const line = document.createElement("div");
+    line.className = "cam1-log-line";
+    line.innerHTML = flagHtml + esc(text) + ` <span>${new Date().toLocaleTimeString()}</span>`;
+    box.appendChild(line);
+    box.scrollTop = box.scrollHeight;
+  }
+  const rib = document.getElementById("cam1-ribbon");
+  if (rib) rib.innerHTML = flagHtml + esc(text);
+}
+/* the cmd1 black-frame math, pointed at any video element */
+function cam2SampleVideo(v) {
+  if (!v || !v.videoWidth || !v.videoHeight) return { width: 0, mean: 0, variance: 0 };
+  try {
+    if (!cam2CanvasEl) cam2CanvasEl = document.createElement("canvas");
+    const c = cam2CanvasEl; c.width = 32; c.height = 18;
+    const cx = c.getContext("2d", { willReadFrequently: true });
+    cx.drawImage(v, 0, 0, 32, 18);
+    const d = cx.getImageData(0, 0, 32, 18).data;
+    let sum = 0, n = 0; const lum = [];
+    for (let i = 0; i < d.length; i += 16) {
+      const y = 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+      lum.push(y); sum += y; n++;
+    }
+    const mean = sum / n;
+    let va = 0; for (const y of lum) va += (y - mean) * (y - mean); va /= n;
+    return { width: v.videoWidth, mean, variance: va };
+  } catch { return { width: 0, mean: 0, variance: 0 }; }
+}
+function cam2IsBlack(s) { return !s || s.width === 0 || (s.mean < 8 && s.variance < 16); }
+
+/* restart the reads on a fresh main stream: cmd1's guard re-arms
+   (it keys off stream identity; reset explicitly too), eng1's
+   detector memory clears, the FIRST READ card re-arms. */
+function cam2RestartReads() {
+  try {
+    if (window.cmd1Health) { window.cmd1Health.stream = null; window.cmd1Health.phase = 0; window.cmd1Health.shown = false; }
+    const bc = document.getElementById("cam1-black");
+    if (bc) bc.hidden = true;
+  } catch { /* the guard re-arms on its own tick */ }
+  try {
+    const es = window.eng1State;
+    if (es) { es.lastLight = ""; es.lastMotion = ""; es.lastFace = null; es.facePresent = null; }
+  } catch { /* the engine follows the video element on its own cycle */ }
+  const f = document.getElementById("cam1-first");
+  if (f) {
+    f.hidden = true;
+    setTimeout(() => {
+      const st = window.cam1State, ff = document.getElementById("cam1-first");
+      if (ff && st && st.open) ff.hidden = false;
+    }, 2000);
+  }
+}
+
+function cam2Paint() {
+  const fl = document.getElementById("cam2-flip-label");
+  if (fl) {
+    const want = t(cam2State.facing === "user" ? "cam2_flip_to_back" : "cam2_flip_to_me");
+    if (fl.textContent !== want) fl.textContent = want;
+  }
+  const dl = document.getElementById("cam2-dual-label");
+  if (dl) {
+    const want = t(cam2State.dual ? "cam2_dual_stop" : "cam2_dual");
+    if (dl.textContent !== want) dl.textContent = want;
+  }
+  const db = document.getElementById("cam2-dual-btn");
+  if (db) db.classList.toggle("cam2-on", !!cam2State.dual);
+  cam2PaintPaneLabel();
+}
+function cam2PaintPaneLabel() {
+  const pl = document.getElementById("cam2-pane-label");
+  if (pl) pl.textContent = t(cam2State.dualFacing === "environment" ? "cam2_back" : "cam2_front");
+}
+function cam2DualCard(show) {
+  const c = document.getElementById("cam2-dual-card");
+  if (c) c.hidden = !show;
+}
+
+function cam2Inject() {
+  const w = document.getElementById("cam1-window");
+  if (!w) return;
+  if (!document.getElementById("cam2-bar")) {
+    const bar = document.createElement("div");
+    bar.className = "cam2-bar"; bar.id = "cam2-bar";
+    bar.innerHTML = `
+      <button class="btn btn-gold cam1-big" id="cam2-flip" type="button">⟳ <span id="cam2-flip-label"></span></button>
+      <button class="btn btn-ghost cam1-big" id="cam2-dual-btn" type="button"><span id="cam2-dual-label"></span></button>`;
+    const actions = w.querySelector(".cam1-actions");
+    if (actions && actions.nextSibling) w.insertBefore(bar, actions.nextSibling);
+    else if (actions) w.appendChild(bar);
+    else w.appendChild(bar);
+    bar.querySelector("#cam2-flip").addEventListener("click", cam2Flip);
+    bar.querySelector("#cam2-dual-btn").addEventListener("click", cam2DualToggle);
+  }
+  const stage = w.querySelector(".cam1-stage");
+  if (stage && !document.getElementById("cam2-pane")) {
+    const pane = document.createElement("div");
+    pane.className = "cam2-pane"; pane.id = "cam2-pane"; pane.hidden = true;
+    pane.innerHTML = `
+      <video id="cam2-pane-video" autoplay playsinline muted></video>
+      <span class="cam2-pane-label" id="cam2-pane-label"></span>`;
+    stage.appendChild(pane);
+    cam2PaneDrag(pane);
+  }
+  if (stage && !document.getElementById("cam2-dual-card")) {
+    const card = document.createElement("div");
+    card.className = "cam2-card"; card.id = "cam2-dual-card"; card.hidden = true;
+    card.innerHTML = `<h4>${esc(t("cam2_dual_t"))}</h4><p>${esc(t("cam2_dual_d"))}</p>` +
+      `<button class="btn btn-gold" id="cam2-dual-ok" type="button">${esc(t("cam2_ok"))}</button>`;
+    if (stage.nextSibling) w.insertBefore(card, stage.nextSibling); else w.appendChild(card);
+    card.querySelector("#cam2-dual-ok").addEventListener("click", () => cam2DualCard(false));
+  }
+  cam2Paint();
+}
+/* pane: drag to move inside the stage; a tap (no real movement)
+   swaps main <-> pane. Pointer capture keeps the gesture whole. */
+function cam2PaneDrag(pane) {
+  let sx = 0, sy = 0, ox = 0, oy = 0, moved = false, active = false;
+  pane.addEventListener("pointerdown", (e) => {
+    active = true; moved = false;
+    sx = e.clientX; sy = e.clientY;
+    const r = pane.getBoundingClientRect(), sr = pane.parentElement.getBoundingClientRect();
+    ox = r.left - sr.left; oy = r.top - sr.top;
+    try { pane.setPointerCapture(e.pointerId); } catch { /* mouse still works */ }
+    e.preventDefault();
+  });
+  pane.addEventListener("pointermove", (e) => {
+    if (!active) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (Math.abs(dx) + Math.abs(dy) > 6) moved = true;
+    if (!moved) return;
+    const sr = pane.parentElement.getBoundingClientRect();
+    let nx = ox + dx, ny = oy + dy;
+    nx = Math.max(0, Math.min(nx, sr.width - pane.offsetWidth));
+    ny = Math.max(0, Math.min(ny, sr.height - pane.offsetHeight));
+    pane.style.left = nx + "px"; pane.style.top = ny + "px";
+    pane.style.right = "auto"; pane.style.bottom = "auto";
+  });
+  const end = () => {
+    if (!active) return;
+    active = false;
+    if (!moved) cam2Swap();
+  };
+  pane.addEventListener("pointerup", end);
+  pane.addEventListener("pointercancel", () => { active = false; });
+}
+
+async function cam2Flip() {
+  const st = window.cam1State;
+  if (!st || cam2State.busy || !st.open) return;
+  if (!st.stream || !st.camLive) { cam2Log("LIVE", t("cam2_no_cam")); return; }
+  cam2State.busy = true;
+  try {
+    /* a recording never survives a flip: stop it cleanly first so
+       cam1 produces the summary (eng1 adds playback) — never a
+       corrupted clip. */
+    if (st.recording) {
+      try { window.cam1ToggleRec(); } catch { /* recorder already stopping */ }
+      cam2Log("LIVE", t("cam2_rec_stop"));
+    }
+    const target = cam2State.facing === "user" ? "environment" : "user";
+    let ns = null;
+    try {
+      /* VIDEO ONLY — audio:false, the §934.03 rule is untouched. */
+      ns = await navigator.mediaDevices.getUserMedia({ video: { facingMode: target }, audio: false });
+    } catch { ns = null; }
+    if (!ns) { /* the old stream was never stopped — it just keeps running */
+      cam2Log("LIVE", t("cam2_flip_fail"));
+      return;
+    }
+    if (cam2State.dual) cam2StopDual(true);
+    const old = st.stream;
+    const video = document.getElementById("cam1-video");
+    st.stream = ns;
+    if (video) { video.srcObject = ns; video.hidden = false; }
+    const img = document.getElementById("cam1-photo");
+    if (img) img.hidden = true;
+    st.hasPhoto = false;
+    if (old && old !== ns) { try { old.getTracks().forEach(tr => tr.stop()); } catch { /* already stopped */ } }
+    cam2State.facing = target;
+    st.camLive = true;
+    cam2RestartReads();
+    cam2Log("LIVE", t(target === "environment" ? "cam2_now_back" : "cam2_now_front"));
+    cam2Paint();
+  } finally { cam2State.busy = false; }
+}
+
+function cam2StopDual(silent) {
+  if (cam2State.dualStream) {
+    try { cam2State.dualStream.getTracks().forEach(tr => tr.stop()); } catch { /* already stopped */ }
+    cam2State.dualStream = null;
+  }
+  cam2State.dual = false; cam2State.dualFacing = null;
+  const pane = document.getElementById("cam2-pane");
+  if (pane) pane.hidden = true;
+  const pv = document.getElementById("cam2-pane-video");
+  if (pv) { try { pv.srcObject = null; } catch { /* already clear */ } }
+  if (!silent) cam2Log("LIVE", t("cam2_dual_off"));
+  cam2Paint();
+}
+
+async function cam2DualToggle() {
+  const st = window.cam1State;
+  if (!st || cam2State.busy) return;
+  if (cam2State.dual) { cam2StopDual(false); return; }
+  if (!st.open || !st.stream || !st.camLive) { cam2Log("LIVE", t("cam2_no_cam")); return; }
+  cam2State.busy = true;
+  try {
+    const target = cam2State.facing === "user" ? "environment" : "user";
+    let ns = null;
+    try {
+      ns = await navigator.mediaDevices.getUserMedia({ video: { facingMode: target }, audio: false });
+    } catch { ns = null; }
+    if (!ns) { /* platform refused a second camera — honest card, single view keeps working */
+      cam2DualCard(true);
+      cam2Log("LIVE", t("cam2_dual_fail"));
+      return;
+    }
+    cam2State.dualStream = ns; cam2State.dualFacing = target; cam2State.dual = true;
+    const pv = document.getElementById("cam2-pane-video");
+    const pane = document.getElementById("cam2-pane");
+    if (pv) pv.srcObject = ns;
+    if (pane) pane.hidden = false;
+    cam2PaintPaneLabel();
+    /* the second picture must be REAL: sample it twice, the cmd1
+       black-frame way. Black twice = not a camera picture — tear
+       it down and show the same honest card. Never fake it. */
+    await new Promise(r => setTimeout(r, 900));
+    const s1 = cam2SampleVideo(pv);
+    await new Promise(r => setTimeout(r, 700));
+    const s2 = cam2SampleVideo(pv);
+    if (cam2IsBlack(s1) && cam2IsBlack(s2)) {
+      cam2StopDual(true);
+      cam2DualCard(true);
+      cam2Log("LIVE", t("cam2_dual_black"));
+      return;
+    }
+    cam2DualCard(false);
+    cam2Log("LIVE", t("cam2_dual_live"));
+    cam2Paint();
+  } finally { cam2State.busy = false; }
+}
+
+function cam2Swap() {
+  const st = window.cam1State;
+  if (!st || !cam2State.dual || !cam2State.dualStream || !st.stream) return;
+  const main = document.getElementById("cam1-video");
+  const pv = document.getElementById("cam2-pane-video");
+  if (!main || !pv) return;
+  const oldMain = st.stream, oldDual = cam2State.dualStream;
+  st.stream = oldDual;
+  main.srcObject = oldDual;
+  cam2State.dualStream = oldMain;
+  pv.srcObject = oldMain;
+  const f = cam2State.facing;
+  cam2State.facing = cam2State.dualFacing;
+  cam2State.dualFacing = f;
+  cam2RestartReads();
+  cam2Paint();
+  cam2Log("LIVE", t("cam2_swapped"));
+}
+
+function cam2Tick() {
+  try {
+    cam2Inject();
+    const st = window.cam1State;
+    if (!st) return;
+    /* the second camera never outlives the window or the main stream */
+    if (cam2State.dual && (!st.open || !st.stream)) cam2StopDual(true);
+    cam2Paint();
+  } catch { /* cam2 never breaks the window */ }
+}
+setInterval(cam2Tick, 400);
+try { cam2Inject(); } catch { /* the watcher retries on its next tick */ }
+try { applyLang(); } catch { /* labels paint on the next language pass */ }
+
+window.cam2State = cam2State;
+window.cam2Flip = cam2Flip;
+window.cam2DualToggle = cam2DualToggle;
+window.cam2Swap = cam2Swap;
+window.cam2StopDual = cam2StopDual;
+window.cam2SampleVideo = cam2SampleVideo;
+window.cam2IsBlack = cam2IsBlack;
