@@ -2805,3 +2805,11 @@ body.av2-face #ez-fab.parked-l .hm1-tip, body.av2-face #ez-fab.parked-r .hm1-tip
 /* center-button face fallback: hero still, cover-cropped to the head
    (.hm1-mic img locks transform:none, so position does the work) */
 #hm1-mic-face.av2-face-fallback { object-position: 50% 0%; }
+
+/* icu10_ — ICU LIVE ENGINE PATH (media-pipeline build, 2026-12-17):
+   only the confirm-card preview, the live final transcript and the
+   tabular elapsed counter need new CSS; everything else reuses the
+   app's J Chrome (.card/.btn/.badge/.icu2-low/.icu2-transcript). */
+.icu10-preview { width: 100%; max-height: 320px; border-radius: 12px; background: #000; margin: 8px 0; }
+.icu10-final { font-size: 1.12em; line-height: 1.45; font-weight: 600; }
+.icu10-elapsed { font-variant-numeric: tabular-nums; font-weight: 700; }

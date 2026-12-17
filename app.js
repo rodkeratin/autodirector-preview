@@ -39810,3 +39810,492 @@ da1Render = function () {
 };
 
 window.ace1CardHTML = ace1CardHTML;
+
+/* =====================================================================
+   icu10_ — ICU LIVE ENGINE PATH (media-pipeline build, 2026-12-17)
+   ---------------------------------------------------------------------
+   The bridge the super hunt ordered as fix #1: the REAL clip now
+   reaches the REAL engine. Flow, all inside this block:
+
+     pick a clip (the icu2_ file input) or take the clip the One-Tap
+     Camera just recorded (eng1State.blob) → the File/Blob is KEPT
+     (icu2_ kept only the name — that was the bug) → a CONFIRM card
+     shows the actual clip (preview, name, size, duration) → SEND
+     uploads it to the PRIVATE Supabase bucket `icu-media` under the
+     owner's own folder → a job row lands in public.icu_jobs → the VM
+     poller downloads it, runs forensic_reader.py (CPU, $0), writes
+     the REAL report back → this card polls the row and renders THAT
+     report: quality gate, transcript with per-word confidence
+     ([LOW] in yellow), fusion final, candidates, whisper voter line.
+
+   HONESTY LAWS kept here:
+   - The stored benchmark (ICU2_BENCH) is NEVER substituted for a
+     live result. A failed/rejected job shows the engine's reason.
+   - SEND while signed out stops at the auth wall: nothing uploads.
+   - Oversize (>50 MB, the free-plan file cap) and overlong (>120 s)
+     clips are rejected BEFORE upload, with the reason on the card.
+   - Listen speaks the LIVE report's final — never the benchmark.
+   - Media deletion: the poller deletes the bucket copy after the
+     app stamps result_seen_at (or after 24 h) and logs it on the
+     row; the card also carries a DELETE MEDIA NOW button (owner
+     delete, logged the same way). The deletion line renders here.
+   - ICU2_ENGINE_ENABLED (the icu2_ stub gate) is NOT touched: the
+     icu2_ screen keeps its own honest labels; icu10_ is the live
+     path beside it, and this card says exactly that.
+   ===================================================================== */
+const I18N_ICU10 = {
+  en: { icu10_title: "ICU LIVE READ — your clip, the real engine",
+    icu10_d: "Pick a silent clip above (or use the one you just recorded) and ICU sends the actual video to the reader engine on the computer. Real report back — words, confidence per word, nothing faked. Cost: $0.",
+    icu10_use_rec: "Use the clip I just recorded",
+    icu10_confirm_t: "CONFIRM — this exact clip gets read",
+    icu10_size: "Size", icu10_len: "Length", icu10_passes: "Engine passes",
+    icu10_passes_d: "The reader takes 20 seconds at a time — this clip runs as {n} pass(es).",
+    icu10_privacy: "Private: the clip goes to your own locked bucket, only your account can open it. It is deleted after you see the result (or within 24 hours) and the deletion is logged.",
+    icu10_send: "SEND TO THE ENGINE", icu10_clear: "Not this clip",
+    icu10_signin: "Sign in first — the engine lane needs your account. Nothing was uploaded.",
+    icu10_too_big: "Too big: {mb} MB. The limit is 50 MB — trim the clip and try again. Nothing was uploaded.",
+    icu10_too_long: "Too long: {s} seconds. ICU reads short clips best (up to 120 s). Nothing was uploaded.",
+    icu10_uploading: "Uploading your clip…", icu10_queued: "Queued — the computer picks it up within seconds.",
+    icu10_reading: "The engine is reading…", icu10_elapsed: "elapsed",
+    icu10_done_t: "YOUR READ — from your clip, just now",
+    icu10_gate: "Quality gate", icu10_gate_pass: "PASS", icu10_gate_fail: "REJECTED",
+    icu10_final_t: "What ICU read", icu10_words_t: "Per-word confidence ([LOW] in yellow)",
+    icu10_overall: "Overall confidence", icu10_whisper: "Sound voter (Whisper)",
+    icu10_cands: "Other candidates the engine considered",
+    icu10_chunks: "Read in {n} passes of 20 s",
+    icu10_listen: "Listen — hear YOUR read",
+    icu10_rejected_t: "The engine could not read this clip",
+    icu10_failed_t: "The read failed",
+    icu10_del_media: "Delete the clip from the bucket now",
+    icu10_deleted: "Clip deleted from the bucket — logged on the job.",
+    icu10_auto_del: "The bucket copy deletes itself after you have seen this result (or within 24 hours) — the deletion is logged on the job.",
+    icu10_new: "Read another clip",
+    icu10_saved: "Saved to your reads below, with its recipe.",
+  },
+  es: { icu10_title: "LECTURA ICU EN VIVO — tu clip, el motor real",
+    icu10_d: "Elige un clip en silencio arriba (o usa el que acabas de grabar) e ICU envía el video real al motor lector en la computadora. Reporte real de vuelta — palabras, confianza por palabra, nada fingido. Costo: $0.",
+    icu10_use_rec: "Usar el clip que acabo de grabar",
+    icu10_confirm_t: "CONFIRMA — este clip exacto se lee",
+    icu10_size: "Tamaño", icu10_len: "Duración", icu10_passes: "Pases del motor",
+    icu10_passes_d: "El lector toma 20 segundos a la vez — este clip corre en {n} pase(s).",
+    icu10_privacy: "Privado: el clip va a tu propio depósito bloqueado, solo tu cuenta puede abrirlo. Se borra después de que veas el resultado (o en 24 horas) y el borrado queda registrado.",
+    icu10_send: "ENVIAR AL MOTOR", icu10_clear: "Este clip no",
+    icu10_signin: "Inicia sesión primero — la vía del motor necesita tu cuenta. No se subió nada.",
+    icu10_too_big: "Muy grande: {mb} MB. El límite es 50 MB — recorta el clip e inténtalo de nuevo. No se subió nada.",
+    icu10_too_long: "Muy largo: {s} segundos. ICU lee mejor clips cortos (hasta 120 s). No se subió nada.",
+    icu10_uploading: "Subiendo tu clip…", icu10_queued: "En cola — la computadora lo toma en segundos.",
+    icu10_reading: "El motor está leyendo…", icu10_elapsed: "transcurrido",
+    icu10_done_t: "TU LECTURA — de tu clip, ahora mismo",
+    icu10_gate: "Filtro de calidad", icu10_gate_pass: "PASA", icu10_gate_fail: "RECHAZADO",
+    icu10_final_t: "Lo que ICU leyó", icu10_words_t: "Confianza por palabra ([LOW] en amarillo)",
+    icu10_overall: "Confianza total", icu10_whisper: "Votante de sonido (Whisper)",
+    icu10_cands: "Otras candidatas que el motor consideró",
+    icu10_chunks: "Leído en {n} pases de 20 s",
+    icu10_listen: "Escuchar — oye TU lectura",
+    icu10_rejected_t: "El motor no pudo leer este clip",
+    icu10_failed_t: "La lectura falló",
+    icu10_del_media: "Borrar el clip del depósito ahora",
+    icu10_deleted: "Clip borrado del depósito — registrado en el trabajo.",
+    icu10_auto_del: "La copia del depósito se borra sola después de que veas este resultado (o en 24 horas) — el borrado queda registrado en el trabajo.",
+    icu10_new: "Leer otro clip",
+    icu10_saved: "Guardado en tus lecturas abajo, con su receta.",
+  },
+  pt: { icu10_title: "LEITURA ICU AO VIVO — seu clipe, o motor real",
+    icu10_d: "Escolha um clipe em silêncio acima (ou use o que você acabou de gravar) e o ICU envia o vídeo real ao motor leitor no computador. Relatório real de volta — palavras, confiança por palavra, nada fingido. Custo: $0.",
+    icu10_use_rec: "Usar o clipe que acabei de gravar",
+    icu10_confirm_t: "CONFIRME — este clipe exato será lido",
+    icu10_size: "Tamanho", icu10_len: "Duração", icu10_passes: "Passes do motor",
+    icu10_passes_d: "O leitor pega 20 segundos por vez — este clipe roda em {n} passe(s).",
+    icu10_privacy: "Privado: o clipe vai para o seu próprio depósito trancado, só a sua conta abre. Ele é apagado depois que você vê o resultado (ou em 24 horas) e a exclusão fica registrada.",
+    icu10_send: "ENVIAR AO MOTOR", icu10_clear: "Este clipe não",
+    icu10_signin: "Entre primeiro — a via do motor precisa da sua conta. Nada foi enviado.",
+    icu10_too_big: "Grande demais: {mb} MB. O limite é 50 MB — corte o clipe e tente de novo. Nada foi enviado.",
+    icu10_too_long: "Longo demais: {s} segundos. O ICU lê melhor clipes curtos (até 120 s). Nada foi enviado.",
+    icu10_uploading: "Enviando seu clipe…", icu10_queued: "Na fila — o computador pega em segundos.",
+    icu10_reading: "O motor está lendo…", icu10_elapsed: "decorrido",
+    icu10_done_t: "SUA LEITURA — do seu clipe, agora",
+    icu10_gate: "Portão de qualidade", icu10_gate_pass: "PASSOU", icu10_gate_fail: "REJEITADO",
+    icu10_final_t: "O que o ICU leu", icu10_words_t: "Confiança por palavra ([LOW] em amarelo)",
+    icu10_overall: "Confiança geral", icu10_whisper: "Votante de som (Whisper)",
+    icu10_cands: "Outras candidatas que o motor considerou",
+    icu10_chunks: "Lido em {n} passes de 20 s",
+    icu10_listen: "Ouvir — ouça a SUA leitura",
+    icu10_rejected_t: "O motor não conseguiu ler este clipe",
+    icu10_failed_t: "A leitura falhou",
+    icu10_del_media: "Apagar o clipe do depósito agora",
+    icu10_deleted: "Clipe apagado do depósito — registrado no trabalho.",
+    icu10_auto_del: "A cópia do depósito se apaga sozinha depois que você vê este resultado (ou em 24 horas) — a exclusão fica registrada no trabalho.",
+    icu10_new: "Ler outro clipe",
+    icu10_saved: "Salvo nas suas leituras abaixo, com a receita.",
+  },
+};
+for (const L of Object.keys(I18N_ICU10)) { if (I18N[L]) Object.assign(I18N[L], I18N_ICU10[L]); }
+
+const ICU10_BUCKET = "icu-media";
+const ICU10_MAX_BYTES = 52428800;   /* 50 MB — Supabase free-plan file cap */
+const ICU10_MAX_SECONDS = 120;      /* steer to short clips; engine chunks at 20 s */
+const ICU10_CHUNK_SECONDS = 20;     /* the engine's 500-frame pass */
+const icu10State = { file: null, name: "", size: 0, seconds: 0, url: "",
+  status: "idle", phase: "", jobId: null, mediaPath: "", report: null,
+  error: "", startedAt: 0, timer: null, tick: null, saved: false, deleted: false };
+
+function icu10Session() {
+  try { if (typeof sbSession === "function") return sbSession(); } catch { /* fall through */ }
+  return null;
+}
+function icu10Headers(json) {
+  const s = icu10Session();
+  const h = { "apikey": SB_ANON };
+  if (s && s.access_token) h["Authorization"] = "Bearer " + s.access_token;
+  if (json) h["Content-Type"] = "application/json";
+  return h;
+}
+function icu10Ext(file) {
+  const n = (file && file.name) || "";
+  const m = /\.([a-z0-9]+)$/i.exec(n);
+  if (m) return "." + m[1].toLowerCase();
+  const ty = (file && file.type) || "";
+  if (ty.includes("webm")) return ".webm";
+  if (ty.includes("quicktime")) return ".mov";
+  return ".mp4";
+}
+function icu10StopTimers() {
+  if (icu10State.timer) { clearInterval(icu10State.timer); icu10State.timer = null; }
+  if (icu10State.tick) { clearInterval(icu10State.tick); icu10State.tick = null; }
+}
+function icu10SetMedia(blob, name) {
+  if (!blob) return;
+  icu10StopTimers();
+  if (icu10State.url) { try { URL.revokeObjectURL(icu10State.url); } catch { /* already gone */ } }
+  icu10State.file = blob;
+  icu10State.name = name || blob.name || "clip.mp4";
+  icu10State.size = blob.size || 0;
+  icu10State.seconds = 0;
+  icu10State.url = URL.createObjectURL(blob);
+  icu10State.status = "armed"; icu10State.report = null; icu10State.error = "";
+  icu10State.jobId = null; icu10State.mediaPath = ""; icu10State.saved = false; icu10State.deleted = false;
+  /* duration from the media itself — the confirm card must show the
+     real length, never a guess */
+  try {
+    const v = document.createElement("video");
+    v.preload = "metadata"; v.muted = true; v.playsInline = true;
+    v.onloadedmetadata = () => { if (isFinite(v.duration)) { icu10State.seconds = v.duration; icu10Render(); } };
+    v.src = icu10State.url;
+  } catch { /* duration stays 0 — the card shows size only */ }
+  icu10Render();
+}
+/* the handoff the One-Tap Camera (and any future capture surface)
+   uses: icu10SetMedia(eng1State.blob, "camera-clip.mp4") */
+window.icu10SetMedia = icu10SetMedia;
+
+/* ---- capture: the icu2_ file picker, delegated so it survives
+   icu2Render() re-renders (which rebuild the input element) -------- */
+document.addEventListener("change", (e) => {
+  const el = e && e.target;
+  if (!el || el.id !== "icu2-file") return;
+  const f = el.files && el.files[0];
+  if (f) icu10SetMedia(f, f.name);
+});
+
+function icu10WordsHTML(words) {
+  return (words || []).map(([w, c]) => {
+    const shown = (typeof icu2ApplyDict === "function") ? icu2ApplyDict(w) : w;
+    return (typeof c === "number" && c < 0.50)
+      ? `<span class="icu2-low" title="${(c * 100).toFixed(0)}%">${esc(shown)} [LOW]</span>`
+      : `<span class="icu2-word" title="${typeof c === "number" ? (c * 100).toFixed(0) + "%" : ""}">${esc(shown)}</span>`;
+  }).join(" ");
+}
+
+function icu10ReportHTML(rep) {
+  const st = rep.stages || {};
+  const gate = st.quality_gate || {};
+  const whisper = st.whisper && st.whisper.text ? st.whisper.text : "";
+  const cands = (st.avsr && st.avsr.candidates) || [];
+  const overall = (typeof rep.overall_confidence === "number") ? Math.round(rep.overall_confidence * 100) + "%" : "—";
+  return `
+    <p class="ba-lbl">${esc(t("icu10_gate"))}: <span class="badge ${gate.passed ? "gold" : ""}">${esc(gate.passed ? t("icu10_gate_pass") : t("icu10_gate_fail"))}</span></p>
+    <h3 class="wl1-h">${esc(t("icu10_final_t"))}</h3>
+    <p class="icu10-final">${esc((typeof icu2ApplyDict === "function" ? icu2ApplyDict(rep.final || "") : (rep.final || "")))}</p>
+    <p class="meta">${esc(t("icu10_words_t"))}</p>
+    <p class="icu2-transcript">${icu10WordsHTML(rep.word_confidences)}</p>
+    <p class="meta">${esc(t("icu10_overall"))}: <strong>${esc(overall)}</strong>${rep.chunks ? " · " + esc(t("icu10_chunks").replace("{n}", String(rep.chunks.length))) : ""}</p>
+    ${whisper ? `<p class="meta">${esc(t("icu10_whisper"))}: “${esc(whisper)}”</p>` : ""}
+    ${cands.length > 1 ? `<details><summary class="hint">${esc(t("icu10_cands"))}</summary>${cands.map(c => `<p class="meta">• ${esc(c.text || "")} <span class="hint">(${esc(c.source || "")})</span></p>`).join("")}</details>` : ""}
+    <div class="row gap wrap" style="margin-top:10px">
+      <button type="button" class="btn btn-gold" id="icu10-listen">${esc(t("icu10_listen"))}</button>
+      ${icu10State.deleted ? `<span class="hint">${esc(t("icu10_deleted"))}</span>` : `<button type="button" class="btn btn-ghost" id="icu10-delmedia">${esc(t("icu10_del_media"))}</button>`}
+      <button type="button" class="btn btn-ghost" id="icu10-new">${esc(t("icu10_new"))}</button>
+    </div>
+    <p class="hint">${esc(t("icu10_saved"))}</p>
+    ${icu10State.deleted ? "" : `<p class="hint">${esc(t("icu10_auto_del"))}</p>`}`;
+}
+
+function icu10Render() {
+  const m = document.getElementById("icu10-mount");
+  if (!m) return;
+  const s = icu10State;
+  let body = "";
+  if (s.status === "idle") {
+    let recBtn = "";
+    try {
+      if (typeof eng1State !== "undefined" && eng1State && eng1State.blob) {
+        recBtn = `<div class="row gap" style="margin-top:8px"><button type="button" class="btn btn-ghost" id="icu10-userec">${esc(t("icu10_use_rec"))}</button></div>`;
+      }
+    } catch { /* no recorded clip — the button simply does not render */ }
+    body = `<p class="meta">${esc(t("icu10_d"))}</p>${recBtn}`;
+  } else if (s.status === "armed") {
+    const mb = (s.size / 1048576).toFixed(1);
+    const secs = s.seconds ? Math.round(s.seconds) : 0;
+    const passes = secs ? Math.max(1, Math.ceil(secs / ICU10_CHUNK_SECONDS)) : 1;
+    body = `
+      <h3 class="wl1-h">${esc(t("icu10_confirm_t"))}</h3>
+      <video class="icu10-preview" src="${s.url}" controls playsinline muted></video>
+      <p class="meta"><strong>${esc(s.name)}</strong> · ${esc(t("icu10_size"))}: ${mb} MB${secs ? " · " + esc(t("icu10_len")) + ": " + secs + "s" : ""} · ${esc(t("icu10_passes"))}: ${passes}</p>
+      <p class="hint">${esc(t("icu10_passes_d").replace("{n}", String(passes)))}</p>
+      <p class="hint">${esc(t("icu10_privacy"))}</p>
+      ${s.error ? `<p class="hint" style="color:#e8b93e">${esc(s.error)}</p>` : ""}
+      <div class="row gap wrap" style="margin-top:10px">
+        <button type="button" class="btn btn-gold" id="icu10-send">${esc(t("icu10_send"))}</button>
+        <button type="button" class="btn btn-ghost" id="icu10-clear">${esc(t("icu10_clear"))}</button>
+      </div>`;
+  } else if (s.status === "uploading" || s.status === "queued" || s.status === "running") {
+    const el = s.startedAt ? Math.max(0, Math.round((Date.now() - s.startedAt) / 1000)) : 0;
+    const line = s.status === "uploading" ? t("icu10_uploading")
+      : s.status === "queued" ? t("icu10_queued") : t("icu10_reading");
+    body = `<p class="meta">${esc(line)}</p>
+      <p class="meta">${esc(t("icu10_elapsed"))}: <span class="icu10-elapsed">${el}s</span>${s.phase ? " · " + esc(s.phase) : ""}</p>`;
+  } else if (s.status === "done" && s.report) {
+    body = `<h3 class="wl1-h">${esc(t("icu10_done_t"))}</h3>` + icu10ReportHTML(s.report);
+  } else if (s.status === "rejected") {
+    body = `<h3 class="wl1-h">${esc(t("icu10_rejected_t"))}</h3>
+      <p class="meta">${esc(s.error || "")}</p>
+      <div class="row gap" style="margin-top:10px"><button type="button" class="btn btn-ghost" id="icu10-new">${esc(t("icu10_new"))}</button></div>`;
+  } else if (s.status === "failed") {
+    body = `<h3 class="wl1-h">${esc(t("icu10_failed_t"))}</h3>
+      <p class="meta">${esc(s.error || "")}</p>
+      <div class="row gap" style="margin-top:10px"><button type="button" class="btn btn-ghost" id="icu10-new">${esc(t("icu10_new"))}</button></div>`;
+  }
+  m.innerHTML = `<div class="card icu2-card icu10-card">
+    <p class="ba-lbl">${esc(t("icu10_title"))} <span class="badge gold">LIVE PATH</span></p>
+    ${body}</div>`;
+  icu10Bind(m);
+}
+
+function icu10Bind(m) {
+  const q = (sel) => m.querySelector(sel);
+  const send = q("#icu10-send");
+  if (send) send.addEventListener("click", () => { icu10Send(); });
+  const clear = q("#icu10-clear");
+  if (clear) clear.addEventListener("click", () => { icu10Reset(); });
+  const nw = q("#icu10-new");
+  if (nw) nw.addEventListener("click", () => { icu10Reset(); });
+  const rec = q("#icu10-userec");
+  if (rec) rec.addEventListener("click", () => {
+    try { if (typeof eng1State !== "undefined" && eng1State.blob) icu10SetMedia(eng1State.blob, "camera-clip" + icu10Ext(eng1State.blob)); } catch { /* no clip */ }
+  });
+  const listen = q("#icu10-listen");
+  if (listen) listen.addEventListener("click", () => { icu10Listen(); });
+  const del = q("#icu10-delmedia");
+  if (del) del.addEventListener("click", () => { icu10DeleteMedia(); });
+}
+function icu10Reset() {
+  icu10StopTimers();
+  if (icu10State.url) { try { URL.revokeObjectURL(icu10State.url); } catch { /* gone */ } }
+  Object.assign(icu10State, { file: null, name: "", size: 0, seconds: 0, url: "",
+    status: "idle", phase: "", jobId: null, mediaPath: "", report: null,
+    error: "", startedAt: 0, saved: false, deleted: false });
+  icu10Render();
+}
+
+/* ---- SEND: validate → upload (private bucket, owner folder) →
+   job row → poll. Every failure lands on the card with its reason;
+   the benchmark is never shown in place of a live result. ---------- */
+async function icu10Send() {
+  const s = icu10State;
+  if (!s.file) return;
+  const sess = icu10Session();
+  if (!sess || !sess.access_token || !sess.user || !sess.user.id) {
+    s.error = t("icu10_signin");
+    icu10Render();
+    return;
+  }
+  if (s.size > ICU10_MAX_BYTES) {
+    s.error = t("icu10_too_big").replace("{mb}", (s.size / 1048576).toFixed(1));
+    icu10Render();
+    return;
+  }
+  if (s.seconds && s.seconds > ICU10_MAX_SECONDS) {
+    s.error = t("icu10_too_long").replace("{s}", String(Math.round(s.seconds)));
+    icu10Render();
+    return;
+  }
+  const uid = sess.user.id;
+  const localId = "icu10_" + Date.now().toString(36);
+  const path = uid + "/" + localId + icu10Ext(s.file);
+  s.mediaPath = path;
+  s.status = "uploading"; s.error = ""; s.startedAt = Date.now();
+  icu10Render();
+  try {
+    const upUrl = SB_URL + "/storage/v1/object/" + ICU10_BUCKET + "/" + path.split("/").map(encodeURIComponent).join("/");
+    const up = await fetch(upUrl, { method: "POST",
+      headers: { ...icu10Headers(false), "Content-Type": s.file.type || "video/mp4", "x-upsert": "false" },
+      body: s.file });
+    if (!up.ok) {
+      const d = await up.json().catch(() => ({}));
+      throw new Error(d.message || d.error || ("upload HTTP " + up.status));
+    }
+    const ins = await fetch(SB_URL + "/rest/v1/icu_jobs", { method: "POST",
+      headers: { ...icu10Headers(true), "Prefer": "return=representation" },
+      body: JSON.stringify({ owner: uid, kind: "icu2_read", mode: "lips",
+        media: { bucket: ICU10_BUCKET, path, bytes: s.size,
+                 seconds: s.seconds ? Math.round(s.seconds) : null, mime: s.file.type || "video/mp4" },
+        context: (typeof icu2Context === "function") ? icu2Context() : "",
+        engine: { enabled: true, chunk_seconds: ICU10_CHUNK_SECONDS, whisper_voter: "auto" } }) });
+    if (!ins.ok) {
+      const d = await ins.json().catch(() => ({}));
+      throw new Error(d.message || d.hint || ("job insert HTTP " + ins.status));
+    }
+    const rows = await ins.json().catch(() => []);
+    if (!rows || !rows[0] || !rows[0].id) throw new Error("job insert returned no row");
+    s.jobId = rows[0].id;
+    s.status = "queued"; s.phase = "queued";
+    icu10Render();
+    icu10StartPolling();
+  } catch (e) {
+    s.status = "failed";
+    s.error = String((e && e.message) || e);
+    icu10Render();
+  }
+}
+
+function icu10StartPolling() {
+  icu10StopTimers();
+  icu10State.tick = setInterval(() => {
+    if (["queued", "running"].includes(icu10State.status)) icu10Render();
+  }, 1000);
+  icu10State.timer = setInterval(() => { icu10PollOnce(); }, 4000);
+  icu10PollOnce();
+}
+async function icu10PollOnce() {
+  const s = icu10State;
+  if (!s.jobId) return;
+  if (Date.now() - s.startedAt > 15 * 60 * 1000) {
+    icu10StopTimers();
+    s.status = "failed"; s.error = "Timed out waiting for the engine (15 min). The job row keeps the truth — check the live log.";
+    icu10Render();
+    return;
+  }
+  try {
+    const res = await fetch(SB_URL + "/rest/v1/icu_jobs?id=eq." + encodeURIComponent(s.jobId) + "&select=*",
+      { headers: icu10Headers(false) });
+    if (!res.ok) return; /* transient — the next tick retries */
+    const rows = await res.json().catch(() => []);
+    const row = rows && rows[0];
+    if (!row) return;
+    s.phase = row.phase || row.status || "";
+    if (row.status === "queued" || row.status === "running") {
+      s.status = row.status === "running" ? "running" : "queued";
+      return;
+    }
+    icu10StopTimers();
+    if (row.status === "done") {
+      const rep = row.result && row.result.report;
+      if (!rep) { s.status = "failed"; s.error = "The job finished without a report — nothing is shown in its place."; icu10Render(); return; }
+      s.report = rep;
+      s.status = "done";
+      if (row.media_deleted_at) s.deleted = true;
+      icu10Render();
+      /* save as a REAL read, with its recipe (Recipe Lock) */
+      try {
+        if (!s.saved && typeof icu2SaveRead === "function") {
+          s.saved = true;
+          icu2SaveRead({ id: "icu10r_" + Date.now().toString(36), ts: Date.now(), kind: "live",
+            mode: "video", clip: s.mediaPath, context: row.context || "", lang: String(LANG).toUpperCase(),
+            words: rep.word_confidences || [], overall: rep.overall_confidence,
+            final: (typeof icu2ApplyDict === "function" ? icu2ApplyDict(rep.final || "") : (rep.final || "")),
+            recipe: { engine: "ICU Forensic Reader v1", gate: "PASS",
+              route: "phone → private bucket → VM poller → forensic engine", cost: 0 } });
+        }
+      } catch { /* saving is best-effort; the report is already on screen */ }
+      /* stamp result_seen_at — this is what releases the poller's
+         deletion sweep for the bucket media */
+      try {
+        await fetch(SB_URL + "/rest/v1/icu_jobs?id=eq." + encodeURIComponent(s.jobId),
+          { method: "PATCH", headers: { ...icu10Headers(true), "Prefer": "return=minimal" },
+            body: JSON.stringify({ result_seen_at: new Date().toISOString() }) });
+      } catch { /* the 24 h expiry still deletes the media */ }
+    } else if (row.status === "rejected") {
+      s.status = "rejected";
+      s.error = row.error || "quality gate rejected the clip";
+      icu10Render();
+    } else if (row.status === "failed") {
+      s.status = "failed";
+      s.error = row.error || "the engine failed without a reason";
+      icu10Render();
+    }
+  } catch { /* transient network — the next tick retries */ }
+}
+
+/* ---- Listen speaks the LIVE result (never the benchmark), in
+   sentence chunks under the TTS call cap -------------------------- */
+function icu10Listen() {
+  const rep = icu10State.report;
+  if (!rep || !rep.final) return;
+  const text = (typeof icu2ApplyDict === "function") ? icu2ApplyDict(rep.final) : rep.final;
+  const parts = [];
+  let cur = "";
+  for (const sent of String(text).split(/(?<=[.!?])\s+/)) {
+    if ((cur + " " + sent).length > 700 && cur) { parts.push(cur); cur = sent; }
+    else cur = cur ? cur + " " + sent : sent;
+  }
+  if (cur) parts.push(cur);
+  const speakNext = (i) => {
+    if (i >= parts.length) return;
+    try { ezSpeak(parts[i], () => speakNext(i + 1)); } catch { /* voice is a bonus */ }
+  };
+  speakNext(0);
+}
+
+/* ---- owner delete: bucket object gone NOW, logged on the row ----- */
+async function icu10DeleteMedia() {
+  const s = icu10State;
+  if (!s.mediaPath || s.deleted) return;
+  try {
+    const res = await fetch(SB_URL + "/storage/v1/object/" + ICU10_BUCKET, { method: "DELETE",
+      headers: icu10Headers(true), body: JSON.stringify({ prefixes: [s.mediaPath] }) });
+    if (!res.ok) throw new Error("delete HTTP " + res.status);
+    s.deleted = true;
+    if (s.jobId) {
+      const stamp = new Date().toISOString();
+      await fetch(SB_URL + "/rest/v1/icu_jobs?id=eq." + encodeURIComponent(s.jobId),
+        { method: "PATCH", headers: { ...icu10Headers(true), "Prefer": "return=minimal" },
+          body: JSON.stringify({ media_deleted_at: stamp,
+            deletion_log: stamp + " — bucket media " + s.mediaPath + " deleted by the owner from the app; the VM copy was deleted at read time; engine temp files were deleted by the handler." }) })
+        .catch(() => { /* the object is gone; the sweep reconciles the row */ });
+    }
+    icu10Render();
+  } catch (e) {
+    s.error = String((e && e.message) || e);
+    icu10Render();
+  }
+}
+
+/* first render + keep the card in step when icu2_ re-renders the
+   screen (language switches rebuild #icu2-mount; #icu10-mount is its
+   sibling and survives — this just refreshes its language) */
+try {
+  const host = document.getElementById("icu2-mount");
+  if (host && typeof MutationObserver !== "undefined") {
+    let pending = false;
+    new MutationObserver(() => {
+      if (pending) return; pending = true;
+      setTimeout(() => { pending = false; icu10Render(); }, 60);
+    }).observe(host, { childList: true });
+  }
+} catch { /* the card still renders on every state change */ }
+icu10Render();
+
+window.icu10State = icu10State;
+window.icu10Render = icu10Render;
+window.icu10Send = icu10Send;
+window.icu10SetMedia = icu10SetMedia;
