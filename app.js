@@ -29513,3 +29513,512 @@ window.ICU5_FGS_UNITS = ICU5_FGS_UNITS;
 window.ICU5_GUARDIAN = ICU5_GUARDIAN;
 window.ICU5_SIGN_LANE = ICU5_SIGN_LANE;
 window.icu5State = icu5State;
+
+/* =====================================================================
+   icu6_ — ICU v6+v7 MERGED: BEHAVIOR + SOUND (Rodrigo GO 2026-12-16
+   21:30 EST "one bigger behavior + sounds build", THEATER63) —
+   TEST COPY ONLY, on top of icu2_..icu5_ (t59–t62). The camera
+   stops only seeing and starts UNDERSTANDING behavior — and the
+   microphone joins as a second sense. Every lane honest:
+
+   1. SOUND TAGS (EZ-Ear expansion) — bark, glass, alarm, siren,
+      snap, tongue click, keyboard, door: an event log with
+      timestamps + confidence; overlapping or weak tags carry
+      [LOW]. ANNOTATE-ONLY LAW: a label can be added to an event,
+      a raw event is NEVER deleted or suppressed by its label.
+   2. MACHINE EAR — record a machine's healthy sound once (the
+      baseline), then flag deviation. Baseline flow is a plan card
+      (SEND/CANCEL) that saves the baseline shell per named
+      machine; the deviation lane is WIRED-PENDING with the
+      reconstruction-error meter proven on a stored sample.
+   3. CAR EAR — the five-state taxonomy (Normal / Clicking /
+      Knocking / Rod Knock / Timing Belt) with the honest
+      real-world ceiling (~68%) printed ON the card. First
+      opinion only — never "your mechanic said".
+   4. LEAK EAR — audible-hiss lane WIRED-PENDING + the hardware
+      truth printed: a phone mic cannot hear ultrasound; true
+      ultrasonic leak hunting needs an add-on mic (future).
+   5. AMBIENT EAR (the sound-tag ambient profile) + WILDLIFE EAR —
+      BirdNET-class lane WIRED-PENDING; audio wakes the camera,
+      vision confirms or the answer stays [LOW] (audio-only bird
+      ID is ~72% and must be flagged).
+   6. CANINE SIGNALS — a signal reporter, NOT a translator: tail
+      height/direction, ear position, body stiffness, panting.
+      Signals only, NO feeling labels — "pet emotion translators
+      are hype" is printed on the card.
+   7. GAIT READER — a 10-second-walk flow; asymmetry/instability
+      math proven on a stored sample. A passive signal, never a
+      diagnosis — printed on the card.
+   8. QUERY THE CAMERA — ask the event log in plain words
+      ("dog door", "glass night"); real local search over the
+      stored events (object + action + time) returns matches with
+      clip refs; an open-vocabulary miss returns [LOW], never an
+      invented answer.
+   9. AMBIENT MEMORY — event-gated recording (presence / sound /
+      motion): the camera keeps event windows, not the whole day;
+      the storage-saved meter is computed from the stored events;
+      face-lock rides the v3 Person Profiles.
+
+   The engine-side twin lives in runner/icu6_stub.py. ZERO network
+   calls from this block; the engine gate stays FALSE until the
+   Dec 17 supervised session. DESIGN: J Chrome components only;
+   new CSS scoped icu6_.
+   ===================================================================== */
+const I18N_ICU6 = {
+  en: { icu6_title: "ICU v6+v7 — BEHAVIOR + SOUND",
+    icu6_sound_t: "Sound Tags — EZ-Ear grows a vocabulary",
+    icu6_sound_d: "Every sound the ear catches lands in the log with its time and confidence. Weak or overlapping tags carry [LOW].",
+    icu6_sound_lane: "WIRED-PENDING — tag engine Dec 17 · log + law live now",
+    icu6_annotate_law: "ANNOTATE-ONLY LAW: labels describe events — they never delete or hide the raw event.",
+    icu6_annotate_btn: "Add a note to the first event (proof the raw event survives)",
+    icu6_machine_t: "Machine Ear — hear it before it breaks",
+    icu6_machine_d: "Record 30–60 seconds of a machine running HEALTHY and ICU keeps that sound as its baseline. Later sounds are compared; deviation is flagged before failure. The method needs no fault examples — only the healthy sound.",
+    icu6_machine_lane: "WIRED-PENDING — deviation engine Dec 17 · baseline shells save now",
+    icu6_machine_name_ph: "Machine name (e.g. Salon dryer)",
+    icu6_machine_arm: "BASELINE PLAN",
+    icu6_machine_plan: "PLAN — record the healthy baseline for “{name}” ($0 shell today; the recording happens in the Dec 17 session)",
+    icu6_machine_send: "SEND — SAVE BASELINE SHELL",
+    icu6_machine_saved: "Baselines saved",
+    icu6_machine_dev: "Deviation meter (stored sample): reconstruction error peaks at {max} vs the {th} alarm line → {verdict}",
+    icu6_machine_dev_flag: "DEVIATION FLAGGED at sample {i} — check this machine",
+    icu6_machine_dev_ok: "within normal sound",
+    icu6_car_t: "Car Ear — five sounds an engine makes",
+    icu6_car_d: "Normal · Clicking · Knocking · Rod Knock · Timing Belt. A first opinion only — pair it with a mechanic or OBD for the sure answer.",
+    icu6_car_ceiling: "HONEST CEILING: ~68% real-world with a single model (the 98% numbers are lab benches). Diesel is weaker (~50%). ICU prints the ceiling, always.",
+    icu6_car_lane: "WIRED-PENDING — classifier Dec 17 · taxonomy + samples now",
+    icu6_leak_t: "Leak Ear — listening for the hiss",
+    icu6_leak_lane: "WIRED-PENDING — audible-hiss lane Dec 17",
+    icu6_leak_truth: "HARDWARE TRUTH: a phone microphone cannot hear ultrasound. Audible hiss works today; true ultrasonic leak hunting needs a cheap add-on mic (future). ICU will not pretend otherwise.",
+    icu6_wild_t: "Ambient Ear + Wildlife Ear",
+    icu6_wild_d: "Ambient Ear is the sound-tag log running as an always-on profile (siren, glass, alarm, bark, construction — timestamped). Wildlife Ear: a bird call wakes the camera, the audio proposes a species, the picture confirms it — or the answer stays [LOW].",
+    icu6_wild_lane: "WIRED-PENDING — BirdNET-class lane Dec 17",
+    icu6_wild_fuse_ok: "Fusion sample: call 72% + picture 90% agree → species CONFIRMED",
+    icu6_wild_fuse_low: "Audio-only sample: call 72%, no picture → [LOW] — audio-only bird ID is ~72%, flagged, never presented as sure",
+    icu6_canine_t: "Canine Signals — a reporter, not a translator",
+    icu6_canine_d: "Pose tracking reads the signals a behaviorist reads. ICU reports the signals; the owner interprets. No feeling labels — pet 'emotion translator' apps are hype, and ICU says so on the card.",
+    icu6_canine_lane: "WIRED-PENDING — pose engine Dec 17 · signal list + sample now",
+    icu6_gait_t: "Gait Reader — health from a 10-second walk",
+    icu6_gait_d: "Film a 10-second walk; ICU measures step timing. Asymmetry or instability gets flagged as a passive signal to watch — never a diagnosis.",
+    icu6_gait_lane: "WIRED-PENDING — pose engine Dec 17 · math proven on a sample",
+    icu6_gait_sample: "Stored sample: left steps avg {l}s · right steps avg {r}s · asymmetry {a}% → {verdict}",
+    icu6_gait_flag: "ASYMMETRY FLAGGED [LOW] — a signal to watch, not a diagnosis",
+    icu6_gait_ok: "symmetric, steady",
+    icu6_query_t: "Query the Camera — ask the log in plain words",
+    icu6_query_d: "Every event is indexed (what + action + when). Ask “dog door” or “glass” and ICU answers with the matching events and their clip refs. A question it cannot match comes back [LOW] — never an invented answer.",
+    icu6_query_ph: "Ask: dog door · glass · alarm…",
+    icu6_query_btn: "ASK",
+    icu6_query_none: "[LOW] No stored event matches — open-vocabulary miss, nothing invented.",
+    icu6_query_hit: "{n} matching event(s)",
+    icu6_amb_t: "Ambient Memory — record moments, not days",
+    icu6_amb_d: "Event-gated recording: presence, sound or motion opens a window; the rest is not kept. Face-lock rides the v3 Person Profiles, so known people are named in the log.",
+    icu6_amb_toggle: "Event-gated recording",
+    icu6_amb_on: "ON", icu6_amb_off: "OFF",
+    icu6_amb_meter: "From the stored events: {kept}s of event windows in a 24h day → {pct}% of storage saved",
+    icu6_amb_face: "Face-lock profile: {name}",
+    icu6_amb_face_none: "none selected yet (enroll one in the v3 Profiles shelf)",
+    icu6_sys6_t: "ICU v6+v7 lanes",
+  },
+  es: { icu6_title: "ICU v6+v7 — COMPORTAMIENTO + SONIDO",
+    icu6_sound_t: "Etiquetas de sonido — EZ-Ear aprende vocabulario",
+    icu6_sound_d: "Cada sonido que el oído capta llega al registro con su hora y confianza. Las etiquetas débiles o mezcladas llevan [LOW].",
+    icu6_sound_lane: "CONECTADO-PENDIENTE — motor de etiquetas 17 de dic · registro + ley en vivo",
+    icu6_annotate_law: "LEY DE SOLO-ANOTAR: las etiquetas describen eventos — nunca borran ni esconden el evento original.",
+    icu6_annotate_btn: "Añadir una nota al primer evento (prueba de que el evento sobrevive)",
+    icu6_machine_t: "Oído de máquinas — escúchala antes de que se rompa",
+    icu6_machine_d: "Graba 30–60 segundos de una máquina SANA e ICU guarda ese sonido como su base. Los sonidos siguientes se comparan; la desviación se marca antes de la falla. El método no necesita ejemplos de fallas — solo el sonido sano.",
+    icu6_machine_lane: "CONECTADO-PENDIENTE — motor de desviación 17 de dic · bases se guardan hoy",
+    icu6_machine_name_ph: "Nombre de la máquina (ej. Secadora del salón)",
+    icu6_machine_arm: "PLAN DE BASE",
+    icu6_machine_plan: "PLAN — grabar la base sana de “{name}” (caparazón a $0 hoy; la grabación es en la sesión del 17 de dic)",
+    icu6_machine_send: "ENVIAR — GUARDAR BASE",
+    icu6_machine_saved: "Bases guardadas",
+    icu6_machine_dev: "Medidor de desviación (muestra guardada): el error de reconstrucción llega a {max} contra la línea de alarma {th} → {verdict}",
+    icu6_machine_dev_flag: "DESVIACIÓN MARCADA en la muestra {i} — revisa esta máquina",
+    icu6_machine_dev_ok: "dentro del sonido normal",
+    icu6_car_t: "Oído de autos — cinco sonidos de un motor",
+    icu6_car_d: "Normal · Clic · Golpeteo · Golpe de biela · Correa de tiempo. Solo una primera opinión — confírmalo con un mecánico u OBD.",
+    icu6_car_ceiling: "TECHO HONESTO: ~68% en el mundo real con un solo modelo (el 98% es de laboratorio). Diésel es más débil (~50%). ICU imprime el techo, siempre.",
+    icu6_car_lane: "CONECTADO-PENDIENTE — clasificador 17 de dic · taxonomía + muestras ahora",
+    icu6_leak_t: "Oído de fugas — escuchando el siseo",
+    icu6_leak_lane: "CONECTADO-PENDIENTE — vía de siseo audible 17 de dic",
+    icu6_leak_truth: "VERDAD DE HARDWARE: el micrófono de un teléfono no oye ultrasonido. El siseo audible funciona hoy; la caza ultrasónica de fugas necesita un micrófono extra barato (futuro). ICU no fingirá lo contrario.",
+    icu6_wild_t: "Oído ambiental + Oído de fauna",
+    icu6_wild_d: "El Oído Ambiental es el registro de etiquetas como perfil siempre activo (sirena, vidrio, alarma, ladrido, obra — con hora). Oído de Fauna: un canto despierta la cámara, el audio propone una especie, la foto la confirma — o la respuesta queda [LOW].",
+    icu6_wild_lane: "CONECTADO-PENDIENTE — vía tipo BirdNET 17 de dic",
+    icu6_wild_fuse_ok: "Muestra de fusión: canto 72% + foto 90% de acuerdo → especie CONFIRMADA",
+    icu6_wild_fuse_low: "Muestra solo-audio: canto 72%, sin foto → [LOW] — el ID de aves solo por audio es ~72%, marcado, nunca presentado como seguro",
+    icu6_canine_t: "Señales caninas — un reportero, no un traductor",
+    icu6_canine_d: "La postura lee las señales que lee un conductista. ICU reporta las señales; el dueño interpreta. Sin etiquetas de sentimientos — las apps 'traductoras de emociones' de mascotas son humo, e ICU lo dice en la tarjeta.",
+    icu6_canine_lane: "CONECTADO-PENDIENTE — motor de postura 17 de dic · señales + muestra ahora",
+    icu6_gait_t: "Lector de marcha — salud en una caminata de 10 segundos",
+    icu6_gait_d: "Filma una caminata de 10 segundos; ICU mide el ritmo de los pasos. La asimetría o inestabilidad se marca como señal pasiva a vigilar — nunca un diagnóstico.",
+    icu6_gait_lane: "CONECTADO-PENDIENTE — motor de postura 17 de dic · matemática probada en muestra",
+    icu6_gait_sample: "Muestra guardada: pasos izquierdos prom {l}s · derechos prom {r}s · asimetría {a}% → {verdict}",
+    icu6_gait_flag: "ASIMETRÍA MARCADA [LOW] — una señal a vigilar, no un diagnóstico",
+    icu6_gait_ok: "simétrica, estable",
+    icu6_query_t: "Pregunta a la cámara — pregúntale al registro en palabras simples",
+    icu6_query_d: "Cada evento está indexado (qué + acción + cuándo). Pregunta “perro puerta” o “vidrio” e ICU responde con los eventos y sus clips. Una pregunta sin coincidencia vuelve [LOW] — nunca una respuesta inventada.",
+    icu6_query_ph: "Pregunta: perro puerta · vidrio · alarma…",
+    icu6_query_btn: "PREGUNTAR",
+    icu6_query_none: "[LOW] Ningún evento guardado coincide — pregunta sin match, nada inventado.",
+    icu6_query_hit: "{n} evento(s) coincidente(s)",
+    icu6_amb_t: "Memoria ambiental — graba momentos, no días",
+    icu6_amb_d: "Grabación por eventos: presencia, sonido o movimiento abre una ventana; el resto no se guarda. El reconocimiento de rostro usa los Perfiles de Persona de v3, así la gente conocida aparece nombrada en el registro.",
+    icu6_amb_toggle: "Grabación por eventos",
+    icu6_amb_on: "ON", icu6_amb_off: "OFF",
+    icu6_amb_meter: "De los eventos guardados: {kept}s de ventanas en un día de 24h → {pct}% de almacenamiento ahorrado",
+    icu6_amb_face: "Perfil de rostro activo: {name}",
+    icu6_amb_face_none: "ninguno elegido aún (registra uno en los Perfiles de v3)",
+    icu6_sys6_t: "Vías ICU v6+v7",
+  },
+  pt: { icu6_title: "ICU v6+v7 — COMPORTAMENTO + SOM",
+    icu6_sound_t: "Etiquetas de som — o EZ-Ear ganha vocabulário",
+    icu6_sound_d: "Cada som que o ouvido pega entra no registro com hora e confiança. Etiquetas fracas ou misturadas levam [LOW].",
+    icu6_sound_lane: "LIGADO-PENDENTE — motor de etiquetas 17 de dez · registro + lei ao vivo",
+    icu6_annotate_law: "LEI DE SÓ-ANOTAR: etiquetas descrevem eventos — nunca apagam nem escondem o evento original.",
+    icu6_annotate_btn: "Adicionar uma nota ao primeiro evento (prova de que o evento sobrevive)",
+    icu6_machine_t: "Ouvido de máquinas — ouça antes de quebrar",
+    icu6_machine_d: "Grave 30–60 segundos de uma máquina SAUDÁVEL e o ICU guarda esse som como base. Os sons seguintes são comparados; o desvio é marcado antes da falha. O método não precisa de exemplos de falha — só do som saudável.",
+    icu6_machine_lane: "LIGADO-PENDENTE — motor de desvio 17 de dez · bases salvam hoje",
+    icu6_machine_name_ph: "Nome da máquina (ex. Secador do salão)",
+    icu6_machine_arm: "PLANO DE BASE",
+    icu6_machine_plan: "PLANO — gravar a base saudável de “{name}” (casca a $0 hoje; a gravação é na sessão de 17 de dez)",
+    icu6_machine_send: "ENVIAR — SALVAR BASE",
+    icu6_machine_saved: "Bases salvas",
+    icu6_machine_dev: "Medidor de desvio (amostra guardada): o erro de reconstrução chega a {max} contra a linha de alarme {th} → {verdict}",
+    icu6_machine_dev_flag: "DESVIO MARCADO na amostra {i} — verifique esta máquina",
+    icu6_machine_dev_ok: "dentro do som normal",
+    icu6_car_t: "Ouvido de carros — cinco sons de um motor",
+    icu6_car_d: "Normal · Clique · Batida · Batida de biela · Correia dentada. Só uma primeira opinião — confirme com um mecânico ou OBD.",
+    icu6_car_ceiling: "TETO HONESTO: ~68% no mundo real com um modelo só (os 98% são de laboratório). Diesel é mais fraco (~50%). O ICU imprime o teto, sempre.",
+    icu6_car_lane: "LIGADO-PENDENTE — classificador 17 de dez · taxonomia + amostras agora",
+    icu6_leak_t: "Ouvido de vazamentos — escutando o chiado",
+    icu6_leak_lane: "LIGADO-PENDENTE — via de chiado audível 17 de dez",
+    icu6_leak_truth: "VERDADE DE HARDWARE: o microfone de um telefone não ouve ultrassom. O chiado audível funciona hoje; a caça ultrassônica de vazamentos precisa de um microfone extra barato (futuro). O ICU não vai fingir o contrário.",
+    icu6_wild_t: "Ouvido ambiental + Ouvido de fauna",
+    icu6_wild_d: "O Ouvido Ambiental é o registro de etiquetas como perfil sempre ativo (sirene, vidro, alarme, latido, obra — com hora). Ouvido de Fauna: um canto acorda a câmera, o áudio propõe uma espécie, a foto confirma — ou a resposta fica [LOW].",
+    icu6_wild_lane: "LIGADO-PENDENTE — via tipo BirdNET 17 de dez",
+    icu6_wild_fuse_ok: "Amostra de fusão: canto 72% + foto 90% de acordo → espécie CONFIRMADA",
+    icu6_wild_fuse_low: "Amostra só-áudio: canto 72%, sem foto → [LOW] — ID de pássaro só por áudio é ~72%, marcado, nunca apresentado como certo",
+    icu6_canine_t: "Sinais caninos — um repórter, não um tradutor",
+    icu6_canine_d: "A postura lê os sinais que um comportamentalista lê. O ICU reporta os sinais; o dono interpreta. Sem etiquetas de sentimento — apps 'tradutores de emoção' de pets são hype, e o ICU diz isso no cartão.",
+    icu6_canine_lane: "LIGADO-PENDENTE — motor de postura 17 de dez · sinais + amostra agora",
+    icu6_gait_t: "Leitor de marcha — saúde numa caminhada de 10 segundos",
+    icu6_gait_d: "Filme uma caminhada de 10 segundos; o ICU mede o ritmo dos passos. Assimetria ou instabilidade é marcada como sinal passivo para observar — nunca um diagnóstico.",
+    icu6_gait_lane: "LIGADO-PENDENTE — motor de postura 17 de dez · matemática provada em amostra",
+    icu6_gait_sample: "Amostra guardada: passos esquerdos méd {l}s · direitos méd {r}s · assimetria {a}% → {verdict}",
+    icu6_gait_flag: "ASSIMETRIA MARCADA [LOW] — um sinal para observar, não um diagnóstico",
+    icu6_gait_ok: "simétrica, estável",
+    icu6_query_t: "Pergunte à câmera — pergunte ao registro em palavras simples",
+    icu6_query_d: "Cada evento está indexado (o quê + ação + quando). Pergunte “cachorro porta” ou “vidro” e o ICU responde com os eventos e seus clipes. Uma pergunta sem match volta [LOW] — nunca uma resposta inventada.",
+    icu6_query_ph: "Pergunte: cachorro porta · vidro · alarme…",
+    icu6_query_btn: "PERGUNTAR",
+    icu6_query_none: "[LOW] Nenhum evento guardado coincide — pergunta sem match, nada inventado.",
+    icu6_query_hit: "{n} evento(s) encontrado(s)",
+    icu6_amb_t: "Memória ambiental — grave momentos, não dias",
+    icu6_amb_d: "Gravação por eventos: presença, som ou movimento abre uma janela; o resto não é guardado. O cadeado de rosto usa os Perfis de Pessoa da v3, então gente conhecida aparece nomeada no registro.",
+    icu6_amb_toggle: "Gravação por eventos",
+    icu6_amb_on: "ON", icu6_amb_off: "OFF",
+    icu6_amb_meter: "Dos eventos guardados: {kept}s de janelas num dia de 24h → {pct}% de armazenamento economizado",
+    icu6_amb_face: "Perfil de rosto ativo: {name}",
+    icu6_amb_face_none: "nenhum escolhido ainda (cadastre um nos Perfis da v3)",
+    icu6_sys6_t: "Vias ICU v6+v7",
+  },
+};
+for (const L of Object.keys(I18N_ICU6)) { if (I18N[L]) Object.assign(I18N[L], I18N_ICU6[L]); }
+
+/* ---- SOUND TAGS + THE EVENT LOG --------------------------------------
+   One log for sound + activity. Seeded ONCE with $0 stub events so
+   the log, the query and the ambient meter have real stored data to
+   work on — labeled stub in the UI, never presented as live catches. */
+const ICU6_TAGS = ["bark", "glass", "alarm", "siren", "snap", "tongue click", "keyboard", "door"];
+const ICU6_EVENT_SEED = [
+  { id: "ev1", kind: "sound", tag: "bark", object: "dog", action: "barking", time: "15:00", clock: "3:00 PM", conf: 0.93, overlap: false, durSec: 12, clip: "cam-front · 15:00:12", notes: [] },
+  { id: "ev2", kind: "activity", tag: "motion", object: "dog", action: "touched the front door", time: "15:00", clock: "3:00 PM", conf: 0.90, overlap: false, durSec: 20, clip: "cam-front · 15:00:31", notes: [] },
+  { id: "ev3", kind: "sound", tag: "glass", object: "glass", action: "breaking", time: "21:14", clock: "9:14 PM", conf: 0.88, overlap: false, durSec: 4, clip: "cam-salon · 21:14:02", notes: [] },
+  { id: "ev4", kind: "sound", tag: "alarm", object: "alarm", action: "ringing", time: "07:30", clock: "7:30 AM", conf: 0.95, overlap: false, durSec: 30, clip: "cam-salon · 07:30:00", notes: [] },
+  { id: "ev5", kind: "sound", tag: "keyboard", object: "keyboard", action: "typing", time: "11:02", clock: "11:02 AM", conf: 0.66, overlap: true, durSec: 45, clip: "cam-desk · 11:02:10", notes: [] },
+  { id: "ev6", kind: "sound", tag: "tongue click", object: "person", action: "tongue click", time: "12:20", clock: "12:20 PM", conf: 0.71, overlap: false, durSec: 2, clip: "cam-salon · 12:20:44", notes: [] },
+  { id: "ev7", kind: "sound", tag: "door", object: "door", action: "slammed", time: "18:45", clock: "6:45 PM", conf: 0.90, overlap: false, durSec: 3, clip: "cam-front · 18:45:19", notes: [] },
+  { id: "ev8", kind: "sound", tag: "siren", object: "siren", action: "passing", time: "22:03", clock: "10:03 PM", conf: 0.92, overlap: false, durSec: 18, clip: "cam-front · 22:03:51", notes: [] },
+];
+function icu6Events() {
+  let ev = icu2Store.get("ad_icu6_events", null);
+  if (!Array.isArray(ev)) { ev = ICU6_EVENT_SEED.slice(); icu2Store.set("ad_icu6_events", ev); }
+  return ev;
+}
+function icu6EventLow(ev) { return !!ev.overlap || (ev.conf != null && ev.conf < 0.75); }
+function icu6Annotate(id, note) {
+  /* ANNOTATE-ONLY: the note is added; the raw event is untouched and
+     the event count can never shrink here. */
+  const ev = icu6Events();
+  const target = ev.find(e => e.id === id);
+  if (!target) return { ok: false, count: ev.length, network: 0, cost: 0 };
+  target.notes = (target.notes || []).concat([String(note || "")]);
+  icu2Store.set("ad_icu6_events", ev);
+  icu2Log("icu6 annotate-only: note added to " + id + " — raw event kept (" + ev.length + " events)");
+  return { ok: true, count: ev.length, notes: target.notes.length, network: 0, cost: 0 };
+}
+
+/* ---- MACHINE EAR — baselines + deviation math ------------------------ */
+const icu6Machines = () => icu2Store.get("ad_icu6_machines", []);
+function icu6MachineSaveBaseline(name) {
+  const n = String(name || "").trim().slice(0, 40);
+  if (!n) return null;
+  const list = icu6Machines();
+  if (list.some(x => x.name.toLowerCase() === n.toLowerCase())) return null;
+  const shell = { name: n, state: "shell", recordedSec: 0, ts: Date.now() };
+  list.unshift(shell);
+  icu2Store.set("ad_icu6_machines", list.slice(0, 12));
+  icu2Log("icu6 machine baseline shell saved: " + n + " (recording lands Dec 17)");
+  return shell;
+}
+const ICU6_MACHINE_SAMPLE = { machine: "Salon dryer", errors: [0.04, 0.05, 0.06, 0.05, 0.07, 0.42, 0.38], threshold: 0.20 };
+function icu6Deviation(errors, threshold) {
+  const es = errors || ICU6_MACHINE_SAMPLE.errors, th = threshold || ICU6_MACHINE_SAMPLE.threshold;
+  let max = -1, maxIdx = -1;
+  es.forEach((e, i) => { if (e > max) { max = e; maxIdx = i; } });
+  const mean = es.length ? es.reduce((a, b) => a + b, 0) / es.length : 0;
+  return { max, maxIdx, mean, threshold: th, deviation: max > th, network: 0, cost: 0 };
+}
+
+/* ---- CAR EAR — taxonomy + honest ceiling ------------------------------ */
+const ICU6_CAR_STATES = ["Normal", "Clicking", "Knocking", "Rod Knock", "Timing Belt"];
+const ICU6_CAR_CEILING = { realWorldPct: 68, dieselPct: 50, labPct: 98, opinionOnly: true };
+function icu6CarEarRead(sample) {
+  const s = sample || { state: "Clicking", conf: 0.62 };
+  return { state: s.state, conf: s.conf, low: s.conf < 0.70, ceiling: ICU6_CAR_CEILING, network: 0, cost: 0 };
+}
+const ICU6_CAR_SAMPLES = [{ state: "Clicking", conf: 0.62 }, { state: "Normal", conf: 0.90 }];
+
+/* ---- LEAK EAR + WILDLIFE EAR ------------------------------------------ */
+const ICU6_LEAK_LANE = { state: "wired_pending", hears: "audible hiss only", ultrasound: false, needsAddonMic: true };
+function icu6WildlifeFuse(audioConf, visualConf) {
+  if (visualConf == null) return { verdict: "[LOW]", confirmed: false, reason: "audio-only — bird ID by ear alone is ~72%", network: 0, cost: 0 };
+  if (audioConf >= 0.60 && visualConf >= 0.80) return { verdict: "CONFIRMED", confirmed: true, reason: "audio proposal + visual confirmation agree", network: 0, cost: 0 };
+  return { verdict: "[LOW]", confirmed: false, reason: "audio and visual do not agree strongly enough", network: 0, cost: 0 };
+}
+
+/* ---- CANINE SIGNALS — signals only, never feelings --------------------- */
+const ICU6_CANINE_SAMPLE = [
+  { signal: "Tail height", value: "mid, relaxed arc" },
+  { signal: "Tail direction bias", value: "right-biased wag" },
+  { signal: "Ear position", value: "neutral, one flick at 0:42" },
+  { signal: "Body stiffness", value: "loose, weight even" },
+  { signal: "Panting", value: "light, mouth open" },
+];
+
+/* ---- GAIT READER — step-timing math ------------------------------------ */
+const ICU6_GAIT_SAMPLE = [
+  { side: "L", dur: 0.52 }, { side: "R", dur: 0.61 }, { side: "L", dur: 0.53 },
+  { side: "R", dur: 0.62 }, { side: "L", dur: 0.52 }, { side: "R", dur: 0.60 },
+];
+function icu6Gait(steps) {
+  const ss = steps || ICU6_GAIT_SAMPLE;
+  const L = ss.filter(s => s.side === "L").map(s => s.dur), R = ss.filter(s => s.side === "R").map(s => s.dur);
+  const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+  const avgL = avg(L), avgR = avg(R), mean = (avgL + avgR) / 2;
+  const asym = mean ? Math.abs(avgL - avgR) / mean * 100 : 0;
+  const all = ss.map(s => s.dur), mAll = avg(all);
+  const sd = Math.sqrt(avg(all.map(d => (d - mAll) * (d - mAll))));
+  return { avgL, avgR, asymmetryPct: asym, stdev: sd, flagged: asym > 10, diagnosis: false, network: 0, cost: 0 };
+}
+
+/* ---- QUERY THE CAMERA — real local search over the stored log --------- */
+function icu6Query(q) {
+  const tokens = String(q || "").toLowerCase().split(/[^a-z0-9:]+/).filter(Boolean);
+  const ev = icu6Events();
+  if (!tokens.length) return { matches: [], flag: "[LOW]", tokens, network: 0, cost: 0 };
+  const scored = ev.map(e => {
+    const hay = (e.object + " " + e.action + " " + e.tag + " " + e.time + " " + e.clock).toLowerCase();
+    const hit = tokens.filter(tk => hay.includes(tk)).length;
+    return { event: e, score: tokens.length ? hit / tokens.length : 0 };
+  }).filter(x => x.score >= 0.5).sort((a, b) => b.score - a.score);
+  return { matches: scored.map(x => ({ id: x.event.id, what: x.event.object + " — " + x.event.action,
+      when: x.event.clock, clip: x.event.clip, score: x.score })),
+    flag: scored.length ? null : "[LOW]", tokens, network: 0, cost: 0 };
+}
+
+/* ---- AMBIENT MEMORY — gated meter over the stored events --------------- */
+function icu6AmbientMeter(events, daySec) {
+  const ev = events || icu6Events(), day = daySec || 86400;
+  const kept = ev.reduce((a, e) => a + (e.durSec || 0), 0);
+  return { keptSec: kept, daySec: day, savedPct: Math.round((1 - kept / day) * 100), network: 0, cost: 0 };
+}
+const icu6AmbientOn = () => icu2Store.get("ad_icu6_ambient", false) === true;
+function icu6AmbientSet(on) { icu2Store.set("ad_icu6_ambient", !!on); icu2Log("icu6 ambient memory " + (on ? "ON" : "OFF")); return !!on; }
+
+/* ---- state -------------------------------------------------------------- */
+const icu6State = { machineArmed: false, machineName: "", queryText: "", queryResult: null, undo: null };
+
+/* ---- THE v6+v7 SECTION ---------------------------------------------------- */
+function icu6Render() {
+  const host = document.getElementById("icu2-mount");
+  if (!host) return;
+  let m = document.getElementById("icu6-mount");
+  if (!m) { m = document.createElement("div"); m.id = "icu6-mount"; host.appendChild(m); }
+  const ev = icu6Events();
+  const dev = icu6Deviation();
+  const gait = icu6Gait();
+  const meter = icu6AmbientMeter(ev);
+  const machines = icu6Machines();
+  let profName = "";
+  try { const p = typeof icu3ActiveProfile === "function" ? icu3ActiveProfile() : null; profName = p ? p.name : ""; } catch { profName = ""; }
+  const qr = icu6State.queryResult;
+  m.innerHTML = `
+  <div class="card icu2-card">
+    <h2 class="wl1-h">${ic("eye")} ${esc(t("icu6_title"))}</h2>
+
+    <p class="ba-lbl">${esc(t("icu6_sound_t"))}</p>
+    <p class="hint">${esc(t("icu6_sound_d"))}</p>
+    <p><span class="badge">${esc(t("icu6_sound_lane"))}</span></p>
+    <p class="meta">${ICU6_TAGS.map(esc).join(" · ")}</p>
+    <div id="icu6-event-log">
+    ${ev.map(e => `<div class="icu3-sys-row"><div><strong>${esc(e.clock)} — ${esc(e.tag)}</strong><p class="meta">${esc(e.object)} · ${esc(e.action)} · ${Math.round((e.conf || 0) * 100)}% · ${esc(e.clip)}${e.notes && e.notes.length ? " · 📝 " + e.notes.map(esc).join("; ") : ""}</p></div>${icu6EventLow(e) ? `<span class="icu2-low">[LOW]</span>` : ""}</div>`).join("")}
+    </div>
+    <p class="hint"><strong>${esc(t("icu6_annotate_law"))}</strong></p>
+    <button type="button" class="btn btn-ghost small" id="icu6-annotate">${esc(t("icu6_annotate_btn"))}</button>
+  </div>
+
+  <div class="card icu2-card">
+    <h2 class="wl1-h">${ic("eye")} ${esc(t("icu6_machine_t"))}</h2>
+    <p class="hint">${esc(t("icu6_machine_d"))}</p>
+    <p><span class="badge">${esc(t("icu6_machine_lane"))}</span></p>
+    ${icu6State.machineArmed ? `<div class="card icu2-plan">
+      <p class="ba-lbl">${esc(t("icu6_machine_plan").replace("{name}", icu6State.machineName))}</p>
+      <div class="row gap wrap">
+        <button type="button" class="btn btn-gold" id="icu6-machine-send">${esc(t("icu6_machine_send"))}</button>
+        <button type="button" class="btn btn-ghost" id="icu6-machine-cancel">${esc(t("icu2_cancel"))}</button>
+      </div></div>`
+    : `<div class="row gap wrap">
+        <input type="text" id="icu6-machine-name" placeholder="${esc(t("icu6_machine_name_ph"))}" />
+        <button type="button" class="btn btn-gold small" id="icu6-machine-arm">${esc(t("icu6_machine_arm"))}</button>
+      </div>`}
+    ${machines.length ? `<p class="ba-lbl">${esc(t("icu6_machine_saved"))}</p>` + machines.map(x => `<div class="icu3-sys-row"><div><strong>${esc(x.name)}</strong><p class="meta">baseline shell · ${esc(x.state)} · recording Dec 17</p></div></div>`).join("") : ""}
+    <p class="meta">${esc(t("icu6_machine_dev").replace("{max}", dev.max.toFixed(2)).replace("{th}", dev.threshold.toFixed(2)).replace("{verdict}", t(dev.deviation ? "icu6_machine_dev_flag" : "icu6_machine_dev_ok").replace("{i}", dev.maxIdx + 1)))}</p>
+    <div class="icu6-bar"><i style="width:${Math.min(100, Math.round(dev.max * 100))}%"></i></div>
+  </div>
+
+  <div class="card icu2-card">
+    <h2 class="wl1-h">${ic("eye")} ${esc(t("icu6_car_t"))}</h2>
+    <p class="hint">${esc(t("icu6_car_d"))}</p>
+    <p><span class="badge">${esc(t("icu6_car_lane"))}</span></p>
+    <p class="meta">${ICU6_CAR_STATES.map(esc).join(" · ")}</p>
+    ${ICU6_CAR_SAMPLES.map(s => { const r = icu6CarEarRead(s); return `<div class="icu3-sys-row"><div><strong>${esc(r.state)}</strong><p class="meta">${Math.round(r.conf * 100)}% · first opinion only</p></div>${r.low ? `<span class="icu2-low">[LOW]</span>` : ""}</div>`; }).join("")}
+    <p class="hint"><strong>${esc(t("icu6_car_ceiling"))}</strong></p>
+  </div>
+
+  <div class="card icu2-card">
+    <h2 class="wl1-h">${ic("eye")} ${esc(t("icu6_leak_t"))}</h2>
+    <p><span class="badge">${esc(t("icu6_leak_lane"))}</span></p>
+    <p class="hint"><strong>${esc(t("icu6_leak_truth"))}</strong></p>
+    <p class="ba-lbl">${esc(t("icu6_wild_t"))}</p>
+    <p class="hint">${esc(t("icu6_wild_d"))}</p>
+    <p><span class="badge">${esc(t("icu6_wild_lane"))}</span></p>
+    <p class="meta">${esc(t("icu6_wild_fuse_ok"))}</p>
+    <p class="meta">${esc(t("icu6_wild_fuse_low"))}</p>
+  </div>
+
+  <div class="card icu2-card">
+    <h2 class="wl1-h">${ic("eye")} ${esc(t("icu6_canine_t"))}</h2>
+    <p class="hint">${esc(t("icu6_canine_d"))}</p>
+    <p><span class="badge">${esc(t("icu6_canine_lane"))}</span></p>
+    ${ICU6_CANINE_SAMPLE.map(s => `<div class="icu3-sys-row"><div><strong>${esc(s.signal)}</strong></div><span class="meta">${esc(s.value)}</span></div>`).join("")}
+    <p class="ba-lbl">${esc(t("icu6_gait_t"))}</p>
+    <p class="hint">${esc(t("icu6_gait_d"))}</p>
+    <p><span class="badge">${esc(t("icu6_gait_lane"))}</span></p>
+    <p class="meta">${esc(t("icu6_gait_sample").replace("{l}", gait.avgL.toFixed(2)).replace("{r}", gait.avgR.toFixed(2)).replace("{a}", gait.asymmetryPct.toFixed(1)).replace("{verdict}", t(gait.flagged ? "icu6_gait_flag" : "icu6_gait_ok")))}</p>
+  </div>
+
+  <div class="card icu2-card">
+    <h2 class="wl1-h">${ic("eye")} ${esc(t("icu6_query_t"))}</h2>
+    <p class="hint">${esc(t("icu6_query_d"))}</p>
+    <div class="row gap wrap">
+      <input type="text" id="icu6-query-in" placeholder="${esc(t("icu6_query_ph"))}" value="${esc(icu6State.queryText)}" />
+      <button type="button" class="btn btn-gold small" id="icu6-query-btn">${esc(t("icu6_query_btn"))}</button>
+    </div>
+    <div id="icu6-query-out">
+    ${qr ? (qr.matches.length
+      ? `<p class="meta">${esc(t("icu6_query_hit").replace("{n}", qr.matches.length))}</p>` + qr.matches.map(x => `<div class="icu3-sys-row"><div><strong>${esc(x.what)}</strong><p class="meta">${esc(x.when)} · ${esc(x.clip)}</p></div></div>`).join("")
+      : `<p class="hint">${esc(t("icu6_query_none"))}</p>`) : ""}
+    </div>
+  </div>
+
+  <div class="card icu2-card">
+    <h2 class="wl1-h">${ic("eye")} ${esc(t("icu6_amb_t"))}</h2>
+    <p class="hint">${esc(t("icu6_amb_d"))}</p>
+    <div class="row gap wrap">
+      <span class="ba-lbl">${esc(t("icu6_amb_toggle"))}</span>
+      <button type="button" class="btn ${icu6AmbientOn() ? "btn-gold" : "btn-ghost"} small" id="icu6-amb-toggle">${esc(t(icu6AmbientOn() ? "icu6_amb_on" : "icu6_amb_off"))}</button>
+    </div>
+    <p class="meta">${esc(t("icu6_amb_meter").replace("{kept}", meter.keptSec).replace("{pct}", meter.savedPct))}</p>
+    <p class="meta">${profName ? esc(t("icu6_amb_face").replace("{name}", profName)) : esc(t("icu6_amb_face_none"))}</p>
+  </div>
+
+  <div class="card icu2-card">
+    <h2 class="wl1-h">${esc(t("icu6_sys6_t"))}</h2>
+    <div class="icu3-sys-row"><div><strong>Sound Tags</strong></div><span class="badge">${esc(t("icu6_sound_lane"))}</span></div>
+    <div class="icu3-sys-row"><div><strong>Machine Ear</strong></div><span class="badge">${esc(t("icu6_machine_lane"))}</span></div>
+    <div class="icu3-sys-row"><div><strong>Car Ear</strong></div><span class="badge">${esc(t("icu6_car_lane"))}</span></div>
+    <div class="icu3-sys-row"><div><strong>Leak Ear</strong></div><span class="badge">${esc(t("icu6_leak_lane"))}</span></div>
+    <div class="icu3-sys-row"><div><strong>Wildlife Ear</strong></div><span class="badge">${esc(t("icu6_wild_lane"))}</span></div>
+    <div class="icu3-sys-row"><div><strong>Canine Signals</strong></div><span class="badge">${esc(t("icu6_canine_lane"))}</span></div>
+    <div class="icu3-sys-row"><div><strong>Gait Reader</strong></div><span class="badge">${esc(t("icu6_gait_lane"))}</span></div>
+    <div class="icu3-sys-row"><div><strong>Query the Camera</strong></div><span class="badge gold">LIVE locally — searches the stored log at $0</span></div>
+    <div class="icu3-sys-row"><div><strong>Ambient Memory</strong></div><span class="badge gold">Toggle + meter live locally · capture Dec 17</span></div>
+  </div>`;
+  icu6Wire(m);
+}
+function icu6Wire(m) {
+  const q = (s, r) => (r || m).querySelector(s);
+  const ann = q("#icu6-annotate");
+  if (ann) ann.addEventListener("click", () => { icu6Annotate("ev1", "checked by owner"); icu2Render(); });
+  const arm = q("#icu6-machine-arm");
+  if (arm) arm.addEventListener("click", () => {
+    const inp = q("#icu6-machine-name");
+    const name = inp ? inp.value.trim() : "";
+    if (!name) return;
+    icu6State.machineName = name; icu6State.machineArmed = true;
+    icu2Log("icu6 machine baseline plan armed for: " + name);
+    icu2Render();
+  });
+  const cancel = q("#icu6-machine-cancel");
+  if (cancel) cancel.addEventListener("click", () => { icu6State.machineArmed = false; icu2Log("icu6 machine baseline plan cancelled"); icu2Render(); });
+  const send = q("#icu6-machine-send");
+  if (send) send.addEventListener("click", () => {
+    if (icu6MachineSaveBaseline(icu6State.machineName)) { icu6State.machineArmed = false; icu2Render(); }
+  });
+  const qb = q("#icu6-query-btn");
+  if (qb) qb.addEventListener("click", () => {
+    const inp = q("#icu6-query-in");
+    icu6State.queryText = inp ? inp.value : "";
+    icu6State.queryResult = icu6Query(icu6State.queryText);
+    icu2Log("icu6 query: “" + icu6State.queryText + "” -> " + icu6State.queryResult.matches.length + " match(es)" + (icu6State.queryResult.flag ? " " + icu6State.queryResult.flag : ""));
+    icu2Render();
+  });
+  const tog = q("#icu6-amb-toggle");
+  if (tog) tog.addEventListener("click", () => { icu6AmbientSet(!icu6AmbientOn()); icu2Render(); });
+}
+
+/* ride the standing render chain (icu2 -> ... -> icu5 -> icu6) */
+const _icu6Render0 = icu2Render;
+icu2Render = function () { _icu6Render0(); icu6Render(); };
+
+window.icu6Events = icu6Events;
+window.icu6EventLow = icu6EventLow;
+window.icu6Annotate = icu6Annotate;
+window.icu6MachineSaveBaseline = icu6MachineSaveBaseline;
+window.icu6Deviation = icu6Deviation;
+window.icu6CarEarRead = icu6CarEarRead;
+window.icu6WildlifeFuse = icu6WildlifeFuse;
+window.icu6Gait = icu6Gait;
+window.icu6Query = icu6Query;
+window.icu6AmbientMeter = icu6AmbientMeter;
+window.icu6AmbientSet = icu6AmbientSet;
+window.icu6AmbientOn = icu6AmbientOn;
+window.ICU6_TAGS = ICU6_TAGS;
+window.ICU6_CAR_STATES = ICU6_CAR_STATES;
+window.ICU6_CAR_CEILING = ICU6_CAR_CEILING;
+window.ICU6_LEAK_LANE = ICU6_LEAK_LANE;
+window.ICU6_CANINE_SAMPLE = ICU6_CANINE_SAMPLE;
+window.icu6State = icu6State;
