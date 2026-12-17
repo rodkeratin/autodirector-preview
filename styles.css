@@ -2681,3 +2681,42 @@ body.rr-open #ez-fab{display:none}
 .dsn1-registry{margin-top:18px}
 .dsn1-bench-h{margin:16px 0 4px}
 .dsn1-bench-card{margin-top:10px}
+
+/* ================= mus1_ — MUSIC EYE (ICU) =================
+   Four free modes on one screen: Tone Coach / Play With Me /
+   Watch & Learn / Listen & Lyrics. Big Easy-Mode mode cards,
+   a cents needle, a falling-notes canvas, karaoke lyric lines. */
+.mus1-modes{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:10px 0}
+.mus1-mode-btn{
+  min-height:64px; padding:12px; border-radius:14px; text-align:left;
+  border:1px solid var(--border); background:var(--surface2); color:var(--text);
+  font-size:15px; font-weight:700; cursor:pointer;
+}
+.mus1-mode-btn small{display:block; margin-top:3px; font-size:12px; font-weight:500; color:var(--muted)}
+.mus1-mode-btn.active{border-color:var(--accent); background:rgba(53,196,255,.10)}
+.mus1-card h3{margin-top:0}
+.mus1-big-note{font-size:56px; font-weight:800; text-align:center; line-height:1.05; margin:8px 0 0; font-family:'Syne',sans-serif}
+.mus1-hz{text-align:center; color:var(--muted); font-size:14px; margin:2px 0 8px}
+.mus1-needle-wrap{position:relative; height:34px; margin:10px 6px 4px; border-radius:10px; background:var(--surface2); border:1px solid var(--border); overflow:hidden}
+.mus1-needle-center{position:absolute; left:50%; top:0; bottom:0; width:2px; background:var(--ok)}
+.mus1-needle{position:absolute; top:3px; bottom:3px; width:6px; margin-left:-3px; border-radius:3px; background:var(--gold); transition:left .08s linear}
+.mus1-cents{text-align:center; font-size:19px; font-weight:700; margin:4px 0}
+.mus1-cents .ok{color:var(--ok)} .mus1-cents .off{color:var(--gold-text)}
+.mus1-scale{display:flex; justify-content:space-between; font-size:11px; color:var(--muted); margin:0 8px}
+.mus1-canvas{width:100%; display:block; border-radius:12px; border:1px solid var(--border); background:#05080c}
+.mus1-note-list{max-height:260px; overflow:auto; border:1px solid var(--border); border-radius:12px; padding:8px 12px; margin-top:8px}
+.mus1-note-row{display:flex; justify-content:space-between; gap:10px; padding:3px 0; font-size:13.5px; border-bottom:1px solid var(--border)}
+.mus1-note-row:last-child{border-bottom:none}
+.mus1-lyric-line{padding:7px 10px; border-radius:10px; font-size:16.5px; line-height:1.45}
+.mus1-lyric-line.now{background:rgba(53,196,255,.14); font-weight:700}
+.mus1-locked{opacity:.75; border-style:dashed}
+.mus1-draft{border:1px solid var(--gold); border-radius:12px; padding:8px 12px; margin:10px 0; background:rgba(212,175,55,.07)}
+.mus1-input{
+  width:100%; margin-top:4px; padding:10px 12px; min-height:44px;
+  border-radius:12px; border:1px solid var(--border);
+  background:var(--input-bg); color:var(--text); font-size:16px;
+}
+.mus1-file-input{display:none}
+.mus1-prog{height:10px; border-radius:6px; background:var(--surface2); border:1px solid var(--border); overflow:hidden; margin-top:8px}
+.mus1-prog > div{height:100%; width:0%; background:var(--accent); transition:width .15s linear}
+.mus1-door{margin-top:8px}

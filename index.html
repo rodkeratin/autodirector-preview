@@ -77,7 +77,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=dsn1">
+<link rel="stylesheet" href="styles.css?v=mus1">
 </head>
 <body>
 
@@ -836,6 +836,8 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
     <button class="btn btn-gold cam1-door" id="cam1-door" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.4"/></svg> <span data-i18n="cam1_door">CAMERA — ONE TAP</span></button>
         <!-- cmd1_ (THEATER69) door: Command Library, next to the CAMERA door -->
     <button class="btn btn-ghost cmd1-door" id="cmd1-door" type="button">📚 <span data-i18n="cmd1_door">COMMANDS — WHAT THE CAMERA CAN DO</span></button>
+    <!-- mus1_ door: Music Eye, inside the ICU tab area -->
+    <button class="btn btn-ghost mus1-door" id="mus1-door" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg> <span data-i18n="mus1_door">MUSIC EYE — LEARN BY EAR</span></button>
     <div id="icu2-mount"></div>
     <button class="btn btn-ghost" data-nav="home" type="button"><span data-i18n="back_home">Back to Home</span></button>
   </section>
@@ -853,6 +855,19 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
   <section class="screen" id="screen-dsn1">
     <h1 class="screen-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4V2"/><path d="M15 10V8"/><path d="M11.5 6.5h-7"/><path d="M18.5 4.5c.8 1 2.6.7 3.4-.4.3 1.9-.7 4-2.4 4.4-1.2.3-2.7-.3-3.2-1.4-.4-.9-.1-2 .5-2.7.5-.6 1.2-1 1.7-.9Z"/><path d="m13.6 8.4-8.3 8.3a2.1 2.1 0 1 0 3 3l8.3-8.3"/></svg> <span data-i18n="dsn1_title">DESIGNER</span></h1>
     <div id="dsn1-body"></div>
+    <button class="btn btn-ghost" data-nav="home" type="button"><span data-i18n="back_home">Back to Home</span></button>
+  </section>
+
+  <!-- ================= MUSIC EYE (mus1_) =================
+       ICU Music Eye: four free modes — Tone Coach (live pitch +
+       cents), Play With Me (public-domain MIDI falling notes),
+       Watch & Learn (Basic Pitch transcription, DRAFT-labeled),
+       Listen & Lyrics (public-domain lyrics, bring-your-own .lrc,
+       LRCLIB personal-test lane, paid options locked as FUTURE).
+       Built by mus1Render() at the end of app.js. -->
+  <section class="screen" id="screen-mus1">
+    <h1 class="screen-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg> <span data-i18n="mus1_title">MUSIC EYE</span></h1>
+    <div id="mus1-body"></div>
     <button class="btn btn-ghost" data-nav="home" type="button"><span data-i18n="back_home">Back to Home</span></button>
   </section>
 
@@ -998,7 +1013,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
 </nav>
 
 <script src="radar-feed.js?v=keys1"></script>
-<script src="app.js?v=dsn1"></script>
+<script src="app.js?v=mus1"></script>
 <div id="ez-menu" class="hidden" role="menu">
   <button type="button" id="ez-menu-help" data-i18n="ez_menu_help">How to move EZ</button>
   <button type="button" id="ez-menu-type" data-i18n="ez_menu_type">Type instead</button>

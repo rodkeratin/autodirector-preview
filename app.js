@@ -36683,3 +36683,1138 @@ window.dsn1Downscale = dsn1Downscale;
 window.dsn1CritiqueRequest = dsn1CritiqueRequest;
 window.dsn1ApplyResults = dsn1ApplyResults;
 window.dsn1RegistryHTML = dsn1RegistryHTML;
+
+/* =====================================================================
+   mus1_ — MUSIC EYE (ICU module, Rodrigo's order 2026-12-17:
+   "build EVERYTHING FREE; paid = FUTURE OPTION locked cards only").
+   Specs: ~/workspace/research_notes/icu-music-eye-instruments/
+   report.md (design + accuracy) and icu-music-eye-free-tools/
+   report.md (free map, license labels, build order). TEST COPY only.
+
+   Four modes, all $0, all on-device:
+   1. TONE COACH — live mic pitch (own autocorrelation tracker,
+      McLeod/YIN-class, no external code): note name + cents needle.
+      Honest band: ±1–5 cents on a clean sustained note; single
+      notes only — no tuner on Earth hears chords.
+   2. PLAY WITH ME — public-domain MIDI pieces (embedded, licenses
+      noted per piece) + the user's own MIDI files: falling notes
+      over a piano strip (or a guitar position view, positions
+      labeled ESTIMATED), Follow mode and Wait mode (the mic checks
+      your note, using the Tone Coach ear). NO Web MIDI anywhere —
+      iOS browsers have none, so nothing here depends on it.
+   3. WATCH & LEARN — transcription that runs IN the page: Spotify
+      Basic Pitch (Apache-2.0, code + weights) bundled with its
+      model embedded, lazy-loaded from mus1/bp-bundle.js; piano is
+      its strong lane. If the engine cannot load, an honest
+      single-note (monophonic) lane takes over and SAYS SO. Every
+      result wears a permanent DRAFT label with the measured
+      accuracy band from the hunt. Output is shown to the player
+      only; a MIDI download of YOUR OWN playing is offered.
+   4. LISTEN & LYRICS — three free lanes: (a) a public-domain lyric
+      shelf (every text verified published before 1931), (b)
+      bring-your-own .lrc karaoke player (your file, your audio),
+      (c) LRCLIB lookup labeled PERSONAL TEST ONLY (crowdsourced
+      texts, no display license — test copy lane, exactly as the
+      legal gate in the hunt demands). Paid pieces — Musixmatch
+      synced lyrics and ShazamKit native song ID — exist ONLY as
+      locked FUTURE OPTION cards: no buttons, no signup, no keys.
+
+   Laws kept: EN/ES/PT one switch; Easy Mode first (four big mode
+   cards); SEEN/SENSED/GUESSED honesty labels (machine hearing is
+   SENSED, never SEEN); free-first $0; mobile-fit; every control
+   works or is a labeled locked card with no control at all.
+   ===================================================================== */
+
+const I18N_MUS1 = {
+en: { mus1_title: "MUSIC EYE", mus1_door: "MUSIC EYE — LEARN BY EAR",
+  mus1_sub: "Four free music powers for the ICU camera and ear. Everything runs on this phone — $0, no keys, nothing uploaded.",
+  mus1_mode_tone: "TONE COACH", mus1_mode_tone_d: "Sing or play one note — see its name and how in tune it is",
+  mus1_mode_play: "PLAY WITH ME", mus1_mode_play_d: "Follow the falling notes on your own piano or guitar",
+  mus1_mode_watch: "WATCH & LEARN", mus1_mode_watch_d: "Record playing — the app writes the notes it heard (draft)",
+  mus1_mode_listen: "LISTEN & LYRICS", mus1_mode_listen_d: "Public-domain lyrics, your own lyric files, lyric lookup",
+  mus1_free_badge: "FREE · $0", mus1_testing: "TESTING",
+  mus1_tone_t: "TONE COACH", mus1_tone_d: "Hold one note — a voice, a string, any single-note instrument. The needle shows how many cents sharp or flat you are. Works today: about ±1–5 cents on a clean, steady note.",
+  mus1_tone_start: "START LISTENING", mus1_tone_stop: "STOP",
+  mus1_tone_listening: "Listening… play or sing ONE note and hold it.",
+  mus1_tone_idle: "Tap START, then hold a note.",
+  mus1_tone_nonote: "No clear note heard — play one single note, a little louder, closer to the phone.",
+  mus1_tone_cents_flat: "cents flat", mus1_tone_cents_sharp: "cents sharp", mus1_tone_intune: "IN TUNE",
+  mus1_tone_hz: "Hz", mus1_tone_limit: "One note at a time — chords are Watch & Learn's job. Noise and very low notes can fool any tuner; when the needle jumps around, the sound is unclear, not you.",
+  mus1_mic_denied: "Microphone is off for this app. Allow the mic in the browser prompt, then tap START again.",
+  mus1_sensed: "SENSED", mus1_seen: "SEEN", mus1_guessed: "GUESSED", mus1_draft: "DRAFT",
+  mus1_play_t: "PLAY WITH ME", mus1_play_d: "Pick a song. Notes fall toward the keys — press each key when its note lands. The app makes no sound: YOU play your real piano or guitar.",
+  mus1_play_pick: "Bundled songs (public domain)", mus1_play_own: "…or open your own MIDI file",
+  mus1_play_start: "START", mus1_play_pause: "PAUSE", mus1_play_restart: "RESTART",
+  mus1_play_follow: "FOLLOW — notes flow, you keep up", mus1_play_wait: "WAIT FOR ME — the app listens and waits for the right note",
+  mus1_play_view_piano: "PIANO view", mus1_play_view_guitar: "GUITAR view",
+  mus1_play_guitar_d: "Guitar positions are ESTIMATED: the same note lives at several frets — this shows the lowest easy one.",
+  mus1_play_note_x: "Note", mus1_play_of: "of", mus1_play_done: "Song finished — nice playing!",
+  mus1_play_wait_listening: "Waiting for the right note… play it (any octave counts).",
+  mus1_play_wait_needmic: "WAIT mode needs the microphone — allow it, or use FOLLOW mode.",
+  mus1_play_pd: "Public domain", mus1_play_notes: "notes",
+  mus1_watch_t: "WATCH & LEARN", mus1_watch_d: "Record yourself playing (or open an audio file) and the app writes down the notes it heard.",
+  mus1_watch_record: "RECORD", mus1_watch_stoprec: "STOP & USE", mus1_watch_file: "…or open an audio file",
+  mus1_watch_go: "WRITE THE NOTES", mus1_watch_working: "Listening closely and writing…",
+  mus1_watch_loading_engine: "Loading the free transcription engine (first time takes a moment)…",
+  mus1_watch_draft_band: "DRAFT — machine hearing, not a score. Measured truth: clean solo piano is strong (about 95 of 100 note starts right); one guitar or voice is a rough draft; a band or a noisy room can be half wrong. Check every note before you trust it.",
+  mus1_watch_engine_bp: "Engine: Basic Pitch (Spotify, Apache-2.0) — runs in this page, $0, nothing uploaded.",
+  mus1_watch_engine_mono: "Engine: single-note lane (the full engine could not load here, so this lane hears ONE note at a time — melodies only, no chords).",
+  mus1_watch_heard: "notes heard", mus1_watch_download: "DOWNLOAD MIDI", mus1_watch_send: "PLAY IT IN PLAY WITH ME",
+  mus1_watch_first60: "Only the first 60 seconds were used.",
+  mus1_watch_nothing: "No clear notes heard. Try closer to the instrument, one instrument only, less room noise.",
+  mus1_watch_yournotes: "Your notes (from your own recording — shown only here)",
+  mus1_listen_t: "LISTEN & LYRICS",
+  mus1_pd_t: "Public-domain lyric shelf", mus1_pd_d: "Old songs whose words are free for everyone (published before 1931 — checked one by one). Sing them, print them, sell them: lawful.",
+  mus1_pd_by: "words", mus1_pd_tune: "PLAY THE TUNE",
+  mus1_lrc_t: "Bring your own lyrics (.lrc)", mus1_lrc_d: "Your lyric file + your music file: the lines light up as the song plays. Your files stay on this phone.",
+  mus1_lrc_pick_lyrics: "Pick a .lrc lyric file", mus1_lrc_pick_audio: "Pick the music file", mus1_lrc_need: "Pick the lyric file first — add the music file to make the lines move.",
+  mus1_lrclib_t: "Lyric lookup (LRCLIB)", mus1_lrclib_testonly: "PERSONAL TEST ONLY",
+  mus1_lrclib_d: "A free crowd-made lyric library. Fine for testing and learning at home — the words belong to the songwriters, so this lane can never be sold or shipped in a paid app.",
+  mus1_lrclib_title: "Song title", mus1_lrclib_artist: "Artist", mus1_lrclib_search: "SEARCH LYRICS",
+  mus1_lrclib_searching: "Searching…", mus1_lrclib_none: "Nothing found. Check the spelling, or try title only.",
+  mus1_lrclib_offline: "Lookup failed — no connection, or the library is down. The public-domain shelf above always works.",
+  mus1_lrclib_use_synced: "USE AS SYNCED LYRICS (in the .lrc player above)",
+  mus1_future_t: "FUTURE OPTIONS — locked", mus1_future_d: "These two are paid. They stay locked until Rodrigo decides — no signup, no card, no key lives here.",
+  mus1_future_mmx: "Musixmatch synced lyrics — the legal way to show today's songs' words, line by line, in a sold app. Paid license (from about $199/mo for synced).",
+  mus1_future_shazam: "ShazamKit song ID — the native iPhone app could name a recorded song in about 5 seconds, free per match, inside Apple's paid developer program. A native-app build, not a web page.",
+  mus1_locked: "LOCKED · FUTURE OPTION",
+},
+es: { mus1_title: "MUSIC EYE", mus1_door: "MUSIC EYE — APRENDE DE OÍDO",
+  mus1_sub: "Cuatro poderes musicales gratis para la cámara y el oído de ICU. Todo corre en este teléfono — $0, sin claves, nada se sube.",
+  mus1_mode_tone: "ENTRENADOR DE TONO", mus1_mode_tone_d: "Canta o toca una nota — mira su nombre y qué tan afinada está",
+  mus1_mode_play: "TOCA CONMIGO", mus1_mode_play_d: "Sigue las notas que caen en tu propio piano o guitarra",
+  mus1_mode_watch: "MIRA Y APRENDE", mus1_mode_watch_d: "Graba tu toque — la app escribe las notas que escuchó (borrador)",
+  mus1_mode_listen: "ESCUCHA Y LETRAS", mus1_mode_listen_d: "Letras de dominio público, tus propios archivos de letra, buscador de letras",
+  mus1_free_badge: "GRATIS · $0", mus1_testing: "EN PRUEBA",
+  mus1_tone_t: "ENTRENADOR DE TONO", mus1_tone_d: "Sostén una nota — voz, cuerda, cualquier instrumento de una nota. La aguja muestra cuántos cents estás bajo o sobre el tono. Funciona hoy: unos ±1–5 cents en una nota limpia y firme.",
+  mus1_tone_start: "EMPEZAR A ESCUCHAR", mus1_tone_stop: "PARAR",
+  mus1_tone_listening: "Escuchando… toca o canta UNA nota y sostenla.",
+  mus1_tone_idle: "Toca EMPEZAR y sostén una nota.",
+  mus1_tone_nonote: "No se oyó una nota clara — toca una sola nota, un poco más fuerte, más cerca del teléfono.",
+  mus1_tone_cents_flat: "cents bajo", mus1_tone_cents_sharp: "cents alto", mus1_tone_intune: "AFINADO",
+  mus1_tone_hz: "Hz", mus1_tone_limit: "Una nota a la vez — los acordes son trabajo de Mira y Aprende. El ruido y las notas muy graves engañan a cualquier afinador; si la aguja salta, el sonido no es claro, no eres tú.",
+  mus1_mic_denied: "El micrófono está apagado para esta app. Permite el micrófono en el aviso del navegador y toca EMPEZAR otra vez.",
+  mus1_sensed: "SENTIDO", mus1_seen: "VISTO", mus1_guessed: "ADIVINADO", mus1_draft: "BORRADOR",
+  mus1_play_t: "TOCA CONMIGO", mus1_play_d: "Elige una canción. Las notas caen hacia las teclas — pulsa cada tecla cuando su nota llega. La app no suena: TÚ tocas tu piano o guitarra real.",
+  mus1_play_pick: "Canciones incluidas (dominio público)", mus1_play_own: "…o abre tu propio archivo MIDI",
+  mus1_play_start: "EMPEZAR", mus1_play_pause: "PAUSA", mus1_play_restart: "OTRA VEZ",
+  mus1_play_follow: "SEGUIR — las notas fluyen, tú las sigues", mus1_play_wait: "ESPÉRAME — la app escucha y espera la nota correcta",
+  mus1_play_view_piano: "Vista PIANO", mus1_play_view_guitar: "Vista GUITARRA",
+  mus1_play_guitar_d: "Las posiciones de guitarra son ESTIMADAS: la misma nota vive en varios trastes — se muestra el más fácil y bajo.",
+  mus1_play_note_x: "Nota", mus1_play_of: "de", mus1_play_done: "Canción terminada — ¡bien tocado!",
+  mus1_play_wait_listening: "Esperando la nota correcta… tócala (cualquier octava cuenta).",
+  mus1_play_wait_needmic: "El modo ESPÉRAME necesita el micrófono — permítelo, o usa el modo SEGUIR.",
+  mus1_play_pd: "Dominio público", mus1_play_notes: "notas",
+  mus1_watch_t: "MIRA Y APRENDE", mus1_watch_d: "Grábate tocando (o abre un archivo de audio) y la app escribe las notas que escuchó.",
+  mus1_watch_record: "GRABAR", mus1_watch_stoprec: "PARAR Y USAR", mus1_watch_file: "…o abre un archivo de audio",
+  mus1_watch_go: "ESCRIBIR LAS NOTAS", mus1_watch_working: "Escuchando con atención y escribiendo…",
+  mus1_watch_loading_engine: "Cargando el motor de transcripción gratis (la primera vez tarda un momento)…",
+  mus1_watch_draft_band: "BORRADOR — oído de máquina, no una partitura. Verdad medida: el piano solo y limpio es fuerte (unas 95 de 100 entradas de nota correctas); una guitarra o una voz es un borrador áspero; una banda o un cuarto ruidoso puede fallar la mitad. Revisa cada nota antes de confiar.",
+  mus1_watch_engine_bp: "Motor: Basic Pitch (Spotify, Apache-2.0) — corre en esta página, $0, nada se sube.",
+  mus1_watch_engine_mono: "Motor: carril de una nota (el motor completo no pudo cargar aquí, así que este carril escucha UNA nota a la vez — solo melodías, sin acordes).",
+  mus1_watch_heard: "notas escuchadas", mus1_watch_download: "DESCARGAR MIDI", mus1_watch_send: "TOCARLO EN TOCA CONMIGO",
+  mus1_watch_first60: "Solo se usaron los primeros 60 segundos.",
+  mus1_watch_nothing: "No se oyeron notas claras. Prueba más cerca del instrumento, un solo instrumento, menos ruido.",
+  mus1_watch_yournotes: "Tus notas (de tu propia grabación — se muestran solo aquí)",
+  mus1_listen_t: "ESCUCHA Y LETRAS",
+  mus1_pd_t: "Estante de letras de dominio público", mus1_pd_d: "Canciones viejas cuyas palabras son libres para todos (publicadas antes de 1931 — revisadas una por una). Cántalas, imprímelas, véndelas: legal.",
+  mus1_pd_by: "letra", mus1_pd_tune: "TOCAR LA MELODÍA",
+  mus1_lrc_t: "Trae tu propia letra (.lrc)", mus1_lrc_d: "Tu archivo de letra + tu archivo de música: las líneas se encienden mientras suena la canción. Tus archivos se quedan en este teléfono.",
+  mus1_lrc_pick_lyrics: "Elige un archivo de letra .lrc", mus1_lrc_pick_audio: "Elige el archivo de música", mus1_lrc_need: "Elige primero el archivo de letra — agrega la música para que las líneas se muevan.",
+  mus1_lrclib_t: "Buscador de letras (LRCLIB)", mus1_lrclib_testonly: "SOLO PRUEBA PERSONAL",
+  mus1_lrclib_d: "Una biblioteca de letras gratis hecha por la gente. Bien para probar y aprender en casa — las palabras son de los compositores, así que este carril nunca se puede vender ni incluir en una app paga.",
+  mus1_lrclib_title: "Título de la canción", mus1_lrclib_artist: "Artista", mus1_lrclib_search: "BUSCAR LETRA",
+  mus1_lrclib_searching: "Buscando…", mus1_lrclib_none: "Nada encontrado. Revisa la ortografía, o prueba solo el título.",
+  mus1_lrclib_offline: "La búsqueda falló — sin conexión, o la biblioteca está caída. El estante de dominio público de arriba siempre funciona.",
+  mus1_lrclib_use_synced: "USAR COMO LETRA SINCRONIZADA (en el reproductor .lrc de arriba)",
+  mus1_future_t: "OPCIONES FUTURAS — bloqueadas", mus1_future_d: "Estas dos son pagas. Quedan bloqueadas hasta que Rodrigo decida — sin registro, sin tarjeta, sin claves aquí.",
+  mus1_future_mmx: "Letras sincronizadas de Musixmatch — la forma legal de mostrar las palabras de las canciones de hoy, línea por línea, en una app vendida. Licencia paga (desde unos $199/mes para sincronizadas).",
+  mus1_future_shazam: "Identificación de canciones ShazamKit — la app nativa de iPhone podría nombrar una canción grabada en unos 5 segundos, gratis por búsqueda, dentro del programa pago de desarrolladores de Apple. Es una app nativa, no una página web.",
+  mus1_locked: "BLOQUEADO · OPCIÓN FUTURA",
+},
+pt: { mus1_title: "MUSIC EYE", mus1_door: "MUSIC EYE — APRENDA DE OUVIDO",
+  mus1_sub: "Quatro poderes musicais grátis para a câmera e o ouvido do ICU. Tudo roda neste telefone — $0, sem chaves, nada é enviado.",
+  mus1_mode_tone: "TREINADOR DE TOM", mus1_mode_tone_d: "Cante ou toque uma nota — veja o nome dela e o quanto está afinada",
+  mus1_mode_play: "TOQUE COMIGO", mus1_mode_play_d: "Siga as notas que caem no seu próprio piano ou violão",
+  mus1_mode_watch: "OLHE E APRENDA", mus1_mode_watch_d: "Grave você tocando — o app escreve as notas que ouviu (rascunho)",
+  mus1_mode_listen: "OUÇA E LETRAS", mus1_mode_listen_d: "Letras de domínio público, seus próprios arquivos de letra, busca de letras",
+  mus1_free_badge: "GRÁTIS · $0", mus1_testing: "EM TESTE",
+  mus1_tone_t: "TREINADOR DE TOM", mus1_tone_d: "Segure uma nota — voz, corda, qualquer instrumento de uma nota só. A agulha mostra quantos cents você está abaixo ou acima do tom. Funciona hoje: cerca de ±1–5 cents numa nota limpa e firme.",
+  mus1_tone_start: "COMEÇAR A OUVIR", mus1_tone_stop: "PARAR",
+  mus1_tone_listening: "Ouvindo… toque ou cante UMA nota e segure.",
+  mus1_tone_idle: "Toque em COMEÇAR e segure uma nota.",
+  mus1_tone_nonote: "Nenhuma nota clara ouvida — toque uma nota só, um pouco mais forte, mais perto do telefone.",
+  mus1_tone_cents_flat: "cents abaixo", mus1_tone_cents_sharp: "cents acima", mus1_tone_intune: "AFINADO",
+  mus1_tone_hz: "Hz", mus1_tone_limit: "Uma nota de cada vez — acordes são trabalho do Olhe e Aprenda. Ruído e notas muito graves enganam qualquer afinador; se a agulha pula, o som é que não está claro, não você.",
+  mus1_mic_denied: "O microfone está desligado para este app. Permita o microfone no aviso do navegador e toque em COMEÇAR de novo.",
+  mus1_sensed: "SENTIDO", mus1_seen: "VISTO", mus1_guessed: "CHUTADO", mus1_draft: "RASCUNHO",
+  mus1_play_t: "TOQUE COMIGO", mus1_play_d: "Escolha uma música. As notas caem em direção às teclas — aperte cada tecla quando a nota dela chegar. O app não faz som: VOCÊ toca seu piano ou violão de verdade.",
+  mus1_play_pick: "Músicas incluídas (domínio público)", mus1_play_own: "…ou abra seu próprio arquivo MIDI",
+  mus1_play_start: "COMEÇAR", mus1_play_pause: "PAUSAR", mus1_play_restart: "DE NOVO",
+  mus1_play_follow: "SEGUIR — as notas fluem, você acompanha", mus1_play_wait: "ME ESPERE — o app ouve e espera a nota certa",
+  mus1_play_view_piano: "Vista PIANO", mus1_play_view_guitar: "Vista VIOLÃO",
+  mus1_play_guitar_d: "As posições no violão são ESTIMADAS: a mesma nota mora em várias casas — mostramos a mais fácil e baixa.",
+  mus1_play_note_x: "Nota", mus1_play_of: "de", mus1_play_done: "Música terminada — tocou bem!",
+  mus1_play_wait_listening: "Esperando a nota certa… toque ela (qualquer oitava conta).",
+  mus1_play_wait_needmic: "O modo ME ESPERE precisa do microfone — permita ele, ou use o modo SEGUIR.",
+  mus1_play_pd: "Domínio público", mus1_play_notes: "notas",
+  mus1_watch_t: "OLHE E APRENDA", mus1_watch_d: "Grave você tocando (ou abra um arquivo de áudio) e o app escreve as notas que ouviu.",
+  mus1_watch_record: "GRAVAR", mus1_watch_stoprec: "PARAR E USAR", mus1_watch_file: "…ou abra um arquivo de áudio",
+  mus1_watch_go: "ESCREVER AS NOTAS", mus1_watch_working: "Ouvindo com atenção e escrevendo…",
+  mus1_watch_loading_engine: "Carregando o motor de transcrição grátis (na primeira vez demora um pouco)…",
+  mus1_watch_draft_band: "RASCUNHO — ouvido de máquina, não é partitura. Verdade medida: piano solo e limpo é forte (umas 95 de 100 entradas de nota certas); um violão ou uma voz é um rascunho áspero; uma banda ou um quarto barulhento pode errar metade. Confira cada nota antes de confiar.",
+  mus1_watch_engine_bp: "Motor: Basic Pitch (Spotify, Apache-2.0) — roda nesta página, $0, nada é enviado.",
+  mus1_watch_engine_mono: "Motor: faixa de uma nota só (o motor completo não carregou aqui, então esta faixa ouve UMA nota por vez — só melodias, sem acordes).",
+  mus1_watch_heard: "notas ouvidas", mus1_watch_download: "BAIXAR MIDI", mus1_watch_send: "TOCAR NO TOQUE COMIGO",
+  mus1_watch_first60: "Só os primeiros 60 segundos foram usados.",
+  mus1_watch_nothing: "Nenhuma nota clara ouvida. Tente mais perto do instrumento, um instrumento só, menos ruído no quarto.",
+  mus1_watch_yournotes: "Suas notas (da sua própria gravação — mostradas só aqui)",
+  mus1_listen_t: "OUÇA E LETRAS",
+  mus1_pd_t: "Prateleira de letras de domínio público", mus1_pd_d: "Músicas antigas cujas palavras são livres para todos (publicadas antes de 1931 — conferidas uma por uma). Cante, imprima, venda: é legal.",
+  mus1_pd_by: "letra", mus1_pd_tune: "TOCAR A MELODIA",
+  mus1_lrc_t: "Traga sua própria letra (.lrc)", mus1_lrc_d: "Seu arquivo de letra + seu arquivo de música: as linhas acendem enquanto a música toca. Seus arquivos ficam neste telefone.",
+  mus1_lrc_pick_lyrics: "Escolha um arquivo de letra .lrc", mus1_lrc_pick_audio: "Escolha o arquivo de música", mus1_lrc_need: "Escolha primeiro o arquivo de letra — adicione a música para as linhas se moverem.",
+  mus1_lrclib_t: "Busca de letras (LRCLIB)", mus1_lrclib_testonly: "SÓ TESTE PESSOAL",
+  mus1_lrclib_d: "Uma biblioteca de letras grátis feita pela comunidade. Boa para testar e aprender em casa — as palavras são dos compositores, então esta faixa nunca pode ser vendida nem entrar num app pago.",
+  mus1_lrclib_title: "Título da música", mus1_lrclib_artist: "Artista", mus1_lrclib_search: "BUSCAR LETRA",
+  mus1_lrclib_searching: "Buscando…", mus1_lrclib_none: "Nada encontrado. Confira a ortografia, ou tente só o título.",
+  mus1_lrclib_offline: "A busca falhou — sem conexão, ou a biblioteca caiu. A prateleira de domínio público acima sempre funciona.",
+  mus1_lrclib_use_synced: "USAR COMO LETRA SINCRONIZADA (no player .lrc acima)",
+  mus1_future_t: "OPÇÕES FUTURAS — bloqueadas", mus1_future_d: "Estas duas são pagas. Ficam bloqueadas até o Rodrigo decidir — sem cadastro, sem cartão, sem chaves aqui.",
+  mus1_future_mmx: "Letras sincronizadas Musixmatch — o jeito legal de mostrar as palavras das músicas de hoje, linha por linha, num app vendido. Licença paga (a partir de uns $199/mês para sincronizadas).",
+  mus1_future_shazam: "Identificação de música ShazamKit — o app nativo de iPhone poderia nomear uma música gravada em uns 5 segundos, grátis por busca, dentro do programa pago de desenvolvedores da Apple. É um app nativo, não uma página web.",
+  mus1_locked: "BLOQUEADO · OPÇÃO FUTURA",
+} };
+for (const L of Object.keys(I18N_MUS1)) { if (I18N[L]) Object.assign(I18N[L], I18N_MUS1[L]); }
+
+/* ----- note math ----- */
+const MUS1_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+function mus1NoteName(midi) { return MUS1_NAMES[((midi % 12) + 12) % 12] + (Math.floor(midi / 12) - 1); }
+function mus1FreqToNote(freq) {
+  const n = 69 + 12 * Math.log2(freq / 440);
+  const midi = Math.round(n);
+  return { midi, cents: Math.round((n - midi) * 100) };
+}
+function mus1MidiToFreq(midi) { return 440 * Math.pow(2, (midi - 69) / 12); }
+
+/* ----- pitch tracker: YIN (difference function + cumulative-mean
+   normalization + parabolic peak), written for this app — no
+   external code. Clarity = 1 - the normalized difference at the
+   chosen period, so a clean steady note reads near 1. */
+function mus1AutoCorrelate(buf, sampleRate) {
+  const SIZE = buf.length;
+  let rms = 0;
+  for (let i = 0; i < SIZE; i++) rms += buf[i] * buf[i];
+  rms = Math.sqrt(rms / SIZE);
+  if (rms < 0.012) return { freq: -1, clarity: 0 };
+  const minPeriod = Math.max(2, Math.floor(sampleRate / 1100));
+  const maxPeriod = Math.min(Math.floor(SIZE / 2), Math.ceil(sampleRate / 45));
+  /* YIN difference function */
+  const diff = new Float32Array(maxPeriod + 1);
+  for (let tau = 1; tau <= maxPeriod; tau++) {
+    let d = 0;
+    const lim = SIZE - tau;
+    for (let i = 0; i < lim; i++) { const delta = buf[i] - buf[i + tau]; d += delta * delta; }
+    diff[tau] = d;
+  }
+  /* cumulative-mean normalized difference */
+  const cmnd = new Float32Array(maxPeriod + 1);
+  cmnd[0] = 1;
+  let running = 0;
+  for (let tau = 1; tau <= maxPeriod; tau++) {
+    running += diff[tau];
+    cmnd[tau] = running > 0 ? diff[tau] * tau / running : 1;
+  }
+  /* first dip under the threshold, walked to its local minimum —
+     this is what stops the tracker locking onto a subharmonic */
+  const TH = 0.12;
+  let tau = -1;
+  for (let t = minPeriod; t <= maxPeriod; t++) {
+    if (cmnd[t] < TH) {
+      while (t + 1 <= maxPeriod && cmnd[t + 1] < cmnd[t]) t++;
+      tau = t; break;
+    }
+  }
+  if (tau < 0) {
+    let best = Infinity;
+    for (let t = minPeriod; t <= maxPeriod; t++) if (cmnd[t] < best) { best = cmnd[t]; tau = t; }
+    if (tau < 0 || cmnd[tau] > 0.35) return { freq: -1, clarity: 0 };
+  }
+  const clarity = Math.max(0, Math.min(1, 1 - cmnd[tau]));
+  let shift = 0;
+  if (tau > 0 && tau < maxPeriod) {
+    const x1 = cmnd[tau - 1], x2 = cmnd[tau], x3 = cmnd[tau + 1];
+    const den = x1 + x3 - 2 * x2;
+    if (den !== 0) shift = 0.5 * (x1 - x3) / den;
+  }
+  return { freq: sampleRate / (tau + shift), clarity };
+}
+
+/* ----- shared microphone (Tone Coach + Play With Me WAIT + recorder) */
+const mus1Mic = { ctx: null, stream: null, analyser: null, timer: null, onPitch: null };
+async function mus1MicStart(onPitch) {
+  mus1MicStop();
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  const ctx = new Ctx();
+  const src = ctx.createMediaStreamSource(stream);
+  const analyser = ctx.createAnalyser();
+  analyser.fftSize = 2048;
+  src.connect(analyser);
+  mus1Mic.ctx = ctx; mus1Mic.stream = stream; mus1Mic.analyser = analyser; mus1Mic.onPitch = onPitch;
+  const buf = new Float32Array(analyser.fftSize);
+  mus1Mic.timer = setInterval(() => {
+    if (!mus1Mic.analyser) return;
+    mus1Mic.analyser.getFloatTimeDomainData(buf);
+    const r = mus1AutoCorrelate(buf, mus1Mic.ctx.sampleRate);
+    if (mus1Mic.onPitch) mus1Mic.onPitch(r.freq > 0 ? { freq: r.freq, clarity: r.clarity, ...mus1FreqToNote(r.freq) } : null);
+  }, 90);
+  return true;
+}
+function mus1MicStop() {
+  if (mus1Mic.timer) { clearInterval(mus1Mic.timer); mus1Mic.timer = null; }
+  if (mus1Mic.stream) { try { mus1Mic.stream.getTracks().forEach(tr => tr.stop()); } catch { /* already gone */ } mus1Mic.stream = null; }
+  if (mus1Mic.ctx) { try { mus1Mic.ctx.close(); } catch { /* already closed */ } mus1Mic.ctx = null; }
+  mus1Mic.analyser = null; mus1Mic.onPitch = null;
+}
+
+/* ----- tiny Standard MIDI File parser + writer (no dependencies) */
+function mus1B64ToBytes(b64) {
+  const s = atob(b64); const b = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i);
+  return b;
+}
+function mus1ParseMidi(bytes) {
+  const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  let p = 0;
+  const tag = () => { const t = String.fromCharCode(u8[p], u8[p + 1], u8[p + 2], u8[p + 3]); p += 4; return t; };
+  if (tag() !== "MThd") throw new Error("not a MIDI file");
+  const hlen = dv.getUint32(p); p += 4;
+  const ntrk = dv.getUint16(p + 2); const division = dv.getUint16(p + 4); p += hlen;
+  const ppq = division & 0x7fff;
+  const tempos = []; const rawNotes = [];
+  for (let tr = 0; tr < ntrk; tr++) {
+    if (p + 8 > u8.length || tag() !== "MTrk") break;
+    const tlen = dv.getUint32(p); p += 4;
+    const end = p + tlen;
+    let tick = 0, status = 0;
+    const open = new Map();
+    const vlq = () => { let v = 0; while (p < end) { const b = u8[p++]; v = (v << 7) | (b & 0x7f); if (!(b & 0x80)) break; } return v; };
+    while (p < end) {
+      tick += vlq();
+      let st = u8[p];
+      if (st & 0x80) { status = st; p++; } else st = status;
+      const kind = st & 0xf0, ch = st & 0x0f;
+      if (st === 0xff) {
+        const meta = u8[p++]; const mlen = vlq();
+        if (meta === 0x51 && mlen === 3) tempos.push({ tick, us: (u8[p] << 16) | (u8[p + 1] << 8) | u8[p + 2] });
+        p += mlen;
+      } else if (st === 0xf0 || st === 0xf7) {
+        p += vlq();
+      } else if (kind === 0x90 || kind === 0x80) {
+        const note = u8[p++], vel = u8[p++];
+        const key = ch * 1000 + note;
+        if (kind === 0x90 && vel > 0) { if (!open.has(key)) open.set(key, []); open.get(key).push({ tick, vel }); }
+        else {
+          const q = open.get(key);
+          if (q && q.length) { const o = q.shift(); rawNotes.push({ startTick: o.tick, endTick: tick, midi: note, vel: o.vel }); }
+        }
+      } else if (kind === 0xc0 || kind === 0xd0) { p += 1; }
+      else { p += 2; }
+    }
+    for (const [key, q] of open) for (const o of q) rawNotes.push({ startTick: o.tick, endTick: Math.max(o.tick + 1, tick), midi: key % 1000, vel: o.vel });
+    p = end;
+  }
+  tempos.sort((a, b) => a.tick - b.tick);
+  if (!tempos.length || tempos[0].tick > 0) tempos.unshift({ tick: 0, us: 500000 });
+  const tickToSec = (tk) => {
+    let sec = 0, prev = 0, us = tempos[0].us;
+    for (const tp of tempos) {
+      if (tp.tick >= tk) break;
+      sec += (tp.tick - prev) * us / ppq / 1e6; prev = tp.tick; us = tp.us;
+    }
+    return sec + (tk - prev) * us / ppq / 1e6;
+  };
+  const notes = rawNotes.map(n => ({ start: +tickToSec(n.startTick).toFixed(3), dur: +Math.max(0.05, tickToSec(n.endTick) - tickToSec(n.startTick)).toFixed(3), midi: n.midi, vel: n.vel }))
+    .sort((a, b) => a.start - b.start || a.midi - b.midi);
+  const duration = notes.length ? Math.max(...notes.map(n => n.start + n.dur)) : 0;
+  return { notes, duration };
+}
+function mus1NotesToMidi(notes, bpm) {
+  const PPQ = 480, us = Math.round(60000000 / (bpm || 100));
+  const secToTick = (s) => Math.round(s * (bpm || 100) / 60 * PPQ);
+  const evs = [];
+  for (const n of notes) {
+    evs.push({ tick: secToTick(n.start), on: true, midi: n.midi });
+    evs.push({ tick: secToTick(n.start + n.dur), on: false, midi: n.midi });
+  }
+  evs.sort((a, b) => a.tick - b.tick || (a.on === b.on ? 0 : (a.on ? 1 : -1)));
+  const out = [];
+  const vlq = (v) => { const b = [v & 0x7f]; v >>= 7; while (v > 0) { b.unshift((v & 0x7f) | 0x80); v >>= 7; } out.push(...b); };
+  out.push(0x00, 0xff, 0x51, 0x03, (us >> 16) & 0xff, (us >> 8) & 0xff, us & 0xff);
+  let last = 0;
+  for (const e of evs) { vlq(e.tick - last); last = e.tick; out.push(e.on ? 0x90 : 0x80, e.midi, e.on ? 0x64 : 0x00); }
+  out.push(0x00, 0xff, 0x2f, 0x00);
+  const head = [0x4d, 0x54, 0x68, 0x64, 0, 0, 0, 6, 0, 0, 0, 1, (PPQ >> 8) & 0xff, PPQ & 0xff, 0x4d, 0x54, 0x72, 0x6b,
+    (out.length >> 24) & 0xff, (out.length >> 16) & 0xff, (out.length >> 8) & 0xff, out.length & 0xff];
+  return new Uint8Array([...head, ...out]);
+}
+function mus1Download(name, bytes, mime) {
+  const blob = bytes instanceof Blob ? bytes : new Blob([bytes], { type: mime || "application/octet-stream" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+}
+
+/* ----- bundled public-domain pieces (MIDI embedded so they work
+   everywhere, even offline; the same files ship in mus1/pieces/).
+   Melodies are traditional / pre-1830 compositions — public domain. */
+const MUS1_PIECES = [
+  { id: "ode-to-joy", title: "Ode to Joy — Beethoven (1824)", bpm: 112, b64: "TVRoZAAAAAYAAAABAeBNVHJrAAABGQD/UQMILKIAkEBkg2CAQAAAkEBkg2CAQAAAkEFkg2CAQQAAkENkg2CAQwAAkENkg2CAQwAAkEFkg2CAQQAAkEBkg2CAQAAAkD5kg2CAPgAAkDxkg2CAPAAAkDxkg2CAPAAAkD5kg2CAPgAAkEBkg2CAQAAAkEBkhVCAQAAAkD5kgXCAPgAAkD5kh0CAPgAAkEBkg2CAQAAAkEBkg2CAQAAAkEFkg2CAQQAAkENkg2CAQwAAkENkg2CAQwAAkEFkg2CAQQAAkEBkg2CAQAAAkD5kg2CAPgAAkDxkg2CAPAAAkDxkg2CAPAAAkD5kg2CAPgAAkEBkg2CAQAAAkD5khVCAPgAAkDxkgXCAPAAAkDxkh0CAPAAA/y8A" },
+  { id: "amazing-grace", title: "Amazing Grace — traditional (1779)", bpm: 90, b64: "TVRoZAAAAAYAAAABAeBNVHJrAAAA9QD/UQMKLCsAkD5kg2CAPgAAkENkh0CAQwAAkEdkg2CARwAAkENkh0CAQwAAkEdkg2CARwAAkEVkh0CARQAAkENkg2CAQwAAkEBkh0CAQAAAkD5kg2CAPgAAkD5kh0CAPgAAkD5kg2CAPgAAkENkh0CAQwAAkEdkg2CARwAAkENkh0CAQwAAkEdkg2CARwAAkEVkiyCARQAAkEVkg2CARQAAkEdkh0CARwAAkEpkg2CASgAAkEdkh0CARwAAkENkg2CAQwAAkD5kh0CAPgAAkEBkg2CAQAAAkENkh0CAQwAAkEBkg2CAQAAAkD5kiyCAPgAA/y8A" },
+  { id: "twinkle", title: "Twinkle Twinkle — traditional (1761)", bpm: 100, b64: "TVRoZAAAAAYAAAABAeBNVHJrAAABhQD/UQMJJ8AAkDxkg2CAPAAAkDxkg2CAPAAAkENkg2CAQwAAkENkg2CAQwAAkEVkg2CARQAAkEVkg2CARQAAkENkh0CAQwAAkEFkg2CAQQAAkEFkg2CAQQAAkEBkg2CAQAAAkEBkg2CAQAAAkD5kg2CAPgAAkD5kg2CAPgAAkDxkh0CAPAAAkENkg2CAQwAAkENkg2CAQwAAkEFkg2CAQQAAkEFkg2CAQQAAkEBkg2CAQAAAkEBkg2CAQAAAkD5kh0CAPgAAkENkg2CAQwAAkENkg2CAQwAAkEFkg2CAQQAAkEFkg2CAQQAAkEBkg2CAQAAAkEBkg2CAQAAAkD5kh0CAPgAAkDxkg2CAPAAAkDxkg2CAPAAAkENkg2CAQwAAkENkg2CAQwAAkEVkg2CARQAAkEVkg2CARQAAkENkh0CAQwAAkEFkg2CAQQAAkEFkg2CAQQAAkEBkg2CAQAAAkEBkg2CAQAAAkD5kg2CAPgAAkD5kg2CAPgAAkDxkh0CAPAAA/y8A" },
+  { id: "saints", title: "When the Saints Go Marching In — traditional", bpm: 120, b64: "TVRoZAAAAAYAAAABAeBNVHJrAAABWAD/UQMHoSAAkDxkg2CAPAAAkEBkg2CAQAAAkEFkg2CAQQAAkENkh0CAQwAAkDxkg2CAPAAAkEBkg2CAQAAAkEFkg2CAQQAAkENkh0CAQwAAkDxkg2CAPAAAkEBkg2CAQAAAkEFkg2CAQQAAkENkg2CAQwAAkEBkg2CAQAAAkDxkg2CAPAAAkEBkg2CAQAAAkD5kh0CAPgAAkDxkg2CAPAAAkDxkg2CAPAAAkD5kg2CAPgAAkEBkg2CAQAAAkDxkg2CAPAAAkD5kg2CAPgAAkEFkg2CAQQAAkEFkg2CAQQAAkEFkg2CAQQAAkEBkg2CAQAAAkD5kg2CAPgAAkEBkg2CAQAAAkENkg2CAQwAAkENkg2CAQwAAkEVkh0CARQAAkENkg2CAQwAAkEBkg2CAQAAAkDxkg2CAPAAAkD5kg2CAPgAAkD5kg2CAPgAAkDxkh0CAPAAA/y8A" },
+];
+function mus1PieceNotes(piece) { return mus1ParseMidi(mus1B64ToBytes(piece.b64)); }
+
+/* ----- guitar positions: standard tuning, lowest easy position.
+   ESTIMATED by design — the same pitch exists at several frets. */
+const MUS1_GTR = [40, 45, 50, 55, 59, 64]; /* E2 A2 D3 G3 B3 E4 */
+function mus1GuitarPos(midi) {
+  let best = null;
+  for (let s = 0; s < 6; s++) {
+    const fret = midi - MUS1_GTR[s];
+    if (fret >= 0 && fret <= 15 && (!best || fret < best.fret)) best = { string: 6 - s, fret };
+  }
+  return best;
+}
+
+/* ----- public-domain lyric shelf. Every text below was published
+   before 1931 (the US public-domain line for 2026) and checked:
+   Amazing Grace — John Newton, 1779 · Joyful, Joyful — Henry van
+   Dyke, 1907 (sung to Beethoven's 1824 tune) · Twinkle Twinkle —
+   Jane Taylor, 1806. */
+const MUS1_PD_LYRICS = [
+  { id: "amazing-grace", title: "Amazing Grace", by: "John Newton", year: 1779, pieceId: "amazing-grace",
+    lines: ["Amazing grace! how sweet the sound", "That saved a wretch like me!", "I once was lost, but now am found,", "Was blind, but now I see.", "",
+      "'Twas grace that taught my heart to fear,", "And grace my fears relieved;", "How precious did that grace appear", "The hour I first believed!", "",
+      "Through many dangers, toils and snares,", "I have already come;", "'Tis grace hath brought me safe thus far,", "And grace will lead me home."] },
+  { id: "joyful", title: "Joyful, Joyful, We Adore Thee", by: "Henry van Dyke", year: 1907, pieceId: "ode-to-joy",
+    lines: ["Joyful, joyful, we adore Thee,", "God of glory, Lord of love;", "Hearts unfold like flow'rs before Thee,", "Op'ning to the sun above.", "Melt the clouds of sin and sadness;", "Drive the dark of doubt away;", "Giver of immortal gladness,", "Fill us with the light of day!"] },
+  { id: "twinkle", title: "Twinkle, Twinkle, Little Star", by: "Jane Taylor", year: 1806, pieceId: "twinkle",
+    lines: ["Twinkle, twinkle, little star,", "How I wonder what you are!", "Up above the world so high,", "Like a diamond in the sky.", "Twinkle, twinkle, little star,", "How I wonder what you are!"] },
+];
+
+/* ----- LRC parsing (also used for LRCLIB synced lyrics) */
+function mus1ParseLrc(text) {
+  const out = [];
+  for (const raw of String(text || "").split(/\r?\n/)) {
+    const tags = [...raw.matchAll(/\[(\d{1,2}):(\d{2}(?:\.\d{1,3})?)\]/g)];
+    if (!tags.length) continue;
+    const line = raw.replace(/\[[^\]]*\]/g, "").trim();
+    for (const tg of tags) out.push({ time: (+tg[1]) * 60 + (+tg[2]), text: line });
+  }
+  return out.sort((a, b) => a.time - b.time);
+}
+
+/* ----- module state ----- */
+const mus1State = {
+  mode: localStorage.getItem("ad_mus1_mode") || "tone",
+  toneOn: false,
+  pwm: { notes: [], duration: 0, title: "", playing: false, mode: "follow", view: "piano", speed: 1, startStamp: 0, offset: 0, raf: 0, waitIdx: 0, micOn: false },
+  wl: { samples: null, name: "", notes: [], engine: "", busy: false, trimmed: false, recorder: null, recChunks: [], recOn: false },
+  lrc: { lines: [], audioUrl: "", cur: -1, raf: 0 },
+  lrclib: { results: [], text: "", synced: "" },
+};
+function mus1SetMode(m) {
+  mus1State.mode = m;
+  localStorage.setItem("ad_mus1_mode", m);
+  mus1StopAll();
+  mus1Render();
+}
+function mus1StopAll() {
+  mus1MicStop();
+  mus1State.toneOn = false;
+  mus1PwmStop();
+  if (mus1State.lrc.raf) { cancelAnimationFrame(mus1State.lrc.raf); mus1State.lrc.raf = 0; }
+  const au = document.getElementById("mus1-lrc-audio");
+  if (au) { try { au.pause(); } catch { /* not playing */ } }
+  if (mus1State.wl.recOn) mus1WlStopRec(true);
+}
+
+/* ----- the screen ----- */
+function mus1Render() {
+  const body = document.getElementById("mus1-body");
+  if (!body) return;
+  const modeBtn = (id, tKey, dKey) => `<button type="button" class="mus1-mode-btn ${mus1State.mode === id ? "active" : ""}" data-mus1-mode="${id}">${esc(t(tKey))}<small>${esc(t(dKey))}</small></button>`;
+  body.innerHTML = `
+  <p class="hint">${esc(t("mus1_sub"))}</p>
+  <div class="row gap"><span class="badge ok">${esc(t("mus1_free_badge"))}</span><span class="badge ai">${esc(t("mus1_testing"))}</span></div>
+  <div class="mus1-modes">
+    ${modeBtn("tone", "mus1_mode_tone", "mus1_mode_tone_d")}
+    ${modeBtn("play", "mus1_mode_play", "mus1_mode_play_d")}
+    ${modeBtn("watch", "mus1_mode_watch", "mus1_mode_watch_d")}
+    ${modeBtn("listen", "mus1_mode_listen", "mus1_mode_listen_d")}
+  </div>
+  <div id="mus1-pane"></div>`;
+  body.querySelectorAll("[data-mus1-mode]").forEach(b => b.addEventListener("click", () => mus1SetMode(b.dataset.mus1Mode)));
+  const pane = document.getElementById("mus1-pane");
+  if (mus1State.mode === "tone") mus1RenderTone(pane);
+  else if (mus1State.mode === "play") mus1RenderPlay(pane);
+  else if (mus1State.mode === "watch") mus1RenderWatch(pane);
+  else mus1RenderListen(pane);
+}
+
+/* ================= 1 · TONE COACH ================= */
+function mus1RenderTone(pane) {
+  pane.innerHTML = `
+  <div class="card mus1-card">
+    <h3>${esc(t("mus1_tone_t"))} <span class="badge">${esc(t("mus1_sensed"))}</span></h3>
+    <p class="hint">${esc(t("mus1_tone_d"))}</p>
+    <div class="mus1-big-note" id="mus1-tone-note">—</div>
+    <p class="mus1-hz" id="mus1-tone-hz">&nbsp;</p>
+    <div class="mus1-needle-wrap"><div class="mus1-needle-center"></div><div class="mus1-needle" id="mus1-needle" style="left:50%"></div></div>
+    <div class="mus1-scale"><span>-50</span><span>0</span><span>+50</span></div>
+    <p class="mus1-cents" id="mus1-tone-cents">&nbsp;</p>
+    <p class="meta" id="mus1-tone-status">${esc(t("mus1_tone_idle"))}</p>
+    <div class="row gap" style="margin-top:8px">
+      <button class="btn btn-gold" type="button" id="mus1-tone-btn">${esc(t("mus1_tone_start"))}</button>
+    </div>
+    <p class="hint" style="margin-top:10px">${esc(t("mus1_tone_limit"))}</p>
+  </div>`;
+  const btn = document.getElementById("mus1-tone-btn");
+  btn.addEventListener("click", async () => {
+    if (mus1State.toneOn) { mus1MicStop(); mus1State.toneOn = false; btn.textContent = t("mus1_tone_start"); document.getElementById("mus1-tone-status").textContent = t("mus1_tone_idle"); return; }
+    btn.textContent = t("mus1_tone_stop");
+    try {
+      await mus1MicStart((p) => mus1TonePaint(p));
+      mus1State.toneOn = true;
+      document.getElementById("mus1-tone-status").textContent = t("mus1_tone_listening");
+    } catch {
+      mus1State.toneOn = false;
+      btn.textContent = t("mus1_tone_start");
+      document.getElementById("mus1-tone-status").textContent = t("mus1_mic_denied");
+    }
+  });
+}
+function mus1TonePaint(p) {
+  const noteEl = document.getElementById("mus1-tone-note");
+  if (!noteEl) return;
+  const hzEl = document.getElementById("mus1-tone-hz"), centsEl = document.getElementById("mus1-tone-cents"),
+    needle = document.getElementById("mus1-needle"), status = document.getElementById("mus1-tone-status");
+  if (!p || p.clarity < 0.8) {
+    noteEl.textContent = "—"; hzEl.innerHTML = "&nbsp;"; centsEl.innerHTML = "&nbsp;";
+    if (needle) needle.style.left = "50%";
+    if (status && mus1State.toneOn) status.textContent = t("mus1_tone_nonote");
+    return;
+  }
+  noteEl.textContent = mus1NoteName(p.midi);
+  hzEl.textContent = p.freq.toFixed(1) + " " + t("mus1_tone_hz");
+  const c = Math.max(-50, Math.min(50, p.cents));
+  if (needle) needle.style.left = (50 + c) + "%";
+  if (Math.abs(p.cents) <= 5) centsEl.innerHTML = `<span class="ok">${esc(t("mus1_tone_intune"))}</span>`;
+  else if (p.cents < 0) centsEl.innerHTML = `<span class="off">${Math.abs(p.cents)} ${esc(t("mus1_tone_cents_flat"))}</span>`;
+  else centsEl.innerHTML = `<span class="off">${p.cents} ${esc(t("mus1_tone_cents_sharp"))}</span>`;
+  if (status && mus1State.toneOn) status.textContent = t("mus1_tone_listening");
+}
+
+/* ================= 2 · PLAY WITH ME ================= */
+function mus1PwmLoad(notes, duration, title) {
+  mus1PwmStop();
+  const P = mus1State.pwm;
+  P.notes = notes; P.duration = duration; P.title = title; P.offset = 0; P.waitIdx = 0;
+  const st = document.getElementById("mus1-pwm-status");
+  if (st) st.textContent = title + " — " + notes.length + " " + t("mus1_play_notes");
+  mus1PwmDraw(0);
+}
+function mus1PwmRange() {
+  const P = mus1State.pwm;
+  if (!P.notes.length) return { lo: 60, hi: 72 };
+  let lo = Math.min(...P.notes.map(n => n.midi)), hi = Math.max(...P.notes.map(n => n.midi));
+  lo = Math.max(21, lo - 2); hi = Math.min(108, hi + 2);
+  return { lo, hi };
+}
+function mus1PwmNow() {
+  const P = mus1State.pwm;
+  if (!P.playing) return P.offset;
+  if (P.mode === "wait") return P.notes.length ? P.notes[Math.min(P.waitIdx, P.notes.length - 1)].start : 0;
+  return P.offset + (performance.now() - P.startStamp) / 1000 * P.speed;
+}
+function mus1PwmDraw(now) {
+  const cv = document.getElementById("mus1-pwm-canvas");
+  if (!cv) return;
+  const P = mus1State.pwm;
+  const dpr = window.devicePixelRatio || 1;
+  const W = cv.clientWidth || 350, H = 330;
+  if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const g = cv.getContext("2d");
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, W, H);
+  const KB_H = 86, areaH = H - KB_H, WIN = 2.4 / P.speed;
+  const { lo, hi } = mus1PwmRange();
+  /* white-key geometry across [lo,hi] snapped to naturals */
+  const whites = [];
+  for (let m = lo; m <= hi + 1; m++) if (!MUS1_NAMES[m % 12].includes("#")) whites.push(m);
+  if (!whites.length) whites.push(60);
+  const kw = W / whites.length;
+  const keyX = (midi) => {
+    if (!MUS1_NAMES[midi % 12].includes("#")) return { x: whites.indexOf(midi) * kw, w: kw, black: false };
+    let below = midi - 1; while (!whites.includes(below) && below > 0) below--;
+    const i = whites.indexOf(below);
+    return { x: (i + 1) * kw - kw * 0.3, w: kw * 0.6, black: true };
+  };
+  /* falling notes */
+  for (const n of P.notes) {
+    const dt = n.start - now;
+    if (dt < -n.dur || dt > WIN) continue;
+    const kg = keyX(n.midi);
+    const yBot = areaH - (dt / WIN) * areaH;
+    const yTop = areaH - ((dt + n.dur) / WIN) * areaH;
+    const active = dt <= 0 && dt + n.dur > 0;
+    g.fillStyle = active ? "#ffd75e" : (kg.black ? "#2b7fb8" : "#35c4ff");
+    g.beginPath();
+    g.roundRect(kg.x + 1.5, Math.max(0, yTop), Math.max(4, kg.w - 3), Math.max(6, yBot - yTop - 2), 4);
+    g.fill();
+  }
+  /* hit line */
+  g.fillStyle = "rgba(255,215,94,.85)";
+  g.fillRect(0, areaH - 2, W, 2);
+  /* keyboard */
+  whites.forEach((m, i) => {
+    const isTarget = P.notes.some(n => n.midi === m && Math.abs(n.start - now) < 0.09);
+    g.fillStyle = isTarget ? "#ffd75e" : "#e8ecf1";
+    g.fillRect(i * kw + 0.5, areaH, kw - 1, KB_H);
+    g.fillStyle = "#33414f";
+    g.font = "600 10px sans-serif"; g.textAlign = "center";
+    if (m % 12 === 0) g.fillText(mus1NoteName(m), i * kw + kw / 2, H - 8);
+  });
+  for (let m = lo; m <= hi; m++) {
+    if (!MUS1_NAMES[m % 12].includes("#")) continue;
+    const kg = keyX(m);
+    const isTarget = P.notes.some(n => n.midi === m && Math.abs(n.start - now) < 0.09);
+    g.fillStyle = isTarget ? "#ffd75e" : "#11161c";
+    g.fillRect(kg.x, areaH, kg.w, KB_H * 0.62);
+  }
+  /* counter + guitar hint */
+  const done = P.notes.filter(n => n.start + n.dur <= now).length;
+  const cnt = document.getElementById("mus1-pwm-count");
+  if (cnt) cnt.textContent = P.notes.length ? (t("mus1_play_note_x") + " " + Math.min(done + 1, P.notes.length) + " " + t("mus1_play_of") + " " + P.notes.length) : "";
+  const gh = document.getElementById("mus1-pwm-guitar");
+  if (gh && P.view === "guitar") {
+    const next = P.notes.find(n => n.start + n.dur > now);
+    if (next) {
+      const pos = mus1GuitarPos(next.midi);
+      gh.textContent = pos ? (mus1NoteName(next.midi) + " → " + "string " + pos.string + " · fret " + pos.fret) : mus1NoteName(next.midi);
+    } else gh.textContent = "";
+  }
+}
+function mus1PwmTick() {
+  const P = mus1State.pwm;
+  if (!P.playing) return;
+  const now = mus1PwmNow();
+  mus1PwmDraw(now);
+  if (P.mode === "follow" && now > P.duration + 0.4) { mus1PwmStop(); const st = document.getElementById("mus1-pwm-status"); if (st) st.textContent = t("mus1_play_done"); return; }
+  P.raf = requestAnimationFrame(mus1PwmTick);
+}
+async function mus1PwmPlayPause() {
+  const P = mus1State.pwm;
+  const btn = document.getElementById("mus1-pwm-play");
+  if (P.playing) {
+    P.offset = mus1PwmNow();
+    mus1PwmStop(true);
+    if (btn) btn.textContent = t("mus1_play_start");
+    return;
+  }
+  if (!P.notes.length) return;
+  if (P.mode === "wait") {
+    /* arm the mic ear: advance when the target pitch class is heard */
+    P.waitIdx = P.notes.findIndex(n => n.start + n.dur > P.offset);
+    if (P.waitIdx < 0) P.waitIdx = 0;
+    try {
+      await mus1MicStart((p) => {
+        if (!p || p.clarity < 0.8 || !mus1State.pwm.playing) return;
+        const target = mus1State.pwm.notes[mus1State.pwm.waitIdx];
+        if (!target) return;
+        if (((p.midi % 12) + 12) % 12 === ((target.midi % 12) + 12) % 12) {
+          const tStart = target.start;
+          while (mus1State.pwm.waitIdx < mus1State.pwm.notes.length && mus1State.pwm.notes[mus1State.pwm.waitIdx].start <= tStart + 0.06) mus1State.pwm.waitIdx++;
+          mus1State.pwm.offset = mus1State.pwm.waitIdx < mus1State.pwm.notes.length ? mus1State.pwm.notes[mus1State.pwm.waitIdx].start : mus1State.pwm.duration;
+          if (mus1State.pwm.waitIdx >= mus1State.pwm.notes.length) { mus1PwmStop(); const st = document.getElementById("mus1-pwm-status"); if (st) st.textContent = t("mus1_play_done"); }
+        }
+      });
+      P.micOn = true;
+      const st = document.getElementById("mus1-pwm-status");
+      if (st) st.textContent = t("mus1_play_wait_listening");
+    } catch {
+      const st = document.getElementById("mus1-pwm-status");
+      if (st) st.textContent = t("mus1_play_wait_needmic");
+      return;
+    }
+  }
+  P.playing = true;
+  P.startStamp = performance.now();
+  if (btn) btn.textContent = t("mus1_play_pause");
+  mus1PwmTick();
+}
+function mus1PwmStop(keepOffset) {
+  const P = mus1State.pwm;
+  P.playing = false;
+  if (P.raf) { cancelAnimationFrame(P.raf); P.raf = 0; }
+  if (P.micOn) { mus1MicStop(); P.micOn = false; }
+  if (!keepOffset) { /* offset kept by caller when pausing */ }
+  const btn = document.getElementById("mus1-pwm-play");
+  if (btn && document.getElementById("mus1-pwm-canvas")) btn.textContent = t("mus1_play_start");
+  if (document.getElementById("mus1-pwm-canvas")) mus1PwmDraw(mus1PwmNow());
+}
+function mus1RenderPlay(pane) {
+  const P = mus1State.pwm;
+  pane.innerHTML = `
+  <div class="card mus1-card">
+    <h3>${esc(t("mus1_play_t"))}</h3>
+    <p class="hint">${esc(t("mus1_play_d"))}</p>
+    <label class="dsn1-field-lb">${esc(t("mus1_play_pick"))}</label>
+    <div class="row gap" style="flex-wrap:wrap;margin-top:6px">
+      ${MUS1_PIECES.map(p => `<button type="button" class="btn btn-ghost small" data-mus1-piece="${p.id}">${esc(p.title)}</button>`).join("")}
+    </div>
+    <label class="dsn1-field-lb">${esc(t("mus1_play_own"))}</label>
+    <div class="row gap" style="margin-top:6px">
+      <button type="button" class="btn btn-ghost small" id="mus1-pwm-filebtn">${esc(t("mus1_play_own"))}</button>
+      <input type="file" id="mus1-pwm-file" class="mus1-file-input" accept=".mid,.midi,audio/midi">
+    </div>
+    <canvas id="mus1-pwm-canvas" class="mus1-canvas" height="330" style="margin-top:12px"></canvas>
+    <p class="meta" id="mus1-pwm-count"></p>
+    <p class="meta" id="mus1-pwm-guitar" style="${P.view === "guitar" ? "" : "display:none"}"></p>
+    <p class="meta" id="mus1-pwm-status"></p>
+    <div class="row gap" style="margin-top:8px;flex-wrap:wrap">
+      <button class="btn btn-gold" type="button" id="mus1-pwm-play">${esc(t("mus1_play_start"))}</button>
+      <button class="btn btn-ghost small" type="button" id="mus1-pwm-restart">${esc(t("mus1_play_restart"))}</button>
+      <button class="btn btn-ghost small" type="button" id="mus1-pwm-mode">${esc(P.mode === "wait" ? t("mus1_play_wait") : t("mus1_play_follow"))}</button>
+      <button class="btn btn-ghost small" type="button" id="mus1-pwm-view">${esc(P.view === "guitar" ? t("mus1_play_view_guitar") : t("mus1_play_view_piano"))}</button>
+    </div>
+    <p class="hint" id="mus1-pwm-guitar-d" style="${P.view === "guitar" ? "" : "display:none"};margin-top:8px">${esc(t("mus1_play_guitar_d"))}</p>
+  </div>`;
+  pane.querySelectorAll("[data-mus1-piece]").forEach(b => b.addEventListener("click", () => {
+    const piece = MUS1_PIECES.find(x => x.id === b.dataset.mus1Piece);
+    if (!piece) return;
+    try { const r = mus1PieceNotes(piece); mus1PwmLoad(r.notes, r.duration, piece.title + " · " + t("mus1_play_pd")); }
+    catch { const st = document.getElementById("mus1-pwm-status"); if (st) st.textContent = piece.title; }
+  }));
+  const fb = document.getElementById("mus1-pwm-filebtn"), fi = document.getElementById("mus1-pwm-file");
+  fb.addEventListener("click", () => fi.click());
+  fi.addEventListener("change", async () => {
+    const f = fi.files && fi.files[0];
+    if (!f) return;
+    try { const buf = await f.arrayBuffer(); const r = mus1ParseMidi(new Uint8Array(buf)); mus1PwmLoad(r.notes, r.duration, f.name); }
+    catch { const st = document.getElementById("mus1-pwm-status"); if (st) st.textContent = f.name + " — ?"; }
+  });
+  document.getElementById("mus1-pwm-play").addEventListener("click", () => mus1PwmPlayPause());
+  document.getElementById("mus1-pwm-restart").addEventListener("click", () => { const P2 = mus1State.pwm; mus1PwmStop(); P2.offset = 0; P2.waitIdx = 0; mus1PwmDraw(0); });
+  document.getElementById("mus1-pwm-mode").addEventListener("click", (e) => {
+    const P2 = mus1State.pwm;
+    mus1PwmStop(); P2.offset = 0; P2.waitIdx = 0;
+    P2.mode = P2.mode === "wait" ? "follow" : "wait";
+    e.target.textContent = P2.mode === "wait" ? t("mus1_play_wait") : t("mus1_play_follow");
+    mus1PwmDraw(0);
+  });
+  document.getElementById("mus1-pwm-view").addEventListener("click", (e) => {
+    const P2 = mus1State.pwm;
+    P2.view = P2.view === "guitar" ? "piano" : "guitar";
+    e.target.textContent = P2.view === "guitar" ? t("mus1_play_view_guitar") : t("mus1_play_view_piano");
+    document.getElementById("mus1-pwm-guitar").style.display = P2.view === "guitar" ? "" : "none";
+    document.getElementById("mus1-pwm-guitar-d").style.display = P2.view === "guitar" ? "" : "none";
+    mus1PwmDraw(mus1PwmNow());
+  });
+  if (P.notes.length) { mus1PwmDraw(mus1PwmNow()); const st = document.getElementById("mus1-pwm-status"); if (st && !st.textContent) st.textContent = P.title + " — " + P.notes.length + " " + t("mus1_play_notes"); }
+  else { const first = MUS1_PIECES[0]; const r = mus1PieceNotes(first); mus1PwmLoad(r.notes, r.duration, first.title + " · " + t("mus1_play_pd")); }
+}
+
+/* ================= 3 · WATCH & LEARN ================= */
+let mus1BpPromise = null;
+function mus1LoadBP() {
+  if (window.Mus1BP && window.Mus1BP.transcribe) return Promise.resolve(true);
+  if (mus1BpPromise) return mus1BpPromise;
+  mus1BpPromise = new Promise((resolve) => {
+    const s = document.createElement("script");
+    s.src = "mus1/bp-bundle.js";
+    s.onload = () => resolve(!!(window.Mus1BP && window.Mus1BP.transcribe));
+    s.onerror = () => resolve(false);
+    document.head.appendChild(s);
+  });
+  return mus1BpPromise;
+}
+/* Honest fallback lane: frame-by-frame pitch tracking over the
+   recorded samples, segmented into notes. ONE note at a time. */
+function mus1MonoTranscribe(samples, sampleRate) {
+  const WIN = 2048, HOP = 1024;
+  const frames = [];
+  const buf = new Float32Array(WIN);
+  for (let start = 0; start + WIN <= samples.length; start += HOP) {
+    buf.set(samples.subarray(start, start + WIN));
+    const r = mus1AutoCorrelate(buf, sampleRate);
+    frames.push(r.freq > 0 && r.clarity >= 0.75 ? mus1FreqToNote(r.freq).midi : -1);
+  }
+  const frameSec = HOP / sampleRate;
+  const notes = [];
+  let cur = null;
+  const flush = (endIdx) => {
+    if (!cur) return;
+    const dur = (endIdx - cur.from) * frameSec;
+    if (dur >= 0.09) notes.push({ start: +(cur.from * frameSec).toFixed(3), dur: +dur.toFixed(3), midi: cur.midi, amp: 0.7 });
+    cur = null;
+  };
+  frames.forEach((m, i) => {
+    if (m < 0) { flush(i); return; }
+    if (cur && cur.midi === m) return;
+    flush(i);
+    cur = { midi: m, from: i };
+  });
+  flush(frames.length);
+  return notes;
+}
+async function mus1WlSetAudio(blob, name) {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  const ctx = new Ctx();
+  const buf = await ctx.decodeAudioData(await blob.arrayBuffer());
+  await ctx.close();
+  const MAX = 60;
+  const dur = Math.min(buf.duration, MAX);
+  mus1State.wl.trimmed = buf.duration > MAX + 0.05;
+  const off = new OfflineAudioContext(1, Math.ceil(dur * 22050), 22050);
+  const src = off.createBufferSource();
+  src.buffer = buf; src.connect(off.destination); src.start();
+  const rendered = await off.startRendering();
+  mus1State.wl.samples = rendered.getChannelData(0);
+  mus1State.wl.name = name;
+  mus1State.wl.notes = [];
+  const st = document.getElementById("mus1-wl-status");
+  if (st) st.textContent = name + " — " + dur.toFixed(1) + "s";
+  const go = document.getElementById("mus1-wl-go");
+  if (go) go.disabled = false;
+}
+async function mus1WlTranscribe() {
+  const W = mus1State.wl;
+  if (!W.samples || W.busy) return;
+  W.busy = true;
+  const st = document.getElementById("mus1-wl-status");
+  const bar = document.getElementById("mus1-wl-progbar");
+  const wrap = document.getElementById("mus1-wl-prog");
+  if (wrap) wrap.style.display = "";
+  if (st) st.textContent = t("mus1_watch_loading_engine");
+  const okBP = await mus1LoadBP();
+  let notes = [], engine = "mono";
+  if (okBP) {
+    try {
+      notes = await window.Mus1BP.transcribe(W.samples, (p) => { if (bar) bar.style.width = Math.round(p * 100) + "%"; if (st) st.textContent = t("mus1_watch_working") + " " + Math.round(p * 100) + "%"; });
+      engine = "bp";
+    } catch { notes = []; engine = "mono"; }
+  }
+  if (engine === "mono") {
+    if (st) st.textContent = t("mus1_watch_working");
+    await new Promise(r => setTimeout(r, 30));
+    notes = mus1MonoTranscribe(W.samples, 22050);
+  }
+  if (bar) bar.style.width = "100%";
+  W.notes = notes; W.engine = engine; W.busy = false;
+  mus1WlRenderResults();
+}
+function mus1WlRenderResults() {
+  const W = mus1State.wl;
+  const box = document.getElementById("mus1-wl-results");
+  if (!box) return;
+  if (!W.notes.length) {
+    box.innerHTML = `<p class="meta">${esc(t("mus1_watch_nothing"))}</p>`;
+    return;
+  }
+  const rows = W.notes.slice(0, 200).map(n => `<div class="mus1-note-row"><span>${mus1NoteName(n.midi)}</span><span>${n.start.toFixed(2)}s</span><span>${n.dur.toFixed(2)}s</span></div>`).join("");
+  box.innerHTML = `
+    <div class="mus1-draft"><strong>${esc(t("mus1_draft"))}</strong> · <span class="badge">${esc(t("mus1_sensed"))}</span><br>${esc(t("mus1_watch_draft_band"))}</div>
+    <p class="meta">${esc(W.engine === "bp" ? t("mus1_watch_engine_bp") : t("mus1_watch_engine_mono"))}</p>
+    ${W.trimmed ? `<p class="meta">${esc(t("mus1_watch_first60"))}</p>` : ""}
+    <p><strong>${W.notes.length} ${esc(t("mus1_watch_heard"))}</strong> — ${esc(t("mus1_watch_yournotes"))}</p>
+    <div class="row gap" style="flex-wrap:wrap">
+      <button class="btn btn-gold small" type="button" id="mus1-wl-dl">${esc(t("mus1_watch_download"))}</button>
+      <button class="btn btn-ghost small" type="button" id="mus1-wl-send">${esc(t("mus1_watch_send"))}</button>
+    </div>
+    <div class="mus1-note-list">${rows}</div>`;
+  document.getElementById("mus1-wl-dl").addEventListener("click", () => {
+    mus1Download("music-eye-notes.mid", mus1NotesToMidi(W.notes, 100), "audio/midi");
+  });
+  document.getElementById("mus1-wl-send").addEventListener("click", () => {
+    const dur = Math.max(...W.notes.map(n => n.start + n.dur));
+    mus1SetMode("play");
+    mus1PwmLoad(W.notes.map(n => ({ ...n })), dur, W.name || "Watch & Learn");
+  });
+}
+async function mus1WlToggleRec(btn) {
+  const W = mus1State.wl;
+  if (W.recOn) { mus1WlStopRec(false); return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    W.recChunks = [];
+    W.recorder = new MediaRecorder(stream);
+    W.recorder.ondataavailable = (e) => { if (e.data && e.data.size) W.recChunks.push(e.data); };
+    W.recorder.onstop = async () => {
+      stream.getTracks().forEach(tr => tr.stop());
+      const blob = new Blob(W.recChunks, { type: W.recorder.mimeType || "audio/webm" });
+      try { await mus1WlSetAudio(blob, "recording"); } catch { const st = document.getElementById("mus1-wl-status"); if (st) st.textContent = t("mus1_watch_nothing"); }
+    };
+    W.recorder.start();
+    W.recOn = true;
+    btn.textContent = t("mus1_watch_stoprec");
+  } catch {
+    const st = document.getElementById("mus1-wl-status");
+    if (st) st.textContent = t("mus1_mic_denied");
+  }
+}
+function mus1WlStopRec(silent) {
+  const W = mus1State.wl;
+  if (W.recorder && W.recOn) { try { W.recorder.stop(); } catch { /* already stopped */ } }
+  W.recOn = false;
+  const btn = document.getElementById("mus1-wl-rec");
+  if (btn && !silent) btn.textContent = t("mus1_watch_record");
+  if (btn && silent) btn.textContent = t("mus1_watch_record");
+}
+function mus1RenderWatch(pane) {
+  pane.innerHTML = `
+  <div class="card mus1-card">
+    <h3>${esc(t("mus1_watch_t"))} <span class="badge warn">${esc(t("mus1_draft"))}</span></h3>
+    <p class="hint">${esc(t("mus1_watch_d"))}</p>
+    <div class="row gap" style="flex-wrap:wrap">
+      <button class="btn btn-gold" type="button" id="mus1-wl-rec">${esc(t("mus1_watch_record"))}</button>
+      <button class="btn btn-ghost small" type="button" id="mus1-wl-filebtn">${esc(t("mus1_watch_file"))}</button>
+      <input type="file" id="mus1-wl-file" class="mus1-file-input" accept="audio/*">
+    </div>
+    <p class="meta" id="mus1-wl-status"></p>
+    <div class="mus1-prog" id="mus1-wl-prog" style="display:none"><div id="mus1-wl-progbar"></div></div>
+    <div class="row gap" style="margin-top:10px">
+      <button class="btn btn-gold" type="button" id="mus1-wl-go" disabled>${esc(t("mus1_watch_go"))}</button>
+    </div>
+    <div id="mus1-wl-results" style="margin-top:10px"></div>
+  </div>`;
+  const recBtn = document.getElementById("mus1-wl-rec");
+  recBtn.addEventListener("click", () => mus1WlToggleRec(recBtn));
+  const fb = document.getElementById("mus1-wl-filebtn"), fi = document.getElementById("mus1-wl-file");
+  fb.addEventListener("click", () => fi.click());
+  fi.addEventListener("change", async () => {
+    const f = fi.files && fi.files[0];
+    if (!f) return;
+    try { await mus1WlSetAudio(f, f.name); } catch { const st = document.getElementById("mus1-wl-status"); if (st) st.textContent = t("mus1_watch_nothing"); }
+  });
+  document.getElementById("mus1-wl-go").addEventListener("click", () => mus1WlTranscribe());
+  if (mus1State.wl.notes.length) mus1WlRenderResults();
+  if (mus1State.wl.samples) { const go = document.getElementById("mus1-wl-go"); if (go) go.disabled = false; }
+}
+
+/* ================= 4 · LISTEN & LYRICS ================= */
+function mus1LrcPaint() {
+  const box = document.getElementById("mus1-lrc-lines");
+  if (!box) return;
+  const L = mus1State.lrc;
+  box.innerHTML = L.lines.length
+    ? L.lines.map((ln, i) => `<div class="mus1-lyric-line ${i === L.cur ? "now" : ""}" data-mus1-lrc-line="${i}">${esc(ln.text || "♪")}</div>`).join("")
+    : "";
+}
+function mus1LrcSync() {
+  const au = document.getElementById("mus1-lrc-audio");
+  const L = mus1State.lrc;
+  if (!au || !L.lines.length) return;
+  const now = au.currentTime || 0;
+  let cur = -1;
+  for (let i = 0; i < L.lines.length; i++) if (L.lines[i].time <= now) cur = i;
+  if (cur !== L.cur) {
+    L.cur = cur;
+    document.querySelectorAll("[data-mus1-lrc-line]").forEach(el => el.classList.toggle("now", +el.dataset.mus1LrcLine === cur));
+    const el = document.querySelector(`[data-mus1-lrc-line="${cur}"]`);
+    if (el) el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+  if (!au.paused && !au.ended) L.raf = requestAnimationFrame(mus1LrcSync);
+}
+function mus1RenderListen(pane) {
+  pane.innerHTML = `
+  <div class="card mus1-card">
+    <h3>${esc(t("mus1_listen_t"))}</h3>
+    <h4 class="dsn1-sub-h">${esc(t("mus1_pd_t"))}</h4>
+    <p class="hint">${esc(t("mus1_pd_d"))}</p>
+    <div id="mus1-pd-list">
+      ${MUS1_PD_LYRICS.map(s => `<div class="mus1-brief" style="border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-top:8px">
+        <div class="row gap" style="justify-content:space-between;margin-top:0"><strong>${esc(s.title)}</strong><span class="badge ok">${esc(t("mus1_play_pd"))} · ${s.year}</span></div>
+        <p class="meta" style="margin:4px 0">${esc(t("mus1_pd_by"))}: ${esc(s.by)}</p>
+        <div class="row gap"><button type="button" class="btn btn-ghost small" data-mus1-pd="${s.id}">${esc(s.title)}</button>
+        ${s.pieceId ? `<button type="button" class="btn btn-ghost small" data-mus1-pd-tune="${s.pieceId}">${esc(t("mus1_pd_tune"))}</button>` : ""}</div>
+        <div id="mus1-pd-body-${s.id}"></div>
+      </div>`).join("")}
+    </div>
+    <h4 class="dsn1-sub-h">${esc(t("mus1_lrc_t"))}</h4>
+    <p class="hint">${esc(t("mus1_lrc_d"))}</p>
+    <div class="row gap" style="flex-wrap:wrap">
+      <button type="button" class="btn btn-ghost small" id="mus1-lrc-lyrbtn">${esc(t("mus1_lrc_pick_lyrics"))}</button>
+      <input type="file" id="mus1-lrc-lyr" class="mus1-file-input" accept=".lrc,.txt,text/plain">
+      <button type="button" class="btn btn-ghost small" id="mus1-lrc-audbtn">${esc(t("mus1_lrc_pick_audio"))}</button>
+      <input type="file" id="mus1-lrc-aud" class="mus1-file-input" accept="audio/*">
+    </div>
+    <p class="meta" id="mus1-lrc-status">${esc(t("mus1_lrc_need"))}</p>
+    <audio id="mus1-lrc-audio" controls style="width:100%;margin-top:8px"></audio>
+    <div id="mus1-lrc-lines" style="margin-top:8px"></div>
+    <h4 class="dsn1-sub-h">${esc(t("mus1_lrclib_t"))} <span class="badge warn">${esc(t("mus1_lrclib_testonly"))}</span></h4>
+    <p class="hint">${esc(t("mus1_lrclib_d"))}</p>
+    <label class="dsn1-field-lb">${esc(t("mus1_lrclib_title"))}</label>
+    <input id="mus1-lrclib-title" class="mus1-input" type="text">
+    <label class="dsn1-field-lb">${esc(t("mus1_lrclib_artist"))}</label>
+    <input id="mus1-lrclib-artist" class="mus1-input" type="text">
+    <div class="row gap" style="margin-top:8px"><button class="btn btn-gold small" type="button" id="mus1-lrclib-go">${esc(t("mus1_lrclib_search"))}</button></div>
+    <p class="meta" id="mus1-lrclib-status"></p>
+    <div id="mus1-lrclib-results"></div>
+    <div id="mus1-lrclib-body" style="margin-top:8px"></div>
+    <h4 class="dsn1-sub-h">${esc(t("mus1_future_t"))}</h4>
+    <p class="hint">${esc(t("mus1_future_d"))}</p>
+    <div class="card mus1-locked" data-mus1-locked="musixmatch">
+      <div class="row gap" style="justify-content:space-between;margin-top:0"><h3 style="margin:0">Musixmatch</h3><span class="badge warn">${esc(t("mus1_locked"))}</span></div>
+      <p class="hint">${esc(t("mus1_future_mmx"))}</p>
+    </div>
+    <div class="card mus1-locked" data-mus1-locked="shazamkit">
+      <div class="row gap" style="justify-content:space-between;margin-top:0"><h3 style="margin:0">ShazamKit</h3><span class="badge warn">${esc(t("mus1_locked"))}</span></div>
+      <p class="hint">${esc(t("mus1_future_shazam"))}</p>
+    </div>
+  </div>`;
+  pane.querySelectorAll("[data-mus1-pd]").forEach(b => b.addEventListener("click", () => {
+    const song = MUS1_PD_LYRICS.find(x => x.id === b.dataset.mus1Pd);
+    const box = document.getElementById("mus1-pd-body-" + song.id);
+    if (!box) return;
+    box.innerHTML = box.innerHTML ? "" : song.lines.map(l => `<div class="mus1-lyric-line">${esc(l || " ")}</div>`).join("");
+  }));
+  pane.querySelectorAll("[data-mus1-pd-tune]").forEach(b => b.addEventListener("click", () => {
+    const piece = MUS1_PIECES.find(x => x.id === b.dataset.mus1PdTune);
+    if (!piece) return;
+    mus1SetMode("play");
+    const r = mus1PieceNotes(piece);
+    mus1PwmLoad(r.notes, r.duration, piece.title + " · " + t("mus1_play_pd"));
+  }));
+  const lyrBtn = document.getElementById("mus1-lrc-lyrbtn"), lyrFi = document.getElementById("mus1-lrc-lyr");
+  const audBtn = document.getElementById("mus1-lrc-audbtn"), audFi = document.getElementById("mus1-lrc-aud");
+  lyrBtn.addEventListener("click", () => lyrFi.click());
+  audBtn.addEventListener("click", () => audFi.click());
+  lyrFi.addEventListener("change", async () => {
+    const f = lyrFi.files && lyrFi.files[0];
+    if (!f) return;
+    const text = await f.text();
+    mus1State.lrc.lines = mus1ParseLrc(text);
+    mus1State.lrc.cur = -1;
+    const st = document.getElementById("mus1-lrc-status");
+    if (st) st.textContent = f.name + " — " + mus1State.lrc.lines.length + " lines";
+    mus1LrcPaint();
+  });
+  audFi.addEventListener("change", () => {
+    const f = audFi.files && audFi.files[0];
+    if (!f) return;
+    const au = document.getElementById("mus1-lrc-audio");
+    if (mus1State.lrc.audioUrl) URL.revokeObjectURL(mus1State.lrc.audioUrl);
+    mus1State.lrc.audioUrl = URL.createObjectURL(f);
+    au.src = mus1State.lrc.audioUrl;
+    const st = document.getElementById("mus1-lrc-status");
+    if (st) st.textContent = f.name;
+  });
+  const au = document.getElementById("mus1-lrc-audio");
+  au.addEventListener("play", () => { if (mus1State.lrc.raf) cancelAnimationFrame(mus1State.lrc.raf); mus1State.lrc.raf = requestAnimationFrame(mus1LrcSync); });
+  document.getElementById("mus1-lrclib-go").addEventListener("click", () => mus1LrclibSearch());
+  if (mus1State.lrc.lines.length) mus1LrcPaint();
+  if (mus1State.lrclib.results.length) mus1LrclibPaintResults();
+  if (mus1State.lrclib.text) mus1LrclibPaintBody();
+}
+async function mus1LrclibSearch() {
+  const st = document.getElementById("mus1-lrclib-status");
+  const title = (document.getElementById("mus1-lrclib-title").value || "").trim();
+  const artist = (document.getElementById("mus1-lrclib-artist").value || "").trim();
+  if (!title) { if (st) st.textContent = t("mus1_lrclib_none"); return; }
+  if (st) st.textContent = t("mus1_lrclib_searching");
+  try {
+    const url = "https://lrclib.net/api/search?track_name=" + encodeURIComponent(title) + (artist ? "&artist_name=" + encodeURIComponent(artist) : "");
+    const res = await fetch(url, { headers: { "Lrclib-Client": "EZBot-MusicEye-TestCopy" } });
+    if (!res.ok) throw new Error("http " + res.status);
+    const arr = await res.json();
+    mus1State.lrclib.results = Array.isArray(arr) ? arr.slice(0, 6) : [];
+    if (st) st.textContent = mus1State.lrclib.results.length ? "" : t("mus1_lrclib_none");
+    mus1LrclibPaintResults();
+  } catch {
+    if (st) st.textContent = t("mus1_lrclib_offline");
+  }
+}
+function mus1LrclibPaintResults() {
+  const box = document.getElementById("mus1-lrclib-results");
+  if (!box) return;
+  box.innerHTML = mus1State.lrclib.results.map((r, i) => `<div class="row gap" style="margin-top:6px"><button type="button" class="btn btn-ghost small" data-mus1-lrclib="${i}">${esc(r.trackName || "")} — ${esc(r.artistName || "")}</button></div>`).join("");
+  box.querySelectorAll("[data-mus1-lrclib]").forEach(b => b.addEventListener("click", () => mus1LrclibGet(mus1State.lrclib.results[+b.dataset.mus1Lrclib])));
+}
+async function mus1LrclibGet(r) {
+  const st = document.getElementById("mus1-lrclib-status");
+  if (!r) return;
+  if (st) st.textContent = t("mus1_lrclib_searching");
+  try {
+    const res = await fetch("https://lrclib.net/api/get?id=" + encodeURIComponent(r.id), { headers: { "Lrclib-Client": "EZBot-MusicEye-TestCopy" } });
+    if (!res.ok) throw new Error("http " + res.status);
+    const j = await res.json();
+    mus1State.lrclib.text = j.plainLyrics || "";
+    mus1State.lrclib.synced = j.syncedLyrics || "";
+    if (st) st.textContent = "";
+    mus1LrclibPaintBody();
+  } catch {
+    if (st) st.textContent = t("mus1_lrclib_offline");
+  }
+}
+function mus1LrclibPaintBody() {
+  const box = document.getElementById("mus1-lrclib-body");
+  if (!box) return;
+  const L = mus1State.lrclib;
+  const text = L.text || (L.synced ? L.synced.replace(/\[[^\]]*\]/g, "") : "");
+  box.innerHTML = `
+    <p><span class="badge warn">${esc(t("mus1_lrclib_testonly"))}</span></p>
+    ${L.synced ? `<div class="row gap"><button type="button" class="btn btn-ghost small" id="mus1-lrclib-use">${esc(t("mus1_lrclib_use_synced"))}</button></div>` : ""}
+    <div class="mus1-note-list">${text.split(/\r?\n/).map(l => `<div class="mus1-lyric-line">${esc(l || " ")}</div>`).join("")}</div>`;
+  const use = document.getElementById("mus1-lrclib-use");
+  if (use) use.addEventListener("click", () => {
+    mus1State.lrc.lines = mus1ParseLrc(mus1State.lrclib.synced);
+    mus1State.lrc.cur = -1;
+    mus1LrcPaint();
+    const st = document.getElementById("mus1-lrc-status");
+    if (st) st.textContent = mus1State.lrc.lines.length + " lines";
+    window.scrollTo({ top: 0 });
+  });
+}
+
+/* ----- doors: Modules tile + ICU door + render on entry ----- */
+const _mus1Mg1Open = mg1OpenModules;
+mg1OpenModules = function () {
+  _mus1Mg1Open();
+  try {
+    const grid = document.querySelector("#sheet-body .mg1-grid");
+    if (!grid || grid.querySelector("[data-mus1-mod]")) return;
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "mg1-tile mus1-mod-tile"; b.dataset.mus1Mod = "1";
+    b.innerHTML = `<span class="mg1-tile-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:22px;height:22px"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span><span class="mg1-tile-lb">${esc(t("mus1_title"))}</span>`;
+    b.addEventListener("click", () => { try { closeSheet(); } catch { /* sheet stands on its own */ } go("mus1"); });
+    grid.appendChild(b);
+  } catch { /* the Modules grid stands on its own */ }
+};
+window.mg1OpenModules = mg1OpenModules;
+try {
+  const door = document.getElementById("mus1-door");
+  if (door) door.addEventListener("click", () => go("mus1"));
+} catch { /* door stands on its own */ }
+const _mus1Go = go;
+go = function (screen) {
+  if (screen !== "mus1") { try { mus1StopAll(); } catch { /* leaving Music Eye stops its ears */ } }
+  const r = _mus1Go(screen);
+  if (screen === "mus1") { try { mus1Render(); } catch { /* Music Eye stands on its own */ } }
+  return r;
+};
+try { applyLang(); } catch { /* labels paint on the next language pass */ }
+
+window.Mus1 = {
+  state: mus1State, render: mus1Render, setMode: mus1SetMode,
+  noteName: mus1NoteName, freqToNote: mus1FreqToNote, autoCorrelate: mus1AutoCorrelate,
+  parseMidi: mus1ParseMidi, notesToMidi: mus1NotesToMidi, pieceNotes: mus1PieceNotes,
+  parseLrc: mus1ParseLrc, guitarPos: mus1GuitarPos, monoTranscribe: mus1MonoTranscribe,
+  pieces: MUS1_PIECES, pdLyrics: MUS1_PD_LYRICS,
+  pwmLoad: mus1PwmLoad, wlSetAudio: mus1WlSetAudio, wlTranscribe: mus1WlTranscribe, loadBP: mus1LoadBP,
+};
