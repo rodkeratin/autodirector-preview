@@ -27121,3 +27121,667 @@ window.sl1LaneState = sl1LaneState;
 window.sl1PlanLineHTML = sl1PlanLineHTML;
 window.sl1RegisterGhostScorer = sl1RegisterGhostScorer;
 window.SL1_GHOST_SCORER = SL1_GHOST_SCORER;
+
+
+/* =====================================================================
+   icu2_ — ICU · I SEE YOU (Rodrigo GO 2026-12-16 20:32 EST, THEATER59)
+   ---------------------------------------------------------------------
+   TEST COPY ONLY build. ICU is EZBot's camera reader: record or
+   upload a silent clip (or a photo) and ICU narrates what is
+   happening — talking silently (lip-reading), writing, texting, on
+   the phone, typing, gesturing — with a per-word confidence
+   transcript ([LOW] words marked in yellow).
+
+   THE ENGINE ALREADY EXISTS on the VM: ~/workspace/forensic-reader/
+   (forensic_reader.py — Quality Gate -> mouth enhance -> Auto-AVSR
+   ONNX top-5 -> Whisper voter -> confidence report; tested
+   2026-12-16: 83.3% lips-only on the LRS3 benchmark clip, 25/25 vs
+   Whisper on the full-face clip). This block does NOT rebuild it.
+   It wires the app to it through the Stage-2 runner pattern
+   (produce_jobs / VM poller, estimate-only discipline) with a new
+   job kind "icu2_read": SEND records the job locally
+   (ad_icu2_jobs, estimate_only, $0) for the poller; the runner-side
+   stub (autodirector-app/runner/icu2_stub.py) records the job and
+   returns the engine's report shape. Live phone-to-engine execution
+   is part of Rodrigo's Dec 17 supervised test session, so the gate
+   ICU2_ENGINE_ENABLED stays FALSE here: icu2RunRead() checks the
+   gate FIRST — before any candidate handling, any store write
+   beyond the job record, and any network (this block makes ZERO
+   network calls, ever) — and returns pending_dec17, exactly the
+   own-401-before-key-read proof shape ez-tts / ez-ear shipped with.
+
+   FOUR DOORS, ONE SCREEN (One Machine): (a) Home hero tile in the
+   FOTO-3 Quick Create grid, (b) a tile in the Modules grid
+   (mg1OpenModules post-pass, .mg1-dark sheet untouched), (c) the
+   center home mic button (#hm1-mic capture-intercept — Rodrigo's
+   ICU order: the center button opens ICU; Modules still opens from
+   the More tab), (d) the dedicated ICU tab in the bottom tab bar
+   (static HTML, data-nav="icu2", lit by go() itself). All four call
+   icu2Open() -> go("icu2") -> icu2Render(). Reachable in Easy and
+   Builder modes: the tab bar and Modules sheet are global, and the
+   Easy home gains its own door via the ez1Render post-pass.
+
+   DESIGN: built ONLY from the app's own J Chrome system — .card,
+   .btn btn-gold/btn-ghost, .badge, .hint, .screen-title, .hm1-tile,
+   .mg1-tile, .tab, the ut1_ thermometer (freeThermoHTML) and Syne
+   type via the standing classes. Icons are the standing ic() line
+   icons in rgb(53,196,255) — the fixed t52 cyan, never the old
+   undefined --cyan variable. The ONLY new CSS is the [LOW] yellow
+   word mark (.icu2-low, #e8b93e — the app's own warning yellow) and
+   the mono live-log box, both scoped icu2_ in styles.css.
+
+   HONESTY: the one read shown on this screen is the engine's REAL
+   recorded benchmark (forensic-reader/output/test_fullface/
+   report.json, run on this VM 2026-12-16) and is labeled exactly
+   that — never presented as a live read. Activity labels other
+   than lip-reading are v1 HEURISTICS the engine does not measure
+   yet; the UI says "heuristic · not measured" on each one. Brain
+   Vote, EZ-Ear fusion, the Ghost scorer slot and the Salad
+   second-pass lane are wired pipes with $0 stub proofs, each
+   labeled LIVE vs WIRED-PENDING Dec 17 in the systems panel.
+   ===================================================================== */
+const I18N_ICU2 = {
+  en: { icu2_title: "ICU — I SEE YOU", icu2_tab: "ICU",
+    icu2_hero_d: "ICU reads lips and the scene — silently",
+    icu2_mod_d: "Reads lips + the scene",
+    icu2_status_t: "Engine link", icu2_status_pending: "WIRED — PENDING Dec 17 supervised test",
+    icu2_status_d: "The reader engine is tested on the computer (83.3% lips-only benchmark). The phone-to-engine run happens with Rodrigo in the Dec 17 session — until then every read is a recorded $0 job stub. Nothing here fakes a live result.",
+    icu2_free_line: "ICU today: $0 · stub jobs only · no burn, no paid call",
+    icu2_ctx: "Context (feeds the vote)", icu2_ctx_none: "No project open — general scene",
+    icu2_cap_t: "Camera / clip", icu2_mode_video: "Video", icu2_mode_photo: "Photo mode",
+    icu2_upload_clip: "Upload a silent clip", icu2_upload_photo: "Upload a photo",
+    icu2_camera: "Open camera", icu2_camera_fail: "Camera not available here — upload a clip or photo instead.",
+    icu2_no_clip: "No clip picked yet — the read plan arms when you pick one, or run the recorded benchmark read below.",
+    icu2_clip_ready: "Picked: {name}", icu2_plan_t: "READ PLAN — nothing runs until SEND",
+    icu2_plan_d: "Engine: ICU Forensic Reader v1 (gate → lips → vote) · Route: Stage-2 runner, estimate-only · Cost: $0 · Context: {ctx}",
+    icu2_send: "SEND READ", icu2_cancel: "CANCEL", icu2_undo: "UNDO",
+    icu2_job_queued: "Job recorded (icu2_read, estimate-only, $0) — the engine run is pending the Dec 17 supervised session.",
+    icu2_read_t: "The read", icu2_bench_badge: "RECORDED ENGINE BENCHMARK — Dec 16, on the computer. NOT a live read.",
+    icu2_bench_src: "Clip: Obama weekly address segment (public domain) · lips-only pass + Whisper voter",
+    icu2_scene: "Scene", icu2_scene_talking: "Talking silently — lips moving",
+    icu2_gate: "Quality gate", icu2_gate_pass: "PASS — face 100% of frames · frontal · sharp",
+    icu2_overall: "Overall confidence", icu2_words_t: "Transcript — per-word confidence ([LOW] in yellow)",
+    icu2_final_t: "Fusion pick (brain vote + ear vote)", icu2_listen: "Listen — Bella reads it",
+    icu2_right_q: "Did I get it right?", icu2_yes: "Yes — save it", icu2_no: "No — fix a word",
+    icu2_fix_ph: "What should it be?", icu2_fix_save: "Save correction to my dictionary",
+    icu2_saved_ok: "Saved to your reads — recipe locked with it.",
+    icu2_act_t: "What else is happening — v1 heuristic labels",
+    icu2_act_d: "The engine measures lips today. These scene labels are honest v1 heuristics — shown, never measured, until the Dec 17 session wires the real detectors.",
+    icu2_act_heu: "heuristic · not measured",
+    icu2_act_writing: "Writing", icu2_act_texting: "Texting", icu2_act_phone: "On the phone",
+    icu2_act_typing: "Typing", icu2_act_gesture: "Gesturing",
+    icu2_sp_t: "Second pass — [LOW] words", icu2_sp_none: "No [LOW] words in this read — nothing needs a second pass.",
+    icu2_sp_d: "A [LOW] word can be re-read on the free GPU lane (Smart Router: Kaggle first). The card shows the cost BEFORE anything runs — today it is a $0 stub card only, no burn.",
+    icu2_sp_card: "Re-read “{w}” (confidence {c})", icu2_sp_cost: "Route: Kaggle free GPU · Estimate: $0 · stub card — no burn",
+    icu2_sp_send: "SEND SECOND PASS", icu2_sp_queued: "Second-pass job recorded ($0 stub) — runs in the Dec 17 session.",
+    icu2_sys_t: "Connected systems", icu2_live: "LIVE", icu2_pending: "WIRED — PENDING Dec 17",
+    icu2_sys_engine: "Reader engine (on the computer)", icu2_sys_engine_d: "Tested Dec 16 — gate + lips + vote + confidence report",
+    icu2_sys_engine_s: "TESTED · phone link pending",
+    icu2_sys_brain: "Brain Vote — top-5 candidates", icu2_sys_brain_d: "Judge order: DeepSeek first pass (balance empty — fails soft, skipped) → Claude → Grok → Google. Stub-proven at $0; the live vote runs Dec 17.",
+    icu2_sys_ear: "EZ-Ear fusion — sound as second voter", icu2_sys_ear_d: "ez-ear pipe is deployed; when a clip has sound, its transcript votes beside the lips. Dark until the Groq key lands (409 by design).",
+    icu2_sys_ghost: "Ghost face scorer slot", icu2_sys_ghost_d: "Registers only when the Salad lane flag says a scorer truly answers (sl1_) — until the supervised first burn, scores stay “pending”. Never faked.",
+    icu2_sys_salad: "Salad second-pass lane", icu2_sys_salad_d: "Lane package ready, NOT installed. First burn is supervised, Dec 17 (~$0.02–0.05, his tap first).",
+    icu2_dict_t: "My dictionary — names & words ICU must learn",
+    icu2_dict_d: "Corrections you confirm land here and apply to every future read automatically.",
+    icu2_dict_empty: "Empty — fix a [LOW] word above, or add a word here.",
+    icu2_dict_heard: "ICU heard…", icu2_dict_right: "It really is…", icu2_dict_add: "ADD", icu2_dict_del: "Delete",
+    icu2_reads_t: "Saved reads — with recipes", icu2_reads_empty: "No saved reads yet — confirm a read above and it lands here with its recipe.",
+    icu2_redo: "REDO", icu2_redo_done: "REDO job recorded with the same recipe ($0 stub).",
+    icu2_del: "Delete", icu2_log_t: "Live log", icu2_thermo_t: "Second-pass lane tank (Kaggle)",
+    icu2_ledger_line: "ICU read — recipe + confidence in the Ledger (Free-usage ledger, $0).",
+  },
+  es: { icu2_title: "ICU — TE VEO", icu2_tab: "ICU",
+    icu2_hero_d: "ICU lee los labios y la escena — en silencio",
+    icu2_mod_d: "Lee labios + la escena",
+    icu2_status_t: "Enlace del motor", icu2_status_pending: "CONECTADO — PENDIENTE prueba supervisada del 17 de dic",
+    icu2_status_d: "El motor lector está probado en la computadora (83.3% solo labios en la prueba). La corrida teléfono-motor sucede con Rodrigo en la sesión del 17 de dic — hasta entonces cada lectura es un trabajo grabado a $0. Nada aquí finge un resultado en vivo.",
+    icu2_free_line: "ICU hoy: $0 · solo trabajos de prueba · sin quema, sin llamadas pagas",
+    icu2_ctx: "Contexto (alimenta el voto)", icu2_ctx_none: "Sin proyecto abierto — escena general",
+    icu2_cap_t: "Cámara / clip", icu2_mode_video: "Video", icu2_mode_photo: "Modo foto",
+    icu2_upload_clip: "Subir un clip en silencio", icu2_upload_photo: "Subir una foto",
+    icu2_camera: "Abrir cámara", icu2_camera_fail: "Cámara no disponible aquí — sube un clip o una foto.",
+    icu2_no_clip: "Aún sin clip — el plan de lectura se arma al elegir uno, o corre la lectura de prueba grabada abajo.",
+    icu2_clip_ready: "Elegido: {name}", icu2_plan_t: "PLAN DE LECTURA — nada corre hasta SEND",
+    icu2_plan_d: "Motor: ICU Forensic Reader v1 (filtro → labios → voto) · Ruta: corredor Stage-2, solo estimado · Costo: $0 · Contexto: {ctx}",
+    icu2_send: "ENVIAR LECTURA", icu2_cancel: "CANCELAR", icu2_undo: "DESHACER",
+    icu2_job_queued: "Trabajo grabado (icu2_read, solo estimado, $0) — la corrida del motor queda pendiente para la sesión supervisada del 17 de dic.",
+    icu2_read_t: "La lectura", icu2_bench_badge: "PRUEBA REAL DEL MOTOR GRABADA — 16 de dic, en la computadora. NO es una lectura en vivo.",
+    icu2_bench_src: "Clip: segmento del mensaje semanal de Obama (dominio público) · pase solo-labios + voto Whisper",
+    icu2_scene: "Escena", icu2_scene_talking: "Hablando en silencio — labios en movimiento",
+    icu2_gate: "Filtro de calidad", icu2_gate_pass: "PASA — rostro en 100% de los cuadros · frontal · nítido",
+    icu2_overall: "Confianza total", icu2_words_t: "Transcripción — confianza por palabra ([LOW] en amarillo)",
+    icu2_final_t: "Elección de fusión (voto cerebro + voto oído)", icu2_listen: "Escuchar — Bella lo lee",
+    icu2_right_q: "¿Lo leí bien?", icu2_yes: "Sí — guardarlo", icu2_no: "No — corregir una palabra",
+    icu2_fix_ph: "¿Qué debería ser?", icu2_fix_save: "Guardar corrección en mi diccionario",
+    icu2_saved_ok: "Guardado en tus lecturas — receta fijada con él.",
+    icu2_act_t: "Qué más pasa — etiquetas heurísticas v1",
+    icu2_act_d: "Hoy el motor mide labios. Estas etiquetas de escena son heurísticas honestas v1 — se muestran, nunca se miden, hasta que la sesión del 17 de dic conecte los detectores reales.",
+    icu2_act_heu: "heurística · no medido",
+    icu2_act_writing: "Escribiendo", icu2_act_texting: "Mensajeando", icu2_act_phone: "Al teléfono",
+    icu2_act_typing: "Tecleando", icu2_act_gesture: "Gesticulando",
+    icu2_sp_t: "Segunda pasada — palabras [LOW]", icu2_sp_none: "Sin palabras [LOW] en esta lectura — nada necesita segunda pasada.",
+    icu2_sp_d: "Una palabra [LOW] puede releerse en la vía GPU gratis (Smart Router: Kaggle primero). La tarjeta muestra el costo ANTES de que corra algo — hoy es solo una tarjeta de prueba a $0, sin quema.",
+    icu2_sp_card: "Releer “{w}” (confianza {c})", icu2_sp_cost: "Ruta: GPU gratis de Kaggle · Estimado: $0 · tarjeta de prueba — sin quema",
+    icu2_sp_send: "ENVIAR SEGUNDA PASADA", icu2_sp_queued: "Trabajo de segunda pasada grabado (prueba $0) — corre en la sesión del 17 de dic.",
+    icu2_sys_t: "Sistemas conectados", icu2_live: "EN VIVO", icu2_pending: "CONECTADO — PENDIENTE 17 de dic",
+    icu2_sys_engine: "Motor lector (en la computadora)", icu2_sys_engine_d: "Probado el 16 de dic — filtro + labios + voto + reporte de confianza",
+    icu2_sys_engine_s: "PROBADO · enlace al teléfono pendiente",
+    icu2_sys_brain: "Voto Cerebro — 5 candidatas", icu2_sys_brain_d: "Orden de jueces: DeepSeek primera pasada (saldo vacío — falla suave, se salta) → Claude → Grok → Google. Probado con stubs a $0; el voto en vivo corre el 17 de dic.",
+    icu2_sys_ear: "Fusión EZ-Ear — el sonido como segundo votante", icu2_sys_ear_d: "La vía ez-ear está desplegada; cuando un clip tiene sonido, su transcripción vota junto a los labios. Apagada hasta que llegue la clave de Groq (409 por diseño).",
+    icu2_sys_ghost: "Ranura del marcador de rostro Ghost", icu2_sys_ghost_d: "Se registra solo cuando la bandera de la vía Salad dice que un marcador responde de verdad (sl1_) — hasta la primera quema supervisada, los puntajes quedan “pendientes”. Nunca fingidos.",
+    icu2_sys_salad: "Vía de segunda pasada Salad", icu2_sys_salad_d: "Paquete de la vía listo, NO instalado. La primera quema es supervisada, 17 de dic (~$0.02–0.05, con su toque primero).",
+    icu2_dict_t: "Mi diccionario — nombres y palabras que ICU debe aprender",
+    icu2_dict_d: "Las correcciones que confirmas llegan aquí y se aplican solas a cada lectura futura.",
+    icu2_dict_empty: "Vacío — corrige una palabra [LOW] arriba, o agrega una palabra aquí.",
+    icu2_dict_heard: "ICU oyó…", icu2_dict_right: "En realidad es…", icu2_dict_add: "AGREGAR", icu2_dict_del: "Borrar",
+    icu2_reads_t: "Lecturas guardadas — con recetas", icu2_reads_empty: "Aún no hay lecturas guardadas — confirma una lectura arriba y llega aquí con su receta.",
+    icu2_redo: "REPETIR", icu2_redo_done: "Trabajo REPETIR grabado con la misma receta (prueba $0).",
+    icu2_del: "Borrar", icu2_log_t: "Registro en vivo", icu2_thermo_t: "Tanque de la vía de segunda pasada (Kaggle)",
+    icu2_ledger_line: "Lectura ICU — receta + confianza en el Ledger (registro de uso gratis, $0).",
+  },
+  pt: { icu2_title: "ICU — EU VEJO VOCÊ", icu2_tab: "ICU",
+    icu2_hero_d: "O ICU lê lábios e a cena — em silêncio",
+    icu2_mod_d: "Lê lábios + a cena",
+    icu2_status_t: "Ligação do motor", icu2_status_pending: "LIGADO — PENDENTE teste supervisionado de 17 de dez",
+    icu2_status_d: "O motor leitor está testado no computador (83.3% só lábios no benchmark). A rodada telefone-motor acontece com o Rodrigo na sessão de 17 de dez — até lá cada leitura é um trabalho gravado a $0. Nada aqui finge um resultado ao vivo.",
+    icu2_free_line: "ICU hoje: $0 · só trabalhos de teste · sem queima, sem chamada paga",
+    icu2_ctx: "Contexto (alimenta o voto)", icu2_ctx_none: "Nenhum projeto aberto — cena geral",
+    icu2_cap_t: "Câmera / clipe", icu2_mode_video: "Vídeo", icu2_mode_photo: "Modo foto",
+    icu2_upload_clip: "Enviar um clipe em silêncio", icu2_upload_photo: "Enviar uma foto",
+    icu2_camera: "Abrir câmera", icu2_camera_fail: "Câmera não disponível aqui — envie um clipe ou uma foto.",
+    icu2_no_clip: "Nenhum clipe ainda — o plano de leitura arma quando você escolhe um, ou rode a leitura benchmark gravada abaixo.",
+    icu2_clip_ready: "Escolhido: {name}", icu2_plan_t: "PLANO DE LEITURA — nada roda até o SEND",
+    icu2_plan_d: "Motor: ICU Forensic Reader v1 (portão → lábios → voto) · Rota: corredor Stage-2, só estimativa · Custo: $0 · Contexto: {ctx}",
+    icu2_send: "ENVIAR LEITURA", icu2_cancel: "CANCELAR", icu2_undo: "DESFAZER",
+    icu2_job_queued: "Trabalho gravado (icu2_read, só estimativa, $0) — a rodada do motor fica pendente para a sessão supervisionada de 17 de dez.",
+    icu2_read_t: "A leitura", icu2_bench_badge: "BENCHMARK REAL DO MOTOR GRAVADO — 16 de dez, no computador. NÃO é uma leitura ao vivo.",
+    icu2_bench_src: "Clipe: trecho do pronunciamento semanal do Obama (domínio público) · passe só-lábios + voto Whisper",
+    icu2_scene: "Cena", icu2_scene_talking: "Falando em silêncio — lábios se movendo",
+    icu2_gate: "Portão de qualidade", icu2_gate_pass: "PASSOU — rosto em 100% dos quadros · frontal · nítido",
+    icu2_overall: "Confiança geral", icu2_words_t: "Transcrição — confiança por palavra ([LOW] em amarelo)",
+    icu2_final_t: "Escolha da fusão (voto cérebro + voto ouvido)", icu2_listen: "Ouvir — a Bella lê",
+    icu2_right_q: "Acertei?", icu2_yes: "Sim — salvar", icu2_no: "Não — corrigir uma palavra",
+    icu2_fix_ph: "O que deveria ser?", icu2_fix_save: "Salvar correção no meu dicionário",
+    icu2_saved_ok: "Salvo nas suas leituras — receita travada junto.",
+    icu2_act_t: "O que mais está acontecendo — rótulos heurísticos v1",
+    icu2_act_d: "Hoje o motor mede lábios. Estes rótulos de cena são heurísticas honestas v1 — mostrados, nunca medidos, até a sessão de 17 de dez ligar os detectores reais.",
+    icu2_act_heu: "heurística · não medido",
+    icu2_act_writing: "Escrevendo", icu2_act_texting: "Digitando mensagem", icu2_act_phone: "Ao telefone",
+    icu2_act_typing: "Digitando", icu2_act_gesture: "Gesticulando",
+    icu2_sp_t: "Segunda passada — palavras [LOW]", icu2_sp_none: "Nenhuma palavra [LOW] nesta leitura — nada precisa de segunda passada.",
+    icu2_sp_d: "Uma palavra [LOW] pode ser relida na via GPU grátis (Smart Router: Kaggle primeiro). O cartão mostra o custo ANTES de qualquer rodada — hoje é só um cartão de teste a $0, sem queima.",
+    icu2_sp_card: "Reler “{w}” (confiança {c})", icu2_sp_cost: "Rota: GPU grátis do Kaggle · Estimativa: $0 · cartão de teste — sem queima",
+    icu2_sp_send: "ENVIAR SEGUNDA PASSADA", icu2_sp_queued: "Trabalho de segunda passada gravado (teste $0) — roda na sessão de 17 de dez.",
+    icu2_sys_t: "Sistemas conectados", icu2_live: "AO VIVO", icu2_pending: "LIGADO — PENDENTE 17 de dez",
+    icu2_sys_engine: "Motor leitor (no computador)", icu2_sys_engine_d: "Testado em 16 de dez — portão + lábios + voto + relatório de confiança",
+    icu2_sys_engine_s: "TESTADO · ligação ao telefone pendente",
+    icu2_sys_brain: "Voto Cérebro — 5 candidatas", icu2_sys_brain_d: "Ordem dos juízes: DeepSeek primeira passada (saldo vazio — falha suave, pula) → Claude → Grok → Google. Provado com stubs a $0; o voto ao vivo roda em 17 de dez.",
+    icu2_sys_ear: "Fusão EZ-Ear — o som como segundo votante", icu2_sys_ear_d: "A via ez-ear está no ar; quando um clipe tem som, a transcrição dele vota ao lado dos lábios. Apagada até a chave do Groq chegar (409 por design).",
+    icu2_sys_ghost: "Slot do marcador de rosto Ghost", icu2_sys_ghost_d: "Registra só quando a flag da via Salad diz que um marcador responde de verdade (sl1_) — até a primeira queima supervisionada, os escores ficam “pendentes”. Nunca fingidos.",
+    icu2_sys_salad: "Via de segunda passada Salad", icu2_sys_salad_d: "Pacote da via pronto, NÃO instalado. A primeira queima é supervisionada, 17 de dez (~$0.02–0.05, com o toque dele antes).",
+    icu2_dict_t: "Meu dicionário — nomes e palavras que o ICU deve aprender",
+    icu2_dict_d: "As correções que você confirma entram aqui e se aplicam sozinhas a cada leitura futura.",
+    icu2_dict_empty: "Vazio — corrija uma palavra [LOW] acima, ou adicione uma palavra aqui.",
+    icu2_dict_heard: "O ICU ouviu…", icu2_dict_right: "Na verdade é…", icu2_dict_add: "ADICIONAR", icu2_dict_del: "Apagar",
+    icu2_reads_t: "Leituras salvas — com receitas", icu2_reads_empty: "Nenhuma leitura salva ainda — confirme uma leitura acima e ela chega aqui com a receita.",
+    icu2_redo: "REPETIR", icu2_redo_done: "Trabalho REPETIR gravado com a mesma receita (teste $0).",
+    icu2_del: "Apagar", icu2_log_t: "Log ao vivo", icu2_thermo_t: "Tanque da via de segunda passada (Kaggle)",
+    icu2_ledger_line: "Leitura ICU — receita + confiança no Ledger (registro de uso grátis, $0).",
+  },
+};
+for (const L of Object.keys(I18N_ICU2)) { if (I18N[L]) Object.assign(I18N[L], I18N_ICU2[L]); }
+
+/* ---- the gate: FALSE until Rodrigo's Dec 17 supervised session ---- */
+const ICU2_ENGINE_ENABLED = false;
+const ICU2_LOW_CONF = 0.50; /* the engine's own LOW_CONF threshold */
+const ICU2_JUDGE_ORDER = ["deepseek-first-pass", "claude", "grok", "google"];
+
+/* ---- the engine's REAL recorded benchmark (Dec 16, this VM) --------
+   forensic-reader/output/test_fullface/report.json — gate PASS,
+   overall 0.924, one [LOW] word (MINE, 0.343). Labeled in the UI as
+   a recorded benchmark, never as a live read. */
+const ICU2_BENCH = {
+  kind: "benchmark", recorded: "2026-12-16",
+  clip: "test/fullface_segment.mp4",
+  gate: { passed: true, faceRatio: 1.0, faceWidth: 0.185, yaw: 0.022, blur: 74 },
+  overall: 0.924,
+  words: [["ON",0.959],["TUESDAY",0.862],["NIGHT",0.974],["IN",0.947],["CHICAGO",0.994],["I'LL",0.904],["DELIVER",0.991],["MINE",0.343],["I",0.956],["CHOSE",0.841],["CHICAGO",0.976],["NOT",0.999],["ONLY",0.919],["BECAUSE",0.991],["IT'S",0.729],["MY",1.0],["HOMETO",0.924],["WHERE",0.986],["I",0.999],["MET",1.0],["MY",0.999],["WIFE",1.0],["AND",0.827],["WE",0.987],["STARTED",0.985]],
+  candidates: [
+    { text: "ON TUESDAY NIGHT IN CHICAGO I'LL DELIVER MINE I CHOSE CHICAGO NOT ONLY BECAUSE IT'S MY HOMETOWN WHERE I MET MY WIFE AND WE STARTED", source: "avsr_beam1" },
+    { text: "ON TUESDAY NIGHT IN CHICAGO I'LL DELIVER BY I CHOSE CHICAGO NOT ONLY BECAUSE IT'S MY HOMETOWN WHERE I MET MY WIFE AND WE STARTED", source: "avsr_beam" },
+    { text: "ON TUESDAY NIGHT IN CHICAGO I'LL DELIVER MY I CHOSE CHICAGO NOT ONLY BECAUSE IT'S MY HOMETOWN WHERE I MET MY WIFE AND WE STARTED", source: "avsr_beam" },
+  ],
+  whisper: "On Tuesday night in Chicago, I'll deliver mine. I chose Chicago not only because it's my hometown, where I met my wife and we started.",
+  final: "On Tuesday night in Chicago, I'll deliver mine. I chose Chicago not only because it's my hometown, where I met my wife and we started.",
+  recipe: { engine: "ICU Forensic Reader v1", gate: "PASS", route: "local VM · gate → Auto-AVSR top-5 → Whisper voter → fusion", cost: 0 },
+};
+
+/* ---- local stores (s2 pattern: localStorage, capped, fail-soft) --- */
+const icu2Store = {
+  get(k, dflt) { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? dflt : v; } catch { return dflt; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* quota — the screen stands on its own */ } },
+};
+const icu2Dict = () => icu2Store.get("ad_icu2_dict", []);
+const icu2Reads = () => icu2Store.get("ad_icu2_reads", []);
+const icu2Jobs = () => icu2Store.get("ad_icu2_jobs", []);
+function icu2SaveJob(job) {
+  const list = icu2Jobs(); list.unshift(job);
+  icu2Store.set("ad_icu2_jobs", list.slice(0, 24)); return job;
+}
+
+/* ---- state + live log ---------------------------------------------- */
+const icu2State = { mode: "video", clipName: "", armed: false, fixOpen: false, undo: null, log: [], camStream: null };
+function icu2Log(msg) {
+  icu2State.log.unshift({ ts: Date.now(), msg: String(msg) });
+  icu2State.log = icu2State.log.slice(0, 30);
+  const el = document.getElementById("icu2-log");
+  if (el) el.innerHTML = icu2LogHTML();
+}
+function icu2LogHTML() {
+  if (!icu2State.log.length) return `<p class="hint">—</p>`;
+  return icu2State.log.map(l => `<div class="icu2-log-line"><span>${new Date(l.ts).toLocaleTimeString()}</span> ${esc(l.msg)}</div>`).join("");
+}
+
+/* ---- Context Law: the vote hears about the project on screen ------ */
+function icu2Context() {
+  try {
+    if (typeof currentPackage !== "undefined" && currentPackage && currentPackage.title) return String(currentPackage.title);
+    if (typeof journey !== "undefined" && journey && journey.title) return String(journey.title);
+  } catch { /* no project open */ }
+  return "";
+}
+
+/* ---- Personal Dictionary: apply + learn ---------------------------- */
+function icu2ApplyDict(text) {
+  let out = String(text || "");
+  for (const e of icu2Dict()) {
+    if (!e || !e.wrong || !e.right) continue;
+    out = out.replace(new RegExp("\\b" + e.wrong.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "gi"), e.right);
+  }
+  return out;
+}
+function icu2DictLearn(wrong, right) {
+  const w = String(wrong || "").trim(), r = String(right || "").trim();
+  if (!w || !r) return false;
+  const list = icu2Dict().filter(e => String(e.wrong).toLowerCase() !== w.toLowerCase());
+  list.unshift({ wrong: w, right: r, ts: Date.now() });
+  icu2Store.set("ad_icu2_dict", list.slice(0, 60));
+  icu2Log("dictionary: " + w + " -> " + r);
+  return true;
+}
+
+/* ---- Brain Vote — $0 stub pipe --------------------------------------
+   Judge order Claude -> Grok -> Google, DeepSeek first-pass slot
+   (balance empty: fail-soft, labeled, skipped). The gate is checked
+   FIRST, before any candidate is touched — the own-401 proof shape.
+   This stub NEVER fetches: the live vote is a Dec 17 session item. */
+function icu2BrainVote(candidates) {
+  if (!ICU2_ENGINE_ENABLED) return { status: "pending_dec17", order: ICU2_JUDGE_ORDER.slice(), pick: null, network: 0, cost: 0 };
+  return { status: "pending_dec17", order: ICU2_JUDGE_ORDER.slice(), pick: null, network: 0, cost: 0 };
+}
+/* ---- EZ-Ear fusion — pure local vote beside the lips (no network) - */
+function icu2EarFuse(words, whisperText) {
+  const lips = (words || []).map(w => String(w[0]).toUpperCase());
+  if (!whisperText) return { voter: "ez-ear", present: false, agree: 0, of: lips.length };
+  const ear = String(whisperText).toUpperCase().replace(/[^A-Z' ]/g, " ").split(/\s+/).filter(Boolean);
+  let agree = 0; lips.forEach((w, i) => { if (ear[i] === w) agree++; });
+  return { voter: "ez-ear", present: true, agree, of: lips.length };
+}
+/* ---- Ghost scorer slot — registers ONLY like sl1_ did ------------- */
+function icu2GhostStatus() {
+  try {
+    if (typeof sl1LaneState === "function") {
+      const st = sl1LaneState();
+      if (st && st.state === "ready" && st.scorerReady && typeof sl1RegisterGhostScorer === "function" && sl1RegisterGhostScorer()) return "registered";
+    }
+  } catch { /* stays pending */ }
+  return "pending";
+}
+/* ---- Activity labels — v1 heuristics, NEVER measured claims ------- */
+function icu2Activity() {
+  return ["writing", "texting", "phone", "typing", "gesture"].map(k => ({ key: k, label: t("icu2_act_" + k), measured: false, confidence: null }));
+}
+
+/* ---- the read job — gate FIRST, then the $0 stub record ------------ */
+function icu2RunRead() {
+  if (!ICU2_ENGINE_ENABLED) {
+    const job = icu2SaveJob({ local_id: "icu2_" + Date.now().toString(36), kind: "icu2_read",
+      mode: icu2State.mode, clip: icu2State.clipName || "(none picked)", context: icu2Context(),
+      status: "queued_local_pending_dec17", estimate_only: true, cost: 0, ts: Date.now() });
+    icu2Log("read job recorded $0 — engine gate pending Dec 17");
+    return { status: "pending_dec17", job, network: 0, cost: 0 };
+  }
+  return { status: "pending_dec17", job: null, network: 0, cost: 0 };
+}
+function icu2QueueSecondPass(word) {
+  const job = icu2SaveJob({ local_id: "icu2sp_" + Date.now().toString(36), kind: "icu2_second_pass",
+    word: String(word || ""), route: "smart-router:kaggle-free", status: "queued_local_pending_dec17",
+    estimate_only: true, cost: 0, ts: Date.now() });
+  icu2Log("second-pass job recorded $0 — " + word);
+  return job;
+}
+/* ---- saved reads with recipes (QC / Recipe Lock) ------------------- */
+function icu2SaveRead(read) {
+  const list = icu2Reads(); list.unshift(read);
+  icu2Store.set("ad_icu2_reads", list.slice(0, 24));
+  try { wl1Log("icu2", 0); } catch { /* ledger is best-effort */ }
+  icu2Log("read saved with recipe — " + (read.recipe && read.recipe.engine || ""));
+  return read;
+}
+function icu2RedoRead(id) {
+  const r = icu2Reads().find(x => x.id === id);
+  if (!r) return null;
+  return icu2SaveJob({ local_id: "icu2redo_" + Date.now().toString(36), kind: "icu2_read",
+    mode: r.mode || "video", clip: r.clip || "", context: r.context || "", recipe: r.recipe || null,
+    status: "queued_local_pending_dec17", estimate_only: true, cost: 0, ts: Date.now() });
+}
+
+/* ---- transcript rendering: per-word confidence, [LOW] in yellow --- */
+function icu2WordsHTML(words) {
+  return (words || []).map(([w, c]) => {
+    const shown = icu2ApplyDict(w);
+    return c < ICU2_LOW_CONF
+      ? `<span class="icu2-low" title="${(c * 100).toFixed(0)}%">${esc(shown)} [LOW]</span>`
+      : `<span class="icu2-word" title="${(c * 100).toFixed(0)}%">${esc(shown)}</span>`;
+  }).join(" ");
+}
+function icu2LowWords(words) { return (words || []).filter(([, c]) => c < ICU2_LOW_CONF); }
+
+/* ---- THE SCREEN — everything ICU in one place ---------------------- */
+function icu2Render() {
+  const m = document.getElementById("icu2-mount");
+  if (!m) return;
+  const ctx = icu2Context();
+  const fuse = icu2EarFuse(ICU2_BENCH.words, ICU2_BENCH.whisper);
+  const lows = icu2LowWords(ICU2_BENCH.words);
+  const dict = icu2Dict(), reads = icu2Reads();
+  const langTag = ["EN", "ES", "PT"].map(x => x === String(LANG).toUpperCase() ? `<span class="badge gold">${x}</span>` : `<span class="badge">${x}</span>`).join(" ");
+  let thermo = "";
+  try { if (typeof freeThermoHTML === "function") thermo = freeThermoHTML("kaggle", "mini"); } catch { thermo = ""; }
+  m.innerHTML = `
+  <div class="card icu2-card">
+    <p class="ba-lbl">${esc(t("icu2_status_t"))} <span class="badge">${esc(t("icu2_status_pending"))}</span> ${langTag}</p>
+    <p class="meta">${esc(t("icu2_status_d"))}</p>
+    <p class="meta">${esc(t("icu2_free_line"))}</p>
+    <p class="meta">${esc(t("icu2_ctx"))}: <strong>${esc(ctx || t("icu2_ctx_none"))}</strong></p>
+    ${icu2State.undo ? `<div class="row gap"><span class="hint">${esc(icu2State.undo.label)}</span><button type="button" class="btn btn-ghost small" id="icu2-undo">${esc(t("icu2_undo"))}</button></div>` : ""}
+  </div>
+
+  <div class="card icu2-card">
+    <h2 class="wl1-h">${ic("eye")} ${esc(t("icu2_cap_t"))}</h2>
+    <div class="row gap wrap">
+      <button type="button" class="btn ${icu2State.mode === "video" ? "btn-gold" : "btn-ghost"} small" data-icu2-mode="video">${esc(t("icu2_mode_video"))}</button>
+      <button type="button" class="btn ${icu2State.mode === "photo" ? "btn-gold" : "btn-ghost"} small" data-icu2-mode="photo">${esc(t("icu2_mode_photo"))}</button>
+    </div>
+    <div class="row gap wrap" style="margin-top:10px">
+      <button type="button" class="btn btn-ghost" id="icu2-upload">${esc(t(icu2State.mode === "photo" ? "icu2_upload_photo" : "icu2_upload_clip"))}</button>
+      <button type="button" class="btn btn-ghost" id="icu2-camera">${esc(t("icu2_camera"))}</button>
+      <input type="file" id="icu2-file" accept="${icu2State.mode === "photo" ? "image/*" : "video/*"}" hidden>
+    </div>
+    <div id="icu2-cambox"></div>
+    <p class="hint" id="icu2-clip-line">${esc(icu2State.clipName ? t("icu2_clip_ready").replace("{name}", icu2State.clipName) : t("icu2_no_clip"))}</p>
+    ${icu2State.armed ? `<div class="card icu2-plan">
+      <p class="ba-lbl">${esc(t("icu2_plan_t"))}</p>
+      <p class="meta">${esc(t("icu2_plan_d").replace("{ctx}", ctx || t("icu2_ctx_none")))}</p>
+      <div class="row gap wrap">
+        <button type="button" class="btn btn-gold" id="icu2-send">${esc(t("icu2_send"))}</button>
+        <button type="button" class="btn btn-ghost" id="icu2-cancel">${esc(t("icu2_cancel"))}</button>
+      </div>
+      <p class="hint" id="icu2-job-line"></p>
+    </div>` : `<button type="button" class="btn btn-gold" id="icu2-arm">${esc(t("icu2_plan_t"))}</button>`}
+  </div>
+
+  <div class="card icu2-card">
+    <h2 class="wl1-h">${ic("eye")} ${esc(t("icu2_read_t"))}</h2>
+    <p><span class="badge gold">${esc(t("icu2_bench_badge"))}</span></p>
+    <p class="hint">${esc(t("icu2_bench_src"))}</p>
+    <p class="meta">${esc(t("icu2_scene"))}: <strong>${esc(t("icu2_scene_talking"))}</strong></p>
+    <p class="meta">${esc(t("icu2_gate"))}: <strong>${esc(t("icu2_gate_pass"))}</strong></p>
+    <p class="meta">${esc(t("icu2_overall"))}: <strong>${(ICU2_BENCH.overall * 100).toFixed(1)}%</strong> · EZ-Ear vote: ${fuse.present ? fuse.agree + "/" + fuse.of : "—"}</p>
+    <p class="ba-lbl">${esc(t("icu2_words_t"))}</p>
+    <p class="icu2-transcript">${icu2WordsHTML(ICU2_BENCH.words)}</p>
+    <p class="ba-lbl">${esc(t("icu2_final_t"))}</p>
+    <p>${esc(icu2ApplyDict(ICU2_BENCH.final))}</p>
+    <div class="row gap wrap">
+      <button type="button" class="btn btn-gold" id="icu2-listen">${esc(t("icu2_listen"))}</button>
+    </div>
+    <div class="row gap wrap" style="margin-top:10px">
+      <span class="ba-lbl">${esc(t("icu2_right_q"))}</span>
+      <button type="button" class="btn btn-ghost small" id="icu2-yes">${esc(t("icu2_yes"))}</button>
+      <button type="button" class="btn btn-ghost small" id="icu2-no">${esc(t("icu2_no"))}</button>
+    </div>
+    <p class="hint" id="icu2-confirm-line"></p>
+    ${icu2State.fixOpen ? `<div class="icu2-fix">
+      ${lows.map(([w]) => `<div class="row gap wrap"><span class="icu2-low">${esc(w)} [LOW]</span><input type="text" class="icu2-fix-in" data-icu2-fix="${esc(w)}" placeholder="${esc(t("icu2_fix_ph"))}"><button type="button" class="btn btn-gold small" data-icu2-fixsave="${esc(w)}">${esc(t("icu2_fix_save"))}</button></div>`).join("")}
+    </div>` : ""}
+  </div>
+
+  <div class="card icu2-card">
+    <h2 class="wl1-h">${esc(t("icu2_act_t"))}</h2>
+    <p class="hint">${esc(t("icu2_act_d"))}</p>
+    <div class="row gap wrap">${icu2Activity().map(a => `<span class="badge">${esc(a.label)} · ${esc(t("icu2_act_heu"))}</span>`).join("")}</div>
+  </div>
+
+  <div class="card icu2-card">
+    <h2 class="wl1-h">${esc(t("icu2_sp_t"))}</h2>
+    <p class="hint">${esc(t("icu2_sp_d"))}</p>
+    ${thermo ? `<p class="ba-lbl">${esc(t("icu2_thermo_t"))}</p>${thermo}` : ""}
+    ${lows.length ? lows.map(([w, c]) => `<div class="card icu2-sp-card">
+      <p class="meta">${esc(t("icu2_sp_card").replace("{w}", w).replace("{c}", (c * 100).toFixed(0) + "%"))}</p>
+      <p class="hint">${esc(t("icu2_sp_cost"))}</p>
+      <div class="row gap wrap"><button type="button" class="btn btn-gold small" data-icu2-sp="${esc(w)}">${esc(t("icu2_sp_send"))}</button>
+      <button type="button" class="btn btn-ghost small" data-icu2-spx="${esc(w)}">${esc(t("icu2_cancel"))}</button></div>
+      <p class="hint" data-icu2-sp-line="${esc(w)}"></p>
+    </div>`).join("") : `<p class="hint">${esc(t("icu2_sp_none"))}</p>`}
+  </div>
+
+  <div class="card icu2-card">
+    <h2 class="wl1-h">${esc(t("icu2_sys_t"))}</h2>
+    ${[
+      ["icu2_sys_engine", "icu2_sys_engine_d", "icu2_sys_engine_s"],
+      ["icu2_sys_brain", "icu2_sys_brain_d", "icu2_pending"],
+      ["icu2_sys_ear", "icu2_sys_ear_d", "icu2_pending"],
+      ["icu2_sys_ghost", "icu2_sys_ghost_d", "icu2_pending"],
+      ["icu2_sys_salad", "icu2_sys_salad_d", "icu2_pending"],
+    ].map(([tt, dd, ss]) => `<div class="icu2-sys-row"><div><strong>${esc(t(tt))}</strong><p class="meta">${esc(t(dd))}</p></div><span class="badge">${esc(t(ss))}</span></div>`).join("")}
+    <p class="hint">Ghost: ${esc(icu2GhostStatus())} · ${esc(t("icu2_ledger_line"))}</p>
+  </div>
+
+  <div class="card icu2-card">
+    <h2 class="wl1-h">${esc(t("icu2_dict_t"))}</h2>
+    <p class="hint">${esc(t("icu2_dict_d"))}</p>
+    ${dict.length ? dict.map((e, i) => `<div class="row gap wrap"><span class="badge">${esc(e.wrong)} → ${esc(e.right)}</span><button type="button" class="btn btn-ghost small" data-icu2-dictdel="${i}">${esc(t("icu2_dict_del"))}</button></div>`).join("") : `<p class="hint">${esc(t("icu2_dict_empty"))}</p>`}
+    <div class="row gap wrap" style="margin-top:8px">
+      <input type="text" id="icu2-dict-wrong" placeholder="${esc(t("icu2_dict_heard"))}">
+      <input type="text" id="icu2-dict-right" placeholder="${esc(t("icu2_dict_right"))}">
+      <button type="button" class="btn btn-gold small" id="icu2-dict-add">${esc(t("icu2_dict_add"))}</button>
+    </div>
+  </div>
+
+  <div class="card icu2-card">
+    <h2 class="wl1-h">${esc(t("icu2_reads_t"))}</h2>
+    ${reads.length ? reads.map(r => `<div class="icu2-read-row">
+      <p class="meta"><strong>${esc(r.final || "")}</strong></p>
+      <p class="hint">${esc(r.recipe ? [r.recipe.engine, r.recipe.gate, r.recipe.route].filter(Boolean).join(" · ") : "")} · ${esc(r.lang || "")} · ${new Date(r.ts || 0).toLocaleString()} · ${((r.overall || 0) * 100).toFixed(1)}%</p>
+      <div class="row gap wrap"><button type="button" class="btn btn-ghost small" data-icu2-redo="${esc(r.id)}">${esc(t("icu2_redo"))}</button>
+      <button type="button" class="btn btn-ghost small" data-icu2-readdel="${esc(r.id)}">${esc(t("icu2_del"))}</button></div>
+      <p class="hint" data-icu2-redo-line="${esc(r.id)}"></p>
+    </div>`).join("") : `<p class="hint">${esc(t("icu2_reads_empty"))}</p>`}
+  </div>
+
+  <div class="card icu2-card">
+    <h2 class="wl1-h">${esc(t("icu2_log_t"))}</h2>
+    <div class="icu2-log" id="icu2-log">${icu2LogHTML()}</div>
+  </div>`;
+  icu2Wire(m);
+  /* go()'s own tab lighting knows the standing screens; make sure
+     the ICU tab lights on its own screen regardless of wrapper
+     order in the chain. */
+  try { if (currentScreen === "icu2") document.querySelectorAll(".tab").forEach(tb => tb.classList.toggle("active", tb.id === "icu2-tab")); } catch { /* the tab stands on its own */ }
+}
+function icu2Wire(m) {
+  const q = (s, r) => (r || m).querySelector(s), qa = (s, r) => Array.from((r || m).querySelectorAll(s));
+  qa("[data-icu2-mode]").forEach(b => b.addEventListener("click", () => { icu2State.mode = b.dataset.icu2Mode; icu2Render(); }));
+  const up = q("#icu2-upload"), file = q("#icu2-file");
+  if (up && file) { up.addEventListener("click", () => file.click()); file.addEventListener("change", () => { const f = file.files && file.files[0]; if (f) { icu2State.clipName = f.name; icu2State.armed = true; icu2Log("picked " + (icu2State.mode) + ": " + f.name); icu2Render(); } }); }
+  const cam = q("#icu2-camera");
+  if (cam) cam.addEventListener("click", async () => {
+    const box = q("#icu2-cambox");
+    try {
+      const md = navigator.mediaDevices;
+      if (!md || !md.getUserMedia) throw new Error("no-camera");
+      icu2State.camStream = await md.getUserMedia({ video: true });
+      if (box) box.innerHTML = `<video class="icu2-cam" autoplay playsinline muted></video>`;
+      const v = box ? box.querySelector("video") : null;
+      if (v) v.srcObject = icu2State.camStream;
+      icu2Log("camera open");
+    } catch { if (box) box.innerHTML = `<p class="hint">${esc(t("icu2_camera_fail"))}</p>`; icu2Log("camera unavailable — fail-soft"); }
+  });
+  const arm = q("#icu2-arm"); if (arm) arm.addEventListener("click", () => { icu2State.armed = true; icu2Render(); });
+  const cancel = q("#icu2-cancel"); if (cancel) cancel.addEventListener("click", () => { icu2State.armed = false; icu2Log("read plan cancelled"); icu2Render(); });
+  const send = q("#icu2-send");
+  if (send) send.addEventListener("click", () => {
+    const r = icu2RunRead();
+    const line = q("#icu2-job-line"); if (line) line.textContent = t("icu2_job_queued");
+    icu2State.armed = false;
+    return r;
+  });
+  const undo = q("#icu2-undo");
+  if (undo) undo.addEventListener("click", () => { const u = icu2State.undo; icu2State.undo = null; if (u && u.fn) u.fn(); icu2Render(); });
+  const listen = q("#icu2-listen");
+  if (listen) listen.addEventListener("click", () => { try { ezSpeak(icu2ApplyDict(ICU2_BENCH.final)); } catch { /* voice is a bonus */ } icu2Log("listen via Bella chain (ezSpeak)"); });
+  const yes = q("#icu2-yes");
+  if (yes) yes.addEventListener("click", () => {
+    icu2SaveRead({ id: "icu2r_" + Date.now().toString(36), ts: Date.now(), kind: "benchmark", mode: "video",
+      clip: ICU2_BENCH.clip, context: icu2Context(), lang: String(LANG).toUpperCase(),
+      words: ICU2_BENCH.words, overall: ICU2_BENCH.overall, final: icu2ApplyDict(ICU2_BENCH.final),
+      confirmed: true, recipe: Object.assign({}, ICU2_BENCH.recipe, { lang: String(LANG).toUpperCase() }) });
+    const line = q("#icu2-confirm-line"); if (line) line.textContent = t("icu2_saved_ok");
+    icu2Render();
+  });
+  const no = q("#icu2-no"); if (no) no.addEventListener("click", () => { icu2State.fixOpen = true; icu2Render(); });
+  qa("[data-icu2-fixsave]").forEach(b => b.addEventListener("click", () => {
+    const wrong = b.dataset.icu2Fixsave;
+    const inp = q(`[data-icu2-fix="${wrong}"]`);
+    if (inp && icu2DictLearn(wrong, inp.value)) { icu2State.fixOpen = false; icu2Render(); }
+  }));
+  qa("[data-icu2-sp]").forEach(b => b.addEventListener("click", () => {
+    icu2QueueSecondPass(b.dataset.icu2Sp);
+    const line = q(`[data-icu2-sp-line="${b.dataset.icu2Sp}"]`); if (line) line.textContent = t("icu2_sp_queued");
+  }));
+  qa("[data-icu2-spx]").forEach(b => b.addEventListener("click", () => { const card = b.closest(".icu2-sp-card"); if (card) card.remove(); icu2Log("second-pass card cancelled — " + b.dataset.icu2Spx); }));
+  const dadd = q("#icu2-dict-add");
+  if (dadd) dadd.addEventListener("click", () => { const w = q("#icu2-dict-wrong"), r = q("#icu2-dict-right"); if (w && r && icu2DictLearn(w.value, r.value)) icu2Render(); });
+  qa("[data-icu2-dictdel]").forEach(b => b.addEventListener("click", () => {
+    const list = icu2Dict(); const gone = list.splice(Number(b.dataset.icu2Dictdel), 1)[0];
+    icu2Store.set("ad_icu2_dict", list);
+    icu2State.undo = { label: (gone ? gone.wrong + " → " + gone.right : ""), fn: () => { const l = icu2Dict(); l.unshift(gone); icu2Store.set("ad_icu2_dict", l); } };
+    icu2Render();
+  }));
+  qa("[data-icu2-redo]").forEach(b => b.addEventListener("click", () => {
+    icu2RedoRead(b.dataset.icu2Redo);
+    const line = q(`[data-icu2-redo-line="${b.dataset.icu2Redo}"]`); if (line) line.textContent = t("icu2_redo_done");
+  }));
+  qa("[data-icu2-readdel]").forEach(b => b.addEventListener("click", () => {
+    const list = icu2Reads(); const i = list.findIndex(x => x.id === b.dataset.icu2Readdel);
+    if (i < 0) return; const gone = list.splice(i, 1)[0];
+    icu2Store.set("ad_icu2_reads", list);
+    icu2State.undo = { label: gone.final || "", fn: () => { const l = icu2Reads(); l.unshift(gone); icu2Store.set("ad_icu2_reads", l); } };
+    icu2Render();
+  }));
+}
+function icu2Open() { icu2Render(); go("icu2"); icu2Log("ICU opened"); }
+
+/* ---- DOOR (a): Home hero tile — a 5th FOTO-3 Quick Create tile ----- */
+const _icu2Hm1Quick = hm1RenderQuick;
+hm1RenderQuick = function () {
+  _icu2Hm1Quick();
+  try {
+    const tiles = document.querySelector("#hm1-quick .hm1-tiles");
+    if (!tiles || tiles.querySelector("[data-icu2-hero]")) return;
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "hm1-tile icu2-hero-tile"; b.dataset.icu2Hero = "1";
+    b.innerHTML = `${ic("eye")}<strong>ICU</strong><span>${esc(t("icu2_hero_d"))}</span>`;
+    b.addEventListener("click", () => icu2Open());
+    tiles.appendChild(b);
+  } catch { /* the Quick grid stands on its own */ }
+};
+/* ---- DOOR (b): Modules grid tile — mg1 post-pass, sheet untouched - */
+const _icu2Mg1Open = mg1OpenModules;
+mg1OpenModules = function () {
+  _icu2Mg1Open();
+  try {
+    const grid = document.querySelector("#sheet-body .mg1-grid");
+    if (!grid || grid.querySelector("[data-icu2-mod]")) return;
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "mg1-tile icu2-mod-tile"; b.dataset.icu2Mod = "1";
+    b.innerHTML = `<span class="mg1-tile-ic">${ic("eye")}</span><span class="mg1-tile-lb">ICU</span>`;
+    b.addEventListener("click", () => { try { closeSheet(); } catch { /* sheet stands on its own */ } icu2Open(); });
+    grid.appendChild(b);
+  } catch { /* the Modules grid stands on its own */ }
+};
+window.mg1OpenModules = mg1OpenModules;
+/* NOTE: window.hm1OpenModules is deliberately NOT touched — the
+   ez1_/eb1_ wrappers on that binding add the mode-switch row and
+   the Easy Blend entry to the sheet, and they reach this wrapper
+   through the mg1OpenModules name at call time. */
+/* ---- DOOR (c): the center home button opens ICU --------------------
+   Capture-phase intercept on the tab bar: the #hm1-mic tap is
+   claimed for ICU BEFORE hm1Boot's modules listener sees it.
+   Modules still opens from the More tab, unchanged. The button
+   itself stays pixel-static — only the destination changed. */
+try {
+  const bar = document.querySelector(".hm1-bar");
+  if (bar) bar.addEventListener("click", (e) => {
+    const mic = e.target && e.target.closest ? e.target.closest("#hm1-mic") : null;
+    if (!mic) return;
+    e.stopPropagation(); e.preventDefault();
+    icu2Open();
+  }, true);
+} catch { /* the mic keeps its standing behavior */ }
+/* ---- DOOR (d) is the static #icu2-tab (data-nav="icu2") in
+   index.html — go() lights it itself. This wrap only makes sure the
+   screen is rendered whenever it is opened, from any door. */
+const _icu2Go = go;
+go = function (screen) { _icu2Go(screen); if (screen === "icu2") icu2Render(); };
+/* ---- Easy Mode door: an ICU row on the Easy home (post-pass) ------ */
+const _icu2Ez1Render = ez1Render;
+ez1Render = function () {
+  _icu2Ez1Render();
+  try {
+    if (typeof ez1Easy !== "function" || !ez1Easy()) return;
+    if (typeof ez1State !== "undefined" && ez1State.step && ez1State.step !== "home") return;
+    const mm = document.getElementById("ez1-mount");
+    if (!mm || mm.querySelector("[data-icu2-easy]")) return;
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "btn btn-ghost icu2-easy-door"; b.dataset.icu2Easy = "1";
+    b.innerHTML = `${ic("eye")} ICU — ${esc(t("icu2_hero_d"))}`;
+    b.addEventListener("click", () => icu2Open());
+    mm.appendChild(b);
+  } catch { /* the Easy home stands on its own */ }
+};
+window.ez1Render = ez1Render;
+/* ---- Total Language: re-render ICU with the app language ---------- */
+const _icu2ApplyLang = applyLang;
+applyLang = function () { _icu2ApplyLang(); try { if (currentScreen === "icu2") icu2Render(); } catch { /* decorative */ } };
+
+try { hm1RenderQuick(); } catch { /* boot render happens in hm1Boot already */ }
+try { ez1Render(); } catch { /* the Easy home stands on its own */ }
+icu2Render();
+icu2Log("ICU wired — $0 stubs, engine pending Dec 17");
+
+window.icu2Open = icu2Open;
+window.icu2Render = icu2Render;
+window.icu2RunRead = icu2RunRead;
+window.icu2BrainVote = icu2BrainVote;
+window.icu2EarFuse = icu2EarFuse;
+window.icu2GhostStatus = icu2GhostStatus;
+window.icu2Activity = icu2Activity;
+window.icu2ApplyDict = icu2ApplyDict;
+window.icu2DictLearn = icu2DictLearn;
+window.icu2SaveRead = icu2SaveRead;
+window.icu2RedoRead = icu2RedoRead;
+window.icu2QueueSecondPass = icu2QueueSecondPass;
+window.icu2Context = icu2Context;
+window.ICU2_BENCH = ICU2_BENCH;
+window.ICU2_ENGINE_ENABLED = ICU2_ENGINE_ENABLED;

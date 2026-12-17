@@ -2331,3 +2331,18 @@ body.rr-open #ez-fab{display:none}
 /* ===== THEATER58 — sl1_ Salad Lane readiness ===== */
 .sl1-lane-line{margin-top:8px;font-weight:600}
 .sl1-lane-line[data-sl1-state="ready"]{color:#9be3ff}
+
+/* ===== icu2_ (THEATER59) — ICU screen, J Chrome native =====
+   Only two genuinely new marks: the [LOW] yellow word (the app's
+   warning yellow #e8b93e) and the mono live-log box. Everything
+   else reuses .card/.btn/.badge/.hint/.hm1-tile/.mg1-tile/.tab.
+   Icons take the fixed t52 cyan rgb(53,196,255) in both themes. */
+.icu2-hero-tile .ic, .icu2-mod-tile .mg1-tile-ic, .icu2-easy-door .ic { color: rgb(53,196,255); }
+.icu2-low { background:#e8b93e; color:#141414; border-radius:4px; padding:0 4px; font-weight:700; white-space:nowrap; }
+.icu2-transcript { line-height:2; }
+.icu2-log { font-family:ui-monospace, Menlo, Consolas, monospace; font-size:12px; max-height:180px; overflow:auto; }
+.icu2-log-line span { color:var(--muted); }
+.icu2-sys-row { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; padding:8px 0; border-bottom:1px solid var(--border); }
+.icu2-sys-row:last-of-type { border-bottom:none; }
+.icu2-cam { width:100%; border-radius:12px; margin-top:10px; }
+.icu2-easy-door { width:100%; margin-top:12px; }
