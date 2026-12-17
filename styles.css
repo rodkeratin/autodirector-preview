@@ -2405,3 +2405,28 @@ body.rr-open #ez-fab{display:none}
 #icu7-mount .btn[disabled] { opacity:.38; pointer-events:none; }
 #icu7-mount input[type="text"] { min-width:0; }
 #icu7-mount select { min-width:0; }
+
+/* ===== call1_ — EZ CALL (THEATER65, FREE tier, TEST COPY ONLY) =====
+   J Chrome: dark glass sections, cyan headings, chrome CTA buttons
+   (the shared .btn classes). No new palette — app variables only. */
+.call1-banner{background:var(--banner-warn-bg);border:1px solid var(--banner-warn-border);color:var(--banner-warn-text);border-radius:14px;padding:12px 14px;font-weight:700;font-size:14px;margin:10px 0 14px}
+.call1-sec{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:14px;margin:0 0 14px;box-shadow:var(--card-shadow)}
+.call1-h{color:var(--accent-text);font-size:17px;margin:0 0 6px}
+.call1-h4{color:var(--text);font-size:15px;margin:14px 0 6px}
+.call1-lb{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--muted);font-size:13px;margin:10px 0 4px}
+.call1-lang{display:inline-flex;gap:6px}
+.call1-in{width:100%;box-sizing:border-box;background:var(--input-bg);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:11px 12px;font-size:15px;margin:6px 0}
+.call1-grow{flex:1;margin:0}
+.call1-script{background:var(--input-bg);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:15px;line-height:1.45}
+.call1-callbtn{display:flex;justify-content:center;margin:12px 0;text-decoration:none}
+.call1-keep{border-radius:12px;padding:10px 12px;font-size:14px;margin:10px 0;background:var(--surface2);border:1px solid var(--border);color:var(--text)}
+.call1-keep-ok{border-color:var(--banner-ok-border);background:var(--banner-ok-bg);color:var(--banner-ok-text)}
+.call1-keep-warn,.call1-keep-none{border-color:var(--banner-warn-border);background:var(--banner-warn-bg);color:var(--banner-warn-text)}
+.call1-keep-hard{border-color:var(--danger);color:var(--danger);font-weight:700}
+.call1-notes{list-style:none;margin:8px 0;padding:0}
+.call1-notes li{padding:6px 0;border-bottom:1px solid var(--border);font-size:14px}
+.call1-nts{color:var(--accent-text);font-weight:700;margin-right:6px}
+.call1-summary{border:1px solid var(--accent);border-radius:14px;padding:12px;margin-top:12px}
+.call1-sumtext{white-space:pre-wrap;font-family:inherit;font-size:14px;line-height:1.5;margin:6px 0}
+.call1-hist{border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--surface2)}
+.call1-locked{opacity:.85}

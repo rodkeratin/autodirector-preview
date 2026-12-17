@@ -22638,6 +22638,7 @@ function mg1OpenModules() {
     { icon: "lock", label: "+18", fn: () => { closeSheet(); go("adult"); } },
     { icon: "gear", label: t("nav_settings"), fn: () => t31OpenModules("settings") },
     { icon: "globe", label: "Computador", fn: () => { closeSheet(); pc1OpenPanel(); } },
+    { icon: "phone", label: "EZ Call", fn: () => { closeSheet(); call1OpenPanel(); } },
   ];
   openSheet(`
     <div class="sheet-head mg1-mod-head"><div class="mg1-mod-tt"><strong>${esc(t("hm1_modules_t"))}</strong><p class="mg1-mod-sub">${esc(t("mg1_modules_d"))}</p></div><button class="sheet-x" data-close type="button" aria-label="${esc(t("sheet_close"))}">${ic("x")}</button></div>
@@ -30632,3 +30633,515 @@ function pc1OpenPanel() {
     el.addEventListener("click", () => pc1Send(PC1_BUTTONS[Number(el.dataset.pc1Btn)])));
 }
 window.pc1OpenPanel = pc1OpenPanel;
+
+/* =====================================================================
+   call1_ — EZ CALL · FREE TIER (THEATER65, Rodrigo order 2026-12-17
+   01:59 EST: "Beautiful free" — build FREE, test first, then deploy)
+   TEST COPY ONLY. $0, no signups, no keys, no network calls of its
+   own, no spend. Everything lives on-device (localStorage ad_call1_*).
+
+   WHAT SHIPS (research §8 a–c + g, FREE slices only):
+   1) Free Number Inbox — ROUTER mode: the user registers which free
+      provider (Google Voice / TextNow) + the number SHE typed. EZBot
+      does NOT own, embed, scrape or restore that number; the buttons
+      DEEP-LINK to the official apps/sites. Keep-alive tracker warns
+      from the last outbound SHE marks here (Voice: warn 60d, hard
+      80d; TextNow: warn 3d). Nothing auto-sends to defeat inactivity
+      rules — the "I called / texted" button is her own honest mark.
+   2) Click-to-Call Businesses (flagship) — manual business + phone,
+      script generator EN/ES/PT, big CALL button = native tel: link
+      (her phone, her carrier/Voice app — the app never speaks for
+      her), live timestamped notes, price/availability/date fields,
+      end-of-call summary SHE confirms (SAVE) before it lands in the
+      local history. CANCEL drops the summary; UNDO un-saves.
+   3) WhatsApp Hub — wa.me tap-to-send ONLY: her number + her words,
+      exact preview, tap opens WhatsApp prefilled; she presses send
+      inside WhatsApp. No background sending, no bulk, no unofficial
+      API. Plus the honest checker: VoIP/free = NO, real mobile =
+      YES, landline = Business app only, toll-free = NO (app).
+   4) Legal card — plain words: Florida all-party recording consent,
+      no spoofing, no auto-blast, no AI marketing calls to consumers.
+   5) AI Concierge — LOCKED PREVIEW CARD ONLY. No AI dialing, no
+      recording, no auto-calling is built. Gated on Rodrigo's tier
+      pick + a Florida telecom lawyer check.
+   6) Number Vault — the free entry + empty slots labeled with the
+      honest ladder (own Twilio number ~$1.15/mo = "not built, needs
+      your pick"). Nothing is purchasable in-app. No fake balances.
+   ===================================================================== */
+const I18N_CALL1 = {
+en: { call1_title: "EZ Call", call1_tab: "EZ Call",
+  call1_hero_d: "Call businesses and people — free first, honest always",
+  call1_free_line: "EZ Call today: $0 · no signup · no keys · nothing sends or dials by itself",
+  call1_banner: "Your free number is FREE, BORROWED, and can be RECLAIMED — it is not your WhatsApp number and never for 911.",
+  call1_num_t: "1 · My free number",
+  call1_num_d: "Tell EZBot which free number you already have. EZBot only reminds you to keep it alive — the number lives in the official app, not here.",
+  call1_provider: "Provider", call1_number_ph: "Your free number, e.g. (305) 555-0134",
+  call1_save: "SAVE", call1_saved: "Saved on this phone only.",
+  call1_open_voice: "Open Google Voice", call1_open_textnow: "Open TextNow",
+  call1_mark: "I called / texted today", call1_marked: "Marked — keep-alive clock restarted.",
+  call1_keep_none: "No outbound marked yet. Make one real call or text in the official app, then tap the mark button.",
+  call1_keep_ok: "Alive — last outbound {d} day(s) ago. Next warning at {w} days.",
+  call1_keep_warn: "WARNING — {d} day(s) since your last outbound. {p} can reclaim this number. Call or text today.",
+  call1_keep_hard: "DANGER — {d} day(s) without outbound. Google Voice reclaims after ~90 days idle. Use it NOW.",
+  call1_call_t: "2 · Click-to-Call a business",
+  call1_call_d: "You talk — EZBot holds the script and the notes. The CALL button uses your own phone line.",
+  call1_biz_ph: "Business name, e.g. Sally Beauty", call1_phone_ph: "Business phone",
+  call1_service_ph: "Service / what you need", call1_date_ph: "Day you want, e.g. Friday",
+  call1_script_t: "Your script", call1_call_btn: "CALL NOW",
+  call1_call_hint: "Add the business phone to call.",
+  call1_notes_t: "Live notes", call1_note_ph: "Type what they answer…", call1_note_add: "ADD NOTE",
+  call1_price_ph: "Price they said", call1_avail_ph: "Availability they said", call1_when_ph: "Day / time agreed",
+  call1_end: "END CALL — MAKE SUMMARY", call1_summary_t: "Call summary — check it before saving",
+  call1_confirm_save: "SAVE SUMMARY", call1_cancel: "CANCEL",
+  call1_hist_t: "Saved calls", call1_hist_none: "No saved calls yet — your finished calls land here.",
+  call1_undo_save: "UNDO SAVE", call1_del: "Delete", call1_undo_del: "UNDO DELETE",
+  call1_no_notes: "No notes yet.",
+  call1_wa_t: "3 · WhatsApp Hub — tap-to-send only",
+  call1_wa_d: "Your words, your tap. The button opens WhatsApp with the message ready — YOU press send inside WhatsApp. EZBot never sends in the background, never in bulk.",
+  call1_wa_num_ph: "Contact's WhatsApp number (with country code)",
+  call1_wa_msg_ph: "Write your message…",
+  call1_wa_tpl: "Start from a template:", call1_wa_open: "OPEN IN WHATSAPP",
+  call1_wa_preview: "Exact preview — this is what WhatsApp will show:",
+  call1_wa_hint: "Add a number and a message to open WhatsApp.",
+  call1_tpl_en: "Hello! I'm asking about a service — price and availability, please. Thank you!",
+  call1_tpl_es: "¡Hola! Pregunto por un servicio — precio y disponibilidad, por favor. ¡Gracias!",
+  call1_tpl_pt: "Olá! Quero saber de um serviço — preço e disponibilidade, por favor. Obrigado!",
+  call1_check_t: "Will this number work for WhatsApp?",
+  call1_check_voip: "Free / VoIP number (Google Voice, TextNow…)", call1_check_mobile: "Real mobile number (SIM / eSIM, my name)",
+  call1_check_land: "Salon landline", call1_check_toll: "Toll-free / virtual number",
+  call1_check_no: "NO — WhatsApp lists VoIP numbers as unsupported. The code never arrives or the account gets rejected. No paid lock-in changes the line type.",
+  call1_check_yes: "YES — a real carrier mobile number is the reliable route for WhatsApp and WhatsApp Business.",
+  call1_check_land_a: "BUSINESS APP ONLY — a real landline can register on WhatsApp Business (code by voice call), never on the personal app.",
+  call1_check_toll_a: "NO for the app — toll-free/virtual numbers are unsupported in the app. (Platform/API registration is a different, paid door — not built here.)",
+  call1_legal_t: "4 · The legal card — plain words",
+  call1_legal_1: "Florida is ALL-PARTY consent: recording a call without everyone agreeing is illegal here. EZ Call does not record — when recording ever comes, it starts with a spoken announcement, or it does not start.",
+  call1_legal_2: "No spoofing: your caller ID is only ever a number you really hold.",
+  call1_legal_3: "No auto-blast: no bulk WhatsApp, no unofficial APIs — the ban would land on YOUR number.",
+  call1_legal_4: "AI or recorded marketing calls to consumers need written consent first (TCPA) — EZ Call never does them.",
+  call1_ai_t: "AI Concierge — COMING LATER",
+  call1_ai_d: "One day EZ could call a business for you, say out loud that it is automated, ask prices, and hand the call to you. NOT built: no AI dialing, no recording, no auto-calling in this version. It opens only with your tier pick + a Florida telecom lawyer check.",
+  call1_ai_locked: "LOCKED — needs your pick",
+  call1_vault_t: "5 · Number Vault",
+  call1_vault_free: "Free number (borrowed)", call1_vault_none: "Not set yet — add it in section 1.",
+  call1_vault_slot: "Empty slot — your OWN number (Twilio ≈ $1.15/mo + $0.014/min) would live here. Not built — needs your pick. Nothing is sold inside this app.",
+  call1_vault_wa: "WhatsApp lives on a REAL mobile line (Tello ≈ $8/mo · US Mobile Light ≈ $10/mo) — a free VoIP number cannot hold it." },
+es: { call1_title: "EZ Call", call1_tab: "EZ Call",
+  call1_hero_d: "Llama a negocios y personas — gratis primero, honesto siempre",
+  call1_free_line: "EZ Call hoy: $0 · sin registro · sin claves · nada envía ni marca solo",
+  call1_banner: "Tu número gratis es GRATIS, PRESTADO y te lo pueden QUITAR — no es tu número de WhatsApp y nunca es para el 911.",
+  call1_num_t: "1 · Mi número gratis",
+  call1_num_d: "Dile a EZBot qué número gratis ya tienes. EZBot solo te recuerda mantenerlo vivo — el número vive en la app oficial, no aquí.",
+  call1_provider: "Proveedor", call1_number_ph: "Tu número gratis, ej. (305) 555-0134",
+  call1_save: "GUARDAR", call1_saved: "Guardado solo en este teléfono.",
+  call1_open_voice: "Abrir Google Voice", call1_open_textnow: "Abrir TextNow",
+  call1_mark: "Hoy llamé / envié un mensaje", call1_marked: "Marcado — el reloj de vida se reinició.",
+  call1_keep_none: "Aún no marcas ninguna salida. Haz una llamada o mensaje real en la app oficial y toca el botón de marcar.",
+  call1_keep_ok: "Vivo — última salida hace {d} día(s). Próximo aviso a los {w} días.",
+  call1_keep_warn: "AVISO — {d} día(s) desde tu última salida. {p} puede quitarte este número. Llama o escribe hoy.",
+  call1_keep_hard: "PELIGRO — {d} día(s) sin salida. Google Voice quita el número tras ~90 días sin uso. ¡Úsalo AHORA!",
+  call1_call_t: "2 · Toca para llamar a un negocio",
+  call1_call_d: "Tú hablas — EZBot guarda el guión y las notas. El botón LLAMAR usa tu propia línea.",
+  call1_biz_ph: "Nombre del negocio, ej. Sally Beauty", call1_phone_ph: "Teléfono del negocio",
+  call1_service_ph: "Servicio / lo que necesitas", call1_date_ph: "Día que quieres, ej. viernes",
+  call1_script_t: "Tu guión", call1_call_btn: "LLAMAR AHORA",
+  call1_call_hint: "Agrega el teléfono del negocio para llamar.",
+  call1_notes_t: "Notas en vivo", call1_note_ph: "Escribe lo que respondan…", call1_note_add: "AGREGAR NOTA",
+  call1_price_ph: "Precio que dijeron", call1_avail_ph: "Disponibilidad que dijeron", call1_when_ph: "Día / hora acordados",
+  call1_end: "TERMINAR — HACER RESUMEN", call1_summary_t: "Resumen de la llamada — revísalo antes de guardar",
+  call1_confirm_save: "GUARDAR RESUMEN", call1_cancel: "CANCELAR",
+  call1_hist_t: "Llamadas guardadas", call1_hist_none: "Aún no hay llamadas guardadas — aquí llegan tus llamadas terminadas.",
+  call1_undo_save: "DESHACER GUARDADO", call1_del: "Borrar", call1_undo_del: "DESHACER BORRADO",
+  call1_no_notes: "Sin notas aún.",
+  call1_wa_t: "3 · WhatsApp Hub — solo tocar para enviar",
+  call1_wa_d: "Tus palabras, tu toque. El botón abre WhatsApp con el mensaje listo — TÚ presionas enviar dentro de WhatsApp. EZBot nunca envía en segundo plano, nunca en masa.",
+  call1_wa_num_ph: "Número de WhatsApp del contacto (con código de país)",
+  call1_wa_msg_ph: "Escribe tu mensaje…",
+  call1_wa_tpl: "Empieza desde una plantilla:", call1_wa_open: "ABRIR EN WHATSAPP",
+  call1_wa_preview: "Vista previa exacta — esto mostrará WhatsApp:",
+  call1_wa_hint: "Agrega un número y un mensaje para abrir WhatsApp.",
+  call1_tpl_en: "Hello! I'm asking about a service — price and availability, please. Thank you!",
+  call1_tpl_es: "¡Hola! Pregunto por un servicio — precio y disponibilidad, por favor. ¡Gracias!",
+  call1_tpl_pt: "Olá! Quero saber de um serviço — preço e disponibilidade, por favor. Obrigado!",
+  call1_check_t: "¿Este número sirve para WhatsApp?",
+  call1_check_voip: "Número gratis / VoIP (Google Voice, TextNow…)", call1_check_mobile: "Número móvil real (SIM / eSIM, a mi nombre)",
+  call1_check_land: "Línea fija del salón", call1_check_toll: "Número gratuito / virtual",
+  call1_check_no: "NO — WhatsApp marca los números VoIP como no compatibles. El código nunca llega o la cuenta es rechazada. Ningún pago cambia el tipo de línea.",
+  call1_check_yes: "SÍ — un número móvil real de operadora es la ruta confiable para WhatsApp y WhatsApp Business.",
+  call1_check_land_a: "SOLO APP BUSINESS — una línea fija real puede registrarse en WhatsApp Business (código por llamada de voz), nunca en la app personal.",
+  call1_check_toll_a: "NO para la app — los números gratuitos/virtuales no son compatibles en la app. (El registro por Plataforma/API es otra puerta, paga — no está construida aquí.)",
+  call1_legal_t: "4 · La tarjeta legal — en palabras simples",
+  call1_legal_1: "Florida exige consentimiento de TODAS las partes: grabar una llamada sin que todos acepten es ilegal aquí. EZ Call no graba — cuando la grabación llegue, empieza con un anuncio hablado, o no empieza.",
+  call1_legal_2: "Sin suplantación: tu identificador de llamada solo es un número que de verdad tienes.",
+  call1_legal_3: "Sin envío masivo automático: nada de WhatsApp en masa ni APIs no oficiales — el bloqueo caería sobre TU número.",
+  call1_legal_4: "Las llamadas de marketing con IA o grabadas a consumidores necesitan consentimiento escrito primero (TCPA) — EZ Call nunca las hace.",
+  call1_ai_t: "Conserje IA — VIENE DESPUÉS",
+  call1_ai_d: "Un día EZ podría llamar a un negocio por ti, decir en voz alta que es automatizado, preguntar precios y pasarte la llamada. NO está construido: sin llamadas IA, sin grabación, sin llamadas automáticas en esta versión. Se abre solo con tu elección de nivel + revisión de un abogado de telecomunicaciones de Florida.",
+  call1_ai_locked: "BLOQUEADO — necesita tu elección",
+  call1_vault_t: "5 · Bóveda de números",
+  call1_vault_free: "Número gratis (prestado)", call1_vault_none: "Aún no definido — agrégalo en la sección 1.",
+  call1_vault_slot: "Espacio vacío — aquí viviría tu PROPIO número (Twilio ≈ $1.15/mes + $0.014/min). No construido — necesita tu elección. Nada se vende dentro de esta app.",
+  call1_vault_wa: "WhatsApp vive en una línea móvil REAL (Tello ≈ $8/mes · US Mobile Light ≈ $10/mes) — un número VoIP gratis no puede sostenerlo." },
+pt: { call1_title: "EZ Call", call1_tab: "EZ Call",
+  call1_hero_d: "Ligue para empresas e pessoas — grátis primeiro, honesto sempre",
+  call1_free_line: "EZ Call hoje: $0 · sem cadastro · sem chaves · nada envia ou disca sozinho",
+  call1_banner: "Seu número grátis é GRÁTIS, EMPRESTADO e pode ser RETOMADO — não é seu número de WhatsApp e nunca é para o 911.",
+  call1_num_t: "1 · Meu número grátis",
+  call1_num_d: "Diga ao EZBot qual número grátis você já tem. O EZBot só lembra você de mantê-lo vivo — o número mora no app oficial, não aqui.",
+  call1_provider: "Provedor", call1_number_ph: "Seu número grátis, ex. (305) 555-0134",
+  call1_save: "SALVAR", call1_saved: "Salvo só neste telefone.",
+  call1_open_voice: "Abrir Google Voice", call1_open_textnow: "Abrir TextNow",
+  call1_mark: "Liguei / mandei mensagem hoje", call1_marked: "Marcado — o relógio de vida reiniciou.",
+  call1_keep_none: "Nenhuma saída marcada ainda. Faça uma ligação ou mensagem real no app oficial e toque o botão de marcar.",
+  call1_keep_ok: "Vivo — última saída há {d} dia(s). Próximo aviso aos {w} dias.",
+  call1_keep_warn: "AVISO — {d} dia(s) desde sua última saída. {p} pode retomar este número. Ligue ou escreva hoje.",
+  call1_keep_hard: "PERIGO — {d} dia(s) sem saída. O Google Voice retoma após ~90 dias sem uso. Use AGORA!",
+  call1_call_t: "2 · Toque para ligar para uma empresa",
+  call1_call_d: "Você fala — o EZBot guarda o roteiro e as notas. O botão LIGAR usa sua própria linha.",
+  call1_biz_ph: "Nome da empresa, ex. Sally Beauty", call1_phone_ph: "Telefone da empresa",
+  call1_service_ph: "Serviço / o que você precisa", call1_date_ph: "Dia que você quer, ex. sexta",
+  call1_script_t: "Seu roteiro", call1_call_btn: "LIGAR AGORA",
+  call1_call_hint: "Adicione o telefone da empresa para ligar.",
+  call1_notes_t: "Notas ao vivo", call1_note_ph: "Escreva o que responderem…", call1_note_add: "ADICIONAR NOTA",
+  call1_price_ph: "Preço que disseram", call1_avail_ph: "Disponibilidade que disseram", call1_when_ph: "Dia / hora combinados",
+  call1_end: "ENCERRAR — FAZER RESUMO", call1_summary_t: "Resumo da ligação — confira antes de salvar",
+  call1_confirm_save: "SALVAR RESUMO", call1_cancel: "CANCELAR",
+  call1_hist_t: "Ligações salvas", call1_hist_none: "Nenhuma ligação salva ainda — suas ligações terminadas chegam aqui.",
+  call1_undo_save: "DESFAZER SALVAR", call1_del: "Apagar", call1_undo_del: "DESFAZER APAGAR",
+  call1_no_notes: "Sem notas ainda.",
+  call1_wa_t: "3 · WhatsApp Hub — só tocar para enviar",
+  call1_wa_d: "Suas palavras, seu toque. O botão abre o WhatsApp com a mensagem pronta — VOCÊ aperta enviar dentro do WhatsApp. O EZBot nunca envia em segundo plano, nunca em massa.",
+  call1_wa_num_ph: "Número de WhatsApp do contato (com código do país)",
+  call1_wa_msg_ph: "Escreva sua mensagem…",
+  call1_wa_tpl: "Comece de um modelo:", call1_wa_open: "ABRIR NO WHATSAPP",
+  call1_wa_preview: "Prévia exata — isto é o que o WhatsApp vai mostrar:",
+  call1_wa_hint: "Adicione um número e uma mensagem para abrir o WhatsApp.",
+  call1_tpl_en: "Hello! I'm asking about a service — price and availability, please. Thank you!",
+  call1_tpl_es: "¡Hola! Pregunto por un servicio — precio y disponibilidad, por favor. ¡Gracias!",
+  call1_tpl_pt: "Olá! Quero saber de um serviço — preço e disponibilidade, por favor. Obrigado!",
+  call1_check_t: "Este número funciona no WhatsApp?",
+  call1_check_voip: "Número grátis / VoIP (Google Voice, TextNow…)", call1_check_mobile: "Número móvel real (SIM / eSIM, no meu nome)",
+  call1_check_land: "Telefone fixo do salão", call1_check_toll: "Número gratuito / virtual",
+  call1_check_no: "NÃO — o WhatsApp lista números VoIP como não compatíveis. O código nunca chega ou a conta é rejeitada. Nenhum pagamento muda o tipo da linha.",
+  call1_check_yes: "SIM — um número móvel real de operadora é a rota confiável para WhatsApp e WhatsApp Business.",
+  call1_check_land_a: "SÓ NO APP BUSINESS — um fixo real pode se registrar no WhatsApp Business (código por chamada de voz), nunca no app pessoal.",
+  call1_check_toll_a: "NÃO para o app — números gratuitos/virtuais não são compatíveis no app. (O registro via Plataforma/API é outra porta, paga — não construído aqui.)",
+  call1_legal_t: "4 · O cartão legal — em palavras simples",
+  call1_legal_1: "A Flórida exige consentimento de TODAS as partes: gravar uma ligação sem todos concordarem é ilegal aqui. O EZ Call não grava — quando a gravação chegar, ela começa com um anúncio falado, ou não começa.",
+  call1_legal_2: "Sem falsificação: seu identificador de chamadas só é um número que você realmente tem.",
+  call1_legal_3: "Sem envio automático em massa: nada de WhatsApp em massa nem APIs não oficiais — o bloqueio cairia no SEU número.",
+  call1_legal_4: "Ligações de marketing com IA ou gravadas para consumidores precisam de consentimento por escrito antes (TCPA) — o EZ Call nunca faz isso.",
+  call1_ai_t: "Concierge IA — VEM DEPOIS",
+  call1_ai_d: "Um dia o EZ poderá ligar para uma empresa por você, dizer em voz alta que é automatizado, perguntar preços e passar a ligação para você. NÃO construído: sem discagem IA, sem gravação, sem chamadas automáticas nesta versão. Só abre com sua escolha de nível + revisão de um advogado de telecom da Flórida.",
+  call1_ai_locked: "BLOQUEADO — precisa da sua escolha",
+  call1_vault_t: "5 · Cofre de números",
+  call1_vault_free: "Número grátis (emprestado)", call1_vault_none: "Ainda não definido — adicione na seção 1.",
+  call1_vault_slot: "Espaço vazio — aqui moraria seu PRÓPRIO número (Twilio ≈ $1.15/mês + $0.014/min). Não construído — precisa da sua escolha. Nada é vendido dentro deste app.",
+  call1_vault_wa: "O WhatsApp mora numa linha móvel REAL (Tello ≈ $8/mês · US Mobile Light ≈ $10/mês) — um número VoIP grátis não consegue segurá-lo." },
+};
+for (const L of Object.keys(I18N_CALL1)) { if (I18N[L]) Object.assign(I18N[L], I18N_CALL1[L]); }
+
+/* ----- on-device stores (localStorage, this phone only) ----- */
+function call1Load(key, dflt) { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : dflt; } catch { return dflt; } }
+function call1Store(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch { /* private mode */ } }
+function call1NumberRec() { return call1Load("ad_call1_number", null); }
+function call1History() { return call1Load("ad_call1_history", []); }
+
+/* ----- draft state (survives re-renders inside the open panel) ----- */
+const CALL1_DRAFT = { biz: "", phone: "", service: "", date: "", scriptLang: "en",
+  notes: [], price: "", avail: "", when: "", noteIn: "",
+  waNum: "", waMsg: "", showSummary: false, lastSavedId: null, lastDeleted: null };
+
+/* ----- keep-alive math (pure — the test suite drives these) ----- */
+function call1DaysSince(ts, now) {
+  if (!ts) return null;
+  return Math.floor(((now || Date.now()) - ts) / 86400000);
+}
+function call1KeepState(provider, lastOut, now) {
+  const warnAt = provider === "textnow" ? 3 : 60;
+  const hardAt = provider === "textnow" ? 3 : 80;
+  const d = call1DaysSince(lastOut, now);
+  if (d === null) return { level: "none", days: null, warnAt };
+  if (provider !== "textnow" && d >= hardAt) return { level: "hard", days: d, warnAt };
+  if (d >= warnAt) return { level: "warn", days: d, warnAt };
+  return { level: "ok", days: d, warnAt };
+}
+function call1KeepText(provider, lastOut, now) {
+  const st = call1KeepState(provider, lastOut, now);
+  const pname = provider === "textnow" ? "TextNow" : "Google Voice";
+  if (st.level === "none") return t("call1_keep_none");
+  if (st.level === "hard") return t("call1_keep_hard").replace("{d}", st.days);
+  if (st.level === "warn") return t("call1_keep_warn").replace("{d}", st.days).replace("{p}", pname);
+  return t("call1_keep_ok").replace("{d}", st.days).replace("{w}", st.warnAt);
+}
+
+/* ----- script generator (pure — EN master, ES/PT are the same ask) ----- */
+function call1Script(lang, biz, service, date) {
+  const b = (biz || "").trim(), s = (service || "").trim() || (lang === "es" ? "un servicio" : lang === "pt" ? "um serviço" : "a service");
+  const d = (date || "").trim() || (lang === "es" ? "esta semana" : lang === "pt" ? "esta semana" : "this week");
+  const hi = b ? (lang === "es" ? `Hola, llamo a ${b}. ` : lang === "pt" ? `Olá, estou ligando para ${b}. ` : `Hi, I'm calling ${b}. `)
+               : (lang === "es" ? "Hola. " : lang === "pt" ? "Olá. " : "Hi. ");
+  if (lang === "es") return `${hi}Quiero preguntar por ${s}: ¿cuál es el precio y qué horarios hay disponibles ${d}? ¡Gracias!`;
+  if (lang === "pt") return `${hi}Quero perguntar sobre ${s}: qual é o preço e quais horários estão disponíveis ${d}? Obrigado!`;
+  return `${hi}I'm calling to ask about ${s}: what is the price, and what times are available ${d}? Thank you!`;
+}
+function call1Digits(s) { return String(s || "").replace(/[^\d]/g, ""); }
+function call1WaLink(num, msg) {
+  const d = call1Digits(num);
+  if (!d || !String(msg || "").trim()) return "";
+  return "https://wa.me/" + d + "?text=" + encodeURIComponent(String(msg).trim());
+}
+function call1CheckAnswer(kind) {
+  if (kind === "mobile") return t("call1_check_yes");
+  if (kind === "landline") return t("call1_check_land_a");
+  if (kind === "tollfree") return t("call1_check_toll_a");
+  return t("call1_check_no");
+}
+
+/* ----- panel ----- */
+function call1SummaryText(h) {
+  const lines = [];
+  lines.push(`${h.biz || "—"} · ${h.phone || "—"}`);
+  if (h.service) lines.push(h.service + (h.date ? " · " + h.date : ""));
+  if (h.price) lines.push("$ " + h.price);
+  if (h.avail) lines.push(h.avail);
+  if (h.when) lines.push(h.when);
+  for (const n of (h.notes || [])) lines.push("• " + n.text);
+  return lines.join("\n");
+}
+function call1HTML() {
+  const rec = call1NumberRec();
+  const prov = rec ? rec.provider : "voice";
+  const keep = call1KeepText(prov, rec ? rec.lastOut : null);
+  const keepCls = call1KeepState(prov, rec ? rec.lastOut : null).level;
+  const D = CALL1_DRAFT;
+  const script = call1Script(D.scriptLang, D.biz, D.service, D.date);
+  const waLink = call1WaLink(D.waNum, D.waMsg);
+  const hist = call1History();
+  const summaryDraft = { biz: D.biz, phone: D.phone, service: D.service, date: D.date, price: D.price, avail: D.avail, when: D.when, notes: D.notes };
+  return `
+  <div class="sheet-head"><div><strong>${esc(t("call1_title"))}</strong>
+  <p class="meta">${esc(t("call1_hero_d"))}</p>
+  <p class="hint">${esc(t("call1_free_line"))}</p></div>
+  <button class="sheet-x" data-close type="button" aria-label="${esc(t("sheet_close"))}">${ic("x")}</button></div>
+
+  <div class="call1-banner">${esc(t("call1_banner"))}</div>
+
+  <section class="call1-sec" data-call1-sec="number">
+    <h3 class="call1-h">${esc(t("call1_num_t"))}</h3>
+    <p class="hint">${esc(t("call1_num_d"))}</p>
+    <label class="call1-lb">${esc(t("call1_provider"))}</label>
+    <div class="row gap" style="flex-wrap:wrap">
+      <button type="button" class="btn ${prov === "voice" ? "btn-gold" : "btn-ghost"} small" data-call1-prov="voice">Google Voice</button>
+      <button type="button" class="btn ${prov === "textnow" ? "btn-gold" : "btn-ghost"} small" data-call1-prov="textnow">TextNow</button>
+    </div>
+    <input class="call1-in" id="call1-num" type="tel" inputmode="tel" placeholder="${esc(t("call1_number_ph"))}" value="${esc(rec ? rec.number : "")}">
+    <div class="row gap" style="flex-wrap:wrap;margin-top:8px">
+      <button type="button" class="btn btn-gold small" id="call1-num-save">${esc(t("call1_save"))}</button>
+      <span class="hint" id="call1-num-saved">${rec ? esc(t("call1_saved")) : ""}</span>
+    </div>
+    <div class="row gap" style="flex-wrap:wrap;margin-top:8px">
+      <a class="btn btn-ghost small" href="https://voice.google.com/" target="_blank" rel="noopener">${esc(t("call1_open_voice"))}</a>
+      <a class="btn btn-ghost small" href="https://app.textnow.com/" target="_blank" rel="noopener">${esc(t("call1_open_textnow"))}</a>
+    </div>
+    <p class="call1-keep call1-keep-${keepCls}" id="call1-keep">${esc(keep)}</p>
+    <button type="button" class="btn btn-ghost small" id="call1-mark">${esc(t("call1_mark"))}</button>
+    <span class="hint" id="call1-marked"></span>
+  </section>
+
+  <section class="call1-sec" data-call1-sec="call">
+    <h3 class="call1-h">${esc(t("call1_call_t"))}</h3>
+    <p class="hint">${esc(t("call1_call_d"))}</p>
+    <input class="call1-in" id="call1-biz" type="text" placeholder="${esc(t("call1_biz_ph"))}" value="${esc(D.biz)}">
+    <input class="call1-in" id="call1-phone" type="tel" inputmode="tel" placeholder="${esc(t("call1_phone_ph"))}" value="${esc(D.phone)}">
+    <input class="call1-in" id="call1-service" type="text" placeholder="${esc(t("call1_service_ph"))}" value="${esc(D.service)}">
+    <input class="call1-in" id="call1-date" type="text" placeholder="${esc(t("call1_date_ph"))}" value="${esc(D.date)}">
+    <label class="call1-lb">${esc(t("call1_script_t"))}
+      <span class="call1-lang">${["en", "es", "pt"].map(L => `<button type="button" class="btn ${D.scriptLang === L ? "btn-gold" : "btn-ghost"} small" data-call1-slang="${L}">${L.toUpperCase()}</button>`).join("")}</span>
+    </label>
+    <p class="call1-script" id="call1-script">${esc(script)}</p>
+    ${call1Digits(D.phone) ? `<a class="btn btn-gold big call1-callbtn" id="call1-callbtn" href="tel:${call1Digits(D.phone)}">${esc(t("call1_call_btn"))}</a>` : `<p class="hint" id="call1-callbtn">${esc(t("call1_call_hint"))}</p>`}
+    <h4 class="call1-h4">${esc(t("call1_notes_t"))}</h4>
+    <div class="row gap"><input class="call1-in call1-grow" id="call1-note-in" type="text" placeholder="${esc(t("call1_note_ph"))}" value="${esc(D.noteIn)}">
+    <button type="button" class="btn btn-ghost small" id="call1-note-add">${esc(t("call1_note_add"))}</button></div>
+    <ul class="call1-notes" id="call1-notes">${D.notes.length ? D.notes.map(n => `<li><span class="call1-nts">${esc(n.time)}</span> ${esc(n.text)}</li>`).join("") : `<li class="hint">${esc(t("call1_no_notes"))}</li>`}</ul>
+    <input class="call1-in" id="call1-price" type="text" placeholder="${esc(t("call1_price_ph"))}" value="${esc(D.price)}">
+    <input class="call1-in" id="call1-avail" type="text" placeholder="${esc(t("call1_avail_ph"))}" value="${esc(D.avail)}">
+    <input class="call1-in" id="call1-when" type="text" placeholder="${esc(t("call1_when_ph"))}" value="${esc(D.when)}">
+    ${D.showSummary ? `
+    <div class="call1-summary" data-call1-summary>
+      <h4 class="call1-h4">${esc(t("call1_summary_t"))}</h4>
+      <pre class="call1-sumtext">${esc(call1SummaryText(summaryDraft))}</pre>
+      <div class="row gap" style="flex-wrap:wrap">
+        <button type="button" class="btn btn-gold small" id="call1-sum-save">${esc(t("call1_confirm_save"))}</button>
+        <button type="button" class="btn btn-ghost small" id="call1-sum-cancel">${esc(t("call1_cancel"))}</button>
+      </div>
+    </div>` : `<button type="button" class="btn btn-gold" id="call1-end">${esc(t("call1_end"))}</button>`}
+  </section>
+
+  <section class="call1-sec" data-call1-sec="history">
+    <h3 class="call1-h">${esc(t("call1_hist_t"))}</h3>
+    ${D.lastSavedId ? `<button type="button" class="btn btn-ghost small" id="call1-undo-save">${esc(t("call1_undo_save"))}</button>` : ""}
+    ${D.lastDeleted ? `<button type="button" class="btn btn-ghost small" id="call1-undo-del">${esc(t("call1_undo_del"))}</button>` : ""}
+    ${hist.length ? hist.map(h => `<div class="call1-hist" data-call1-hist="${h.id}"><pre class="call1-sumtext">${esc(call1SummaryText(h))}</pre><button type="button" class="btn btn-ghost small" data-call1-del="${h.id}">${esc(t("call1_del"))}</button></div>`).join("") : `<p class="hint">${esc(t("call1_hist_none"))}</p>`}
+  </section>
+
+  <section class="call1-sec" data-call1-sec="whatsapp">
+    <h3 class="call1-h">${esc(t("call1_wa_t"))}</h3>
+    <p class="hint">${esc(t("call1_wa_d"))}</p>
+    <input class="call1-in" id="call1-wa-num" type="tel" inputmode="tel" placeholder="${esc(t("call1_wa_num_ph"))}" value="${esc(D.waNum)}">
+    <label class="call1-lb">${esc(t("call1_wa_tpl"))}</label>
+    <div class="row gap" style="flex-wrap:wrap">
+      <button type="button" class="btn btn-ghost small" data-call1-tpl="en">EN</button>
+      <button type="button" class="btn btn-ghost small" data-call1-tpl="es">ES</button>
+      <button type="button" class="btn btn-ghost small" data-call1-tpl="pt">PT</button>
+    </div>
+    <textarea class="call1-in" id="call1-wa-msg" rows="3" placeholder="${esc(t("call1_wa_msg_ph"))}">${esc(D.waMsg)}</textarea>
+    <p class="hint">${esc(t("call1_wa_preview"))}</p>
+    <p class="call1-script" id="call1-wa-preview">${esc(D.waMsg || "—")}</p>
+    ${waLink ? `<a class="btn btn-gold big call1-callbtn" id="call1-wa-open" href="${esc(waLink)}" target="_blank" rel="noopener">${esc(t("call1_wa_open"))}</a>` : `<p class="hint" id="call1-wa-open">${esc(t("call1_wa_hint"))}</p>`}
+    <h4 class="call1-h4">${esc(t("call1_check_t"))}</h4>
+    <select class="call1-in" id="call1-check">
+      <option value="voip">${esc(t("call1_check_voip"))}</option>
+      <option value="mobile">${esc(t("call1_check_mobile"))}</option>
+      <option value="landline">${esc(t("call1_check_land"))}</option>
+      <option value="tollfree">${esc(t("call1_check_toll"))}</option>
+    </select>
+    <p class="call1-keep call1-keep-warn" id="call1-check-a">${esc(call1CheckAnswer("voip"))}</p>
+  </section>
+
+  <section class="call1-sec" data-call1-sec="legal">
+    <h3 class="call1-h">${esc(t("call1_legal_t"))}</h3>
+    <p class="hint">${esc(t("call1_legal_1"))}</p>
+    <p class="hint">${esc(t("call1_legal_2"))}</p>
+    <p class="hint">${esc(t("call1_legal_3"))}</p>
+    <p class="hint">${esc(t("call1_legal_4"))}</p>
+  </section>
+
+  <section class="call1-sec call1-locked" data-call1-sec="ai">
+    <h3 class="call1-h">${ic("lock")} ${esc(t("call1_ai_t"))}</h3>
+    <p class="hint">${esc(t("call1_ai_d"))}</p>
+    <button type="button" class="btn btn-ghost" disabled>${esc(t("call1_ai_locked"))}</button>
+  </section>
+
+  <section class="call1-sec" data-call1-sec="vault">
+    <h3 class="call1-h">${esc(t("call1_vault_t"))}</h3>
+    <div class="call1-hist"><strong>${esc(t("call1_vault_free"))}</strong><p class="hint">${rec ? esc((rec.provider === "textnow" ? "TextNow" : "Google Voice") + " · " + rec.number) : esc(t("call1_vault_none"))}</p></div>
+    <div class="call1-hist"><p class="hint">${esc(t("call1_vault_slot"))}</p></div>
+    <div class="call1-hist"><p class="hint">${esc(t("call1_vault_wa"))}</p></div>
+  </section>`;
+}
+function call1Render() {
+  const body = document.getElementById("sheet-body");
+  if (!body) return;
+  body.innerHTML = call1HTML();
+  body.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", closeSheet));
+  call1Bind();
+}
+function call1SyncDraft() {
+  const g = id => { const el = document.getElementById(id); return el ? el.value : CALL1_DRAFT[id] || ""; };
+  CALL1_DRAFT.biz = g("call1-biz"); CALL1_DRAFT.phone = g("call1-phone");
+  CALL1_DRAFT.service = g("call1-service"); CALL1_DRAFT.date = g("call1-date");
+  CALL1_DRAFT.price = g("call1-price"); CALL1_DRAFT.avail = g("call1-avail"); CALL1_DRAFT.when = g("call1-when");
+  CALL1_DRAFT.waNum = g("call1-wa-num"); CALL1_DRAFT.waMsg = g("call1-wa-msg");
+  const ni = document.getElementById("call1-note-in"); if (ni) CALL1_DRAFT.noteIn = ni.value;
+}
+function call1Bind() {
+  const on = (id, ev, fn) => { const el = document.getElementById(id); if (el) el.addEventListener(ev, fn); };
+  document.querySelectorAll("[data-call1-prov]").forEach(b => b.addEventListener("click", () => {
+    const rec = call1NumberRec() || { provider: "voice", number: "", lastOut: null };
+    rec.provider = b.dataset.call1Prov;
+    const numEl = document.getElementById("call1-num"); if (numEl) rec.number = numEl.value;
+    call1Store("ad_call1_number", rec); call1Render();
+  }));
+  on("call1-num-save", "click", () => {
+    const rec = call1NumberRec() || { provider: "voice", number: "", lastOut: null };
+    const numEl = document.getElementById("call1-num"); rec.number = numEl ? numEl.value.trim() : "";
+    call1Store("ad_call1_number", rec); call1Render();
+  });
+  on("call1-mark", "click", () => {
+    const rec = call1NumberRec() || { provider: "voice", number: "", lastOut: null };
+    rec.lastOut = Date.now(); call1Store("ad_call1_number", rec); call1Render();
+    const m = document.getElementById("call1-marked"); if (m) m.textContent = t("call1_marked");
+  });
+  for (const id of ["call1-biz", "call1-phone", "call1-service", "call1-date", "call1-price", "call1-avail", "call1-when", "call1-wa-num", "call1-wa-msg", "call1-note-in"]) {
+    on(id, "input", () => { call1SyncDraft(); call1SoftRefresh(); });
+  }
+  document.querySelectorAll("[data-call1-slang]").forEach(b => b.addEventListener("click", () => {
+    call1SyncDraft(); CALL1_DRAFT.scriptLang = b.dataset.call1Slang; call1Render();
+  }));
+  on("call1-note-add", "click", () => {
+    call1SyncDraft();
+    const txt = (CALL1_DRAFT.noteIn || "").trim(); if (!txt) return;
+    CALL1_DRAFT.notes.push({ ts: Date.now(), time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), text: txt });
+    CALL1_DRAFT.noteIn = ""; call1Render();
+  });
+  on("call1-end", "click", () => { call1SyncDraft(); CALL1_DRAFT.showSummary = true; call1Render(); });
+  on("call1-sum-cancel", "click", () => { CALL1_DRAFT.showSummary = false; call1Render(); });
+  on("call1-sum-save", "click", () => {
+    call1SyncDraft();
+    const h = { id: "c" + Date.now(), ts: Date.now(), biz: CALL1_DRAFT.biz, phone: CALL1_DRAFT.phone,
+      service: CALL1_DRAFT.service, date: CALL1_DRAFT.date, price: CALL1_DRAFT.price,
+      avail: CALL1_DRAFT.avail, when: CALL1_DRAFT.when, notes: CALL1_DRAFT.notes.slice() };
+    const hist = call1History(); hist.unshift(h); call1Store("ad_call1_history", hist);
+    CALL1_DRAFT.lastSavedId = h.id; CALL1_DRAFT.showSummary = false;
+    CALL1_DRAFT.notes = []; CALL1_DRAFT.price = ""; CALL1_DRAFT.avail = ""; CALL1_DRAFT.when = "";
+    call1Render();
+  });
+  on("call1-undo-save", "click", () => {
+    const hist = call1History().filter(h => h.id !== CALL1_DRAFT.lastSavedId);
+    call1Store("ad_call1_history", hist); CALL1_DRAFT.lastSavedId = null; call1Render();
+  });
+  document.querySelectorAll("[data-call1-del]").forEach(b => b.addEventListener("click", () => {
+    const hist = call1History(); const i = hist.findIndex(h => h.id === b.dataset.call1Del);
+    if (i < 0) return;
+    CALL1_DRAFT.lastDeleted = { item: hist[i], index: i };
+    hist.splice(i, 1); call1Store("ad_call1_history", hist); call1Render();
+  }));
+  on("call1-undo-del", "click", () => {
+    if (!CALL1_DRAFT.lastDeleted) return;
+    const hist = call1History();
+    hist.splice(Math.min(CALL1_DRAFT.lastDeleted.index, hist.length), 0, CALL1_DRAFT.lastDeleted.item);
+    call1Store("ad_call1_history", hist); CALL1_DRAFT.lastDeleted = null; call1Render();
+  });
+  document.querySelectorAll("[data-call1-tpl]").forEach(b => b.addEventListener("click", () => {
+    call1SyncDraft(); CALL1_DRAFT.waMsg = t("call1_tpl_" + b.dataset.call1Tpl); call1Render();
+  }));
+  on("call1-check", "change", () => {
+    const sel = document.getElementById("call1-check");
+    const a = document.getElementById("call1-check-a");
+    if (sel && a) a.textContent = call1CheckAnswer(sel.value);
+  });
+}
+/* Soft refresh: update ONLY the script / call button / WA preview /
+   WA button in place — never rebuild the sheet while he types. */
+function call1SoftRefresh() {
+  const D = CALL1_DRAFT;
+  const sc = document.getElementById("call1-script");
+  if (sc) sc.textContent = call1Script(D.scriptLang, D.biz, D.service, D.date);
+  const pv = document.getElementById("call1-wa-preview");
+  if (pv) pv.textContent = D.waMsg || "—";
+  const cb = document.getElementById("call1-callbtn");
+  if (cb) {
+    const digs = call1Digits(D.phone);
+    const wantA = !!digs;
+    if (wantA !== (cb.tagName === "A")) {
+      cb.outerHTML = wantA
+        ? `<a class="btn btn-gold big call1-callbtn" id="call1-callbtn" href="tel:${digs}">${esc(t("call1_call_btn"))}</a>`
+        : `<p class="hint" id="call1-callbtn">${esc(t("call1_call_hint"))}</p>`;
+    } else if (wantA) cb.setAttribute("href", "tel:" + digs);
+  }
+  const wo = document.getElementById("call1-wa-open");
+  if (wo) {
+    const link = call1WaLink(D.waNum, D.waMsg);
+    if (!!link !== (wo.tagName === "A")) {
+      wo.outerHTML = link
+        ? `<a class="btn btn-gold big call1-callbtn" id="call1-wa-open" href="${esc(link)}" target="_blank" rel="noopener">${esc(t("call1_wa_open"))}</a>`
+        : `<p class="hint" id="call1-wa-open">${esc(t("call1_wa_hint"))}</p>`;
+    } else if (link) wo.setAttribute("href", link);
+  }
+}
+function call1OpenPanel() { openSheet(call1HTML()); call1Bind(); }
+window.call1OpenPanel = call1OpenPanel;
+window.call1KeepState = call1KeepState;
+window.call1Script = call1Script;
+window.call1WaLink = call1WaLink;
