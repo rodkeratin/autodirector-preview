@@ -27794,7 +27794,7 @@ function icu2Wire(m) {
       icu2State.camStream = await md.getUserMedia({ video: true });
       if (box) box.innerHTML = `<video class="icu2-cam" autoplay playsinline muted></video>`;
       const v = box ? box.querySelector("video") : null;
-      if (v) v.srcObject = icu2State.camStream;
+      if (v) { v.srcObject = icu2State.camStream; cam1KickPlay(v); /* icu9_ */ }
       icu2Log("camera open");
     } catch { if (box) box.innerHTML = `<p class="hint">${esc(t("icu2_camera_fail"))}</p>`; icu2Log("camera unavailable — fail-soft"); }
   });
@@ -31774,6 +31774,15 @@ function cam1Build() {
   cam1El("cam1-chip-doc").addEventListener("click", () => { cam1Close(); try { icu2Open(); } catch { /* ICU stands on its own */ } });
   cam1El("cam1-chip-coach").addEventListener("click", () => { const c = cam1El("cam1-coach-card"); if (c) c.hidden = !c.hidden; });
 }
+/* icu9_ — WebKit play() kick: WebKit does not always start a
+   dynamically-assigned srcObject stream from the autoplay attribute
+   alone (the Dec-17 black-screen class). An explicit play() in the
+   same chain is the standard fix; a rejected promise is harmless —
+   the autoplay attribute remains as the fallback road. */
+function cam1KickPlay(v) {
+  if (!v) return;
+  try { const p = v.play(); if (p && typeof p.catch === "function") p.catch(() => {}); } catch { /* autoplay attribute is the fallback */ }
+}
 async function cam1StartCamera() {
   const video = cam1El("cam1-video"), fb = cam1El("cam1-fallback");
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -31786,7 +31795,7 @@ async function cam1StartCamera() {
        never captures other people's voices. */
     const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
     cam1State.stream = stream; cam1State.camLive = true;
-    if (video) { video.srcObject = stream; video.hidden = false; }
+    if (video) { video.srcObject = stream; video.hidden = false; cam1KickPlay(video); /* icu9_ */ }
     if (fb) fb.hidden = true;
     cam1Log("LIVE", t("cam1_cam_on"));
   } catch {
@@ -34747,7 +34756,7 @@ async function cam2Flip() {
     const old = st.stream;
     const video = document.getElementById("cam1-video");
     st.stream = ns;
-    if (video) { video.srcObject = ns; video.hidden = false; }
+    if (video) { video.srcObject = ns; video.hidden = false; cam1KickPlay(video); /* icu9_ */ }
     const img = document.getElementById("cam1-photo");
     if (img) img.hidden = true;
     st.hasPhoto = false;
@@ -34794,7 +34803,7 @@ async function cam2DualToggle() {
     cam2State.dualStream = ns; cam2State.dualFacing = target; cam2State.dual = true;
     const pv = document.getElementById("cam2-pane-video");
     const pane = document.getElementById("cam2-pane");
-    if (pv) pv.srcObject = ns;
+    if (pv) { pv.srcObject = ns; cam1KickPlay(pv); /* icu9_ */ }
     if (pane) pane.hidden = false;
     cam2PaintPaneLabel();
     /* the second picture must be REAL: sample it twice, the cmd1
@@ -34824,9 +34833,9 @@ function cam2Swap() {
   if (!main || !pv) return;
   const oldMain = st.stream, oldDual = cam2State.dualStream;
   st.stream = oldDual;
-  main.srcObject = oldDual;
+  main.srcObject = oldDual; cam1KickPlay(main); /* icu9_ */
   cam2State.dualStream = oldMain;
-  pv.srcObject = oldMain;
+  pv.srcObject = oldMain; cam1KickPlay(pv); /* icu9_ */
   const f = cam2State.facing;
   cam2State.facing = cam2State.dualFacing;
   cam2State.dualFacing = f;
@@ -39626,3 +39635,28 @@ window.ezBeGone = ezBeGone;
 window.ezReturn = ezReturn;
 window.av2CenterTap = av2CenterTap;
 window.AV2_FACES = AV2_FACES;
+
+/* =====================================================================
+   icu9_ — ICU/CAMERA WEBKIT HARDENING (2026-12-17, ICU verification
+   pass on the served ?v=t61 build)
+   ---------------------------------------------------------------------
+   The full ICU path was verified end-to-end in a headless browser
+   with a live virtual camera: camera LIVE from the Easy door, FIRST
+   READ with real measured lines, FLIP both ways, DUAL live +
+   honest fallback when a second camera is refused, RECORD -> STOP
+   -> summary + playable clip, ASK -> brain auth wall (signed out =
+   explicit message, zero network calls). Zero page errors.
+
+   ONE WebKit hazard was found in the camera path: every camera
+   surface (cam1 window, ICU screen camera, cam2 flip/dual/swap)
+   relied on the `autoplay` attribute alone to start a dynamically
+   assigned srcObject stream. WebKit does not always honor that —
+   the Dec-17 black-screen class. icu9_ adds an explicit play()
+   kick (cam1KickPlay, defined beside cam1StartCamera) at all five
+   srcObject sites. A rejected play() promise is swallowed: the
+   autoplay attribute remains as the fallback road, and the cmd1_
+   black-frame guard still catches a genuinely dead stream with an
+   honest card + RETRY. No behavior change in Chromium (verified by
+   the icu9 suite); the kick's value is on WebKit and is provable
+   only on Rodrigo's iPhone.
+   ===================================================================== */
