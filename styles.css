@@ -2000,6 +2000,26 @@ body.rr-open #ez-fab{display:none}
 .wl1-h{font-size:19px;margin:22px 0 4px;color:var(--text)}
 .wl1-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px;color:var(--text)}
 .wl1-row:last-child{border-bottom:0}
+/* fl2_ — Refill Clock panel (theater60): ledger styling, J Chrome vars */
+.fl2-panel{margin-bottom:6px}
+.fl2-h{margin-top:6px}
+.fl2-honest{margin:2px 0 10px}
+.fl2-card{padding:2px 14px}
+.fl2-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;color:var(--text)}
+.fl2-row:last-child{border-bottom:0}
+.fl2-name{font-weight:700}
+.fl2-allow{color:var(--muted)}
+.fl2-refill{font-size:11px;font-weight:700;letter-spacing:.03em;padding:2px 7px;border-radius:999px;border:1px solid var(--border);color:var(--muted)}
+.fl2-count{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:700;color:var(--text)}
+.fl2-count.fl2-prepaid{color:var(--muted);font-weight:600}
+.fl2-plan{flex-basis:100%;font-size:11px;color:var(--muted)}
+.fl2-burn-t{font-size:15px;margin:16px 0 6px;color:var(--text)}
+.fl2-burn{list-style:none;margin:0;padding:0}
+.fl2-burn-li{padding:5px 0;border-bottom:1px solid var(--border);font-size:13px;color:var(--text)}
+.fl2-burn-li:last-child{border-bottom:0}
+.fl2-burn-n{display:inline-block;min-width:20px;font-weight:800;color:var(--muted)}
+.fl2-salad{margin-top:10px}
+.fl2-why{margin-top:2px}
 .wl1-when{color:var(--muted);font-size:12px}
 .wl1-eng{font-weight:700}
 .wl1-amt{margin-left:auto;font-weight:600}
@@ -2342,7 +2362,15 @@ body.rr-open #ez-fab{display:none}
 .icu2-transcript { line-height:2; }
 .icu2-log { font-family:ui-monospace, Menlo, Consolas, monospace; font-size:12px; max-height:180px; overflow:auto; }
 .icu2-log-line span { color:var(--muted); }
-.icu2-sys-row { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; padding:8px 0; border-bottom:1px solid var(--border); }
-.icu2-sys-row:last-of-type { border-bottom:none; }
+.icu2-sys-row, .icu3-sys-row { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; padding:8px 0; border-bottom:1px solid var(--border); }
+.icu2-sys-row:last-of-type, .icu3-sys-row:last-of-type { border-bottom:none; }
 .icu2-cam { width:100%; border-radius:12px; margin-top:10px; }
 .icu2-easy-door { width:100%; margin-top:12px; }
+
+/* theater60 · icu3_ — ICU v3 (languages, coach, triple vote, profiles,
+   memory). Scoped rules only; everything else reuses the standing
+   J Chrome components (.card/.btn/.badge/.icu2-low/.icu2-log). */
+.icu3-chip-note { color: var(--muted); }
+#icu3-mount .btn[disabled] { opacity: .38; pointer-events: none; }
+#icu3-mount .icu2-plan input[type="text"], #icu3-mount input[type="text"] { min-width: 0; }
+.icu3-gate-ok { color: rgb(53,196,255); }

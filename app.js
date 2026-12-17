@@ -20461,6 +20461,156 @@ window.wl1WmFor = wl1WmFor;
 window.wl1BadgeHTML = wl1BadgeHTML;
 
 /* =====================================================================
+   fl2_ — REFILL CLOCK (Rodrigo, 2026-12-16 21:17 EST, THEATER60)
+   ---------------------------------------------------------------------
+   Rodrigo's order: the app must show WHEN each free credit tank
+   refills, so he can plan his burns. The panel rides the TOP of the
+   wl1_ Free-Usage Ledger surface on the ALERT screen.
+   HONESTY (hard rules):
+   - Allowances below are the services' PUBLISHED allowances,
+     verified 2026-12-16 — encoded exactly, never a live balance.
+     This app cannot read balances on other services and never
+     shows one: no remaining-balance number exists anywhere here.
+   - Each service keeps its OWN clock. Daily countdowns run to the
+     user's LOCAL midnight and weekly to Monday 00:00 local — both
+     labeled PLANNING lines, never the service's real reset time.
+   - SaladCloud is prepaid ($5, expires in 12 months): NO refill,
+     NO countdown — and it burns only on Rodrigo's word.
+   Countdowns are computed on-device from Date — zero network.
+   The panel ticks every 15s while it is on screen and stops
+   itself when the panel leaves the DOM.
+   ===================================================================== */
+const I18N_FL2 = {
+  en: { fl2_title: "Refill Clock", fl2_d: "When each free tank fills again — plan your burns around the refill lines.",
+    fl2_honest: "These are the services' published allowances. Each service keeps its own clock — this app cannot read your balance there, so it never shows one.",
+    fl2_daily: "Daily refill", fl2_weekly: "Weekly refill", fl2_prepaid: "Prepaid — no refill",
+    fl2_plan_daily: "Planning line: your local midnight — service clocks vary",
+    fl2_plan_weekly: "Weekly planning line: Monday 00:00 local — service clocks vary",
+    fl2_in: "refills in",
+    fl2_burn_t: "Burn first", fl2_burn_why: "Daily tanks die at the refill line — burn them first.",
+    fl2_salad_note: "SaladCloud — paid-prepaid, only on your word" },
+  es: { fl2_title: "Reloj de recarga", fl2_d: "Cuándo se llena de nuevo cada tanque gratis — planifica tus quemas según las líneas de recarga.",
+    fl2_honest: "Estas son las asignaciones publicadas por los servicios. Cada servicio lleva su propio reloj — esta app no puede leer tu saldo allí, así que nunca muestra uno.",
+    fl2_daily: "Recarga diaria", fl2_weekly: "Recarga semanal", fl2_prepaid: "Prepago — sin recarga",
+    fl2_plan_daily: "Línea de planificación: tu medianoche local — los relojes de los servicios varían",
+    fl2_plan_weekly: "Línea de planificación semanal: lunes 00:00 local — los relojes de los servicios varían",
+    fl2_in: "se recarga en",
+    fl2_burn_t: "Quema primero", fl2_burn_why: "Los tanques diarios mueren en la línea de recarga — quémalos primero.",
+    fl2_salad_note: "SaladCloud — prepago pagado, solo con tu palabra" },
+  pt: { fl2_title: "Relógio de recarga", fl2_d: "Quando cada tanque grátis enche de novo — planeje suas queimas pelas linhas de recarga.",
+    fl2_honest: "Estas são as cotas publicadas pelos serviços. Cada serviço tem seu próprio relógio — este app não consegue ler seu saldo lá, então nunca mostra um.",
+    fl2_daily: "Recarga diária", fl2_weekly: "Recarga semanal", fl2_prepaid: "Pré-pago — sem recarga",
+    fl2_plan_daily: "Linha de planejamento: sua meia-noite local — os relógios dos serviços variam",
+    fl2_plan_weekly: "Linha de planejamento semanal: segunda 00:00 local — os relógios dos serviços variam",
+    fl2_in: "recarrega em",
+    fl2_burn_t: "Queime primeiro", fl2_burn_why: "Os tanques diários morrem na linha de recarga — queime-os primeiro.",
+    fl2_salad_note: "SaladCloud — pré-pago pago, só com a sua palavra" },
+};
+for (const L of Object.keys(I18N_FL2)) { if (I18N[L]) Object.assign(I18N[L], I18N_FL2[L]); }
+/* Verified allowances (2026-12-16) — published figures ONLY. */
+const FL2_TANKS = [
+  { id: "dreamina", name: "Dreamina", cycle: "daily",
+    allow: { en: "~120 credits/day", es: "~120 créditos/día", pt: "~120 créditos/dia" } },
+  { id: "flow", name: "Google Flow (Veo Lite)", cycle: "daily",
+    allow: { en: "50 credits/day (≈5 clips)", es: "50 créditos/día (≈5 clips)", pt: "50 créditos/dia (≈5 clipes)" } },
+  { id: "pixverse", name: "PixVerse", cycle: "daily",
+    allow: { en: "~30 credits/day", es: "~30 créditos/día", pt: "~30 créditos/dia" } },
+  { id: "magichour", name: "Magic Hour", cycle: "daily",
+    allow: { en: "Daily claims — first days only", es: "Reclamos diarios — solo los primeros días", pt: "Resgates diários — só nos primeiros dias" } },
+  { id: "leonardo", name: "Leonardo", cycle: "daily",
+    allow: { en: "150 tokens/day (mostly stills)", es: "150 tokens/día (mayormente imágenes)", pt: "150 tokens/dia (principalmente imagens)" } },
+  { id: "muse", name: "Muse pool (photos & video)", cycle: "daily",
+    allow: { en: "House daily allowance", es: "Asignación diaria de la casa", pt: "Cota diária da casa" } },
+  { id: "kaggle", name: "Kaggle", cycle: "weekly",
+    allow: { en: "~30 GPU-hours/week", es: "~30 GPU-horas/semana", pt: "~30 GPU-horas/semana" } },
+  { id: "salad", name: "SaladCloud", cycle: "prepaid",
+    allow: { en: "Prepaid $5 — no refill (expires in 12 months)", es: "Prepago $5 — sin recarga (vence en 12 meses)", pt: "Pré-pago $5 — sem recarga (vence em 12 meses)" } },
+];
+function fl2NextDaily(now) {
+  const d = new Date(now || new Date());
+  d.setHours(24, 0, 0, 0);
+  return d;
+}
+function fl2NextWeekly(now) {
+  const d = new Date(now || new Date());
+  d.setHours(0, 0, 0, 0);
+  let add = (8 - d.getDay()) % 7;
+  if (add === 0) add = 7;
+  d.setDate(d.getDate() + add);
+  return d;
+}
+function fl2FmtLeft(ms) {
+  if (ms < 0) ms = 0;
+  const s = Math.floor(ms / 1000);
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
+  const p = (n) => String(n).padStart(2, "0");
+  return h + "h " + p(m) + "m " + p(ss) + "s";
+}
+function fl2CountText(cycle, now) {
+  const n = now || new Date();
+  if (cycle === "daily") return fl2FmtLeft(fl2NextDaily(n) - n);
+  if (cycle === "weekly") return fl2FmtLeft(fl2NextWeekly(n) - n);
+  return "";
+}
+function fl2PanelHTML() {
+  const L = (typeof LANG !== "undefined" && I18N_FL2[LANG]) ? LANG : "en";
+  const rows = FL2_TANKS.map(tk => {
+    const allow = tk.allow[L] || tk.allow.en;
+    const refill = tk.cycle === "daily" ? t("fl2_daily") : tk.cycle === "weekly" ? t("fl2_weekly") : t("fl2_prepaid");
+    const plan = tk.cycle === "daily" ? `<span class="fl2-plan">${esc(t("fl2_plan_daily"))}</span>`
+      : tk.cycle === "weekly" ? `<span class="fl2-plan">${esc(t("fl2_plan_weekly"))}</span>` : "";
+    const count = tk.cycle === "prepaid"
+      ? `<span class="fl2-count fl2-prepaid">${esc(t("fl2_prepaid"))}</span>`
+      : `<span class="fl2-count" data-fl2-count="${tk.cycle}">${esc(t("fl2_in"))} ${fl2CountText(tk.cycle)}</span>`;
+    return `<div class="fl2-row" data-fl2-tank="${tk.id}"><span class="fl2-name">${esc(tk.name)}</span><span class="fl2-allow">${esc(allow)}</span><span class="fl2-refill">${esc(refill)}</span>${count}${plan}</div>`;
+  }).join("");
+  const burn = FL2_TANKS.filter(tk => tk.cycle !== "prepaid").map((tk, i) =>
+    `<li class="fl2-burn-li"><span class="fl2-burn-n">${i + 1}</span> ${esc(tk.name)}</li>`).join("");
+  return `<div class="fl2-panel"><h2 class="wl1-h fl2-h">${ic("gauge")} ${esc(t("fl2_title"))}</h2>`
+    + `<p class="hero-sub al1-sub">${esc(t("fl2_d"))}</p>`
+    + `<p class="hint fl2-honest">${esc(t("fl2_honest"))}</p>`
+    + `<div class="card fl2-card">${rows}</div>`
+    + `<h3 class="fl2-burn-t">${esc(t("fl2_burn_t"))}</h3><ol class="fl2-burn">${burn}</ol>`
+    + `<p class="hint fl2-salad">${esc(t("fl2_salad_note"))}</p>`
+    + `<p class="hint fl2-why">${esc(t("fl2_burn_why"))}</p></div>`;
+}
+function fl2Tick() {
+  document.querySelectorAll("[data-fl2-count]").forEach(el => {
+    el.textContent = t("fl2_in") + " " + fl2CountText(el.getAttribute("data-fl2-count"));
+  });
+}
+let _fl2Timer = null;
+function fl2StartClock() {
+  fl2Tick();
+  if (_fl2Timer) return;
+  _fl2Timer = setInterval(() => {
+    if (!document.querySelector(".fl2-panel")) { clearInterval(_fl2Timer); _fl2Timer = null; return; }
+    fl2Tick();
+  }, 15000);
+}
+/* The clock rides the TOP of the wl1_ ledger surface (ALERT screen). */
+const _fl2Al1Render = al1Render;
+al1Render = function () {
+  _fl2Al1Render();
+  try {
+    const el = document.getElementById("alert1-body");
+    if (!el) return;
+    if (!el.querySelector(".fl2-panel")) {
+      const h = el.querySelector(".wl1-h");
+      if (h) h.insertAdjacentHTML("beforebegin", fl2PanelHTML());
+      else el.insertAdjacentHTML("afterbegin", fl2PanelHTML());
+    }
+    if (el.querySelector(".fl2-panel")) fl2StartClock();
+  } catch { /* the Alert screen stands on its own */ }
+};
+window.fl2PanelHTML = fl2PanelHTML;
+window.fl2NextDaily = fl2NextDaily;
+window.fl2NextWeekly = fl2NextWeekly;
+window.fl2CountText = fl2CountText;
+window.fl2Tick = fl2Tick;
+window.FL2_TANKS = FL2_TANKS;
+
+/* =====================================================================
    tv1_ — TRIAL VAULT (Rodrigo, 2026-12-16 07:39 EST)
    ---------------------------------------------------------------------
    A Home door holding his catalog of UN-STARTED no-card free
@@ -27785,3 +27935,585 @@ window.icu2QueueSecondPass = icu2QueueSecondPass;
 window.icu2Context = icu2Context;
 window.ICU2_BENCH = ICU2_BENCH;
 window.ICU2_ENGINE_ENABLED = ICU2_ENGINE_ENABLED;
+
+
+/* =====================================================================
+   icu3_ — ICU v3: ALL LANGUAGES + PRECISION PACK (Rodrigo GO
+   2026-12-16 21:11 EST, THEATER60) — TEST COPY ONLY, on top of icu2_.
+   ---------------------------------------------------------------------
+   Five lanes, all wired with the same $0 stub discipline as t59
+   (gate FIRST, zero network from this block, nothing faked):
+
+   1. LANGUAGE SYSTEM — chip on the ICU tab: AUTO + EN/ES/PT live
+      choices; FR/IT/DE/AR/RU/EL/ZH listed honestly as PENDING
+      (reader not connected). Routing table ICU3_ROUTES: EN ->
+      Auto-AVSR (TESTED Dec 16); every other language -> the
+      multilingual AV reader slot (MuAViC family), a WIRED-PENDING
+      lane registered exactly like the Ghost slot in sl1_/icu2_ —
+      a non-EN read is NEVER claimed live here. AUTO runs the
+      detect stub (stopword sniffing; benchmark = EN) and its result
+      feeds the chip + the Brain Vote context (via icu2Context).
+   2. TRANSLATE on the read — the Translate button runs the Total
+      Language pipe in $0 stub form: for the recorded benchmark it
+      returns the stored ES/PT translations of that exact read,
+      labeled stub; Listen re-voices the translation through the
+      standing Bella chain (ezSpeak). Cost shown first: FREE.
+   3. CAMERA COACH — live guidance on the capture card. REAL
+      in-browser checks on real pixels: brightness is MEASURED from
+      the camera frame / uploaded photo (canvas sampling); the
+      face-size estimate is a center-region skin-fraction HEURISTIC
+      on those same pixels and is labeled heuristic; steadiness on
+      camera is a real frame-diff. Every prompt is labeled
+      live-check / heuristic / simulated in the log. A SIMULATED
+      check can never pass the gate. The Quality Gate must PASS
+      before RECORD arms the read plan (gate-first law).
+   4. TRIPLE READ — 3 crop sizes x 2 reader slots vote word by word
+      over the benchmark's stored candidates (the beams stand in
+      for the crops, labeled stub); the multilingual slot abstains
+      (pending). Disagreement marks the word [LOW] (.icu2-low).
+      The engine-side twin lives in runner/icu3_stub.py.
+   5. PERSON PROFILES (lip-lock) + SENTENCE MEMORY — enroll plan
+      card (SEND/CANCEL) saves a profile SHELL locally
+      (ad_icu3_profiles); selecting one tags future reads and shows
+      the honest state (sharpens after Dec 17). Session memory
+      (ad_icu3_memory) keeps the rolling last sentences, feeds the
+      Brain Vote context, shows "Context: last 2 sentences", and
+      clears visibly (with UNDO).
+
+   DESIGN: only the app's own J Chrome components (.card, .btn,
+   .badge, .hint, standing ic() icons, rgb(53,196,255)); the few new
+   rules are scoped icu3_ in styles.css. No mockup styling.
+   ===================================================================== */
+const I18N_ICU3 = {
+  en: { icu3_lang_t: "Read language", icu3_auto: "AUTO",
+    icu3_more: "More languages", icu3_less: "Fewer languages",
+    icu3_pending_badge: "PENDING — reader not connected yet",
+    icu3_route_en: "Reader: Auto-AVSR (English) — TESTED Dec 16",
+    icu3_route_multi: "Reader: multilingual AV slot (MuAViC family) — WIRED · PENDING Dec 17",
+    icu3_detect: "Detect language", icu3_detect_done: "Detect stub: {lang} — stopword sniff on the recorded benchmark. The live detector lands Dec 17.",
+    icu3_tr_t: "Translate this read", icu3_tr_free: "Total Language pipe · Cost first: FREE ($0 stub proof — the live pipe runs Dec 17)",
+    icu3_tr_badge: "STUB PIPE — recorded translation of the benchmark read",
+    icu3_tr_listen: "Listen — Bella in {lang}",
+    icu3_coach_t: "Camera Coach — the Quality Gate before RECORD",
+    icu3_coach_d: "ICU checks the frame BEFORE any read: brightness is measured live from your pixels; face size is a heuristic on the same pixels; steadiness is a live frame-diff on camera. A simulated check can never pass the gate.",
+    icu3_coach_check: "Check my frame / photo", icu3_coach_none: "No frame checked yet — open the camera above or pick a photo, then check.",
+    icu3_p_light: "more light", icu3_p_glare: "less glare — the light is blowing out",
+    icu3_p_closer: "closer · face straight", icu3_p_still: "hold still",
+    icu3_p_ok: "frame is good", icu3_gate_pass: "GATE PASS — RECORD is armed",
+    icu3_gate_fail: "GATE NOT PASSED — RECORD stays locked", icu3_gate_sim: "SIMULATED check — gate cannot pass on simulated pixels",
+    icu3_record: "RECORD — arm the read plan", icu3_record_done: "Read plan armed below — SEND when ready ($0 stub job).",
+    icu3_live_check: "live-check", icu3_heuristic: "heuristic", icu3_simulated: "simulated",
+    icu3_vote_t: "Triple Read — 3 crops × 2 readers vote",
+    icu3_vote_d: "The same read runs at 3 crop sizes and the readers vote word by word. Disagreement marks the word [LOW]. Stub form today: the stored benchmark beams stand in for the crops; the multilingual reader abstains (pending).",
+    icu3_vote_line: "All 3 reads agree on {a}/{n} words · 2+ agree on {m}/{n}",
+    icu3_vote_abstain: "multilingual reader — WIRED-PENDING, abstains today",
+    icu3_vote_slot: "crop {c} · {r}",
+    icu3_prof_t: "Person Profiles — lip-lock",
+    icu3_prof_d: "Enroll a person once (~30s of their mouth, in the Dec 17 session) and ICU reads THAT mouth sharper. Today the enroll plan saves the profile shell on this phone only — $0, nothing records.",
+    icu3_prof_name_ph: "Person's name", icu3_prof_plan: "ENROLL PLAN — record ~30s (plan only today)",
+    icu3_prof_send: "SEND — save profile shell", icu3_prof_state: "profile saved · sharpens reads after Dec 17 engine session",
+    icu3_prof_empty: "No profiles yet — enroll the first person above.",
+    icu3_prof_active: "Reading for", icu3_prof_none: "No profile selected — reads stay general.",
+    icu3_mem_t: "Sentence Memory — this session",
+    icu3_mem_ctx: "Context: last 2 sentences", icu3_mem_add: "Add the benchmark sentence to this session",
+    icu3_mem_clear: "Clear session", icu3_mem_empty: "Session is empty — reads you confirm join the memory and feed the next Brain Vote.",
+    icu3_mem_cleared: "Session cleared — the vote context is empty again.",
+    icu3_sys3_t: "ICU v3 lanes",
+    icu3_sys_multi: "Multilingual reader (MuAViC family)", icu3_sys_multi_d: "ES/PT/FR/IT/DE/AR/RU/EL/ZH route here. Slot registered, reader NOT connected — no non-English read is claimed live until the Dec 17 GPU session.",
+    icu3_sys_vote: "Triple-read engine vote", icu3_sys_vote_d: "Vote math runs today over stored candidates (app + runner stub). The live 3-crop engine vote runs Dec 17.",
+    icu3_sys_vote_s: "STUB-PROVEN · engine vote pending",
+    icu3_sys_prof: "Profile engine effect", icu3_sys_prof_d: "Profiles save on the phone today; the per-person sharpening starts when the engine session records the ~30s enrollments (Dec 17).",
+    icu3_sys_coach: "Camera Coach checks", icu3_sys_coach_d: "Brightness + steadiness are measured live in the browser; face size is a labeled heuristic on the same pixels.",
+    icu3_sys_coach_s: "LIVE in browser (heuristic parts labeled)",
+  },
+  es: { icu3_lang_t: "Idioma de lectura", icu3_auto: "AUTO",
+    icu3_more: "Más idiomas", icu3_less: "Menos idiomas",
+    icu3_pending_badge: "PENDIENTE — lector aún no conectado",
+    icu3_route_en: "Lector: Auto-AVSR (inglés) — PROBADO el 16 de dic",
+    icu3_route_multi: "Lector: ranura AV multilingüe (familia MuAViC) — CONECTADA · PENDIENTE 17 de dic",
+    icu3_detect: "Detectar idioma", icu3_detect_done: "Detección de prueba: {lang} — olfateo de palabras clave en la prueba grabada. El detector en vivo llega el 17 de dic.",
+    icu3_tr_t: "Traducir esta lectura", icu3_tr_free: "Vía Total Language · Costo primero: GRATIS (prueba $0 — la vía en vivo corre el 17 de dic)",
+    icu3_tr_badge: "VÍA DE PRUEBA — traducción grabada de la lectura de prueba",
+    icu3_tr_listen: "Escuchar — Bella en {lang}",
+    icu3_coach_t: "Coach de Cámara — el Filtro de Calidad antes de GRABAR",
+    icu3_coach_d: "ICU revisa el cuadro ANTES de cualquier lectura: el brillo se mide en vivo de tus píxeles; el tamaño del rostro es una heurística sobre los mismos píxeles; la quietud es una diferencia de cuadros en vivo en cámara. Una revisión simulada nunca pasa el filtro.",
+    icu3_coach_check: "Revisar mi cuadro / foto", icu3_coach_none: "Aún sin cuadro revisado — abre la cámara arriba o elige una foto, y luego revisa.",
+    icu3_p_light: "más luz", icu3_p_glare: "menos resplandor — la luz está quemando",
+    icu3_p_closer: "más cerca · rostro de frente", icu3_p_still: "quédate quieto",
+    icu3_p_ok: "el cuadro está bien", icu3_gate_pass: "FILTRO PASADO — GRABAR está armado",
+    icu3_gate_fail: "FILTRO NO PASADO — GRABAR sigue bloqueado", icu3_gate_sim: "Revisión SIMULADA — el filtro no pasa con píxeles simulados",
+    icu3_record: "GRABAR — armar el plan de lectura", icu3_record_done: "Plan de lectura armado abajo — SEND cuando estés listo (trabajo de prueba $0).",
+    icu3_live_check: "medido en vivo", icu3_heuristic: "heurística", icu3_simulated: "simulado",
+    icu3_vote_t: "Lectura Triple — 3 recortes × 2 lectores votan",
+    icu3_vote_d: "La misma lectura corre en 3 tamaños de recorte y los lectores votan palabra por palabra. El desacuerdo marca la palabra [LOW]. Hoy en forma de prueba: los haces grabados de la prueba representan los recortes; el lector multilingüe se abstiene (pendiente).",
+    icu3_vote_line: "Las 3 lecturas coinciden en {a}/{n} palabras · 2+ coinciden en {m}/{n}",
+    icu3_vote_abstain: "lector multilingüe — CONECTADO-PENDIENTE, hoy se abstiene",
+    icu3_vote_slot: "recorte {c} · {r}",
+    icu3_prof_t: "Perfiles de Persona — lip-lock",
+    icu3_prof_d: "Registra a una persona una vez (~30s de su boca, en la sesión del 17 de dic) e ICU lee ESA boca más nítida. Hoy el plan de registro guarda solo la cáscara del perfil en este teléfono — $0, nada se graba.",
+    icu3_prof_name_ph: "Nombre de la persona", icu3_prof_plan: "PLAN DE REGISTRO — grabar ~30s (hoy solo el plan)",
+    icu3_prof_send: "SEND — guardar la cáscara del perfil", icu3_prof_state: "perfil guardado · afina las lecturas tras la sesión del motor del 17 de dic",
+    icu3_prof_empty: "Aún sin perfiles — registra a la primera persona arriba.",
+    icu3_prof_active: "Leyendo para", icu3_prof_none: "Sin perfil elegido — las lecturas quedan generales.",
+    icu3_mem_t: "Memoria de Frases — esta sesión",
+    icu3_mem_ctx: "Contexto: últimas 2 frases", icu3_mem_add: "Agregar la frase de la prueba a esta sesión",
+    icu3_mem_clear: "Limpiar la sesión", icu3_mem_empty: "La sesión está vacía — las lecturas que confirmes entran a la memoria y alimentan el próximo Voto Cerebro.",
+    icu3_mem_cleared: "Sesión limpia — el contexto del voto está vacío otra vez.",
+    icu3_sys3_t: "Vías ICU v3",
+    icu3_sys_multi: "Lector multilingüe (familia MuAViC)", icu3_sys_multi_d: "ES/PT/FR/IT/DE/AR/RU/EL/ZH llegan aquí. Ranura registrada, lector NO conectado — ninguna lectura no-inglesa se dice en vivo hasta la sesión GPU del 17 de dic.",
+    icu3_sys_vote: "Voto triple del motor", icu3_sys_vote_d: "La matemática del voto corre hoy sobre candidatos guardados (app + stub del corredor). El voto del motor con 3 recortes en vivo corre el 17 de dic.",
+    icu3_sys_vote_s: "PROBADO CON STUB · voto del motor pendiente",
+    icu3_sys_prof: "Efecto de perfil en el motor", icu3_sys_prof_d: "Los perfiles se guardan hoy en el teléfono; el afinado por persona empieza cuando la sesión del motor grabe los registros de ~30s (17 de dic).",
+    icu3_sys_coach: "Revisiones del Coach de Cámara", icu3_sys_coach_d: "Brillo y quietud se miden en vivo en el navegador; el tamaño del rostro es una heurística etiquetada sobre los mismos píxeles.",
+    icu3_sys_coach_s: "EN VIVO en el navegador (partes heurísticas etiquetadas)",
+  },
+  pt: { icu3_lang_t: "Idioma de leitura", icu3_auto: "AUTO",
+    icu3_more: "Mais idiomas", icu3_less: "Menos idiomas",
+    icu3_pending_badge: "PENDENTE — leitor ainda não conectado",
+    icu3_route_en: "Leitor: Auto-AVSR (inglês) — TESTADO em 16 de dez",
+    icu3_route_multi: "Leitor: slot AV multilíngue (família MuAViC) — LIGADO · PENDENTE 17 de dez",
+    icu3_detect: "Detectar idioma", icu3_detect_done: "Detecção de teste: {lang} — farejo de palavras-chave no benchmark gravado. O detector ao vivo chega em 17 de dez.",
+    icu3_tr_t: "Traduzir esta leitura", icu3_tr_free: "Via Total Language · Custo primeiro: GRÁTIS (prova $0 — a via ao vivo roda em 17 de dez)",
+    icu3_tr_badge: "VIA DE TESTE — tradução gravada da leitura benchmark",
+    icu3_tr_listen: "Ouvir — a Bella em {lang}",
+    icu3_coach_t: "Coach de Câmera — o Portão de Qualidade antes de GRAVAR",
+    icu3_coach_d: "O ICU confere o quadro ANTES de qualquer leitura: o brilho é medido ao vivo dos seus pixels; o tamanho do rosto é uma heurística sobre os mesmos pixels; a firmeza é uma diferença de quadros ao vivo na câmera. Uma checagem simulada nunca passa no portão.",
+    icu3_coach_check: "Conferir meu quadro / foto", icu3_coach_none: "Nenhum quadro conferido ainda — abra a câmera acima ou escolha uma foto, e depois confira.",
+    icu3_p_light: "mais luz", icu3_p_glare: "menos clarão — a luz está estourando",
+    icu3_p_closer: "mais perto · rosto de frente", icu3_p_still: "fique parado",
+    icu3_p_ok: "o quadro está bom", icu3_gate_pass: "PORTÃO PASSOU — GRAVAR está armado",
+    icu3_gate_fail: "PORTÃO NÃO PASSOU — GRAVAR segue travado", icu3_gate_sim: "Checagem SIMULADA — o portão não passa com pixels simulados",
+    icu3_record: "GRAVAR — armar o plano de leitura", icu3_record_done: "Plano de leitura armado abaixo — SEND quando estiver pronto (trabalho de teste $0).",
+    icu3_live_check: "medido ao vivo", icu3_heuristic: "heurística", icu3_simulated: "simulado",
+    icu3_vote_t: "Leitura Tripla — 3 recortes × 2 leitores votam",
+    icu3_vote_d: "A mesma leitura roda em 3 tamanhos de recorte e os leitores votam palavra por palavra. A divergência marca a palavra [LOW]. Hoje em forma de teste: os feixes gravados do benchmark representam os recortes; o leitor multilíngue se abstém (pendente).",
+    icu3_vote_line: "As 3 leituras concordam em {a}/{n} palavras · 2+ concordam em {m}/{n}",
+    icu3_vote_abstain: "leitor multilíngue — LIGADO-PENDENTE, hoje se abstém",
+    icu3_vote_slot: "recorte {c} · {r}",
+    icu3_prof_t: "Perfis de Pessoa — lip-lock",
+    icu3_prof_d: "Cadastre uma pessoa uma vez (~30s da boca dela, na sessão de 17 de dez) e o ICU lê ESSA boca mais nítida. Hoje o plano de cadastro salva só a casca do perfil neste telefone — $0, nada grava.",
+    icu3_prof_name_ph: "Nome da pessoa", icu3_prof_plan: "PLANO DE CADASTRO — gravar ~30s (hoje só o plano)",
+    icu3_prof_send: "SEND — salvar a casca do perfil", icu3_prof_state: "perfil salvo · afina as leituras após a sessão do motor de 17 de dez",
+    icu3_prof_empty: "Nenhum perfil ainda — cadastre a primeira pessoa acima.",
+    icu3_prof_active: "Lendo para", icu3_prof_none: "Nenhum perfil escolhido — as leituras ficam gerais.",
+    icu3_mem_t: "Memória de Frases — esta sessão",
+    icu3_mem_ctx: "Contexto: últimas 2 frases", icu3_mem_add: "Adicionar a frase do benchmark a esta sessão",
+    icu3_mem_clear: "Limpar a sessão", icu3_mem_empty: "A sessão está vazia — as leituras que você confirmar entram na memória e alimentam o próximo Voto Cérebro.",
+    icu3_mem_cleared: "Sessão limpa — o contexto do voto está vazio de novo.",
+    icu3_sys3_t: "Vias ICU v3",
+    icu3_sys_multi: "Leitor multilíngue (família MuAViC)", icu3_sys_multi_d: "ES/PT/FR/IT/DE/AR/RU/EL/ZH chegam aqui. Slot registrado, leitor NÃO conectado — nenhuma leitura não-inglesa é dita ao vivo até a sessão de GPU de 17 de dez.",
+    icu3_sys_vote: "Voto triplo do motor", icu3_sys_vote_d: "A matemática do voto roda hoje sobre candidatos guardados (app + stub do corredor). O voto do motor com 3 recortes ao vivo roda em 17 de dez.",
+    icu3_sys_vote_s: "PROVADO COM STUB · voto do motor pendente",
+    icu3_sys_prof: "Efeito de perfil no motor", icu3_sys_prof_d: "Os perfis salvam hoje no telefone; o ajuste por pessoa começa quando a sessão do motor gravar os cadastros de ~30s (17 de dez).",
+    icu3_sys_coach: "Checagens do Coach de Câmera", icu3_sys_coach_d: "Brilho e firmeza são medidos ao vivo no navegador; o tamanho do rosto é uma heurística etiquetada sobre os mesmos pixels.",
+    icu3_sys_coach_s: "AO VIVO no navegador (partes heurísticas etiquetadas)",
+  },
+};
+for (const L of Object.keys(I18N_ICU3)) { if (I18N[L]) Object.assign(I18N[L], I18N_ICU3[L]); }
+
+/* ---- language routing table — EN tested, the rest WIRED-PENDING ---- */
+const ICU3_ROUTES = {
+  en: { reader: "auto-avsr", state: "tested" },
+  es: { reader: "muavic-av", state: "pending" }, pt: { reader: "muavic-av", state: "pending" },
+  fr: { reader: "muavic-av", state: "pending" }, it: { reader: "muavic-av", state: "pending" },
+  de: { reader: "muavic-av", state: "pending" }, ar: { reader: "muavic-av", state: "pending" },
+  ru: { reader: "muavic-av", state: "pending" }, el: { reader: "muavic-av", state: "pending" },
+  zh: { reader: "muavic-av", state: "pending" },
+};
+const ICU3_MAIN_LANGS = ["en", "es", "pt"];
+const ICU3_MORE_LANGS = ["fr", "it", "de", "ar", "ru", "el", "zh"];
+function icu3Route(lang) {
+  const l = String(lang || "auto").toLowerCase();
+  if (l === "auto") { const d = icu3State.detected || { lang: "en" }; const r = ICU3_ROUTES[d.lang] || ICU3_ROUTES.en; return { requested: "auto", lang: d.lang, reader: r.reader, state: r.state }; }
+  const r = ICU3_ROUTES[l];
+  if (!r) return { requested: l, lang: null, reader: null, state: "unknown" };
+  return { requested: l, lang: l, reader: r.reader, state: r.state };
+}
+/* ---- detect stub — stopword sniffing, honest scope ----------------- */
+function icu3DetectStub(text) {
+  const src = String(text || ICU2_BENCH.final || "");
+  const words = new Set(src.toLowerCase().replace(/[^a-zà-ÿ ]/g, " ").split(/\s+/).filter(Boolean));
+  let lang = "en", source = "stub-benchmark";
+  if ([...words].some(w => ["el", "la", "los", "las", "una", "porque", "donde", "noche"].includes(w))) { lang = "es"; source = "stub-stopwords"; }
+  else if ([...words].some(w => ["o", "a", "os", "as", "uma", "onde", "noite", "não"].includes(w))) { lang = "pt"; source = "stub-stopwords"; }
+  icu3State.detected = { lang, source, confidence: null };
+  icu2Log("icu3 detect stub -> " + lang.toUpperCase() + " (" + source + ")");
+  return icu3State.detected;
+}
+/* ---- Translate stub — Total Language pipe, $0 stub form -------------
+   For the recorded benchmark the pipe returns the stored translations
+   of that exact read (below). Anything else returns pending — the
+   live pipe is a Dec 17 item and is never faked here. */
+const ICU3_BENCH_I18N = {
+  es: "El martes por la noche en Chicago, entregaré el mío. Elegí Chicago no solo porque es mi ciudad natal, donde conocí a mi esposa y donde empezamos.",
+  pt: "Na noite de terça-feira em Chicago, entregarei o meu. Escolhi Chicago não só porque é a minha cidade natal, onde conheci a minha esposa e onde começamos.",
+};
+function icu3TranslateStub(text, target) {
+  const tg = String(target || "es").toLowerCase();
+  if (String(text || "") === ICU2_BENCH.final && ICU3_BENCH_I18N[tg]) {
+    return { status: "stub", text: ICU3_BENCH_I18N[tg], target: tg, cost: 0, network: 0 };
+  }
+  if (tg === "en" && String(text || "") === ICU2_BENCH.final) return { status: "stub", text: ICU2_BENCH.final, target: "en", cost: 0, network: 0 };
+  return { status: "pending_dec17", text: null, target: tg, cost: 0, network: 0 };
+}
+/* ---- Triple Read vote — real math over the stored candidates --------
+   3 crops (the stored beams stand in, labeled) x 2 reader slots; the
+   multilingual slot abstains. A word with <2 of 3 crop votes is LOW. */
+const ICU3_CROPS = [88, 104, 120];
+function icu3TripleVote() {
+  const texts = ICU2_BENCH.candidates.map(c => c.text);
+  const toks = texts.map(x => x.split(/\s+/));
+  const perWord = ICU2_BENCH.words.map(([w], i) => {
+    const votes = toks.filter(tk => (tk[i] || "").toUpperCase() === String(w).toUpperCase()).length;
+    return { w, votes, of: 3, low: votes < 2 };
+  });
+  return { reads: 3, readers: 2, slots: 6, crops: ICU3_CROPS.slice(), perWord,
+    agreeAll: perWord.filter(p => p.votes === 3).length,
+    agreeMajority: perWord.filter(p => p.votes >= 2).length,
+    of: perWord.length, abstain: "muavic-av", status: "stub", network: 0, cost: 0 };
+}
+function icu3VoteWordsHTML(vote) {
+  return vote.perWord.map(p => {
+    const shown = icu2ApplyDict(p.w);
+    return p.low
+      ? `<span class="icu2-low" title="${p.votes}/3 reads">${esc(shown)} [LOW]</span>`
+      : `<span class="icu2-word" title="${p.votes}/3 reads">${esc(shown)}</span>`;
+  }).join(" ");
+}
+
+/* ---- stores: language choice, profiles, session memory ------------- */
+const icu3Profiles = () => icu2Store.get("ad_icu3_profiles", []);
+const icu3Memory = () => icu2Store.get("ad_icu3_memory", []);
+const icu3State = {
+  lang: (() => { try { return localStorage.getItem("ad_icu3_lang") || "auto"; } catch { return "auto"; } })(),
+  detected: null, showMore: false,
+  trTarget: null, trText: null,
+  coach: null, lastFrameMean: null,
+  enrollArmed: false, profileId: (() => { try { return localStorage.getItem("ad_icu3_profile") || ""; } catch { return ""; } })(),
+  undo: null,
+};
+function icu3SetLang(l) {
+  icu3State.lang = String(l || "auto").toLowerCase();
+  try { localStorage.setItem("ad_icu3_lang", icu3State.lang); } catch { /* the screen stands on its own */ }
+  icu2Log("icu3 read language -> " + icu3State.lang.toUpperCase() + " (" + icu3Route(icu3State.lang).reader + ", " + icu3Route(icu3State.lang).state + ")");
+}
+function icu3ActiveProfile() { return icu3Profiles().find(p => p.id === icu3State.profileId) || null; }
+function icu3EnrollProfile(name) {
+  const n = String(name || "").trim();
+  if (!n) return null;
+  const p = { id: "icu3p_" + Date.now().toString(36), name: n, seconds: 30, state: "shell", ts: Date.now() };
+  const list = icu3Profiles(); list.unshift(p);
+  icu2Store.set("ad_icu3_profiles", list.slice(0, 24));
+  icu3State.profileId = p.id;
+  try { localStorage.setItem("ad_icu3_profile", p.id); } catch { /* best effort */ }
+  icu2Log("icu3 profile shell saved — " + n + " (nothing recorded, $0)");
+  return p;
+}
+function icu3SelectProfile(id) {
+  icu3State.profileId = id || "";
+  try { localStorage.setItem("ad_icu3_profile", icu3State.profileId); } catch { /* best effort */ }
+  const p = icu3ActiveProfile();
+  icu2Log(p ? "icu3 reading for profile: " + p.name : "icu3 profile cleared — general reads");
+}
+function icu3MemAdd(text, lang) {
+  const tx = String(text || "").trim();
+  if (!tx) return false;
+  const list = icu3Memory();
+  if (list.length && list[list.length - 1].text === tx) return false;
+  list.push({ text: tx, lang: String(lang || "en"), ts: Date.now() });
+  icu2Store.set("ad_icu3_memory", list.slice(-12));
+  icu2Log("icu3 memory +1 sentence (" + list.length + " in session)");
+  return true;
+}
+function icu3MemContext() {
+  const tail = icu3Memory().slice(-2);
+  return { last: tail.map(s => s.text), joined: tail.map(s => s.text).join(" "), count: icu3Memory().length };
+}
+function icu3MemClear() {
+  const gone = icu3Memory();
+  icu2Store.set("ad_icu3_memory", []);
+  icu3State.undo = { label: t("icu3_mem_t") + " (" + gone.length + ")", fn: () => icu2Store.set("ad_icu3_memory", gone) };
+  icu2Log("icu3 session memory cleared (" + gone.length + " sentences)");
+  return gone.length;
+}
+
+/* ---- Camera Coach — real pixel checks, honest labels -----------------
+   icu3SampleFromPixels: brightness = MEASURED mean luminance;
+   skin = center-region skin-tone fraction (a HEURISTIC face-size
+   proxy on the same pixels). icu3CoachEvaluate turns a sample into
+   prompts + the gate verdict. A sample flagged simulated can NEVER
+   pass — the gate only opens on live pixels. */
+function icu3SampleFromPixels(data, w, h) {
+  let sum = 0, n = 0, skin = 0, skinN = 0;
+  const x0 = Math.floor(w * 0.25), x1 = Math.floor(w * 0.75), y0 = Math.floor(h * 0.2), y1 = Math.floor(h * 0.85);
+  for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) {
+    const i = (y * w + x) * 4, r = data[i], g = data[i + 1], b = data[i + 2];
+    sum += 0.2126 * r + 0.7152 * g + 0.0722 * b; n++;
+    if (x >= x0 && x < x1 && y >= y0 && y < y1) { skinN++; if (r > 95 && g > 40 && b > 20 && r > b && r > g) skin++; }
+  }
+  return { brightness: n ? sum / n : 0, skin: skinN ? skin / skinN : 0 };
+}
+function icu3CoachEvaluate(sample) {
+  const s = sample || {};
+  const simulated = !!s.simulated;
+  const prompts = [];
+  if (s.brightness != null) {
+    if (s.brightness < 60) prompts.push({ k: "icu3_p_light", kind: simulated ? "icu3_simulated" : "icu3_live_check" });
+    else if (s.brightness > 235) prompts.push({ k: "icu3_p_glare", kind: simulated ? "icu3_simulated" : "icu3_live_check" });
+  }
+  if (s.skin != null && s.skin < 0.08) prompts.push({ k: "icu3_p_closer", kind: simulated ? "icu3_simulated" : "icu3_heuristic" });
+  if (s.steady === false) prompts.push({ k: "icu3_p_still", kind: "icu3_live_check" });
+  const pass = !simulated && s.brightness >= 60 && s.brightness <= 235 && (s.skin == null || s.skin >= 0.08) && s.steady !== false;
+  if (pass) prompts.push({ k: "icu3_p_ok", kind: "icu3_live_check" });
+  const out = { pass, prompts, brightness: s.brightness != null ? Math.round(s.brightness) : null,
+    skin: s.skin != null ? +s.skin.toFixed(3) : null, steady: s.steady != null ? s.steady : null,
+    source: s.source || (simulated ? "simulated" : "live"), simulated, ts: Date.now() };
+  icu3State.coach = out;
+  icu2Log("icu3 coach [" + out.source + "] brightness=" + out.brightness + " skin=" + out.skin +
+    " -> " + (out.pass ? "GATE PASS" : "gate not passed") + (out.simulated ? " (simulated — cannot pass)" : ""));
+  return out;
+}
+function icu3PixelsFromSource(src, w, h) {
+  const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+  const cx = cv.getContext("2d", { willReadFrequently: true });
+  cx.drawImage(src, 0, 0, w, h);
+  return cx.getImageData(0, 0, w, h).data; /* throws on tainted canvas — callers fail soft */
+}
+async function icu3CoachCheckFrame() {
+  /* camera first: a REAL live frame from the .icu2-cam video */
+  const v = document.querySelector(".icu2-cam");
+  if (v && v.videoWidth) {
+    try {
+      const data = icu3PixelsFromSource(v, 96, 96);
+      const s = icu3SampleFromPixels(data, 96, 96);
+      let steady = null;
+      if (icu3State.lastFrameMean != null) steady = Math.abs(s.brightness - icu3State.lastFrameMean) < 14;
+      icu3State.lastFrameMean = s.brightness;
+      return icu3CoachEvaluate({ brightness: s.brightness, skin: s.skin, steady, source: "camera" });
+    } catch { icu2Log("icu3 coach: camera pixels unreadable — fail-soft"); }
+  }
+  /* then the picked photo (object URL, same-origin — readable) */
+  if (icu3State.photoURL) {
+    try {
+      const img = new Image();
+      await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = icu3State.photoURL; });
+      const data = icu3PixelsFromSource(img, 96, 96);
+      const s = icu3SampleFromPixels(data, 96, 96);
+      return icu3CoachEvaluate({ brightness: s.brightness, skin: s.skin, steady: null, source: "photo" });
+    } catch { icu2Log("icu3 coach: photo pixels unreadable — fail-soft"); }
+  }
+  /* nothing real to measure: a SIMULATED sample, which can never pass */
+  return icu3CoachEvaluate({ brightness: 120, skin: 0.2, steady: true, source: "simulated", simulated: true });
+}
+
+/* ---- context: Brain Vote hears language + profile + memory --------- */
+const _icu3Context = icu2Context;
+icu2Context = function () {
+  const base = _icu3Context();
+  const r = icu3Route(icu3State.lang);
+  const bits = [base];
+  bits.push("ICU lang " + String(r.lang || "?").toUpperCase() + "->" + (r.reader || "?") + "(" + r.state + ")");
+  const p = icu3ActiveProfile();
+  if (p) bits.push("profile: " + p.name);
+  const mc = icu3MemContext();
+  if (mc.joined) bits.push("session: " + mc.joined);
+  return bits.filter(Boolean).join(" · ");
+};
+window.icu2Context = icu2Context;
+/* ---- confirmed reads join the session memory ------------------------ */
+const _icu3SaveRead = icu2SaveRead;
+icu2SaveRead = function (read) {
+  const out = _icu3SaveRead(read);
+  try { if (read && read.final) icu3MemAdd(read.final, read.lang || "en"); } catch { /* memory is a bonus */ }
+  return out;
+};
+window.icu2SaveRead = icu2SaveRead;
+
+/* ---- THE v3 SECTION — appended inside the ICU screen ---------------- */
+function icu3Render() {
+  const host = document.getElementById("icu2-mount");
+  if (!host) return;
+  let m = document.getElementById("icu3-mount");
+  if (!m) { m = document.createElement("div"); m.id = "icu3-mount"; host.appendChild(m); }
+  const route = icu3Route(icu3State.lang);
+  const vote = icu3TripleVote();
+  const profs = icu3Profiles(), prof = icu3ActiveProfile();
+  const mem = icu3MemContext();
+  const coach = icu3State.coach;
+  const chip = (l, label) => `<button type="button" class="btn ${icu3State.lang === l ? "btn-gold" : "btn-ghost"} small" data-icu3-lang="${l}">${label}</button>`;
+  m.innerHTML = `
+  ${icu3State.undo ? `<div class="card icu2-card"><div class="row gap"><span class="hint">${esc(icu3State.undo.label)}</span><button type="button" class="btn btn-ghost small" id="icu3-undo">${esc(t("icu2_undo"))}</button></div></div>` : ""}
+
+  <div class="card icu2-card">
+    <h2 class="wl1-h">${ic("eye")} ${esc(t("icu3_lang_t"))}</h2>
+    <div class="row gap wrap">
+      ${chip("auto", t("icu3_auto"))}
+      ${ICU3_MAIN_LANGS.map(l => chip(l, l.toUpperCase())).join("")}
+      <button type="button" class="btn btn-ghost small" id="icu3-more">${esc(t(icu3State.showMore ? "icu3_less" : "icu3_more"))}</button>
+    </div>
+    ${icu3State.showMore ? `<div class="row gap wrap" style="margin-top:8px">${ICU3_MORE_LANGS.map(l => `<span class="badge">${l.toUpperCase()} · ${esc(t("icu3_pending_badge"))}</span>`).join("")}</div>
+    <div class="row gap wrap" style="margin-top:8px">${ICU3_MORE_LANGS.map(l => chip(l, l.toUpperCase())).join("")}</div>` : ""}
+    <p class="meta" id="icu3-route-line">${esc(route.state === "tested" ? t("icu3_route_en") : t("icu3_route_multi"))}</p>
+    <div class="row gap wrap">
+      <button type="button" class="btn btn-ghost small" id="icu3-detect">${esc(t("icu3_detect"))}</button>
+      ${icu3State.detected ? `<span class="hint">${esc(t("icu3_detect_done").replace("{lang}", icu3State.detected.lang.toUpperCase()))}</span>` : ""}
+    </div>
+    <p class="meta">${esc(t("icu3_mem_ctx"))}: <strong>${esc(mem.joined || "—")}</strong></p>
+  </div>
+
+  <div class="card icu2-card">
+    <h2 class="wl1-h">${ic("eye")} ${esc(t("icu3_coach_t"))}</h2>
+    <p class="hint">${esc(t("icu3_coach_d"))}</p>
+    ${coach ? `<p class="meta">brightness ${coach.brightness != null ? coach.brightness : "—"} · skin ${coach.skin != null ? coach.skin : "—"} · ${esc(coach.source)}</p>
+    <div class="row gap wrap">${coach.prompts.map(p => `<span class="badge">${esc(t(p.k))} · ${esc(t(p.kind))}</span>`).join("")}</div>
+    <p class="ba-lbl" id="icu3-gate-line">${esc(coach.simulated ? t("icu3_gate_sim") : (coach.pass ? t("icu3_gate_pass") : t("icu3_gate_fail")))}</p>`
+    : `<p class="hint">${esc(t("icu3_coach_none"))}</p>`}
+    <div class="row gap wrap">
+      <button type="button" class="btn btn-ghost" id="icu3-coach-check">${esc(t("icu3_coach_check"))}</button>
+      <button type="button" class="btn btn-gold" id="icu3-record" ${coach && coach.pass ? "" : "disabled"}>${esc(t("icu3_record"))}</button>
+    </div>
+    <p class="hint" id="icu3-record-line"></p>
+  </div>
+
+  <div class="card icu2-card">
+    <h2 class="wl1-h">${ic("eye")} ${esc(t("icu3_vote_t"))}</h2>
+    <p class="hint">${esc(t("icu3_vote_d"))}</p>
+    <p class="meta">${esc(t("icu3_vote_line").replace("{a}", vote.agreeAll).replace("{n}", vote.of).replace("{m}", vote.agreeMajority))}</p>
+    <div class="row gap wrap">${vote.crops.map(c => `<span class="badge">${esc(t("icu3_vote_slot").replace("{c}", c).replace("{r}", "Auto-AVSR"))}</span>`).join("")}<span class="badge">${esc(t("icu3_vote_abstain"))}</span></div>
+    <p class="icu2-transcript">${icu3VoteWordsHTML(vote)}</p>
+  </div>
+
+  <div class="card icu2-card">
+    <h2 class="wl1-h">${ic("eye")} ${esc(t("icu3_tr_t"))}</h2>
+    <p class="hint">${esc(t("icu3_tr_free"))}</p>
+    <div class="row gap wrap">
+      ${["es", "pt", "en"].map(l => `<button type="button" class="btn ${icu3State.trTarget === l ? "btn-gold" : "btn-ghost"} small" data-icu3-tr="${l}">${esc(t("icu3_tr_t"))} → ${l.toUpperCase()}</button>`).join("")}
+    </div>
+    ${icu3State.trText ? `<p style="margin-top:8px"><span class="badge gold">${esc(t("icu3_tr_badge"))}</span></p>
+    <p>${esc(icu3State.trText)}</p>
+    <button type="button" class="btn btn-gold small" id="icu3-tr-listen">${esc(t("icu3_tr_listen").replace("{lang}", String(icu3State.trTarget || "").toUpperCase()))}</button>` : ""}
+    <p class="hint" id="icu3-tr-line"></p>
+  </div>
+
+  <div class="card icu2-card">
+    <h2 class="wl1-h">${ic("eye")} ${esc(t("icu3_prof_t"))}</h2>
+    <p class="hint">${esc(t("icu3_prof_d"))}</p>
+    <p class="meta">${prof ? esc(t("icu3_prof_active")) + ": " : ""}<strong>${esc(prof ? prof.name : t("icu3_prof_none"))}</strong></p>
+    ${profs.length ? profs.map(p => `<div class="row gap wrap"><button type="button" class="btn ${p.id === icu3State.profileId ? "btn-gold" : "btn-ghost"} small" data-icu3-prof="${esc(p.id)}">${esc(p.name)}</button><span class="hint">${esc(t("icu3_prof_state"))}</span><button type="button" class="btn btn-ghost small" data-icu3-profdel="${esc(p.id)}">${esc(t("icu2_del"))}</button></div>`).join("") : `<p class="hint">${esc(t("icu3_prof_empty"))}</p>`}
+    ${icu3State.enrollArmed ? `<div class="card icu2-plan">
+      <p class="ba-lbl">${esc(t("icu3_prof_plan"))}</p>
+      <div class="row gap wrap">
+        <input type="text" id="icu3-prof-name" placeholder="${esc(t("icu3_prof_name_ph"))}">
+        <button type="button" class="btn btn-gold small" id="icu3-prof-send">${esc(t("icu3_prof_send"))}</button>
+        <button type="button" class="btn btn-ghost small" id="icu3-prof-cancel">${esc(t("icu2_cancel"))}</button>
+      </div>
+    </div>` : `<button type="button" class="btn btn-gold small" id="icu3-prof-arm">${esc(t("icu3_prof_plan"))}</button>`}
+  </div>
+
+  <div class="card icu2-card">
+    <h2 class="wl1-h">${ic("eye")} ${esc(t("icu3_mem_t"))}</h2>
+    ${mem.count ? `<p class="meta">${esc(t("icu3_mem_ctx"))}: <strong>${esc(mem.joined)}</strong></p>
+    <p class="hint">${icu3Memory().map(s => esc(s.text)).join(" · ")}</p>` : `<p class="hint">${esc(t("icu3_mem_empty"))}</p>`}
+    <div class="row gap wrap">
+      <button type="button" class="btn btn-ghost small" id="icu3-mem-add">${esc(t("icu3_mem_add"))}</button>
+      <button type="button" class="btn btn-ghost small" id="icu3-mem-clear">${esc(t("icu3_mem_clear"))}</button>
+    </div>
+    <p class="hint" id="icu3-mem-line"></p>
+  </div>
+
+  <div class="card icu2-card">
+    <h2 class="wl1-h">${esc(t("icu3_sys3_t"))}</h2>
+    ${[
+      ["icu3_sys_multi", "icu3_sys_multi_d", "icu2_pending"],
+      ["icu3_sys_vote", "icu3_sys_vote_d", "icu3_sys_vote_s"],
+      ["icu3_sys_prof", "icu3_sys_prof_d", "icu2_pending"],
+      ["icu3_sys_coach", "icu3_sys_coach_d", "icu3_sys_coach_s"],
+    ].map(([tt, dd, ss]) => `<div class="icu3-sys-row"><div><strong>${esc(t(tt))}</strong><p class="meta">${esc(t(dd))}</p></div><span class="badge">${esc(t(ss))}</span></div>`).join("")}
+  </div>`;
+  icu3Wire(m);
+}
+function icu3Wire(m) {
+  const q = (s, r) => (r || m).querySelector(s), qa = (s, r) => Array.from((r || m).querySelectorAll(s));
+  qa("[data-icu3-lang]").forEach(b => b.addEventListener("click", () => { icu3SetLang(b.dataset.icu3Lang); icu2Render(); }));
+  const more = q("#icu3-more"); if (more) more.addEventListener("click", () => { icu3State.showMore = !icu3State.showMore; icu2Render(); });
+  const det = q("#icu3-detect"); if (det) det.addEventListener("click", () => { icu3DetectStub(); icu2Render(); });
+  const chk = q("#icu3-coach-check");
+  if (chk) chk.addEventListener("click", async () => { await icu3CoachCheckFrame(); icu2Render(); });
+  const rec = q("#icu3-record");
+  if (rec) rec.addEventListener("click", () => {
+    if (!icu3State.coach || !icu3State.coach.pass) { icu2Log("icu3 RECORD refused — gate not passed"); return; }
+    icu2State.armed = true; icu2Log("icu3 coach gate PASS — read plan armed by RECORD");
+    icu2Render();
+    const line = document.getElementById("icu3-record-line"); if (line) line.textContent = t("icu3_record_done");
+  });
+  qa("[data-icu3-tr]").forEach(b => b.addEventListener("click", () => {
+    const r = icu3TranslateStub(ICU2_BENCH.final, b.dataset.icu3Tr);
+    icu3State.trTarget = b.dataset.icu3Tr; icu3State.trText = r.text;
+    icu2Log("icu3 translate stub -> " + String(b.dataset.icu3Tr).toUpperCase() + " (" + r.status + ", $0)");
+    icu2Render();
+  }));
+  const trl = q("#icu3-tr-listen");
+  if (trl) trl.addEventListener("click", () => { try { ezSpeak(icu3State.trText); } catch { /* voice is a bonus */ } icu2Log("icu3 translate listen via Bella chain (ezSpeak)"); });
+  const parm = q("#icu3-prof-arm"); if (parm) parm.addEventListener("click", () => { icu3State.enrollArmed = true; icu2Render(); });
+  const pcancel = q("#icu3-prof-cancel"); if (pcancel) pcancel.addEventListener("click", () => { icu3State.enrollArmed = false; icu2Log("icu3 enroll plan cancelled"); icu2Render(); });
+  const psend = q("#icu3-prof-send");
+  if (psend) psend.addEventListener("click", () => {
+    const inp = q("#icu3-prof-name");
+    if (inp && icu3EnrollProfile(inp.value)) { icu3State.enrollArmed = false; icu2Render(); }
+  });
+  qa("[data-icu3-prof]").forEach(b => b.addEventListener("click", () => { icu3SelectProfile(b.dataset.icu3Prof); icu2Render(); }));
+  qa("[data-icu3-profdel]").forEach(b => b.addEventListener("click", () => {
+    const list = icu3Profiles(); const i = list.findIndex(x => x.id === b.dataset.icu3Profdel);
+    if (i < 0) return; const gone = list.splice(i, 1)[0];
+    icu2Store.set("ad_icu3_profiles", list);
+    if (icu3State.profileId === gone.id) icu3SelectProfile("");
+    icu3State.undo = { label: gone.name, fn: () => { const l = icu3Profiles(); l.unshift(gone); icu2Store.set("ad_icu3_profiles", l); } };
+    icu2Render();
+  }));
+  const madd = q("#icu3-mem-add");
+  if (madd) madd.addEventListener("click", () => { icu3MemAdd(ICU2_BENCH.final, "en"); icu2Render(); });
+  const mclear = q("#icu3-mem-clear");
+  if (mclear) mclear.addEventListener("click", () => {
+    icu3MemClear(); icu2Render();
+    const line = document.getElementById("icu3-mem-line"); if (line) line.textContent = t("icu3_mem_cleared");
+  });
+  const undo = q("#icu3-undo");
+  if (undo) undo.addEventListener("click", () => { const u = icu3State.undo; icu3State.undo = null; if (u && u.fn) u.fn(); icu2Render(); });
+  /* photo picks feed the coach with REAL pixels (object URL) */
+  const file = document.getElementById("icu2-file");
+  if (file && !file.dataset.icu3Coach) {
+    file.dataset.icu3Coach = "1";
+    file.addEventListener("change", () => {
+      const f = file.files && file.files[0];
+      if (!f || !/^image\//.test(f.type)) return;
+      try { if (icu3State.photoURL) URL.revokeObjectURL(icu3State.photoURL); } catch { /* best effort */ }
+      icu3State.photoURL = URL.createObjectURL(f);
+      icu2Log("icu3 coach: photo ready for a live pixel check — " + f.name);
+    });
+  }
+}
+
+/* ---- render wrap: v3 section rides every ICU render ----------------- */
+const _icu3Render0 = icu2Render;
+icu2Render = function () { _icu3Render0(); icu3Render(); };
+window.icu2Render = icu2Render;
+try { icu2Render(); } catch { /* the ICU screen stands on its own */ }
+icu2Log("ICU v3 wired — languages + coach + triple vote + profiles + memory, $0 stubs");
+
+window.icu3Route = icu3Route;
+window.icu3DetectStub = icu3DetectStub;
+window.icu3TranslateStub = icu3TranslateStub;
+window.icu3TripleVote = icu3TripleVote;
+window.icu3SampleFromPixels = icu3SampleFromPixels;
+window.icu3CoachEvaluate = icu3CoachEvaluate;
+window.icu3CoachCheckFrame = icu3CoachCheckFrame;
+window.icu3EnrollProfile = icu3EnrollProfile;
+window.icu3SelectProfile = icu3SelectProfile;
+window.icu3Profiles = icu3Profiles;
+window.icu3ActiveProfile = icu3ActiveProfile;
+window.icu3MemAdd = icu3MemAdd;
+window.icu3MemClear = icu3MemClear;
+window.icu3MemContext = icu3MemContext;
+window.icu3SetLang = icu3SetLang;
+window.ICU3_ROUTES = ICU3_ROUTES;
+window.icu3State = icu3State;
