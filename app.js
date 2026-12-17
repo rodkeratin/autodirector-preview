@@ -31145,3 +31145,273 @@ window.call1OpenPanel = call1OpenPanel;
 window.call1KeepState = call1KeepState;
 window.call1Script = call1Script;
 window.call1WaLink = call1WaLink;
+
+/* =====================================================================
+   bp1_ — EBAI BRAIN PACK · IMPORT SLOT (THEATER66, Rodrigo order
+   2026-12-17 02:09 EST: "export your brain... put inside of EZBot...
+   for EZBot to have a feeling just like you, for free")
+
+   THE PRIVACY DESIGN IS THE FEATURE: this block contains NO pack
+   content and never will. The pack is a file Rodrigo picks ON DEVICE
+   (ZIP or .md/.json/.txt); the browser unpacks it locally and stores
+   the text in localStorage under ad_bp1_pack, on this device only.
+   Nothing is uploaded, nothing is committed to any repo, nothing
+   leaves the device from this block. ZERO network calls; the brain
+   call proved here is a $0 stub — it shows the imported pack riding
+   as system context and its version stamped into the payload and
+   the ledger line, exactly like the Dec 17 live brain will do.
+
+   Honesty label, printed on the card: "A snapshot of EBai — not
+   live EBai. Sync a new pack to update it."
+   ===================================================================== */
+const I18N_BP1 = {
+  en: { bp1_title: "EBai Brain Pack",
+    bp1_none: "No pack imported",
+    bp1_none_d: "Import the EBai Brain Pack file and the brain in this app answers with EBai's voice, Rodrigo's laws and his world — for free, on this device.",
+    bp1_honest: "A snapshot of EBai — not live EBai. Sync a new pack to update it.",
+    bp1_import: "Import pack (ZIP or .md)",
+    bp1_remove: "Remove pack",
+    bp1_on_device: "stored only on this device",
+    bp1_test: "Test brain call ($0 stub)",
+    bp1_test_line: "Stub call stamped: pack {v} · $0 · no network",
+    bp1_files: "files",
+    bp1_chars: "chars",
+    bp1_from: "from",
+    bp1_imported: "Pack imported",
+    bp1_removed: "Pack removed",
+    bp1_bad: "That file did not read as a Brain Pack — nothing imported.",
+    bp1_sys_t: "EBai Brain Pack slot" },
+  es: { bp1_title: "EBai Brain Pack",
+    bp1_none: "Ningún pack importado",
+    bp1_none_d: "Importa el archivo EBai Brain Pack y el cerebro de esta app responde con la voz de EBai, las leyes de Rodrigo y su mundo — gratis, en este dispositivo.",
+    bp1_honest: "Una foto de EBai — no es EBai en vivo. Sincroniza un pack nuevo para actualizarlo.",
+    bp1_import: "Importar pack (ZIP o .md)",
+    bp1_remove: "Quitar pack",
+    bp1_on_device: "guardado solo en este dispositivo",
+    bp1_test: "Probar llamada al cerebro (stub $0)",
+    bp1_test_line: "Llamada stub sellada: pack {v} · $0 · sin red",
+    bp1_files: "archivos",
+    bp1_chars: "caracteres",
+    bp1_from: "de",
+    bp1_imported: "Pack importado",
+    bp1_removed: "Pack eliminado",
+    bp1_bad: "Ese archivo no se leyó como un Brain Pack — no se importó nada.",
+    bp1_sys_t: "Espacio del EBai Brain Pack" },
+  pt: { bp1_title: "EBai Brain Pack",
+    bp1_none: "Nenhum pack importado",
+    bp1_none_d: "Importe o arquivo EBai Brain Pack e o cérebro deste app responde com a voz do EBai, as leis do Rodrigo e o mundo dele — de graça, neste aparelho.",
+    bp1_honest: "Uma foto do EBai — não é o EBai ao vivo. Sincronize um pack novo para atualizar.",
+    bp1_import: "Importar pack (ZIP ou .md)",
+    bp1_remove: "Remover pack",
+    bp1_on_device: "guardado só neste aparelho",
+    bp1_test: "Testar chamada ao cérebro (stub $0)",
+    bp1_test_line: "Chamada stub carimbada: pack {v} · $0 · sem rede",
+    bp1_files: "arquivos",
+    bp1_chars: "caracteres",
+    bp1_from: "de",
+    bp1_imported: "Pack importado",
+    bp1_removed: "Pack removido",
+    bp1_bad: "Esse arquivo não foi lido como um Brain Pack — nada foi importado.",
+    bp1_sys_t: "Espaço do EBai Brain Pack" },
+};
+for (const L of Object.keys(I18N_BP1)) { if (I18N[L]) Object.assign(I18N[L], I18N_BP1[L]); }
+
+/* ---- the pack store — device-local, capped, fail-soft --------------- */
+const BP1_KEY = "ad_bp1_pack";
+const BP1_MAX_CHARS = 400000;
+const bp1State = { undo: null, lastCall: null, lastError: "" };
+function bp1GetPack() {
+  const p = icu2Store.get(BP1_KEY, null);
+  if (!p || typeof p.text !== "string" || !p.text) return null;
+  return p;
+}
+function bp1ParseMeta(text) {
+  const vm = /(?:^|\n)\s*(?:[-*]\s*)?[Vv]ersion:\s*([0-9]+\.[0-9]+)/.exec(text)
+    || /[Pp]ack\s+v(?:ersion\s*)?([0-9]+\.[0-9]+)/.exec(text)
+    || /[Vv]ersion\s+([0-9]+\.[0-9]+)/.exec(text);
+  const sm = /[Ss]ynced:\s*([0-9]{4}-[0-9]{2}-[0-9]{2})/.exec(text)
+    || /[Ss]ynced\s+([A-Z][a-z]+ \d{1,2},? \d{4})/.exec(text);
+  return { version: vm ? vm[1] : "unknown", synced: sm ? sm[1] : "unknown date" };
+}
+function bp1SyncedLabel(synced) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(synced || ""));
+  if (!m) return String(synced || "");
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return months[Number(m[2]) - 1] + " " + Number(m[3]);
+}
+function bp1Status() {
+  const p = bp1GetPack();
+  if (!p) return { imported: false, version: null, synced: null, label: t("bp1_none") };
+  return { imported: true, version: p.version, synced: p.synced,
+    label: "Pack v" + p.version + " · synced " + bp1SyncedLabel(p.synced) + " · " + t("bp1_on_device") };
+}
+function bp1ImportText(name, text, files) {
+  const clean = String(text || "").trim();
+  if (!clean) { bp1State.lastError = "empty"; return { ok: false, reason: "empty file" }; }
+  const meta = bp1ParseMeta(clean);
+  const pack = { version: meta.version, synced: meta.synced, name: String(name || "pack"),
+    files: Array.isArray(files) ? files.slice(0, 40) : [],
+    text: clean.slice(0, BP1_MAX_CHARS), chars: Math.min(clean.length, BP1_MAX_CHARS),
+    imported_ts: Date.now() };
+  icu2Store.set(BP1_KEY, pack);
+  bp1State.lastError = "";
+  icu2Log("bp1: " + t("bp1_imported") + " v" + pack.version + " (" + pack.chars + " " + t("bp1_chars") + ", " + t("bp1_on_device") + ")");
+  return { ok: true, version: pack.version, synced: pack.synced, chars: pack.chars };
+}
+function bp1RemovePack() {
+  const p = bp1GetPack();
+  if (!p) return false;
+  bp1State.undo = { label: t("bp1_removed") + " — v" + p.version, fn: () => icu2Store.set(BP1_KEY, p) };
+  try { localStorage.removeItem(BP1_KEY); } catch { /* fail-soft */ }
+  icu2Log("bp1: " + t("bp1_removed") + " v" + p.version);
+  return true;
+}
+
+/* ---- a tiny local ZIP reader — stored + deflate entries, no network - */
+async function bp1Inflate(bytes) {
+  const ds = new DecompressionStream("deflate-raw");
+  const stream = new Blob([bytes]).stream().pipeThrough(ds);
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+async function bp1Unzip(buf) {
+  const u8 = new Uint8Array(buf);
+  const dv = new DataView(buf);
+  let eocd = -1;
+  const floor = Math.max(0, u8.length - 66000);
+  for (let i = u8.length - 22; i >= floor; i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error("no zip directory");
+  const total = dv.getUint16(eocd + 10, true);
+  let off = dv.getUint32(eocd + 16, true);
+  const dec = new TextDecoder("utf-8");
+  const parts = [];
+  for (let n = 0; n < total; n++) {
+    if (dv.getUint32(off, true) !== 0x02014b50) break;
+    const method = dv.getUint16(off + 10, true);
+    const compSize = dv.getUint32(off + 20, true);
+    const nameLen = dv.getUint16(off + 28, true);
+    const extraLen = dv.getUint16(off + 30, true);
+    const commentLen = dv.getUint16(off + 32, true);
+    const localOff = dv.getUint32(off + 42, true);
+    const name = dec.decode(u8.subarray(off + 46, off + 46 + nameLen));
+    off += 46 + nameLen + extraLen + commentLen;
+    if (name.endsWith("/")) continue;
+    if (!/\.(md|txt|json)$/i.test(name) && name.includes(".")) continue;
+    const lNameLen = dv.getUint16(localOff + 26, true);
+    const lExtraLen = dv.getUint16(localOff + 28, true);
+    const dataStart = localOff + 30 + lNameLen + lExtraLen;
+    const comp = u8.subarray(dataStart, dataStart + compSize);
+    let raw;
+    if (method === 0) raw = comp;
+    else if (method === 8) raw = await bp1Inflate(comp);
+    else continue;
+    parts.push({ name, text: dec.decode(raw) });
+  }
+  parts.sort((a, b) => a.name < b.name ? -1 : 1);
+  return { text: parts.map(p => p.text).join("\n\n"), files: parts.map(p => p.name) };
+}
+async function bp1ImportBytes(name, buf) {
+  try {
+    const u8 = new Uint8Array(buf);
+    if (u8.length > 2 && u8[0] === 0x50 && u8[1] === 0x4b) {
+      const un = await bp1Unzip(buf);
+      if (!un.text.trim()) { bp1State.lastError = "zip-empty"; return { ok: false, reason: "zip held no text files" }; }
+      return Object.assign(bp1ImportText(name, un.text, un.files), { files: un.files });
+    }
+    return bp1ImportText(name, new TextDecoder("utf-8").decode(buf), [String(name || "pack")]);
+  } catch (e) {
+    bp1State.lastError = String(e && e.message || e);
+    return { ok: false, reason: bp1State.lastError };
+  }
+}
+
+/* ---- brain payloads — the pack rides as system context -------------- */
+function bp1BuildPayload(prompt) {
+  const p = bp1GetPack();
+  return { system: p ? p.text : null, prompt: String(prompt == null ? "" : prompt),
+    pack_version: p ? p.version : "no pack", pack_synced: p ? p.synced : null,
+    network: 0, cost: 0 };
+}
+function bp1StubBrainCall(prompt) {
+  const payload = bp1BuildPayload(prompt);
+  bp1State.lastCall = { pack_version: payload.pack_version, ts: Date.now(), network: 0, cost: 0,
+    line: "brain stub · pack " + payload.pack_version + " · $0 · no network" };
+  try { wl1Log("bp1", 0); } catch { /* ledger is best-effort */ }
+  icu2Log("bp1 brain stub call — pack " + payload.pack_version + " · $0 · no network");
+  return payload;
+}
+function bp1LastCall() { return bp1State.lastCall; }
+/* the standing Brain Vote stub now carries the pack too: system context
+   when a pack is imported, and the version stamped into the call. */
+const _bp1Vote0 = icu2BrainVote;
+icu2BrainVote = function (candidates) {
+  const r = _bp1Vote0(candidates);
+  const payload = bp1BuildPayload("brain-vote");
+  r.system = payload.system;
+  r.pack_version = payload.pack_version;
+  return r;
+};
+
+/* ---- THE CARD — in the Brain section (the ICU screen) --------------- */
+function bp1Render() {
+  const host = document.getElementById("icu2-mount");
+  if (!host) return;
+  let m = document.getElementById("bp1-mount");
+  if (!m) { m = document.createElement("div"); m.id = "bp1-mount"; host.appendChild(m); }
+  const st = bp1Status();
+  const p = bp1GetPack();
+  m.innerHTML = `
+  <div class="card icu2-card">
+    <h2 class="wl1-h">${ic("eye")} ${esc(t("bp1_title"))}</h2>
+    <p class="ba-lbl" id="bp1-status">${esc(st.label)}</p>
+    ${p ? `<p class="meta">${esc(t("bp1_from"))} ${esc(p.name)} · ${p.chars} ${esc(t("bp1_chars"))}${p.files && p.files.length ? " · " + p.files.length + " " + esc(t("bp1_files")) : ""}</p>`
+        : `<p class="meta">${esc(t("bp1_none_d"))}</p>`}
+    <p class="hint">${esc(t("bp1_honest"))}</p>
+    <div class="row gap wrap">
+      <button type="button" class="btn btn-gold small" id="bp1-import-btn">${esc(t("bp1_import"))}</button>
+      <input type="file" id="bp1-file" accept=".zip,.md,.json,.txt,text/plain,application/zip" hidden>
+      ${p ? `<button type="button" class="btn btn-ghost small" id="bp1-remove">${esc(t("bp1_remove"))}</button>` : ""}
+      <button type="button" class="btn btn-ghost small" id="bp1-test-btn">${esc(t("bp1_test"))}</button>
+    </div>
+    <p class="hint" id="bp1-call-line">${bp1State.lastCall ? esc(bp1State.lastCall.line) : ""}</p>
+    ${bp1State.lastError ? `<p class="hint" id="bp1-err-line">${esc(t("bp1_bad"))}</p>` : ""}
+    ${bp1State.undo ? `<div class="row gap wrap"><span class="meta">${esc(bp1State.undo.label)}</span><button type="button" class="btn btn-ghost small" id="bp1-undo">${esc(t("icu2_undo"))}</button></div>` : ""}
+  </div>`;
+  bp1Wire(m);
+}
+function bp1Wire(m) {
+  const q = s => m.querySelector(s);
+  const imp = q("#bp1-import-btn"), file = q("#bp1-file");
+  if (imp && file) imp.addEventListener("click", () => file.click());
+  if (file) file.addEventListener("change", async () => {
+    const f = file.files && file.files[0];
+    if (!f) return;
+    const r = await bp1ImportBytes(f.name, await f.arrayBuffer());
+    if (!r.ok) icu2Log("bp1: import failed — " + r.reason);
+    icu2Render();
+  });
+  const rem = q("#bp1-remove");
+  if (rem) rem.addEventListener("click", () => { bp1RemovePack(); icu2Render(); });
+  const undo = q("#bp1-undo");
+  if (undo) undo.addEventListener("click", () => { if (bp1State.undo) { bp1State.undo.fn(); bp1State.undo = null; icu2Render(); } });
+  const test = q("#bp1-test-btn");
+  if (test) test.addEventListener("click", () => {
+    const payload = bp1StubBrainCall("ping");
+    const line = q("#bp1-call-line");
+    if (line) line.textContent = t("bp1_test_line").replace("{v}", payload.pack_version);
+  });
+}
+
+/* ride the standing render chain (icu2 -> ... -> icu7 -> bp1) */
+const _bp1Render0 = icu2Render;
+icu2Render = function () { _bp1Render0(); bp1Render(); };
+
+window.bp1GetPack = bp1GetPack;
+window.bp1Status = bp1Status;
+window.bp1ImportText = bp1ImportText;
+window.bp1ImportBytes = bp1ImportBytes;
+window.bp1RemovePack = bp1RemovePack;
+window.bp1BuildPayload = bp1BuildPayload;
+window.bp1StubBrainCall = bp1StubBrainCall;
+window.bp1LastCall = bp1LastCall;

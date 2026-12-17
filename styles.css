@@ -2430,3 +2430,7 @@ body.rr-open #ez-fab{display:none}
 .call1-sumtext{white-space:pre-wrap;font-family:inherit;font-size:14px;line-height:1.5;margin:6px 0}
 .call1-hist{border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--surface2)}
 .call1-locked{opacity:.85}
+
+/* bp1_ — EBai Brain Pack import slot (theater66): status line only;
+   the pack itself is never in this file, only the slot. */
+#bp1-mount .bp1-packname{word-break:break-all}
