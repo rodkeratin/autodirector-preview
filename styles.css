@@ -2608,3 +2608,11 @@ body.rr-open #ez-fab{display:none}
 .brn1-lane{display:inline-block;padding:1px 8px;border-radius:999px;border:1px solid rgba(140,170,200,.35);font-size:.82em;margin:1px 0}
 .brn1-lane.on{border-color:#35c4ff;color:#35c4ff}
 .brn1-lane.off{opacity:.5}
+
+/* up1_ — verified upgrades pack 1 (2026-12-17) */
+.fl2-note{flex-basis:100%;color:var(--muted);font-size:12px}
+.up1-winner-note{flex-basis:100%;margin:4px 0 0}
+.up1-bridge{margin-top:16px}
+.up1-bridge-h{margin-top:6px}
+.up1-bridge-card{margin-top:10px}
+.up1-catalog-card{margin-top:10px}

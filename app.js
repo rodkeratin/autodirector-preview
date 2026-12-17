@@ -993,7 +993,7 @@ en: {
   pexels_use:"Real footage and real photos inside your movies.",
   pixabay_t:"Pixabay — free real photos + video", pixabay_d:"Real photos and video clips — free, no watermark, legal for business use.",
   pixabay_use:"A second shelf of real footage and photos for your movies.",
-  pixverse_t:"PixVerse — free video effects", pixverse_d:"≈30 free video credits every day.",
+  pixverse_t:"PixVerse — free video effects", pixverse_d:"≈30 free video credits every day. V7: up to 60s in one take with native audio (beta).",
   pixverse_use:"Effects and transformations for social videos.",
   suno_t:"Suno — free music", suno_d:"Free songs every day — the Music Brain's free engine.",
   suno_use:"Soundtracks and songs for your movies.",
@@ -1043,7 +1043,7 @@ es: {
   pexels_use:"Material real y fotos reales dentro de tus películas.",
   pixabay_t:"Pixabay — fotos + video reales gratis", pixabay_d:"Fotos y clips de video reales — gratis, sin marca de agua, legales para uso comercial.",
   pixabay_use:"Un segundo estante de material real y fotos para tus películas.",
-  pixverse_t:"PixVerse — efectos de video gratis", pixverse_d:"≈30 créditos de video gratis cada día.",
+  pixverse_t:"PixVerse — efectos de video gratis", pixverse_d:"≈30 créditos de video gratis cada día. V7: hasta 60s en una toma con audio nativo (beta).",
   pixverse_use:"Efectos y transformaciones para videos sociales.",
   suno_t:"Suno — música gratis", suno_d:"Canciones gratis cada día — el motor gratis del Music Brain.",
   suno_use:"Bandas sonoras y canciones para tus películas.",
@@ -1093,7 +1093,7 @@ pt: {
   pexels_use:"Filmagens reais e fotos reais dentro dos seus filmes.",
   pixabay_t:"Pixabay — fotos + vídeo reais grátis", pixabay_d:"Fotos e clipes de vídeo reais — grátis, sem marca d'água, legais para uso comercial.",
   pixabay_use:"Uma segunda prateleira de filmagens reais e fotos para os seus filmes.",
-  pixverse_t:"PixVerse — efeitos de vídeo grátis", pixverse_d:"≈30 créditos de vídeo grátis todo dia.",
+  pixverse_t:"PixVerse — efeitos de vídeo grátis", pixverse_d:"≈30 créditos de vídeo grátis todo dia. V7: até 60s em uma tomada com áudio nativo (beta).",
   pixverse_use:"Efeitos e transformações para vídeos sociais.",
   suno_t:"Suno — música grátis", suno_d:"Músicas grátis todo dia — o motor grátis do Music Brain.",
   suno_use:"Trilhas sonoras e músicas para os seus filmes.",
@@ -20514,7 +20514,10 @@ const FL2_TANKS = [
   { id: "flow", name: "Google Flow (Veo Lite)", cycle: "daily",
     allow: { en: "50 credits/day (≈5 clips)", es: "50 créditos/día (≈5 clips)", pt: "50 créditos/dia (≈5 clipes)" } },
   { id: "pixverse", name: "PixVerse", cycle: "daily",
-    allow: { en: "~30 credits/day", es: "~30 créditos/día", pt: "~30 créditos/dia" } },
+    allow: { en: "~30 credits/day", es: "~30 créditos/día", pt: "~30 créditos/dia" },
+    note: { en: "V7: up to 60s one-take with native audio (beta) — this tank's current ceiling.",
+            es: "V7: hasta 60s en una toma con audio nativo (beta) — el techo actual de este tanque.",
+            pt: "V7: até 60s em uma tomada com áudio nativo (beta) — o teto atual deste tanque." } },
   { id: "magichour", name: "Magic Hour", cycle: "daily",
     allow: { en: "Daily claims — first days only", es: "Reclamos diarios — solo los primeros días", pt: "Resgates diários — só nos primeiros dias" } },
   { id: "leonardo", name: "Leonardo", cycle: "daily",
@@ -20562,7 +20565,8 @@ function fl2PanelHTML() {
     const count = tk.cycle === "prepaid"
       ? `<span class="fl2-count fl2-prepaid">${esc(t("fl2_prepaid"))}</span>`
       : `<span class="fl2-count" data-fl2-count="${tk.cycle}">${esc(t("fl2_in"))} ${fl2CountText(tk.cycle)}</span>`;
-    return `<div class="fl2-row" data-fl2-tank="${tk.id}"><span class="fl2-name">${esc(tk.name)}</span><span class="fl2-allow">${esc(allow)}</span><span class="fl2-refill">${esc(refill)}</span>${count}${plan}</div>`;
+    const note = tk.note ? `<span class="fl2-note">${esc(tk.note[L] || tk.note.en)}</span>` : "";
+    return `<div class="fl2-row" data-fl2-tank="${tk.id}"><span class="fl2-name">${esc(tk.name)}</span><span class="fl2-allow">${esc(allow)}</span><span class="fl2-refill">${esc(refill)}</span>${count}${plan}${note}</div>`;
   }).join("");
   const burn = FL2_TANKS.filter(tk => tk.cycle !== "prepaid").map((tk, i) =>
     `<li class="fl2-burn-li"><span class="fl2-burn-n">${i + 1}</span> ${esc(tk.name)}</li>`).join("");
@@ -24061,6 +24065,10 @@ window.QC1_TEXT = QC1_TEXT;
       then auto-rejects the take as waste (reason: face drift).
    4. WINNER-ONLY UPSCALE — the upscale/final action exists ONLY on
       the winning take of each shot.
+      KLING 4.5 WINNER-TAKE (up1_, 2026-12-17): approving the 480p
+      draft renders THAT SAME TAKE at 1080p — no re-roll. This is
+      the Zero Waste upscale path: the draft you approved is the
+      final you get (copy on the winner row: up1_winner_take).
    5. WASTE LEDGER — every job closes with 4 numbers (generated /
       used / wasted + reason / waste %), reasons picked from the list
       (face drift · wrong action · idea changed · other), shown on
@@ -24486,7 +24494,8 @@ function zw1TakeHTML(job, sh, tk) {
     <span class="zw1-take-n">${esc(t("zw1_take").replace("{n}", tk.n))} · ${esc(String(tk.seconds))}s</span>
     <span class="zw1-take-score">${esc(score)}</span>
     ${tk.status === "winner" ? `<span class="badge ok">${esc(t("zw1_winner"))}</span>
-      <button class="btn btn-gold small" type="button" data-zw1-upscale="${sh.idx}:${tk.n}">${ic("render")} ${esc(t("zw1_upscale"))}</button>`
+      <button class="btn btn-gold small" type="button" data-zw1-upscale="${sh.idx}:${tk.n}">${ic("render")} ${esc(t("zw1_upscale"))}</button>
+      <p class="hint up1-winner-note">${esc(t("up1_winner_take"))}</p>`
     : tk.status === "rejected" ? `<span class="badge bad">${esc(t("qc1_fail"))} · ${esc(t("zw1_r_face"))}</span>`
     : `<button class="btn btn-ghost small" type="button" data-zw1-winner="${sh.idx}:${tk.n}">${esc(t("zw1_pick_winner"))}</button>`}
     ${tk.note ? `<span class="zw1-take-note">${esc(tk.note)}</span>` : ""}
@@ -34840,3 +34849,155 @@ try { brn1Tick(); } catch { /* the watcher retries */ }
 window.brn1State = brn1;
 window.brn1Fetch = brn1Fetch;
 window.brn1CardHTML = brn1CardHTML;
+
+/* =====================================================================
+   up1_ — VERIFIED UPGRADES PACK 1 (Rodrigo's order via the Radar /
+   Higgsfield chat, 2026-12-17 10:36 EST). TEST COPY ONLY. $0, zero
+   generations — code and labels only. Seven items:
+   1. KLING 4.5 WINNER-TAKE — copy lives on the zw1_ winner row
+      (up1_winner_take) + the law in the zw1_ header comment: approving
+      the 480p draft renders THAT SAME TAKE at 1080p, no re-roll —
+      the Zero Waste upscale path.
+   2. PIXVERSE V7 — engine card text (pixverse_d) + the fl2_ Refill
+      Clock tank note: up to 60s one-take, native audio (beta);
+      the "~30 credits/day" allowance wording is unchanged.
+   3. GOOGLE VIDS — bridge-lane catalog card in the da1_ Arsenal
+      (below): DRAFT LANE ONLY, yesterday's live-test verdict in the
+      copy, 25 free videos through Jan 31 (1 used). No API key room,
+      no connect button — GUARDADO honesty pattern.
+   4. CARAMEL-2 — catalog card on the free voice shelf (ut1voices
+      accordion, appended by the renderFreeTeam wrapper below):
+      open TTS, Apache 2.0, emotional tones, Mac-local, WIRED-PENDING.
+      No play button — there is no sample yet, so no dead control.
+   5. NANO BANANA 3 — image-lane bridge card beside Vids (below).
+   6. ELEVENLABS DUBBING v2.5 — provider-capability note on the tl1_
+      language sheet (wrapper below): songs dub EN/ES/PT, music
+      untouched. NOT wired in the app — labeled as such.
+   7. DEEPSEEK V4.1 FLASH — brain upgrade TARGET row on the brn1_
+      card (watcher below): status WAITING on Rodrigo's DeepSeek
+      balance top-up. Live brain routing is NOT changed here.
+   ===================================================================== */
+const I18N_UP1 = {
+  en: {
+    up1_winner_take: "Winner-take rule (Kling 4.5): approve the 480p draft and THIS SAME TAKE renders at 1080p — no re-roll. The Zero Waste upscale path: the draft you approved is the final you get.",
+    up1_wired_pending: "WIRED-PENDING",
+    up1_caramel_t: "Caramel-2 — open TTS (catalog)",
+    up1_caramel_d: "Open-source text-to-speech (Apache 2.0) with emotional tones — it can laugh and hesitate. Runs locally on the Mac. Catalog entry only: NOT wired to a live engine in the app yet, and there is no sample to play yet.",
+    up1_caramel_use: "Use (when wired): free emotional narration and drafts on the Mac at $0.",
+    up1_bridge_t: "BRIDGE LANES — built in the provider's own app",
+    up1_bridge_d: "Not connected to EZBot: no API key lives here and nothing here spends. You create in their app; EZBot writes the plan, the script and the finish. Stored asleep at $0, like the Arsenal.",
+    up1_draft_only: "DRAFT LANE ONLY",
+    up1_vids_d: "Live-test verdict (Dec 16): 15s cap · 720p · no watermark · strong visuals — BUT it invents dialogue and mispronounces “EZBot”, so never use it for brand-critical lines. Allowance: 25 free videos through Jan 31 — 1 used.",
+    up1_nb_d: "Image lane: layer editing + 8K upscale, free in the Gemini app. Bridge lane — no API key in this app; you make it in Gemini and bring the result back.",
+    up1_dub_note: "New — ElevenLabs Dubbing v2.5 (Dec 15): songs can now be dubbed EN/ES/PT with the music untouched. This is a provider capability note — dubbing is not wired inside the app yet.",
+    up1_ds_t: "Brain upgrade target",
+    up1_ds_d: "DeepSeek V4.1 Flash (parallel tool calls) — waiting on your DeepSeek balance top-up. Live brain routing is unchanged until then.",
+    up1_waiting: "WAITING",
+  },
+  es: {
+    up1_winner_take: "Regla de la toma ganadora (Kling 4.5): aprueba el borrador 480p y ESTA MISMA TOMA se renderiza a 1080p — sin volver a tirar. La ruta de ampliación Cero Desperdicio: el borrador que aprobaste es el final que recibes.",
+    up1_wired_pending: "CONEXIÓN PENDIENTE",
+    up1_caramel_t: "Caramel-2 — TTS abierto (catálogo)",
+    up1_caramel_d: "Texto a voz open-source (Apache 2.0) con tonos emocionales — puede reír y dudar. Corre localmente en la Mac. Solo entrada de catálogo: aún NO está conectado a un motor en vivo en la app, y todavía no hay muestra para escuchar.",
+    up1_caramel_use: "Uso (cuando se conecte): narración emocional y borradores gratis en la Mac a $0.",
+    up1_bridge_t: "VÍAS PUENTE — se crea en la app del proveedor",
+    up1_bridge_d: "Sin conexión con EZBot: aquí no vive ninguna clave API y nada gasta. Tú creas en su app; EZBot escribe el plan, el guion y el acabado. Guardado dormido a $0, como el Arsenal.",
+    up1_draft_only: "SOLO VÍA DE BORRADOR",
+    up1_vids_d: "Veredicto de la prueba en vivo (16 dic): tope de 15s · 720p · sin marca de agua · visuales fuertes — PERO inventa diálogo y pronuncia mal “EZBot”, así que nunca lo uses para líneas críticas de la marca. Asignación: 25 videos gratis hasta el 31 de enero — 1 usado.",
+    up1_nb_d: "Vía de imagen: edición por capas + ampliación 8K, gratis en la app de Gemini. Vía puente — sin clave API en esta app; lo haces en Gemini y traes el resultado de vuelta.",
+    up1_dub_note: "Nuevo — Doblaje v2.5 de ElevenLabs (15 dic): ahora las canciones se pueden doblar EN/ES/PT con la música intacta. Es una nota de capacidad del proveedor — el doblaje aún no está conectado dentro de la app.",
+    up1_ds_t: "Objetivo de mejora del cerebro",
+    up1_ds_d: "DeepSeek V4.1 Flash (llamadas de herramientas en paralelo) — esperando tu recarga de saldo de DeepSeek. El enrutamiento en vivo del cerebro no cambia hasta entonces.",
+    up1_waiting: "ESPERANDO",
+  },
+  pt: {
+    up1_winner_take: "Regra da tomada vencedora (Kling 4.5): aprove o rascunho 480p e ESTA MESMA TOMADA renderiza a 1080p — sem nova tiragem. A rota de ampliação Desperdício Zero: o rascunho que você aprovou é o final que você recebe.",
+    up1_wired_pending: "LIGAÇÃO PENDENTE",
+    up1_caramel_t: "Caramel-2 — TTS aberto (catálogo)",
+    up1_caramel_d: "Texto-para-voz open-source (Apache 2.0) com tons emocionais — pode rir e hesitar. Roda localmente no Mac. Só entrada de catálogo: ainda NÃO está ligado a um motor ao vivo no app, e ainda não há amostra para ouvir.",
+    up1_caramel_use: "Uso (quando ligar): narração emocional e rascunhos grátis no Mac a $0.",
+    up1_bridge_t: "VIAS PONTE — criado no app do provedor",
+    up1_bridge_d: "Sem conexão com o EZBot: aqui não mora nenhuma chave de API e nada gasta. Você cria no app deles; o EZBot escreve o plano, o roteiro e o acabamento. Guardado dormindo a $0, como o Arsenal.",
+    up1_draft_only: "SÓ VIA DE RASCUNHO",
+    up1_vids_d: "Veredito do teste ao vivo (16 dez): teto de 15s · 720p · sem marca d'água · visuais fortes — MAS inventa falas e pronuncia “EZBot” errado, então nunca use para falas críticas da marca. Cota: 25 vídeos grátis até 31 de janeiro — 1 usado.",
+    up1_nb_d: "Via de imagem: edição em camadas + ampliação 8K, grátis no app do Gemini. Via ponte — sem chave de API neste app; você faz no Gemini e traz o resultado de volta.",
+    up1_dub_note: "Novo — Dublagem v2.5 da ElevenLabs (15 dez): agora as músicas podem ser dubladas EN/ES/PT com a música intocada. É uma nota de capacidade do provedor — a dublagem ainda não está ligada dentro do app.",
+    up1_ds_t: "Alvo de upgrade do cérebro",
+    up1_ds_d: "DeepSeek V4.1 Flash (chamadas de ferramentas em paralelo) — aguardando sua recarga de saldo do DeepSeek. O roteamento ao vivo do cérebro não muda até lá.",
+    up1_waiting: "AGUARDANDO",
+  },
+};
+for (const L of Object.keys(I18N_UP1)) { if (I18N[L]) Object.assign(I18N[L], I18N_UP1[L]); }
+
+/* ----- item 4: Caramel-2 catalog card on the free voice shelf ----- */
+function up1CaramelHTML() {
+  return `<div class="card freeteam-card up1-catalog-card" data-up1-caramel>
+    <h3>${ic("mic")} ${esc(t("up1_caramel_t"))} <span class="badge warn">${esc(t("up1_wired_pending"))}</span></h3>
+    <p class="meta">${esc(t("up1_caramel_d"))}</p>
+    <p class="meta">${esc(t("up1_caramel_use"))}</p>
+  </div>`;
+}
+const _up1FtRender = renderFreeTeam;
+renderFreeTeam = function () {
+  _up1FtRender();
+  try {
+    const body = document.querySelector('[data-accwrap="ft-ut1voices"] .acc-body');
+    if (!body || body.querySelector("[data-up1-caramel]")) return;
+    body.insertAdjacentHTML("beforeend", up1CaramelHTML());
+  } catch { /* the shelf stands on its own */ }
+};
+
+/* ----- items 3 + 5: bridge-lane cards under the Dormant Arsenal ----- */
+function up1BridgeHTML() {
+  const card = (id, name, capKey, extraBadge, descKey) => `<div class="card up1-bridge-card" data-up1-bridge="${id}">
+    <div class="row gap" style="justify-content:space-between;margin-top:0">
+      <h3 style="margin:0">${esc(name)}</h3>
+      <span class="badge">${esc(t("da1_dormant"))}</span>
+    </div>
+    <p class="meta" style="margin:6px 0">${esc(t("da1_caps"))}<span class="badge ai">${esc(t(capKey))}</span>${extraBadge ? ` <span class="badge warn">${esc(extraBadge)}</span>` : ""}</p>
+    <p class="hint">${esc(t(descKey))}</p>
+  </div>`;
+  return `<div class="up1-bridge"><h2 class="wl1-h up1-bridge-h">${ic("spark")} ${esc(t("up1_bridge_t"))}</h2>
+    <p class="hint">${esc(t("up1_bridge_d"))}</p>`
+    + card("vids", "Google Vids", "tv1_cap_video", t("up1_draft_only"), "up1_vids_d")
+    + card("nanobanana3", "Nano Banana 3 (Google)", "tv1_cap_image", "", "up1_nb_d")
+    + `</div>`;
+}
+const _up1Da1Render = da1Render;
+da1Render = function () {
+  _up1Da1Render();
+  try {
+    const el = document.getElementById("da1-body");
+    if (!el || el.querySelector(".up1-bridge")) return;
+    el.insertAdjacentHTML("beforeend", up1BridgeHTML());
+  } catch { /* the Arsenal stands on its own */ }
+};
+
+/* ----- item 6: dubbing note on the Total Language sheet ----- */
+const _up1Tl1Sheet = tl1RenderSheet;
+tl1RenderSheet = function () {
+  _up1Tl1Sheet();
+  try {
+    const status = document.getElementById("tl1-status");
+    if (!status || !status.parentNode || status.parentNode.querySelector(".up1-dub-note")) return;
+    status.insertAdjacentHTML("beforebegin", `<p class="hint up1-dub-note">${esc(t("up1_dub_note"))}</p>`);
+  } catch { /* the sheet stands on its own */ }
+};
+
+/* ----- item 7: DeepSeek V4.1 Flash target row on the brn1_ card ----- */
+function up1Tick() {
+  try {
+    const card = document.querySelector(".brn1-card");
+    if (!card || card.querySelector("#up1-ds-row")) return;
+    const tmp = document.createElement("div");
+    tmp.innerHTML = `<div class="brn1-row" id="up1-ds-row"><span class="brn1-lb">${esc(t("up1_ds_t"))}</span><span class="brn1-val"><span class="badge warn">${esc(t("up1_waiting"))}</span> ${esc(t("up1_ds_d"))}</span></div>`;
+    const hint = card.querySelector("p.hint");
+    if (hint) card.insertBefore(tmp.firstElementChild, hint);
+    else card.appendChild(tmp.firstElementChild);
+  } catch { /* up1 never breaks the brain card */ }
+}
+setInterval(up1Tick, 700);
+try { up1Tick(); } catch { /* the watcher retries */ }
+
+window.up1BridgeHTML = up1BridgeHTML;
+window.up1CaramelHTML = up1CaramelHTML;
