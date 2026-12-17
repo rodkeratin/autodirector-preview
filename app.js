@@ -35784,3 +35784,902 @@ try { llm1Tick(); } catch { /* the watcher retries */ }
 window.LLM1_BRAIN = LLM1_BRAIN;
 window.llm1Live = llm1Live;
 window.llm1BrainHTML = llm1BrainHTML;
+
+
+/* =====================================================================
+   dsn1_ — DESIGNER (Rodrigo's GO 2026-12-17 12:24 EST: "Add into my
+   Ferrari everything that you say and enhance it" — the full UI/UX
+   Designer package from the deep hunt
+   ~/workspace/research_notes/ezbot-uiux-designer-hunt-20261217/).
+   TEST COPY ONLY. $0 spend, zero generations.
+
+   One new Modules tile ("Designer") opens ONE new screen (dsn1)
+   carrying the whole merged system:
+     LAYER 0 (mindset, verified parts of the pasted framework):
+       1. INTENT GATE — 5 questions before any build (who / the job
+          (JTBD line) / success / out of scope / what could confuse),
+          producing a one-paragraph brief card saved on-device
+          (ad_dsn1_briefs). This is EZBot's structured intent — it
+          never wears the borrowed label from the paste (that term,
+          per its own author, means accountable engineering with
+          agents, not intent elicitation).
+       2. The Gulfs diagnosis + corrected research numbers live in
+          the Brain Pack and in every critique.
+     LAYER 1 (machinery):
+       3. SCREENSHOT CRITIQUE — a REQUEST door (see the road note).
+       4. UI RECIPE LOCK — EZBot's REAL design tokens extracted from
+          this build's styles.css (values below were read out of the
+          file, never invented), locked on-device (ad_dsn1_tokens).
+       5. EASY MODE CHECKER — a REAL on-device checker: it measures
+          the live DOM of EZBot's own screens (tap targets, text
+          size, primary-CTA count, computed-style contrast spot
+          checks). It checks EZBot's own screens only, and says so.
+       6. POWER REGISTRY — the DESIGNER power card (ABSORB · TESTING)
+          + the bench catalog (Stitch / frontend-design skill /
+          Figma connector) ride the da1_ Arsenal, GUARDADO pattern.
+
+   THE CRITIQUE ROAD — read this before touching it:
+   The in-app brain road (ez-chat) takes TEXT ONLY — eng1_ proved it
+   ("the frame itself is NOT uploaded — ez-chat takes text"). There
+   is NO in-app road that sends an image to a vision brain today, so
+   this door NEVER fakes an instant in-app vision read. Instead it
+   works exactly like the proven rfh1_ door: the screenshot is
+   downscaled on-device and kept on this device (ad_dsn1_shots); the
+   request queues locally AND, when signed in, posts one alerts row
+   (payload.dsn1_critique = request id; the downscaled image rides
+   the payload when it fits the size cap, so EBai's side receives
+   the actual screenshot) — EBai's side runs the vision critique in
+   the hunt's format and posts it back as an alerts row with
+   payload.dsn1_result = "critique". The panel renders results in
+   the hunt format: 0–4 ship score · the screen's JTBD line · a
+   Gulfs diagnosis · ≤6 issues, each Before / After / Why with the
+   rule CITED · and ONE first fix ("if you fix only one thing, fix
+   this") — the enhancement Rodrigo asked for. The cosmetic gate
+   rides the result: the fix is shown as a photo (mockup) first and
+   nothing deploys from a critique without his approval.
+   Price honesty: the request itself is $0; the vision read on
+   EBai's side costs ≈ $0.01 (estimate, labeled as an estimate on
+   the price chip BEFORE he queues).
+
+   LEGAL LINES (hunt §F): the two banned compliance-claim phrases
+   (named in the hunt report) appear NOWHERE in this block — the
+   honest phrase is "built toward WCAG 2.1 AA". No Mobbin / Refero /
+   v0 wiring.
+   ===================================================================== */
+
+const I18N_DSN1 = {
+en: { dsn1_title: "DESIGNER",
+  dsn1_sub: "Think like a designer before you build. Gate first, critique with citations, lock the style, check the screen.",
+  dsn1_gate_t: "1 · INTENT GATE", dsn1_gate_d: "Five questions before any build. No solutions until the gate is answered — the brief it makes is the spec Rodrigo approves.",
+  dsn1_q1: "Who is this screen for?", dsn1_q1_ph: "e.g. a salon owner, 65, first week on the app",
+  dsn1_q2: "What job does this screen do? (the JTBD line)", dsn1_q2_ph: "When …, the user wants …, so they can …",
+  dsn1_q3: "What does success look like?", dsn1_q3_ph: "e.g. she books her first client in under a minute, no help",
+  dsn1_q4: "What is OUT of scope?", dsn1_q4_ph: "e.g. no payments on this screen, no settings here",
+  dsn1_q5: "What could confuse the person using it?", dsn1_q5_ph: "e.g. two gold buttons — which one is the real one?",
+  dsn1_brief_save: "Save brief", dsn1_brief_saved: "Brief saved on this device.",
+  dsn1_brief_need: "Answer at least questions 1 and 2 — a brief needs a who and a job.",
+  dsn1_briefs_t: "SAVED BRIEFS", dsn1_brief_none: "No briefs yet — the Gate is the first step before any build.",
+  dsn1_brief_for: "For", dsn1_brief_job: "Job", dsn1_brief_success: "Success", dsn1_brief_out: "Out of scope", dsn1_brief_confuse: "Watch out",
+  dsn1_crit_t: "2 · SCREENSHOT CRITIQUE",
+  dsn1_crit_truth: "Honest road: the in-app brain takes text only — it cannot see a photo today. This door saves your screenshot on this device and queues a critique request to EBai's side, where the vision read really runs. The critique lands back here, in the hunt format: score, cited issues, one first fix.",
+  dsn1_crit_pick: "Choose a screenshot", dsn1_crit_none: "No screenshot chosen yet.",
+  dsn1_crit_ready: "Screenshot ready — shrunk on this device and kept here. Queue the request when the job line is set.",
+  dsn1_crit_jtbd: "Job of this screen (JTBD line)", dsn1_crit_jtbd_ph: "When …, the user wants …, so they can …",
+  dsn1_crit_cost: "Vision read ≈ $0.01 (estimate) — it runs on EBai's side when the critique is worked. The request itself is $0, and nothing is charged for a request that never gets worked.",
+  dsn1_crit_send: "Queue critique request", dsn1_crit_queued: "QUEUED",
+  dsn1_crit_queued_d: "Waiting for EBai's side to run the vision read. The critique lands here.",
+  dsn1_crit_sent: "Request sent to EBai.", dsn1_crit_local_only: "Queued on this device only — sign in so the request reaches EBai.",
+  dsn1_crit_signin: "Sign in so the request reaches EBai — until then a request waits on this device.",
+  dsn1_crit_cancel: "Cancel request",
+  dsn1_crit_results: "LATEST CRITIQUES", dsn1_crit_none_yet: "No critique has landed yet — queue the first one.",
+  dsn1_crit_loading: "Loading the latest critiques…", dsn1_crit_results_signin: "Sign in to see the latest critiques.",
+  dsn1_crit_score: "Ship score", dsn1_crit_gulf: "Gulf diagnosis",
+  dsn1_crit_gulf_execution: "Gulf of Execution — the user can't figure out what to do. Fix the path, labels and defaults.",
+  dsn1_crit_gulf_evaluation: "Gulf of Evaluation — the user can't tell if it worked. Fix status, feedback and confirmation.",
+  dsn1_crit_gulf_none: "No single gulf dominates — the issues below are local, not structural.",
+  dsn1_crit_before: "Before", dsn1_crit_after: "After", dsn1_crit_why: "Why", dsn1_crit_rule: "Rule",
+  dsn1_crit_first: "IF YOU FIX ONLY ONE THING, FIX THIS",
+  dsn1_crit_mockup: "Cosmetic gate: the fix is shown as a photo (mockup) first — nothing deploys from a critique without Rodrigo's approval.",
+  dsn1_crit_jobline: "Job of this screen",
+  dsn1_lock_t: "3 · UI RECIPE LOCK",
+  dsn1_lock_d: "EZBot's real design tokens, extracted from this build's own styles.css and locked. Every Designer output is checked against this lock — a value that matches no token gets flagged by name.",
+  dsn1_lock_src: "Source: styles.css of this build — extracted, never invented.",
+  dsn1_lock_colors: "Colors — dark (the default)", dsn1_lock_day: "Colors — day",
+  dsn1_lock_fonts: "Type", dsn1_lock_radii: "Corner radii (px, by use)", dsn1_lock_space: "Spacing scale (px)", dsn1_lock_type: "Type scale (px)",
+  dsn1_check_t: "4 · EASY MODE CHECKER",
+  dsn1_check_d: "Real on-device measurements of EZBot's own screens — the checker reads the live screen; it never guesses from a photo. It checks EZBot's own screens only.",
+  dsn1_check_pick: "Screen to check", dsn1_check_this: "This screen (Designer)",
+  dsn1_check_run: "Check this screen", dsn1_check_walk: "For another screen, the checker walks there, measures it live, and comes back.",
+  dsn1_check_targets: "Tap targets under 44px — FAIL", dsn1_check_hard: "Tap targets under 24px — HARD FAIL",
+  dsn1_check_text: "Text under 16px", dsn1_check_cta: "Primary (gold) CTAs — must be exactly 1",
+  dsn1_check_contrast: "Text contrast under the line — spot-check from computed styles",
+  dsn1_check_na: "not computable", dsn1_check_pass: "PASS", dsn1_check_fail: "FAIL",
+  dsn1_check_score: "Screen score", dsn1_check_of: "of 4",
+  dsn1_check_rule_target: "Rule: design target 48px · EZBot floor 44px = FAIL · WCAG 2.2 minimum 24px = HARD FAIL",
+  dsn1_check_rule_text: "Rule: body text at least 16px (smaller also triggers iOS input zoom)",
+  dsn1_check_rule_cta: "Rule: exactly one primary CTA per screen (Von Restorff — one thing pops)",
+  dsn1_check_rule_contrast: "Rule: contrast 4.5:1 for text · 3:1 for large text (24px+, or 19px+ bold) — built toward WCAG 2.1 AA",
+  dsn1_check_nodata: "Nothing measurable rendered on that screen — no data is not a pass, so no score was saved.",
+  dsn1_check_history: "Score history — watch screens improve", dsn1_check_history_none: "No checks saved yet — run the first one.",
+  dsn1_pack_t: "5 · DESIGNER BRAIN PACK",
+  dsn1_pack_d: "The brain the Designer thinks with: Rodrigo's taste laws + the runnable rubric. Loaded whenever a design question comes.",
+  dsn1_pack_taste_t: "RODRIGO'S TASTE LAWS",
+  dsn1_pack_taste: "Mobile-fit first — the phone is the home|Easy Mode: a 10-year-old and a 65-year-old can use it|High-class look: cool → warm grades, silver to bronze|Cosmetic change = photo/mockup FIRST — Rodrigo approves before anything deploys|Change only the named element|EN / ES / PT — every string, every screen|Voice-first|Free first — the cost shows before any paid step",
+  dsn1_pack_nielsen_t: "NIELSEN — THE 9 SCREENSHOT CHECKS",
+  dsn1_pack_nielsen: "Status visible: a working state shows progress, a finished action shows confirmation|Real-world words: no codes, no jargon; ES/PT views fully translated|Escape: Back / Cancel / ✕ / Undo always visible|Consistency: one action = one label, one icon, one style|Error prevention: Delete / Spend / Send always confirm first|Recognition over recall: never make the user remember a value from another screen|Minimalism: exactly ONE element with primary-button weight|Errors speak plainly: cause + next action, never a bare code|Help reachable from every complex screen",
+  dsn1_pack_wcag_t: "THE NUMBERS — BUILT TOWARD WCAG 2.1 AA",
+  dsn1_pack_wcag: "Tap targets: design at 48px|Under 44px = FAIL|Under 24px = HARD FAIL (the WCAG 2.2 minimum is 24×24)|Text contrast 4.5:1|Large text contrast 3:1 (24px+, or 19px+ bold)|Body text at least 16px|Exactly one primary CTA per screen|The primary action lives in the bottom thumb zone|Nothing essential carried by color alone|Built toward WCAG 2.1 AA — a standard we test against, never a compliance claim",
+  dsn1_pack_laws_t: "8 LAWS OF UX",
+  dsn1_pack_laws: "Fitts — big targets near the thumb; small or far means slow and missed|Hick — more than 5–7 competing choices with no highlighted default freezes people|Jakob — back, search, tabs and mic where iOS/Android users already expect them|Miller — group in chunks; an ungrouped list over 9 items drowns the eye|Doherty — every tap needs a designed feedback state (pressed / loading / skeleton); timing is measured live, never judged from a photo|Tesler — the system does the work; never make the user re-type what the app already knows|Von Restorff — exactly one thing pops: the primary CTA; never emphasis by color alone|Peak-End — every flow ends on a success state, never a blank or dead screen",
+  dsn1_pack_gestalt_t: "GESTALT — THE 4 THAT CATCH BUGS",
+  dsn1_pack_gestalt: "Proximity — a label must sit closer to its own field than to any other|Similarity — same function, same look; a label styled like a button is a bug|Common Region — everything inside a card belongs to one task|Prägnanz — an icon that needs explaining fails",
+  dsn1_pack_numbers_t: "RESEARCH NUMBERS — CORRECTED",
+  dsn1_pack_numbers: "5 users find ≈85% of a screen's usability problems per test round (Nielsen & Landauer) — test 5, fix, retest|~12 interviews per customer segment reach theme saturation (Guest, Bunce & Johnson, 2006)|For buying behavior, interview recent switchers (last 30–90 days) and map the Four Forces: Push · Pull · Anxiety · Habit (Moesta)",
+  dsn1_pack_gulfs_t: "THE GULFS — NAME THE DISEASE FIRST (Hutchins, Hollan & Norman, 1986)",
+  dsn1_pack_gulfs: "Gulf of Execution — the user can't figure out what to do → fix the path, the labels, the defaults|Gulf of Evaluation — the user can't tell if it worked → fix status, feedback, confirmation",
+  dsn1_reg_t: "DESIGNER — POWER REGISTRY",
+  dsn1_reg_d: "The designer brain, absorbed into the Ferrari: gate, cited critique, recipe lock, checker. Mockup first, always — nothing deploys from the Designer without Rodrigo's tap.",
+  dsn1_power_t: "DESIGNER", dsn1_testing: "ABSORB · TESTING",
+  dsn1_power_d: "Intent Gate → Screenshot Critique (cited, mockup-first) → UI Recipe Lock → Easy Mode Checker → the Brain Pack rubric. Built in this test copy; the real app gets it only on Rodrigo's word.",
+  dsn1_open: "Open Designer",
+  dsn1_bench_t: "DESIGN BENCH — CATALOG",
+  dsn1_bench_d: "Outside benches the Designer can call on. Catalog cards only — waking one happens on its own site, never from inside the app.",
+  dsn1_stitch_d: "Google Stitch — describe a screen, get a UI and a prototype (exports to Figma). Free: no paid plan exists; about 400 credits a day per account (RESEARCH). Runs outside the app.",
+  dsn1_fd_d: "Anthropic frontend-design skill — a free skill file that teaches an AI builder design taste for new screens. Free file (Apache-2.0 example skills).",
+  dsn1_figma_d: "Figma connector — EXISTS in Muse, NOT CONNECTED. One OAuth tap by Rodrigo (in Muse, never inside this app) unlocks reading a Figma file — design context, screenshots and tokens — and building matching screens under the Recipe Lock.",
+  dsn1_notconn: "NOT CONNECTED", dsn1_free: "FREE" },
+es: { dsn1_title: "DISEÑADOR",
+  dsn1_sub: "Piensa como un diseñador antes de construir. Primero la puerta, crítica con citas, estilo bloqueado, pantalla revisada.",
+  dsn1_gate_t: "1 · PUERTA DE INTENCIÓN", dsn1_gate_d: "Cinco preguntas antes de construir cualquier cosa. Sin soluciones hasta responder la puerta — el resumen que crea es la especificación que Rodrigo aprueba.",
+  dsn1_q1: "¿Para quién es esta pantalla?", dsn1_q1_ph: "ej. una dueña de salón, 65 años, primera semana en la app",
+  dsn1_q2: "¿Qué trabajo hace esta pantalla? (la línea JTBD)", dsn1_q2_ph: "Cuando …, la usuaria quiere …, para poder …",
+  dsn1_q3: "¿Cómo se ve el éxito?", dsn1_q3_ph: "ej. reserva su primer cliente en menos de un minuto, sin ayuda",
+  dsn1_q4: "¿Qué queda FUERA de alcance?", dsn1_q4_ph: "ej. sin pagos en esta pantalla, sin ajustes aquí",
+  dsn1_q5: "¿Qué podría confundir a quien la usa?", dsn1_q5_ph: "ej. dos botones dorados — ¿cuál es el de verdad?",
+  dsn1_brief_save: "Guardar resumen", dsn1_brief_saved: "Resumen guardado en este dispositivo.",
+  dsn1_brief_need: "Responde al menos las preguntas 1 y 2 — un resumen necesita un quién y un trabajo.",
+  dsn1_briefs_t: "RESÚMENES GUARDADOS", dsn1_brief_none: "Aún no hay resúmenes — la Puerta es el primer paso antes de construir.",
+  dsn1_brief_for: "Para", dsn1_brief_job: "Trabajo", dsn1_brief_success: "Éxito", dsn1_brief_out: "Fuera de alcance", dsn1_brief_confuse: "Cuidado",
+  dsn1_crit_t: "2 · CRÍTICA DE CAPTURA",
+  dsn1_crit_truth: "Ruta honesta: el cerebro dentro de la app solo toma texto — hoy no puede ver una foto. Esta puerta guarda tu captura en este dispositivo y pone en cola un pedido de crítica hacia el lado de EBai, donde la lectura visual sí corre. La crítica llega de vuelta aquí, en el formato de la cacería: puntaje, problemas citados, un primer arreglo.",
+  dsn1_crit_pick: "Elegir una captura", dsn1_crit_none: "Aún no elegiste ninguna captura.",
+  dsn1_crit_ready: "Captura lista — reducida en este dispositivo y guardada aquí. Pon el pedido en cola cuando la línea de trabajo esté puesta.",
+  dsn1_crit_jtbd: "Trabajo de esta pantalla (línea JTBD)", dsn1_crit_jtbd_ph: "Cuando …, la usuaria quiere …, para poder …",
+  dsn1_crit_cost: "Lectura visual ≈ $0.01 (estimado) — corre del lado de EBai cuando la crítica se trabaja. El pedido en sí es $0, y nada se cobra por un pedido que nunca se trabaja.",
+  dsn1_crit_send: "Poner crítica en cola", dsn1_crit_queued: "EN COLA",
+  dsn1_crit_queued_d: "Esperando a que el lado de EBai corra la lectura visual. La crítica llega aquí.",
+  dsn1_crit_sent: "Pedido enviado a EBai.", dsn1_crit_local_only: "En cola solo en este dispositivo — inicia sesión para que el pedido llegue a EBai.",
+  dsn1_crit_signin: "Inicia sesión para que el pedido llegue a EBai — hasta entonces el pedido espera en este dispositivo.",
+  dsn1_crit_cancel: "Cancelar pedido",
+  dsn1_crit_results: "ÚLTIMAS CRÍTICAS", dsn1_crit_none_yet: "Aún no ha llegado ninguna crítica — pon la primera en cola.",
+  dsn1_crit_loading: "Cargando las últimas críticas…", dsn1_crit_results_signin: "Inicia sesión para ver las últimas críticas.",
+  dsn1_crit_score: "Puntaje de salida", dsn1_crit_gulf: "Diagnóstico de golfo",
+  dsn1_crit_gulf_execution: "Golfo de Ejecución — la usuaria no logra descubrir qué hacer. Arregla el camino, las etiquetas y los valores por defecto.",
+  dsn1_crit_gulf_evaluation: "Golfo de Evaluación — la usuaria no logra saber si funcionó. Arregla el estado, la respuesta visual y la confirmación.",
+  dsn1_crit_gulf_none: "Ningún golfo domina — los problemas de abajo son locales, no estructurales.",
+  dsn1_crit_before: "Antes", dsn1_crit_after: "Después", dsn1_crit_why: "Por qué", dsn1_crit_rule: "Regla",
+  dsn1_crit_first: "SI SOLO ARREGLAS UNA COSA, ARREGLA ESTA",
+  dsn1_crit_mockup: "Puerta cosmética: el arreglo se muestra primero como foto (mockup) — nada se despliega desde una crítica sin la aprobación de Rodrigo.",
+  dsn1_crit_jobline: "Trabajo de esta pantalla",
+  dsn1_lock_t: "3 · BLOQUEO DE RECETA UI",
+  dsn1_lock_d: "Los tokens de diseño reales de EZBot, extraídos del styles.css de esta misma versión y bloqueados. Cada salida del Diseñador se revisa contra este bloqueo — un valor que no coincide con ningún token se marca por nombre.",
+  dsn1_lock_src: "Fuente: styles.css de esta versión — extraído, nunca inventado.",
+  dsn1_lock_colors: "Colores — oscuro (el predeterminado)", dsn1_lock_day: "Colores — día",
+  dsn1_lock_fonts: "Tipografía", dsn1_lock_radii: "Radios de esquina (px, por uso)", dsn1_lock_space: "Escala de espaciado (px)", dsn1_lock_type: "Escala tipográfica (px)",
+  dsn1_check_t: "4 · REVISOR DE MODO FÁCIL",
+  dsn1_check_d: "Mediciones reales en el dispositivo de las propias pantallas de EZBot — el revisor lee la pantalla en vivo; nunca adivina desde una foto. Revisa solo las pantallas de EZBot.",
+  dsn1_check_pick: "Pantalla a revisar", dsn1_check_this: "Esta pantalla (Diseñador)",
+  dsn1_check_run: "Revisar esta pantalla", dsn1_check_walk: "Para otra pantalla, el revisor camina hasta ella, la mide en vivo y regresa.",
+  dsn1_check_targets: "Objetivos táctiles bajo 44px — FALLO", dsn1_check_hard: "Objetivos táctiles bajo 24px — FALLO GRAVE",
+  dsn1_check_text: "Texto bajo 16px", dsn1_check_cta: "CTA primarios (dorados) — debe ser exactamente 1",
+  dsn1_check_contrast: "Contraste de texto bajo la línea — revisión puntual desde estilos computados",
+  dsn1_check_na: "no computable", dsn1_check_pass: "PASA", dsn1_check_fail: "FALLA",
+  dsn1_check_score: "Puntaje de la pantalla", dsn1_check_of: "de 4",
+  dsn1_check_rule_target: "Regla: objetivo de diseño 48px · piso de EZBot 44px = FALLO · mínimo WCAG 2.2 de 24px = FALLO GRAVE",
+  dsn1_check_rule_text: "Regla: texto del cuerpo de al menos 16px (menor también activa el zoom de entrada en iOS)",
+  dsn1_check_rule_cta: "Regla: exactamente un CTA primario por pantalla (Von Restorff — una sola cosa resalta)",
+  dsn1_check_rule_contrast: "Regla: contraste 4.5:1 para texto · 3:1 para texto grande (24px+, o 19px+ en negrita) — construido hacia WCAG 2.1 AA",
+  dsn1_check_nodata: "Nada medible se renderizó en esa pantalla — sin datos no es un pase, así que no se guardó puntaje.",
+  dsn1_check_history: "Historial de puntajes — mira cómo mejoran las pantallas", dsn1_check_history_none: "Aún no hay revisiones guardadas — corre la primera.",
+  dsn1_pack_t: "5 · PAQUETE CEREBRAL DEL DISEÑADOR",
+  dsn1_pack_d: "El cerebro con el que piensa el Diseñador: las leyes de gusto de Rodrigo + la rúbrica ejecutable. Se carga cada vez que llega una pregunta de diseño.",
+  dsn1_pack_taste_t: "LEYES DE GUSTO DE RODRIGO",
+  dsn1_pack_taste: "Primero el teléfono — el móvil es la casa|Modo Fácil: lo usa un niño de 10 años y un adulto de 65|Aspecto de clase alta: grados fríos → cálidos, plata a bronce|Cambio cosmético = foto/mockup PRIMERO — Rodrigo aprueba antes de desplegar|Cambiar solo el elemento nombrado|EN / ES / PT — cada texto, cada pantalla|Primero la voz|Primero lo gratis — el costo se muestra antes de cualquier paso pago",
+  dsn1_pack_nielsen_t: "NIELSEN — LAS 9 REVISIONES DE CAPTURA",
+  dsn1_pack_nielsen: "Estado visible: un estado de trabajo muestra progreso, una acción terminada muestra confirmación|Palabras del mundo real: sin códigos, sin jerga; las vistas ES/PT totalmente traducidas|Escape: Atrás / Cancelar / ✕ / Deshacer siempre visible|Consistencia: una acción = una etiqueta, un ícono, un estilo|Prevención de errores: Borrar / Gastar / Enviar siempre confirman primero|Reconocimiento sobre memoria: nunca hagas que la usuaria recuerde un valor de otra pantalla|Minimalismo: exactamente UN elemento con peso de botón primario|Los errores hablan claro: causa + siguiente acción, nunca un código pelado|Ayuda alcanzable desde cada pantalla compleja",
+  dsn1_pack_wcag_t: "LOS NÚMEROS — CONSTRUIDO HACIA WCAG 2.1 AA",
+  dsn1_pack_wcag: "Objetivos táctiles: diseñar a 48px|Bajo 44px = FALLO|Bajo 24px = FALLO GRAVE (el mínimo WCAG 2.2 es 24×24)|Contraste de texto 4.5:1|Contraste de texto grande 3:1 (24px+, o 19px+ en negrita)|Texto del cuerpo de al menos 16px|Exactamente un CTA primario por pantalla|La acción primaria vive en la zona del pulgar, abajo|Nada esencial llevado solo por el color|Construido hacia WCAG 2.1 AA — un estándar contra el que probamos, nunca una afirmación de cumplimiento",
+  dsn1_pack_laws_t: "8 LEYES DE UX",
+  dsn1_pack_laws: "Fitts — objetivos grandes cerca del pulgar; pequeño o lejos significa lento y errado|Hick — más de 5–7 opciones compitiendo sin un predeterminado resaltado congela a la gente|Jakob — atrás, búsqueda, pestañas y micrófono donde las usuarias de iOS/Android ya los esperan|Miller — agrupa en bloques; una lista sin agrupar de más de 9 elementos ahoga la vista|Doherty — cada toque necesita un estado de respuesta diseñado (presionado / cargando / esqueleto); el tiempo se mide en vivo, nunca se juzga desde una foto|Tesler — el sistema hace el trabajo; nunca hagas que la usuaria reescriba lo que la app ya sabe|Von Restorff — exactamente una cosa resalta: el CTA primario; nunca énfasis solo por color|Peak-End — cada flujo termina en un estado de éxito, nunca en una pantalla en blanco o muerta",
+  dsn1_pack_gestalt_t: "GESTALT — LAS 4 QUE ATRAPAN ERRORES",
+  dsn1_pack_gestalt: "Proximidad — una etiqueta debe estar más cerca de su propio campo que de cualquier otro|Similitud — misma función, mismo aspecto; una etiqueta con estilo de botón es un error|Región Común — todo dentro de una tarjeta pertenece a una tarea|Prägnanz — un ícono que necesita explicación, falla",
+  dsn1_pack_numbers_t: "NÚMEROS DE INVESTIGACIÓN — CORREGIDOS",
+  dsn1_pack_numbers: "5 usuarias encuentran ≈85% de los problemas de usabilidad de una pantalla por ronda de prueba (Nielsen & Landauer) — prueba con 5, arregla, vuelve a probar|~12 entrevistas por segmento de clientas alcanzan la saturación de temas (Guest, Bunce & Johnson, 2006)|Para el comportamiento de compra, entrevista a quienes cambiaron hace poco (últimos 30–90 días) y mapea las Cuatro Fuerzas: Empuje · Atracción · Ansiedad · Hábito (Moesta)",
+  dsn1_pack_gulfs_t: "LOS GOLFOS — NOMBRA LA ENFERMEDAD PRIMERO (Hutchins, Hollan & Norman, 1986)",
+  dsn1_pack_gulfs: "Golfo de Ejecución — la usuaria no logra descubrir qué hacer → arregla el camino, las etiquetas, los valores por defecto|Golfo de Evaluación — la usuaria no logra saber si funcionó → arregla el estado, la respuesta visual, la confirmación",
+  dsn1_reg_t: "DISEÑADOR — REGISTRO DE PODER",
+  dsn1_reg_d: "El cerebro diseñador, absorbido en la Ferrari: puerta, crítica citada, bloqueo de receta, revisor. Mockup primero, siempre — nada se despliega desde el Diseñador sin el toque de Rodrigo.",
+  dsn1_power_t: "DISEÑADOR", dsn1_testing: "ABSORB · EN PRUEBA",
+  dsn1_power_d: "Puerta de Intención → Crítica de Captura (citada, mockup primero) → Bloqueo de Receta UI → Revisor de Modo Fácil → la rúbrica del Paquete Cerebral. Construido en esta copia de prueba; la app real lo recibe solo con la palabra de Rodrigo.",
+  dsn1_open: "Abrir Diseñador",
+  dsn1_bench_t: "BANCO DE DISEÑO — CATÁLOGO",
+  dsn1_bench_d: "Bancos externos a los que el Diseñador puede recurrir. Solo tarjetas de catálogo — despertar uno pasa en su propio sitio, nunca desde dentro de la app.",
+  dsn1_stitch_d: "Google Stitch — describe una pantalla y obtén una UI y un prototipo (exporta a Figma). Gratis: no existe plan pago; unas 400 créditos al día por cuenta (INVESTIGACIÓN). Corre fuera de la app.",
+  dsn1_fd_d: "Skill frontend-design de Anthropic — un archivo de skill gratis que enseña gusto de diseño a un constructor de IA para pantallas nuevas. Archivo gratis (skills de ejemplo Apache-2.0).",
+  dsn1_figma_d: "Conector Figma — EXISTE en Muse, NO CONECTADO. Un toque OAuth de Rodrigo (en Muse, nunca dentro de esta app) desbloquea leer un archivo Figma — contexto de diseño, capturas y tokens — y construir pantallas que coincidan bajo el Bloqueo de Receta.",
+  dsn1_notconn: "NO CONECTADO", dsn1_free: "GRATIS" },
+pt: { dsn1_title: "DESIGNER",
+  dsn1_sub: "Pense como um designer antes de construir. Primeiro a porta, crítica com citações, estilo travado, tela conferida.",
+  dsn1_gate_t: "1 · PORTA DE INTENÇÃO", dsn1_gate_d: "Cinco perguntas antes de construir qualquer coisa. Sem soluções até a porta ser respondida — o resumo que ela cria é a especificação que o Rodrigo aprova.",
+  dsn1_q1: "Para quem é esta tela?", dsn1_q1_ph: "ex.: uma dona de salão, 65 anos, primeira semana no app",
+  dsn1_q2: "Que trabalho esta tela faz? (a linha JTBD)", dsn1_q2_ph: "Quando …, a usuária quer …, para poder …",
+  dsn1_q3: "Como é o sucesso?", dsn1_q3_ph: "ex.: ela agenda o primeiro cliente em menos de um minuto, sem ajuda",
+  dsn1_q4: "O que fica FORA de escopo?", dsn1_q4_ph: "ex.: sem pagamentos nesta tela, sem configurações aqui",
+  dsn1_q5: "O que pode confundir quem usa?", dsn1_q5_ph: "ex.: dois botões dourados — qual é o de verdade?",
+  dsn1_brief_save: "Salvar resumo", dsn1_brief_saved: "Resumo salvo neste aparelho.",
+  dsn1_brief_need: "Responda pelo menos as perguntas 1 e 2 — um resumo precisa de um quem e um trabalho.",
+  dsn1_briefs_t: "RESUMOS SALVOS", dsn1_brief_none: "Nenhum resumo ainda — a Porta é o primeiro passo antes de construir.",
+  dsn1_brief_for: "Para", dsn1_brief_job: "Trabalho", dsn1_brief_success: "Sucesso", dsn1_brief_out: "Fora de escopo", dsn1_brief_confuse: "Cuidado",
+  dsn1_crit_t: "2 · CRÍTICA DE CAPTURA",
+  dsn1_crit_truth: "Rota honesta: o cérebro dentro do app só recebe texto — hoje ele não consegue ver uma foto. Esta porta salva a sua captura neste aparelho e enfileira um pedido de crítica para o lado do EBai, onde a leitura visual roda de verdade. A crítica volta para cá, no formato da caçada: nota, problemas citados, um primeiro conserto.",
+  dsn1_crit_pick: "Escolher uma captura", dsn1_crit_none: "Nenhuma captura escolhida ainda.",
+  dsn1_crit_ready: "Captura pronta — reduzida neste aparelho e guardada aqui. Enfileire o pedido quando a linha de trabalho estiver definida.",
+  dsn1_crit_jtbd: "Trabalho desta tela (linha JTBD)", dsn1_crit_jtbd_ph: "Quando …, a usuária quer …, para poder …",
+  dsn1_crit_cost: "Leitura visual ≈ $0.01 (estimativa) — roda do lado do EBai quando a crítica é trabalhada. O pedido em si é $0, e nada é cobrado por um pedido que nunca é trabalhado.",
+  dsn1_crit_send: "Enfileirar pedido de crítica", dsn1_crit_queued: "NA FILA",
+  dsn1_crit_queued_d: "Esperando o lado do EBai rodar a leitura visual. A crítica chega aqui.",
+  dsn1_crit_sent: "Pedido enviado ao EBai.", dsn1_crit_local_only: "Na fila só neste aparelho — entre na conta para o pedido chegar ao EBai.",
+  dsn1_crit_signin: "Entre na conta para o pedido chegar ao EBai — até lá o pedido espera neste aparelho.",
+  dsn1_crit_cancel: "Cancelar pedido",
+  dsn1_crit_results: "ÚLTIMAS CRÍTICAS", dsn1_crit_none_yet: "Nenhuma crítica chegou ainda — enfileire a primeira.",
+  dsn1_crit_loading: "Carregando as últimas críticas…", dsn1_crit_results_signin: "Entre na conta para ver as últimas críticas.",
+  dsn1_crit_score: "Nota de envio", dsn1_crit_gulf: "Diagnóstico de golfo",
+  dsn1_crit_gulf_execution: "Golfo de Execução — a usuária não consegue descobrir o que fazer. Conserte o caminho, os rótulos e os padrões.",
+  dsn1_crit_gulf_evaluation: "Golfo de Avaliação — a usuária não consegue saber se funcionou. Conserte o estado, o retorno visual e a confirmação.",
+  dsn1_crit_gulf_none: "Nenhum golfo domina — os problemas abaixo são locais, não estruturais.",
+  dsn1_crit_before: "Antes", dsn1_crit_after: "Depois", dsn1_crit_why: "Por quê", dsn1_crit_rule: "Regra",
+  dsn1_crit_first: "SE CONSERTAR SÓ UMA COISA, CONSERTE ESTA",
+  dsn1_crit_mockup: "Porta cosmética: o conserto é mostrado primeiro como foto (mockup) — nada é implantado a partir de uma crítica sem a aprovação do Rodrigo.",
+  dsn1_crit_jobline: "Trabalho desta tela",
+  dsn1_lock_t: "3 · TRAVA DE RECEITA UI",
+  dsn1_lock_d: "Os tokens de design reais do EZBot, extraídos do styles.css desta própria versão e travados. Cada saída do Designer é conferida contra esta trava — um valor que não bate com nenhum token é marcado pelo nome.",
+  dsn1_lock_src: "Fonte: styles.css desta versão — extraído, nunca inventado.",
+  dsn1_lock_colors: "Cores — escuro (o padrão)", dsn1_lock_day: "Cores — dia",
+  dsn1_lock_fonts: "Tipografia", dsn1_lock_radii: "Raios de canto (px, por uso)", dsn1_lock_space: "Escala de espaçamento (px)", dsn1_lock_type: "Escala tipográfica (px)",
+  dsn1_check_t: "4 · CONFERENTE DO MODO FÁCIL",
+  dsn1_check_d: "Medições reais no aparelho das próprias telas do EZBot — o conferente lê a tela ao vivo; nunca chuta a partir de uma foto. Confere só as telas do EZBot.",
+  dsn1_check_pick: "Tela para conferir", dsn1_check_this: "Esta tela (Designer)",
+  dsn1_check_run: "Conferir esta tela", dsn1_check_walk: "Para outra tela, o conferente caminha até ela, mede ao vivo e volta.",
+  dsn1_check_targets: "Alvos de toque abaixo de 44px — FALHA", dsn1_check_hard: "Alvos de toque abaixo de 24px — FALHA GRAVE",
+  dsn1_check_text: "Texto abaixo de 16px", dsn1_check_cta: "CTAs primários (dourados) — deve ser exatamente 1",
+  dsn1_check_contrast: "Contraste de texto abaixo da linha — conferência pontual a partir dos estilos computados",
+  dsn1_check_na: "não computável", dsn1_check_pass: "PASSA", dsn1_check_fail: "FALHA",
+  dsn1_check_score: "Nota da tela", dsn1_check_of: "de 4",
+  dsn1_check_rule_target: "Regra: alvo de design 48px · piso do EZBot 44px = FALHA · mínimo WCAG 2.2 de 24px = FALHA GRAVE",
+  dsn1_check_rule_text: "Regra: texto do corpo de pelo menos 16px (menor também dispara o zoom de entrada no iOS)",
+  dsn1_check_rule_cta: "Regra: exatamente um CTA primário por tela (Von Restorff — uma coisa só se destaca)",
+  dsn1_check_rule_contrast: "Regra: contraste 4.5:1 para texto · 3:1 para texto grande (24px+, ou 19px+ em negrito) — construído em direção ao WCAG 2.1 AA",
+  dsn1_check_nodata: "Nada mensurável foi renderizado naquela tela — sem dados não é um passe, então nenhuma nota foi salva.",
+  dsn1_check_history: "Histórico de notas — veja as telas melhorarem", dsn1_check_history_none: "Nenhuma conferência salva ainda — rode a primeira.",
+  dsn1_pack_t: "5 · PACOTE CEREBRAL DO DESIGNER",
+  dsn1_pack_d: "O cérebro com que o Designer pensa: as leis de gosto do Rodrigo + a rubrica executável. Carregado sempre que chega uma pergunta de design.",
+  dsn1_pack_taste_t: "LEIS DE GOSTO DO RODRIGO",
+  dsn1_pack_taste: "Primeiro o celular — o telefone é a casa|Modo Fácil: uma criança de 10 anos e um adulto de 65 conseguem usar|Visual de classe alta: tons frios → quentes, prata ao bronze|Mudança cosmética = foto/mockup PRIMEIRO — Rodrigo aprova antes de implantar|Mudar só o elemento nomeado|EN / ES / PT — cada texto, cada tela|Primeiro a voz|Primeiro o grátis — o custo aparece antes de qualquer passo pago",
+  dsn1_pack_nielsen_t: "NIELSEN — AS 9 CONFERÊNCIAS DE CAPTURA",
+  dsn1_pack_nielsen: "Estado visível: um estado de trabalho mostra progresso, uma ação terminada mostra confirmação|Palavras do mundo real: sem códigos, sem jargão; telas ES/PT totalmente traduzidas|Escape: Voltar / Cancelar / ✕ / Desfazer sempre visível|Consistência: uma ação = um rótulo, um ícone, um estilo|Prevenção de erros: Apagar / Gastar / Enviar sempre confirmam antes|Reconhecimento em vez de memória: nunca faça a usuária lembrar um valor de outra tela|Minimalismo: exatamente UM elemento com peso de botão primário|Erros falam claro: causa + próxima ação, nunca um código seco|Ajuda alcançável de toda tela complexa",
+  dsn1_pack_wcag_t: "OS NÚMEROS — CONSTRUÍDO EM DIREÇÃO AO WCAG 2.1 AA",
+  dsn1_pack_wcag: "Alvos de toque: desenhar a 48px|Abaixo de 44px = FALHA|Abaixo de 24px = FALHA GRAVE (o mínimo do WCAG 2.2 é 24×24)|Contraste de texto 4.5:1|Contraste de texto grande 3:1 (24px+, ou 19px+ em negrito)|Texto do corpo de pelo menos 16px|Exatamente um CTA primário por tela|A ação primária mora na zona do polegar, embaixo|Nada essencial carregado só pela cor|Construído em direção ao WCAG 2.1 AA — um padrão contra o qual testamos, nunca uma afirmação de conformidade",
+  dsn1_pack_laws_t: "8 LEIS DE UX",
+  dsn1_pack_laws: "Fitts — alvos grandes perto do polegar; pequeno ou longe significa lento e errado|Hick — mais de 5–7 opções competindo sem um padrão destacado congela as pessoas|Jakob — voltar, busca, abas e microfone onde as usuárias de iOS/Android já esperam|Miller — agrupe em blocos; uma lista sem grupos com mais de 9 itens afoga o olho|Doherty — cada toque precisa de um estado de retorno desenhado (pressionado / carregando / esqueleto); o tempo se mede ao vivo, nunca se julga por uma foto|Tesler — o sistema faz o trabalho; nunca faça a usuária redigitar o que o app já sabe|Von Restorff — exatamente uma coisa se destaca: o CTA primário; nunca ênfase só pela cor|Peak-End — cada fluxo termina num estado de sucesso, nunca numa tela em branco ou morta",
+  dsn1_pack_gestalt_t: "GESTALT — AS 4 QUE PEGAM ERROS",
+  dsn1_pack_gestalt: "Proximidade — um rótulo deve ficar mais perto do seu próprio campo do que de qualquer outro|Similaridade — mesma função, mesmo visual; um rótulo com estilo de botão é um erro|Região Comum — tudo dentro de um cartão pertence a uma tarefa|Prägnanz — um ícone que precisa de explicação, falha",
+  dsn1_pack_numbers_t: "NÚMEROS DE PESQUISA — CORRIGIDOS",
+  dsn1_pack_numbers: "5 usuárias encontram ≈85% dos problemas de usabilidade de uma tela por rodada de teste (Nielsen & Landauer) — teste com 5, conserte, teste de novo|~12 entrevistas por segmento de clientes alcançam a saturação de temas (Guest, Bunce & Johnson, 2006)|Para comportamento de compra, entreviste quem trocou recentemente (últimos 30–90 dias) e mapeie as Quatro Forças: Empurrão · Atração · Ansiedade · Hábito (Moesta)",
+  dsn1_pack_gulfs_t: "OS GOLFOS — NOMEIE A DOENÇA PRIMEIRO (Hutchins, Hollan & Norman, 1986)",
+  dsn1_pack_gulfs: "Golfo de Execução — a usuária não consegue descobrir o que fazer → conserte o caminho, os rótulos, os padrões|Golfo de Avaliação — a usuária não consegue saber se funcionou → conserte o estado, o retorno visual, a confirmação",
+  dsn1_reg_t: "DESIGNER — REGISTRO DE PODER",
+  dsn1_reg_d: "O cérebro designer, absorvido na Ferrari: porta, crítica citada, trava de receita, conferente. Mockup primeiro, sempre — nada é implantado a partir do Designer sem o toque do Rodrigo.",
+  dsn1_power_t: "DESIGNER", dsn1_testing: "ABSORB · EM TESTE",
+  dsn1_power_d: "Porta de Intenção → Crítica de Captura (citada, mockup primeiro) → Trava de Receita UI → Conferente do Modo Fácil → a rubrica do Pacote Cerebral. Construído nesta cópia de teste; o app real só recebe com a palavra do Rodrigo.",
+  dsn1_open: "Abrir Designer",
+  dsn1_bench_t: "BANCO DE DESIGN — CATÁLOGO",
+  dsn1_bench_d: "Bancos externos que o Designer pode chamar. Só cartões de catálogo — acordar um deles acontece no próprio site, nunca de dentro do app.",
+  dsn1_stitch_d: "Google Stitch — descreva uma tela e receba uma UI e um protótipo (exporta para o Figma). Grátis: não existe plano pago; cerca de 400 créditos por dia por conta (PESQUISA). Roda fora do app.",
+  dsn1_fd_d: "Skill frontend-design da Anthropic — um arquivo de skill grátis que ensina gosto de design a um construtor de IA para telas novas. Arquivo grátis (skills de exemplo Apache-2.0).",
+  dsn1_figma_d: "Conector Figma — EXISTE no Muse, NÃO CONECTADO. Um toque OAuth do Rodrigo (no Muse, nunca dentro deste app) libera ler um arquivo Figma — contexto de design, capturas e tokens — e construir telas iguais sob a Trava de Receita.",
+  dsn1_notconn: "NÃO CONECTADO", dsn1_free: "GRÁTIS" },
+};
+for (const L of Object.keys(I18N_DSN1)) { if (I18N[L]) Object.assign(I18N[L], I18N_DSN1[L]); }
+
+
+/* ----- UI RECIPE LOCK: the real tokens, read out of styles.css -----
+   Every value below was extracted from THIS build's styles.css on
+   2026-12-17 (the :root dark block, the [data-theme="day"] block,
+   the body/h1 font rules, and frequency counts of border-radius /
+   gap / padding / font-size across the file). Nothing is invented:
+   change styles.css and this lock must be re-extracted. */
+const DSN1_TOKENS = {
+  source: "styles.css (this build), extracted 2026-12-17",
+  fonts: {
+    body: "'Space Grotesk', system-ui, -apple-system, sans-serif",
+    headings: "'Syne', sans-serif",
+    mono: "'JetBrains Mono', monospace",
+  },
+  colorsDark: {
+    "--bg": "#000", "--text": "#f4f7fb", "--muted": "#98a2b1",
+    "--gold": "#aeb9c8", "--gold-text": "#e9eff7",
+    "--accent": "#35c4ff", "--accent-hi": "#8fe3ff", "--accent-deep": "#35c4ff", "--accent-text": "#5fd3ff",
+    "--accent-glow": "rgba(53,196,255,.45)", "--border": "rgba(196,208,224,.22)",
+    "--danger": "#ff6b6b", "--rec": "#ff3b30", "--ok": "#4ade80",
+    "--cta-text": "#0a0d11", "--cta-dim": "#79838f",
+    "--feed-bg": "#04060a", "--feed-text": "#e9f5ff", "--feed-muted": "#8b93a7",
+  },
+  colorsDay: {
+    "--bg": "#dde2e9", "--text": "#12151a", "--muted": "#68727f",
+    "--gold": "#8b96a4", "--gold-text": "#39434f",
+    "--accent": "#1fb6ff", "--accent-hi": "#7fdcff", "--accent-deep": "#0a7ab5", "--accent-text": "#0878ad",
+    "--accent-glow": "rgba(31,182,255,.38)", "--border": "rgba(105,118,135,.38)",
+    "--danger": "#c62f24", "--rec": "#ff3b30", "--ok": "#1d7a3d",
+    "--cta-text": "#0a0d11", "--cta-dim": "#79838f",
+  },
+  radii: [6, 8, 9, 10, 12, 14, 16, 18, 20, 99, 999],
+  spacing: [2, 4, 6, 8, 10, 12, 14, 16],
+  typeScale: [10, 11, 11.5, 12, 12.5, 13, 13.5, 14, 14.5, 15, 16, 17, 19],
+};
+const DSN1_TOKEN_KEY = "ad_dsn1_tokens";
+const DSN1_BRIEF_KEY = "ad_dsn1_briefs";
+const DSN1_SHOT_KEY = "ad_dsn1_shots";
+const DSN1_REQ_KEY = "ad_dsn1_requests";
+const DSN1_CHECK_KEY = "ad_dsn1_checks";
+function dsn1Store(key, fb) { try { const v = JSON.parse(localStorage.getItem(key) || "null"); return v == null ? fb : v; } catch { return fb; } }
+function dsn1Save(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* private mode / quota — the feature degrades, never crashes */ } }
+function dsn1Tokens() {
+  let tok = dsn1Store(DSN1_TOKEN_KEY, null);
+  if (!tok || tok.source !== DSN1_TOKENS.source) { tok = DSN1_TOKENS; dsn1Save(DSN1_TOKEN_KEY, tok); }
+  return tok;
+}
+function dsn1Briefs() { const b = dsn1Store(DSN1_BRIEF_KEY, []); return Array.isArray(b) ? b : []; }
+function dsn1Shots() { const s = dsn1Store(DSN1_SHOT_KEY, []); return Array.isArray(s) ? s : []; }
+function dsn1Requests() { const r = dsn1Store(DSN1_REQ_KEY, []); return Array.isArray(r) ? r : []; }
+function dsn1Checks() { const c = dsn1Store(DSN1_CHECK_KEY, {}); return (c && typeof c === "object" && !Array.isArray(c)) ? c : {}; }
+function dsn1SignedIn() { try { return !!(backendReady() && session()); } catch { return false; } }
+function dsn1Headers() {
+  const s = session();
+  return { "Content-Type": "application/json", "apikey": CONFIG.SUPABASE_ANON_KEY,
+    ...(s ? { "Authorization": `Bearer ${s.access_token}` } : {}) };
+}
+
+/* ----- the Brain Pack sections (title key + pipe-list key) ----- */
+const DSN1_PACK = [
+  ["dsn1_pack_taste_t", "dsn1_pack_taste"],
+  ["dsn1_pack_nielsen_t", "dsn1_pack_nielsen"],
+  ["dsn1_pack_wcag_t", "dsn1_pack_wcag"],
+  ["dsn1_pack_laws_t", "dsn1_pack_laws"],
+  ["dsn1_pack_gestalt_t", "dsn1_pack_gestalt"],
+  ["dsn1_pack_numbers_t", "dsn1_pack_numbers"],
+  ["dsn1_pack_gulfs_t", "dsn1_pack_gulfs"],
+];
+function dsn1PackHTML() {
+  return DSN1_PACK.map(([tk, ik]) => `<div class="dsn1-pack-sec">
+    <h4 class="dsn1-pack-h">${esc(t(tk))}</h4>
+    <ul class="dsn1-pack-list">${t(ik).split("|").map(x => `<li>${esc(x.trim())}</li>`).join("")}</ul>
+  </div>`).join("");
+}
+
+/* ----- UI Recipe Lock card ----- */
+function dsn1Swatches(map) {
+  return Object.keys(map).map(k => {
+    const v = map[k];
+    const chip = /^#|rgba?\(/.test(v) ? `<span class="dsn1-swatch" style="background:${esc(v)}"></span>` : "";
+    return `<div class="dsn1-tok-row">${chip}<span class="dsn1-tok-name">${esc(k)}</span><span class="dsn1-tok-val">${esc(v)}</span></div>`;
+  }).join("");
+}
+function dsn1LockHTML() {
+  const tok = dsn1Tokens();
+  return `<h4 class="dsn1-sub-h">${esc(t("dsn1_lock_colors"))}</h4>${dsn1Swatches(tok.colorsDark)}
+  <h4 class="dsn1-sub-h">${esc(t("dsn1_lock_day"))}</h4>${dsn1Swatches(tok.colorsDay)}
+  <h4 class="dsn1-sub-h">${esc(t("dsn1_lock_fonts"))}</h4>
+  <p class="meta">body — ${esc(tok.fonts.body)}</p>
+  <p class="meta">headings — ${esc(tok.fonts.headings)}</p>
+  <p class="meta">mono — ${esc(tok.fonts.mono)}</p>
+  <h4 class="dsn1-sub-h">${esc(t("dsn1_lock_radii"))}</h4><p class="meta">${tok.radii.join(" · ")}</p>
+  <h4 class="dsn1-sub-h">${esc(t("dsn1_lock_space"))}</h4><p class="meta">${tok.spacing.join(" · ")}</p>
+  <h4 class="dsn1-sub-h">${esc(t("dsn1_lock_type"))}</h4><p class="meta">${tok.typeScale.join(" · ")}</p>
+  <p class="hint">${esc(t("dsn1_lock_src"))}</p>`;
+}
+
+/* ----- Intent Gate ----- */
+function dsn1BriefCardHTML(b) {
+  const row = (lk, v) => v ? `<p class="dsn1-brief-row"><strong>${esc(t(lk))}:</strong> ${esc(v)}</p>` : "";
+  return `<div class="dsn1-brief">
+    <p class="meta">${new Date(b.at).toLocaleString()}</p>
+    ${row("dsn1_brief_for", b.who)}${row("dsn1_brief_job", b.job)}${row("dsn1_brief_success", b.success)}${row("dsn1_brief_out", b.out)}${row("dsn1_brief_confuse", b.confuse)}
+  </div>`;
+}
+function dsn1BriefsHTML() {
+  const bs = dsn1Briefs();
+  if (!bs.length) return `<p class="hint">${esc(t("dsn1_brief_none"))}</p>`;
+  return bs.map(dsn1BriefCardHTML).join("");
+}
+function dsn1SaveBrief() {
+  const g = id => { const el = document.getElementById(id); return el ? el.value.trim() : ""; };
+  const who = g("dsn1-q1"), job = g("dsn1-q2");
+  const msg = document.getElementById("dsn1-gate-msg");
+  if (!who || !job) { if (msg) msg.textContent = t("dsn1_brief_need"); return null; }
+  const b = { id: "brief-" + Date.now().toString(36), at: Date.now(), who, job,
+    success: g("dsn1-q3"), out: g("dsn1-q4"), confuse: g("dsn1-q5") };
+  const bs = dsn1Briefs(); bs.unshift(b); dsn1Save(DSN1_BRIEF_KEY, bs.slice(0, 20));
+  const zone = document.getElementById("dsn1-briefs");
+  if (zone) zone.innerHTML = dsn1BriefsHTML();
+  if (msg) msg.textContent = t("dsn1_brief_saved");
+  return b;
+}
+
+/* ----- Screenshot Critique: the REQUEST door (see the header) ----- */
+let dsn1CritCache = null; // critique rows, only after a real load
+function dsn1Downscale(dataUrl) {
+  return new Promise(res => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const max = 768;
+        let w = img.naturalWidth || 0, h = img.naturalHeight || 0;
+        if (!w || !h) { res(dataUrl); return; }
+        const sc = Math.min(1, max / Math.max(w, h));
+        w = Math.max(1, Math.round(w * sc)); h = Math.max(1, Math.round(h * sc));
+        const c = document.createElement("canvas"); c.width = w; c.height = h;
+        c.getContext("2d").drawImage(img, 0, 0, w, h);
+        res(c.toDataURL("image/jpeg", 0.72));
+      } catch { res(dataUrl); }
+    };
+    img.onerror = () => res(dataUrl);
+    img.src = dataUrl;
+  });
+}
+async function dsn1PickShot(file) {
+  if (!file) return null;
+  const raw = await new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(String(r.result || ""));
+    r.onerror = rej;
+    r.readAsDataURL(file);
+  });
+  const img = await dsn1Downscale(raw);
+  const shots = dsn1Shots();
+  shots.unshift({ id: "shot-" + Date.now().toString(36), at: Date.now(), img });
+  /* keep the newest 2 — localStorage is a small shelf, and a critique
+     request only ever needs the latest screenshot */
+  dsn1Save(DSN1_SHOT_KEY, shots.slice(0, 2));
+  return shots[0];
+}
+async function dsn1CritiqueRequest() {
+  const shot = dsn1Shots()[0];
+  if (!shot) return null;
+  const jtEl = document.getElementById("dsn1-crit-jtbd");
+  const jtbd = jtEl ? jtEl.value.trim() : "";
+  const rec = { id: "crit-" + Date.now().toString(36), at: Date.now(), status: "queued", sent: false, jtbd };
+  const reqs = dsn1Requests(); reqs.unshift(rec); dsn1Save(DSN1_REQ_KEY, reqs.slice(0, 5));
+  dsn1RenderCritZone();
+  if (dsn1SignedIn()) {
+    try {
+      const s = session();
+      const ridesAlong = shot.img && shot.img.length <= 180000;
+      const res = await fetch(`${CONFIG.SUPABASE_URL}/rest/v1/alerts`, {
+        method: "POST",
+        headers: { ...dsn1Headers(), "Prefer": "return=representation" },
+        body: JSON.stringify({
+          user_id: (s.user && s.user.id) || null,
+          kind: "system",
+          importance: "normal",
+          title: "Designer Critique — screenshot",
+          body: "Screenshot critique requested from the Designer module. JTBD: " + (jtbd || "(none given)")
+            + ". Run the vision critique in the hunt format (0-4 ship score, the screen's JTBD line, a Gulfs diagnosis,"
+            + " up to 6 issues each Before/After/Why with the rule cited, and one first fix) and post it back as an"
+            + " alerts row with payload.dsn1_result = \"critique\" and payload.req = \"" + rec.id + "\".",
+          dedupe_key: `dsn1_crit:${rec.id}`,
+          payload: { dsn1_critique: rec.id, requested_at: new Date(rec.at).toISOString(), jtbd,
+            image: ridesAlong ? shot.img : "on-device" },
+        }),
+      });
+      if (res && res.ok) {
+        const cur = dsn1Requests();
+        const it = cur.find(r => r.id === rec.id);
+        if (it) { it.sent = true; dsn1Save(DSN1_REQ_KEY, cur); }
+      }
+    } catch { /* stays queued on this device — the panel already says so */ }
+  }
+  dsn1RenderCritZone();
+  return rec;
+}
+function dsn1CancelRequest(id) {
+  dsn1Save(DSN1_REQ_KEY, dsn1Requests().filter(r => r.id !== id));
+  dsn1RenderCritZone();
+}
+function dsn1CritiqueResultHTML(r) {
+  const p = (r && r.payload) || {};
+  const issues = Array.isArray(p.issues) ? p.issues.slice(0, 6) : [];
+  const gulfKey = p.gulf === "execution" ? "dsn1_crit_gulf_execution"
+    : p.gulf === "evaluation" ? "dsn1_crit_gulf_evaluation" : "dsn1_crit_gulf_none";
+  const when = r && r.created_at ? new Date(r.created_at).toLocaleString() : "";
+  return `<div class="dsn1-crit-result">
+    <p class="meta">${esc(when)}</p>
+    ${p.score != null && p.score !== "" ? `<p class="dsn1-crit-score"><strong>${esc(t("dsn1_crit_score"))}:</strong> ${esc(String(p.score))} / 4</p>` : ""}
+    ${p.jtbd ? `<p><strong>${esc(t("dsn1_crit_jobline"))}:</strong> ${esc(String(p.jtbd))}</p>` : ""}
+    <p><strong>${esc(t("dsn1_crit_gulf"))}:</strong> ${esc(t(gulfKey))}</p>
+    ${issues.map(i => `<div class="dsn1-issue">
+      <p><strong>${esc(t("dsn1_crit_rule"))}:</strong> ${esc(String(i.rule || ""))}</p>
+      <p><strong>${esc(t("dsn1_crit_before"))}:</strong> ${esc(String(i.before || ""))}</p>
+      <p><strong>${esc(t("dsn1_crit_after"))}:</strong> ${esc(String(i.after || ""))}</p>
+      <p><strong>${esc(t("dsn1_crit_why"))}:</strong> ${esc(String(i.why || ""))}</p>
+    </div>`).join("")}
+    ${p.first_fix ? `<p class="dsn1-first-fix"><strong>${esc(t("dsn1_crit_first"))}:</strong> ${esc(String(p.first_fix))}</p>` : ""}
+    <p class="hint">${esc(t("dsn1_crit_mockup"))}</p>
+  </div>`;
+}
+function dsn1CritResultsHTML() {
+  if (Array.isArray(dsn1CritCache)) {
+    if (!dsn1CritCache.length) return `<p class="hint">${esc(t("dsn1_crit_none_yet"))}</p>`;
+    return `<h4 class="dsn1-sub-h">${esc(t("dsn1_crit_results"))}</h4>` + dsn1CritCache.map(dsn1CritiqueResultHTML).join("");
+  }
+  if (dsn1SignedIn()) return `<p class="hint">${esc(t("dsn1_crit_loading"))}</p>`;
+  return `<p class="hint">${esc(t("dsn1_crit_results_signin"))}</p>`;
+}
+function dsn1CritStatusHTML() {
+  const req = dsn1Requests()[0];
+  if (!req) return dsn1SignedIn() ? "" : `<p class="meta">${esc(t("dsn1_crit_signin"))}</p>`;
+  if (req.status === "done") return "";
+  return `<p class="dsn1-crit-status"><span class="badge warn">${esc(t("dsn1_crit_queued"))}</span> ${esc(t("dsn1_crit_queued_d"))}<br>
+    <span class="meta">${req.sent ? esc(t("dsn1_crit_sent")) : esc(t("dsn1_crit_local_only"))} · ${new Date(req.at).toLocaleString()}</span>
+    <button class="btn btn-ghost small" type="button" data-dsn1-cancel="${esc(req.id)}">${esc(t("dsn1_crit_cancel"))}</button></p>`;
+}
+function dsn1RenderCritZone() {
+  const zone = document.getElementById("dsn1-crit-zone");
+  if (!zone) return;
+  const shot = dsn1Shots()[0];
+  zone.innerHTML = `
+    ${shot ? `<img class="dsn1-shot" src="${shot.img}" alt="">` : `<p class="hint">${esc(t("dsn1_crit_none"))}</p>`}
+    <div class="row gap" style="margin-top:8px">
+      <label class="btn btn-ghost small" for="dsn1-file">${esc(t("dsn1_crit_pick"))}</label>
+      <input id="dsn1-file" type="file" accept="image/*" class="dsn1-file-input">
+    </div>
+    ${shot ? `<p class="hint">${esc(t("dsn1_crit_ready"))}</p>` : ""}
+    <label class="dsn1-field-lb">${esc(t("dsn1_crit_jtbd"))}</label>
+    <input id="dsn1-crit-jtbd" class="dsn1-input" type="text" placeholder="${esc(t("dsn1_crit_jtbd_ph"))}">
+    <p class="hint">${esc(t("dsn1_crit_cost"))}</p>
+    <div class="row gap" style="margin-top:8px">
+      <button class="btn btn-gold small" type="button" id="dsn1-crit-send" ${shot ? "" : "disabled"}>${esc(t("dsn1_crit_send"))}</button>
+    </div>
+    <div id="dsn1-crit-status">${dsn1CritStatusHTML()}</div>
+    <div id="dsn1-crit-results">${dsn1CritResultsHTML()}</div>`;
+  dsn1BindCritZone();
+}
+function dsn1BindCritZone() {
+  const f = document.getElementById("dsn1-file");
+  if (f) f.addEventListener("change", async () => {
+    if (f.files && f.files[0]) { await dsn1PickShot(f.files[0]); dsn1RenderCritZone(); }
+  });
+  const send = document.getElementById("dsn1-crit-send");
+  if (send) send.addEventListener("click", () => { dsn1CritiqueRequest(); });
+  const st = document.getElementById("dsn1-crit-status");
+  if (st) st.querySelectorAll("[data-dsn1-cancel]").forEach(b =>
+    b.addEventListener("click", () => dsn1CancelRequest(b.getAttribute("data-dsn1-cancel"))));
+}
+async function dsn1FetchCritiques() {
+  if (!dsn1SignedIn()) return null;
+  try {
+    const url = `${CONFIG.SUPABASE_URL}/rest/v1/alerts?select=id,title,body,created_at,payload&payload->>dsn1_result=eq.critique&order=created_at.desc&limit=5`;
+    const res = await fetch(url, { headers: dsn1Headers() });
+    if (!res || !res.ok) return null;
+    const rows = await res.json().catch(() => null);
+    return Array.isArray(rows) ? rows : null;
+  } catch { return null; }
+}
+function dsn1ApplyResults(rows) {
+  if (!Array.isArray(rows)) return;
+  dsn1CritCache = rows;
+  if (rows.length) {
+    const reqIds = rows.map(r => r && r.payload && r.payload.req).filter(Boolean);
+    if (reqIds.length) {
+      const reqs = dsn1Requests();
+      let changed = false;
+      reqs.forEach(r => { if (reqIds.includes(r.id) && r.status !== "done") { r.status = "done"; changed = true; } });
+      if (changed) dsn1Save(DSN1_REQ_KEY, reqs);
+    }
+  }
+  const zone = document.getElementById("dsn1-crit-results");
+  if (zone) zone.innerHTML = dsn1CritResultsHTML();
+  const st = document.getElementById("dsn1-crit-status");
+  if (st) {
+    st.innerHTML = dsn1CritStatusHTML();
+    st.querySelectorAll("[data-dsn1-cancel]").forEach(b =>
+      b.addEventListener("click", () => dsn1CancelRequest(b.getAttribute("data-dsn1-cancel"))));
+  }
+}
+async function dsn1RefreshCritiques() {
+  const rows = await dsn1FetchCritiques();
+  if (rows) dsn1ApplyResults(rows);
+}
+
+/* ----- Easy Mode Checker: real DOM measurements, own screens only -- */
+function dsn1ParseRGB(s) {
+  const m = /rgba?\(([^)]+)\)/.exec(s || "");
+  if (!m) return null;
+  const p = m[1].split(",").map(x => parseFloat(x));
+  if (p.length < 3 || p.some(isNaN)) return null;
+  return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 };
+}
+function dsn1Lum(c) {
+  const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
+}
+function dsn1Ratio(fg, bg) {
+  const l1 = dsn1Lum(fg), l2 = dsn1Lum(bg);
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+function dsn1BgFor(el) {
+  let n = el;
+  while (n && n !== document.documentElement) {
+    const bg = dsn1ParseRGB(getComputedStyle(n).backgroundColor);
+    if (bg && bg.a > 0) return bg;
+    n = n.parentElement;
+  }
+  return null;
+}
+function dsn1VisibleRect(el) {
+  const r = el.getBoundingClientRect();
+  if (r.width <= 0 || r.height <= 0) return null;
+  const cs = getComputedStyle(el);
+  if (cs.display === "none" || cs.visibility === "hidden") return null;
+  return r;
+}
+function dsn1Label(el) {
+  const s = (el.getAttribute && (el.getAttribute("aria-label") || el.textContent) || el.tagName || "").trim().replace(/\s+/g, " ");
+  return s.slice(0, 28) || el.tagName;
+}
+/* Score: 4, minus 1 per failing family (hard targets / soft targets /
+   small text / CTA count / contrast), floored at 0. */
+function dsn1CheckScreen(root, name) {
+  const res = { screen: name || (root && root.id ? root.id.replace(/^screen-/, "") : "screen"), at: Date.now(),
+    targetsFail: [], targetsHard: [], smallText: [], ctaCount: 0, contrastFail: [], contrastNA: 0,
+    textSeen: 0, targetsSeen: 0, measurable: false, score: 4 };
+  if (!root) { res.measurable = false; return res; }
+  const inter = root.querySelectorAll('button, a[href], input:not([type="hidden"]), select, textarea, [data-nav], [role="button"]');
+  inter.forEach(el => {
+    const r = dsn1VisibleRect(el);
+    if (!r) return;
+    res.targetsSeen++;
+    const minDim = Math.min(r.width, r.height);
+    const item = { label: dsn1Label(el), px: Math.round(minDim) };
+    if (minDim < 24) res.targetsHard.push(item);
+    else if (minDim < 44) res.targetsFail.push(item);
+  });
+  root.querySelectorAll(".btn-gold").forEach(el => { if (dsn1VisibleRect(el)) res.ctaCount++; });
+  const all = root.querySelectorAll("*");
+  let contrastChecked = 0;
+  for (let i = 0; i < all.length; i++) {
+    const el = all[i];
+    if (el.children.length > 0) continue;
+    const txt = (el.textContent || "").trim();
+    if (!txt) continue;
+    if (!dsn1VisibleRect(el)) continue;
+    res.textSeen++;
+    const cs = getComputedStyle(el);
+    const fs = parseFloat(cs.fontSize) || 0;
+    if (fs > 0 && fs < 16 && res.smallText.length < 40) res.smallText.push({ label: txt.slice(0, 28), px: fs });
+    if (contrastChecked < 80) {
+      contrastChecked++;
+      const fg = dsn1ParseRGB(cs.color);
+      const bg = fg ? dsn1BgFor(el) : null;
+      if (!fg || !bg) { res.contrastNA++; }
+      else {
+        const ratio = dsn1Ratio(fg, bg);
+        const bold = (parseInt(cs.fontWeight, 10) || 400) >= 700;
+        const large = fs >= 24 || (fs >= 18.66 && bold);
+        const thr = large ? 3 : 4.5;
+        if (ratio < thr && res.contrastFail.length < 40)
+          res.contrastFail.push({ label: txt.slice(0, 28), ratio: Math.round(ratio * 100) / 100, thr });
+      }
+    }
+  }
+  res.measurable = res.targetsSeen > 0 || res.textSeen > 0;
+  let score = 4;
+  if (res.targetsHard.length) score--;
+  if (res.targetsFail.length) score--;
+  if (res.smallText.length) score--;
+  if (res.ctaCount !== 1) score--;
+  if (res.contrastFail.length) score--;
+  res.score = Math.max(0, score);
+  if (res.measurable) {
+    const allChecks = dsn1Checks();
+    const list = Array.isArray(allChecks[res.screen]) ? allChecks[res.screen] : [];
+    list.unshift({ at: res.at, score: res.score, hard: res.targetsHard.length, fail: res.targetsFail.length,
+      text: res.smallText.length, cta: res.ctaCount, contrast: res.contrastFail.length });
+    allChecks[res.screen] = list.slice(0, 12);
+    dsn1Save(DSN1_CHECK_KEY, allChecks);
+  }
+  return res;
+}
+function dsn1CheckHTML(r) {
+  if (!r) return "";
+  if (!r.measurable) return `<p class="hint">${esc(t("dsn1_check_nodata"))}</p>`;
+  const badge = ok => `<span class="badge ${ok ? "ok" : "warn"}">${esc(t(ok ? "dsn1_check_pass" : "dsn1_check_fail"))}</span>`;
+  const items = arr => arr.length ? `<p class="meta">${arr.slice(0, 6).map(x => esc(x.label) + " — " + x.px + "px").join(" · ")}${arr.length > 6 ? " · +" + (arr.length - 6) : ""}</p>` : "";
+  const cItems = r.contrastFail.length ? `<p class="meta">${r.contrastFail.slice(0, 6).map(x => esc(x.label) + " — " + x.ratio + ":1 (line " + x.thr + ":1)").join(" · ")}</p>` : "";
+  return `<div class="dsn1-check-out">
+    <p class="dsn1-check-score"><strong>${esc(t("dsn1_check_score"))}:</strong> ${r.score} ${esc(t("dsn1_check_of"))} · ${esc(r.screen)}</p>
+    <p>${badge(!r.targetsHard.length)} <strong>${esc(t("dsn1_check_hard"))}:</strong> ${r.targetsHard.length}</p>${items(r.targetsHard)}
+    <p>${badge(!r.targetsFail.length)} <strong>${esc(t("dsn1_check_targets"))}:</strong> ${r.targetsFail.length}</p>${items(r.targetsFail)}
+    <p class="meta">${esc(t("dsn1_check_rule_target"))}</p>
+    <p>${badge(!r.smallText.length)} <strong>${esc(t("dsn1_check_text"))}:</strong> ${r.smallText.length}</p>${items(r.smallText)}
+    <p class="meta">${esc(t("dsn1_check_rule_text"))}</p>
+    <p>${badge(r.ctaCount === 1)} <strong>${esc(t("dsn1_check_cta"))}:</strong> ${r.ctaCount}</p>
+    <p class="meta">${esc(t("dsn1_check_rule_cta"))}</p>
+    <p>${badge(!r.contrastFail.length)} <strong>${esc(t("dsn1_check_contrast"))}:</strong> ${r.contrastFail.length}${r.contrastNA ? ` · ${r.contrastNA} ${esc(t("dsn1_check_na"))}` : ""}</p>${cItems}
+    <p class="meta">${esc(t("dsn1_check_rule_contrast"))}</p>
+  </div>`;
+}
+function dsn1HistoryHTML() {
+  const all = dsn1Checks();
+  const names = Object.keys(all).filter(k => Array.isArray(all[k]) && all[k].length);
+  if (!names.length) return `<p class="hint">${esc(t("dsn1_check_history_none"))}</p>`;
+  return names.map(n => `<p class="meta"><strong>${esc(n)}:</strong> ${all[n].slice(0, 6).map(h =>
+    `${new Date(h.at).toLocaleDateString()} ${new Date(h.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} — ${h.score}/4`).join(" · ")}</p>`).join("");
+}
+let dsn1LastResult = null;
+function dsn1ShowCheck(r) {
+  dsn1LastResult = r;
+  const out = document.getElementById("dsn1-check-out");
+  if (out) out.innerHTML = dsn1CheckHTML(r);
+  const hist = document.getElementById("dsn1-check-history");
+  if (hist) hist.innerHTML = dsn1HistoryHTML();
+}
+function dsn1RunCheck() {
+  const sel = document.getElementById("dsn1-check-sel");
+  const name = sel ? sel.value : "dsn1";
+  if (name === "dsn1") { dsn1ShowCheck(dsn1CheckScreen(document.getElementById("screen-dsn1"), "dsn1")); return; }
+  go(name);
+  setTimeout(() => {
+    const el = document.getElementById("screen-" + name);
+    const r = dsn1CheckScreen(el, name);
+    go("dsn1");
+    setTimeout(() => dsn1ShowCheck(r), 80);
+  }, 450);
+}
+
+/* ----- the Designer screen ----- */
+const DSN1_CHECK_SCREENS = ["home", "projects", "console", "radar", "alert", "ah1", "tv1", "da1", "icu2", "remote", "settings"];
+function dsn1Render() {
+  const body = document.getElementById("dsn1-body");
+  if (!body) return;
+  body.innerHTML = `
+  <p class="hint">${esc(t("dsn1_sub"))}</p>
+  <div class="card dsn1-card">
+    <h3>${esc(t("dsn1_gate_t"))}</h3>
+    <p class="hint">${esc(t("dsn1_gate_d"))}</p>
+    ${[1, 2, 3, 4, 5].map(n => `<label class="dsn1-field-lb">${esc(t("dsn1_q" + n))}</label>
+    <input id="dsn1-q${n}" class="dsn1-input" type="text" placeholder="${esc(t("dsn1_q" + n + "_ph"))}">`).join("")}
+    <div class="row gap" style="margin-top:8px">
+      <button class="btn btn-gold small" type="button" id="dsn1-brief-save">${esc(t("dsn1_brief_save"))}</button>
+    </div>
+    <p class="meta" id="dsn1-gate-msg"></p>
+    <h4 class="dsn1-sub-h">${esc(t("dsn1_briefs_t"))}</h4>
+    <div id="dsn1-briefs">${dsn1BriefsHTML()}</div>
+  </div>
+  <div class="card dsn1-card">
+    <h3>${esc(t("dsn1_crit_t"))}</h3>
+    <p class="hint">${esc(t("dsn1_crit_truth"))}</p>
+    <div id="dsn1-crit-zone"></div>
+  </div>
+  <div class="card dsn1-card">
+    <h3>${esc(t("dsn1_lock_t"))}</h3>
+    <p class="hint">${esc(t("dsn1_lock_d"))}</p>
+    ${dsn1LockHTML()}
+  </div>
+  <div class="card dsn1-card">
+    <h3>${esc(t("dsn1_check_t"))}</h3>
+    <p class="hint">${esc(t("dsn1_check_d"))}</p>
+    <label class="dsn1-field-lb">${esc(t("dsn1_check_pick"))}</label>
+    <select id="dsn1-check-sel" class="dsn1-input">
+      <option value="dsn1">${esc(t("dsn1_check_this"))}</option>
+      ${DSN1_CHECK_SCREENS.map(s => `<option value="${s}">${s}</option>`).join("")}
+    </select>
+    <p class="hint">${esc(t("dsn1_check_walk"))}</p>
+    <div class="row gap" style="margin-top:8px">
+      <button class="btn btn-gold small" type="button" id="dsn1-check-run">${esc(t("dsn1_check_run"))}</button>
+    </div>
+    <div id="dsn1-check-out">${dsn1LastResult ? dsn1CheckHTML(dsn1LastResult) : ""}</div>
+    <h4 class="dsn1-sub-h">${esc(t("dsn1_check_history"))}</h4>
+    <div id="dsn1-check-history">${dsn1HistoryHTML()}</div>
+  </div>
+  <div class="card dsn1-card">
+    <h3>${esc(t("dsn1_pack_t"))}</h3>
+    <p class="hint">${esc(t("dsn1_pack_d"))}</p>
+    ${dsn1PackHTML()}
+  </div>`;
+  const bs = document.getElementById("dsn1-brief-save");
+  if (bs) bs.addEventListener("click", () => dsn1SaveBrief());
+  const cr = document.getElementById("dsn1-check-run");
+  if (cr) cr.addEventListener("click", () => dsn1RunCheck());
+  dsn1RenderCritZone();
+  dsn1RefreshCritiques();
+}
+
+/* ----- Power Registry: DESIGNER card + bench catalog in the Arsenal */
+function dsn1RegistryHTML() {
+  const bench = (id, name, badge, descKey) => `<div class="card dsn1-bench-card" data-dsn1-bench="${id}">
+    <div class="row gap" style="justify-content:space-between;margin-top:0">
+      <h3 style="margin:0">${esc(name)}</h3>
+      <span class="badge">${esc(t("da1_dormant"))}</span>
+    </div>
+    <p class="meta" style="margin:6px 0">${badge}</p>
+    <p class="hint">${esc(t(descKey))}</p>
+  </div>`;
+  return `<div class="dsn1-registry"><h2 class="wl1-h dsn1-reg-h">${ic("wand")} ${esc(t("dsn1_reg_t"))}</h2>
+    <p class="hint">${esc(t("dsn1_reg_d"))}</p>
+    <div class="card dsn1-power-card" data-dsn1-power="designer">
+      <div class="row gap" style="justify-content:space-between;margin-top:0">
+        <h3 style="margin:0">${esc(t("dsn1_power_t"))}</h3>
+        <span class="badge ai">${esc(t("dsn1_testing"))}</span>
+      </div>
+      <p class="hint">${esc(t("dsn1_power_d"))}</p>
+      <div class="row gap" style="margin-top:8px">
+        <button class="btn btn-gold small" type="button" data-dsn1-open="1">${esc(t("dsn1_open"))}</button>
+      </div>
+    </div>
+    <h3 class="dsn1-bench-h">${esc(t("dsn1_bench_t"))}</h3>
+    <p class="hint">${esc(t("dsn1_bench_d"))}</p>
+    ${bench("stitch", "Google Stitch", `<span class="badge ok">${esc(t("dsn1_free"))}</span>`, "dsn1_stitch_d")}
+    ${bench("frontend-design", "Anthropic frontend-design skill", `<span class="badge ok">${esc(t("dsn1_free"))}</span>`, "dsn1_fd_d")}
+    ${bench("figma", "Figma connector", `<span class="badge warn">${esc(t("dsn1_notconn"))}</span>`, "dsn1_figma_d")}
+  </div>`;
+}
+const _dsn1Da1Render = da1Render;
+da1Render = function () {
+  _dsn1Da1Render();
+  try {
+    const el = document.getElementById("da1-body");
+    if (!el || el.querySelector(".dsn1-registry")) return;
+    el.insertAdjacentHTML("beforeend", dsn1RegistryHTML());
+    const b = el.querySelector("[data-dsn1-open]");
+    if (b) b.addEventListener("click", () => go("dsn1"));
+  } catch { /* the Arsenal stands on its own */ }
+};
+
+/* ----- doors: Modules tile + render on entry ----- */
+const _dsn1Mg1Open = mg1OpenModules;
+mg1OpenModules = function () {
+  _dsn1Mg1Open();
+  try {
+    const grid = document.querySelector("#sheet-body .mg1-grid");
+    if (!grid || grid.querySelector("[data-dsn1-mod]")) return;
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "mg1-tile dsn1-mod-tile"; b.dataset.dsn1Mod = "1";
+    b.innerHTML = `<span class="mg1-tile-ic">${ic("wand")}</span><span class="mg1-tile-lb">${esc(t("dsn1_title"))}</span>`;
+    b.addEventListener("click", () => { try { closeSheet(); } catch { /* sheet stands on its own */ } go("dsn1"); });
+    grid.appendChild(b);
+  } catch { /* the Modules grid stands on its own */ }
+};
+window.mg1OpenModules = mg1OpenModules;
+const _dsn1Go = go;
+go = function (screen) {
+  const r = _dsn1Go(screen);
+  if (screen === "dsn1") { try { dsn1Render(); } catch { /* the Designer stands on its own */ } }
+  return r;
+};
+
+/* ----- boot: seed the lock, repaint static labels with dsn1 strings */
+try { dsn1Tokens(); } catch { /* the lock seeds on first render instead */ }
+try { applyLang(); } catch { /* labels paint on the next language pass */ }
+
+window.DSN1_TOKENS = DSN1_TOKENS;
+window.dsn1Tokens = dsn1Tokens;
+window.dsn1Render = dsn1Render;
+window.dsn1CheckScreen = dsn1CheckScreen;
+window.dsn1CheckHTML = dsn1CheckHTML;
+window.dsn1SaveBrief = dsn1SaveBrief;
+window.dsn1Briefs = dsn1Briefs;
+window.dsn1PickShot = dsn1PickShot;
+window.dsn1Downscale = dsn1Downscale;
+window.dsn1CritiqueRequest = dsn1CritiqueRequest;
+window.dsn1ApplyResults = dsn1ApplyResults;
+window.dsn1RegistryHTML = dsn1RegistryHTML;

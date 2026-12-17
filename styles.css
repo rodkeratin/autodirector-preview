@@ -2642,3 +2642,42 @@ body.rr-open #ez-fab{display:none}
 .pw1-ot-strip{margin:6px 0 2px;padding:8px 10px;border:1px dashed rgba(255,255,255,.22);border-radius:10px}
 .pw1-sdub-card{margin:10px 0}
 .pw1-ls-up{margin-top:8px}
+
+
+/* ================= dsn1_ — DESIGNER =================
+   One module screen, five tools. Everything wears the app's own
+   tokens (the UI Recipe Lock in app.js mirrors these values). */
+.dsn1-card h3{margin-top:0}
+.dsn1-sub-h{margin:16px 0 6px;font-size:13px;letter-spacing:.04em;color:var(--gold-text)}
+.dsn1-field-lb{display:block;margin-top:10px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.dsn1-input{
+  width:100%; margin-top:4px; padding:10px 12px; min-height:44px;
+  border-radius:12px; border:1px solid var(--border);
+  background:var(--input-bg); color:var(--text); font-size:16px;
+}
+.dsn1-file-input{display:none}
+.dsn1-shot{width:100%; max-height:300px; object-fit:contain; border-radius:12px; border:1px solid var(--border); background:#000}
+.dsn1-brief{border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-top:8px}
+.dsn1-brief-row{margin:4px 0}
+.dsn1-crit-status{margin-top:10px}
+.dsn1-crit-result{border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-top:8px}
+.dsn1-crit-score{font-size:17px}
+.dsn1-issue{border-top:1px solid var(--border); padding:8px 0 2px; margin-top:8px}
+.dsn1-issue p{margin:3px 0}
+.dsn1-first-fix{
+  border:1px solid var(--accent); border-radius:12px; padding:10px 12px; margin-top:10px;
+  background:rgba(53,196,255,.08);
+}
+.dsn1-tok-row{display:flex; align-items:center; gap:8px; padding:3px 0; font-size:12.5px}
+.dsn1-swatch{width:18px; height:18px; border-radius:6px; border:1px solid var(--border); flex:none}
+.dsn1-tok-name{font-family:'JetBrains Mono',monospace; color:var(--gold-text); min-width:118px}
+.dsn1-tok-val{font-family:'JetBrains Mono',monospace; color:var(--muted)}
+.dsn1-check-out{margin-top:10px}
+.dsn1-check-score{font-size:17px}
+.dsn1-pack-sec{margin-top:14px}
+.dsn1-pack-h{margin:0 0 4px; font-size:13px; letter-spacing:.04em; color:var(--gold-text)}
+.dsn1-pack-list{margin:0; padding-left:18px}
+.dsn1-pack-list li{margin:3px 0}
+.dsn1-registry{margin-top:18px}
+.dsn1-bench-h{margin:16px 0 4px}
+.dsn1-bench-card{margin-top:10px}
