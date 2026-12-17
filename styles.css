@@ -2443,3 +2443,43 @@ body.rr-open #ez-fab{display:none}
 .pf1-produce-btn{width:100%}
 .pf1-hint{transition:background .3s,border-color .3s;border-radius:10px;padding:6px 8px}
 .pf1-hint-flash{background:var(--banner-warn-bg);border:1px solid var(--banner-warn-border);color:var(--banner-warn-text)}
+
+/* ===== cam1_ (THEATER68) — ONE-TAP CAMERA window =====
+   Full-screen sheet over everything (sheets sit at z 60-70).
+   J Chrome: dark glass, cyan #35c4ff accents, gold primary. */
+.cam1-door { width:100%; margin:4px 0 12px; }
+.cam1-window { position:fixed; inset:0; z-index:80; overflow-y:auto; background:#070a10; color:#e8eef5; padding:14px 14px calc(20px + env(safe-area-inset-bottom)); }
+.cam1-window[hidden] { display:none; }
+.cam1-head { display:flex; align-items:center; gap:10px; position:sticky; top:0; background:#070a10; padding:6px 0 10px; z-index:2; }
+.cam1-head strong { font-size:17px; letter-spacing:.4px; flex:1; }
+.cam1-eye { font-size:11px; font-weight:800; letter-spacing:.6px; padding:5px 9px; border-radius:999px; border:1px solid #2e7d4f; color:#7de2a8; background:rgba(24,68,42,.35); white-space:nowrap; }
+.cam1-eye.tobrain { border-color:#d4af37; color:#ffd968; background:rgba(84,66,10,.4); }
+.cam1-close { flex:none; }
+.cam1-privacy { margin:2px 0 10px; }
+.cam1-stage { position:relative; border:1px solid rgba(53,196,255,.35); border-radius:14px; overflow:hidden; background:#000; min-height:210px; }
+.cam1-stage video, .cam1-stage img { width:100%; display:block; max-height:46vh; object-fit:cover; background:#000; }
+.cam1-fallback { padding:18px 14px; }
+.cam1-first { border:1px solid #d4af37; border-radius:12px; padding:10px 12px; margin:12px 0 0; background:rgba(84,66,10,.16); }
+.cam1-first h4 { margin:0 0 6px; font-size:13px; letter-spacing:.5px; color:#ffd968; }
+.cam1-first p { margin:3px 0; font-size:13px; }
+.cam1-ribbon { margin:12px 0 0; border:1px solid rgba(53,196,255,.35); border-radius:12px; padding:10px 12px; font-size:14px; min-height:22px; background:rgba(10,24,34,.6); }
+.cam1-flag { font-weight:800; font-size:11px; letter-spacing:.5px; padding:2px 6px; border-radius:6px; margin-right:7px; vertical-align:1px; }
+.cam1-flag.live { background:rgba(24,68,42,.55); color:#7de2a8; }
+.cam1-flag.demo { background:rgba(84,66,10,.55); color:#ffd968; }
+.cam1-chips { display:flex; gap:8px; margin:12px 0 0; flex-wrap:wrap; }
+.cam1-chip { flex:1; min-width:100px; padding:11px 6px; font-size:13px; font-weight:700; }
+.cam1-actions { display:flex; gap:10px; margin:14px 0 0; }
+.cam1-big { flex:1; padding:18px 4px; font-size:16px; font-weight:800; letter-spacing:.4px; border-radius:14px; }
+.cam1-big.rec-on { background:#a12622 !important; border-color:#e05a52 !important; color:#fff !important; }
+.cam1-recdot { display:inline-block; width:11px; height:11px; border-radius:50%; background:#e05a52; margin-right:7px; vertical-align:0; }
+.cam1-askrow { display:flex; gap:8px; margin:12px 0 0; }
+.cam1-askrow input { flex:1; padding:13px; border-radius:12px; border:1px solid rgba(53,196,255,.35); background:#0d141d; color:#e8eef5; font-size:15px; }
+.cam1-card { border:1px solid rgba(53,196,255,.3); border-radius:12px; padding:12px; margin:12px 0 0; background:rgba(13,20,29,.7); }
+.cam1-card h4 { margin:0 0 6px; font-size:14px; }
+.cam1-price { display:inline-block; margin:8px 0; font-size:13px; font-weight:700; color:#ffd968; border:1px dashed #d4af37; border-radius:999px; padding:6px 11px; }
+.cam1-askbtns { display:flex; gap:8px; flex-wrap:wrap; margin-top:6px; }
+.cam1-askbtns .btn { flex:1; min-width:96px; }
+.cam1-log { font-family:ui-monospace, Menlo, Consolas, monospace; font-size:12px; max-height:190px; overflow:auto; border:1px solid rgba(255,255,255,.12); border-radius:10px; padding:8px 10px; margin-top:6px; background:rgba(0,0,0,.35); }
+.cam1-log-line { margin:3px 0; word-break:break-word; }
+.cam1-log-line span { color:#9fb3c8; }
+.cam1-easy-door { width:100%; margin-top:10px; }

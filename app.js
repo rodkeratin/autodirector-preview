@@ -31489,3 +31489,454 @@ try { pf1RenderConsoleProduce(); } catch { /* mount may not exist yet on early b
 window.pf1RenderConsoleProduce = pf1RenderConsoleProduce;
 window.pf1ProduceTap = pf1ProduceTap;
 window.pf1BlockedHint = pf1BlockedHint;
+
+/* =====================================================================
+   cam1_ — ONE-TAP CAMERA (THEATER68, Rodrigo order 2026-12-17 03:24 EST)
+   ---------------------------------------------------------------------
+   The unified easy camera window promised in the One-Tap Camera
+   process: ONE tap (door on the ICU screen + a row on the Easy home)
+   opens a full-screen window. The camera starts by itself
+   (getUserMedia, VIDEO ONLY — audio:false, always: Florida §934.03,
+   this window never records other people's voices), a detail ribbon
+   starts posting timed read lines, at ~2s the FIRST READ card lands,
+   and three giant buttons run the roads: ● RECORD / 📸 PHOTO / ❓ ASK.
+
+   HONESTY (the ICU discipline, verbatim):
+   - This build has NO real object detector wired in. Every scene
+     line the ticker posts is a SAMPLE read and is flagged
+     [DEMO READ]. The camera stream state itself is real and flagged
+     [LIVE]. Nothing here fakes a detection.
+   - PHOTO freezes a REAL frame from the live stream; the preset
+     asks (Read text / What is this / Count) answer with a card
+     labeled SAMPLE / PENDING — the reading engine is not wired yet,
+     nothing is sent anywhere, $0.
+   - PRIVACY EYE: two named states — "ON PHONE" (default, green) and
+     "TO BRAIN" (gold; lights only while a photo ask is using the
+     frame — in this build the read is a local sample, so the light
+     shows the road, and the card says nothing was uploaded).
+   - PRICE CHIP: the photo ask sheet renders the standing pattern
+     "Brain read ≈ $0.002 — tap to send" so the Meter-Law road is
+     visible before the real brain read exists.
+   - SAVE MODE: the read log lives in memory only. The SAVE READS
+     tap is the ONLY write (localStorage ad_cam1_reads). The recorded
+     clip itself is never persisted by this build — chunks stay in
+     memory and die with the session.
+   - +18 isolation untouched: this window never enters the room,
+     never touches the PIN, never reads the shelf.
+   FREE $0 everywhere: zero network calls in this block.
+   ===================================================================== */
+const I18N_CAM1 = {
+  en: { cam1_door: "CAMERA — ONE TAP",
+    cam1_title: "CAMERA — ONE TAP",
+    cam1_close: "Close",
+    cam1_privacy: "Frames stay on this phone — nothing uploads by itself. Video only: this camera never records sound.",
+    cam1_eye_onphone: "ON PHONE", cam1_eye_tobrain: "TO BRAIN",
+    cam1_eye_note: "The eye turns TO BRAIN only while a photo ask uses a frame.",
+    cam1_live: "LIVE", cam1_demo: "DEMO READ",
+    cam1_cam_on: "Camera is live — video only, no sound is recorded.",
+    cam1_cam_fail_t: "Camera not available here",
+    cam1_cam_fail_d: "Permission is off, or this browser has no camera. Nothing is broken — the reads below are samples, and ICU can read an uploaded clip or photo instead.",
+    cam1_goto_icu: "Open ICU instead",
+    cam1_first_t: "FIRST READ — SAMPLE",
+    cam1_first_1: "Person in frame — talking, lips moving",
+    cam1_first_2: "Text visible somewhere in the shot",
+    cam1_first_3: "Light: bright — face clear",
+    cam1_first_d: "Sample inventory. The real detectors wire in next — nothing above was measured from your camera yet.",
+    cam1_tick_1: "Scene: a person, talking — lips moving",
+    cam1_tick_2: "Movement: hands gesturing",
+    cam1_tick_3: "Text visible in frame",
+    cam1_tick_4: "Object: a phone in hand",
+    cam1_tick_5: "Light: bright, face clear",
+    cam1_rec: "RECORD", cam1_rec_stop: "STOP",
+    cam1_video_only: "VIDEO ONLY — no sound is recorded, ever.",
+    cam1_rec_started: "Recording started — video only.",
+    cam1_rec_logonly: "Recording (session log only — MediaRecorder is not available here, nothing is being filmed).",
+    cam1_photo: "PHOTO", cam1_ask: "ASK",
+    cam1_photo_fail: "Photo needs the camera — allow camera access, or open ICU to upload a photo.",
+    cam1_summary_t: "Recording summary",
+    cam1_summary_filmed: "Filmed on this phone (video only, {s}s). The clip stays in memory — SAVE keeps the read log, not the video.",
+    cam1_summary_logonly: "Session log only ({s}s) — no camera stream, nothing was filmed.",
+    cam1_summary_reads: "Reads posted: {n}",
+    cam1_save: "SAVE READS", cam1_saved: "Saved on this phone.",
+    cam1_askphoto_t: "Ask about this photo",
+    cam1_price_chip: "Brain read ≈ $0.002 — tap to send",
+    cam1_ask_read: "Read the text", cam1_ask_what: "What is this?", cam1_ask_count: "Count what's here",
+    cam1_answer_pending: "SAMPLE ANSWER — the reading engine wires in next. In this build nothing was sent, nothing was uploaded, nothing was charged. $0.",
+    cam1_ask_ph: "Ask the camera anything…",
+    cam1_ask_heard: "You asked: {q}",
+    cam1_ask_routed: "Routed to your ICU reads — the engine answers in the supervised build. Your question is in the log below. $0.",
+    cam1_chip_lips: "LIPS — silent talking", cam1_chip_doc: "DOCUMENT — read it", cam1_chip_coach: "COACH — my body",
+    cam1_coach_t: "EZ COACH", cam1_coach_d: "Design hunt in progress — Coach mode is being designed tonight. Not built yet, and nothing here fakes it.",
+    cam1_log_t: "Read log",
+    cam1_free_line: "One-Tap Camera today: $0 · on-phone only · no paid call",
+    cam1_easy_door: "Camera — one tap, it starts reading" },
+  es: { cam1_door: "CÁMARA — UN TOQUE",
+    cam1_title: "CÁMARA — UN TOQUE",
+    cam1_close: "Cerrar",
+    cam1_privacy: "Las imágenes quedan en este teléfono — nada se sube solo. Solo video: esta cámara nunca graba sonido.",
+    cam1_eye_onphone: "EN EL TELÉFONO", cam1_eye_tobrain: "AL CEREBRO",
+    cam1_eye_note: "El ojo pasa a AL CEREBRO solo mientras una pregunta sobre la foto usa una imagen.",
+    cam1_live: "EN VIVO", cam1_demo: "LECTURA DEMO",
+    cam1_cam_on: "La cámara está en vivo — solo video, no se graba sonido.",
+    cam1_cam_fail_t: "Cámara no disponible aquí",
+    cam1_cam_fail_d: "El permiso está apagado, o este navegador no tiene cámara. Nada está roto — las lecturas de abajo son muestras, e ICU puede leer un clip o una foto subida.",
+    cam1_goto_icu: "Abrir ICU",
+    cam1_first_t: "PRIMERA LECTURA — MUESTRA",
+    cam1_first_1: "Persona en cuadro — hablando, labios en movimiento",
+    cam1_first_2: "Texto visible en algún lugar de la toma",
+    cam1_first_3: "Luz: brillante — rostro claro",
+    cam1_first_d: "Inventario de muestra. Los detectores reales se conectan después — nada de lo anterior se midió de tu cámara todavía.",
+    cam1_tick_1: "Escena: una persona, hablando — labios en movimiento",
+    cam1_tick_2: "Movimiento: manos gesticulando",
+    cam1_tick_3: "Texto visible en el cuadro",
+    cam1_tick_4: "Objeto: un teléfono en la mano",
+    cam1_tick_5: "Luz: brillante, rostro claro",
+    cam1_rec: "GRABAR", cam1_rec_stop: "PARAR",
+    cam1_video_only: "SOLO VIDEO — nunca se graba sonido.",
+    cam1_rec_started: "Grabación iniciada — solo video.",
+    cam1_rec_logonly: "Grabando (solo registro de sesión — MediaRecorder no está disponible aquí, no se está filmando nada).",
+    cam1_photo: "FOTO", cam1_ask: "PREGUNTAR",
+    cam1_photo_fail: "La foto necesita la cámara — permite el acceso a la cámara, o abre ICU para subir una foto.",
+    cam1_summary_t: "Resumen de la grabación",
+    cam1_summary_filmed: "Filmado en este teléfono (solo video, {s}s). El clip queda en memoria — GUARDAR conserva el registro de lecturas, no el video.",
+    cam1_summary_logonly: "Solo registro de sesión ({s}s) — sin cámara, no se filmó nada.",
+    cam1_summary_reads: "Lecturas publicadas: {n}",
+    cam1_save: "GUARDAR LECTURAS", cam1_saved: "Guardado en este teléfono.",
+    cam1_askphoto_t: "Pregunta sobre esta foto",
+    cam1_price_chip: "Lectura del cerebro ≈ $0.002 — toca para enviar",
+    cam1_ask_read: "Lee el texto", cam1_ask_what: "¿Qué es esto?", cam1_ask_count: "Cuenta lo que hay",
+    cam1_answer_pending: "RESPUESTA DE MUESTRA — el motor de lectura se conecta después. En esta versión no se envió nada, no se subió nada, no se cobró nada. $0.",
+    cam1_ask_ph: "Pregúntale lo que sea a la cámara…",
+    cam1_ask_heard: "Preguntaste: {q}",
+    cam1_ask_routed: "Enviado a tus lecturas de ICU — el motor responde en la versión supervisada. Tu pregunta está en el registro de abajo. $0.",
+    cam1_chip_lips: "LABIOS — habla en silencio", cam1_chip_doc: "DOCUMENTO — léelo", cam1_chip_coach: "COACH — mi cuerpo",
+    cam1_coach_t: "EZ COACH", cam1_coach_d: "Caza de diseño en curso — el modo Coach se está diseñando esta noche. Aún no está construido, y nada aquí lo finge.",
+    cam1_log_t: "Registro de lecturas",
+    cam1_free_line: "Cámara Un Toque hoy: $0 · solo en el teléfono · sin llamada paga",
+    cam1_easy_door: "Cámara — un toque, y empieza a leer" },
+  pt: { cam1_door: "CÂMERA — UM TOQUE",
+    cam1_title: "CÂMERA — UM TOQUE",
+    cam1_close: "Fechar",
+    cam1_privacy: "As imagens ficam neste telefone — nada sobe sozinho. Só vídeo: esta câmera nunca grava som.",
+    cam1_eye_onphone: "NO TELEFONE", cam1_eye_tobrain: "AO CÉREBRO",
+    cam1_eye_note: "O olho vira AO CÉREBRO só enquanto uma pergunta sobre a foto usa uma imagem.",
+    cam1_live: "AO VIVO", cam1_demo: "LEITURA DEMO",
+    cam1_cam_on: "A câmera está ao vivo — só vídeo, nenhum som é gravado.",
+    cam1_cam_fail_t: "Câmera não disponível aqui",
+    cam1_cam_fail_d: "A permissão está desligada, ou este navegador não tem câmera. Nada quebrou — as leituras abaixo são amostras, e o ICU pode ler um clipe ou foto enviado.",
+    cam1_goto_icu: "Abrir o ICU",
+    cam1_first_t: "PRIMEIRA LEITURA — AMOSTRA",
+    cam1_first_1: "Pessoa no quadro — falando, lábios se movendo",
+    cam1_first_2: "Texto visível em algum lugar da cena",
+    cam1_first_3: "Luz: forte — rosto nítido",
+    cam1_first_d: "Inventário de amostra. Os detectores reais ligam em seguida — nada acima foi medido da sua câmera ainda.",
+    cam1_tick_1: "Cena: uma pessoa, falando — lábios se movendo",
+    cam1_tick_2: "Movimento: mãos gesticulando",
+    cam1_tick_3: "Texto visível no quadro",
+    cam1_tick_4: "Objeto: um telefone na mão",
+    cam1_tick_5: "Luz: forte, rosto nítido",
+    cam1_rec: "GRAVAR", cam1_rec_stop: "PARAR",
+    cam1_video_only: "SÓ VÍDEO — o som nunca é gravado.",
+    cam1_rec_started: "Gravação iniciada — só vídeo.",
+    cam1_rec_logonly: "Gravando (só registro da sessão — o MediaRecorder não está disponível aqui, nada está sendo filmado).",
+    cam1_photo: "FOTO", cam1_ask: "PERGUNTAR",
+    cam1_photo_fail: "A foto precisa da câmera — permita o acesso à câmera, ou abra o ICU para enviar uma foto.",
+    cam1_summary_t: "Resumo da gravação",
+    cam1_summary_filmed: "Filmado neste telefone (só vídeo, {s}s). O clipe fica na memória — SALVAR guarda o registro de leituras, não o vídeo.",
+    cam1_summary_logonly: "Só registro da sessão ({s}s) — sem câmera, nada foi filmado.",
+    cam1_summary_reads: "Leituras publicadas: {n}",
+    cam1_save: "SALVAR LEITURAS", cam1_saved: "Salvo neste telefone.",
+    cam1_askphoto_t: "Pergunte sobre esta foto",
+    cam1_price_chip: "Leitura do cérebro ≈ $0.002 — toque para enviar",
+    cam1_ask_read: "Leia o texto", cam1_ask_what: "O que é isto?", cam1_ask_count: "Conte o que há aqui",
+    cam1_answer_pending: "RESPOSTA DE AMOSTRA — o motor de leitura liga em seguida. Nesta versão nada foi enviado, nada subiu, nada foi cobrado. $0.",
+    cam1_ask_ph: "Pergunte qualquer coisa à câmera…",
+    cam1_ask_heard: "Você perguntou: {q}",
+    cam1_ask_routed: "Enviado às suas leituras do ICU — o motor responde na versão supervisionada. Sua pergunta está no registro abaixo. $0.",
+    cam1_chip_lips: "LÁBIOS — fala silenciosa", cam1_chip_doc: "DOCUMENTO — leia", cam1_chip_coach: "COACH — meu corpo",
+    cam1_coach_t: "EZ COACH", cam1_coach_d: "Caça de design em andamento — o modo Coach está sendo desenhado esta noite. Ainda não foi construído, e nada aqui finge que foi.",
+    cam1_log_t: "Registro de leituras",
+    cam1_free_line: "Câmera Um Toque hoje: $0 · só no telefone · sem chamada paga",
+    cam1_easy_door: "Câmera — um toque, e ela começa a ler" }
+};
+for (const L of Object.keys(I18N_CAM1)) { if (I18N[L]) Object.assign(I18N[L], I18N_CAM1[L]); }
+
+const cam1State = { open: false, stream: null, camLive: false, ticker: null,
+  tickN: 0, firstTimer: null, recording: false, rec: null, chunks: [],
+  recTimer: null, recSecs: 0, log: [], eyeTimer: null, hasPhoto: false };
+const CAM1_TICKS = ["cam1_tick_1", "cam1_tick_2", "cam1_tick_3", "cam1_tick_4", "cam1_tick_5"];
+
+function cam1El(id) { return document.getElementById(id); }
+function cam1Flag(flag) {
+  return flag === "LIVE"
+    ? `<span class="cam1-flag live">${esc(t("cam1_live"))}</span>`
+    : `<span class="cam1-flag demo">${esc(t("cam1_demo"))}</span>`;
+}
+function cam1Log(flag, text) {
+  cam1State.log.push({ flag, text });
+  const box = cam1El("cam1-log");
+  if (box) {
+    const line = document.createElement("div");
+    line.className = "cam1-log-line";
+    line.innerHTML = cam1Flag(flag) + esc(text) + ` <span>${new Date().toLocaleTimeString()}</span>`;
+    box.appendChild(line);
+    box.scrollTop = box.scrollHeight;
+  }
+  const rib = cam1El("cam1-ribbon");
+  if (rib) rib.innerHTML = cam1Flag(flag) + esc(text);
+}
+function cam1Eye(toBrain) {
+  const eye = cam1El("cam1-eye");
+  if (!eye) return;
+  eye.classList.toggle("tobrain", !!toBrain);
+  eye.textContent = toBrain ? "● " + t("cam1_eye_tobrain") : "● " + t("cam1_eye_onphone");
+  if (toBrain) {
+    clearTimeout(cam1State.eyeTimer);
+    cam1State.eyeTimer = setTimeout(() => cam1Eye(false), 1800);
+  }
+}
+function cam1Build() {
+  if (cam1El("cam1-window")) return;
+  const w = document.createElement("div");
+  w.id = "cam1-window"; w.className = "cam1-window"; w.hidden = true;
+  w.innerHTML = `
+    <div class="cam1-head">
+      <strong>${esc(t("cam1_title"))}</strong>
+      <span class="cam1-eye" id="cam1-eye">● ${esc(t("cam1_eye_onphone"))}</span>
+      <button class="btn btn-ghost cam1-close" id="cam1-close" type="button">${esc(t("cam1_close"))} ✕</button>
+    </div>
+    <p class="hint cam1-privacy">${esc(t("cam1_privacy"))}<br>${esc(t("cam1_eye_note"))}</p>
+    <div class="cam1-stage">
+      <video id="cam1-video" autoplay playsinline muted></video>
+      <img id="cam1-photo" alt="" hidden>
+      <div class="cam1-fallback" id="cam1-fallback" hidden>
+        <h3>${esc(t("cam1_cam_fail_t"))}</h3>
+        <p class="hint">${esc(t("cam1_cam_fail_d"))}</p>
+        <button class="btn btn-gold" id="cam1-fallback-icu" type="button">${esc(t("cam1_goto_icu"))}</button>
+      </div>
+    </div>
+    <div class="cam1-first" id="cam1-first" hidden>
+      <h4>${esc(t("cam1_first_t"))}</h4>
+      <p>${cam1Flag("DEMO")}${esc(t("cam1_first_1"))}</p>
+      <p>${cam1Flag("DEMO")}${esc(t("cam1_first_2"))}</p>
+      <p>${cam1Flag("DEMO")}${esc(t("cam1_first_3"))}</p>
+      <p class="hint">${esc(t("cam1_first_d"))}</p>
+    </div>
+    <div class="cam1-ribbon" id="cam1-ribbon"></div>
+    <div class="cam1-chips">
+      <button class="btn btn-ghost cam1-chip" id="cam1-chip-lips" type="button">${esc(t("cam1_chip_lips"))}</button>
+      <button class="btn btn-ghost cam1-chip" id="cam1-chip-doc" type="button">${esc(t("cam1_chip_doc"))}</button>
+      <button class="btn btn-ghost cam1-chip" id="cam1-chip-coach" type="button">${esc(t("cam1_chip_coach"))}</button>
+    </div>
+    <div class="cam1-card" id="cam1-coach-card" hidden>
+      <h4>${esc(t("cam1_coach_t"))}</h4>
+      <p class="hint">${esc(t("cam1_coach_d"))}</p>
+    </div>
+    <div class="cam1-actions">
+      <button class="btn btn-gold cam1-big" id="cam1-rec" type="button"><span class="cam1-recdot"></span>${esc(t("cam1_rec"))}</button>
+      <button class="btn btn-gold cam1-big" id="cam1-photo-btn" type="button">${esc(t("cam1_photo"))}</button>
+      <button class="btn btn-gold cam1-big" id="cam1-ask-focus" type="button">${esc(t("cam1_ask"))}</button>
+    </div>
+    <p class="hint" style="margin-top:6px">${esc(t("cam1_video_only"))}</p>
+    <div class="cam1-askrow">
+      <input id="cam1-ask-input" type="text" placeholder="${esc(t("cam1_ask_ph"))}">
+      <button class="btn btn-gold" id="cam1-ask-send" type="button">${esc(t("cam1_ask"))}</button>
+    </div>
+    <div id="cam1-ask-out"></div>
+    <div id="cam1-photoask"></div>
+    <div id="cam1-summary"></div>
+    <h4 style="margin:16px 0 0">${esc(t("cam1_log_t"))}</h4>
+    <div class="cam1-log" id="cam1-log"></div>
+    <p class="hint" style="margin-top:10px">${esc(t("cam1_free_line"))}</p>
+    <canvas id="cam1-canvas" hidden></canvas>`;
+  document.body.appendChild(w);
+  cam1El("cam1-close").addEventListener("click", cam1Close);
+  cam1El("cam1-fallback-icu").addEventListener("click", () => { cam1Close(); try { icu2Open(); } catch { /* ICU stands on its own */ } });
+  cam1El("cam1-rec").addEventListener("click", cam1ToggleRec);
+  cam1El("cam1-photo-btn").addEventListener("click", cam1Photo);
+  cam1El("cam1-ask-focus").addEventListener("click", () => { const i = cam1El("cam1-ask-input"); if (i) i.focus(); });
+  cam1El("cam1-ask-send").addEventListener("click", cam1Ask);
+  cam1El("cam1-ask-input").addEventListener("keydown", (e) => { if (e.key === "Enter") cam1Ask(); });
+  cam1El("cam1-chip-lips").addEventListener("click", () => { cam1Close(); try { icu2Open(); } catch { /* ICU stands on its own */ } });
+  cam1El("cam1-chip-doc").addEventListener("click", () => { cam1Close(); try { icu2Open(); } catch { /* ICU stands on its own */ } });
+  cam1El("cam1-chip-coach").addEventListener("click", () => { const c = cam1El("cam1-coach-card"); if (c) c.hidden = !c.hidden; });
+}
+async function cam1StartCamera() {
+  const video = cam1El("cam1-video"), fb = cam1El("cam1-fallback");
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    cam1State.camLive = false; if (fb) fb.hidden = false; if (video) video.hidden = true;
+    cam1Log("DEMO", t("cam1_cam_fail_t"));
+    return;
+  }
+  try {
+    /* VIDEO ONLY — audio:false is a hard rule (§934.03): this window
+       never captures other people's voices. */
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+    cam1State.stream = stream; cam1State.camLive = true;
+    if (video) { video.srcObject = stream; video.hidden = false; }
+    if (fb) fb.hidden = true;
+    cam1Log("LIVE", t("cam1_cam_on"));
+  } catch {
+    cam1State.camLive = false; if (fb) fb.hidden = false; if (video) video.hidden = true;
+    cam1Log("DEMO", t("cam1_cam_fail_t"));
+  }
+}
+function cam1Tick() {
+  const key = CAM1_TICKS[cam1State.tickN % CAM1_TICKS.length];
+  cam1State.tickN++;
+  cam1Log("DEMO", t(key));
+}
+function cam1Open() {
+  cam1Build();
+  cam1State.open = true;
+  const w = cam1El("cam1-window"); if (w) w.hidden = false;
+  cam1StartCamera();
+  clearInterval(cam1State.ticker);
+  cam1State.ticker = setInterval(cam1Tick, 2600);
+  clearTimeout(cam1State.firstTimer);
+  cam1State.firstTimer = setTimeout(() => { const f = cam1El("cam1-first"); if (f && cam1State.open) f.hidden = false; }, 2000);
+}
+function cam1Close() {
+  cam1State.open = false;
+  clearInterval(cam1State.ticker); cam1State.ticker = null;
+  clearTimeout(cam1State.firstTimer);
+  if (cam1State.recording) cam1StopRec(true);
+  if (cam1State.stream) { try { cam1State.stream.getTracks().forEach(tr => tr.stop()); } catch { /* already stopped */ } cam1State.stream = null; }
+  cam1State.camLive = false;
+  const w = cam1El("cam1-window"); if (w) w.hidden = true;
+}
+function cam1ToggleRec() { if (cam1State.recording) cam1StopRec(false); else cam1StartRec(); }
+function cam1StartRec() {
+  cam1State.recording = true; cam1State.recSecs = 0; cam1State.chunks = [];
+  const b = cam1El("cam1-rec");
+  if (b) { b.classList.add("rec-on"); b.innerHTML = "■ " + esc(t("cam1_rec_stop")) + " · 0s"; }
+  let filmed = false;
+  if (cam1State.stream && typeof MediaRecorder !== "undefined") {
+    try {
+      const rec = new MediaRecorder(cam1State.stream);
+      rec.ondataavailable = (e) => { if (e.data && e.data.size) cam1State.chunks.push(e.data); };
+      rec.start(500); cam1State.rec = rec; filmed = true;
+    } catch { cam1State.rec = null; }
+  }
+  cam1Log("LIVE", filmed ? t("cam1_rec_started") : t("cam1_rec_logonly"));
+  clearInterval(cam1State.recTimer);
+  cam1State.recTimer = setInterval(() => {
+    cam1State.recSecs++;
+    const bb = cam1El("cam1-rec");
+    if (bb && cam1State.recording) bb.innerHTML = "■ " + esc(t("cam1_rec_stop")) + " · " + cam1State.recSecs + "s";
+  }, 1000);
+}
+function cam1StopRec(silent) {
+  const wasFilmed = !!cam1State.rec;
+  const secs = cam1State.recSecs;
+  if (cam1State.rec) { try { if (cam1State.rec.state !== "inactive") cam1State.rec.stop(); } catch { /* stopped */ } cam1State.rec = null; }
+  cam1State.recording = false;
+  clearInterval(cam1State.recTimer); cam1State.recTimer = null;
+  const b = cam1El("cam1-rec");
+  if (b) { b.classList.remove("rec-on"); b.innerHTML = `<span class="cam1-recdot"></span>${esc(t("cam1_rec"))}`; }
+  if (silent) return;
+  const host = cam1El("cam1-summary"); if (!host) return;
+  const line = wasFilmed
+    ? t("cam1_summary_filmed").replace("{s}", String(secs))
+    : t("cam1_summary_logonly").replace("{s}", String(secs));
+  host.innerHTML = `<div class="cam1-card" id="cam1-summary-card">
+      <h4>${esc(t("cam1_summary_t"))}</h4>
+      <p>${esc(line)}</p>
+      <p class="hint">${esc(t("cam1_summary_reads").replace("{n}", String(cam1State.log.length)))}</p>
+      <button class="btn btn-gold" id="cam1-save" type="button">${esc(t("cam1_save"))}</button>
+      <p class="hint" id="cam1-saved-note"></p>
+    </div>`;
+  const sv = cam1El("cam1-save");
+  if (sv) sv.addEventListener("click", cam1Save);
+}
+function cam1Save() {
+  /* SAVE MODE: this tap is the ONLY persistence in the whole window.
+     Only the read log is saved — never the clip, never the photo. */
+  try {
+    localStorage.setItem("ad_cam1_reads", JSON.stringify({ savedAt: new Date().toISOString(), log: cam1State.log }));
+  } catch { /* storage full/blocked — the log still lives on screen */ }
+  const n = cam1El("cam1-saved-note"); if (n) n.textContent = t("cam1_saved");
+}
+function cam1Photo() {
+  const video = cam1El("cam1-video"), canvas = cam1El("cam1-canvas"), img = cam1El("cam1-photo");
+  const host = cam1El("cam1-photoask");
+  if (!cam1State.camLive || !video || !video.videoWidth) {
+    if (host) host.innerHTML = `<div class="cam1-card"><p>${esc(t("cam1_photo_fail"))}</p></div>`;
+    cam1Log("DEMO", t("cam1_photo_fail"));
+    return;
+  }
+  canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+  const cx = canvas.getContext("2d");
+  cx.drawImage(video, 0, 0, canvas.width, canvas.height);
+  img.src = canvas.toDataURL("image/jpeg", 0.85);
+  img.hidden = false; video.hidden = true;
+  cam1State.hasPhoto = true;
+  cam1Log("LIVE", t("cam1_photo"));
+  if (host) {
+    host.innerHTML = `<div class="cam1-card" id="cam1-photoask-card">
+      <h4>${esc(t("cam1_askphoto_t"))}</h4>
+      <span class="cam1-price">${esc(t("cam1_price_chip"))}</span>
+      <div class="cam1-askbtns">
+        <button class="btn btn-ghost" type="button" data-cam1-ask="read">${esc(t("cam1_ask_read"))}</button>
+        <button class="btn btn-ghost" type="button" data-cam1-ask="what">${esc(t("cam1_ask_what"))}</button>
+        <button class="btn btn-ghost" type="button" data-cam1-ask="count">${esc(t("cam1_ask_count"))}</button>
+      </div>
+      <div id="cam1-photo-answer"></div>
+    </div>`;
+    host.querySelectorAll("[data-cam1-ask]").forEach(btn => btn.addEventListener("click", () => cam1PhotoAsk(btn)));
+  }
+}
+function cam1PhotoAsk(btn) {
+  /* The ONLY moment the privacy eye leaves ON PHONE: a photo ask is
+     using the frame. In this build the answer is a local sample —
+     the card says so; nothing is uploaded. */
+  cam1Eye(true);
+  cam1Log("DEMO", btn.textContent.trim());
+  const out = cam1El("cam1-photo-answer");
+  if (out) out.innerHTML = `<p style="margin-top:8px">${cam1Flag("DEMO")}${esc(t("cam1_answer_pending"))}</p>`;
+}
+function cam1Ask() {
+  const input = cam1El("cam1-ask-input");
+  const qtxt = input ? input.value.trim() : "";
+  if (!qtxt) { if (input) input.focus(); return; }
+  const out = cam1El("cam1-ask-out");
+  if (out) out.innerHTML = `<div class="cam1-card"><p><strong>${esc(t("cam1_ask_heard").replace("{q}", qtxt))}</strong></p><p class="hint">${esc(t("cam1_ask_routed"))}</p></div>`;
+  cam1Log("DEMO", qtxt);
+  if (input) input.value = "";
+}
+/* ---- DOOR (a): the static #cam1-door button on the ICU screen ----- */
+try {
+  const d = cam1El("cam1-door");
+  if (d) d.addEventListener("click", cam1Open);
+} catch { /* the ICU screen stands on its own */ }
+/* ---- DOOR (b): Easy Mode — a Camera row on the Easy home ---------- */
+const _cam1Ez1Render = ez1Render;
+ez1Render = function () {
+  _cam1Ez1Render();
+  try {
+    if (typeof ez1Easy !== "function" || !ez1Easy()) return;
+    if (typeof ez1State !== "undefined" && ez1State.step && ez1State.step !== "home") return;
+    const mm = document.getElementById("ez1-mount");
+    if (!mm || mm.querySelector("[data-cam1-easy]")) return;
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "btn btn-ghost cam1-easy-door"; b.dataset.cam1Easy = "1";
+    b.innerHTML = `${ic("camera")} ${esc(t("cam1_door"))} — ${esc(t("cam1_easy_door"))}`;
+    b.addEventListener("click", () => cam1Open());
+    mm.appendChild(b);
+  } catch { /* the Easy home stands on its own */ }
+};
+window.ez1Render = ez1Render;
+try { ez1Render(); } catch { /* the Easy home stands on its own */ }
+
+/* The static door span paints at boot BEFORE this block merges its
+   strings (t() falls back to the raw key) — repaint all labels now
+   that cam1_ strings exist. Idempotent text pass only. */
+try { applyLang(); } catch { /* labels paint on the next language pass */ }
+
+window.cam1Open = cam1Open;
+window.cam1Close = cam1Close;
+window.cam1State = cam1State;
+window.cam1ToggleRec = cam1ToggleRec;
+window.cam1Photo = cam1Photo;
+window.cam1Ask = cam1Ask;
+window.cam1Save = cam1Save;
