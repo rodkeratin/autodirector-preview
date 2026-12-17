@@ -31940,3 +31940,702 @@ window.cam1ToggleRec = cam1ToggleRec;
 window.cam1Photo = cam1Photo;
 window.cam1Ask = cam1Ask;
 window.cam1Save = cam1Save;
+
+/* =====================================================================
+   ah1_ — ALERTS HQ + WEB PUSH (THEATER69, Rodrigo tapped YES
+   2026-12-17 03:36 EST: "Build ALERTS HQ into the test copy")
+   ---------------------------------------------------------------------
+   The personal inbox, per the push deep-hunt (report
+   ezbot-push-notifications-alerts-tab-20261217-0828, §7 Powers A–E):
+
+   - ALERTS HQ is a top-level screen (screen-ah1): NOW / PROJECTS /
+     NEWS / SYSTEM + the Notifications Settings panel. Doors: the
+     Modules grid tile AND the Home header bell — both land here.
+     The classic ALERT screen (al1_) is untouched and linked inside.
+   - Push is only the doorbell; this inbox is the record. The store
+     is local-first (localStorage ad_ah1_alerts) with the SAME fields
+     as the report's `alerts` table (id, kind, importance, title,
+     body, target_url, dedupe_key, read_at, snoozed_until,
+     created_at + thumb_url / video_url / dismissed_at / done_at),
+     so the Supabase sync plugs in later without a rebuild.
+   - Seeding reads ONLY real in-app state: completed videos
+     (al1Videos: produce-job results + Library), failed produce
+     jobs (s2Jobs), the Radar feed (RADAR_FEED), started Trial
+     Vault entries, low free-fuel gauges, the Mac-door status slot.
+     Nothing is invented; demo/sample records keep a SAMPLE badge.
+   - Deep links: ?screen=&id=&job=&alert= parsed on cold start and
+     via postMessage {type:'EZ_DEEP_LINK', url} from sw.js.
+     Unknown targets land on ALERTS HQ with the alert highlighted.
+   - Push plumbing is app-side only in this theater: sw.js carries
+     the push + notificationclick handlers; the Enable card NEVER
+     prompts on load — the permission request fires inside the tap.
+     The server half (VAPID secrets, send-push Edge Function,
+     produce_jobs webhook) is a prepared package in
+     ~/workspace/ezbot-alerts-backend/ — NOT deployed. Until the
+     VAPID public key below is set, the Enable card says so honestly.
+   FREE $0: zero network calls in this block except the owner's own
+   push_subscriptions upsert when he completes Enable himself.
+   ===================================================================== */
+
+/* ---- CONFIG: the VAPID *public* key goes here, and only here. ----
+   Empty = the send-push backend is not deployed yet, and the Enable
+   card shows "server key not set yet" instead of faking success.
+   The private key NEVER lives in this file — it is a Supabase
+   secret, set during the backend deploy (see the package README). */
+const AH1_VAPID_PUBLIC_KEY = "";
+
+const AH1_STORE_KEY = "ad_ah1_alerts";
+const AH1_SET_KEY = "ad_ah1_settings";
+const AH1_SUB_KEY = "ad_ah1_sub";
+const AH1_WINDOW_MS = 30 * 24 * 3600 * 1000;
+const AH1_SCREENS = new Set(["home", "alert", "console", "projects", "settings", "prep", "script", "route", "cutroom", "radar", "remote", "icu2", "tv1", "da1", "image", "photovid", "result", "voice", "avatar", "pdf", "music", "adult", "prompt-editor", "deck", "deck-options", "ah1"]);
+
+const I18N_AH1 = {
+en: { ah1_title: "ALERTS HQ",
+  ah1_sub: "Your personal inbox — projects, news you chose, and system warnings. Push is the doorbell; this page is the record, complete even if a push never arrived.",
+  ah1_now: "NOW — needs you", ah1_projects: "PROJECTS", ah1_news: "NEWS", ah1_system: "SYSTEM",
+  ah1_all_clear: "All clear. Nothing needs you right now.",
+  ah1_empty_projects: "No finished projects yet. When a job completes, it lands here with its picture.",
+  ah1_empty_news: "No news yet. Radar items you chose appear here as alerts.",
+  ah1_empty_system: "Nothing on watch. Keys, trials, fuel and the Mac door report here.",
+  ah1_done: "Done", ah1_snooze: "Snooze 1h", ah1_dismiss: "Dismiss", ah1_open: "Open",
+  ah1_mark_all: "Mark all read", ah1_unread: "{n} unread", ah1_all_read: "All read",
+  ah1_f_all: "All", ah1_sample: "SAMPLE",
+  ah1_video_ready: "Video ready", ah1_job_failed: "Job failed", ah1_job_done: "Job done",
+  ah1_trial_expiring: "Trial expiring", ah1_trial_line: "{name} — {n} day(s) left",
+  ah1_fuel_low: "Free fuel low", ah1_fuel_line: "{name} is at {pct}% of its free shelf.",
+  ah1_mac_stale: "Mac door quiet", ah1_mac_line: "Last Mac sign was {when}. If a job is waiting on the Mac, check the Porteiro.",
+  ah1_classic: "Open the classic ALERT screen (Radar + credits)",
+  ah1_snoozed_note: "{n} alert(s) snoozed — they come back on their own.",
+  ah1_set_t: "NOTIFICATIONS",
+  ah1_enable_t: "Phone push alerts",
+  ah1_enable_d: "Push rings your phone when a project finishes — even with EZBot closed. Apple only allows it from the Home Screen app, after you tap Enable and Allow. Nothing is ever asked on page load.",
+  ah1_enable_btn: "Enable alerts",
+  ah1_state_unsupported: "Push is not available in this browser view. Open EZBot from your Home Screen icon.",
+  ah1_install_steps: "First install EZBot: in Safari tap Share → Add to Home Screen → open EZBot from that icon → come back here and tap Enable.",
+  ah1_state_nokey: "Server key not set yet — the send-push backend is prepared but not deployed. The inbox below already works; phone push turns on when the backend lands.",
+  ah1_state_denied: "Notifications are off for EZBot. Turn them on in iPhone Settings → Notifications → EZBot, then come back here.",
+  ah1_state_ready: "Ready: tap Enable, then tap Allow on Apple's question.",
+  ah1_state_granted_nosub: "Allowed — one more tap on Enable finishes the subscription on this phone.",
+  ah1_state_on_local: "Push is ON for this phone. Your subscription is saved on this phone — the server link is pending (sign in, and it links itself).",
+  ah1_state_on_linked: "Push is ON and linked to your server. Project-done alerts can ring this phone.",
+  ah1_state_saved_note: "Saved on this phone — server link pending.",
+  ah1_ch_project_done: "Project done", ah1_ch_project_failed: "Project failed",
+  ah1_ch_news_instant: "News — instant topics", ah1_ch_news_digest: "News — daily digest", ah1_ch_system: "System warnings",
+  ah1_mode_push: "Push", ah1_mode_inapp: "In-app only", ah1_mode_off: "Off",
+  ah1_quiet: "Quiet hours", ah1_quiet_d: "No pushes ring during quiet hours (critical failures follow your System setting).",
+  ah1_digest_time: "Digest time", ah1_lock_t: "Lock-screen text",
+  ah1_lock_full: "Detailed", ah1_lock_generic: "Generic",
+  ah1_lock_d: "Generic hides project names on the lock screen — the alert just says a project is done.",
+  ah1_test_push: "Test Push", ah1_test_body: "Local test — if you can read this, notifications show on this phone.",
+  ah1_test_sent: "Local test sent — check your lock screen / notification center.",
+  ah1_test_need: "Test Push needs notification permission first — use Enable alerts above.",
+  ah1_test_nosw: "No service worker is active in this view, so a local test cannot fire here. It works from the installed Home Screen app.",
+  ah1_set_note: "Settings save on this phone. The server reads the same choices when the send-push backend is deployed.",
+  ah1_push_health: "Push", ah1_when: "when" },
+es: { ah1_title: "ALERTAS HQ",
+  ah1_sub: "Tu bandeja personal — proyectos, noticias que elegiste y avisos del sistema. El push es el timbre; esta página es el registro, completo aunque un push nunca llegue.",
+  ah1_now: "AHORA — te necesita", ah1_projects: "PROYECTOS", ah1_news: "NOTICIAS", ah1_system: "SISTEMA",
+  ah1_all_clear: "Todo tranquilo. Nada te necesita ahora.",
+  ah1_empty_projects: "Aún no hay proyectos terminados. Cuando un trabajo se complete, llega aquí con su imagen.",
+  ah1_empty_news: "Aún no hay noticias. Los temas del Radar que elegiste aparecen aquí como alertas.",
+  ah1_empty_system: "Nada en vigilancia. Claves, pruebas, combustible y la puerta Mac reportan aquí.",
+  ah1_done: "Listo", ah1_snooze: "Posponer 1h", ah1_dismiss: "Descartar", ah1_open: "Abrir",
+  ah1_mark_all: "Marcar todo leído", ah1_unread: "{n} sin leer", ah1_all_read: "Todo leído",
+  ah1_f_all: "Todo", ah1_sample: "MUESTRA",
+  ah1_video_ready: "Video listo", ah1_job_failed: "Trabajo falló", ah1_job_done: "Trabajo terminado",
+  ah1_trial_expiring: "Prueba por vencer", ah1_trial_line: "{name} — quedan {n} día(s)",
+  ah1_fuel_low: "Combustible gratis bajo", ah1_fuel_line: "{name} está al {pct}% de su estante gratis.",
+  ah1_mac_stale: "Puerta Mac en silencio", ah1_mac_line: "La última señal del Mac fue {when}. Si un trabajo espera al Mac, revisa el Porteiro.",
+  ah1_classic: "Abrir la pantalla ALERT clásica (Radar + créditos)",
+  ah1_snoozed_note: "{n} alerta(s) pospuesta(s) — vuelven solas.",
+  ah1_set_t: "NOTIFICACIONES",
+  ah1_enable_t: "Alertas push al teléfono",
+  ah1_enable_d: "El push hace sonar tu teléfono cuando un proyecto termina — incluso con EZBot cerrado. Apple solo lo permite desde la app de la pantalla de inicio, después de tocar Activar y Permitir. Nunca se pide al cargar la página.",
+  ah1_enable_btn: "Activar alertas",
+  ah1_state_unsupported: "El push no está disponible en esta vista del navegador. Abre EZBot desde el icono de tu pantalla de inicio.",
+  ah1_install_steps: "Primero instala EZBot: en Safari toca Compartir → Añadir a pantalla de inicio → abre EZBot desde ese icono → vuelve aquí y toca Activar.",
+  ah1_state_nokey: "La clave del servidor aún no está puesta — el backend send-push está preparado pero no desplegado. La bandeja de abajo ya funciona; el push al teléfono se enciende cuando el backend aterrice.",
+  ah1_state_denied: "Las notificaciones están apagadas para EZBot. Actívalas en Ajustes del iPhone → Notificaciones → EZBot, y vuelve aquí.",
+  ah1_state_ready: "Listo: toca Activar y luego Permitir en la pregunta de Apple.",
+  ah1_state_granted_nosub: "Permitido — un toque más en Activar termina la suscripción en este teléfono.",
+  ah1_state_on_local: "El push está ACTIVO para este teléfono. Tu suscripción está guardada en este teléfono — el enlace con el servidor está pendiente (inicia sesión y se enlaza solo).",
+  ah1_state_on_linked: "El push está ACTIVO y enlazado a tu servidor. Las alertas de proyecto terminado pueden sonar en este teléfono.",
+  ah1_state_saved_note: "Guardada en este teléfono — enlace con el servidor pendiente.",
+  ah1_ch_project_done: "Proyecto terminado", ah1_ch_project_failed: "Proyecto falló",
+  ah1_ch_news_instant: "Noticias — temas instantáneos", ah1_ch_news_digest: "Noticias — resumen diario", ah1_ch_system: "Avisos del sistema",
+  ah1_mode_push: "Push", ah1_mode_inapp: "Solo en la app", ah1_mode_off: "Apagado",
+  ah1_quiet: "Horas de silencio", ah1_quiet_d: "Ningún push suena en horas de silencio (los fallos críticos siguen tu ajuste de Sistema).",
+  ah1_digest_time: "Hora del resumen", ah1_lock_t: "Texto en pantalla bloqueada",
+  ah1_lock_full: "Detallado", ah1_lock_generic: "Genérico",
+  ah1_lock_d: "Genérico oculta los nombres de proyecto en la pantalla bloqueada — la alerta solo dice que un proyecto terminó.",
+  ah1_test_push: "Push de prueba", ah1_test_body: "Prueba local — si puedes leer esto, las notificaciones se muestran en este teléfono.",
+  ah1_test_sent: "Prueba local enviada — revisa tu pantalla bloqueada / centro de notificaciones.",
+  ah1_test_need: "El Push de prueba necesita primero el permiso de notificaciones — usa Activar alertas arriba.",
+  ah1_test_nosw: "No hay service worker activo en esta vista, así que una prueba local no puede salir aquí. Funciona desde la app instalada en la pantalla de inicio.",
+  ah1_set_note: "Los ajustes se guardan en este teléfono. El servidor lee las mismas elecciones cuando el backend send-push esté desplegado.",
+  ah1_push_health: "Push", ah1_when: "cuándo" },
+pt: { ah1_title: "ALERTAS HQ",
+  ah1_sub: "Sua caixa pessoal — projetos, notícias que você escolheu e avisos do sistema. O push é a campainha; esta página é o registro, completo mesmo se um push nunca chegar.",
+  ah1_now: "AGORA — precisa de você", ah1_projects: "PROJETOS", ah1_news: "NOTÍCIAS", ah1_system: "SISTEMA",
+  ah1_all_clear: "Tudo tranquilo. Nada precisa de você agora.",
+  ah1_empty_projects: "Nenhum projeto terminado ainda. Quando um trabalho concluir, ele chega aqui com a imagem.",
+  ah1_empty_news: "Nenhuma notícia ainda. Os temas do Radar que você escolheu aparecem aqui como alertas.",
+  ah1_empty_system: "Nada em vigilância. Chaves, testes, combustível e a porta Mac reportam aqui.",
+  ah1_done: "Pronto", ah1_snooze: "Adiar 1h", ah1_dismiss: "Dispensar", ah1_open: "Abrir",
+  ah1_mark_all: "Marcar tudo lido", ah1_unread: "{n} não lidas", ah1_all_read: "Tudo lido",
+  ah1_f_all: "Tudo", ah1_sample: "AMOSTRA",
+  ah1_video_ready: "Vídeo pronto", ah1_job_failed: "Trabalho falhou", ah1_job_done: "Trabalho pronto",
+  ah1_trial_expiring: "Teste expirando", ah1_trial_line: "{name} — faltam {n} dia(s)",
+  ah1_fuel_low: "Combustível grátis baixo", ah1_fuel_line: "{name} está em {pct}% da prateleira grátis.",
+  ah1_mac_stale: "Porta Mac em silêncio", ah1_mac_line: "O último sinal do Mac foi {when}. Se um trabalho espera o Mac, confira o Porteiro.",
+  ah1_classic: "Abrir a tela ALERT clássica (Radar + créditos)",
+  ah1_snoozed_note: "{n} alerta(s) adiada(s) — elas voltam sozinhas.",
+  ah1_set_t: "NOTIFICAÇÕES",
+  ah1_enable_t: "Alertas push no telefone",
+  ah1_enable_d: "O push toca seu telefone quando um projeto termina — mesmo com o EZBot fechado. A Apple só permite a partir do app da tela inicial, depois de tocar Ativar e Permitir. Nada é pedido ao carregar a página.",
+  ah1_enable_btn: "Ativar alertas",
+  ah1_state_unsupported: "Push não está disponível nesta vista do navegador. Abra o EZBot pelo ícone da tela inicial.",
+  ah1_install_steps: "Primeiro instale o EZBot: no Safari toque Compartilhar → Adicionar à Tela de Início → abra o EZBot por esse ícone → volte aqui e toque Ativar.",
+  ah1_state_nokey: "A chave do servidor ainda não foi colocada — o backend send-push está preparado, mas não implantado. A caixa abaixo já funciona; o push no telefone liga quando o backend pousar.",
+  ah1_state_denied: "As notificações estão desligadas para o EZBot. Ligue em Ajustes do iPhone → Notificações → EZBot, e volte aqui.",
+  ah1_state_ready: "Pronto: toque Ativar e depois Permitir na pergunta da Apple.",
+  ah1_state_granted_nosub: "Permitido — mais um toque em Ativar termina a assinatura neste telefone.",
+  ah1_state_on_local: "O push está LIGADO para este telefone. Sua assinatura está salva neste telefone — o link com o servidor está pendente (entre na conta e ele se liga sozinho).",
+  ah1_state_on_linked: "O push está LIGADO e ligado ao seu servidor. Alertas de projeto pronto podem tocar neste telefone.",
+  ah1_state_saved_note: "Salva neste telefone — link com o servidor pendente.",
+  ah1_ch_project_done: "Projeto pronto", ah1_ch_project_failed: "Projeto falhou",
+  ah1_ch_news_instant: "Notícias — temas instantâneos", ah1_ch_news_digest: "Notícias — resumo diário", ah1_ch_system: "Avisos do sistema",
+  ah1_mode_push: "Push", ah1_mode_inapp: "Só no app", ah1_mode_off: "Desligado",
+  ah1_quiet: "Horas de silêncio", ah1_quiet_d: "Nenhum push toca nas horas de silêncio (falhas críticas seguem seu ajuste de Sistema).",
+  ah1_digest_time: "Hora do resumo", ah1_lock_t: "Texto na tela bloqueada",
+  ah1_lock_full: "Detalhado", ah1_lock_generic: "Genérico",
+  ah1_lock_d: "Genérico esconde os nomes dos projetos na tela bloqueada — o alerta só diz que um projeto terminou.",
+  ah1_test_push: "Push de teste", ah1_test_body: "Teste local — se você lê isto, as notificações aparecem neste telefone.",
+  ah1_test_sent: "Teste local enviado — confira sua tela bloqueada / central de notificações.",
+  ah1_test_need: "O Push de teste precisa primeiro da permissão de notificações — use Ativar alertas acima.",
+  ah1_test_nosw: "Nenhum service worker está ativo nesta vista, então um teste local não dispara aqui. Funciona a partir do app instalado na tela inicial.",
+  ah1_set_note: "Os ajustes salvam neste telefone. O servidor lê as mesmas escolhas quando o backend send-push for implantado.",
+  ah1_push_health: "Push", ah1_when: "quando" }
+};
+for (const L of Object.keys(I18N_AH1)) { if (I18N[L]) Object.assign(I18N[L], I18N_AH1[L]); }
+
+/* ================= THE STORE (local mirror of the alerts table) ================= */
+let ah1Filter = "all";
+let ah1Highlight = "";
+function ah1Load() { try { return JSON.parse(localStorage.getItem(AH1_STORE_KEY) || "[]"); } catch { return []; } }
+function ah1Save(list) { try { localStorage.setItem(AH1_STORE_KEY, JSON.stringify(list)); } catch { /* private mode */ } }
+function ah1Id() { return "ah1-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8); }
+function ah1Upsert(a) {
+  const list = ah1Load();
+  if (a.dedupe_key && list.some(x => x.dedupe_key === a.dedupe_key)) return false;
+  const row = Object.assign({ id: ah1Id(), kind: "system", importance: "normal", title: "", body: "",
+    target_url: "/?screen=alerts", dedupe_key: "", read_at: null, done_at: null, dismissed_at: null,
+    snoozed_until: null, thumb_url: "", video_url: "", feed_idx: null, sample: false,
+    created_at: Date.now() }, a);
+  list.unshift(row);
+  ah1Save(list.slice(0, 300));
+  return true;
+}
+function ah1Visible(list) {
+  const now = Date.now();
+  return (list || ah1Load()).filter(a => !a.dismissed_at && !(a.snoozed_until && a.snoozed_until > now) && (now - (a.created_at || 0)) <= AH1_WINDOW_MS);
+}
+function ah1SnoozedCount() {
+  const now = Date.now();
+  return ah1Load().filter(a => !a.dismissed_at && a.snoozed_until && a.snoozed_until > now).length;
+}
+function ah1UnreadCount() { return ah1Visible().filter(a => !a.read_at).length; }
+function ah1MarkRead(id) {
+  const list = ah1Load(); let hit = false;
+  for (const a of list) if (a.id === id && !a.read_at) { a.read_at = Date.now(); hit = true; }
+  if (hit) ah1Save(list);
+  return hit;
+}
+function ah1BadgeSync() {
+  const n = ah1UnreadCount();
+  const head = document.getElementById("ah1-head-badge");
+  if (head) { head.textContent = n ? String(n) : ""; head.classList.toggle("hidden", !n); }
+  const bell = document.getElementById("ah1-bell-badge");
+  if (bell) { bell.textContent = n ? String(n) : ""; bell.classList.toggle("hidden", !n); }
+  try {
+    if (navigator.setAppBadge) { if (n) navigator.setAppBadge(n); else if (navigator.clearAppBadge) navigator.clearAppBadge(); }
+  } catch { /* badging is best-effort */ }
+  return n;
+}
+
+/* ================= SEEDING — from real in-app state only ================= */
+function ah1Seed() {
+  let added = 0;
+  /* PROJECTS — completed videos (job results + Library), failed jobs */
+  try {
+    for (const v of al1Videos()) {
+      if (v.src === "job") {
+        if (ah1Upsert({ kind: "project", importance: "normal", title: v.title || t("ah1_video_ready"), body: t("ah1_video_ready"),
+          target_url: "/?screen=console", video_url: v.url || "", dedupe_key: "vidjob:" + (v.ts || 0) + ":" + (v.title || ""), created_at: v.ts || Date.now() })) added++;
+      } else if (v.rec) {
+        if (ah1Upsert({ kind: "project", importance: "normal", title: v.rec.title || t("ah1_video_ready"), body: t("ah1_video_ready"),
+          target_url: "/?screen=project&id=" + encodeURIComponent(v.rec.id || ""), thumb_url: v.rec.thumb || "",
+          sample: !!(v.rec.sample || v.rec.demo), dedupe_key: "libvid:" + (v.rec.id || ""), created_at: v.rec.ts || Date.now() })) added++;
+      }
+    }
+  } catch { /* no library yet — honest empty state */ }
+  try {
+    for (const j of s2Jobs()) {
+      if (j && (j.status === "failed" || j.status === "error")) {
+        if (ah1Upsert({ kind: "project", importance: "now", title: j.title || t("ah1_job_failed"), body: t("ah1_job_failed"),
+          target_url: "/?screen=console", dedupe_key: "jobfail:" + (j.job_id || j.id || j.ts || ""), created_at: j.ts || Date.now() })) added++;
+      }
+    }
+  } catch { /* queue mirror unreadable */ }
+  /* NEWS — the Radar feed, the same items the ALERT screen shows */
+  try {
+    const feed = (typeof RADAR_FEED !== "undefined" && Array.isArray(RADAR_FEED)) ? RADAR_FEED : [];
+    feed.forEach((f, i) => {
+      if (ah1Upsert({ kind: "news", importance: f.pri === "breaking" ? "normal" : "digest",
+        title: (f.co ? f.co + " — " : "") + t(f.tk), body: t(f.wk),
+        target_url: "/?screen=alert", feed_idx: i, dedupe_key: "news:" + (f.tk || i),
+        created_at: f.date ? Date.parse(f.date) || Date.now() : Date.now() })) added++;
+    });
+  } catch { /* feed unavailable */ }
+  /* SYSTEM — started trials counting down */
+  try {
+    const started = tv1Started();
+    for (const e of TV1_CATALOG) {
+      const st = started[e.id];
+      if (!st) continue;
+      const exp = st + (e.days || 0) * 86400000;
+      const left = Math.ceil((exp - Date.now()) / 86400000);
+      if (left <= 7) {
+        ah1Upsert({ kind: "system", importance: left <= 2 ? "now" : "normal",
+          title: t("ah1_trial_expiring"), body: t("ah1_trial_line").replace("{name}", e.name || e.id).replace("{n}", Math.max(left, 0)),
+          target_url: "/?screen=tv1", dedupe_key: "trial:" + e.id + ":" + exp, created_at: Date.now() }) && added++;
+      }
+    }
+  } catch { /* vault state unreadable */ }
+  /* SYSTEM — free fuel running low (the same gauges ALERT shows) */
+  try {
+    for (const id of FREE_FUEL_ORDER) {
+      const st = ffState(id);
+      if (st && st.mode === "cap" && st.pct <= 25) {
+        const day = new Date().toISOString().slice(0, 10);
+        if (ah1Upsert({ kind: "system", importance: st.pct <= 10 ? "now" : "normal",
+          title: t("ah1_fuel_low"), body: t("ah1_fuel_line").replace("{name}", FREE_FUEL[id].name).replace("{pct}", st.pct),
+          target_url: "/?screen=alert", dedupe_key: "fuellow:" + id + ":" + day, created_at: Date.now() })) added++;
+      }
+    }
+  } catch { /* gauges unavailable */ }
+  /* SYSTEM — the Mac door has gone quiet */
+  try {
+    const st = rm1Status();
+    if (st && st.ts && (Date.now() - st.ts) > 10 * 60 * 1000) {
+      const day = new Date().toISOString().slice(0, 10);
+      if (ah1Upsert({ kind: "system", importance: "normal", title: t("ah1_mac_stale"),
+        body: t("ah1_mac_line").replace("{when}", new Date(st.ts).toLocaleString()),
+        target_url: "/?screen=remote", dedupe_key: "macstale:" + day, created_at: Date.now() })) added++;
+    }
+  } catch { /* no Mac status slot yet */ }
+  return added;
+}
+
+/* ================= RENDER ================= */
+function ah1Ago(ts) { try { return new Date(ts || Date.now()).toLocaleString(); } catch { return ""; } }
+function ah1CardHTML(a) {
+  const unread = !a.read_at;
+  const media = a.video_url
+    ? `<video class="ah1-vid" controls playsinline preload="metadata" src="${esc(a.video_url)}"></video>`
+    : (a.thumb_url ? `<img class="ah1-thumb" src="${esc(a.thumb_url)}" alt="">` : "");
+  return `<div class="card ah1-card ${unread ? "ah1-unread" : ""} ${a.id === ah1Highlight ? "ah1-hi" : ""}" data-ah1-id="${esc(a.id)}">
+    ${media}
+    <p class="ah1-card-t"><strong>${esc(a.title || "")}</strong>${a.sample ? ` <span class="badge ai">${esc(t("ah1_sample"))}</span>` : ""}${unread ? ` <span class="ah1-dot" aria-hidden="true"></span>` : ""}</p>
+    ${a.body ? `<p class="meta">${esc(a.body)}</p>` : ""}
+    <p class="meta ah1-when">${esc(ah1Ago(a.created_at))}</p>
+    <div class="row gap wrap ah1-actions">
+      <button class="btn btn-gold small" type="button" data-ah1-open="${esc(a.id)}">${ic("play")} ${esc(t("ah1_open"))}</button>
+      <button class="btn small" type="button" data-ah1-done="${esc(a.id)}">${ic("check")} ${esc(t("ah1_done"))}</button>
+      <button class="btn btn-ghost small" type="button" data-ah1-snooze="${esc(a.id)}">${esc(t("ah1_snooze"))}</button>
+      <button class="btn btn-ghost small" type="button" data-ah1-dismiss="${esc(a.id)}">${esc(t("ah1_dismiss"))}</button>
+    </div></div>`;
+}
+function ah1SectionHTML(kind, items, emptyText) {
+  const titles = { now: t("ah1_now"), project: t("ah1_projects"), news: t("ah1_news"), system: t("ah1_system") };
+  const icons = { now: "bell", project: "clapper", news: "spark", system: "gauge" };
+  return `<h2 class="al1-h" data-ah1-section="${kind}">${ic(icons[kind] || "bell")} ${esc(titles[kind] || kind)}</h2>
+    ${items.length ? items.map(ah1CardHTML).join("") : `<p class="hint">${esc(emptyText)}</p>`}`;
+}
+function ah1Render() {
+  const el = document.getElementById("ah1-body");
+  if (!el) return;
+  ah1Seed();
+  const vis = ah1Visible();
+  const now = vis.filter(a => a.importance === "now" && !a.done_at);
+  const byKind = k => vis.filter(a => a.kind === k);
+  const unread = ah1UnreadCount();
+  const snoozed = ah1SnoozedCount();
+  const chips = [["all", t("ah1_f_all")], ["now", t("ah1_now").split("—")[0].trim()], ["project", t("ah1_projects")], ["news", t("ah1_news")], ["system", t("ah1_system")]];
+  let html = `<p class="hero-sub al1-sub">${esc(t("ah1_sub"))}</p>
+    <div class="row gap wrap ah1-topbar">
+      <span class="ah1-unread-line">${esc(unread ? t("ah1_unread").replace("{n}", unread) : t("ah1_all_read"))}</span>
+      <button class="btn btn-ghost small" type="button" id="ah1-mark-all">${ic("check")} ${esc(t("ah1_mark_all"))}</button>
+      <button class="btn btn-ghost small" type="button" id="ah1-classic">${esc(t("ah1_classic"))}</button>
+    </div>
+    <div class="row gap wrap ah1-chips">${chips.map(([k, lb]) => `<button type="button" class="ah1-chip ${ah1Filter === k ? "sel" : ""}" data-ah1-filter="${k}">${esc(lb)}</button>`).join("")}</div>`;
+  if (ah1Filter === "all" || ah1Filter === "now") html += ah1SectionHTML("now", now, t("ah1_all_clear"));
+  if (ah1Filter === "all" || ah1Filter === "project") html += ah1SectionHTML("project", byKind("project"), t("ah1_empty_projects"));
+  if (ah1Filter === "all" || ah1Filter === "news") html += ah1SectionHTML("news", byKind("news"), t("ah1_empty_news"));
+  if (ah1Filter === "all" || ah1Filter === "system") html += ah1SectionHTML("system", byKind("system"), t("ah1_empty_system"));
+  if (snoozed) html += `<p class="hint">${esc(t("ah1_snoozed_note").replace("{n}", snoozed))}</p>`;
+  html += ah1SettingsHTML();
+  el.innerHTML = html;
+  ah1Bind(el);
+  ah1BadgeSync();
+  if (ah1Highlight) {
+    const card = el.querySelector(`[data-ah1-id="${CSS.escape(ah1Highlight)}"]`);
+    if (card) setTimeout(() => { try { card.scrollIntoView({ block: "center", behavior: "smooth" }); } catch { /* scroll is a nicety */ } }, 120);
+  }
+}
+function ah1Bind(el) {
+  el.querySelectorAll("[data-ah1-filter]").forEach(b => b.addEventListener("click", () => { ah1Filter = b.dataset.ah1Filter; ah1Render(); }));
+  const ma = document.getElementById("ah1-mark-all");
+  if (ma) ma.addEventListener("click", () => {
+    const list = ah1Load(); const nowTs = Date.now();
+    for (const a of list) if (!a.read_at) a.read_at = nowTs;
+    ah1Save(list); ah1Render();
+  });
+  const cl = document.getElementById("ah1-classic");
+  if (cl) cl.addEventListener("click", () => { try { al1Render(); } catch { /* classic screen stands on its own */ } go("alert"); });
+  el.querySelectorAll("[data-ah1-open]").forEach(b => b.addEventListener("click", () => ah1Activate(b.dataset.ah1Open)));
+  el.querySelectorAll("[data-ah1-done]").forEach(b => b.addEventListener("click", () => {
+    const list = ah1Load(); const a = list.find(x => x.id === b.dataset.ah1Done);
+    if (a) { a.done_at = Date.now(); a.read_at = a.read_at || Date.now(); ah1Save(list); }
+    ah1Render();
+  }));
+  el.querySelectorAll("[data-ah1-snooze]").forEach(b => b.addEventListener("click", () => {
+    const list = ah1Load(); const a = list.find(x => x.id === b.dataset.ah1Snooze);
+    if (a) { a.snoozed_until = Date.now() + 3600 * 1000; a.read_at = a.read_at || Date.now(); ah1Save(list); }
+    ah1Render();
+  }));
+  el.querySelectorAll("[data-ah1-dismiss]").forEach(b => b.addEventListener("click", () => {
+    const list = ah1Load(); const a = list.find(x => x.id === b.dataset.ah1Dismiss);
+    if (a) { a.dismissed_at = Date.now(); ah1Save(list); }
+    ah1Render();
+  }));
+  ah1BindSettings(el);
+}
+function ah1Activate(id) {
+  const a = ah1Load().find(x => x.id === id);
+  if (!a) return;
+  ah1MarkRead(id);
+  ah1BadgeSync();
+  if (a.feed_idx !== null && a.feed_idx !== undefined && typeof openRadarReader === "function") { openRadarReader(a.feed_idx); return; }
+  ah1Route(a.target_url || "/?screen=alerts");
+}
+function ah1Open() { ah1Seed(); ah1Render(); go("ah1"); }
+
+/* ================= NOTIFICATIONS SETTINGS ================= */
+const AH1_SET_DEFAULTS = {
+  channels: { project_done: "push", project_failed: "push", news_instant: "push", news_digest: "inapp", system: "push" },
+  quiet_on: true, quiet_from: "22:00", quiet_to: "07:00",
+  digest_time: "08:00", lock_generic: false
+};
+function ah1Settings() {
+  let s = {};
+  try { s = JSON.parse(localStorage.getItem(AH1_SET_KEY) || "{}"); } catch { s = {}; }
+  const out = Object.assign({}, AH1_SET_DEFAULTS, s);
+  out.channels = Object.assign({}, AH1_SET_DEFAULTS.channels, (s && s.channels) || {});
+  return out;
+}
+function ah1SaveSettings(s) { try { localStorage.setItem(AH1_SET_KEY, JSON.stringify(s)); } catch { /* private mode */ } }
+
+/* ================= PUSH PLUMBING (app side) ================= */
+function ah1LoadSub() { try { return JSON.parse(localStorage.getItem(AH1_SUB_KEY) || "null"); } catch { return null; } }
+function ah1SaveSub(sub) { try { if (sub) localStorage.setItem(AH1_SUB_KEY, JSON.stringify(sub)); else localStorage.removeItem(AH1_SUB_KEY); } catch { /* private mode */ } }
+function ah1Installed() {
+  try {
+    if (window.navigator && window.navigator.standalone === true) return true;
+    if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) return true;
+  } catch { /* detection is best-effort */ }
+  return false;
+}
+function ah1PushState() {
+  const hasSW = "serviceWorker" in navigator;
+  const hasPM = typeof window !== "undefined" && !!window.PushManager;
+  const hasNotif = typeof window !== "undefined" && typeof window.Notification !== "undefined";
+  if (!hasSW || !hasPM || !hasNotif) return "unsupported";
+  if (!ah1Installed()) return "not-installed";
+  if (!AH1_VAPID_PUBLIC_KEY) return "no-key";
+  const perm = window.Notification.permission;
+  if (perm === "denied") return "denied";
+  if (perm === "granted") { const sub = ah1LoadSub(); return sub ? (sub.server ? "on-linked" : "on-local") : "granted-nosub"; }
+  return "ready";
+}
+function ah1B64ToBytes(base64String) {
+  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const raw = atob(base64);
+  const out = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+  return out;
+}
+function ah1Headers() {
+  const s = session();
+  return { "Content-Type": "application/json", "apikey": CONFIG.SUPABASE_ANON_KEY,
+    ...(s ? { "Authorization": `Bearer ${s.access_token}` } : {}) };
+}
+/* The one server write this block can make: the owner's own push
+   subscription, and only after HE completed Enable. Any failure
+   leaves the subscription saved on the phone with the honest
+   "server link pending" state — never a fake success. */
+async function ah1PushServerLink() {
+  const local = ah1LoadSub();
+  if (!local) return "nosub";
+  const s = session();
+  if (!backendReady() || !s) return "local";
+  try {
+    const res = await fetch(`${CONFIG.SUPABASE_URL}/rest/v1/push_subscriptions`, {
+      method: "POST",
+      headers: { ...ah1Headers(), "Prefer": "resolution=merge-duplicates,return=representation" },
+      body: JSON.stringify({
+        user_id: (s.user && s.user.id) || null,
+        endpoint: local.endpoint, p256dh: local.p256dh, auth: local.auth,
+        user_agent: navigator.userAgent || "", lang: (typeof LANG !== "undefined" && LANG) ? LANG : "en"
+      })
+    });
+    if (res.ok) { local.server = true; ah1SaveSub(local); return "linked"; }
+    return "local";
+  } catch { return "local"; }
+}
+/* Called DIRECTLY from the Enable tap: the permission request is the
+   first thing that happens — Apple's rule (gesture handler only,
+   never on load) is structural here, not a comment. */
+async function ah1EnablePush() {
+  let perm;
+  try { perm = await window.Notification.requestPermission(); }
+  catch { perm = window.Notification ? window.Notification.permission : "denied"; }
+  if (perm !== "granted") { ah1Render(); return; }
+  try {
+    let reg = null;
+    try { reg = await Promise.race([navigator.serviceWorker.ready, new Promise(r => setTimeout(() => r(null), 4000))]); } catch { /* fall through */ }
+    if (!reg) reg = await navigator.serviceWorker.getRegistration();
+    if (!reg) { ah1Render(); return; }
+    const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: ah1B64ToBytes(AH1_VAPID_PUBLIC_KEY) });
+    const j = sub.toJSON ? sub.toJSON() : {};
+    const local = { endpoint: sub.endpoint || j.endpoint || "", p256dh: (j.keys && j.keys.p256dh) || "", auth: (j.keys && j.keys.auth) || "", server: false, ts: Date.now() };
+    ah1SaveSub(local);
+    await ah1PushServerLink();
+  } catch { /* subscription failed — the state line tells the truth on re-render */ }
+  ah1Render();
+}
+/* LOCAL test only: fires through this device's own service worker
+   registration. Honest label in the UI — this is not the server
+   chain, and it says so. */
+async function ah1TestPush() {
+  const out = document.getElementById("ah1-test-out");
+  const say = (msg) => { if (out) out.textContent = msg; };
+  if (typeof window.Notification === "undefined" || window.Notification.permission !== "granted") { say(t("ah1_test_need")); return; }
+  try {
+    const reg = await navigator.serviceWorker.getRegistration();
+    if (!reg) { say(t("ah1_test_nosw")); return; }
+    await reg.showNotification(t("ah1_title"), { body: t("ah1_test_body"), tag: "ah1-test", data: { url: "/?screen=alerts" } });
+    say(t("ah1_test_sent"));
+  } catch { say(t("ah1_test_nosw")); }
+}
+function ah1SettingsHTML() {
+  const s = ah1Settings();
+  const st = ah1PushState();
+  const stateText = {
+    "unsupported": t("ah1_state_unsupported"), "not-installed": t("ah1_install_steps"),
+    "no-key": t("ah1_state_nokey"), "denied": t("ah1_state_denied"),
+    "ready": t("ah1_state_ready"), "granted-nosub": t("ah1_state_granted_nosub"),
+    "on-local": t("ah1_state_on_local"), "on-linked": t("ah1_state_on_linked")
+  }[st] || "";
+  const canEnable = (st === "ready" || st === "granted-nosub");
+  const rows = [
+    ["project_done", t("ah1_ch_project_done")], ["project_failed", t("ah1_ch_project_failed")],
+    ["news_instant", t("ah1_ch_news_instant")], ["news_digest", t("ah1_ch_news_digest")],
+    ["system", t("ah1_ch_system")]
+  ];
+  const modes = [["push", t("ah1_mode_push")], ["inapp", t("ah1_mode_inapp")], ["off", t("ah1_mode_off")]];
+  return `<h2 class="al1-h">${ic("gear")} ${esc(t("ah1_set_t"))}</h2>
+  <div class="card ah1-set-card">
+    <h3>${ic("bell")} ${esc(t("ah1_enable_t"))}</h3>
+    <p class="meta">${esc(t("ah1_enable_d"))}</p>
+    <p class="ah1-state" id="ah1-push-state" data-ah1-state="${esc(st)}">${esc(stateText)}</p>
+    <button class="btn btn-gold" type="button" id="ah1-enable-btn" ${canEnable ? "" : "disabled"}>${ic("bell")} ${esc(t("ah1_enable_btn"))}</button>
+    <div class="row gap wrap" style="margin-top:10px">
+      <button class="btn small" type="button" id="ah1-test-btn">${esc(t("ah1_test_push"))}</button>
+      <span class="meta" id="ah1-test-out"></span>
+    </div>
+  </div>
+  <div class="card ah1-set-card">
+    ${rows.map(([k, lb]) => `<div class="ah1-matrix-row">
+      <span class="ah1-matrix-lb">${esc(lb)}</span>
+      <span class="ah1-seg">${modes.map(([m, ml]) => `<button type="button" class="ah1-seg-btn ${s.channels[k] === m ? "sel" : ""}" data-ah1-ch="${k}" data-ah1-mode="${m}">${esc(ml)}</button>`).join("")}</span>
+    </div>`).join("")}
+    <label class="toggle-row" style="margin-top:12px">
+      <input type="checkbox" id="ah1-quiet-on" ${s.quiet_on ? "checked" : ""}>
+      <span>${esc(t("ah1_quiet"))} — ${esc(t("ah1_quiet_d"))}</span>
+    </label>
+    <div class="row gap wrap ah1-times">
+      <label class="ah1-time-lb">${esc(t("ah1_quiet"))} <input type="time" id="ah1-quiet-from" value="${esc(s.quiet_from)}"> → <input type="time" id="ah1-quiet-to" value="${esc(s.quiet_to)}"></label>
+      <label class="ah1-time-lb">${esc(t("ah1_digest_time"))} <input type="time" id="ah1-digest-time" value="${esc(s.digest_time)}"></label>
+    </div>
+    <div class="ah1-matrix-row" style="margin-top:10px">
+      <span class="ah1-matrix-lb">${esc(t("ah1_lock_t"))}</span>
+      <span class="ah1-seg">
+        <button type="button" class="ah1-seg-btn ${!s.lock_generic ? "sel" : ""}" data-ah1-lock="full">${esc(t("ah1_lock_full"))}</button>
+        <button type="button" class="ah1-seg-btn ${s.lock_generic ? "sel" : ""}" data-ah1-lock="generic">${esc(t("ah1_lock_generic"))}</button>
+      </span>
+    </div>
+    <p class="hint">${esc(t("ah1_lock_d"))}</p>
+    <p class="hint">${esc(t("ah1_set_note"))}</p>
+  </div>`;
+}
+function ah1BindSettings(el) {
+  const en = document.getElementById("ah1-enable-btn");
+  if (en && !en.disabled) en.addEventListener("click", () => { ah1EnablePush(); });
+  const tb = document.getElementById("ah1-test-btn");
+  if (tb) tb.addEventListener("click", () => { ah1TestPush(); });
+  el.querySelectorAll("[data-ah1-ch]").forEach(b => b.addEventListener("click", () => {
+    const s = ah1Settings(); s.channels[b.dataset.ah1Ch] = b.dataset.ah1Mode; ah1SaveSettings(s); ah1Render();
+  }));
+  el.querySelectorAll("[data-ah1-lock]").forEach(b => b.addEventListener("click", () => {
+    const s = ah1Settings(); s.lock_generic = b.dataset.ah1Lock === "generic"; ah1SaveSettings(s); ah1Render();
+  }));
+  const q = document.getElementById("ah1-quiet-on");
+  if (q) q.addEventListener("change", () => { const s = ah1Settings(); s.quiet_on = q.checked; ah1SaveSettings(s); });
+  const bindTime = (id, key) => { const inp = document.getElementById(id); if (inp) inp.addEventListener("change", () => { const s = ah1Settings(); if (inp.value) s[key] = inp.value; ah1SaveSettings(s); }); };
+  bindTime("ah1-quiet-from", "quiet_from"); bindTime("ah1-quiet-to", "quiet_to"); bindTime("ah1-digest-time", "digest_time");
+}
+
+/* ================= DEEP-LINK ROUTER ================= */
+function ah1Route(raw) {
+  let u;
+  try { u = new URL(raw, location.origin); } catch { ah1Open(); return; }
+  const p = u.searchParams;
+  const screen = (p.get("screen") || "").toLowerCase();
+  const alertId = p.get("alert");
+  if (alertId) { ah1MarkRead(alertId); ah1Highlight = alertId; }
+  if (!screen || screen === "alerts" || screen === "ah1") {
+    const sec = (p.get("section") || "").toLowerCase();
+    if (sec === "news") ah1Filter = "news";
+    else if (sec === "projects") ah1Filter = "project";
+    else if (sec === "system") ah1Filter = "system";
+    else if (sec === "now") ah1Filter = "now";
+    ah1Open();
+    return;
+  }
+  if (screen === "project") {
+    const id = p.get("id");
+    if (id) {
+      let rec = null;
+      try { rec = libraryItems().find(r => r.id === id); } catch { /* library unreadable */ }
+      if (rec && rec.pkg) {
+        try { renderPackage(JSON.parse(JSON.stringify(rec.pkg)), { navigate: false, library: false }); } catch { /* package stands on its own */ }
+        go("console");
+        return;
+      }
+      go("projects");
+      return;
+    }
+    if (p.get("job")) { go("console"); return; }
+    go("projects");
+    return;
+  }
+  if (AH1_SCREENS.has(screen)) {
+    if (screen === "alert") { try { al1Render(); } catch { /* classic screen stands on its own */ } }
+    go(screen);
+    return;
+  }
+  /* unknown target → ALERTS HQ with the alert highlighted, never a blank */
+  ah1Open();
+}
+/* A live window gets deep links from the service worker as messages */
+window.addEventListener("message", (e) => {
+  if (e && e.data && e.data.type === "EZ_DEEP_LINK" && e.data.url) ah1Route(e.data.url);
+});
+
+/* ================= DOORS ================= */
+/* Door (a): Modules grid tile — mg1 post-pass, same pattern as the
+   ICU tile; existing tile indices are untouched. */
+const _ah1Mg1Open = mg1OpenModules;
+mg1OpenModules = function () {
+  _ah1Mg1Open();
+  try {
+    const grid = document.querySelector("#sheet-body .mg1-grid");
+    if (!grid || grid.querySelector("[data-ah1-mod]")) return;
+    const n = ah1UnreadCount();
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "mg1-tile ah1-mod-tile"; b.dataset.ah1Mod = "1";
+    b.innerHTML = `<span class="mg1-tile-ic">${ic("bell")}</span><span class="mg1-tile-lb">${esc(t("ah1_title"))}${n ? ` <span class="ah1-badge">${n}</span>` : ""}</span>`;
+    b.addEventListener("click", () => { try { closeSheet(); } catch { /* sheet stands on its own */ } ah1Open(); });
+    grid.appendChild(b);
+  } catch { /* the Modules grid stands on its own */ }
+};
+window.mg1OpenModules = mg1OpenModules;
+/* Door (b): the Home header bell now opens ALERTS HQ (the classic
+   ALERT screen stays one tap away, inside HQ). The clone-replace
+   strips the old al1_ listener so the bell has exactly one job. */
+function ah1PatchBell() {
+  const old = document.getElementById("hm1-bell");
+  if (!old) return;
+  if (old.dataset.ah1Wired) { ah1BadgeSync(); return; }
+  const nu = old.cloneNode(true);
+  nu.id = "hm1-bell";
+  nu.dataset.ah1Wired = "1";
+  nu.setAttribute("aria-label", t("ah1_title"));
+  nu.innerHTML = `${ic("bell")}<span class="ah1-bell-badge ah1-badge hidden" id="ah1-bell-badge"></span>`;
+  old.replaceWith(nu);
+  nu.addEventListener("click", () => ah1Open());
+  ah1BadgeSync();
+}
+const _ah1Hm1Header = hm1RenderHeader;
+hm1RenderHeader = function () { _ah1Hm1Header(); try { ah1PatchBell(); } catch { /* the header stands on its own */ } };
+/* Render HQ whenever its screen is entered, whatever road led there */
+const _ah1Go = go;
+go = function (screen) {
+  _ah1Go(screen);
+  if (screen === "ah1") { try { ah1Render(); } catch { /* HQ stands on its own */ } }
+  if (screen === "home") { try { ah1PatchBell(); ah1BadgeSync(); } catch { /* home stands on its own */ } }
+};
+
+/* ================= BOOT ================= */
+try { ah1Seed(); } catch { /* seeding is best-effort */ }
+try { ah1PatchBell(); } catch { /* header may render later — the hm1 wrap covers it */ }
+try { ah1BadgeSync(); } catch { /* badges are best-effort */ }
+/* Service worker: register on https only (file:// test rigs and
+   plain-http views skip quietly). sw.js is push-only plumbing —
+   it never caches the app's version-busted assets. */
+try {
+  if ("serviceWorker" in navigator && /^https:/.test(location.protocol)) {
+    navigator.serviceWorker.register("sw.js").catch(() => { /* push health shows in HQ */ });
+  }
+} catch { /* registration is best-effort */ }
+/* Cold-start deep link: /?screen=…&id=…&job=…&alert=… */
+try {
+  const q = new URLSearchParams(location.search || "");
+  if (q.get("screen") || q.get("alert")) {
+    setTimeout(() => {
+      ah1Route(location.href);
+      try { history.replaceState(null, "", location.pathname); } catch { /* params may stay on file:// */ }
+    }, 700);
+  }
+} catch { /* no params — normal boot */ }
+/* The static door labels paint at boot BEFORE this block merges its
+   strings — repaint now that ah1_ strings exist. */
+try { applyLang(); } catch { /* labels paint on the next language pass */ }
+
+window.ah1Open = ah1Open;
+window.ah1Render = ah1Render;
+window.ah1Route = ah1Route;
+window.ah1Seed = ah1Seed;
+window.ah1Load = ah1Load;
+window.ah1Upsert = ah1Upsert;
+window.ah1UnreadCount = ah1UnreadCount;
+window.ah1BadgeSync = ah1BadgeSync;
+window.ah1Settings = ah1Settings;
+window.ah1PushState = ah1PushState;
+window.ah1Installed = ah1Installed;
+window.ah1EnablePush = ah1EnablePush;
+window.ah1TestPush = ah1TestPush;
+window.ah1VapidPublicKey = AH1_VAPID_PUBLIC_KEY;

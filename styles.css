@@ -2483,3 +2483,35 @@ body.rr-open #ez-fab{display:none}
 .cam1-log-line { margin:3px 0; word-break:break-word; }
 .cam1-log-line span { color:#9fb3c8; }
 .cam1-easy-door { width:100%; margin-top:10px; }
+
+/* ah1_ — ALERTS HQ (THEATER69): the personal inbox + notifications
+   settings. App variables only; unread = cyan left edge + dot,
+   NOW-importance cards get the warn edge, deep-link highlight = gold. */
+.ah1-badge{display:inline-block;min-width:20px;padding:1px 6px;border-radius:999px;background:var(--danger);color:#fff;font-size:12px;font-weight:800;line-height:1.5;text-align:center;vertical-align:middle}
+#hm1-bell{position:relative}
+.ah1-bell-badge{position:absolute;top:-4px;right:-4px;min-width:17px;padding:0 4px;font-size:10px;line-height:1.6}
+.ah1-topbar{align-items:center;margin:6px 0 10px}
+.ah1-unread-line{font-weight:700;color:var(--accent-text)}
+.ah1-chips{margin:4px 0 12px}
+.ah1-chip{border:1px solid var(--border);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 13px;font-weight:700;font-size:13px;cursor:pointer}
+.ah1-chip.sel{border-color:var(--cyan);color:var(--accent-text)}
+.ah1-card{margin-bottom:10px}
+.ah1-card.ah1-unread{border-left:4px solid var(--cyan)}
+.ah1-card.ah1-hi{border:1px solid var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.ah1-card-t{font-size:16px;margin:2px 0 4px}
+.ah1-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--cyan);vertical-align:middle}
+.ah1-thumb{width:100%;border-radius:10px;margin-bottom:8px}
+.ah1-vid{width:100%;border-radius:10px;margin-bottom:8px;background:#000}
+.ah1-when{opacity:.75}
+.ah1-actions{margin-top:8px}
+.ah1-set-card{margin-bottom:12px}
+.ah1-state{margin:8px 0;padding:9px 11px;border-radius:10px;background:var(--banner-warn-bg);border:1px solid var(--banner-warn-border);color:var(--banner-warn-text);font-size:14px}
+.ah1-matrix-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--hairline)}
+.ah1-matrix-row:last-of-type{border-bottom:none}
+.ah1-matrix-lb{font-weight:700;font-size:14px}
+.ah1-seg{display:inline-flex;border:1px solid var(--border);border-radius:999px;overflow:hidden}
+.ah1-seg-btn{border:none;background:transparent;color:var(--muted);padding:7px 11px;font-weight:700;font-size:12.5px;cursor:pointer}
+.ah1-seg-btn.sel{background:var(--cta-bg);color:var(--cta-text)}
+.ah1-times{margin-top:10px;align-items:center}
+.ah1-time-lb{font-size:13.5px;font-weight:600}
+.ah1-time-lb input[type="time"]{background:var(--input-bg);color:var(--ink);border:1px solid var(--border);border-radius:8px;padding:5px 7px}

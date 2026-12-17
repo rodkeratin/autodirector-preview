@@ -77,7 +77,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=cam1">
+<link rel="stylesheet" href="styles.css?v=ah1">
 </head>
 <body>
 
@@ -765,6 +765,20 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
     <button class="btn btn-ghost" data-nav="home" type="button"><span data-i18n="back_home">Back to Home</span></button>
   </section>
 
+  <!-- ============ SCREEN: ALERTS HQ (ah1_, THEATER69) ============
+       The personal inbox: NOW / PROJECTS / NEWS / SYSTEM + the
+       Notifications Settings panel (Enable push, per-event matrix,
+       quiet hours, digest time, lock-screen detail, local Test Push).
+       Push is only the doorbell — this screen is the record, and it
+       is complete even if no push was ever delivered. Built by
+       ah1Render() at the end of app.js. The classic ALERT screen
+       above stays untouched; ALERTS HQ links into it. -->
+  <section class="screen" id="screen-ah1">
+    <h1 class="screen-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5a6 6 0 1 1 12 0c0 4 1.4 5.6 2.2 6.5H3.8C4.6 15.1 6 13.5 6 9.5Z"/><path d="M10 19a2.2 2.2 0 0 0 4 0"/></svg> <span data-i18n="ah1_title">ALERTS HQ</span> <span class="ah1-badge hidden" id="ah1-head-badge"></span></h1>
+    <div id="ah1-body"></div>
+    <button class="btn btn-ghost" data-nav="home" type="button"><span data-i18n="back_home">Back to Home</span></button>
+  </section>
+
   <!-- ================= TRIAL VAULT (tv1_) =================
        Catalog of UN-STARTED no-card free trials. Entries render from
        TV1_CATALOG (app.js) — only trials whose gift / length /
@@ -953,7 +967,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
 </nav>
 
 <script src="radar-feed.js?v=keys1"></script>
-<script src="app.js?v=cam1"></script>
+<script src="app.js?v=ah1"></script>
 <div id="ez-menu" class="hidden" role="menu">
   <button type="button" id="ez-menu-help" data-i18n="ez_menu_help">How to move EZ</button>
   <button type="button" id="ez-menu-type" data-i18n="ez_menu_type">Type instead</button>
