@@ -39660,3 +39660,77 @@ window.AV2_FACES = AV2_FACES;
    the icu9 suite); the kick's value is on WebKit and is provable
    only on Rodrigo's iPhone.
    ===================================================================== */
+
+/* =====================================================================
+   lyr1_ — LYRIA 4 catalog entry (Rodrigo's order via the main chat,
+   2026-12-17 17:53 EST: "do it now" — parking the Dec 17 AI-news
+   hunt's addable lanes as catalog spares). ABSORB pipeline step:
+   QUEUE — a CATALOG ENTRY ONLY in the Power Registry, following the
+   house GUARDADO pattern (cf. mst1_ / lip1_):
+   - NO signup, NO API key, NO live routing, NO spend. The card is
+     status-only and carries ZERO controls — nothing to tap, nothing
+     that can charge, send, or route.
+   - Honest status: Google Lyria 4, launched Dec 15–16 (Google's own
+     release notes): plans a full song, can re-do a single
+     section/stem, up to 5 min at 48kHz; API price $0.10 per song via
+     the Gemini API. EZBot has NO music-generation lane today —
+     soundtracks come from outside the app; this card parks the lane.
+   - Its hunt siblings needed no new card: Eleven Lipsync is already
+     cataloged (lip1_, 2026-12-17) and PixVerse V7 is already the
+     live PixVerse lane's current ceiling (pixverse_d / fl2_ notes).
+   - ONE MACHINE law: if ever activated it connects to Command EZ +
+     the thermometer + the ledger like every other lane; while
+     dormant it shows status only.
+   ===================================================================== */
+const I18N_LYR1 = {
+  en: {
+    lyr1_t: "LYRIA 4 — MUSIC LANE (catalog)",
+    lyr1_queued: "ABSORB · QUEUED",
+    lyr1_d: "Google Lyria 4 — launched Dec 15–16 · makes a full song and can re-do a single section or stem · up to 5 min, 48kHz · API price $0.10 per song via the Gemini API · NOT wired live · no key · no spend.",
+    lyr1_order: "Music today: EZBot has NO music lane — soundtracks come from outside the app. Lyria 4 = cataloged SPARE music lane, activatable later if a project needs an original song.",
+    lyr1_law: "One Machine law: if ever activated, it connects to Command EZ + the thermometer + the ledger, like every other lane. While dormant it shows status only — nothing here spends, sends, or routes.",
+  },
+  es: {
+    lyr1_t: "LYRIA 4 — VÍA DE MÚSICA (catálogo)",
+    lyr1_queued: "ABSORB · EN COLA",
+    lyr1_d: "Google Lyria 4 — lanzado el 15–16 dic · crea una canción completa y puede rehacer una sola sección o pista · hasta 5 min, 48kHz · precio API $0.10 por canción vía la API de Gemini · NO conectado en vivo · sin clave · sin gasto.",
+    lyr1_order: "Música hoy: EZBot NO tiene vía de música — las bandas sonoras vienen de fuera de la app. Lyria 4 = vía de música de RESERVA catalogada, activable después si un proyecto pide una canción original.",
+    lyr1_law: "Ley de Una Máquina: si alguna vez se activa, se conecta a Command EZ + el termómetro + el registro, como cada vía. Mientras duerme solo muestra estado — nada aquí gasta, envía ni enruta.",
+  },
+  pt: {
+    lyr1_t: "LYRIA 4 — VIA DE MÚSICA (catálogo)",
+    lyr1_queued: "ABSORB · NA FILA",
+    lyr1_d: "Google Lyria 4 — lançado em 15–16 dez · cria uma música completa e pode refazer uma única seção ou trilha · até 5 min, 48kHz · preço da API $0.10 por música via API do Gemini · NÃO ligado ao vivo · sem chave · sem gasto.",
+    lyr1_order: "Música hoje: o EZBot NÃO tem via de música — as trilhas vêm de fora do app. Lyria 4 = via de música RESERVA catalogada, ativável depois se um projeto pedir uma música original.",
+    lyr1_law: "Lei da Uma Máquina: se algum dia for ativado, ele se conecta ao Command EZ + o termômetro + o registro, como cada via. Enquanto dorme, só mostra status — nada aqui gasta, envia ou roteia.",
+  },
+};
+for (const L of Object.keys(I18N_LYR1)) { if (I18N[L]) Object.assign(I18N[L], I18N_LYR1[L]); }
+
+/* ----- the catalog card: status only, ZERO controls ----- */
+function lyr1CardHTML() {
+  return `<div class="card pw1-power-card lyr1-card" data-lyr1-lyria>
+    <h3>${ic("spark")} ${esc(t("lyr1_t"))} <span class="badge">${esc(t("da1_dormant"))}</span> <span class="badge ai">${esc(t("lyr1_queued"))}</span></h3>
+    <p class="meta">${esc(t("lyr1_d"))}</p>
+    <p class="meta">${esc(t("lyr1_order"))}</p>
+    <p class="meta">${esc(t("lyr1_law"))}</p>
+  </div>`;
+}
+
+/* ----- into the Power Registry, right after the Mistral spare card
+   (wraps the current head of the da1Render chain, like mst1_ did) --- */
+const _lyr1Da1Render = da1Render;
+da1Render = function () {
+  _lyr1Da1Render();
+  try {
+    const body = document.getElementById("da1-body");
+    if (!body || body.querySelector("[data-lyr1-lyria]")) return;
+    const ms = body.querySelector("[data-mst1-mistral]");
+    if (ms) { ms.insertAdjacentHTML("afterend", lyr1CardHTML()); return; }
+    const pb = body.querySelector('.pw1-registry [data-pw1-power="parallelbrain"]');
+    if (pb) { pb.insertAdjacentHTML("afterend", lyr1CardHTML()); return; }
+    body.insertAdjacentHTML("beforeend", lyr1CardHTML());
+  } catch { /* the Arsenal stands on its own */ }
+};
+
+window.lyr1CardHTML = lyr1CardHTML;
