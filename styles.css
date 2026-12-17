@@ -2616,3 +2616,15 @@ body.rr-open #ez-fab{display:none}
 .up1-bridge-h{margin-top:6px}
 .up1-bridge-card{margin-top:10px}
 .up1-catalog-card{margin-top:10px}
+
+/* rfh1_ — Deep Hunt Refresh doors (2026-12-17) */
+.rfh1-panel{margin-top:14px}
+.rfh1-h{margin:0 0 6px}
+.rfh1-last{margin:4px 0}
+.rfh1-status{margin:6px 0}
+.rfh1-results{margin-top:10px}
+.rfh1-res-h{margin:8px 0 4px}
+.rfh1-result{border-top:1px solid rgba(140,170,200,.16);padding:8px 0}
+.rfh1-result-t{margin:4px 0 2px}
+.rfh1-result-b{margin:2px 0}
+.rfh1-cat{margin:2px 0}

@@ -35001,3 +35001,305 @@ try { up1Tick(); } catch { /* the watcher retries */ }
 
 window.up1BridgeHTML = up1BridgeHTML;
 window.up1CaramelHTML = up1CaramelHTML;
+
+
+/* =====================================================================
+   rfh1_ — DEEP HUNT REFRESH (Rodrigo's order via the Higgsfield chat,
+   2026-12-17 10:46 EST): a "⟳ Deep Hunt Refresh" button + panel on
+   every surface that goes stale:
+     1) Radar feed            (screen-radar,  section "radar")
+     2) Engines & tanks       (the fl2_ Refill Clock / Free-Usage
+        Ledger surface on the ALERT screen, section "tanks") — the
+        panel rides directly under the fl2_ Refill Clock panel, where
+        the tanks live.
+     3) Dormant Arsenal       (da1_ screen,  section "arsenal")
+     4) Trial Vault           (tv1_ screen,  section "trials")
+
+   HONEST BY DESIGN — read this before touching the block:
+   - The button does NOT scan anything and there is no in-app hunter.
+     The hunt runs on the EBai / brains side. This button is the
+     REQUEST + RESULTS door, and the UI says exactly that.
+   - Tap = a local record (localStorage ad_rfh1_requests) AND, when
+     signed in, one row in the alerts table (kind "system", title
+     "Deep Hunt Refresh — <section>", payload.hunt_refresh = section)
+     so EBai's side can actually see and work the request.
+   - Results land as alerts rows with payload.hunt_result = section
+     (EBai posts them later). The panel reads the newest ones for its
+     section and renders them, each stamped ENTERS AT VERIFY: findings
+     join the absorb pipeline at the VERIFY step, never straight to
+     live. Nothing here invents results, balances or a sent state.
+   - Signed out: the request queues on this device only and the panel
+     says so plainly ("sign in so the request reaches EBai").
+   - The request itself is $0. A hunt never spends from here; if a
+     hunt ever needed a paid step, the price would show first and his
+     tap would decide — that decision never happens inside this panel.
+   - Easy Mode note: Easy Mode is a home FACE, not a fork — these four
+     sections live on their standard screens in both modes, and the
+     panel rides those screens' renders, so the door is present
+     wherever the section itself is open.
+   ===================================================================== */
+
+const I18N_RFH1 = {
+en: { rfh1_title: "DEEP HUNT REFRESH", rfh1_btn: "Deep Hunt Refresh",
+  rfh1_sec_radar: "Radar feed", rfh1_sec_tanks: "Engines & tanks", rfh1_sec_arsenal: "Dormant Arsenal", rfh1_sec_trials: "Trial Vault",
+  rfh1_truth: "The hunt runs on EBai's side — this button is the request and results door, not a scanner inside the app.",
+  rfh1_cost: "The request itself is $0 — the free route is the only route here. A hunt never spends from this panel; if a hunt ever needed a paid step, the price would show first and your tap would decide.",
+  rfh1_last: "Last hunt here: {when}", rfh1_never: "Last hunt here: never yet.",
+  rfh1_none_yet: "No hunt has landed yet — tap to queue the first one.",
+  rfh1_queued: "QUEUED", rfh1_queued_d: "Waiting for EBai's side to run it. Results land here when the hunt is done.",
+  rfh1_sent: "Request sent to EBai.", rfh1_local_only: "Queued on this device only — sign in so the request reaches EBai.",
+  rfh1_signin: "Sign in so the request reaches EBai — until then a request waits on this device.",
+  rfh1_results_signin: "Sign in to see the latest hunt results for this section.",
+  rfh1_loading: "Loading the latest results…",
+  rfh1_cancel: "Cancel request",
+  rfh1_results: "Latest hunt results",
+  rfh1_verify: "ENTERS AT VERIFY", rfh1_verify_d: "Findings join the absorb pipeline at VERIFY — nothing goes live from here directly.",
+  rfh1_cat_new: "New powers spotted", rfh1_cat_price: "Price changes", rfh1_cat_switch: "Free ↔ paid switches", rfh1_cat_broken: "Stopped working" },
+es: { rfh1_title: "ACTUALIZACIÓN DEEP HUNT", rfh1_btn: "Refrescar Deep Hunt",
+  rfh1_sec_radar: "Feed del Radar", rfh1_sec_tanks: "Motores y tanques", rfh1_sec_arsenal: "Arsenal Guardado", rfh1_sec_trials: "Bóveda de Pruebas",
+  rfh1_truth: "La búsqueda corre del lado de EBai — este botón es la puerta de pedidos y resultados, no un escáner dentro de la app.",
+  rfh1_cost: "El pedido en sí es $0 — la ruta gratis es la única ruta aquí. Una búsqueda nunca gasta desde este panel; si alguna vez necesitara un paso pago, el precio se mostraría primero y tu toque decidiría.",
+  rfh1_last: "Última búsqueda aquí: {when}", rfh1_never: "Última búsqueda aquí: nunca todavía.",
+  rfh1_none_yet: "Ninguna búsqueda ha llegado todavía — toca para poner la primera en cola.",
+  rfh1_queued: "EN COLA", rfh1_queued_d: "Esperando a que el lado de EBai la corra. Los resultados llegan aquí cuando la búsqueda termine.",
+  rfh1_sent: "Pedido enviado a EBai.", rfh1_local_only: "En cola solo en este dispositivo — inicia sesión para que el pedido llegue a EBai.",
+  rfh1_signin: "Inicia sesión para que el pedido llegue a EBai — hasta entonces el pedido espera en este dispositivo.",
+  rfh1_results_signin: "Inicia sesión para ver los últimos resultados de búsqueda de esta sección.",
+  rfh1_loading: "Cargando los últimos resultados…",
+  rfh1_cancel: "Cancelar pedido",
+  rfh1_results: "Últimos resultados de la búsqueda",
+  rfh1_verify: "ENTRA EN VERIFICAR", rfh1_verify_d: "Los hallazgos entran al pipeline en VERIFICAR — nada sale en vivo directo desde aquí.",
+  rfh1_cat_new: "Poderes nuevos detectados", rfh1_cat_price: "Cambios de precio", rfh1_cat_switch: "Cambios gratis ↔ pago", rfh1_cat_broken: "Dejó de funcionar" },
+pt: { rfh1_title: "ATUALIZAÇÃO DEEP HUNT", rfh1_btn: "Atualizar Deep Hunt",
+  rfh1_sec_radar: "Feed do Radar", rfh1_sec_tanks: "Motores e tanques", rfh1_sec_arsenal: "Arsenal Guardado", rfh1_sec_trials: "Cofre de Testes",
+  rfh1_truth: "A busca roda do lado do EBai — este botão é a porta de pedidos e resultados, não um scanner dentro do app.",
+  rfh1_cost: "O pedido em si é $0 — a rota grátis é a única rota aqui. Uma busca nunca gasta a partir deste painel; se um dia precisasse de um passo pago, o preço apareceria primeiro e o seu toque decidiria.",
+  rfh1_last: "Última busca aqui: {when}", rfh1_never: "Última busca aqui: nunca ainda.",
+  rfh1_none_yet: "Nenhuma busca chegou ainda — toque para colocar a primeira na fila.",
+  rfh1_queued: "NA FILA", rfh1_queued_d: "Esperando o lado do EBai rodar. Os resultados chegam aqui quando a busca terminar.",
+  rfh1_sent: "Pedido enviado ao EBai.", rfh1_local_only: "Na fila só neste dispositivo — entre na sua conta para o pedido chegar ao EBai.",
+  rfh1_signin: "Entre na sua conta para o pedido chegar ao EBai — até lá o pedido espera neste dispositivo.",
+  rfh1_results_signin: "Entre na sua conta para ver os últimos resultados de busca desta seção.",
+  rfh1_loading: "Carregando os últimos resultados…",
+  rfh1_cancel: "Cancelar pedido",
+  rfh1_results: "Últimos resultados da busca",
+  rfh1_verify: "ENTRA NA VERIFICAÇÃO", rfh1_verify_d: "Os achados entram no pipeline na VERIFICAÇÃO — nada vai ao ar direto daqui.",
+  rfh1_cat_new: "Poderes novos detectados", rfh1_cat_price: "Mudanças de preço", rfh1_cat_switch: "Trocas grátis ↔ pago", rfh1_cat_broken: "Parou de funcionar" },
+};
+for (const L of Object.keys(I18N_RFH1)) { if (I18N[L]) Object.assign(I18N[L], I18N_RFH1[L]); }
+
+const RFH1_SECTIONS = ["radar", "tanks", "arsenal", "trials"];
+const RFH1_REQ_KEY = "ad_rfh1_requests";
+const RFH1_LAST_KEY = "ad_rfh1_last";
+const rfh1ResultCache = {}; // section -> rows array (only after a real load)
+
+function rfh1Requests() { try { return JSON.parse(localStorage.getItem(RFH1_REQ_KEY) || "{}"); } catch { return {}; } }
+function rfh1SaveRequests(r) { try { localStorage.setItem(RFH1_REQ_KEY, JSON.stringify(r)); } catch { /* private mode */ } }
+function rfh1LastMap() { try { return JSON.parse(localStorage.getItem(RFH1_LAST_KEY) || "{}"); } catch { return {}; } }
+function rfh1SaveLast(m) { try { localStorage.setItem(RFH1_LAST_KEY, JSON.stringify(m)); } catch { /* private mode */ } }
+function rfh1SignedIn() { try { return !!(backendReady() && session()); } catch { return false; } }
+function rfh1Headers() {
+  const s = session();
+  return { "Content-Type": "application/json", "apikey": CONFIG.SUPABASE_ANON_KEY,
+    ...(s ? { "Authorization": `Bearer ${s.access_token}` } : {}) };
+}
+function rfh1LastText(section) {
+  const m = rfh1LastMap();
+  if (m[section]) return t("rfh1_last").replace("{when}", new Date(m[section]).toLocaleString());
+  return t("rfh1_never");
+}
+
+function rfh1ResultHTML(r) {
+  const p = (r && r.payload) || {};
+  const cats = [["new_powers", "rfh1_cat_new"], ["price_changes", "rfh1_cat_price"], ["switches", "rfh1_cat_switch"], ["broken", "rfh1_cat_broken"]]
+    .filter(([k]) => Array.isArray(p[k]) && p[k].length)
+    .map(([k, lk]) => `<p class="rfh1-cat"><strong>${esc(t(lk))}:</strong> ${p[k].map(x => esc(String(x))).join(" · ")}</p>`).join("");
+  const when = r && r.created_at ? new Date(r.created_at).toLocaleString() : "";
+  return `<div class="rfh1-result">
+    <p class="meta">${esc(when)} · <span class="badge warn">${esc(t("rfh1_verify"))}</span></p>
+    ${r && r.title ? `<p class="rfh1-result-t"><strong>${esc(r.title)}</strong></p>` : ""}
+    ${r && r.body ? `<p class="rfh1-result-b">${esc(r.body)}</p>` : ""}
+    ${cats}
+  </div>`;
+}
+function rfh1ResultsHTML(section, rows) {
+  if (Array.isArray(rows)) {
+    if (!rows.length) return `<p class="hint rfh1-none">${esc(t("rfh1_none_yet"))}</p>`;
+    return `<h4 class="rfh1-res-h">${esc(t("rfh1_results"))}</h4>`
+      + rows.map(r => rfh1ResultHTML(r)).join("")
+      + `<p class="hint">${esc(t("rfh1_verify_d"))}</p>`;
+  }
+  if (rfh1SignedIn()) return `<p class="hint rfh1-none">${esc(t("rfh1_loading"))}</p>`;
+  return `<p class="hint rfh1-none">${esc(t("rfh1_results_signin"))}</p>`;
+}
+function rfh1PanelHTML(section) {
+  const req = rfh1Requests()[section];
+  const status = req
+    ? `<p class="rfh1-status"><span class="badge warn">${esc(t("rfh1_queued"))}</span> ${esc(t("rfh1_queued_d"))}<br><span class="meta">${req.sent ? esc(t("rfh1_sent")) : esc(t("rfh1_local_only"))} · ${new Date(req.requested_at).toLocaleString()}</span></p>`
+    : (rfh1SignedIn() ? "" : `<p class="rfh1-status"><span class="meta">${esc(t("rfh1_signin"))}</span></p>`);
+  const cancel = req ? `<button class="btn btn-ghost small" type="button" data-rfh1-cancel="${section}">${esc(t("rfh1_cancel"))}</button>` : "";
+  return `<div class="card rfh1-panel" data-rfh1-panel="${section}">
+    <h3 class="rfh1-h">⟳ ${esc(t("rfh1_title"))} — ${esc(t("rfh1_sec_" + section))}</h3>
+    <p class="hint rfh1-truth">${esc(t("rfh1_truth"))}</p>
+    <p class="meta rfh1-last" data-rfh1-last="${section}">${esc(rfh1LastText(section))}</p>
+    ${status}
+    <div class="row gap" style="margin-top:8px">
+      <button class="btn btn-gold small" type="button" data-rfh1-req="${section}">⟳ ${esc(t("rfh1_btn"))}</button>
+      ${cancel}
+    </div>
+    <p class="hint rfh1-cost">${esc(t("rfh1_cost"))}</p>
+    <div class="rfh1-results" data-rfh1-results="${section}">${rfh1ResultsHTML(section, rfh1ResultCache[section])}</div>
+  </div>`;
+}
+function rfh1Bind(root, section) {
+  if (!root) return;
+  const q = root.querySelector(`[data-rfh1-req="${section}"]`);
+  if (q) q.addEventListener("click", () => { rfh1Request(section); });
+  const c = root.querySelector(`[data-rfh1-cancel="${section}"]`);
+  if (c) c.addEventListener("click", () => { rfh1Cancel(section); });
+}
+function rfh1RenderPanel(section, skipFetch) {
+  const panel = document.querySelector(`[data-rfh1-panel="${section}"]`);
+  if (!panel) return;
+  const tmp = document.createElement("div");
+  tmp.innerHTML = rfh1PanelHTML(section);
+  const fresh = tmp.firstElementChild;
+  if (!fresh) return;
+  panel.replaceWith(fresh);
+  rfh1Bind(fresh, section);
+  if (!skipFetch) rfh1RefreshResults(section);
+}
+
+/* ----- the request: local record first (instant truth), then the
+   alerts row when signed in. A failed send NEVER upgrades the local
+   record to "sent" — the panel keeps saying it is device-only. ----- */
+async function rfh1Request(section) {
+  const reqs = rfh1Requests();
+  const rec = { section, requested_at: Date.now(), status: "queued", sent: false };
+  reqs[section] = rec;
+  rfh1SaveRequests(reqs);
+  rfh1RenderPanel(section, true);
+  if (rfh1SignedIn()) {
+    try {
+      const s = session();
+      const res = await fetch(`${CONFIG.SUPABASE_URL}/rest/v1/alerts`, {
+        method: "POST",
+        headers: { ...rfh1Headers(), "Prefer": "return=representation" },
+        body: JSON.stringify({
+          user_id: (s.user && s.user.id) || null,
+          kind: "system",
+          importance: "normal",
+          title: "Deep Hunt Refresh — " + section,
+          body: "Deep Hunt refresh requested from the app for section: " + section + ". Post the findings back as an alerts row with payload.hunt_result = \"" + section + "\" (they enter at VERIFY).",
+          dedupe_key: `rfh1_req:${section}:${rec.requested_at}`,
+          payload: { hunt_refresh: section, requested_at: new Date(rec.requested_at).toISOString() },
+        }),
+      });
+      if (res && res.ok) {
+        const cur = rfh1Requests();
+        if (cur[section] && cur[section].requested_at === rec.requested_at) {
+          cur[section].sent = true;
+          rfh1SaveRequests(cur);
+        }
+      }
+    } catch { /* stays queued on this device — the panel already says so */ }
+  }
+  rfh1RenderPanel(section, true);
+}
+/* Cancel is local by design: it clears this device's queue entry.
+   (If the row already reached EBai, a result may still land later —
+   results render regardless; nothing is hidden.) */
+function rfh1Cancel(section) {
+  const reqs = rfh1Requests();
+  delete reqs[section];
+  rfh1SaveRequests(reqs);
+  rfh1RenderPanel(section, true);
+}
+
+/* ----- results: alerts rows with payload.hunt_result = section ----- */
+async function rfh1FetchResults(section) {
+  if (!rfh1SignedIn()) return null;
+  try {
+    const url = `${CONFIG.SUPABASE_URL}/rest/v1/alerts?select=id,title,body,created_at,payload&payload->>hunt_result=eq.${encodeURIComponent(section)}&order=created_at.desc&limit=5`;
+    const res = await fetch(url, { headers: rfh1Headers() });
+    if (!res || !res.ok) return null;
+    const rows = await res.json().catch(() => null);
+    return Array.isArray(rows) ? rows : null;
+  } catch { return null; }
+}
+function rfh1ApplyResults(section, rows) {
+  if (!Array.isArray(rows)) return;
+  rfh1ResultCache[section] = rows;
+  if (rows.length) {
+    const stamps = rows.map(r => new Date(r && r.created_at).getTime()).filter(n => !isNaN(n) && n > 0);
+    if (stamps.length) {
+      const newest = Math.max(...stamps);
+      const m = rfh1LastMap();
+      if (!m[section] || m[section] < newest) { m[section] = newest; rfh1SaveLast(m); }
+      const reqs = rfh1Requests();
+      if (reqs[section] && newest >= reqs[section].requested_at) { delete reqs[section]; rfh1SaveRequests(reqs); }
+    }
+  }
+  rfh1RenderPanel(section, true);
+}
+async function rfh1RefreshResults(section) {
+  const rows = await rfh1FetchResults(section);
+  if (rows) rfh1ApplyResults(section, rows);
+  /* null = offline / signed out / load failed: the panel keeps its
+     honest local state instead of inventing an empty result. */
+}
+
+/* ----- mounting: one shared component, four doors ----- */
+function rfh1Place(section, el) {
+  if (section === "radar") {
+    const row = el.querySelector(".radar-refresh-row");
+    if (row) { row.insertAdjacentHTML("afterend", rfh1PanelHTML(section)); return; }
+  }
+  if (section === "tanks") {
+    const p = el.querySelector(".fl2-panel");
+    if (p) { p.insertAdjacentHTML("afterend", rfh1PanelHTML(section)); return; }
+  }
+  el.insertAdjacentHTML("afterbegin", rfh1PanelHTML(section));
+}
+const RFH1_BODIES = { radar: "radar-body", tanks: "alert1-body", arsenal: "da1-body", trials: "tv1-body" };
+function rfh1Mount(section) {
+  try {
+    const el = document.getElementById(RFH1_BODIES[section]);
+    if (!el) return;
+    const existing = el.querySelector(`[data-rfh1-panel="${section}"]`);
+    if (existing) { rfh1Bind(existing, section); rfh1RefreshResults(section); return; }
+    rfh1Place(section, el);
+    const panel = el.querySelector(`[data-rfh1-panel="${section}"]`);
+    if (panel) { rfh1Bind(panel, section); rfh1RefreshResults(section); }
+  } catch { /* a surface stands on its own */ }
+}
+
+/* ----- ride the four surfaces' renders (house wrap-chain pattern) -- */
+const _rfh1RenderRadar = renderRadar;
+renderRadar = function () { _rfh1RenderRadar(); rfh1Mount("radar"); };
+const _rfh1Al1Render = al1Render;
+al1Render = function () { _rfh1Al1Render(); rfh1Mount("tanks"); };
+const _rfh1Da1Render = da1Render;
+da1Render = function () { _rfh1Da1Render(); rfh1Mount("arsenal"); };
+const _rfh1Tv1Render = tv1Render;
+tv1Render = function () { _rfh1Tv1Render(); rfh1Mount("trials"); };
+const _rfh1Go = go;
+go = function (screen) {
+  const r = _rfh1Go(screen);
+  try {
+    if (screen === "radar") rfh1Mount("radar");
+    if (screen === "alert") rfh1Mount("tanks");
+    if (screen === "da1") rfh1Mount("arsenal");
+    if (screen === "tv1") rfh1Mount("trials");
+  } catch { /* navigation stands on its own */ }
+  return r;
+};
+
+window.rfh1PanelHTML = rfh1PanelHTML;
+window.rfh1Request = rfh1Request;
+window.rfh1Cancel = rfh1Cancel;
+window.rfh1ApplyResults = rfh1ApplyResults;
+window.rfh1FetchResults = rfh1FetchResults;
+window.rfh1Mount = rfh1Mount;
+window.rfh1Requests = rfh1Requests;
+window.RFH1_SECTIONS = RFH1_SECTIONS;
