@@ -104,7 +104,7 @@ const PROVIDERS = [
   { id: "magnific",   name: "Magnific",   role: "Images / posters",                  wired: false },
   { id: "minimax",    name: "MiniMax",    role: "Voices — near-free / final alt",    wired: false },
   { id: "fal",        name: "fal.ai",     role: "Fast media lane — turbo images + video endpoints, pay per generation", wired: false },
-  { id: "groq",       name: "Groq",       role: "EZ's ears — Whisper dictation (free key)", wired: false },
+  { id: "groq",       name: "Groq",       role: "EZ's ears — Whisper dictation + the Llama brain (same free key)", wired: false },
   { id: "cloudflare", name: "Cloudflare", role: "Free images lane — ~50 images/day", wired: false },
   { id: "higgsfield", name: "Higgsfield", role: "Premium video engine",              wired: false },
   { id: "salad",      name: "SaladCloud", role: "Private lane — the +18 machine (API key)", wired: false },
@@ -35711,3 +35711,76 @@ window.pw1PowerCardHTML = pw1PowerCardHTML;
 window.pw1SongDubHTML = pw1SongDubHTML;
 window.pw1WtStripHTML = pw1WtStripHTML;
 window.pw1WtState = pw1WtState;
+/* =====================================================================
+   llm1_ — LLAMA BRAIN row on the brn1_ Brain & Autopilot card
+   (Rodrigo's GO 2026-12-17: "Wire Llama free via Groq into EZBot").
+   TEST COPY ONLY. $0 spend, no new key, no new account.
+
+   What is TRUE in this build: the ez-brain backend source now tries
+   Meta's Llama 3.3 70B FIRST on the Groq lane (llama-3.3-70b-versatile,
+   then llama-3.1-8b-instant, then the gpt-oss pair), riding the Groq
+   key already saved in the vault — the same free key behind EZ's ears
+   (Whisper). The local stub suite proves the first Groq model tried
+   is the Llama and that results name the model that answered.
+
+   What is NOT true yet: the live backend has NOT been redeployed, so
+   nothing in production answers with Llama until the ez-brain backend
+   redeploy lands. This row says exactly that — llm1Live() is
+   hard-false here and no status on this card fakes "connected".
+   ===================================================================== */
+const I18N_LLM1 = {
+  en: {
+    llm1_t: "LLAMA BRAIN — Llama 3.3 70B via Groq",
+    llm1_d: "Meta's free brain, now first in line on the Groq lane: it rides the Groq key already saved in your vault — no new key, no new account. Cost: $0 on Groq's free tier.",
+    llm1_best: "Best for: fast drafts, hooks, EN/ES/PT translations and script cleanup. Claude keeps the final say — Llama drafts, Claude judges.",
+    llm1_status: "STATUS: WIRED IN SOURCE — NOT LIVE YET. This row switches on with the ez-brain backend redeploy; until that deploy lands, the live brain still answers on the old model order. Nothing here is faked as connected.",
+    llm1_badge: "BACKEND REDEPLOY PENDING",
+  },
+  es: {
+    llm1_t: "CEREBRO LLAMA — Llama 3.3 70B vía Groq",
+    llm1_d: "El cerebro gratis de Meta, ahora primero en la fila del carril Groq: usa la llave de Groq que ya está guardada en tu bóveda — sin llave nueva, sin cuenta nueva. Costo: $0 en el nivel gratis de Groq.",
+    llm1_best: "Ideal para: borradores rápidos, ganchos, traducciones EN/ES/PT y limpieza de guiones. Claude mantiene la última palabra — Llama redacta, Claude juzga.",
+    llm1_status: "ESTADO: CONECTADO EN EL CÓDIGO — AÚN NO ESTÁ EN VIVO. Esta fila se enciende con el redespliegue del backend ez-brain; hasta que ese despliegue llegue, el cerebro en vivo sigue respondiendo con el orden de modelos anterior. Nada aquí se finge como conectado.",
+    llm1_badge: "REDESPLIEGUE PENDIENTE",
+  },
+  pt: {
+    llm1_t: "CÉREBRO LLAMA — Llama 3.3 70B via Groq",
+    llm1_d: "O cérebro grátis da Meta, agora primeiro na fila da faixa Groq: usa a chave Groq já salva no seu cofre — sem chave nova, sem conta nova. Custo: $0 no nível grátis da Groq.",
+    llm1_best: "Melhor para: rascunhos rápidos, ganchos, traduções EN/ES/PT e limpeza de roteiros. O Claude mantém a palavra final — o Llama rascunha, o Claude julga.",
+    llm1_status: "STATUS: LIGADO NO CÓDIGO — AINDA NÃO ESTÁ AO VIVO. Esta linha acende com o reimplante do backend ez-brain; até esse implante chegar, o cérebro ao vivo continua respondendo na ordem antiga de modelos. Nada aqui é fingido como conectado.",
+    llm1_badge: "REIMPLANTE PENDENTE",
+  },
+};
+for (const L of Object.keys(I18N_LLM1)) { if (I18N[L]) Object.assign(I18N[L], I18N_LLM1[L]); }
+
+/* Staged-only lock, same honesty pattern as pw1BrainLive(): the
+   frontend never claims Llama is live — only the backend redeploy
+   flips that, in a later build. */
+const LLM1_BRAIN = { provider: "groq", model: "llama-3.3-70b-versatile", fallback: "llama-3.1-8b-instant", live: false, pending: "ez-brain backend redeploy" };
+function llm1Live() { return false; }
+function llm1BrainHTML() {
+  return `<div class="llm1-row" id="llm1-llama-row">
+    <div class="brn1-row"><span class="brn1-lb">${esc(t("llm1_t"))}</span>
+      <span class="brn1-val"><span class="badge warn">${esc(t("llm1_badge"))}</span></span></div>
+    <p class="meta">${esc(t("llm1_d"))}</p>
+    <p class="meta">${esc(t("llm1_best"))}</p>
+    <p class="meta">${esc(t("llm1_status"))}</p>
+  </div>`;
+}
+function llm1Tick() {
+  try {
+    const card = document.querySelector(".brn1-card");
+    if (!card || card.querySelector("#llm1-llama-row")) return;
+    const tmp = document.createElement("div");
+    tmp.innerHTML = llm1BrainHTML();
+    const hint = card.querySelector("p.hint");
+    if (hint) card.insertBefore(tmp.firstElementChild, hint);
+    else card.appendChild(tmp.firstElementChild);
+  } catch { /* llm1 never breaks the brain card */ }
+}
+setInterval(llm1Tick, 700);
+try { llm1Tick(); } catch { /* the watcher retries */ }
+
+window.LLM1_BRAIN = LLM1_BRAIN;
+window.llm1Live = llm1Live;
+window.llm1BrainHTML = llm1BrainHTML;
