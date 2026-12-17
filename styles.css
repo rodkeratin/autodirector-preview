@@ -2736,6 +2736,52 @@ body.rr-open #ez-fab{display:none}
 
 /* ================= mst1_ — MISTRAL 5 NANO (catalog, GUARDADO) ================= */
 .mst1-card{border-style:dashed}
+
+/* ================= lip1_ — ELEVEN LIPSYNC (catalog, GUARDADO) ================= */
+.lip1-card{border-style:dashed}
+/* ================= wt1_ — THEATER61: WATCH SCREEN + COMPUTER DOOR v2 ================= */
+.wt1-overlay{position:fixed; inset:0; z-index:90; background:var(--bg); color:var(--text); overflow-y:auto; padding:14px 14px calc(20px + env(safe-area-inset-bottom)); box-sizing:border-box}
+.wt1-overlay.hidden{display:none}
+.wt1-head{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px}
+.wt1-head strong{font-family:'Syne',sans-serif; font-size:17px; font-weight:800}
+.wt1-banner{display:flex; align-items:center; gap:8px; background:rgba(255,59,48,.14); border:1px solid var(--rec); color:var(--text); border-radius:12px; padding:9px 12px; font-weight:700; font-size:14px; margin-bottom:10px}
+.wt1-banner .wt1-dot{width:10px; height:10px; border-radius:50%; background:var(--rec); flex:none; animation:wt1Pulse 1.2s ease-in-out infinite}
+@keyframes wt1Pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.wt1-framewrap{position:relative; background:#000; border:1px solid var(--border); border-radius:14px; overflow:hidden; aspect-ratio:16/10}
+.wt1-framewrap canvas{width:100%; height:100%; display:block; object-fit:contain; background:#000}
+.wt1-frame-empty{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; padding:18px; color:var(--muted); font-size:14px; line-height:1.5}
+.wt1-cursor{position:absolute; width:14px; height:14px; margin:-7px 0 0 -7px; border-radius:50%; background:var(--accent); border:2px solid #fff; box-shadow:0 0 8px var(--accent-glow); pointer-events:none; transition:left .12s linear, top .12s linear; z-index:3}
+.wt1-cursor.hidden{display:none}
+.wt1-stale{position:absolute; inset:0; background:rgba(0,0,0,.55); display:flex; align-items:center; justify-content:center; color:var(--text); font-weight:700; font-size:14px; z-index:2}
+.wt1-stale.hidden{display:none}
+.wt1-status{display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; margin:10px 0; font-size:13px; color:var(--muted)}
+.wt1-status .wt1-live{color:var(--ok); font-weight:800}
+.wt1-status .wt1-dead{color:var(--danger); font-weight:800}
+.wt1-rec{display:inline-flex; align-items:center; gap:7px; border:1px solid var(--border); background:var(--surface2); color:var(--text); border-radius:999px; padding:7px 12px; font-size:13px; font-weight:700; cursor:pointer}
+.wt1-rec .wt1-recdot{width:9px; height:9px; border-radius:50%; background:var(--muted); flex:none}
+.wt1-stop{width:100%; background:var(--rec); color:#fff; border:none; border-radius:14px; padding:15px; font-size:16px; font-weight:800; cursor:pointer; margin-top:10px}
+.wt1-msg{font-size:13.5px; line-height:1.5; margin:8px 0}
+.wt1-msg.err{color:var(--danger)}
+.wt1-msg.ok{color:var(--ok)}
+.wt1-sec{border-top:1px solid var(--border); margin-top:16px; padding-top:12px}
+.wt1-sec h3{font-size:15px; margin:0 0 6px}
+.wt1-plan{border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-top:10px; background:var(--surface)}
+.wt1-step{display:flex; gap:8px; align-items:flex-start; padding:6px 0; border-bottom:1px dashed var(--border); font-size:13.5px; line-height:1.45}
+.wt1-step:last-child{border-bottom:none}
+.wt1-step .wt1-n{flex:none; width:22px; height:22px; border-radius:50%; background:var(--surface2); border:1px solid var(--border); text-align:center; line-height:22px; font-size:12px; font-weight:700}
+.wt1-risk{flex:none; font-size:11px; font-weight:800; border-radius:999px; padding:2px 8px; border:1px solid var(--border); color:var(--muted)}
+.wt1-risk.ask{color:#ffb340; border-color:#ffb340}
+.wt1-risk.never{color:#fff; background:var(--rec); border-color:var(--rec)}
+.wt1-risk.bad{color:var(--danger); border-color:var(--danger)}
+.wt1-gate{font-size:12.5px; color:#ffb340; margin:2px 0 0}
+.wt1-errline{font-size:12.5px; color:var(--danger); margin:2px 0 0}
+.wt1-audit-row{display:flex; gap:8px; align-items:baseline; padding:7px 0; border-bottom:1px dashed var(--border); font-size:13px}
+.wt1-audit-row:last-child{border-bottom:none}
+.wt1-audit-row .wt1-a-time{flex:none; color:var(--muted); font-size:12px}
+.wt1-audit-row .wt1-a-act{font-weight:700}
+.wt1-audit-row .wt1-a-res{color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.wt1-textarea{width:100%; box-sizing:border-box; min-height:96px}
+.wt1-point{border-style:dashed}
 /* av1_ — ASK BY VOICE: DONE = SEND. Listening state + SEND/CANCEL row. */
 .cam1-askrow { flex-wrap: wrap; }
 #cmd1-ask-btn.av1-listening { border-color: rgba(255, 84, 84, .9); color: #ffb3b3; animation: av1Pulse 1.1s ease-in-out infinite; }

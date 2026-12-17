@@ -38495,6 +38495,937 @@ da1Render = function () {
 };
 
 window.mst1CardHTML = mst1CardHTML;
+
+/* =====================================================================
+   lip1_ — ELEVEN LIPSYNC catalog entry (Rodrigo's order via the
+   Higgsfield chat, 2026-12-17 14:51 EST: "catalog eleven lipsync").
+   ABSORB pipeline step: QUEUE — a CATALOG ENTRY ONLY in the lip-sync
+   lane of the Power Registry, right after pw1_ Power #4 SONG DUB,
+   its designated DUB-FIX partner (cross-referenced both ways: this
+   card names Song Dub, and the Song Dub card carries the return
+   line, stamped by lip1PartnerStamp — a label only, no behavior
+   change on either card). Following the house GUARDADO pattern
+   (cf. mst1_ / up1_ bridge cards):
+   - NO test, NO wiring to live routing, NO signup, NO key, NO
+     spend. The card is status-only and carries ZERO controls —
+     nothing to tap, nothing that can charge, send, or route.
+   - Honest status: launched today (Dec 17) by ElevenLabs; price,
+     resolution and clip limits are NOT published yet, so there is
+     NO test and NO wiring until pricing is public; the first test
+     then = free or lowest cost (Meter Law).
+   - The lane order it documents is UNCHANGED today: HeyGen =
+     LOCKED hero lip-sync route · LatentSync 1.6 on the Salad lane =
+     free finals route · MuseTalk = drafts · Eleven Lipsync =
+     back-door fallback/upgrade, waiting.
+   - ONE MACHINE law: if ever activated it connects to Command EZ +
+     the thermometer + the ledger like every other lane; while
+     dormant it shows status only.
+   ===================================================================== */
+const I18N_LIP1 = {
+  en: {
+    lip1_t: "ELEVEN LIPSYNC — BACK-DOOR LIP SYNC (catalog)",
+    lip1_backdoor: "BACK DOOR",
+    lip1_queued: "ABSORB · QUEUED",
+    lip1_blend: "DUB-FIX blend: Dubbing v2.5 (voice in the new language) + Eleven Lipsync (mouth follows the new words — speaker only, listeners untouched) → dubbed video that looks dubbed, not voiced over.",
+    lip1_partner: "Designated partner: DUB-FIX partner to Power #4 — SONG DUB (ElevenLabs Dubbing v2.5), in this same registry. The Song Dub card carries the return line.",
+    lip1_status: "Launched today · price, resolution and clip limits NOT published yet · NO test and NO wiring until pricing is public · first test then = free or lowest cost (Meter Law).",
+    lip1_lane: "Lip-sync lane order, unchanged today: HeyGen = LOCKED hero lip-sync route · LatentSync 1.6 on the Salad lane = free finals route · MuseTalk = drafts · Eleven Lipsync = back-door fallback/upgrade, waiting.",
+    lip1_law: "One Machine law: if ever activated, it connects to Command EZ + the thermometer + the ledger, like every other lane. While dormant it shows status only — nothing here spends, sends, or routes.",
+    lip1_sdp: "DUB-FIX partner: Eleven Lipsync — cataloged in this registry (BACK DOOR · QUEUED). Dubbing v2.5 brings the new voice; Lipsync would move the speaker's mouth to the new words.",
+  },
+  es: {
+    lip1_t: "ELEVEN LIPSYNC — SINCRONÍA LABIAL PUERTA TRASERA (catálogo)",
+    lip1_backdoor: "PUERTA TRASERA",
+    lip1_queued: "ABSORB · EN COLA",
+    lip1_blend: "Mezcla DUB-FIX: Dubbing v2.5 (la voz en el idioma nuevo) + Eleven Lipsync (la boca sigue las palabras nuevas — solo quien habla, quienes escuchan quedan intactos) → un video doblado que se ve doblado, no con voz encima.",
+    lip1_partner: "Socio designado: socio DUB-FIX del Poder #4 — DOBLAJE DE CANCIONES (ElevenLabs Dubbing v2.5), en este mismo registro. La tarjeta de Doblaje de Canciones lleva la línea de vuelta.",
+    lip1_status: "Lanzado hoy · precio, resolución y límites de clip aún NO publicados · SIN prueba y SIN conexión hasta que el precio sea público · la primera prueba entonces = gratis o al costo más bajo (Ley del Medidor).",
+    lip1_lane: "Orden de la vía de sincronía labial, sin cambios hoy: HeyGen = ruta héroe de sincronía labial BLOQUEADA · LatentSync 1.6 en la vía Salad = ruta gratis de finales · MuseTalk = borradores · Eleven Lipsync = respaldo/mejora por la puerta trasera, en espera.",
+    lip1_law: "Ley de Una Máquina: si alguna vez se activa, se conecta a Command EZ + el termómetro + el registro, como cada vía. Mientras duerme solo muestra estado — nada aquí gasta, envía ni enruta.",
+    lip1_sdp: "Socio DUB-FIX: Eleven Lipsync — catalogado en este registro (PUERTA TRASERA · EN COLA). Dubbing v2.5 trae la voz nueva; Lipsync movería la boca de quien habla a las palabras nuevas.",
+  },
+  pt: {
+    lip1_t: "ELEVEN LIPSYNC — SINCRONIA LABIAL PORTA TRASEIRA (catálogo)",
+    lip1_backdoor: "PORTA TRASEIRA",
+    lip1_queued: "ABSORB · NA FILA",
+    lip1_blend: "Mistura DUB-FIX: Dubbing v2.5 (a voz no idioma novo) + Eleven Lipsync (a boca segue as palavras novas — só quem fala, quem escuta fica intacto) → um vídeo dublado que parece dublado, não com voz por cima.",
+    lip1_partner: "Parceiro designado: parceiro DUB-FIX do Poder #4 — DUBLAGEM DE MÚSICA (ElevenLabs Dubbing v2.5), neste mesmo registro. O cartão de Dublagem de Música leva a linha de retorno.",
+    lip1_status: "Lançado hoje · preço, resolução e limites de clipe ainda NÃO publicados · SEM teste e SEM ligação até o preço ser público · o primeiro teste então = grátis ou pelo menor custo (Lei do Medidor).",
+    lip1_lane: "Ordem da via de sincronia labial, sem mudanças hoje: HeyGen = rota herói de sincronia labial TRAVADA · LatentSync 1.6 na via Salad = rota grátis de finais · MuseTalk = rascunhos · Eleven Lipsync = reserva/melhoria pela porta traseira, aguardando.",
+    lip1_law: "Lei da Uma Máquina: se algum dia for ativado, ele se conecta ao Command EZ + o termômetro + o registro, como cada via. Enquanto dorme, só mostra status — nada aqui gasta, envia ou roteia.",
+    lip1_sdp: "Parceiro DUB-FIX: Eleven Lipsync — catalogado neste registro (PORTA TRASEIRA · NA FILA). O Dubbing v2.5 traz a voz nova; o Lipsync moveria a boca de quem fala para as palavras novas.",
+  },
+};
+for (const L of Object.keys(I18N_LIP1)) { if (I18N[L]) Object.assign(I18N[L], I18N_LIP1[L]); }
+
+/* ----- the catalog card: status only, ZERO controls ----- */
+function lip1CardHTML() {
+  return `<div class="card pw1-power-card lip1-card" data-lip1-lipsync>
+    <h3>${ic("mic")} ${esc(t("lip1_t"))} <span class="badge">${esc(t("da1_dormant"))}</span> <span class="badge warn">${esc(t("lip1_backdoor"))}</span> <span class="badge ai">${esc(t("lip1_queued"))}</span></h3>
+    <p class="meta">${esc(t("lip1_blend"))}</p>
+    <p class="meta">${esc(t("lip1_partner"))}</p>
+    <p class="meta">${esc(t("lip1_status"))}</p>
+    <p class="meta">${esc(t("lip1_lane"))}</p>
+    <p class="meta">${esc(t("lip1_law"))}</p>
+  </div>`;
+}
+
+/* ----- the return line on the Song Dub card (label only) ----- */
+function lip1PartnerStamp(root) {
+  try {
+    const cards = (root || document).querySelectorAll('[data-pw1-power="songdub"]');
+    cards.forEach(c => {
+      if (c.querySelector("[data-lip1-partner]")) return;
+      c.insertAdjacentHTML("beforeend", `<p class="meta" data-lip1-partner>${esc(t("lip1_sdp"))}</p>`);
+    });
+  } catch { /* labels only — never break a host card */ }
+}
+
+/* ----- into the Power Registry, right after the Song Dub card
+   (wraps the current head of the da1Render chain, like mst1_ did);
+   also stamps the partner return line on the Song Dub card ----- */
+const _lip1Da1Render = da1Render;
+da1Render = function () {
+  _lip1Da1Render();
+  try {
+    const body = document.getElementById("da1-body");
+    if (!body) return;
+    lip1PartnerStamp(body);
+    if (body.querySelector("[data-lip1-lipsync]")) return;
+    const sd = body.querySelector('.pw1-registry [data-pw1-power="songdub"]');
+    if (sd) { sd.insertAdjacentHTML("afterend", lip1CardHTML()); return; }
+    body.insertAdjacentHTML("beforeend", lip1CardHTML());
+  } catch { /* the Arsenal stands on its own */ }
+};
+
+/* ----- the same return line on the Song Dub workflow card (tl1_) ----- */
+const _lip1Tl1Sheet = tl1RenderSheet;
+tl1RenderSheet = function () {
+  _lip1Tl1Sheet();
+  try { lip1PartnerStamp(document); } catch { /* the sheet stands on its own */ }
+};
+
+window.lip1CardHTML = lip1CardHTML;
+window.lip1PartnerStamp = lip1PartnerStamp;
+
+/* =====================================================================
+   wt1_ — THEATER61: THE WATCH SCREEN + COMPUTER-DOOR v2 (app side)
+   Rodrigo's GO 2026-12-17 01:14 EST, re-issued same day ("let's try
+   that now, let's work"). TEST COPY ONLY. $0. Real app untouched.
+
+   Built to the two landed hunts:
+   - ezbot-live-screen-hunt: v1 = WebP stills 2–5 fps @720p over a
+     TAILSCALE-ONLY channel (the Mac frame server at the tailnet
+     address the user pastes in Settings). Supabase stays the CONTROL
+     channel only — session rows ride mac_commands, never the picture.
+   - ezbot-watch-experience-hunt: cursor rides its own channel as an
+     overlay dot (only when the Mac agent reports it — never faked);
+     TOUCH CONTROL IS NOT BUILT (it would bypass Bella's gate) — the
+     only gesture card is point-and-approve, GUARDADO, no function.
+
+   SESSION MODEL (the hunt's security model, app side):
+   - Starts ONLY from a tap here: a screen_start row (session_id +
+     per-session token + fps + 30-min expiry) goes into mac_commands;
+     the Mac agent obeys only while a matching unexpired row exists.
+   - Persistent "EZBot is watching" banner while a session is live.
+   - Presence heartbeat = the frame answers themselves: no fresh
+     frame for ~15 s -> capture is treated as stopped and this screen
+     says so ("Mac stopped answering — watch ended"). Hard cap 30 min.
+   - NOTHING is recorded: the RECORD chip is OFF; tapping it explains
+     why it stays off (frames are never saved, Mac side or phone side).
+   - No tailnet address configured -> the screen honestly says Watch
+     is not connected yet. No fake feed, no demo frames, ever.
+
+   +18 ISOLATION (the +18 audit, mandatory): starting a Watch session
+   AUTO-LOCKS the +18 room (tf1Lock + a18Lock — PIN re-entry required
+   afterwards), and this screen contains NO path that can open the
+   +18 room: no adult navigation, no adult buttons, nothing.
+
+   COMPUTER-DOOR v2 (app side of the porteiro_v2 core protocol —
+   ~/workspace/ezbot-porteiro/v2/porteiro_v2.py): the composer builds
+   a BATCH of v2 steps (one per line), classifies each step with the
+   core's own rules ported 1:1 (SAFE_APPS / SAFE_HOSTS / ALLOWED_KEYS
+   / ASK patterns / NEVER patterns / gate question wording), shows a
+   DRY-RUN plan (steps + $0.00 cost line) before SEND, shows the
+   stop-word state, marks ask-first steps with "Bella will ask before
+   clicking", and reads the AUDIT LOG from mac_commands (owner-scoped,
+   newest first). Commands expire in 5 min — the countdown shows.
+   The Mac agent still decides everything; this side only writes rows.
+   ===================================================================== */
+const I18N_WT1 = {
+  en: {
+    wt1_watch: "Watch my Mac",
+    wt1_watch_d: "See exactly what the Mac sees, right here. Stills a few times a second over your private Tailscale — the picture never crosses a public server.",
+    wt1_title: "Watch — your Mac",
+    wt1_banner: "EZBot is watching this Mac",
+    wt1_ready_d: "Your Mac's screen will appear here. Nothing streams until you tap Start.",
+    wt1_notconn_t: "Watch not connected yet",
+    wt1_notconn_d: "Paste your Mac's Tailscale address in Settings, then come back. No address = no picture — EZBot never fakes a feed.",
+    wt1_gosettings: "Open Settings",
+    wt1_set_t: "Watch — Mac screen (Tailscale)",
+    wt1_set_d: "The Watch screen reaches your Mac only through your private Tailscale address (it looks like https://your-mac.tailnet.ts.net). Saved on this phone only. Supabase carries the commands — never the picture.",
+    wt1_set_ph: "https://your-mac.tailnet.ts.net",
+    wt1_set_save: "Save address",
+    wt1_set_saved: "Saved on this phone.",
+    wt1_set_bad: "That doesn't look like an address — it should start with https://",
+    wt1_start: "Start watching",
+    wt1_opening: "Opening the session…",
+    wt1_waiting: "Session open — waiting for the Mac to answer…",
+    wt1_live: "LIVE",
+    wt1_mac_ok: "Mac answering",
+    wt1_mac_gone: "Mac stopped answering — watch ended",
+    wt1_stale: "Picture paused — reconnecting…",
+    wt1_stop: "STOP WATCH",
+    wt1_cancel: "Cancel",
+    wt1_close: "Close",
+    wt1_again: "Start again",
+    wt1_signin: "Sign in first — the watch session needs your login.",
+    wt1_sess_fail: "Could not open the session — the Mac inbox did not answer. Nothing is streaming.",
+    wt1_rec: "Recording: OFF — nothing is recorded",
+    wt1_rec_no: "Recording stays OFF in Watch v1 — frames live for a moment on this screen and are never saved, on the Mac or on this phone.",
+    wt1_since: "Watching for {t}",
+    wt1_cap: "Auto-stop in {t}",
+    wt1_ended_cap: "Session cap reached — watch ended",
+    wt1_ended_stop: "Watch stopped by you",
+    wt1_fps: "{n} fps",
+    wt1_point_t: "Point-and-approve — GUARDADO",
+    wt1_point_d: "One day: you tap where EZ should click, and the tap becomes an approved step inside Bella's gate. Not built — touch control stays out on purpose, so nothing can bypass the approval gate.",
+    wt1_comp_t: "Computer door v2 — command batches",
+    wt1_comp_d: "One step per line: open Notes · open https://… · click Send · type Hello · key Return · wait 2 · read screen. EZBot shows the plan first — the dry run runs nothing.",
+    wt1_comp_ph: "One step per line…",
+    wt1_dry: "Show the plan (dry run)",
+    wt1_plan_t: "Plan — dry run (nothing ran)",
+    wt1_cost: "Cost: $0.00 — planned on this phone. The Mac agent checks the plan again before anything runs.",
+    wt1_send: "SEND BATCH",
+    wt1_risk_low: "runs",
+    wt1_risk_ask: "asks first",
+    wt1_risk_never: "NEVER",
+    wt1_bad_chip: "not a step",
+    wt1_gate: "Bella will ask before clicking: “{q}”",
+    wt1_gate_q: "I'm at the '{el}' button. Can I click?",
+    wt1_never_d: "Refused — this step is on the never list. No approval can unlock it; remove the line.",
+    wt1_bad_d: "Not a v2 step — start the line with open / click / type / key / wait / read.",
+    wt1_prob_app: "App not on the safe list: {x}",
+    wt1_prob_key: "Key not allowed: {x}",
+    wt1_prob_host: "Host not on the safe list: {x}",
+    wt1_fix_first: "Fix the marked lines before sending.",
+    wt1_empty: "Write at least one step first.",
+    wt1_stop_hint: "While a batch runs, say “para” / “stop” to halt it — the Mac listens between steps.",
+    wt1_stop_batch: "STOP BATCH",
+    wt1_stop_sent: "Stop sent — the Mac halts between steps.",
+    wt1_sent: "Batch sent — waiting for the Mac…",
+    wt1_batch_fail: "Could not send the batch — the Mac inbox did not answer.",
+    wt1_exp_in: "Unanswered commands expire in {t}",
+    wt1_st_done: "Done on the Mac",
+    wt1_st_error: "The Mac answered with an error",
+    wt1_st_expired: "Expired — nobody picked it up. The Porteiro looks off on the Mac.",
+    wt1_st_running: "On the Mac: {s}",
+    wt1_audit_t: "Audit log — your Mac commands",
+    wt1_audit_d: "Newest first, from the mac_commands table. Only yours — the table is owner-scoped.",
+    wt1_audit_empty: "No commands yet.",
+    wt1_audit_refresh: "Refresh",
+    wt1_audit_signin: "Sign in to see your command history.",
+    wt1_audit_fail: "Could not load the audit log right now.",
+    wt1_step_n: "Step {n}",
+  },
+  es: {
+    wt1_watch: "Ver mi Mac",
+    wt1_watch_d: "Ve aquí exactamente lo que ve la Mac. Imágenes unas veces por segundo por tu Tailscale privado — la imagen nunca cruza un servidor público.",
+    wt1_title: "Ver — tu Mac",
+    wt1_banner: "EZBot está mirando esta Mac",
+    wt1_ready_d: "La pantalla de tu Mac aparecerá aquí. Nada se transmite hasta que toques Iniciar.",
+    wt1_notconn_t: "Ver aún no está conectado",
+    wt1_notconn_d: "Pega la dirección Tailscale de tu Mac en Ajustes y vuelve. Sin dirección no hay imagen — EZBot nunca finge una señal.",
+    wt1_gosettings: "Abrir Ajustes",
+    wt1_set_t: "Ver — pantalla de la Mac (Tailscale)",
+    wt1_set_d: "La pantalla Ver llega a tu Mac solo por tu dirección privada de Tailscale (se ve como https://tu-mac.tailnet.ts.net). Se guarda solo en este teléfono. Supabase lleva los comandos — nunca la imagen.",
+    wt1_set_ph: "https://tu-mac.tailnet.ts.net",
+    wt1_set_save: "Guardar dirección",
+    wt1_set_saved: "Guardada en este teléfono.",
+    wt1_set_bad: "Eso no parece una dirección — debería empezar con https://",
+    wt1_start: "Empezar a ver",
+    wt1_opening: "Abriendo la sesión…",
+    wt1_waiting: "Sesión abierta — esperando que la Mac responda…",
+    wt1_live: "EN VIVO",
+    wt1_mac_ok: "La Mac responde",
+    wt1_mac_gone: "La Mac dejó de responder — la vista terminó",
+    wt1_stale: "Imagen en pausa — reconectando…",
+    wt1_stop: "DETENER",
+    wt1_cancel: "Cancelar",
+    wt1_close: "Cerrar",
+    wt1_again: "Empezar de nuevo",
+    wt1_signin: "Inicia sesión primero — la sesión de vista necesita tu cuenta.",
+    wt1_sess_fail: "No se pudo abrir la sesión — la bandeja de la Mac no respondió. Nada se está transmitiendo.",
+    wt1_rec: "Grabación: NO — no se graba nada",
+    wt1_rec_no: "La grabación sigue apagada en Ver v1 — las imágenes viven un momento en esta pantalla y nunca se guardan, ni en la Mac ni en este teléfono.",
+    wt1_since: "Viendo desde hace {t}",
+    wt1_cap: "Parada automática en {t}",
+    wt1_ended_cap: "Límite de la sesión alcanzado — la vista terminó",
+    wt1_ended_stop: "Vista detenida por ti",
+    wt1_fps: "{n} fps",
+    wt1_point_t: "Apuntar y aprobar — GUARDADO",
+    wt1_point_d: "Un día: tocas dónde EZ debe hacer clic, y el toque se vuelve un paso aprobado dentro de la puerta de Bella. No está construido — el control táctil queda fuera a propósito, para que nada saltee la aprobación.",
+    wt1_comp_t: "Puerta de la computadora v2 — lotes de comandos",
+    wt1_comp_d: "Un paso por línea: open Notes · open https://… · click Send · type Hello · key Return · wait 2 · read screen. EZBot muestra el plan primero — la prueba en seco no ejecuta nada.",
+    wt1_comp_ph: "Un paso por línea…",
+    wt1_dry: "Mostrar el plan (prueba en seco)",
+    wt1_plan_t: "Plan — prueba en seco (nada se ejecutó)",
+    wt1_cost: "Costo: $0.00 — planeado en este teléfono. El agente de la Mac revisa el plan otra vez antes de ejecutar nada.",
+    wt1_send: "ENVIAR LOTE",
+    wt1_risk_low: "se ejecuta",
+    wt1_risk_ask: "pregunta antes",
+    wt1_risk_never: "NUNCA",
+    wt1_bad_chip: "no es un paso",
+    wt1_gate: "Bella preguntará antes de hacer clic: “{q}”",
+    wt1_gate_q: "Estoy en el botón '{el}'. ¿Puedo hacer clic?",
+    wt1_never_d: "Rechazado — este paso está en la lista de nunca. Ninguna aprobación lo desbloquea; borra la línea.",
+    wt1_bad_d: "No es un paso v2 — empieza la línea con open / click / type / key / wait / read.",
+    wt1_prob_app: "App fuera de la lista segura: {x}",
+    wt1_prob_key: "Tecla no permitida: {x}",
+    wt1_prob_host: "Host fuera de la lista segura: {x}",
+    wt1_fix_first: "Corrige las líneas marcadas antes de enviar.",
+    wt1_empty: "Escribe al menos un paso primero.",
+    wt1_stop_hint: "Mientras un lote corre, di “para” / “stop” para detenerlo — la Mac escucha entre pasos.",
+    wt1_stop_batch: "DETENER LOTE",
+    wt1_stop_sent: "Parada enviada — la Mac se detiene entre pasos.",
+    wt1_sent: "Lote enviado — esperando a la Mac…",
+    wt1_batch_fail: "No se pudo enviar el lote — la bandeja de la Mac no respondió.",
+    wt1_exp_in: "Los comandos sin respuesta expiran en {t}",
+    wt1_st_done: "Hecho en la Mac",
+    wt1_st_error: "La Mac respondió con un error",
+    wt1_st_expired: "Expiró — nadie lo tomó. El Porteiro parece apagado en la Mac.",
+    wt1_st_running: "En la Mac: {s}",
+    wt1_audit_t: "Registro — tus comandos a la Mac",
+    wt1_audit_d: "Los más nuevos primero, de la tabla mac_commands. Solo los tuyos — la tabla es por dueño.",
+    wt1_audit_empty: "Aún no hay comandos.",
+    wt1_audit_refresh: "Actualizar",
+    wt1_audit_signin: "Inicia sesión para ver tu historial de comandos.",
+    wt1_audit_fail: "No se pudo cargar el registro ahora.",
+    wt1_step_n: "Paso {n}",
+  },
+  pt: {
+    wt1_watch: "Ver meu Mac",
+    wt1_watch_d: "Veja aqui exatamente o que o Mac vê. Imagens algumas vezes por segundo pelo seu Tailscale privado — a imagem nunca cruza um servidor público.",
+    wt1_title: "Ver — seu Mac",
+    wt1_banner: "O EZBot está olhando este Mac",
+    wt1_ready_d: "A tela do seu Mac vai aparecer aqui. Nada transmite até você tocar em Começar.",
+    wt1_notconn_t: "Ver ainda não está conectado",
+    wt1_notconn_d: "Cole o endereço Tailscale do seu Mac em Ajustes e volte. Sem endereço, sem imagem — o EZBot nunca finge um sinal.",
+    wt1_gosettings: "Abrir Ajustes",
+    wt1_set_t: "Ver — tela do Mac (Tailscale)",
+    wt1_set_d: "A tela Ver alcança seu Mac só pelo seu endereço privado do Tailscale (parece https://seu-mac.tailnet.ts.net). Salvo só neste telefone. O Supabase carrega os comandos — nunca a imagem.",
+    wt1_set_ph: "https://seu-mac.tailnet.ts.net",
+    wt1_set_save: "Salvar endereço",
+    wt1_set_saved: "Salvo neste telefone.",
+    wt1_set_bad: "Isso não parece um endereço — deveria começar com https://",
+    wt1_start: "Começar a ver",
+    wt1_opening: "Abrindo a sessão…",
+    wt1_waiting: "Sessão aberta — esperando o Mac responder…",
+    wt1_live: "AO VIVO",
+    wt1_mac_ok: "Mac respondendo",
+    wt1_mac_gone: "O Mac parou de responder — a vista acabou",
+    wt1_stale: "Imagem pausada — reconectando…",
+    wt1_stop: "PARAR",
+    wt1_cancel: "Cancelar",
+    wt1_close: "Fechar",
+    wt1_again: "Começar de novo",
+    wt1_signin: "Entre primeiro — a sessão de vista precisa do seu login.",
+    wt1_sess_fail: "Não deu para abrir a sessão — a caixinha do Mac não respondeu. Nada está transmitindo.",
+    wt1_rec: "Gravação: NÃO — nada é gravado",
+    wt1_rec_no: "A gravação fica desligada no Ver v1 — as imagens vivem um instante nesta tela e nunca são salvas, nem no Mac nem neste telefone.",
+    wt1_since: "Vendo há {t}",
+    wt1_cap: "Parada automática em {t}",
+    wt1_ended_cap: "Limite da sessão alcançado — a vista acabou",
+    wt1_ended_stop: "Vista parada por você",
+    wt1_fps: "{n} fps",
+    wt1_point_t: "Apontar e aprovar — GUARDADO",
+    wt1_point_d: "Um dia: você toca onde o EZ deve clicar, e o toque vira um passo aprovado dentro do portão da Bella. Não construído — o controle por toque fica de fora de propósito, para nada furar a aprovação.",
+    wt1_comp_t: "Porta do computador v2 — lotes de comandos",
+    wt1_comp_d: "Um passo por linha: open Notes · open https://… · click Send · type Hello · key Return · wait 2 · read screen. O EZBot mostra o plano primeiro — o teste a seco não executa nada.",
+    wt1_comp_ph: "Um passo por linha…",
+    wt1_dry: "Mostrar o plano (teste a seco)",
+    wt1_plan_t: "Plano — teste a seco (nada executou)",
+    wt1_cost: "Custo: $0.00 — planejado neste telefone. O agente do Mac confere o plano de novo antes de executar qualquer coisa.",
+    wt1_send: "ENVIAR LOTE",
+    wt1_risk_low: "executa",
+    wt1_risk_ask: "pergunta antes",
+    wt1_risk_never: "NUNCA",
+    wt1_bad_chip: "não é passo",
+    wt1_gate: "A Bella vai perguntar antes de clicar: “{q}”",
+    wt1_gate_q: "Estou no botão '{el}'. Posso clicar?",
+    wt1_never_d: "Recusado — este passo está na lista do nunca. Nenhuma aprovação destrava; apague a linha.",
+    wt1_bad_d: "Não é um passo v2 — comece a linha com open / click / type / key / wait / read.",
+    wt1_prob_app: "App fora da lista segura: {x}",
+    wt1_prob_key: "Tecla não permitida: {x}",
+    wt1_prob_host: "Host fora da lista segura: {x}",
+    wt1_fix_first: "Corrija as linhas marcadas antes de enviar.",
+    wt1_empty: "Escreva pelo menos um passo primeiro.",
+    wt1_stop_hint: "Enquanto um lote roda, diga “para” / “stop” para parar — o Mac escuta entre os passos.",
+    wt1_stop_batch: "PARAR LOTE",
+    wt1_stop_sent: "Parada enviada — o Mac para entre os passos.",
+    wt1_sent: "Lote enviado — esperando o Mac…",
+    wt1_batch_fail: "Não deu para enviar o lote — a caixinha do Mac não respondeu.",
+    wt1_exp_in: "Comandos sem resposta expiram em {t}",
+    wt1_st_done: "Feito no Mac",
+    wt1_st_error: "O Mac respondeu com erro",
+    wt1_st_expired: "Expirou — ninguém pegou. O Porteiro parece desligado no Mac.",
+    wt1_st_running: "No Mac: {s}",
+    wt1_audit_t: "Registro — seus comandos ao Mac",
+    wt1_audit_d: "Os mais novos primeiro, da tabela mac_commands. Só os seus — a tabela é por dono.",
+    wt1_audit_empty: "Nenhum comando ainda.",
+    wt1_audit_refresh: "Atualizar",
+    wt1_audit_signin: "Entre para ver seu histórico de comandos.",
+    wt1_audit_fail: "Não deu para carregar o registro agora.",
+    wt1_step_n: "Passo {n}",
+  },
+};
+for (const L of Object.keys(I18N_WT1)) { if (I18N[L]) Object.assign(I18N[L], I18N_WT1[L]); }
+
+/* ----- constants: the session law + the v2 core's own lists, ported 1:1 ----- */
+const WT1_TAILNET_KEY = "ad_wt1_tailnet";
+const WT1_CAP_MS = 30 * 60 * 1000;      /* hard session cap: 30 min */
+const WT1_STALE_MS = 15000;             /* no frame answer for ~15 s = Mac gone */
+const WT1_DIM_MS = 2500;                /* picture dims + "reconnecting" past this */
+const WT1_FRAME_MS = 700;               /* frame poll cadence (server sends on change) */
+const WT1_CMD_TTL_MS = 5 * 60 * 1000;   /* commands expire in 5 min (standing rule) */
+const WT1_SAFE_APPS = ["Notes", "Safari", "Finder", "Calendar", "Reminders", "Mail", "Music", "Photos", "Calculator", "TextEdit"];
+const WT1_SAFE_HOSTS = ["easybeautyai.com", "www.easybeautyai.com", "rodkeratin.github.io"];
+const WT1_ALLOWED_KEYS = ["Return", "Tab", "Escape", "Space", "Delete", "Up", "Down", "Left", "Right", "cmd+f", "cmd+s", "cmd+a"];
+const WT1_ASK_RE = /\b(send|enviar|envia|pay|pagar|paga|buy|comprar|compra|delete|apagar|borrar|eliminar|publish|publicar|sign|assinar|firmar|checkout|transfer|transferir|submit|confirmar pagamento)\b/i;
+const WT1_NEVER_RE = /\b(terminal|shell|password|senha|contrase[nñ]a|bank|banco|wire|sudo|format|erase disk|apagar disco)\b/i;
+
+let wt1S = null;                        /* the live watch session, or null */
+let wt1View = { state: "ready", msg: "", msgKind: "" };
+let wt1Batch = null;                    /* the last sent batch being watched */
+let wt1PlanNow = null;                  /* the dry-run plan currently shown */
+
+function wt1Tailnet() {
+  try { return (localStorage.getItem(WT1_TAILNET_KEY) || "").trim().replace(/\/+$/, ""); } catch { return ""; }
+}
+function wt1Rand(n) {
+  const a = new Uint8Array(n);
+  try { crypto.getRandomValues(a); } catch { for (let i = 0; i < n; i++) a[i] = Math.floor(Math.random() * 256); }
+  return Array.from(a).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+function wt1MMSS(ms) {
+  const s = Math.max(0, Math.round(ms / 1000));
+  return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+}
+
+/* ================= THE WATCH SCREEN ================= */
+function wt1EnsureOverlay() {
+  let ov = document.getElementById("wt1-overlay");
+  if (ov) return ov;
+  ov = document.createElement("div");
+  ov.id = "wt1-overlay";
+  ov.className = "wt1-overlay hidden";
+  document.body.appendChild(ov);
+  return ov;
+}
+
+function wt1OpenWatch() {
+  const ov = wt1EnsureOverlay();
+  if (!wt1S || !wt1S.active) wt1View = { state: wt1Tailnet() ? "ready" : "notconn", msg: "", msgKind: "" };
+  ov.classList.remove("hidden");
+  document.body.style.overflow = "hidden";
+  wt1RenderWatch();
+}
+function wt1CloseWatch() {
+  if (wt1S && wt1S.active) wt1StopWatch(false);
+  const ov = document.getElementById("wt1-overlay");
+  if (ov) ov.classList.add("hidden");
+  if (document.getElementById("ad-sheet").classList.contains("hidden")) document.body.style.overflow = "";
+}
+
+function wt1RenderWatch() {
+  const ov = document.getElementById("wt1-overlay");
+  if (!ov || ov.classList.contains("hidden")) return;
+  const st = wt1View.state;
+  const live = st === "waiting" || st === "live";
+  const frameText = st === "notconn" ? t("wt1_notconn_d")
+    : st === "opening" ? t("wt1_opening")
+    : st === "waiting" ? t("wt1_waiting")
+    : st === "ended" ? wt1View.msg
+    : t("wt1_ready_d");
+  ov.innerHTML = `
+  <div class="wt1-head"><strong>${ic("globe")} ${esc(t("wt1_title"))}</strong>
+    <button class="sheet-x" type="button" data-wt1-close aria-label="${esc(t("wt1_close"))}">${ic("x")}</button></div>
+  ${live ? `<div class="wt1-banner"><span class="wt1-dot"></span>${esc(t("wt1_banner"))}</div>` : ""}
+  ${st === "notconn" ? `<div class="card">
+      <h3>${ic("lock")} ${esc(t("wt1_notconn_t"))}</h3>
+      <p class="meta">${esc(t("wt1_notconn_d"))}</p>
+      <div class="row gap" style="margin-top:8px"><button class="btn btn-gold small" type="button" data-wt1-settings>${esc(t("wt1_gosettings"))}</button></div>
+    </div>` : `
+  <div class="wt1-framewrap">
+    <canvas id="wt1-canvas" width="1280" height="720"></canvas>
+    ${st === "live" ? "" : `<div class="wt1-frame-empty">${esc(frameText)}</div>`}
+    <div id="wt1-stale" class="wt1-stale hidden">${esc(t("wt1_stale"))}</div>
+    <span id="wt1-cursor" class="wt1-cursor hidden"></span>
+  </div>
+  <div class="wt1-status">
+    ${st === "live" ? `<span class="wt1-live">● ${esc(t("wt1_live"))}</span><span id="wt1-fps"></span>` : ""}
+    ${live ? `<span id="wt1-since"></span><span id="wt1-cap"></span><span id="wt1-hb">${esc(t("wt1_mac_ok"))}</span>` : ""}
+  </div>`}
+  <div class="row gap" style="align-items:center">
+    <button class="wt1-rec" type="button" data-wt1-rec><span class="wt1-recdot"></span>${esc(t("wt1_rec"))}</button>
+  </div>
+  <p class="wt1-msg" id="wt1-rec-line" style="display:none"></p>
+  ${wt1View.msg && st !== "ended" ? `<p class="wt1-msg ${wt1View.msgKind}">${esc(wt1View.msg)}</p>` : ""}
+  ${st === "ready" ? `<button class="btn btn-gold" type="button" data-wt1-start style="width:100%;margin-top:10px">${esc(t("wt1_start"))}</button>` : ""}
+  ${st === "opening" || st === "waiting" ? `<button class="btn btn-ghost" type="button" data-wt1-cancel style="width:100%;margin-top:10px">${esc(t("wt1_cancel"))}</button>` : ""}
+  ${st === "live" ? `<button class="wt1-stop" type="button" data-wt1-stop>${esc(t("wt1_stop"))}</button>` : ""}
+  ${st === "ended" ? `<div class="row gap" style="margin-top:10px"><button class="btn btn-gold" type="button" data-wt1-start>${esc(t("wt1_again"))}</button><button class="btn btn-ghost" type="button" data-wt1-close>${esc(t("wt1_close"))}</button></div>` : ""}
+  <div class="card wt1-point" style="margin-top:14px">
+    <h3>${ic("lock")} ${esc(t("wt1_point_t"))} <span class="badge">${esc(t("da1_dormant"))}</span></h3>
+    <p class="meta">${esc(t("wt1_point_d"))}</p>
+  </div>`;
+  const q1 = (sel) => ov.querySelector(sel);
+  const bind = (sel, fn) => { const el = q1(sel); if (el) el.addEventListener("click", fn); };
+  bind("[data-wt1-close]", wt1CloseWatch);
+  bind("[data-wt1-start]", () => wt1StartWatch());
+  bind("[data-wt1-cancel]", () => wt1StopWatch(true));
+  bind("[data-wt1-stop]", () => wt1StopWatch(true));
+  bind("[data-wt1-settings]", () => { wt1CloseWatch(); go("settings"); });
+  bind("[data-wt1-rec]", () => {
+    const line = q1("#wt1-rec-line");
+    if (line) { line.textContent = t("wt1_rec_no"); line.style.display = ""; }
+  });
+  if (live) wt1TickPaint();
+}
+
+async function wt1StartWatch() {
+  if (!wt1Tailnet()) { wt1View = { state: "notconn", msg: "", msgKind: "" }; wt1RenderWatch(); return; }
+  if (!backendReady() || !session()) {
+    wt1View = { state: "ready", msg: t("wt1_signin"), msgKind: "err" }; wt1RenderWatch(); return;
+  }
+  /* +18 ISOLATION: a Watch session auto-locks the +18 room (PIN
+     re-entry required afterwards). tf1Lock also drops the Personal
+     Face unlock; a18Lock stands the room down on its own too. */
+  try { if (typeof tf1Lock === "function") tf1Lock(); } catch { /* room stands on its own */ }
+  try { if (typeof a18Lock === "function") a18Lock(); } catch { /* room stands on its own */ }
+  const sid = wt1Rand(12), token = wt1Rand(32);
+  wt1View = { state: "opening", msg: "", msgKind: "" }; wt1RenderWatch();
+  const s = session();
+  try {
+    const res = await fetch(`${CONFIG.SUPABASE_URL}/rest/v1/mac_commands`, {
+      method: "POST",
+      headers: { ...pc1Headers(), "Prefer": "return=representation" },
+      body: JSON.stringify({
+        created_by: (s.user && s.user.id) || null,
+        action: "screen_start",
+        params: { session_id: sid, token, fps: 3, expires_at: new Date(Date.now() + WT1_CAP_MS).toISOString(), v: "wt1" },
+      }),
+    });
+    const rows = await res.json().catch(() => []);
+    if (!res.ok || !Array.isArray(rows) || !rows.length) throw new Error("sess");
+  } catch {
+    wt1View = { state: "ready", msg: t("wt1_sess_fail"), msgKind: "err" }; wt1RenderWatch(); return;
+  }
+  wt1S = {
+    active: true, sessionId: sid, token,
+    startedAt: Date.now(), lastOkAt: Date.now(), capAt: Date.now() + WT1_CAP_MS,
+    frames: 0, frameTimes: [], frameTimer: null, tickTimer: null,
+  };
+  wt1View = { state: "waiting", msg: "", msgKind: "" }; wt1RenderWatch();
+  wt1S.tickTimer = setInterval(wt1Tick, 1000);
+  wt1FrameLoop();
+}
+
+async function wt1PostStop() {
+  if (!wt1S || !session()) return;
+  const s = session();
+  try {
+    await fetch(`${CONFIG.SUPABASE_URL}/rest/v1/mac_commands`, {
+      method: "POST",
+      headers: { ...pc1Headers(), "Prefer": "return=representation" },
+      body: JSON.stringify({
+        created_by: (s.user && s.user.id) || null,
+        action: "screen_stop",
+        params: { session_id: wt1S.sessionId, v: "wt1" },
+      }),
+    });
+  } catch { /* the session cap + stale clock stop the Mac side anyway */ }
+}
+
+function wt1StopWatch(byUser) {
+  if (wt1S && wt1S.active) {
+    wt1S.active = false;
+    if (wt1S.frameTimer) clearTimeout(wt1S.frameTimer);
+    if (wt1S.tickTimer) clearInterval(wt1S.tickTimer);
+    wt1PostStop();
+  }
+  wt1View = { state: "ended", msg: t("wt1_ended_stop"), msgKind: "" };
+  if (byUser) wt1RenderWatch();
+}
+
+function wt1EndWatch(reason) {
+  if (!wt1S || !wt1S.active) return;
+  wt1S.active = false;
+  if (wt1S.frameTimer) clearTimeout(wt1S.frameTimer);
+  if (wt1S.tickTimer) clearInterval(wt1S.tickTimer);
+  wt1PostStop();
+  wt1View = { state: "ended", msg: reason === "cap" ? t("wt1_ended_cap") : t("wt1_mac_gone"), msgKind: "err" };
+  wt1RenderWatch();
+}
+
+/* the 1-second heartbeat: paints the status line and enforces the
+   stale clock (~15 s without a frame answer = the Mac is gone) and
+   the hard 30-minute session cap. */
+function wt1Tick() {
+  if (!wt1S || !wt1S.active) return;
+  const now = Date.now();
+  if (now >= wt1S.capAt) { wt1EndWatch("cap"); return; }
+  if (now - wt1S.lastOkAt > WT1_STALE_MS) { wt1EndWatch("stale"); return; }
+  wt1TickPaint();
+}
+function wt1TickPaint() {
+  if (!wt1S) return;
+  const now = Date.now();
+  const since = document.getElementById("wt1-since");
+  if (since) since.textContent = t("wt1_since").replace("{t}", wt1MMSS(now - wt1S.startedAt));
+  const cap = document.getElementById("wt1-cap");
+  if (cap) cap.textContent = t("wt1_cap").replace("{t}", wt1MMSS(wt1S.capAt - now));
+  const fpsEl = document.getElementById("wt1-fps");
+  if (fpsEl) {
+    wt1S.frameTimes = wt1S.frameTimes.filter(x => now - x < 5000);
+    fpsEl.textContent = wt1S.frameTimes.length ? t("wt1_fps").replace("{n}", Math.max(1, Math.round(wt1S.frameTimes.length * 1000 / Math.min(5000, now - wt1S.startedAt || 5000)))) : "";
+  }
+  const stale = document.getElementById("wt1-stale");
+  if (stale) stale.classList.toggle("hidden", !(wt1S.frames > 0 && now - wt1S.lastOkAt > WT1_DIM_MS));
+  const hb = document.getElementById("wt1-hb");
+  if (hb) hb.textContent = t("wt1_mac_ok");
+}
+
+async function wt1FrameLoop() {
+  if (!wt1S || !wt1S.active) return;
+  await wt1FetchFrame();
+  if (wt1S && wt1S.active) wt1S.frameTimer = setTimeout(wt1FrameLoop, WT1_FRAME_MS);
+}
+async function wt1FetchFrame() {
+  const base = wt1Tailnet();
+  if (!base || !wt1S || !wt1S.active) return;
+  try {
+    const res = await fetch(`${base}/frame.webp?token=${encodeURIComponent(wt1S.token)}&t=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) return;
+    const blob = await res.blob();
+    if (!blob || !blob.size) return;
+    const bmp = await createImageBitmap(blob);
+    if (!wt1S || !wt1S.active) { if (bmp.close) bmp.close(); return; }
+    if (wt1View.state === "waiting") { wt1View.state = "live"; wt1RenderWatch(); }
+    const cv = document.getElementById("wt1-canvas");
+    if (cv) {
+      if (cv.width !== bmp.width || cv.height !== bmp.height) { cv.width = bmp.width; cv.height = bmp.height; }
+      const ctx = cv.getContext("2d");
+      if (ctx) ctx.drawImage(bmp, 0, 0);
+    }
+    if (bmp.close) bmp.close();
+    wt1S.lastOkAt = Date.now();
+    wt1S.frames += 1;
+    wt1S.frameTimes.push(Date.now());
+    wt1FetchCursor(base);
+  } catch { /* a missed frame is not a verdict — the stale clock decides */ }
+}
+/* the cursor rides its own channel; it is drawn ONLY when the Mac
+   agent reports a position. No agent data = no cursor, never faked. */
+async function wt1FetchCursor(base) {
+  if (!wt1S || !wt1S.active) return;
+  try {
+    const res = await fetch(`${base}/cursor.json?token=${encodeURIComponent(wt1S.token)}&t=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) return;
+    const c = await res.json();
+    const dot = document.getElementById("wt1-cursor");
+    if (!dot || !c || !(c.pw > 0) || !(c.ph > 0)) return;
+    dot.style.left = (100 * c.x / c.pw) + "%";
+    dot.style.top = (100 * c.y / c.ph) + "%";
+    dot.classList.remove("hidden");
+  } catch { /* no agent data = no cursor */ }
+}
+
+/* ================= COMPUTER-DOOR v2 — THE COMPOSER ================= */
+/* the v2 core's classifier, ported 1:1 (porteiro_v2.py classify()) */
+function wt1Classify(step) {
+  const hay = [step.element, step.intent, step.app].filter(Boolean).join(" ");
+  if (WT1_NEVER_RE.test(hay)) return "never";
+  if ((step.action === "click_element" || step.action === "press_key") && WT1_ASK_RE.test(hay)) return "ask";
+  return "low";
+}
+/* one line -> one v2 step (the core's Step shape) + the core's own
+   validate_batch() checks that apply to a single step */
+function wt1ParseLine(raw) {
+  const line = String(raw || "").trim();
+  if (!line) return null;
+  const step = { action: null, app: null, element: null, text: null, key: null, url: null, intent: line };
+  let m;
+  if ((m = line.match(/^open\s+(https?:\/\/\S+)$/i))) { step.action = "open_url"; step.url = m[1]; }
+  else if ((m = line.match(/^open\s+(.+)$/i))) { step.action = "open_app"; step.app = m[1].trim(); }
+  else if ((m = line.match(/^click\s+(.+)$/i))) { step.action = "click_element"; step.element = m[1].trim(); }
+  else if ((m = line.match(/^type\s+(.+)$/i))) { step.action = "type_text"; step.text = m[1]; }
+  else if ((m = line.match(/^key\s+(.+)$/i))) { step.action = "press_key"; step.key = m[1].trim(); }
+  else if ((m = line.match(/^wait\s+(\d{1,3})$/i))) { step.action = "wait_for"; step.text = m[1]; }
+  else if (/^read(\s+screen)?$/i.test(line)) { step.action = "read_screen"; }
+  else return { step, bad: true, problem: "bad", risk: "bad" };
+  step.risk = wt1Classify(step);
+  let problem = null;
+  if (step.action === "open_app" && !WT1_SAFE_APPS.includes(step.app)) problem = "app";
+  if (step.action === "press_key" && !WT1_ALLOWED_KEYS.includes(step.key)) problem = "key";
+  if (step.action === "open_url") {
+    const host = step.url.replace(/^https?:\/\//, "").split("/")[0];
+    if (!WT1_SAFE_HOSTS.includes(host)) problem = "host";
+  }
+  if (step.action === "type_text" && step.text.length > 2000) problem = "bad";
+  return { step, bad: false, problem, risk: step.risk };
+}
+function wt1Plan(text) {
+  const items = String(text || "").split("\n").map(wt1ParseLine).filter(Boolean);
+  const problems = items.filter(i => i.bad || i.problem || i.risk === "never").length;
+  return { items, problems, steps: items.map(i => i.step) };
+}
+function wt1RenderPlan() {
+  const ta = document.getElementById("wt1-input");
+  const mount = document.getElementById("wt1-plan");
+  if (!ta || !mount) return;
+  const plan = wt1Plan(ta.value);
+  wt1PlanNow = plan;
+  if (!plan.items.length) {
+    mount.innerHTML = `<p class="hint">${esc(t("wt1_empty"))}</p>`;
+    return;
+  }
+  mount.innerHTML = `<div class="wt1-plan">
+    <strong>${esc(t("wt1_plan_t"))}</strong>
+    ${plan.items.map((it, i) => `
+    <div class="wt1-step"><span class="wt1-n">${i + 1}</span>
+      <div style="flex:1">
+        <div>${esc(it.step.intent)} <span class="wt1-risk ${it.risk}">${esc(t(it.risk === "ask" ? "wt1_risk_ask" : it.risk === "never" ? "wt1_risk_never" : it.bad ? "wt1_bad_chip" : "wt1_risk_low"))}</span></div>
+        ${it.risk === "ask" ? `<p class="wt1-gate">${esc(t("wt1_gate").replace("{q}", t("wt1_gate_q").replace("{el}", it.step.element || it.step.action)))}</p>` : ""}
+        ${it.risk === "never" ? `<p class="wt1-errline">${esc(t("wt1_never_d"))}</p>` : ""}
+        ${it.bad ? `<p class="wt1-errline">${esc(t("wt1_bad_d"))}</p>` : ""}
+        ${!it.bad && it.problem === "app" ? `<p class="wt1-errline">${esc(t("wt1_prob_app").replace("{x}", it.step.app || ""))}</p>` : ""}
+        ${!it.bad && it.problem === "key" ? `<p class="wt1-errline">${esc(t("wt1_prob_key").replace("{x}", it.step.key || ""))}</p>` : ""}
+        ${!it.bad && it.problem === "host" ? `<p class="wt1-errline">${esc(t("wt1_prob_host").replace("{x}", (it.step.url || "").replace(/^https?:\/\//, "").split("/")[0]))}</p>` : ""}
+      </div></div>`).join("")}
+    <p class="meta" style="margin-top:8px">${esc(t("wt1_cost"))}</p>
+    ${plan.problems ? `<p class="wt1-errline">${esc(t("wt1_fix_first"))}</p>` : `
+    <button class="btn btn-gold" type="button" id="wt1-send" style="width:100%;margin-top:8px">${esc(t("wt1_send"))}</button>`}
+  </div>`;
+  const send = document.getElementById("wt1-send");
+  if (send) send.addEventListener("click", wt1SendBatch);
+}
+
+async function wt1SendBatch() {
+  const line = document.getElementById("wt1-batch-line");
+  if (!wt1PlanNow || wt1PlanNow.problems || !wt1PlanNow.items.length) return;
+  if (!backendReady() || !session()) { if (line) line.textContent = t("wt1_signin"); return; }
+  if (line) line.textContent = "…";
+  const s = session();
+  try {
+    const res = await fetch(`${CONFIG.SUPABASE_URL}/rest/v1/mac_commands`, {
+      method: "POST",
+      headers: { ...pc1Headers(), "Prefer": "return=representation" },
+      body: JSON.stringify({
+        created_by: (s.user && s.user.id) || null,
+        action: "batch",
+        params: { v: "porteiro-2.0-core", cost_usd: 0, dry_run: true, steps: wt1PlanNow.steps },
+      }),
+    });
+    const rows = await res.json().catch(() => []);
+    if (!res.ok || !Array.isArray(rows) || !rows.length) throw new Error("batch");
+    wt1Batch = { id: rows[0].id, createdAt: new Date(rows[0].created_at || Date.now()).getTime(), pollTimer: null, tickTimer: null };
+    if (line) line.textContent = t("wt1_sent");
+    const stopBtn = document.getElementById("wt1-stop-batch");
+    if (stopBtn) stopBtn.style.display = "";
+    wt1BatchStartWatch();
+  } catch {
+    if (line) line.textContent = t("wt1_batch_fail");
+  }
+}
+function wt1BatchStartWatch() {
+  wt1BatchStopWatch();
+  if (!wt1Batch) return;
+  wt1Batch.pollTimer = setInterval(wt1PollBatch, 3000);
+  wt1Batch.tickTimer = setInterval(wt1BatchTick, 1000);
+  wt1PollBatch(); wt1BatchTick();
+}
+function wt1BatchStopWatch() {
+  if (!wt1Batch) return;
+  if (wt1Batch.pollTimer) clearInterval(wt1Batch.pollTimer);
+  if (wt1Batch.tickTimer) clearInterval(wt1Batch.tickTimer);
+  wt1Batch.pollTimer = wt1Batch.tickTimer = null;
+}
+function wt1BatchTick() {
+  const el = document.getElementById("wt1-exp");
+  if (!el || !wt1Batch) return;
+  const left = wt1Batch.createdAt + WT1_CMD_TTL_MS - Date.now();
+  el.textContent = left > 0 ? t("wt1_exp_in").replace("{t}", wt1MMSS(left)) : "";
+}
+async function wt1PollBatch() {
+  const line = document.getElementById("wt1-batch-line");
+  if (!line || !wt1Batch) { wt1BatchStopWatch(); return; }
+  try {
+    const res = await fetch(
+      `${CONFIG.SUPABASE_URL}/rest/v1/mac_commands?id=eq.${wt1Batch.id}&select=status,result,exit_code`,
+      { headers: pc1Headers() }
+    );
+    const rows = await res.json().catch(() => []);
+    if (!Array.isArray(rows) || !rows.length) return;
+    const r = rows[0];
+    const stopBtn = document.getElementById("wt1-stop-batch");
+    if (r.status === "done") {
+      line.textContent = `✅ ${t("wt1_st_done")}. ${r.result || ""}`.trim();
+      wt1BatchStopWatch(); if (stopBtn) stopBtn.style.display = "none";
+    } else if (r.status === "error") {
+      line.textContent = `⚠️ ${t("wt1_st_error")}: ${r.result || ("exit " + r.exit_code)}`;
+      wt1BatchStopWatch(); if (stopBtn) stopBtn.style.display = "none";
+    } else if (r.status === "expired") {
+      line.textContent = `⏰ ${t("wt1_st_expired")}`;
+      wt1BatchStopWatch(); if (stopBtn) stopBtn.style.display = "none";
+    } else {
+      line.textContent = t("wt1_st_running").replace("{s}", r.status);
+    }
+  } catch { /* keep polling; a hiccup is not a verdict */ }
+}
+async function wt1StopBatch() {
+  const line = document.getElementById("wt1-batch-line");
+  if (!wt1Batch || !session()) return;
+  const s = session();
+  try {
+    await fetch(`${CONFIG.SUPABASE_URL}/rest/v1/mac_commands`, {
+      method: "POST",
+      headers: { ...pc1Headers(), "Prefer": "return=representation" },
+      body: JSON.stringify({
+        created_by: (s.user && s.user.id) || null,
+        action: "stop_batch",
+        params: { batch_id: wt1Batch.id, v: "wt1" },
+      }),
+    });
+    if (line) line.textContent = t("wt1_stop_sent");
+  } catch { /* the batch still expires on its own in 5 min */ }
+}
+
+/* ================= THE AUDIT LOG ================= */
+async function wt1LoadAudit() {
+  const list = document.getElementById("wt1-audit-list");
+  const line = document.getElementById("wt1-audit-line");
+  if (!list) return;
+  if (!backendReady() || !session()) { if (line) line.textContent = t("wt1_audit_signin"); list.innerHTML = ""; return; }
+  const s = session();
+  const uid = (s.user && s.user.id) || "";
+  try {
+    const res = await fetch(
+      `${CONFIG.SUPABASE_URL}/rest/v1/mac_commands?created_by=eq.${encodeURIComponent(uid)}&select=id,action,status,result,created_at&order=created_at.desc&limit=20`,
+      { headers: pc1Headers() }
+    );
+    const rows = await res.json().catch(() => []);
+    if (!res.ok || !Array.isArray(rows)) throw new Error("audit");
+    if (line) line.textContent = "";
+    list.innerHTML = rows.length ? rows.map(r => `
+      <div class="wt1-audit-row"><span class="wt1-a-time">${esc(new Date(r.created_at).toLocaleTimeString())}</span>
+      <span class="wt1-a-act">${esc(r.action)}</span>
+      <span class="wt1-risk">${esc(r.status || "")}</span>
+      <span class="wt1-a-res">${esc(r.result || "")}</span></div>`).join("")
+      : `<p class="hint">${esc(t("wt1_audit_empty"))}</p>`;
+  } catch {
+    if (line) line.textContent = t("wt1_audit_fail");
+  }
+}
+
+/* ================= THE COMPUTER DOOR, v2 FACE =================
+   The v1 panel (pc1_) stays exactly as it was; wt1 wraps its opener
+   and extends the open sheet with the Watch door, the v2 composer
+   and the audit log. */
+const _wt1Pc1OpenPanel = pc1OpenPanel;
+pc1OpenPanel = function () {
+  _wt1Pc1OpenPanel();
+  const body = document.getElementById("sheet-body");
+  if (!body || document.getElementById("wt1-panel")) return;
+  body.insertAdjacentHTML("beforeend", `
+  <div class="wt1-sec" id="wt1-panel">
+    <h3>${ic("globe")} ${esc(t("wt1_watch"))}</h3>
+    <p class="meta">${esc(t("wt1_watch_d"))}</p>
+    <div class="row gap" style="margin-top:8px"><button class="btn btn-gold" type="button" id="wt1-open-watch">${esc(t("wt1_watch"))}</button></div>
+  </div>
+  <div class="wt1-sec">
+    <h3>${ic("clapper")} ${esc(t("wt1_comp_t"))}</h3>
+    <p class="meta">${esc(t("wt1_comp_d"))}</p>
+    <textarea id="wt1-input" class="wt1-textarea" placeholder="${esc(t("wt1_comp_ph"))}"></textarea>
+    <div class="row gap" style="margin-top:8px"><button class="btn btn-ghost small" type="button" id="wt1-dry">${esc(t("wt1_dry"))}</button></div>
+    <div id="wt1-plan"></div>
+    <p class="hint" id="wt1-batch-line" style="margin-top:10px"></p>
+    <p class="hint" id="wt1-exp"></p>
+    <p class="hint">${esc(t("wt1_stop_hint"))}</p>
+    <div class="row gap"><button class="btn btn-ghost small" type="button" id="wt1-stop-batch" style="display:none">${esc(t("wt1_stop_batch"))}</button></div>
+  </div>
+  <div class="wt1-sec">
+    <h3>${ic("archive")} ${esc(t("wt1_audit_t"))}</h3>
+    <p class="meta">${esc(t("wt1_audit_d"))}</p>
+    <div id="wt1-audit-list"></div>
+    <p class="hint" id="wt1-audit-line"></p>
+    <div class="row gap" style="margin-top:6px"><button class="btn btn-ghost small" type="button" id="wt1-audit-refresh">${ic("refresh")} ${esc(t("wt1_audit_refresh"))}</button></div>
+  </div>`);
+  const ow = document.getElementById("wt1-open-watch");
+  if (ow) ow.addEventListener("click", () => { closeSheet(); wt1OpenWatch(); });
+  const dry = document.getElementById("wt1-dry");
+  if (dry) dry.addEventListener("click", wt1RenderPlan);
+  const ta = document.getElementById("wt1-input");
+  if (ta) ta.addEventListener("input", () => { if (document.getElementById("wt1-plan").innerHTML) wt1RenderPlan(); });
+  const sb = document.getElementById("wt1-stop-batch");
+  if (sb) sb.addEventListener("click", wt1StopBatch);
+  const ar = document.getElementById("wt1-audit-refresh");
+  if (ar) ar.addEventListener("click", wt1LoadAudit);
+  wt1LoadAudit();
+};
+window.pc1OpenPanel = pc1OpenPanel;
+
+/* ================= SETTINGS — THE TAILNET ADDRESS ================= */
+function wt1RenderSettings() {
+  const m = document.getElementById("wt1-settings-mount");
+  if (!m) return;
+  m.innerHTML = `<div class="card wt1-set-card">
+    <h3>${ic("globe")} ${esc(t("wt1_set_t"))}</h3>
+    <p class="meta">${esc(t("wt1_set_d"))}</p>
+    <input type="text" inputmode="url" id="wt1-tailnet" value="${esc(wt1Tailnet())}" placeholder="${esc(t("wt1_set_ph"))}" style="width:100%;box-sizing:border-box;margin-top:8px">
+    <div class="row gap" style="margin-top:8px"><button class="btn btn-gold small" type="button" id="wt1-set-save">${esc(t("wt1_set_save"))}</button></div>
+    <p class="hint" id="wt1-set-line"></p>
+  </div>`;
+  const save = document.getElementById("wt1-set-save");
+  if (save) save.addEventListener("click", () => {
+    const inp = document.getElementById("wt1-tailnet");
+    const line = document.getElementById("wt1-set-line");
+    const v = (inp && inp.value || "").trim().replace(/\/+$/, "");
+    if (!/^https?:\/\/\S+$/.test(v)) { if (line) line.textContent = t("wt1_set_bad"); return; }
+    try { localStorage.setItem(WT1_TAILNET_KEY, v); } catch { /* private mode */ }
+    if (line) line.textContent = t("wt1_set_saved");
+  });
+}
+const _wt1Go = go;
+go = function (screen) {
+  const r = _wt1Go(screen);
+  try { if (screen === "settings") setTimeout(wt1RenderSettings, 60); } catch { /* decorative */ }
+  return r;
+};
+const _wt1ApplyLang = applyLang;
+applyLang = function () {
+  _wt1ApplyLang();
+  try {
+    wt1RenderSettings();
+    const ov = document.getElementById("wt1-overlay");
+    if (ov && !ov.classList.contains("hidden")) wt1RenderWatch();
+  } catch { /* decorative */ }
+};
+setTimeout(() => { try { wt1RenderSettings(); } catch { /* decorative */ } }, 600);
+
+window.wt1OpenWatch = wt1OpenWatch;
+window.wt1CloseWatch = wt1CloseWatch;
+window.wt1StartWatch = wt1StartWatch;
+window.wt1StopWatch = wt1StopWatch;
+window.wt1Tick = wt1Tick;
+window.wt1State = () => wt1S;
+window.wt1ParseLine = wt1ParseLine;
+window.wt1Classify = wt1Classify;
+window.wt1Plan = wt1Plan;
+window.wt1RenderSettings = wt1RenderSettings;
+window.wt1LoadAudit = wt1LoadAudit;
+window.WT1_STALE_MS = WT1_STALE_MS;
+window.WT1_CAP_MS = WT1_CAP_MS;
 /* =====================================================================
    av1_ — EZ WAKE-ANSWER GUARD (Rodrigo's live test, 2026-12-17:
    "I tap the bot and nothing happens — not listening, not talking,
