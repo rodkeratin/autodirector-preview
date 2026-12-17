@@ -34683,3 +34683,160 @@ window.cam2Swap = cam2Swap;
 window.cam2StopDual = cam2StopDual;
 window.cam2SampleVideo = cam2SampleVideo;
 window.cam2IsBlack = cam2IsBlack;
+
+/* =====================================================================
+   brn1_ — BRAIN & AUTOPILOT status card (Brain Connect + Autopilot
+   v1, Rodrigo's YES 2026-12-17 09:32 EST: "Build it FREE — Brain
+   Pack in my Supabase, autopilot in shadow mode, test copy first.")
+   ---------------------------------------------------------------------
+   Lives at the foot of ALERTS HQ (screen-ah1), under the notification
+   settings — no new tab. It reads the REAL backend state through the
+   ez-brain / ez-autopilot edge functions (callFn, his session JWT):
+     - brain connection: pack version + sync date from ez-brain
+       status, and which free lanes have keys connected (names only —
+       keys never reach the browser).
+     - autopilot: mode badge (SHADOW in v1), the KILL toggle (writes
+       autopilot_state.kill through ez-autopilot), today's think
+       count + the lanes they rode, and the honest cost line ($0 —
+       free lanes only, per the FREE recipe).
+   If the functions are not deployed yet or he is signed out, the card
+   says so plainly — it never invents a status. FREE $0: two small
+   status calls per open, nothing else.
+   ===================================================================== */
+
+const I18N_BRN1 = {
+en: { brn1_title: "BRAIN & AUTOPILOT",
+  brn1_sub: "Your Brain Pack lives in your own Supabase now — the brain loads it on every think. Autopilot runs FREE lanes only and stays in shadow until you say so.",
+  brn1_brain: "Brain connection", brn1_connected: "Connected", brn1_no_pack: "No pack on your account yet",
+  brn1_pack: "Pack v{v} · synced {d}",
+  brn1_lanes: "Free lanes", brn1_lane_on: "key in", brn1_lane_off: "no key",
+  brn1_ap: "Autopilot", brn1_shadow: "SHADOW — prepares & reports, never executes",
+  brn1_kill: "Kill switch", brn1_kill_on: "ON — autopilot halted", brn1_kill_off: "Off — running on schedule",
+  brn1_today: "Today: {n} think(s) · lanes: {lanes}",
+  brn1_cost: "Cost: $0 — free lanes only (Cloudflare · Groq · Google public). Nothing can spend from here.",
+  brn1_signin: "Sign in to see your brain status.",
+  brn1_pending: "Brain backend not deployed yet — the pack, router and autopilot land with the backend deploy. Nothing is faked here meanwhile.",
+  brn1_refresh: "Refresh", brn1_working: "Checking…" },
+es: { brn1_title: "CEREBRO Y AUTOPILOTO",
+  brn1_sub: "Tu Brain Pack vive ahora en tu propio Supabase — el cerebro lo carga en cada pensamiento. El autopiloto usa solo carriles GRATIS y queda en sombra hasta que tú digas.",
+  brn1_brain: "Conexión del cerebro", brn1_connected: "Conectado", brn1_no_pack: "Aún no hay pack en tu cuenta",
+  brn1_pack: "Pack v{v} · sincronizado {d}",
+  brn1_lanes: "Carriles gratis", brn1_lane_on: "llave puesta", brn1_lane_off: "sin llave",
+  brn1_ap: "Autopiloto", brn1_shadow: "SOMBRA — prepara e informa, nunca ejecuta",
+  brn1_kill: "Interruptor de parada", brn1_kill_on: "ACTIVO — autopiloto detenido", brn1_kill_off: "Apagado — corre según el horario",
+  brn1_today: "Hoy: {n} pensamiento(s) · carriles: {lanes}",
+  brn1_cost: "Costo: $0 — solo carriles gratis (Cloudflare · Groq · Google público). Nada puede gastar desde aquí.",
+  brn1_signin: "Inicia sesión para ver el estado de tu cerebro.",
+  brn1_pending: "El backend del cerebro aún no está desplegado — el pack, el router y el autopiloto llegan con ese despliegue. Nada se finge aquí mientras tanto.",
+  brn1_refresh: "Actualizar", brn1_working: "Comprobando…" },
+pt: { brn1_title: "CÉREBRO E PILOTO AUTOMÁTICO",
+  brn1_sub: "Seu Brain Pack vive agora no seu próprio Supabase — o cérebro o carrega em cada pensamento. O piloto automático usa só faixas GRÁTIS e fica na sombra até você dizer.",
+  brn1_brain: "Conexão do cérebro", brn1_connected: "Conectado", brn1_no_pack: "Ainda não há pack na sua conta",
+  brn1_pack: "Pack v{v} · sincronizado {d}",
+  brn1_lanes: "Faixas grátis", brn1_lane_on: "chave salva", brn1_lane_off: "sem chave",
+  brn1_ap: "Piloto automático", brn1_shadow: "SOMBRA — prepara e relata, nunca executa",
+  brn1_kill: "Botão de parada", brn1_kill_on: "LIGADO — piloto parado", brn1_kill_off: "Desligado — rodando no horário",
+  brn1_today: "Hoje: {n} pensamento(s) · faixas: {lanes}",
+  brn1_cost: "Custo: $0 — só faixas grátis (Cloudflare · Groq · Google público). Nada pode gastar daqui.",
+  brn1_signin: "Entre para ver o estado do seu cérebro.",
+  brn1_pending: "O backend do cérebro ainda não foi implantado — o pack, o roteador e o piloto chegam com essa implantação. Nada é fingido aqui enquanto isso.",
+  brn1_refresh: "Atualizar", brn1_working: "Verificando…" },
+};
+for (const L of Object.keys(I18N_BRN1)) { if (I18N[L]) Object.assign(I18N[L], I18N_BRN1[L]); }
+
+const brn1 = { brain: undefined, ap: undefined, fetchedAt: 0, busy: false };
+
+async function brn1Fetch(force) {
+  if (brn1.busy) return;
+  if (!force && brn1.fetchedAt && (Date.now() - brn1.fetchedAt) < 30000) return;
+  if (!session()) { brn1.brain = null; brn1.ap = null; brn1.fetchedAt = Date.now(); brn1Paint(); return; }
+  brn1.busy = true; brn1Paint();
+  try {
+    const [b, a] = await Promise.all([
+      callFn("ez-brain", { action: "status" }).catch(() => undefined),
+      callFn("ez-autopilot", { action: "status" }).catch(() => undefined),
+    ]);
+    brn1.brain = b; brn1.ap = a;
+  } catch { brn1.brain = undefined; brn1.ap = undefined; }
+  brn1.fetchedAt = Date.now();
+  brn1.busy = false;
+  brn1Paint();
+}
+
+function brn1CardHTML() {
+  const head = `<h2 class="al1-h">${ic("spark")} ${esc(t("brn1_title"))}</h2>
+  <div class="card brn1-card"><p class="meta">${esc(t("brn1_sub"))}</p>`;
+  if (!session()) {
+    return head + `<p class="hint">${esc(t("brn1_signin"))}</p></div>`;
+  }
+  if (brn1.brain === undefined && brn1.ap === undefined) {
+    return head + `<p class="hint">${esc(brn1.busy ? t("brn1_working") : t("brn1_pending"))}</p>
+    <div class="row gap wrap"><button class="btn small" type="button" id="brn1-refresh">${esc(t("brn1_refresh"))}</button></div></div>`;
+  }
+  let html = head;
+  const b = brn1.brain;
+  if (b && b.ok) {
+    html += `<div class="brn1-row"><span class="brn1-lb">${esc(t("brn1_brain"))}</span>
+      <span class="brn1-val">${b.pack ? `${esc(t("brn1_connected"))} · ${esc(t("brn1_pack").replace("{v}", b.pack.version).replace("{d}", new Date(b.pack.updated_at).toLocaleDateString()))}` : esc(t("brn1_no_pack"))}</span></div>`;
+    if (Array.isArray(b.lanes)) {
+      html += `<div class="brn1-row"><span class="brn1-lb">${esc(t("brn1_lanes"))}</span><span class="brn1-val">` +
+        b.lanes.map(l => `<span class="brn1-lane ${l.connected ? "on" : "off"}">${esc(l.provider)} · ${esc(l.connected ? t("brn1_lane_on") : t("brn1_lane_off"))}</span>`).join(" ") + `</span></div>`;
+    }
+  }
+  const a = brn1.ap;
+  if (a && a.ok) {
+    const lanesToday = (a.today && a.today.lanes && a.today.lanes.length) ? a.today.lanes.join(", ") : "—";
+    html += `<div class="brn1-row"><span class="brn1-lb">${esc(t("brn1_ap"))}</span>
+      <span class="brn1-val"><span class="badge ai">${esc(String(a.state.mode || "shadow").toUpperCase())}</span> ${esc(t("brn1_shadow"))}</span></div>
+    <div class="brn1-row"><span class="brn1-lb">${esc(t("brn1_today").split(":")[0])}</span>
+      <span class="brn1-val">${esc(t("brn1_today").replace("{n}", String(a.today ? a.today.thinks : 0)).replace("{lanes}", lanesToday))}</span></div>
+    <label class="toggle-row" style="margin-top:10px">
+      <input type="checkbox" id="brn1-kill" ${a.state.kill ? "checked" : ""}>
+      <span>${esc(t("brn1_kill"))} — ${esc(a.state.kill ? t("brn1_kill_on") : t("brn1_kill_off"))}</span>
+    </label>`;
+  }
+  html += `<p class="hint" style="margin-top:10px">${esc(t("brn1_cost"))}</p>
+  <div class="row gap wrap"><button class="btn small" type="button" id="brn1-refresh">${esc(t("brn1_refresh"))}</button>
+  ${brn1.busy ? `<span class="meta">${esc(t("brn1_working"))}</span>` : ""}</div></div>`;
+  return html;
+}
+
+function brn1Paint() {
+  const host = document.getElementById("brn1-host");
+  if (!host) return;
+  host.innerHTML = brn1CardHTML();
+  const rf = document.getElementById("brn1-refresh");
+  if (rf) rf.addEventListener("click", () => { brn1.fetchedAt = 0; brn1Fetch(true); });
+  const kt = document.getElementById("brn1-kill");
+  if (kt) kt.addEventListener("change", async () => {
+    kt.disabled = true;
+    try {
+      const r = await callFn("ez-autopilot", { action: "kill", kill: kt.checked });
+      if (r && r.ok && brn1.ap) brn1.ap.state.kill = !!r.kill;
+    } catch { /* the re-fetch below shows the true state */ }
+    brn1.fetchedAt = 0;
+    brn1Fetch(true);
+  });
+}
+
+function brn1Tick() {
+  try {
+    const scr = document.getElementById("screen-ah1");
+    if (!scr || !scr.classList.contains("active")) return;
+    const body = document.getElementById("ah1-body");
+    if (!body) return;
+    if (!document.getElementById("brn1-host")) {
+      const host = document.createElement("div");
+      host.id = "brn1-host";
+      body.appendChild(host);
+      brn1Paint();
+      brn1Fetch(false);
+    }
+  } catch { /* brn1 never breaks ALERTS HQ */ }
+}
+setInterval(brn1Tick, 600);
+try { brn1Tick(); } catch { /* the watcher retries */ }
+
+window.brn1State = brn1;
+window.brn1Fetch = brn1Fetch;
+window.brn1CardHTML = brn1CardHTML;
