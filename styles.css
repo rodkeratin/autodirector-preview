@@ -2515,3 +2515,27 @@ body.rr-open #ez-fab{display:none}
 .ah1-times{margin-top:10px;align-items:center}
 .ah1-time-lb{font-size:13.5px;font-weight:600}
 .ah1-time-lb input[type="time"]{background:var(--input-bg);color:var(--ink);border:1px solid var(--border);border-radius:8px;padding:5px 7px}
+
+/* ================= fl1_ — EASY FLOW PHASE A (THEATER70) =================
+   The 6-step river's new surfaces only: the step-2 quality card, the
+   step-4 quality chip, the sticky Story save gate, the tap-to-blow-up
+   shot cards and the poster's project badge. App variables only. */
+.fl1-qcard{margin:0 0 14px}
+.fl1-qrow{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px}
+.fl1-qopt{flex:1 1 100px; display:flex; flex-direction:column; gap:2px; align-items:flex-start;
+  text-align:left; padding:10px 12px; border-radius:12px; cursor:pointer;
+  background:var(--surface); color:var(--text); border:1px solid var(--border); font:inherit}
+.fl1-qopt strong{font-size:17px}
+.fl1-qopt span{font-size:13px; color:var(--muted)}
+.fl1-qopt.sel{border-color:var(--accent, #35c4ff); box-shadow:0 0 0 1px var(--accent, #35c4ff), 0 0 12px var(--accent-glow)}
+.fl1-qnote{margin-top:8px}
+.fl1-qchip-wrap{display:flex; margin:2px 0 10px}
+.fl1-q-chip{white-space:nowrap}
+.board-actions.fl1-story-gate{position:sticky; bottom:10px; z-index:6;
+  background:var(--surface); border:1px solid var(--border); border-radius:12px;
+  padding:8px; box-shadow:var(--card-shadow)}
+.fl1-tap-big{margin:4px 0 6px}
+.cut-card.fl1-cut{cursor:pointer}
+.fl1-big-img{width:100%; border-radius:12px; display:block}
+.fl1-big-act{font-size:22px; font-weight:700; line-height:1.3; margin:12px 0 6px}
+#fl1-poster-badge{margin-top:6px; min-height:0}

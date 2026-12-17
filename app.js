@@ -5419,17 +5419,17 @@ function ensureAiCast() {
   if (changed) setPrepState(st);
 }
 function aiAssetHTML(asset) {
-  const cost = AI_UPGRADE_COST[asset.kind] || 0.5;
+  /* fl1_ (theater70, Easy Flow Phase A): the paid "Upgrade to high
+     resolution — $0.65" button is OUT of the river. It sat on the
+     Cast/Prep cards (steps 1–2) in the middle of the free flow —
+     exactly the stuck point Rodrigo hit. This card now shows only
+     the honest "made by AI" line (and the already-HD badge when an
+     asset was upgraded earlier). The upgrade machinery itself is
+     NOT deleted: upgradeAiAsset() + the arm/confirm handlers stay
+     wired for the post-Save Upgrade panel on the Saved step
+     (openUpgrade / RES_TIERS), which is where paid extras belong. */
   if (asset.hd) return `<p class="meta" style="margin-top:8px">${ic("spark")} ${t("ai_by")} <span class="badge ok">${t("ai_hd")} · ${t("upgraded_ok")}</span></p>`;
-  if (aiUpgradeArm === asset.id) return `<p class="meta" style="margin-top:8px">${ic("spark")} ${t("ai_by")}</p>
-    <div class="ai-upgrade-row">
-      <button class="btn btn-gold small" type="button" data-ai-upgrade-go="${asset.id}">${ic("image")} ${t("upgrade_go").replace("{x}", money(cost))}</button>
-      <button class="btn btn-ghost small" type="button" data-ai-upgrade-no="1">${t("upgrade_notnow")}</button>
-    </div>`;
-  return `<p class="meta" style="margin-top:8px">${ic("spark")} ${t("ai_by")} <span class="badge ai">${t("ai_badge")}</span></p>
-    <div class="ai-upgrade-row">
-      <button class="btn btn-ghost small" type="button" data-ai-upgrade="${asset.id}">${ic("image")} ${t("upgrade_hd")} — ${money(cost)}</button>
-    </div>`;
+  return `<p class="meta" style="margin-top:8px">${ic("spark")} ${t("ai_by")} <span class="badge ai">${t("ai_badge")}</span></p>`;
 }
 function upgradeAiAsset(id) {
   const list = vaultAssets();
@@ -31982,7 +31982,7 @@ window.cam1Save = cam1Save;
    card shows "server key not set yet" instead of faking success.
    The private key NEVER lives in this file — it is a Supabase
    secret, set during the backend deploy (see the package README). */
-const AH1_VAPID_PUBLIC_KEY = "";
+const AH1_VAPID_PUBLIC_KEY = "BLyg5KY2G2HZFikfylzaXDkQOQeGRFt2vIsGaw6A5YgB5Ho35KDByP3MHV9Y40pU4oZgInwq1eTbp4Ksph3Y4xA";
 
 const AH1_STORE_KEY = "ad_ah1_alerts";
 const AH1_SET_KEY = "ad_ah1_settings";
@@ -32639,3 +32639,279 @@ window.ah1Installed = ah1Installed;
 window.ah1EnablePush = ah1EnablePush;
 window.ah1TestPush = ah1TestPush;
 window.ah1VapidPublicKey = AH1_VAPID_PUBLIC_KEY;
+
+/* =====================================================================
+   fl1_ — EASY FLOW PHASE A (THEATER70, Rodrigo: "Do it now",
+   2026-12-17 03:43 EST). Source spec: the Easy Flow deep hunt,
+   report §7 — his 8 wishes as a 6-step river, Phase A = UI moves,
+   renames and kills ONLY. No engine wiring, no new generation
+   paths, $0.
+
+   WHAT THIS BLOCK DOES:
+   1. THE RIVER: the video roadbar becomes 6 plain steps —
+      Photo · Make it clear · Story · Make video · Watch it · Save
+      (EN/ES/PT) — by re-pointing the standing ROAD_SETS /
+      ROAD_LABELS / ROAD_ICONS / STEP_ALIAS tables and wrapping
+      roadStepDone / roadStepForScreen / stepGo. Screens map
+      honestly: entry (home/prompt/photovid) = Photo · Prep =
+      Make it clear (photos + the one quality pick) · Script
+      (board face) = Story · Console = Make video · the finished
+      watch rides Make video's theater + result = Save.
+   2. MAKE MY VIDEO: "Produce" is renamed everywhere the river
+      uses it (produce_free / produce_paid / t25_draft_first_btn /
+      the confirm sheet's t28_go_produce) — the pf1_ console button
+      and the Cast-screen twin both read it through produceLabel(),
+      so both rename together, cost still written on the button,
+      same openProduceConfirm() road, no second engine.
+   3. QUALITY CHIP: quality is asked ONCE at step 2 in plain words
+      (Draft / Good / Best — no pixel numbers) in #fl1-quality-prep,
+      stored on this phone (ad_fl1_quality), and carried as a
+      changeable "Quality: X" chip on step 4 (#fl1-quality-console)
+      next to Make my video. HONEST: no enhance/quality ENGINE is
+      wired in Phase A — the pick is stored and shown; engine
+      wiring is Phase B, and the picker card says so.
+   4. STORY STEP: the board's save gate gets the plain sticky
+      label "This story is right — Save story" (the button is the
+      same [data-board-save] → saveBoardDraft() road), and every
+      board shot card (.cut-card) taps open a blow-up sheet with
+      the shot big — picture, ACTION, words, camera — reusing the
+      standing board data (flatShots / previsShot / sceneStillURL).
+   5. ONE PROJECT PER SCREEN: the console Studio Window poster
+      (#pf-poster) no longer hardcodes "THE LAST ROSE". It paints
+      the CURRENT project's title — the sample shows its title +
+      SAMPLE badge only when the sample itself is open, the demo
+      shows its title + DEMO badge on its own card, a user project
+      shows its own title, and no project shows a plain empty
+      line. (Samples keep their own home: the Library's
+      "Samples & Demo" shelf, theater36.)
+   The mid-river kills live outside this block, next to the code
+   they touch: the $0.65 HD upsell row in aiAssetHTML() and the
+   Money Guard section in index.html's console screen — both
+   marked fl1_ where they were removed, logic relocated not
+   deleted (post-Save Upgrade panel / Settings gauge).
+   ===================================================================== */
+const I18N_FL1 = {
+en: {
+  fl1_step_photo: "Photo", fl1_step_clear: "Make it clear", fl1_step_story: "Story",
+  fl1_step_make: "Make video", fl1_step_watch: "Watch it", fl1_step_save: "Save",
+  produce_free: "Make my video — FREE $0", produce_paid: "Make my video — ≈ {x}",
+  t25_draft_first_btn: "Make my video — FREE draft first (PLAN 1)", t28_go_produce: "Make my video",
+  fl1_q_title: "Quality for this movie", fl1_q_chip: "Quality: {q}",
+  fl1_q_draft: "Draft", fl1_q_good: "Good", fl1_q_best: "Best",
+  fl1_q_draft_d: "Fast test. A bit soft.", fl1_q_good_d: "Clear on a phone. Best for most videos.", fl1_q_best_d: "Sharpest. Takes longer.",
+  fl1_q_note: "Picked once, here — the same pick rides to Make video as a chip you can change. The engine wiring behind each level is the next build step.",
+  fl1_story_save: "This story is right — Save story", fl1_tap_big: "Tap a shot to see it big",
+  fl1_no_project: "No project open yet",
+},
+es: {
+  fl1_step_photo: "Foto", fl1_step_clear: "Mejórala", fl1_step_story: "Historia",
+  fl1_step_make: "Crear video", fl1_step_watch: "Míralo", fl1_step_save: "Guardar",
+  produce_free: "Crear mi video — GRATIS $0", produce_paid: "Crear mi video — ≈ {x}",
+  t25_draft_first_btn: "Crear mi video — borrador GRATIS primero (PLAN 1)", t28_go_produce: "Crear mi video",
+  fl1_q_title: "Calidad para esta película", fl1_q_chip: "Calidad: {q}",
+  fl1_q_draft: "Borrador", fl1_q_good: "Buena", fl1_q_best: "La mejor",
+  fl1_q_draft_d: "Prueba rápida. Un poco suave.", fl1_q_good_d: "Clara en el teléfono. La mejor para casi todos los videos.", fl1_q_best_d: "La más nítida. Tarda más.",
+  fl1_q_note: "Se elige una vez, aquí — la misma elección viaja a Crear video como una etiqueta que puedes cambiar. El cableado del motor detrás de cada nivel es el próximo paso de construcción.",
+  fl1_story_save: "Esta historia está bien — Guardar historia", fl1_tap_big: "Toca una toma para verla en grande",
+  fl1_no_project: "Aún no hay proyecto abierto",
+},
+pt: {
+  fl1_step_photo: "Foto", fl1_step_clear: "Melhorar", fl1_step_story: "História",
+  fl1_step_make: "Criar vídeo", fl1_step_watch: "Assistir", fl1_step_save: "Salvar",
+  produce_free: "Criar meu vídeo — GRÁTIS $0", produce_paid: "Criar meu vídeo — ≈ {x}",
+  t25_draft_first_btn: "Criar meu vídeo — rascunho GRÁTIS primeiro (PLANO 1)", t28_go_produce: "Criar meu vídeo",
+  fl1_q_title: "Qualidade para este filme", fl1_q_chip: "Qualidade: {q}",
+  fl1_q_draft: "Rascunho", fl1_q_good: "Boa", fl1_q_best: "A melhor",
+  fl1_q_draft_d: "Teste rápido. Um pouco suave.", fl1_q_good_d: "Clara no telefone. A melhor para quase todos os vídeos.", fl1_q_best_d: "A mais nítida. Demora mais.",
+  fl1_q_note: "Escolhe uma vez, aqui — a mesma escolha viaja até Criar vídeo como uma etiqueta que você pode trocar. A ligação do motor por trás de cada nível é o próximo passo da construção.",
+  fl1_story_save: "Esta história está certa — Salvar história", fl1_tap_big: "Toque numa cena para ver grande",
+  fl1_no_project: "Nenhum projeto aberto ainda",
+} };
+for (const L of Object.keys(I18N_FL1)) { if (I18N[L]) Object.assign(I18N[L], I18N_FL1[L]); }
+
+/* ----- 1. the river: 6 plain steps on the standing road ----- */
+ROAD_SETS.video = ["photo", "clear", "story", "makevideo", "watch", "save"];
+Object.assign(ROAD_LABELS, { photo: "fl1_step_photo", clear: "fl1_step_clear", story: "fl1_step_story", makevideo: "fl1_step_make", watch: "fl1_step_watch", save: "fl1_step_save" });
+Object.assign(ROAD_ICONS, { photo: "camera", clear: "wand", story: "film", makevideo: "render", watch: "play", save: "archive" });
+Object.assign(STEP_ALIAS, { prompt: "photo", enhance: "photo", idea: "photo", route: "story", options: "story", script: "story", cast: "clear", scenes: "clear", produce: "makevideo", preview: "makevideo", watch: "watch", result: "save", saved: "save" });
+const FL1_STEPS = ["photo", "clear", "story", "makevideo", "watch", "save"];
+
+const _fl1RoadStepDone = roadStepDone;
+roadStepDone = function (step) {
+  if (journeyMode() === "video") {
+    switch (step) {
+      case "photo": return _fl1RoadStepDone("idea");
+      case "clear": return hasUserPkg() && scenesAllApproved();
+      case "story": return hasUserPkg();
+      case "makevideo": return studio.mode === "done";
+      case "watch": return studio.mode === "done";
+      case "save": return _fl1RoadStepDone("saved");
+    }
+  }
+  return _fl1RoadStepDone(step);
+};
+const _fl1RoadStepForScreen = roadStepForScreen;
+roadStepForScreen = function (s) {
+  if (journeyMode() === "video") {
+    switch (s) {
+      case "script": case "route": return "story";
+      case "prep": return "clear";
+      case "console": case "cutroom": return "makevideo";
+      case "result": return "save";
+      default: return "photo";
+    }
+  }
+  return _fl1RoadStepForScreen(s);
+};
+const _fl1StepGo = stepGo;
+stepGo = function (step) {
+  if (journeyMode() === "video") {
+    const s = STEP_ALIAS[step] || step;
+    if (FL1_STEPS.includes(s)) {
+      try { upsertProject(); } catch { /* board is best-effort, mirrors stepGo */ }
+      switch (s) {
+        case "photo": go("home"); return;
+        case "clear": go("prep"); return;
+        case "story": try { setScriptFace("board"); } catch { /* the face stays as it was */ } go("script"); return;
+        case "makevideo": go("console"); return;
+        case "watch": go("console"); if (studio.mode === "done") { try { openTheaterFull(); } catch { /* theater guards itself */ } } return;
+        case "save": go("result"); return;
+      }
+    }
+  }
+  _fl1StepGo(step);
+};
+
+/* ----- 3. quality: asked once at step 2, chip on step 4 ----- */
+const FL1_QUALITIES = ["draft", "good", "best"];
+function fl1Quality() {
+  try { const q = localStorage.getItem("ad_fl1_quality"); return FL1_QUALITIES.includes(q) ? q : "good"; }
+  catch { return "good"; }
+}
+function fl1SetQuality(q) {
+  if (!FL1_QUALITIES.includes(q)) return;
+  try { localStorage.setItem("ad_fl1_quality", q); } catch { /* the pick still shows for this session */ }
+  fl1RenderQuality();
+}
+function fl1QualityLabel(q) { return t("fl1_q_" + (q || fl1Quality())); }
+function fl1RenderQuality() {
+  const prep = document.getElementById("fl1-quality-prep");
+  if (prep) {
+    const cur = fl1Quality();
+    prep.innerHTML = `<div class="card fl1-qcard">
+      <h3>${ic("wand")} ${esc(t("fl1_q_title"))}</h3>
+      <div class="fl1-qrow">${FL1_QUALITIES.map(q => `
+        <button type="button" class="fl1-qopt ${q === cur ? "sel" : ""}" data-fl1-q="${q}">
+          <strong>${esc(t("fl1_q_" + q))}</strong><span>${esc(t("fl1_q_" + q + "_d"))}</span>
+        </button>`).join("")}</div>
+      <p class="meta fl1-qnote">${esc(t("fl1_q_note"))}</p>
+    </div>`;
+    prep.querySelectorAll("[data-fl1-q]").forEach(b => b.addEventListener("click", () => fl1SetQuality(b.dataset.fl1Q)));
+  }
+  const con = document.getElementById("fl1-quality-console");
+  if (con) {
+    con.innerHTML = `<div class="fl1-qchip-wrap">
+      <button type="button" class="btn btn-ghost small fl1-q-chip" id="fl1-q-chip">${ic("wand")} ${esc(t("fl1_q_chip").replace("{q}", fl1QualityLabel()))}</button>
+    </div>`;
+    const chip = document.getElementById("fl1-q-chip");
+    if (chip) chip.addEventListener("click", () => {
+      const i = FL1_QUALITIES.indexOf(fl1Quality());
+      fl1SetQuality(FL1_QUALITIES[(i + 1) % FL1_QUALITIES.length]);
+    });
+  }
+}
+
+/* ----- 5. one project per screen: the console poster tells the truth ----- */
+function fl1PaintPoster() {
+  const poster = document.getElementById("pf-poster");
+  if (!poster) return;
+  const v = poster.querySelector(".pf-v");
+  const pkg = (typeof currentPackage !== "undefined") ? currentPackage : null;
+  let badge = document.getElementById("fl1-poster-badge");
+  if (!badge) { badge = document.createElement("div"); badge.id = "fl1-poster-badge"; poster.appendChild(badge); }
+  if (!pkg) { if (v) v.textContent = t("fl1_no_project"); badge.innerHTML = ""; return; }
+  if (v) v.textContent = pkg.title || "";
+  const isSample = (typeof SAMPLE_PACKAGE !== "undefined") && pkg === SAMPLE_PACKAGE;
+  const isDemo = (typeof WOW1_PKG !== "undefined") && pkg === WOW1_PKG;
+  badge.innerHTML = isSample
+    ? `<span class="badge gold">${esc(t("sample_tag"))}</span>`
+    : isDemo ? `<span class="badge gold">${esc(t("wow1_badge"))}</span>` : "";
+}
+
+/* ----- 4. story step: plain sticky gate + tap-to-blow-up shot cards ----- */
+function fl1BoardPass(root) {
+  if (!root) return;
+  root.querySelectorAll("[data-board-save]").forEach(b => {
+    b.innerHTML = `${ic("save")} ${esc(t("fl1_story_save"))}`;
+    b.classList.add("fl1-story-gate-btn");
+    const act = b.closest(".board-actions");
+    if (act) act.classList.add("fl1-story-gate");
+  });
+  const cuts = root.querySelector(".board-cuts");
+  if (cuts && !root.querySelector(".fl1-tap-big")) {
+    const p = document.createElement("p");
+    p.className = "hint fl1-tap-big";
+    p.textContent = t("fl1_tap_big");
+    cuts.parentNode.insertBefore(p, cuts);
+  }
+  root.querySelectorAll(".cut-card").forEach((card, i) => {
+    card.classList.add("fl1-cut");
+    card.dataset.fl1Shot = i;
+  });
+}
+function fl1OpenShot(i) {
+  const pkg = (typeof currentPackage !== "undefined") ? currentPackage : null;
+  if (!pkg) return;
+  /* theater31's capture-phase tap-to-zoom also fires on a shot
+     card's image (it is a .cut-imgwrap surface) and would leave
+     its plain image viewer standing over this sheet. For a SHOT
+     card the fl1 blow-up is the fuller view (picture + ACTION +
+     words + camera), so the plain zoom steps aside — it still
+     owns every other image surface (chars, env, vault, library). */
+  try { t31CloseZoom(); } catch { /* zoom layer may not exist yet */ }
+  const shots = flatShots(pkg);
+  const sh = shots[i];
+  if (!sh) return;
+  const pv = previsShot(pkg, sh, i);
+  openSheet(`
+    <div class="sheet-head"><strong>${ic("eye")} ${esc(t("step_shot").replace("{n}", i + 1))}</strong><button class="sheet-x" data-close type="button" aria-label="${esc(t("sheet_close"))}">${ic("x")}</button></div>
+    <img class="fl1-big-img" src="${sceneStillURL(i)}" alt="">
+    <p class="fl1-big-act">${esc(sh.action || "")}</p>
+    ${sh.dialogue ? `<p class="cut-dlg">${ic("chat")} ${esc(sh.dialogue)}</p>` : ""}
+    <p class="cut-spec">${pv.lens_mm}mm · ${sh.duration || 0}s · ${esc(pv.move)} · ${esc(pv.size)}</p>
+    <p class="cut-meta">${esc(pv.blocking)} · ${esc(pv.expression)}</p>`);
+  /* openSheet wires its own [data-close] buttons — nothing else to bind. */
+}
+document.addEventListener("click", (e) => {
+  const card = e.target && e.target.closest ? e.target.closest(".cut-card.fl1-cut") : null;
+  if (!card) return;
+  if (e.target.closest("button, input, textarea, select, a")) return;
+  fl1OpenShot(Number(card.dataset.fl1Shot || 0));
+});
+
+/* ride the standing render paths (same pattern as pf1_): the board
+   renders, the script renders, the prep renders, the console badge
+   renders, and every road into prep/console repaints fl1_. */
+const _fl1RenderBoard = renderBoard;
+renderBoard = function () { _fl1RenderBoard(); try { fl1BoardPass(document.getElementById("board-body")); } catch { /* the board stands on its own */ } };
+const _fl1RenderScript = renderScript;
+renderScript = function () { _fl1RenderScript(); try { fl1BoardPass(document.getElementById("script-body")); } catch { /* the script stands on its own */ } };
+const _fl1RenderPrep = renderPrep;
+renderPrep = function () { _fl1RenderPrep(); try { fl1RenderQuality(); } catch { /* prep stands on its own */ } };
+const _fl1RenderConsoleBadge = renderConsoleBadge;
+renderConsoleBadge = function () { _fl1RenderConsoleBadge(); try { fl1RenderQuality(); fl1PaintPoster(); } catch { /* the console stands on its own */ } };
+const _fl1Go = go;
+go = function (screen) {
+  _fl1Go(screen);
+  if (screen === "prep" || screen === "console") { try { fl1RenderQuality(); fl1PaintPoster(); } catch { /* the screen stands on its own */ } }
+};
+/* the static labels + the road paint at boot BEFORE this block
+   merges its strings — repaint now that fl1_ strings exist. */
+try { applyLang(); renderRoad(); fl1RenderQuality(); fl1PaintPoster(); } catch { /* labels paint on the next pass */ }
+
+window.fl1Quality = fl1Quality;
+window.fl1SetQuality = fl1SetQuality;
+window.fl1RenderQuality = fl1RenderQuality;
+window.fl1PaintPoster = fl1PaintPoster;
+window.fl1BoardPass = fl1BoardPass;
+window.fl1OpenShot = fl1OpenShot;
