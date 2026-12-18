@@ -42971,3 +42971,1119 @@ window.wt4State = wt4State;
   window.lf3ClampFab = lf3ClampFab;
   window.lf3TitleText = lf3TitleText;
 })();
+
+/* =====================================================================
+   lf4_ — LIVE FACE VOICE ROUTER + CONFIRM STRIP (Rodrigo's order
+   2026-12-18 12:54 EST: "Build build L4 L05 build both"; design:
+   ~/workspace/research_notes/ezbot-voice-everything-hunt-20261218/
+   report.md §4 + §7 steps 2–3). TEST COPY ONLY. $0.
+
+   The router sits on the transcript stream lf1_ already consumes:
+   lf1HandleFinal -> lf1Decide (stay-quiet) -> lf1RunDelegate. This
+   layer wraps lf1RunDelegate — a deterministic lookup runs BEFORE
+   lf1_'s own delegate (and therefore before any brain path):
+     1. lf5_ clarify resolution (an open "app or Mac?" question)
+     2. CANCEL (discards a pending prepared-action card)
+     3. STOP (stops EZ speaking)
+     4. END CALL
+     5. OPEN / CLOSE COMPUTER (lf5_ viewport, when present)
+     6. CALL / TEXT / WHATSAPP -> a PREPARED-ACTION CARD (below)
+     7. REMEMBER THIS: X -> lf1_ session note (lf1SaveNote)
+     8. REPEAT -> re-speak the last thing EZ said
+     9. RUN <recipe> -> lf5_ loads the recipe into the Mac plan
+    10. EMAIL -> honest "not wired yet" line (never a fake send)
+    11. OPEN <module> -> the FULL alias table (every screen, EN/ES/PT);
+        leaving Live Face keeps lf1_'s honest law: EZ says the face
+        session ends, then goes. With the lf5_ viewport open, a
+        command that ALSO parses as a Mac safe-list action asks ONE
+        clarifying question instead of guessing.
+    12. Mac lane: with the lf5_ viewport open, anything unmatched
+        above is handed to lf5_'s Mac command path.
+   No match -> returns false -> lf1_'s own delegate answers exactly
+   as before (status / time / its 6 modules / the honest default
+   reply). Never a dead end, never a silently invented route.
+
+   TYPED PATH: the lf1_ session UI has no command text input today
+   (only the note box), so no new ear/input is invented here. The
+   router is a pure function of text — window.lf4Route(text) — ready
+   for any future input, and lf5_'s Mac line reuses the same words.
+
+   CONFIRM STRIP: "call X" / "text X: msg" / "WhatsApp X: msg"
+   prepare a card inside the session: the resolved target (a number
+   spoken in the command, or a name found in EZ Call's own saved
+   call history — call1History(); an unknown name gets a card that
+   ASKS for the number, never an invented one), the dictated
+   message verbatim, and exactly ONE action anchor whose href is
+   the platform link (tel: / sms:…&body= / wa.me). The anchor fires
+   from Rodrigo's own tap — nothing sends, dials or opens before
+   it. The card says so: "EZ prepared this — your tap sends it."
+   ===================================================================== */
+const I18N_LF4 = {
+en: { lf4_prepared: "EZ prepared this — your tap sends it.",
+  lf4_call_line: "Call {x} · {n}", lf4_msg_line: "Message for {x} · {n}",
+  lf4_call_btn: "📞 CALL {x}", lf4_text_btn: "💬 TEXT {x}", lf4_wa_btn: "💬 WHATSAPP {x}",
+  lf4_cancel: "CANCEL",
+  lf4_need_number: "I don't have a number for {x} yet — I never guess a number. Type or paste it here and the card rebuilds itself:",
+  lf4_num_ph: "Phone number, e.g. +1 305 555 0134", lf4_use_number: "USE THIS NUMBER",
+  lf4_num_short: "That number looks too short — check it and try again.",
+  lf4_spoke_prepared: "Ready — the card is on screen with everything filled in. Nothing leaves this phone until your tap on it.",
+  lf4_spoke_need_number: "I don't have a number for {x}. The card on screen asks for it — I never invent a number.",
+  lf4_cancelled: "Cancelled — nothing was sent.",
+  lf4_stopped: "Stopped.",
+  lf4_saved_note: "Saved — I'll remember that.",
+  lf4_repeat_none: "Nothing to repeat yet.",
+  lf4_ending: "Ending our session. Bye for now.",
+  lf4_already: "We're already here — this is Live Face.",
+  lf4_not_wired: "That one isn't wired yet: I can't send email by voice. I can open any module, run recipes, and prepare calls, texts and WhatsApps for your tap." },
+es: { lf4_prepared: "EZ lo preparó — tu toque lo envía.",
+  lf4_call_line: "Llamar a {x} · {n}", lf4_msg_line: "Mensaje para {x} · {n}",
+  lf4_call_btn: "📞 LLAMAR A {x}", lf4_text_btn: "💬 MENSAJE A {x}", lf4_wa_btn: "💬 WHATSAPP A {x}",
+  lf4_cancel: "CANCELAR",
+  lf4_need_number: "Todavía no tengo un número para {x} — nunca invento un número. Escríbelo o pégalo aquí y la tarjeta se reconstruye:",
+  lf4_num_ph: "Número de teléfono, ej. +1 305 555 0134", lf4_use_number: "USAR ESTE NÚMERO",
+  lf4_num_short: "Ese número se ve muy corto — revísalo e inténtalo de nuevo.",
+  lf4_spoke_prepared: "Listo — la tarjeta está en pantalla con todo completo. Nada sale de este teléfono hasta tu toque en ella.",
+  lf4_spoke_need_number: "No tengo un número para {x}. La tarjeta en pantalla lo pide — nunca invento un número.",
+  lf4_cancelled: "Cancelado — no se envió nada.",
+  lf4_stopped: "Detenido.",
+  lf4_saved_note: "Guardado — lo recordaré.",
+  lf4_repeat_none: "Nada que repetir todavía.",
+  lf4_ending: "Terminando nuestra sesión. Hasta luego.",
+  lf4_already: "Ya estamos aquí — esto es Live Face.",
+  lf4_not_wired: "Esa todavía no está conectada: no puedo enviar correo por voz. Puedo abrir cualquier módulo, correr recetas y preparar llamadas, mensajes y WhatsApps para tu toque." },
+pt: { lf4_prepared: "O EZ preparou — seu toque envia.",
+  lf4_call_line: "Ligar para {x} · {n}", lf4_msg_line: "Mensagem para {x} · {n}",
+  lf4_call_btn: "📞 LIGAR PARA {x}", lf4_text_btn: "💬 MENSAGEM PARA {x}", lf4_wa_btn: "💬 WHATSAPP PARA {x}",
+  lf4_cancel: "CANCELAR",
+  lf4_need_number: "Ainda não tenho um número para {x} — nunca invento um número. Digite ou cole aqui e o cartão se reconstrói:",
+  lf4_num_ph: "Número de telefone, ex. +1 305 555 0134", lf4_use_number: "USAR ESTE NÚMERO",
+  lf4_num_short: "Esse número parece curto demais — confira e tente de novo.",
+  lf4_spoke_prepared: "Pronto — o cartão está na tela com tudo preenchido. Nada sai deste telefone até o seu toque nele.",
+  lf4_spoke_need_number: "Não tenho um número para {x}. O cartão na tela pede o número — nunca invento um número.",
+  lf4_cancelled: "Cancelado — nada foi enviado.",
+  lf4_stopped: "Parei.",
+  lf4_saved_note: "Salvo — vou lembrar disso.",
+  lf4_repeat_none: "Nada para repetir ainda.",
+  lf4_ending: "Encerrando nossa sessão. Até logo.",
+  lf4_already: "Já estamos aqui — isto é o Live Face.",
+  lf4_not_wired: "Essa ainda não está ligada: não consigo enviar e-mail por voz. Posso abrir qualquer módulo, rodar receitas e preparar ligações, mensagens e WhatsApps para o seu toque." },
+};
+for (const L of Object.keys(I18N_LF4)) { if (I18N[L]) Object.assign(I18N[L], I18N_LF4[L]); }
+function lf4T(k) { const d = I18N_LF4[lf1Lang()] || I18N_LF4.en; return d[k] || I18N_LF4.en[k] || k; }
+
+function lf4Norm(s) {
+  return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+}
+
+/* ----- the full module table: every screen in index.html (go()
+   targets = section ids) + the Quick Pick route + two panel doors
+   (EZ Call, Command EZ) that the Modules sheet itself opens.
+   Aliases are matched normalized (accents stripped). ----- */
+const LF4_SCREENS = [
+  { screen: "home", label: "Home", en: ["home", "main screen", "start"], es: ["inicio", "pantalla principal"], pt: ["inicio", "tela principal", "comeco"] },
+  { screen: "photovid", label: "Video from a photo", en: ["video from a photo", "photo video", "photo to video"], es: ["video desde una foto", "video de una foto"], pt: ["video de uma foto", "video da foto"] },
+  { screen: "prompt-editor", label: "Prompt Editor", en: ["prompt editor", "prompt"], es: ["editor de prompts", "editor de prompt"], pt: ["editor de prompts", "editor de prompt"] },
+  { screen: "script", label: "Your script", en: ["script", "my script"], es: ["guion", "mi guion"], pt: ["roteiro", "meu roteiro"] },
+  { screen: "route", label: "Free or Paid", en: ["free or paid", "route"], es: ["gratis o pago", "ruta"], pt: ["gratis ou pago", "rota"] },
+  { screen: "image", label: "Your image", en: ["image", "my image"], es: ["imagen", "mi imagen"], pt: ["imagem", "minha imagem"] },
+  { screen: "deck-options", label: "Deck options", en: ["deck options", "design your deck"], es: ["opciones del deck", "disena tu deck"], pt: ["opcoes do deck", "desenha seu deck"] },
+  { screen: "deck", label: "Your deck", en: ["deck", "my deck"], es: ["deck", "mi deck"], pt: ["deck", "meu deck"] },
+  { screen: "result", label: "Movie package", en: ["result", "movie package", "my package"], es: ["resultado", "paquete"], pt: ["resultado", "pacote"] },
+  { screen: "prep", label: "Prep Room", en: ["prep room", "prep"], es: ["sala de preparacion", "preparacion"], pt: ["sala de preparo", "preparo"] },
+  { screen: "cutroom", label: "Cut Room", en: ["cut room", "editing room"], es: ["sala de corte", "edicion"], pt: ["sala de corte", "edicao"] },
+  { screen: "console", label: "Console", en: ["console", "production console"], es: ["consola", "consola de produccion"], pt: ["console", "console de producao"] },
+  { screen: "projects", label: "Library", en: ["library", "projects", "my projects"], es: ["biblioteca", "proyectos", "mis proyectos"], pt: ["biblioteca", "projetos", "meus projetos"] },
+  { screen: "adult", label: "+18 · Private", en: ["private room", "adult", "plus eighteen"], es: ["sala privada", "adultos"], pt: ["sala privada", "adulto"] },
+  { screen: "tf1", label: "Two Faces", en: ["two faces"], es: ["dos caras"], pt: ["duas caras"] },
+  { screen: "voice", label: "Clone a voice", en: ["clone a voice", "voice clone", "clone voice"], es: ["clonar una voz", "clonar voz"], pt: ["clonar uma voz", "clonar voz"] },
+  { screen: "avatar", label: "Face avatar", en: ["face avatar", "avatar", "make a face avatar"], es: ["avatar de cara", "avatar"], pt: ["avatar de rosto", "avatar"] },
+  { screen: "pdf", label: "Make a PDF", en: ["pdf", "make a pdf"], es: ["pdf", "hacer un pdf"], pt: ["pdf", "fazer um pdf"] },
+  { screen: "music", label: "Music & SFX", en: ["music and sfx", "music", "sounds"], es: ["musica y efectos", "musica"], pt: ["musica e efeitos", "musica"] },
+  { screen: "radar", label: "Radar", en: ["radar"], es: ["radar"], pt: ["radar"] },
+  { screen: "alert", label: "Alert", en: ["alert"], es: ["alerta"], pt: ["alerta"] },
+  { screen: "ah1", label: "ALERTS HQ", en: ["alerts", "alerts hq"], es: ["alertas", "alertas hq"], pt: ["alertas", "alertas hq"] },
+  { screen: "tv1", label: "Trial Vault", en: ["trial vault", "trials"], es: ["boveda de pruebas", "pruebas"], pt: ["cofre de testes", "testes"] },
+  { screen: "remote", label: "My Machine", en: ["my machine", "machine"], es: ["mi maquina", "maquina"], pt: ["minha maquina", "maquina"] },
+  { screen: "da1", label: "Dormant Arsenal", en: ["dormant arsenal", "arsenal"], es: ["arsenal dormido", "arsenal"], pt: ["arsenal adormecido", "arsenal"] },
+  { screen: "icu2", label: "ICU — I See You", en: ["icu", "i see you"], es: ["icu"], pt: ["icu"] },
+  { screen: "dsn1", label: "Designer", en: ["designer"], es: ["disenador"], pt: ["designer"] },
+  { screen: "mus1", label: "Music Eye", en: ["music eye"], es: ["music eye", "ojo musical"], pt: ["music eye", "olho musical"] },
+  { screen: "lf1", label: "EZ Live Face", en: ["live face"], es: ["live face"], pt: ["live face"] },
+  { screen: "settings", label: "Settings", en: ["settings"], es: ["ajustes", "configuracion"], pt: ["configuracoes", "ajustes"] },
+  { screen: "quick", label: "Quick Pick", en: ["quick pick", "quick"], es: ["quick pick"], pt: ["quick pick"] },
+  { panel: "call1", label: "EZ Call", en: ["ez call"], es: ["ez call"], pt: ["ez call"] },
+  { panel: "cmd", label: "Command EZ", en: ["command ez", "command"], es: ["comando ez", "comando"], pt: ["comando ez", "comando"] },
+];
+const LF4_OPEN_VERBS = ["take me to", "go to", "show me", "open", "show", "llevame a", "ve a", "ir a", "muestrame", "muestra", "abrir", "abre", "me leva para", "vai para", "vai pra", "ir para", "mostre", "mostra", "abra"];
+const LF4_RUN_VERBS = ["run", "execute", "corre", "ejecuta", "roda", "executa", "haz", "faz", "faca", "open", "abrir", "abre", "abra"];
+
+/* flat alias index, longest alias first so "music eye" beats
+   "music" and "alerts" beats "alert" */
+const LF4_ALIAS_INDEX = (() => {
+  const rows = [];
+  for (const e of LF4_SCREENS) for (const L of ["en", "es", "pt"]) for (const a of (e[L] || [])) rows.push({ alias: lf4Norm(a), entry: e });
+  rows.sort((x, y) => y.alias.length - x.alias.length);
+  return rows;
+})();
+
+function lf4StripVerb(normText, verbs) {
+  for (const v of verbs) {
+    const nv = lf4Norm(v);
+    if (normText === nv) return "";
+    if (normText.startsWith(nv + " ")) return normText.slice(nv.length + 1).trim();
+  }
+  return null;
+}
+function lf4MatchModule(normText) {
+  const rest = lf4StripVerb(normText, LF4_OPEN_VERBS);
+  if (rest === null || rest === "") return null;
+  for (const row of LF4_ALIAS_INDEX) {
+    if (rest === row.alias || rest.startsWith(row.alias + " ")) return row.entry;
+  }
+  for (const row of LF4_ALIAS_INDEX) {
+    if (row.alias.length >= 5 && (" " + rest + " ").includes(" " + row.alias + " ")) return row.entry;
+  }
+  return null;
+}
+
+/* ----- recipes (the live library when loaded, else the inlined
+   fallback — the same source rcp1_ renders from) ----- */
+function lf4Recipes() {
+  try { if (typeof rcp1Recipes !== "undefined" && Array.isArray(rcp1Recipes) && rcp1Recipes.length) return rcp1Recipes; } catch { /* not loaded yet */ }
+  return (typeof WT1_RECIPES_FALLBACK !== "undefined") ? WT1_RECIPES_FALLBACK : [];
+}
+function lf4MatchRecipe(normText) {
+  const rest = lf4StripVerb(normText, LF4_RUN_VERBS);
+  const candidates = [rest, normText].filter(x => x !== null && x !== "");
+  const list = lf4Recipes();
+  for (const cand of candidates) {
+    for (const r of list) {
+      const titles = [r.id ? r.id.replace(/-/g, " ") : "", r.title && r.title.en, r.title && r.title.es, r.title && r.title.pt].filter(Boolean).map(lf4Norm);
+      for (const tt of titles) { if (tt && (cand === tt || cand.startsWith(tt + " "))) return r; }
+    }
+  }
+  return null;
+}
+
+/* ----- contacts: EZ Call's own saved history + numbers spoken in
+   the command. Unknown name -> null (the card asks). ----- */
+function lf4Digits(s) {
+  try { if (typeof call1Digits === "function") return call1Digits(s); } catch { /* fall through */ }
+  return String(s || "").replace(/[^\d]/g, "");
+}
+function lf4PlusNumber(digits) {
+  const d = String(digits || "").replace(/[^\d]/g, "");
+  if (!d) return "";
+  if (d.length === 10) return "+1" + d;
+  if (d.length === 11 && d.startsWith("1")) return "+" + d;
+  if (d.length > 11) return "+" + d;
+  return d;
+}
+function lf4ResolveContact(rawTarget) {
+  const target = String(rawTarget || "").trim();
+  if (!target) return null;
+  const d = lf4Digits(target);
+  if (d.length >= 7 && lf4Norm(target).replace(/[^a-z]/g, "").length <= 3) {
+    return { name: target, number: lf4PlusNumber(d), digits: d };
+  }
+  try {
+    const hist = (typeof call1History === "function") ? call1History() : [];
+    const nt = lf4Norm(target);
+    for (const h of hist) {
+      if (!h || !h.phone) continue;
+      const nb = lf4Norm(h.biz || "");
+      if (nb && (nb === nt || nb.includes(nt) || nt.includes(nb))) {
+        const hd = lf4Digits(h.phone);
+        if (hd.length >= 7) return { name: h.biz || target, number: lf4PlusNumber(hd), digits: hd };
+      }
+    }
+  } catch { /* no history — the card asks */ }
+  return null;
+}
+
+/* ----- the confirm strip ----- */
+const lf4State = { card: null, lastSpoken: "" };
+function lf4Href(card) {
+  if (!card || !card.number) return "";
+  if (card.kind === "call") return "tel:" + card.number;
+  if (card.kind === "sms") return "sms:" + card.number + "&body=" + encodeURIComponent(card.message || "");
+  if (card.kind === "wa") {
+    try { if (typeof call1WaLink === "function") return call1WaLink(card.digits || card.number, card.message || ""); } catch { /* build it below */ }
+    return "https://wa.me/" + String(card.digits || "").replace(/[^\d]/g, "") + "?text=" + encodeURIComponent(card.message || "");
+  }
+  return "";
+}
+function lf4EnsureStrip() {
+  const body = document.getElementById("lf1-body"); if (!body) return null;
+  let strip = document.getElementById("lf4-strip");
+  if (!strip || strip.parentElement !== body) {
+    if (strip) strip.remove();
+    strip = document.createElement("div");
+    strip.id = "lf4-strip";
+    const tr = body.querySelector("#lf1-transcript");
+    if (tr && tr.parentElement === body) tr.insertAdjacentElement("afterend", strip);
+    else body.appendChild(strip);
+  }
+  lf4RenderCard();
+  return strip;
+}
+function lf4RenderCard() {
+  const strip = document.getElementById("lf4-strip"); if (!strip) return;
+  const card = lf4State.card;
+  if (!card) { strip.innerHTML = ""; return; }
+  const name = card.name || card.targetRaw || "";
+  if (!card.number) {
+    strip.innerHTML = `
+  <div class="card lf4-card">
+    <p class="ba-lbl">✋ ${esc(lf4T("lf4_prepared"))}</p>
+    <p class="hint">${esc(lf4T("lf4_need_number").replace("{x}", name))}</p>
+    <div class="row gap">
+      <input type="tel" id="lf4-num" inputmode="tel" autocomplete="off" placeholder="${esc(lf4T("lf4_num_ph"))}">
+      <button class="btn btn-gold small" type="button" id="lf4-use">${esc(lf4T("lf4_use_number"))}</button>
+    </div>
+    <p class="hint hidden" id="lf4-num-err"></p>
+    <button class="btn btn-ghost small" type="button" id="lf4-cancel">${esc(lf4T("lf4_cancel"))}</button>
+  </div>`;
+  } else {
+    const isCall = card.kind === "call";
+    const line = lf4T(isCall ? "lf4_call_line" : "lf4_msg_line").replace("{x}", name).replace("{n}", card.number);
+    const btn = lf4T(card.kind === "call" ? "lf4_call_btn" : card.kind === "wa" ? "lf4_wa_btn" : "lf4_text_btn").replace("{x}", name);
+    strip.innerHTML = `
+  <div class="card lf4-card">
+    <p class="ba-lbl">✋ ${esc(lf4T("lf4_prepared"))}</p>
+    <p class="meta"><strong>${esc(line)}</strong></p>
+    ${isCall ? "" : `<p class="lf4-msg">“${esc(card.message || "")}”</p>`}
+    <a class="btn btn-gold lf4-act" id="lf4-act" href="${esc(lf4Href(card))}">${esc(btn)}</a>
+    <button class="btn btn-ghost small" type="button" id="lf4-cancel">${esc(lf4T("lf4_cancel"))}</button>
+  </div>`;
+  }
+  const cancel = strip.querySelector("#lf4-cancel");
+  if (cancel) cancel.addEventListener("click", () => lf4DiscardCard(true));
+  const use = strip.querySelector("#lf4-use");
+  if (use) use.addEventListener("click", () => {
+    const inp = strip.querySelector("#lf4-num");
+    const d = lf4Digits(inp ? inp.value : "");
+    if (d.length < 7) { const e = strip.querySelector("#lf4-num-err"); if (e) { e.textContent = lf4T("lf4_num_short"); e.classList.remove("hidden"); } return; }
+    lf4State.card = { ...lf4State.card, number: lf4PlusNumber(d), digits: d };
+    lf4RenderCard();
+    lf1Line("ez", lf4T("lf4_spoke_prepared")); lf1Speak(lf4T("lf4_spoke_prepared"));
+  });
+}
+function lf4DiscardCard(sayIt) {
+  lf4State.card = null;
+  lf4RenderCard();
+  if (sayIt) { lf1Line("ez", lf4T("lf4_cancelled")); lf1Speak(lf4T("lf4_cancelled")); }
+}
+function lf4BuildCard(kind, targetRaw, message) {
+  const hit = lf4ResolveContact(targetRaw);
+  lf4State.card = {
+    kind, targetRaw: String(targetRaw || "").trim(), message: String(message || ""),
+    name: hit ? hit.name : String(targetRaw || "").trim(),
+    number: hit ? hit.number : null, digits: hit ? hit.digits : "",
+  };
+  lf4EnsureStrip();
+  if (hit) { lf1Line("ez", lf4T("lf4_spoke_prepared")); lf1Speak(lf4T("lf4_spoke_prepared")); }
+  else { const line = lf4T("lf4_spoke_need_number").replace("{x}", lf4State.card.name); lf1Line("ez", line); lf1Speak(line); }
+  return lf4State.card;
+}
+
+/* ----- contact-command parsing (structure on the RAW text so the
+   payloads — name, message — stay verbatim) ----- */
+function lf4SplitMsg(rest) {
+  const m = String(rest || "").match(/^(.+?)\s*(?::|;)\s*([\s\S]*)$/);
+  if (m) return { target: m[1].trim(), message: m[2].trim() };
+  const m2 = String(rest || "").match(/^(.+?)\s+(?:saying|que|dizendo)\s+([\s\S]+)$/i);
+  if (m2) return { target: m2[1].trim(), message: m2[2].trim() };
+  return { target: String(rest || "").trim(), message: "" };
+}
+function lf4ParseContactCmd(raw) {
+  const text = String(raw || "").trim();
+  let m;
+  if ((m = text.match(/^(?:call|llama(?:r)?(?:\s+a)?|liga(?:r)?(?:\s+para)?|ligue\s+para)\s+(.+)$/i))) {
+    return { kind: "call", target: m[1].trim(), message: "" };
+  }
+  if (/\bwhats\s?app\b/i.test(text)) {
+    let rest = text.replace(/\bwhats\s?app\b/i, " ");
+    rest = rest.replace(/^\s*(?:send|m[aá]nda(?:le)?|env[ií]a(?:le)?|mande|envie|chama(?:r)?|message)\s+/i, "");
+    rest = rest.replace(/^\s*(?:un|una|um)\s+/i, "");
+    rest = rest.replace(/^\s*(?:a|para|pra|to|for)\s+/i, "");
+    const sp = lf4SplitMsg(rest.trim());
+    return { kind: "wa", target: sp.target, message: sp.message };
+  }
+  if ((m = text.match(/^(?:text|message|escr[ií]be(?:le)?\s+a|mandale\s+un\s+mensaje\s+a|env[ií]ale\s+un\s+mensaje\s+a|manda(?:r)?\s+(?:uma\s+)?mensagem\s+(?:para|pra)|envia(?:r)?\s+(?:uma\s+)?mensagem\s+(?:para|pra)|mensagem\s+para)\s+(.+)$/i))) {
+    const sp = lf4SplitMsg(m[1]);
+    return { kind: "sms", target: sp.target, message: sp.message };
+  }
+  return null;
+}
+
+/* ----- module opening (lf1_'s honest law, reused verbatim) ----- */
+function lf4OpenModule(entry) {
+  if (!entry) return;
+  if (entry.panel === "cmd") {
+    const line = lf1T("lf1_open_reply").replace("{x}", entry.label);
+    lf1Line("ez", line); lf1Speak(line);
+    try { cmdOpenPanel(); } catch { /* panel stands */ }
+    return;
+  }
+  if (entry.screen === "lf1") { lf1Line("ez", lf4T("lf4_already")); lf1Speak(lf4T("lf4_already")); return; }
+  const reply = lf1T("lf1_open_reply").replace("{x}", entry.label);
+  lf1Line("ez", reply);
+  lf1Speak(reply, () => {
+    lf1EndSession(true);
+    try {
+      if (entry.panel === "call1") { go("home"); call1OpenPanel(); }
+      else go(entry.screen);
+    } catch { /* route stands */ }
+  });
+}
+
+/* ----- THE ROUTER ----- */
+function lf4Route(rawText) {
+  const raw = String(rawText || "").trim();
+  if (!raw) return false;
+  const norm = lf4Norm(raw);
+
+  /* 1 · an open clarify question gets first claim on the reply */
+  try { if (typeof window !== "undefined" && typeof window.lf5ResolveClarify === "function" && window.lf5ResolveClarify(raw)) return true; } catch { /* no clarify pending */ }
+
+  /* 2 · cancel discards a pending card */
+  if (lf4State.card && /^(cancel|never mind|forget it|cancela|cancelar|olvidalo|esquece|esqueci)$/.test(norm)) { lf4DiscardCard(true); return true; }
+
+  /* 3 · stop = stop speaking */
+  if (/^(stop|para|pare|detente|quiet|silence|shut up|callate)$/.test(norm)) {
+    try { lf1StopSpeak(); } catch { /* nothing speaking */ }
+    lf1Chip(lf4T("lf4_stopped")); return true;
+  }
+
+  /* 4 · end call */
+  if (/^(end|finish|close)( the)? (call|session)$/.test(norm) || ["thats all", "eso es todo", "e so isso", "hang up", "encerra", "termina"].includes(norm)) {
+    lf1Speak(lf4T("lf4_ending"), () => lf1EndSession(false));
+    return true;
+  }
+
+  /* 5 · open / close computer (lf5_ viewport) */
+  if (/\b(computer|computadora|computador|mac)\b/.test(norm) && /\b(close|cierra|cerrar|fecha|fechar|apaga|desliga)\b/.test(norm)) {
+    if (typeof window.lf5CloseComputer === "function") { window.lf5CloseComputer("voice"); return true; }
+  }
+  if (/\b(computer|computadora|computador|mac)\b/.test(norm) && /\b(open|abre|abrir|abra|show|muestra|muestrame|mostra|mostre)\b/.test(norm)) {
+    if (typeof window.lf5OpenComputer === "function") { window.lf5OpenComputer("voice"); return true; }
+  }
+
+  /* 6 · call / text / whatsapp -> prepared-action card */
+  const cc = lf4ParseContactCmd(raw);
+  if (cc && cc.target) { lf4BuildCard(cc.kind, cc.target, cc.message); return true; }
+
+  /* 7 · remember this: X */
+  const rm = raw.match(/^(?:remember|recuerda|recorda|lembra|lembre|lembrar)(?:\s+(?:this|esto|disso|isto))?\s*[:;]?\s+(.+)$/i);
+  if (rm && rm[1].trim()) {
+    try { lf1SaveNote(rm[1].trim()); } catch { /* notes stand */ }
+    lf1Line("ez", lf4T("lf4_saved_note")); lf1Speak(lf4T("lf4_saved_note"));
+    return true;
+  }
+
+  /* 8 · repeat */
+  if (["repeat", "repite", "repete", "again", "say that again", "otra vez", "de novo"].includes(norm)) {
+    if (lf4State.lastSpoken) lf1Speak(lf4State.lastSpoken);
+    else { lf1Line("ez", lf4T("lf4_repeat_none")); lf1Speak(lf4T("lf4_repeat_none")); }
+    return true;
+  }
+
+  /* 9 · run <recipe> */
+  const recipe = lf4MatchRecipe(norm);
+  if (recipe) {
+    if (typeof window.lf5RunRecipe === "function") { window.lf5RunRecipe(recipe); return true; }
+    return false; /* no Mac surface in this build — lf1_ answers */
+  }
+
+  /* 10 · email: recognized, honestly not wired */
+  if (/\b(email|correo|correio)\b/.test(norm) && /\b(send|envia|manda|escribe|write|mandale|enviale)\b/.test(norm)) {
+    lf1Line("ez", lf4T("lf4_not_wired")); lf1Speak(lf4T("lf4_not_wired"));
+    return true;
+  }
+
+  /* 11 · open <module> — with the lf5_ ambiguity check */
+  const mod = lf4MatchModule(norm);
+  if (mod) {
+    let macAmbiguous = false;
+    try {
+      if (typeof window.lf5ViewportOpen === "function" && window.lf5ViewportOpen() && typeof wt1Plan === "function") {
+        const plan = wt1Plan(raw);
+        const step = plan && plan.items && plan.items[0] && plan.items[0].step;
+        if (step && step.action === "open_app" && step.app && typeof WT1_SAFE_APPS !== "undefined"
+            && WT1_SAFE_APPS.some(a => lf4Norm(a) === lf4Norm(step.app))) macAmbiguous = true;
+        if (step && step.action === "open_url") macAmbiguous = true;
+      }
+    } catch { /* ambiguity check is a nicety */ }
+    if (macAmbiguous && typeof window.lf5AskClarify === "function") { window.lf5AskClarify(mod, raw); return true; }
+    lf4OpenModule(mod);
+    return true;
+  }
+
+  /* 12 · Mac lane: viewport open, nothing else claimed it */
+  try {
+    if (typeof window.lf5ViewportOpen === "function" && window.lf5ViewportOpen() && typeof window.lf5MacCommand === "function") {
+      window.lf5MacCommand(raw);
+      return true;
+    }
+  } catch { /* Mac lane stands on its own */ }
+
+  return false;
+}
+
+/* ----- wiring: router before lf1_'s delegate, last-spoken memory,
+   strip re-injected after every lf1 render, strip re-painted on
+   language switches ----- */
+const _lf4RunDelegate = lf1RunDelegate;
+lf1RunDelegate = function (text, spoken) {
+  let handled = false;
+  try { handled = lf4Route(text); } catch { handled = false; }
+  if (handled) return;
+  return _lf4RunDelegate(text, spoken);
+};
+const _lf4Speak = lf1Speak;
+lf1Speak = function (text, after) { if (text) lf4State.lastSpoken = String(text); return _lf4Speak(text, after); };
+window.lf1Speak = lf1Speak;
+const _lf4Lf1Render = lf1Render;
+lf1Render = function () { const r = _lf4Lf1Render(); try { lf4EnsureStrip(); } catch { /* strip is decorative */ } return r; };
+window.lf1Render = lf1Render;
+const _lf4ApplyLang = applyLang;
+applyLang = function () { const r = _lf4ApplyLang(); try { lf4RenderCard(); } catch { /* decorative */ } return r; };
+try { if (typeof rcp1Load === "function") rcp1Load(); } catch { /* fallback table covers it */ }
+
+window.lf4Route = lf4Route;
+window.lf4Screens = LF4_SCREENS;
+window.lf4State = lf4State;
+window.lf4BuildCard = lf4BuildCard;
+window.lf4DiscardCard = lf4DiscardCard;
+window.lf4ResolveContact = lf4ResolveContact;
+window.lf4MatchModule = lf4MatchModule;
+window.lf4MatchRecipe = lf4MatchRecipe;
+window.lf4Recipes = lf4Recipes;
+window.lf4OpenModule = lf4OpenModule;
+window.lf4Href = lf4Href;
+
+/* =====================================================================
+   lf5_ — COMMAND MODE FUSION: THE WATCH VIEWPORT INSIDE LIVE FACE
+   (Rodrigo's order 2026-12-18 12:54 EST; design: voice-everything
+   hunt report §4 + §7 step 4 — Wave 2 gap #3 re-scoped to Live
+   Face). TEST COPY ONLY. $0.
+
+   "Open computer" (button on the lf1 screen, or voice via the lf4_
+   router) opens a viewport panel INSIDE #screen-lf1 that shows his
+   Mac through the EXISTING Watch machinery — this layer builds no
+   second stream client:
+   - the picture is a new instance of the same WatchV2 receiver
+     (window.WatchV2.attach — the class wv2_ inlined and wt1_ uses),
+     fed by the same session handshake wt1StartWatch performs
+     (screen_start row in mac_commands, session token, fps 5,
+     30-min cap) and the same polling fallback shape as
+     wt1FetchFrame, drawn into THIS screen's own canvas;
+   - the address is the Settings-saved one (wt1Tailnet(),
+     ad_wt1_tailnet) — nothing re-typed, nothing re-invented;
+   - the Mac command lane under the viewport is the wt4_ pattern on
+     a third mount: wt1Plan() parses, wt1PlanNow carries the plan,
+     SEND is wt1SendBatch (plan-only dry run), EXECUTE is ex1_'s own
+     injection (ex1InjectExec) and its confirm sheet — voice NEVER
+     bypasses that sheet; ex1RestoreDoor returns here through the
+     wt4Ex1Return hook (wrapped below, lf5 context first);
+   - batch status / STOP / expiry lines resolve here through the
+     wt1LineEl / wt1StopEl / wt1ExpEl hooks (wrapped below, lf5
+     context first — door and Watch contexts keep priority because
+     the wrap only answers when the lf5 viewport is the live
+     surface: on lf1, viewport open);
+   - starting the stream carries wt1_'s +18 isolation with it
+     (tf1Lock + a18Lock, exactly as wt1StartWatch does);
+   - ending the face session closes the computer (stream stopped,
+     screen_stop posted) — the Mac never keeps streaming into a
+     dead session.
+   With NO address saved, the panel shows the honest card and a
+   button to Settings → Watch. No stream is ever faked.
+   Layout: the panel lives in the lf1 flow right under the stage;
+   the canvas is width:100% of the card, so at 390px nothing can
+   leave the edge; the lf3_ bottom pad is untouched.
+   ===================================================================== */
+const I18N_LF5 = {
+en: { lf5_computer: "Computer", lf5_open: "OPEN COMPUTER", lf5_close: "CLOSE COMPUTER",
+  lf5_waiting: "Waiting for your Mac…", lf5_live: "LIVE — your Mac screen, inside Live Face.",
+  lf5_noaddr: "No computer address yet — add it in Settings → Watch, then come back and say “open computer”.",
+  lf5_noaddr_spoke: "No computer address yet. The card on screen takes you to Settings to add it — I never fake a screen.",
+  lf5_gosettings: "GO TO SETTINGS",
+  lf5_plan_spoke: "The plan is on screen under your Mac. Nothing runs until the EXECUTE gate — and it still asks you first.",
+  lf5_recipe_spoke: "Recipe loaded: {x}. The plan is on screen — EXECUTE still asks first, like always.",
+  lf5_clarify: "Quick check before I move: the app here on your phone, or your Mac?",
+  lf5_opened: "Your computer is open right here. Talk — app commands still work, and Mac commands land under the picture.",
+  lf5_closed: "Computer closed — back to just us." },
+es: { lf5_computer: "Computadora", lf5_open: "ABRIR COMPUTADORA", lf5_close: "CERRAR COMPUTADORA",
+  lf5_waiting: "Esperando a tu Mac…", lf5_live: "EN VIVO — la pantalla de tu Mac, dentro de Live Face.",
+  lf5_noaddr: "Todavía no hay dirección de computadora — agrégala en Ajustes → Watch, vuelve y di “abre la computadora”.",
+  lf5_noaddr_spoke: "Todavía no hay dirección de computadora. La tarjeta en pantalla te lleva a Ajustes para agregarla — nunca invento una pantalla.",
+  lf5_gosettings: "IR A AJUSTES",
+  lf5_plan_spoke: "El plan está en pantalla bajo tu Mac. Nada corre hasta la puerta EXECUTE — y todavía te pregunta primero.",
+  lf5_recipe_spoke: "Receta cargada: {x}. El plan está en pantalla — EXECUTE todavía pregunta primero, como siempre.",
+  lf5_clarify: "Chequeo rápido antes de moverme: ¿la app aquí en tu teléfono, o tu Mac?",
+  lf5_opened: "Tu computadora está abierta aquí mismo. Habla — los comandos de la app siguen funcionando, y los de la Mac caen bajo la imagen.",
+  lf5_closed: "Computadora cerrada — de vuelta a solo nosotros." },
+pt: { lf5_computer: "Computador", lf5_open: "ABRIR COMPUTADOR", lf5_close: "FECHAR COMPUTADOR",
+  lf5_waiting: "Esperando seu Mac…", lf5_live: "AO VIVO — a tela do seu Mac, dentro do Live Face.",
+  lf5_noaddr: "Ainda não há endereço do computador — adicione em Configurações → Watch, volte e diga “abre o computador”.",
+  lf5_noaddr_spoke: "Ainda não há endereço do computador. O cartão na tela leva você às Configurações para adicionar — nunca invento uma tela.",
+  lf5_gosettings: "IR PARA CONFIGURAÇÕES",
+  lf5_plan_spoke: "O plano está na tela sob o seu Mac. Nada roda até a porta EXECUTE — e ela ainda pergunta primeiro.",
+  lf5_recipe_spoke: "Receita carregada: {x}. O plano está na tela — o EXECUTE ainda pergunta primeiro, como sempre.",
+  lf5_clarify: "Checagem rápida antes de eu me mexer: o app aqui no telefone, ou seu Mac?",
+  lf5_opened: "Seu computador está aberto bem aqui. Fale — os comandos do app continuam valendo, e os do Mac caem sob a imagem.",
+  lf5_closed: "Computador fechado — de volta só nós dois." },
+};
+for (const L of Object.keys(I18N_LF5)) { if (I18N[L]) Object.assign(I18N[L], I18N_LF5[L]); }
+function lf5T(k) { const d = I18N_LF5[lf1Lang()] || I18N_LF5.en; return d[k] || I18N_LF5.en[k] || k; }
+
+const lf5State = { open: false, sess: null, wt2: null, planText: "", pendingClarify: null };
+function lf5ViewportOpen() { return !!(lf5State.open && typeof currentScreen !== "undefined" && currentScreen === "lf1"); }
+function lf5Addr() { try { return wt1Tailnet(); } catch { return ""; } }
+
+/* ----- the panel (injected into #lf1-body, right under the stage) ----- */
+function lf5EnsurePanel() {
+  const body = document.getElementById("lf1-body"); if (!body) return null;
+  let panel = document.getElementById("lf5-panel");
+  if (!panel || panel.parentElement !== body) {
+    if (panel) panel.remove();
+    panel = document.createElement("div");
+    panel.className = "card lf5-panel";
+    panel.id = "lf5-panel";
+    panel.innerHTML = `
+    <div class="row gap" style="justify-content:space-between;margin-top:0">
+      <p class="ba-lbl" style="margin:0">🖥 ${esc(lf5T("lf5_computer"))}</p>
+      <button class="btn btn-gold small" type="button" id="lf5-toggle">${esc(lf5T("lf5_open"))}</button>
+    </div>
+    <div id="lf5-view" class="lf5-view hidden">
+      <canvas id="lf5-canvas" class="lf5-canvas" width="390" height="220"></canvas>
+      <span id="lf5-badge" class="lf5-badge"></span>
+      <span id="lf5-cursor" class="lf5-cursor hidden"></span>
+    </div>
+    <p class="hint" id="lf5-state"></p>
+    <div id="lf5-noconn" class="hidden">
+      <p class="hint">${esc(lf5T("lf5_noaddr"))}</p>
+      <button class="btn btn-ghost small" type="button" id="lf5-gosettings">${esc(lf5T("lf5_gosettings"))}</button>
+    </div>
+    <div id="lf5-mac" class="hidden">
+      <div class="wt4-row">
+        <input type="text" id="lf5-input" placeholder="${esc(t("wt4_ph"))}" autocomplete="off">
+        <button class="btn btn-gold small" type="button" id="lf5-plan-btn">${esc(t("wt4_plan"))}</button>
+      </div>
+      <div id="lf5-plan"></div>
+      <p class="hint" id="lf5-line" style="margin-top:10px"></p>
+      <p class="hint" id="lf5-exp"></p>
+      <div class="row gap"><button class="btn btn-ghost small" type="button" id="lf5-stop-batch" style="display:none">${esc(t("wt1_stop_batch"))}</button></div>
+    </div>`;
+    const stage = body.querySelector(".lf1-stage");
+    if (stage && stage.parentElement === body) stage.insertAdjacentElement("afterend", panel);
+    else body.appendChild(panel);
+    const toggle = panel.querySelector("#lf5-toggle");
+    if (toggle) toggle.addEventListener("click", () => { if (lf5State.open) lf5CloseComputer("button"); else lf5OpenComputer("button"); });
+    const gs = panel.querySelector("#lf5-gosettings");
+    if (gs) gs.addEventListener("click", () => { lf1EndSession(true); try { go("settings"); } catch { /* route stands */ } });
+    const inp = panel.querySelector("#lf5-input");
+    if (inp) {
+      inp.addEventListener("input", () => { lf5State.planText = inp.value; });
+      inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); lf5RenderPlan(); } });
+    }
+    const pb = panel.querySelector("#lf5-plan-btn");
+    if (pb) pb.addEventListener("click", () => lf5RenderPlan());
+    const sb = panel.querySelector("#lf5-stop-batch");
+    if (sb) sb.addEventListener("click", () => { try { wt1StopBatch(); } catch { /* stop stands */ } });
+  }
+  lf5PaintPanel();
+  return panel;
+}
+function lf5PaintPanel() {
+  const panel = document.getElementById("lf5-panel"); if (!panel) return;
+  const toggle = panel.querySelector("#lf5-toggle");
+  if (toggle) toggle.textContent = lf5State.open ? lf5T("lf5_close") : lf5T("lf5_open");
+  const hasAddr = !!lf5Addr();
+  const view = panel.querySelector("#lf5-view");
+  const mac = panel.querySelector("#lf5-mac");
+  const noconn = panel.querySelector("#lf5-noconn");
+  const state = panel.querySelector("#lf5-state");
+  if (view) view.classList.toggle("hidden", !(lf5State.open && hasAddr));
+  if (mac) mac.classList.toggle("hidden", !(lf5State.open && hasAddr));
+  if (noconn) noconn.classList.toggle("hidden", !(lf5State.open && !hasAddr));
+  if (state && lf5State.open) {
+    if (!hasAddr) state.textContent = "";
+    else if (!lf5State.sess) state.textContent = lf5T("lf5_waiting");
+  }
+  /* restore the typed Mac line + its plan across lf1 re-renders */
+  const inp = panel.querySelector("#lf5-input");
+  if (inp && lf5State.planText && inp.value !== lf5State.planText) { inp.value = lf5State.planText; lf5RenderPlan(); }
+}
+
+/* ----- the stream: wt1StartWatch's handshake, WatchV2's receiver,
+   this screen's canvas ----- */
+async function lf5FetchCursor() {
+  const s = lf5State.sess; if (!s || !s.active) return;
+  try {
+    const res = await fetch(`${lf5Addr()}/cursor.json?token=<redacted>&t=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) return;
+    const c = await res.json();
+    const dot = document.getElementById("lf5-cursor");
+    if (!dot || !c || !(c.pw > 0) || !(c.ph > 0)) return;
+    dot.style.left = (100 * c.x / c.pw) + "%";
+    dot.style.top = (100 * c.y / c.ph) + "%";
+    dot.classList.remove("hidden");
+  } catch { /* no agent data = no cursor, never faked */ }
+}
+async function lf5FetchFrame() {
+  const s = lf5State.sess; const base = lf5Addr();
+  if (!base || !s || !s.active) return;
+  try {
+    const res = await fetch(`${base}/frame.webp?token=<redacted>&t=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) return;
+    const blob = await res.blob();
+    if (!blob || !blob.size) return;
+    const bmp = await createImageBitmap(blob);
+    if (!lf5State.sess || !lf5State.sess.active) { if (bmp.close) bmp.close(); return; }
+    const cv = document.getElementById("lf5-canvas");
+    if (cv) {
+      if (cv.width !== bmp.width || cv.height !== bmp.height) { cv.width = bmp.width; cv.height = bmp.height; }
+      const ctx = cv.getContext("2d");
+      if (ctx) ctx.drawImage(bmp, 0, 0);
+    }
+    if (bmp.close) bmp.close();
+    s.frames += 1;
+    lf5FetchCursor();
+  } catch { /* a missed frame is not a verdict */ }
+}
+async function lf5StartStream() {
+  if (lf5State.sess) return;
+  const state = document.getElementById("lf5-state");
+  if (!backendReady() || !session()) { if (state) state.textContent = t("wt1_signin"); return; }
+  try { if (typeof tf1Lock === "function") tf1Lock(); } catch { /* room stands on its own */ }
+  try { if (typeof a18Lock === "function") a18Lock(); } catch { /* room stands on its own */ }
+  const sid = wt1Rand(12), token = wt1Rand(32);
+  const s = session();
+  try {
+    const res = await fetch(`${CONFIG.SUPABASE_URL}/rest/v1/mac_commands`, {
+      method: "POST",
+      headers: { ...pc1Headers(), "Prefer": "return=representation" },
+      body: JSON.stringify({
+        created_by: (s.user && s.user.id) || null,
+        action: "screen_start",
+        params: { session_id: sid, token, fps: 5, expires_at: new Date(Date.now() + WT1_CAP_MS).toISOString(), v: "lf5" },
+      }),
+    });
+    const rows = await res.json().catch(() => []);
+    if (!res.ok || !Array.isArray(rows) || !rows.length) throw new Error("sess");
+  } catch {
+    if (state) state.textContent = t("wt1_sess_fail");
+    return;
+  }
+  lf5State.sess = { active: true, sessionId: sid, token, startedAt: Date.now(), frames: 0 };
+  if (state) state.textContent = lf5T("lf5_waiting");
+  try {
+    lf5State.wt2 = WatchV2.attach({
+      baseUrl: lf5Addr(),
+      token,
+      canvas:   () => document.getElementById("lf5-canvas"),
+      badgeEl:  () => document.getElementById("lf5-badge"),
+      cursorEl: () => document.getElementById("lf5-cursor"),
+      pollFrame: () => lf5FetchFrame(),
+      pollMs: (typeof WT1_FRAME_MS !== "undefined") ? WT1_FRAME_MS : 300,
+      onFrame: () => {
+        if (!lf5State.sess || !lf5State.sess.active) return;
+        lf5State.sess.frames += 1;
+        const st = document.getElementById("lf5-state");
+        if (st) st.textContent = lf5T("lf5_live");
+      },
+      onFallback: () => { /* the module already drives pollFrame */ },
+    });
+    lf5State.wt2.start();
+  } catch { if (state) state.textContent = t("wt1_sess_fail"); }
+}
+async function lf5PostStop() {
+  const s0 = lf5State.sess;
+  if (!s0 || !session()) return;
+  const s = session();
+  try {
+    await fetch(`${CONFIG.SUPABASE_URL}/rest/v1/mac_commands`, {
+      method: "POST",
+      headers: { ...pc1Headers(), "Prefer": "return=representation" },
+      body: JSON.stringify({
+        created_by: (s.user && s.user.id) || null,
+        action: "screen_stop",
+        params: { session_id: s0.sessionId, v: "lf5" },
+      }),
+    });
+  } catch { /* the session cap + stale clock stop the Mac side anyway */ }
+}
+
+/* ----- open / close ----- */
+function lf5OpenComputer(src) {
+  lf5State.open = true;
+  lf5EnsurePanel();
+  lf5PaintPanel();
+  if (!lf5Addr()) {
+    if (src === "voice") lf1Speak(lf5T("lf5_noaddr_spoke"));
+    return false;
+  }
+  lf5StartStream();
+  if (src === "voice") lf1Speak(lf5T("lf5_opened"));
+  return true;
+}
+function lf5CloseComputer(src) {
+  if (lf5State.wt2) { try { lf5State.wt2.stop(); } catch { /* receiver off */ } lf5State.wt2 = null; }
+  if (lf5State.sess && lf5State.sess.active) { lf5State.sess.active = false; lf5PostStop(); }
+  lf5State.sess = null;
+  lf5State.open = false;
+  lf5State.planText = "";
+  lf5State.pendingClarify = null;
+  const plan = document.getElementById("lf5-plan");
+  if (plan) plan.innerHTML = "";
+  lf5PaintPanel();
+  if (src === "voice") lf1Speak(lf5T("lf5_closed"));
+}
+
+/* ----- the Mac command lane (wt4_'s mount pattern, third mount) ----- */
+function lf5RenderPlan() {
+  const inp = document.getElementById("lf5-input");
+  const mount = document.getElementById("lf5-plan");
+  if (!inp || !mount) return;
+  const plan = wt1Plan(inp.value);
+  wt1PlanNow = plan;
+  lf5State.planText = inp.value;
+  if (!plan.items.length) {
+    mount.innerHTML = `<p class="hint">${esc(t("wt1_empty"))}</p>`;
+    return;
+  }
+  mount.innerHTML = `<div class="wt1-plan">
+    <strong>${esc(t("wt1_plan_t"))}</strong>
+    ${plan.items.map((it, i) => `
+    <div class="wt1-step"><span class="wt1-n">${i + 1}</span>
+      <div style="flex:1">
+        <div>${esc(it.step.intent)} <span class="wt1-risk ${it.risk}">${esc(t(it.risk === "ask" ? "wt1_risk_ask" : it.risk === "never" ? "wt1_risk_never" : it.bad ? "wt1_bad_chip" : "wt1_risk_low"))}</span></div>
+        ${it.risk === "ask" ? `<p class="wt1-gate">${esc(t("wt1_gate").replace("{q}", t("wt1_gate_q").replace("{el}", it.step.element || it.step.action)))}</p>` : ""}
+        ${it.risk === "never" ? `<p class="wt1-errline">${esc(t("wt1_never_d"))}</p>` : ""}
+        ${it.bad ? `<p class="wt1-errline">${esc(t("wt1_bad_d"))}</p>` : ""}
+        ${!it.bad && it.problem === "app" ? `<p class="wt1-errline">${esc(t("wt1_prob_app").replace("{x}", it.step.app || ""))}</p>` : ""}
+        ${!it.bad && it.problem === "key" ? `<p class="wt1-errline">${esc(t("wt1_prob_key").replace("{x}", it.step.key || ""))}</p>` : ""}
+        ${!it.bad && it.problem === "host" ? `<p class="wt1-errline">${esc(t("wt1_prob_host").replace("{x}", (it.step.url || "").replace(/^https?:\/\//, "").split("/")[0]))}</p>` : ""}
+      </div></div>`).join("")}
+    <p class="meta" style="margin-top:8px">${esc(t("wt1_cost"))}</p>
+    ${plan.problems ? `<p class="wt1-errline">${esc(t("wt1_fix_first"))}</p>` : `
+    <button class="btn btn-gold" type="button" id="lf5-send" style="width:100%;margin-top:8px">${esc(t("wt1_send"))}</button>`}
+  </div>`;
+  const send = document.getElementById("lf5-send");
+  if (send) send.addEventListener("click", wt1SendBatch);
+  try { ex1InjectExec(mount); } catch { /* the plan stands on its own */ }
+}
+function lf5MacCommand(text) {
+  if (!lf5State.open) lf5OpenComputer("voice");
+  lf5EnsurePanel();
+  const inp = document.getElementById("lf5-input");
+  if (inp) inp.value = String(text || "");
+  lf5State.planText = String(text || "");
+  lf5RenderPlan();
+  lf1Line("ez", lf5T("lf5_plan_spoke"));
+  lf1Speak(lf5T("lf5_plan_spoke"));
+}
+function lf5RunRecipe(recipe) {
+  if (!recipe) return;
+  const lang = (typeof rcp1Lang === "function") ? rcp1Lang() : "en";
+  const title = (recipe.title && (recipe.title[lang] || recipe.title.en)) || recipe.id || "";
+  if (recipe.status === "needs_allowlist") {
+    lf5State.open = true;
+    lf5EnsurePanel(); lf5PaintPanel();
+    const line = document.getElementById("lf5-line");
+    if (line) line.textContent = `${t("wt1_recipes_locked")}: ${recipe.allowlist_fix || ""}`;
+    const spoken = `${t("wt1_recipes_locked")}: ${title}`;
+    lf1Line("ez", spoken); lf1Speak(spoken);
+    return;
+  }
+  if (!lf5State.open) lf5OpenComputer("voice");
+  lf5EnsurePanel();
+  const inp = document.getElementById("lf5-input");
+  if (inp) inp.value = (recipe.lines || []).join("\n");
+  lf5State.planText = inp ? inp.value : "";
+  lf5RenderPlan();
+  const spoken = lf5T("lf5_recipe_spoke").replace("{x}", title);
+  lf1Line("ez", spoken); lf1Speak(spoken);
+}
+
+/* ----- the clarify pair (lf4_ asks through here) ----- */
+function lf5AskClarify(modEntry, macText) {
+  lf5State.pendingClarify = { modEntry, macText };
+  lf1Line("ez", lf5T("lf5_clarify"));
+  lf1Speak(lf5T("lf5_clarify"));
+}
+function lf5ResolveClarify(raw) {
+  const p = lf5State.pendingClarify;
+  if (!p) return false;
+  const norm = (typeof lf4Norm === "function") ? lf4Norm(raw) : String(raw || "").toLowerCase();
+  if (/\b(mac|computer|computadora|computador)\b/.test(norm)) {
+    lf5State.pendingClarify = null;
+    lf5MacCommand(p.macText);
+    return true;
+  }
+  if (/\b(app|phone|telefono|telefone|celular|ezbot|aplicacion|aplicativo)\b/.test(norm)) {
+    lf5State.pendingClarify = null;
+    if (typeof lf4OpenModule === "function") lf4OpenModule(p.modEntry);
+    return true;
+  }
+  lf5State.pendingClarify = null;
+  return false;
+}
+
+/* ----- context hooks: ex1_'s return + the batch status lines land
+   HERE while the viewport is the live surface ----- */
+const _lf5Wt4Return = wt4Ex1Return;
+wt4Ex1Return = function (text) {
+  if (lf5ViewportOpen()) {
+    try { closeSheet(); } catch { /* sheet stands */ }
+    const tx = (text && String(text).trim()) ? String(text) : lf5State.planText;
+    const inp = document.getElementById("lf5-input");
+    if (inp) inp.value = tx || "";
+    lf5State.planText = tx || "";
+    if ((tx || "").trim()) lf5RenderPlan();
+    return true;
+  }
+  return _lf5Wt4Return(text);
+};
+window.wt4Ex1Return = wt4Ex1Return;
+const _lf5LineEl = wt1LineEl;
+wt1LineEl = function () { if (lf5ViewportOpen()) { const el = document.getElementById("lf5-line"); if (el) return el; } return _lf5LineEl(); };
+const _lf5StopEl = wt1StopEl;
+wt1StopEl = function () { if (lf5ViewportOpen()) { const el = document.getElementById("lf5-stop-batch"); if (el) return el; } return _lf5StopEl(); };
+const _lf5ExpEl = wt1ExpEl;
+wt1ExpEl = function () { if (lf5ViewportOpen()) { const el = document.getElementById("lf5-exp"); if (el) return el; } return _lf5ExpEl(); };
+
+/* ----- lifecycle wraps: panel after every render; the computer
+   closes when the face session ends; labels repaint on language ----- */
+const _lf5Lf1Render = lf1Render;
+lf1Render = function () { const r = _lf5Lf1Render(); try { lf5EnsurePanel(); } catch { /* panel is decorative */ } return r; };
+window.lf1Render = lf1Render;
+const _lf5Lf1End = lf1EndSession;
+lf1EndSession = function (silent) { try { if (lf5State.open || lf5State.sess) lf5CloseComputer("session"); } catch { /* close is a nicety */ } return _lf5Lf1End(silent); };
+window.lf1EndSession = lf1EndSession;
+const _lf5ApplyLang = applyLang;
+applyLang = function () {
+  const r = _lf5ApplyLang();
+  try { const p = document.getElementById("lf5-panel"); if (p) { p.remove(); lf5EnsurePanel(); } } catch { /* decorative */ }
+  return r;
+};
+
+window.lf5OpenComputer = lf5OpenComputer;
+window.lf5CloseComputer = lf5CloseComputer;
+window.lf5ViewportOpen = lf5ViewportOpen;
+window.lf5MacCommand = lf5MacCommand;
+window.lf5RunRecipe = lf5RunRecipe;
+window.lf5AskClarify = lf5AskClarify;
+window.lf5ResolveClarify = lf5ResolveClarify;
+window.lf5RenderPlan = lf5RenderPlan;
+window.lf5State = lf5State;
+
+/* =====================================================================
+   lf6_ — ONE HOME (Rodrigo's standing order 2026-12-18 13:00 EST:
+   "from now on every password is safe in the app, every key,
+   everything safe. I don't want every time you send me a link to
+   have to put all the keys. Save as default — every key already
+   there, every link already there. When I open my app I can just
+   use it."). TEST COPY ONLY. $0.
+
+   Two small pieces, both display/routing only — no new storage,
+   no new keys, no key material anywhere:
+
+   1. SELF-UPDATE: on load and on window focus (throttled), fetch
+      the served index.html with cache-busting, read its app.js?v=
+      marker, and if it differs from the running build's marker,
+      reload ONCE. The guard (sessionStorage ad_lf6_reloaded =
+      the served marker) makes a loop impossible: after the reload
+      the running marker matches, and even if it somehow didn't,
+      the guard blocks a second reload for that marker. This is
+      what lets Rodrigo stop opening ?v= links: his Home Screen
+      icon lands on whatever index.html is served, and the app
+      itself steps up to the newest build — while localStorage
+      (sign-in session, ad_last4_* markers, the Watch address,
+      Live Face preferences) is never touched by a reload.
+      file:// and fetch failures are a silent no-op.
+
+   2. "EVERYTHING SAVED" STATUS CARD in Settings (mounted at the
+      top of #screen-settings, re-rendered on entry, on language
+      switches and after the keys-status refresh): reads the app's
+      REAL state and says, in plain words —
+        · signed in as <email> — or "not signed in";
+        · keys in the server vault: NAMES + count only, from the
+          app's existing key state (serverKeyLast4 names when the
+          server answered, device ad_last4_* markers otherwise) —
+          key VALUES and even last4 fragments are never read into
+          this card, let alone shown;
+        · Watch address: saved yes/no + the address itself (his
+          own non-secret tailnet URL, the same one Settings shows);
+        · Live Face preferences saved on this phone.
+      Every row shows ✓ saved or "missing", and a missing row gets
+      one button that routes to the exact place that fixes that
+      row (the brain sign-in card, the keys list, the Watch field —
+      all inside Settings — or Live Face for its preferences).
+   ===================================================================== */
+const I18N_LF6 = {
+en: { lf6_title: "Everything saved — one home",
+  lf6_d: "Your sign-in, your keys and your addresses live in the app. Open it and just use it — nothing to re-type.",
+  lf6_account: "Signed in", lf6_notin: "Not signed in",
+  lf6_keys: "Keys in your vault", lf6_keys_n: "{n} of {t} saved", lf6_keys_none: "None saved yet",
+  lf6_watch: "Computer (Watch) address",
+  lf6_face: "Live Face preferences", lf6_face_d: "Language · expressiveness · stay-quiet",
+  lf6_saved: "Saved", lf6_missing: "Missing", lf6_fix: "FIX",
+  lf6_names: "Saved: {x}" },
+es: { lf6_title: "Todo guardado — un solo hogar",
+  lf6_d: "Tu sesión, tus claves y tus direcciones viven en la app. Ábrela y úsala — nada que volver a escribir.",
+  lf6_account: "Sesión iniciada", lf6_notin: "Sin sesión iniciada",
+  lf6_keys: "Claves en tu bóveda", lf6_keys_n: "{n} de {t} guardadas", lf6_keys_none: "Ninguna guardada todavía",
+  lf6_watch: "Dirección de la computadora (Watch)",
+  lf6_face: "Preferencias de Live Face", lf6_face_d: "Idioma · expresividad · modo silencioso",
+  lf6_saved: "Guardado", lf6_missing: "Falta", lf6_fix: "ARREGLAR",
+  lf6_names: "Guardadas: {x}" },
+pt: { lf6_title: "Tudo salvo — um só lar",
+  lf6_d: "Sua sessão, suas chaves e seus endereços vivem no app. Abra e use — nada para redigitar.",
+  lf6_account: "Sessão iniciada", lf6_notin: "Sem sessão iniciada",
+  lf6_keys: "Chaves no seu cofre", lf6_keys_n: "{n} de {t} salvas", lf6_keys_none: "Nenhuma salva ainda",
+  lf6_watch: "Endereço do computador (Watch)",
+  lf6_face: "Preferências do Live Face", lf6_face_d: "Idioma · expressividade · modo silencioso",
+  lf6_saved: "Salvo", lf6_missing: "Faltando", lf6_fix: "ARRUMAR",
+  lf6_names: "Salvas: {x}" },
+};
+for (const L of Object.keys(I18N_LF6)) { if (I18N[L]) Object.assign(I18N[L], I18N_LF6[L]); }
+
+/* ----- 1 · self-update ----- */
+const LF6_GUARD_KEY = "ad_lf6_reloaded";
+function lf6RunningMarker() {
+  try {
+    const s = document.querySelector('script[src*="app.js?v="]');
+    const m = s && String(s.src || "").match(/app\.js\?v=([a-z0-9]+)/i);
+    if (m) return m[1];
+  } catch { /* fall through to the build stamp */ }
+  return "lf6";
+}
+async function lf6FetchIndexText() {
+  const url = new URL("index.html", window.location.href);
+  url.searchParams.set("lf6u", String(Date.now()));
+  const res = await fetch(url.href, { cache: "no-store" });
+  return res.text();
+}
+function lf6DoReload() {
+  if (typeof window.lf6ReloadOverride === "function") return window.lf6ReloadOverride();
+  try { window.location.reload(); } catch { /* nowhere to go */ }
+}
+async function lf6CheckUpdate() {
+  let html = "";
+  try { html = await window.lf6FetchIndexText(); } catch { return "error"; }
+  const m = String(html || "").match(/app\.js\?v=([a-z0-9]+)/i);
+  if (!m) return "error";
+  const served = m[1];
+  if (served === lf6RunningMarker()) {
+    try { sessionStorage.removeItem(LF6_GUARD_KEY); } catch { /* private mode */ }
+    return "match";
+  }
+  let guard = null;
+  try { guard = sessionStorage.getItem(LF6_GUARD_KEY); } catch { /* private mode */ }
+  if (guard === served) return "guarded";
+  try { sessionStorage.setItem(LF6_GUARD_KEY, served); } catch { /* private mode */ }
+  lf6DoReload();
+  return "reloaded";
+}
+window.lf6FetchIndexText = lf6FetchIndexText;
+let lf6LastCheck = 0;
+function lf6MaybeCheck(force) {
+  const now = Date.now();
+  if (!force && now - lf6LastCheck < 30000) return;
+  lf6LastCheck = now;
+  try { lf6CheckUpdate(); } catch { /* the check never breaks the app */ }
+}
+setTimeout(() => lf6MaybeCheck(true), 4000);
+window.addEventListener("focus", () => lf6MaybeCheck(false));
+
+/* ----- 2 · the "everything saved" status card ----- */
+function lf6Status() {
+  let email = "";
+  try { const s = session(); if (s && s.user && s.user.email) email = String(s.user.email); } catch { /* signed out */ }
+  const names = [];
+  try {
+    for (const p of PROVIDERS) {
+      const onServer = (typeof serverKeyLast4 !== "undefined" && serverKeyLast4 && serverKeyLast4[p.id]);
+      const onPhone = localStorage.getItem("ad_last4_" + p.id);
+      if (onServer || onPhone) names.push(p.name);
+    }
+  } catch { /* no markers readable */ }
+  let addr = "";
+  try { addr = wt1Tailnet(); } catch { /* no address */ }
+  const prefs = [];
+  try {
+    if (localStorage.getItem("ad_lf1_lang")) prefs.push("lang");
+    if (localStorage.getItem("ad_lf1_expr") !== null) prefs.push("expr");
+    if (localStorage.getItem("ad_lf1_quiet") !== null) prefs.push("quiet");
+  } catch { /* private mode */ }
+  return {
+    account: { ok: !!email, email },
+    keys: { ok: names.length > 0, count: names.length, total: (typeof PROVIDERS !== "undefined" ? PROVIDERS.length : 0), names },
+    watch: { ok: !!addr, addr },
+    face: { ok: prefs.length > 0, prefs },
+  };
+}
+function lf6ScrollTo(id) {
+  const el = document.getElementById(id);
+  if (el) { try { el.scrollIntoView({ behavior: "smooth", block: "start" }); } catch { el.scrollIntoView(); } }
+}
+function lf6Fix(row) {
+  if (row === "account") lf6ScrollTo("ez-brain-card");
+  else if (row === "keys") lf6ScrollTo("keys-list");
+  else if (row === "watch") lf6ScrollTo("wt1-settings-mount");
+  else if (row === "face") { try { go("lf1"); } catch { /* route stands */ } }
+}
+function lf6RenderStatus() {
+  const sec = document.getElementById("screen-settings"); if (!sec) return null;
+  let card = document.getElementById("lf6-card");
+  if (!card || card.parentElement !== sec) {
+    if (card) card.remove();
+    card = document.createElement("div");
+    card.className = "card";
+    card.id = "lf6-card";
+    const h1 = sec.querySelector("h1.screen-title");
+    if (h1 && h1.parentElement === sec) h1.insertAdjacentElement("afterend", card);
+    else sec.insertBefore(card, sec.firstChild);
+  }
+  const st = lf6Status();
+  const row = (label, sub, ok, detail, fixKey) => `
+    <div class="row gap" style="justify-content:space-between;margin-top:8px">
+      <div style="flex:1">
+        <div><strong>${esc(label)}</strong> <span class="badge ${ok ? "ok" : ""}">${ok ? "✓ " + esc(t("lf6_saved")) : esc(t("lf6_missing"))}</span></div>
+        <p class="meta" style="margin:2px 0 0">${esc(sub)}</p>
+        ${detail ? `<p class="meta" style="margin:2px 0 0">${esc(detail)}</p>` : ""}
+      </div>
+      ${ok ? "" : `<button class="btn btn-gold small" type="button" data-lf6-fix="${fixKey}">${esc(t("lf6_fix"))}</button>`}
+    </div>`;
+  card.innerHTML = `
+    <h3 style="margin-top:0">${esc(t("lf6_title"))}</h3>
+    <p class="hint">${esc(t("lf6_d"))}</p>
+    ${row(t("lf6_account"), st.account.ok ? st.account.email : t("lf6_notin"), st.account.ok, "", "account")}
+    ${row(t("lf6_keys"), st.keys.ok ? t("lf6_keys_n").replace("{n}", String(st.keys.count)).replace("{t}", String(st.keys.total)) : t("lf6_keys_none"), st.keys.ok, st.keys.ok ? t("lf6_names").replace("{x}", st.keys.names.join(", ")) : "", "keys")}
+    ${row(t("lf6_watch"), st.watch.ok ? st.watch.addr : t("lf6_missing"), st.watch.ok, "", "watch")}
+    ${row(t("lf6_face"), t("lf6_face_d"), st.face.ok, "", "face")}`;
+  card.querySelectorAll("[data-lf6-fix]").forEach(b => b.addEventListener("click", () => lf6Fix(b.dataset.lf6Fix)));
+  return card;
+}
+const _lf6Go = go;
+go = function (screen) {
+  const r = _lf6Go(screen);
+  try { if (screen === "settings") lf6RenderStatus(); } catch { /* card is decorative */ }
+  return r;
+};
+const _lf6ApplyLang = applyLang;
+applyLang = function () { const r = _lf6ApplyLang(); try { if (document.getElementById("lf6-card")) lf6RenderStatus(); } catch { /* decorative */ } return r; };
+const _lf6RefreshKeys = (typeof refreshKeyStatus === "function") ? refreshKeyStatus : null;
+if (_lf6RefreshKeys) {
+  refreshKeyStatus = async function () { const r = await _lf6RefreshKeys(); try { if (document.getElementById("lf6-card")) lf6RenderStatus(); } catch { /* decorative */ } return r; };
+}
+setTimeout(() => { try { lf6RenderStatus(); } catch { /* decorative */ } }, 600);
+
+window.lf6Status = lf6Status;
+window.lf6RenderStatus = lf6RenderStatus;
+window.lf6CheckUpdate = lf6CheckUpdate;
+window.lf6RunningMarker = lf6RunningMarker;
+window.lf6Fix = lf6Fix;

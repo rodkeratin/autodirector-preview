@@ -2889,3 +2889,22 @@ body.av2-face #ez-fab.parked-l .hm1-tip, body.av2-face #ez-fab.parked-r .hm1-tip
    clear of both, in light and dark mode (padding is theme-blind).
    Scoped to #screen-lf1 only; no other screen changes. */
 #screen-lf1{padding-bottom:calc(250px + env(safe-area-inset-bottom))}
+
+/* lf4_ — LIVE FACE VOICE ROUTER + CONFIRM STRIP: the prepared-
+   action card inside #screen-lf1. Scoped to the lf1 screen only. */
+#screen-lf1 .lf4-card{margin-top:12px;border-color:var(--gold,#c9a227)}
+#screen-lf1 .lf4-msg{font-size:17px;line-height:1.45;margin:6px 0 2px;overflow-wrap:anywhere}
+#screen-lf1 .lf4-act{display:block;text-align:center;margin-top:10px;overflow-wrap:anywhere}
+#screen-lf1 #lf4-num{flex:1;min-width:0;box-sizing:border-box}
+
+/* lf5_ — COMMAND MODE FUSION: the Watch viewport panel inside
+   #screen-lf1. The canvas is fluid (100% of the card), so at any
+   phone width — 390px included — nothing can render off-edge.
+   Scoped to the lf1 screen only. */
+#screen-lf1 .lf5-panel{margin-top:12px}
+#screen-lf1 .lf5-view{position:relative;margin-top:10px}
+#screen-lf1 .lf5-canvas{width:100%;height:auto;display:block;background:#000;border-radius:10px}
+#screen-lf1 .lf5-badge{position:absolute;top:6px;left:6px;z-index:2;pointer-events:none}
+#screen-lf1 .lf5-cursor{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--accent);border:2px solid #fff;box-shadow:0 0 8px var(--accent-glow);pointer-events:none;z-index:3}
+#screen-lf1 .lf5-cursor.hidden{display:none}
+#screen-lf1 #lf5-mac .wt4-row{margin-top:10px}
