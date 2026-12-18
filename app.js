@@ -47109,3 +47109,60 @@ window.wt1CloseWatch = wt1CloseWatch;
 window.__cr2.talk = cr2Talk;
 window.__cr2.cancel = cr2CancelSpeech;
 window.__cr2.hook = cr2TalkHook;
+
+/* =====================================================================
+   rod3_ — ONE ROD ON SCREEN (Rodrigo's screenshot + order, 2026-12-18
+   17:14 EST: "he's showing like two robots. I just need the big one
+   not the little one."). TEST COPY ONLY, on top of rod2_.
+   While Big Rod (#rod1-big) stands open, the little floating Rod —
+   #ez-fab, the draggable companion whose img #ez-orb-fab has worn
+   the full-body Rod cut-out since wfix1_ (the small Rod inside the
+   pale circle in his photo) — is COMPLETELY hidden, and so is every
+   other element that can paint a second Rod figure while Big Rod is
+   open: the Live Face standing figure (#lf1-face), the Command
+   panel face (.cmd-face) and the Quick Create figure (#qk-ez).
+   The hiding is ONE body class (rod3-bigopen) + the rod3_ CSS
+   display:none rules in styles.css: the fab's own classes, inline
+   spot, parked/gone state and saved position are NEVER touched, so
+   the moment Big Rod closes (x or the center-button toggle) the
+   little Rod returns to exactly its prior state and behavior.
+   The round center button keeps Rod's face — it is the door that
+   closes Big Rod, not a second robot.
+   ===================================================================== */
+(function rod3Init() {
+  function rod3Sync() {
+    var open = false;
+    try { open = (typeof rod1BigOpen === "function") ? !!rod1BigOpen() : false; } catch { open = false; }
+    document.body.classList.toggle("rod3-bigopen", open);
+    return open;
+  }
+  /* the two doors, wrapped — every show/hide in the app rides these
+     names (center tap, x, be-gone), so the class follows them all */
+  if (typeof rod1ShowBig === "function") {
+    var _rod3Show = rod1ShowBig;
+    rod1ShowBig = function () { var r = _rod3Show.apply(this, arguments); try { rod3Sync(); } catch { /* sync rides the observer too */ } return r; };
+    window.rod1ShowBig = rod1ShowBig;
+  }
+  if (typeof rod1HideBig === "function") {
+    var _rod3Hide = rod1HideBig;
+    rod1HideBig = function () { var r = _rod3Hide.apply(this, arguments); try { rod3Sync(); } catch { /* sync rides the observer too */ } return r; };
+    window.rod1HideBig = rod1HideBig;
+  }
+  /* catch-all: any other hand that flips Big Rod's hidden class
+     still drives the rule — the class attribute is the truth */
+  function rod3Watch(el) {
+    if (!el || el.dataset.rod3Watched) return;
+    el.dataset.rod3Watched = "1";
+    new MutationObserver(rod3Sync).observe(el, { attributes: true, attributeFilter: ["class"] });
+  }
+  var big0 = document.getElementById("rod1-big");
+  rod3Watch(big0);
+  if (!big0) {
+    new MutationObserver(function () {
+      var el = document.getElementById("rod1-big");
+      if (el) { rod3Watch(el); rod3Sync(); }
+    }).observe(document.body, { childList: true });
+  }
+  rod3Sync();
+  window.__rod3 = { sync: rod3Sync };
+})();
