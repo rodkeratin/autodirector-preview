@@ -105,6 +105,7 @@ const PROVIDERS = [
   { id: "minimax",    name: "MiniMax",    role: "Voices — near-free / final alt",    wired: false },
   { id: "fal",        name: "fal.ai",     role: "Fast media lane — turbo images + video endpoints, pay per generation", wired: false },
   { id: "groq",       name: "Groq",       role: "Rod's ears — Whisper dictation + the Llama brain (same free key)", wired: false },
+  { id: "deepgram",   name: "Deepgram",   roleKey: "dg1_role", wired: false },
   { id: "cloudflare", name: "Cloudflare", role: "Free images lane — ~50 images/day", wired: false },
   { id: "higgsfield", name: "Higgsfield", role: "Premium video engine",              wired: false },
   { id: "salad",      name: "SaladCloud", role: "Private lane — the +18 machine (API key)", wired: false },
@@ -1719,6 +1720,22 @@ async function signIn(email, password) {
   return data;
 }
 
+/* dg1_ — the Deepgram room's what-it-powers line, x3 (the room
+   itself is a PROVIDERS entry on the existing shelf, after Groq;
+   buildKeysList renders roleKey through t() when present) */
+const I18N_DG1 = {
+  en: {
+    dg1_role: "Streaming ear — Rod hears your words as you speak them",
+  },
+  es: {
+    dg1_role: "Oído en vivo — Rod escucha tus palabras mientras las dices",
+  },
+  pt: {
+    dg1_role: "Ouvido ao vivo — Rod ouve suas palavras enquanto você fala",
+  },
+};
+for (const L of Object.keys(I18N_DG1)) { if (I18N[L]) Object.assign(I18N[L], I18N_DG1[L]); }
+
 /* ==================== SETTINGS: KEYS VAULT UI ==================== */
 function buildKeysList() {
   const wrap = document.getElementById("keys-list");
@@ -1734,7 +1751,7 @@ function buildKeysList() {
         <h3>${p.name}</h3>
         <span class="badge ${last4 ? "ok" : ""}">${last4 ? ic("check") + " " + t("key_saved") + last4 : t("key_notset")}</span>
       </div>
-      <p class="meta">${p.role}${p.wired ? "" : " · Pass 2"}</p>
+      <p class="meta">${p.roleKey ? t(p.roleKey) : p.role}${p.wired ? "" : " · Pass 2"}</p>
       <div class="row gap">
         <input type="password" autocomplete="off" placeholder="${t("key_placeholder")}" data-key-input="${p.id}">
         <button class="btn btn-gold small" data-key-save="${p.id}">${t("key_save")}</button>
@@ -42870,6 +42887,10 @@ window.wt4State = wt4State;
    re-point so their behavior is byte-for-byte what it was.
    ================================================================ */
 const EAR1_MAX_MS = 60000;
+/* ear2_ — the silence verdict window: a take that has heard
+   NOTHING above the meter floor within this window is convicted
+   as a blocked-window take (see ear2SilenceStop below) */
+const EAR2_SILENCE_MS = 3000;
 const I18N_EAR1 = {
   en: {
     ear1_listening: "Listening… tap ■ when done",
@@ -42922,6 +42943,57 @@ const I18N_EAR1 = {
 };
 for (const L of Object.keys(I18N_EAR1)) { if (I18N[L]) Object.assign(I18N[L], I18N_EAR1[L]); }
 
+/* ear2_ — THE EAR FIX (Rodrigo's order, 2026-12-18 13:20 EST:
+   "my voice is not listening — find the problem, find a solution
+   and fix it"). The hunt proved: inside an in-app browser window
+   the page can be handed a mic track carrying digital silence
+   while permission looks granted, and ear1_ had no verdict — it
+   recorded the silence forever and then blamed his distance
+   from the mic. THE FIX, all inside this block: (1) a LEVEL-BASED
+   silence verdict — the meter is the judge, never the UA: a take
+   that hears nothing within EAR2_SILENCE_MS stops ITSELF, the
+   clip is discarded UNSENT, and the hint carries the plain
+   verdict naming Brave first (its mic is already ON in his
+   Settings), then Safari (which will prompt fresh). A take that
+   heard ANY sound is never convicted. (2) The hearing
+   AudioContext is born + resumed inside ear1Start, in the tap
+   gesture, BEFORE the mic request — a context born inside the
+   getUserMedia promise can stay suspended on iOS and feed the
+   analyser flat silence on a live track. (3) A pre-recording
+   warning line on the card when ear2Env() reads an in-app
+   webview. (4) Diagnostics on window.__ear1 (peakRms, gumCalls,
+   trackMuted, acState, silentAbort, env()). */
+const I18N_EAR2 = {
+  en: {
+    ear2_silence: "This window is giving me silence — your mic works, but this browser window blocks it. Open EZBot in Brave or Safari and tap the mic there.",
+    ear2_warn: "Heads up: you are inside an app window — these can block the mic. If Rod hears only silence here, open EZBot in Brave or Safari.",
+  },
+  es: {
+    ear2_silence: "Esta ventana me está dando silencio — tu micrófono funciona, pero esta ventana del navegador lo bloquea. Abre EZBot en Brave o Safari y toca el micrófono allí.",
+    ear2_warn: "Ojo: estás dentro de una ventana de app — estas pueden bloquear el micrófono. Si Rod solo oye silencio aquí, abre EZBot en Brave o Safari.",
+  },
+  pt: {
+    ear2_silence: "Esta janela está me dando silêncio — seu microfone funciona, mas esta janela do navegador o bloqueia. Abra o EZBot no Brave ou no Safari e toque no microfone lá.",
+    ear2_warn: "Atenção: você está dentro de uma janela de app — elas podem bloquear o microfone. Se o Rod só ouvir silêncio aqui, abra o EZBot no Brave ou no Safari.",
+  },
+};
+for (const L of Object.keys(I18N_EAR2)) { if (I18N[L]) Object.assign(I18N[L], I18N_EAR2[L]); }
+
+/* which window is the ear sitting in? "standalone" (Home Screen)
+   and "safari" are real roads; an iOS window whose UA carries no
+   Safari token is an in-app webview — the blocked-mic suspect.
+   Detection only ever drives the warning line; the silence
+   verdict itself is level-based, never UA-based. */
+function ear2Env() {
+  try {
+    if (navigator.standalone === true) return "standalone";
+    if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) return "standalone";
+    const ua = navigator.userAgent || "";
+    if (/iPhone|iPad|iPod/.test(ua)) return /Safari\//.test(ua) ? "safari" : "webview";
+    return "safari";
+  } catch { return "safari"; }
+}
+
 /* the app's current language as the 2-letter code the ear wants */
 function ear1Lang2() {
   const l = String(LANG || "en").slice(0, 2).toLowerCase();
@@ -42960,8 +43032,12 @@ const ear1State = {
   ac: null, an: null, raf: 0, tick: 0,
   startedAt: 0, lastLoudAt: 0, quietShown: false,
   capHit: false, cancelled: false, target: null,
+  /* ear2_ diagnostics + verdict state */
+  silenceMs: EAR2_SILENCE_MS, /* the verdict window (tests may shrink it) */
+  peakRms: 0, gumCalls: 0, trackMuted: false, acState: "",
+  silentAbort: false, env: ear2Env(),
 };
-window.__ear1 = { state: ear1State };
+window.__ear1 = { state: ear1State, env: ear2Env };
 
 function ear1Els() {
   const p = document.querySelector(".ear1-panel");
@@ -42997,6 +43073,15 @@ function ear1MountPanel(card) {
   card.appendChild(p);
   const stop = p.querySelector(".ear1-stop");
   if (stop) stop.addEventListener("click", () => ear1Stop(false));
+  /* ear2_: in an in-app webview the card carries the warning
+     line BEFORE any recording — these windows can hand the page
+     a silent mic track; Brave/Safari are the way out */
+  if (ear1State.env === "webview" && !card.querySelector(".ear2-warn")) {
+    const w = document.createElement("p");
+    w.className = "ear2-warn";
+    w.textContent = t("ear2_warn");
+    card.appendChild(w);
+  }
 }
 window.ear1MountPanel = ear1MountPanel;
 
@@ -43034,6 +43119,8 @@ function ear1Draw() {
     let sum = 0;
     for (let i = 0; i < data.length; i += 16) { const v = (data[i] - 128) / 128; sum += v * v; }
     const rms = Math.sqrt(sum / Math.max(1, Math.floor(data.length / 16)));
+    if (rms > st.peakRms) st.peakRms = rms; /* ear2_: the meter's memory, for the diagnostics */
+    st.acState = st.ac ? st.ac.state : ""; /* ear2_ */
     const now = performance.now();
     if (rms > 0.02) {
       st.lastLoudAt = now;
@@ -43066,7 +43153,24 @@ function ear1Tick() {
   const el = performance.now() - st.startedAt;
   const els = ear1Els();
   if (els.timer) els.timer.textContent = ear1Fmt(el);
+  /* ear2_: the silence verdict — LEVELS are the judge: a take
+     that has heard nothing at all inside the verdict window is
+     a blocked window, not a quiet user. A take that heard ANY
+     sound (lastLoudAt past the start) is never convicted,
+     however long the pause after it. */
+  if (el >= st.silenceMs && st.lastLoudAt <= st.startedAt) { ear2SilenceStop(); return; }
   if (el >= st.maxMs) ear1Stop(true);
+}
+
+/* ear2_: convict a silent take — mark it silent + cancelled so
+   the clip dies UNSENT on the ordinary cancelled path, which
+   speaks the verdict into the hint (ear1HandleStopped) */
+function ear2SilenceStop() {
+  const st = ear1State;
+  if (st.mode !== "recording") return;
+  st.silentAbort = true;
+  st.cancelled = true;
+  try { st.rec.stop(); } catch { ear1HandleStopped(); }
 }
 
 /* the recorder stopped (STOP tap, the cap, or a cancel): pack
@@ -43075,12 +43179,20 @@ function ear1Tick() {
 function ear1HandleStopped() {
   const st = ear1State;
   const wasCancelled = st.cancelled;
+  const wasSilent = st.silentAbort; /* ear2_ */
+  const target0 = st.target;        /* ear2_: ear1Finish clears st.target */
   const wasCap = st.capHit;
   const blob = new Blob(st.chunks, { type: st.mime || "audio/webm" });
   const mime = blob.type || "audio/webm";
   st.chunks = [];
   ear1StopHardware();
-  if (wasCancelled) { ear1Finish(); return; }
+  if (wasCancelled) {
+    ear1Finish();
+    /* ear2_: a convicted-silent take explains itself in plain
+       words — the clip was discarded unsent, by design */
+    if (wasSilent && target0 && target0.hint) target0.hint.textContent = t("ear2_silence");
+    return;
+  }
   st.mode = "working";
   ear1SetStatus(t("ear1_working") + (wasCap ? " " + t("ear1_cap") : ""));
   ear1OnStopped(blob, mime);
@@ -43153,12 +43265,25 @@ function ear1Start(opts) {
     return;
   }
   st.target = target;
+  st.silentAbort = false; /* ear2_: per-take verdict state */
+  st.peakRms = 0;
+  /* ear2_: the hearing context is born HERE, inside the tap
+     gesture and BEFORE the mic request — a context created
+     inside the getUserMedia promise can stay suspended on iOS
+     and feed the analyser flat silence on a live track. The
+     stream-time setup below reuses this context. */
+  const AC0 = window.AudioContext || window.webkitAudioContext;
+  if (AC0 && !st.ac) {
+    try { st.ac = new AC0(); if (st.ac.resume) st.ac.resume(); } catch { st.ac = null; }
+  }
+  st.gumCalls++;
   navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => {
     if (st.mode !== "idle" || st.target !== target) { /* superseded while asking */
       try { stream.getTracks().forEach(tr => tr.stop()); } catch { /* nothing to clean */ }
       return;
     }
     st.stream = stream;
+    try { const tr0 = stream.getAudioTracks && stream.getAudioTracks()[0]; st.trackMuted = !!(tr0 && tr0.muted); } catch { st.trackMuted = false; } /* ear2_ */
     const pick = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg"]
       .find(m => { try { return MediaRecorder.isTypeSupported(m); } catch { return false; } }) || "";
     let rec = null;
@@ -43177,8 +43302,8 @@ function ear1Start(opts) {
     rec.addEventListener("stop", ear1HandleStopped);
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) {
-        st.ac = new AC();
+      if (AC && !st.ac) st.ac = new AC(); /* ear2_: reuse the gesture-born context when it exists */
+      if (st.ac) {
         if (st.ac.resume) st.ac.resume();
         const src = st.ac.createMediaStreamSource(stream);
         st.an = st.ac.createAnalyser();
@@ -43200,6 +43325,7 @@ function ear1Start(opts) {
     st.tick = setInterval(ear1Tick, 100);
     ear1Draw();
   }).catch(() => {
+    ear1StopHardware(); /* ear2_: the gesture-born context dies with the refused take */
     if (st.target === target) st.target = null;
     if (target.hint) target.hint.textContent = t("ear1_denied");
   });
@@ -45184,6 +45310,611 @@ rod1WireFace();
 window.rod1ShowBig = rod1ShowBig;
 window.rod1HideBig = rod1HideBig;
 window.rod1BigOpen = rod1BigOpen;
+
+/* ================================================================
+   act1_ — INSTANT ACT (Rodrigo's order, 2026-12-18 13:22 EST;
+   THE LINE accepted by his tap, 13:33 EST: "opens instant,
+   plans by my spoken yes, sends by finger forever").
+   TEST COPY ONLY. $0. Builds on ear1_/ear2_ (the ear), wt1_
+   (the Mac plan core), ex1_ (the execute core) and lf4_ (the
+   door registry). This block contains NO network code of its
+   own: every Mac fire posts through the existing ex1 core.
+
+   act1a ENDPOINTING — a watcher rides the ear's own level
+   meter (ear1State.lastLoudAt, the same stream the recorder
+   eats): after speech is heard, ACT1_ENDPOINT_MS of silence
+   stops the take through the ordinary ear1Stop(false) path —
+   no STOP tap. A take that heard NOTHING is never touched
+   here: ear2_'s silence verdict keeps precedence. A dangling
+   fragment ("open…", verb + determiner, trailing connector)
+   never fires: it is held, the ear re-opens itself after
+   380ms, and the next take joins the fragment before
+   classing; 3 failed joins drop it with a plain line, and a
+   wordless take retires a held fragment.
+
+   act1b CLASS TAGS — act1ClassifyText() returns
+   { cls, kind, … }: Class 0 = app doors/navigation from the
+   LF4_SCREENS registry (entries read with cls:0 attached)
+   plus a computer/watch pseudo-door; Class 1 = a single
+   SAFE_APPS open / SAFE_HOSTS url / one-step all-safe recipe;
+   Class 2 = multi-step all-safe plans; Class 3 = any plan
+   carrying an ASK step; "never" = the core's own NEVER
+   verdict. Spoken app names are canonized to the safe list's
+   own spelling before the core sees them (its check is
+   case-sensitive). A name that is BOTH a door and a Mac app
+   ("open Music") returns ambiguous and never fires. Chains
+   split per-half (verb-led or verb-inheriting segments only).
+
+   act1c INSTANT FIRE + ECHO + UNDO — only takes whose input
+   is #wt4-input route through act1 (the ezListen re-point
+   below). Class 0 fires go() in place; Class 1 posts through
+   the ex1 execute core (ex1Pending + ex1ConfirmExecute()).
+   The echo is spoken via ezSpeak WHILE firing. Spoken stop /
+   go back / undo / close that work in-session ("close that"
+   on a Mac open gives the honest can't-close-yet line —
+   act1d's close_app is a later Mac package item). Every
+   instant action writes an undo record (in-app stack +
+   persisted ad_act1_audit log; Mac fires also land in
+   mac_commands via the ex1 core). Unknown/fuzzy NEVER fires
+   instantly — it falls back to today's type/plan flow with
+   one clarifying line. Rate brake: 5 instant fires inside
+   30s arm a spoken-yes brake on the next one.
+
+   act1e SPOKEN-CONFIRM GATE — a Class 2 plan renders exactly
+   as today, is read aloud via ezSpeak, and arms a window
+   (ACT1_CONFIRM_MS): a spoken yes (EN/ES/PT) inside the
+   window presses the same ex1 core; "no" or the timeout
+   disarms with nothing run; a finger execution also stands
+   the gate down (the ex1ConfirmExecute wrap below).
+   act1ArmConfirm REFUSES any plan whose class is not 2, so
+   Class 3 can never be voice-confirmed — it keeps the finger
+   sheet, untouched. NEVER is refused in plain words.
+   ================================================================ */
+const ACT1_ENDPOINT_MS = 700;   /* silence after speech that ends a take */
+const ACT1_CONFIRM_MS = 10000;  /* the spoken-yes window on a Class 2 plan */
+const ACT1_BRAKE_N = 5;         /* instant fires inside the window… */
+const ACT1_BRAKE_MS = 30000;    /* …that arm the spoken-yes brake */
+
+const I18N_ACT1 = {
+  en: {
+    act1_opening: "Opening {x}…",
+    act1_opening_mac: "Opening {x} on the Mac…",
+    act1_frag: "I heard the start — keep going, I'm listening.",
+    act1_drop: "I lost that one — say it again when you're ready.",
+    act1_unsure: "I heard you, but I'm not sure what to open — it's in the box; check the plan, or say it another way.",
+    act1_never: "That one is on the never list — I can't run it, not even by voice.",
+    act1_tap_execute: "That plan has a step that needs your eyes — the plan is ready below; your finger taps EXECUTE.",
+    act1_plan_say: "Here's the plan:",
+    act1_plan_ask: "Say yes to run it, or no to cancel.",
+    act1_ran: "Running it now.",
+    act1_cancelled: "Cancelled — nothing ran.",
+    act1_expired: "The yes-window closed — nothing ran. Say it again when you're ready.",
+    act1_noclose: "I can't close Mac apps yet — that door opens in a later Mac package. It's still open on the Mac.",
+    act1_back: "Going back.",
+    act1_noback: "There's nothing to go back to.",
+    act1_stopped: "Stopped.",
+    act1_nothing: "Nothing to stop right now.",
+    act1_brake: "That's a lot of instant runs — say yes to confirm this one, or no to skip it.",
+    act1_undone: "Undone.",
+  },
+  es: {
+    act1_opening: "Abriendo {x}…",
+    act1_opening_mac: "Abriendo {x} en la Mac…",
+    act1_frag: "Escuché el comienzo — sigue, te estoy escuchando.",
+    act1_drop: "Perdí esa — dilo otra vez cuando estés listo.",
+    act1_unsure: "Te escuché, pero no estoy seguro de qué abrir — está en la caja; revisa el plan, o dilo de otra forma.",
+    act1_never: "Esa está en la lista de nunca — no puedo correrla, ni por voz.",
+    act1_tap_execute: "Ese plan tiene un paso que necesita tus ojos — el plan está listo abajo; tu dedo toca EJECUTAR.",
+    act1_plan_say: "Este es el plan:",
+    act1_plan_ask: "Di sí para correrlo, o no para cancelar.",
+    act1_ran: "Corriéndolo ahora.",
+    act1_cancelled: "Cancelado — no se corrió nada.",
+    act1_expired: "La ventana del sí se cerró — no se corrió nada. Dilo otra vez cuando estés listo.",
+    act1_noclose: "Todavía no puedo cerrar apps de la Mac — esa puerta llega en un paquete Mac posterior. Sigue abierta en la Mac.",
+    act1_back: "Volviendo.",
+    act1_noback: "No hay nada a lo que volver.",
+    act1_stopped: "Detenido.",
+    act1_nothing: "No hay nada que detener ahora.",
+    act1_brake: "Son muchas corridas instantáneas — di sí para confirmar esta, o no para saltarla.",
+    act1_undone: "Deshecho.",
+  },
+  pt: {
+    act1_opening: "Abrindo {x}…",
+    act1_opening_mac: "Abrindo {x} no Mac…",
+    act1_frag: "Ouvi o começo — continua, estou ouvindo.",
+    act1_drop: "Perdi essa — diga de novo quando estiver pronto.",
+    act1_unsure: "Ouvi você, mas não tenho certeza do que abrir — está na caixa; confira o plano, ou diga de outro jeito.",
+    act1_never: "Essa está na lista do nunca — não posso rodá-la, nem por voz.",
+    act1_tap_execute: "Esse plano tem um passo que precisa dos seus olhos — o plano está pronto abaixo; seu dedo toca EXECUTAR.",
+    act1_plan_say: "Este é o plano:",
+    act1_plan_ask: "Diga sim para rodar, ou não para cancelar.",
+    act1_ran: "Rodando agora.",
+    act1_cancelled: "Cancelado — nada rodou.",
+    act1_expired: "A janela do sim fechou — nada rodou. Diga de novo quando estiver pronto.",
+    act1_noclose: "Ainda não posso fechar apps do Mac — essa porta chega num pacote Mac posterior. Continua aberto no Mac.",
+    act1_back: "Voltando.",
+    act1_noback: "Não há nada para onde voltar.",
+    act1_stopped: "Parado.",
+    act1_nothing: "Nada para parar agora.",
+    act1_brake: "São muitas execuções instantâneas — diga sim para confirmar esta, ou não para pular.",
+    act1_undone: "Desfeito.",
+  },
+};
+for (const L of Object.keys(I18N_ACT1)) { if (I18N[L]) Object.assign(I18N[L], I18N_ACT1[L]); }
+
+const act1State = {
+  endpointMs: ACT1_ENDPOINT_MS, /* tests may shrink it */
+  confirmMs: ACT1_CONFIRM_MS,   /* tests may shrink it */
+  fragment: "",                 /* a held dangling transcript */
+  joinPending: false,           /* the re-opened take owes us a join */
+  joinArrived: false,
+  joinFails: 0,
+  fragSawTake: false,
+  confirm: null,                /* { cls, until, text, plan, parts, brake, c } */
+  doors: [],                    /* { from, to, label } — go-back stack */
+  undoStack: [],                /* { kind:"door"|"mac", from, to, label, ts } */
+  fireTimes: [],                /* the rate brake's memory */
+  audit: [],                    /* persisted to ad_act1_audit (cap 50) */
+};
+try {
+  const saved = JSON.parse(localStorage.getItem("ad_act1_audit") || "[]");
+  if (Array.isArray(saved)) act1State.audit = saved.slice(-50);
+} catch { /* a fresh log is fine */ }
+
+function act1Audit(kind, cls, text, label) {
+  const rec = { ts: Date.now(), kind, cls, text: String(text || ""), label: String(label || "") };
+  act1State.audit.push(rec);
+  if (act1State.audit.length > 50) act1State.audit = act1State.audit.slice(-50);
+  try { localStorage.setItem("ad_act1_audit", JSON.stringify(act1State.audit)); } catch { /* the in-app stack still holds it */ }
+  return rec;
+}
+
+/* ----- act1b: the classifier ----- */
+
+/* canonize one spoken line for the core: safe-app names take
+   the safe list's own spelling; a bare host becomes an https
+   url the host check can judge */
+function act1CanonLine(line) {
+  const s = String(line || "").trim();
+  const m = s.match(/^open\s+(.+)$/i);
+  if (!m) return s;
+  const target = m[1].trim();
+  if (/^https?:\/\//i.test(target)) return "open " + target;
+  const app = (typeof WT1_SAFE_APPS !== "undefined" ? WT1_SAFE_APPS : []).find(a => a.toLowerCase() === target.toLowerCase());
+  if (app) return "open " + app;
+  if (!/\s/.test(target) && target.includes(".")) return "open https://" + target;
+  return s;
+}
+
+/* the computer/watch pseudo-door (Class 0): the Watch's own
+   home — "open computer", "open my mac", "open watch" */
+const ACT1_PSEUDO = ["computer", "watch", "my mac", "mac", "computadora", "computador", "ver mi mac", "meu mac", "o computador"];
+function act1MatchPseudo(norm) {
+  const rest = (typeof lf4StripVerb === "function") ? lf4StripVerb(norm, LF4_OPEN_VERBS) : null;
+  const cand = rest === null ? norm : rest;
+  if (ACT1_PSEUDO.includes(cand)) return { panel: "computer", label: "Computer", cls: 0 };
+  return null;
+}
+
+/* class from a wt1 plan: never > ask(3) > multi(2) > single(1);
+   a plan with a bad/problem step is not classable as Mac work */
+function act1PlanClass(plan) {
+  if (!plan || !plan.items.length) return "unknown";
+  if (plan.items.some(i => i.risk === "never")) return "never";
+  if (plan.items.some(i => i.bad || i.problem)) return "unknown";
+  if (plan.items.some(i => i.risk === "ask")) return 3;
+  return plan.items.length === 1 ? 1 : 2;
+}
+
+function act1ClassifySegment(text) {
+  const raw = String(text || "").trim();
+  const norm = (typeof lf4Norm === "function") ? lf4Norm(raw) : raw.toLowerCase();
+  const door = (typeof lf4MatchModule === "function") ? lf4MatchModule(norm) : null;
+  const pseudo = !door ? act1MatchPseudo(norm) : null;
+  const recipe = (typeof lf4MatchRecipe === "function") ? lf4MatchRecipe(norm) : null;
+  const canonText = act1CanonLine(raw);
+  const plan = (typeof wt1Plan === "function") ? wt1Plan(canonText) : { items: [], steps: [] };
+  const planCls = act1PlanClass(plan);
+  const macValid = planCls !== "unknown";
+
+  if (planCls === "never") return { cls: "never", kind: "mac", text: raw, plan, canonText };
+  if (door && macValid) return { cls: "ambiguous", kind: "ambiguous", text: raw, entry: door, plan, canonText };
+  if (door) return { cls: 0, kind: "door", text: raw, entry: Object.assign({}, door, { cls: 0 }), canonText };
+  if (pseudo) return { cls: 0, kind: "computer", text: raw, entry: pseudo, canonText };
+  if (recipe) {
+    const rplan = wt1Plan((recipe.lines || []).join("\n"));
+    const rcls = act1PlanClass(rplan);
+    if (rcls === "never") return { cls: "never", kind: "recipe", text: raw, recipe, plan: rplan, canonText: (recipe.lines || []).join("\n") };
+    if (rcls !== "unknown") return { cls: rcls, kind: "recipe", text: raw, recipe, plan: rplan, canonText: (recipe.lines || []).join("\n") };
+  }
+  if (macValid) return { cls: planCls, kind: "mac", text: raw, plan, canonText };
+  return { cls: "unknown", kind: "unknown", text: raw, plan, canonText };
+}
+
+const ACT1_VERB_RE = /^(open|abrir|abre|abra|click|clica|clica|haz|click|type|escribe|digita|key|tecla|wait|espera|read|lee|leia|ve|vai|go|show|mostra|muestra)\b/i;
+function act1SplitChain(text) {
+  const parts = String(text || "").split(/\s*(?:,|;)\s*|\s+(?:and|then|y|e|entao|então)\s+/i).map(s => s.trim()).filter(Boolean);
+  if (parts.length < 2) return parts;
+  /* verb inheritance: "open Notes and Safari" — the second
+     half borrows the first half's verb */
+  let lastVerb = null;
+  return parts.map(p => {
+    const vm = p.match(/^([a-záéíóúñ]+)\b/i);
+    if (vm && ACT1_VERB_RE.test(p)) { lastVerb = vm[1]; return p; }
+    if (lastVerb && !ACT1_VERB_RE.test(p)) return lastVerb + " " + p;
+    return p;
+  });
+}
+
+function act1ClassifyText(rawText) {
+  const text = String(rawText || "").trim();
+  if (!text) return { cls: "unknown", kind: "unknown", text };
+  const whole = act1ClassifySegment(text);
+  if (whole.cls !== "unknown" && whole.cls !== "ambiguous") return whole;
+  const segs = act1SplitChain(text);
+  if (segs.length > 1) {
+    const parts = segs.map(act1ClassifySegment);
+    if (parts.every(p => p.cls !== "unknown" && p.cls !== "ambiguous")) {
+      if (parts.some(p => p.cls === "never")) return { cls: "never", kind: "chain", text, parts };
+      const top = Math.max(...parts.map(p => typeof p.cls === "number" ? p.cls : 0));
+      return { cls: top, kind: "chain", text, parts, canonText: parts.map(p => p.canonText || p.text).join("\n") };
+    }
+  }
+  return whole;
+}
+
+/* ----- act1a: fragments ----- */
+const ACT1_FRAG_TAIL = [
+  "open", "abrir", "abre", "abra", "click", "type", "key", "wait", "read",
+  "open the", "open my", "open a", "abre la", "abre el", "abre mi", "abra o", "abra a", "abra meu", "abra minha",
+  "and", "then", "y", "e", "entao", "the", "my", "la", "el", "o", "a",
+];
+function act1IsFragment(text) {
+  const raw = String(text || "").trim();
+  if (!raw) return false;
+  if (/(\.\.\.|…)$/.test(raw)) return true;
+  const norm = (typeof lf4Norm === "function") ? lf4Norm(raw) : raw.toLowerCase();
+  if (!norm) return false;
+  return ACT1_FRAG_TAIL.some(tail => norm === tail || norm.endsWith(" " + tail));
+}
+
+/* ----- spoken controls + the yes/no sets ----- */
+function act1NormWord(text) { return (typeof lf4Norm === "function") ? lf4Norm(text) : String(text || "").toLowerCase().trim(); }
+const ACT1_YES = ["yes", "yeah", "yep", "si", "sim", "ok", "okay", "dale", "va", "run it", "do it"];
+const ACT1_NO = ["no", "nope", "cancel", "cancela", "cancelar", "para", "stop"];
+function act1YesNo(text) {
+  const n = act1NormWord(text);
+  if (ACT1_YES.includes(n)) return "yes";
+  if (ACT1_NO.includes(n)) return "no";
+  return null;
+}
+const ACT1_STOP = ["stop", "detente", "alto", "parar"];
+const ACT1_BACK = ["go back", "back", "volver", "regresa", "voltar", "volta"];
+const ACT1_UNDO = ["undo", "deshacer", "desfazer"];
+const ACT1_CLOSE = ["close that", "close it", "cierra eso", "cierra", "fecha isso", "fecha", "fechar"];
+
+/* ----- firing ----- */
+function act1Speak(key, x) {
+  try { ezSpeak(x ? t(key).replace("{x}", x) : t(key)); } catch { /* speech is the echo, never the gate */ }
+}
+function act1OpenDoor(entry) {
+  if (!entry) return;
+  let from = "";
+  try { from = (typeof currentScreen !== "undefined" && currentScreen) ? String(currentScreen) : ""; } catch { /* no screen name */ }
+  act1Speak("act1_opening", entry.label || "");
+  try {
+    if (entry.panel === "computer") { pc1OpenPanel(); }
+    else if (entry.panel === "cmd") { cmdOpenPanel(); }
+    else if (entry.panel === "call1") { go("home"); call1OpenPanel(); }
+    else if (entry.screen) { go(entry.screen); }
+  } catch { /* the echo + audit still record the intent */ }
+  const rec = { kind: "door", from, to: entry.screen || entry.panel || "", label: entry.label || "" };
+  act1State.doors.push(rec);
+  act1State.undoStack.push(Object.assign({ ts: Date.now() }, rec));
+  act1Audit("door", 0, entry.label || "", entry.label || "");
+}
+/* one Mac plan through the ex1 execute core — the block's only
+   road to the Mac, identical payload to the finger's EXECUTE */
+function act1FireMac(plan, text) {
+  if (!plan || !plan.items.length) return;
+  wt1PlanNow = plan;
+  ex1Pending = { steps: plan.steps, items: plan.items, text: text || "" };
+  ex1ConfirmExecute();
+}
+function act1MacEcho(c) {
+  if (c.kind === "recipe" && c.recipe) {
+    const tt = c.recipe.title || {};
+    act1Speak("act1_opening_mac", tt[ear1Lang2()] || tt.en || c.recipe.id || "");
+    return;
+  }
+  const step = c.plan && c.plan.steps && c.plan.steps[0];
+  if (!step) return;
+  if (step.action === "open_app" && step.app) act1Speak("act1_opening_mac", step.app);
+  else if (step.action === "open_url" && step.url) act1Speak("act1_opening_mac", step.url.replace(/^https?:\/\//, "").split("/")[0]);
+}
+function act1FirePart(part, wholeText) {
+  if (part.cls === 0) { act1OpenDoor(part.entry); return; }
+  act1MacEcho(part);
+  act1FireMac(part.plan, wholeText);
+  const lbl = part.kind === "recipe" ? ((part.recipe.title || {}).en || part.recipe.id || "") : ((part.plan.steps[0] || {}).intent || "");
+  act1State.undoStack.push({ kind: "mac", label: lbl, ts: Date.now() });
+  act1Audit(part.kind === "recipe" ? "recipe" : "mac", part.cls, part.text, lbl);
+}
+function act1FireInstant(c, wholeText) {
+  act1State.fireTimes.push(Date.now());
+  if (c.kind === "chain") { for (const part of c.parts) act1FirePart(part, wholeText); return; }
+  act1FirePart(c, wholeText);
+}
+function act1BrakeHot() {
+  const now = Date.now();
+  act1State.fireTimes = act1State.fireTimes.filter(ts => now - ts < ACT1_BRAKE_MS);
+  return act1State.fireTimes.length >= ACT1_BRAKE_N;
+}
+
+/* ----- act1e: the spoken-confirm gate ----- */
+function act1ArmConfirm(c) {
+  if (!c || c.cls !== 2) return false; /* the guard: Class 3 can NEVER be armed for voice */
+  act1State.confirm = { cls: 2, until: Date.now() + act1State.confirmMs, text: c.text, plan: c.plan || null, parts: c.parts || null, brake: false, c };
+  return true;
+}
+function act1ArmBrake(c) {
+  if (!c || (c.cls !== 0 && c.cls !== 1)) return false;
+  act1State.confirm = { cls: c.cls, until: Date.now() + act1State.confirmMs, text: c.text, plan: null, parts: null, brake: true, c };
+  return true;
+}
+function act1DisarmConfirm() { act1State.confirm = null; }
+function act1FireConfirmed() {
+  const rec = act1State.confirm;
+  if (!rec) return;
+  act1DisarmConfirm();
+  act1Speak("act1_ran");
+  if (rec.brake) { act1FireInstant(rec.c, rec.text); act1Audit("brake-yes", rec.cls, rec.text, ""); return; }
+  if (rec.parts) { /* a chain: doors fire with the yes, the Mac parts run as one plan */
+    const steps = [], items = [];
+    for (const part of rec.parts) {
+      if (part.cls === 0) act1OpenDoor(part.entry);
+      else if (part.plan) { steps.push(...part.plan.steps); items.push(...part.plan.items); }
+    }
+    if (items.length) act1FireMac({ items, steps, problems: 0 }, rec.text);
+  } else if (rec.plan) {
+    act1FireMac(rec.plan, rec.text);
+  }
+  act1Audit("confirm-yes", 2, rec.text, "");
+}
+
+/* render the plan exactly as today, on the canonized text, so
+   the core judges the same words the voice meant */
+function act1ShowPlan(c, opts) {
+  const inp = opts && opts.input;
+  if (inp && c.canonText) {
+    inp.value = c.canonText;
+    try { inp.dispatchEvent(new Event("input", { bubbles: true })); } catch { /* wt4State sync is a nicety */ }
+  }
+  try { wt4RenderPlan(); } catch { /* the plan flow stands on its own */ }
+}
+
+/* ----- spoken controls ----- */
+function act1DoStop(opts) {
+  let running = false;
+  try { running = !!(typeof wt1Batch !== "undefined" && wt1Batch && wt1Batch.id); } catch { /* no batch */ }
+  if (running) {
+    try { wt1StopBatch(); } catch { /* the batch expires on its own */ }
+    act1Speak("act1_stopped");
+    act1Audit("stop", null, "stop", "");
+  } else if (opts && opts.hint) {
+    opts.hint.textContent = t("act1_nothing");
+  }
+  return true;
+}
+function act1DoBack(opts) {
+  const rec = act1State.doors.pop();
+  if (rec && rec.from) {
+    act1Speak("act1_back");
+    try { go(rec.from); } catch { /* navigation stands */ }
+    act1Audit("back", 0, "go back", rec.from);
+  } else if (opts && opts.hint) {
+    opts.hint.textContent = t("act1_noback");
+  }
+  return true;
+}
+function act1DoUndo(opts) {
+  const rec = act1State.undoStack.pop();
+  if (!rec) { if (opts && opts.hint) opts.hint.textContent = t("act1_noback"); return true; }
+  if (rec.kind === "door" && rec.from) {
+    act1Speak("act1_undone");
+    try { go(rec.from); } catch { /* navigation stands */ }
+  } else {
+    if (opts && opts.hint) opts.hint.textContent = t("act1_noclose");
+    act1Speak("act1_noclose");
+  }
+  act1Audit("undo", null, "undo", rec.label || "");
+  return true;
+}
+function act1DoClose(opts) {
+  const rec = act1State.undoStack[act1State.undoStack.length - 1];
+  if (rec && rec.kind === "door") { act1State.undoStack.pop(); return act1DoBack(opts); }
+  if (opts && opts.hint) opts.hint.textContent = t("act1_noclose");
+  act1Speak("act1_noclose");
+  return true;
+}
+function act1Control(text, opts) {
+  const n = act1NormWord(text);
+  if (ACT1_STOP.includes(n)) return act1DoStop(opts);
+  if (ACT1_BACK.includes(n)) return act1DoBack(opts);
+  if (ACT1_UNDO.includes(n)) return act1DoUndo(opts);
+  if (ACT1_CLOSE.includes(n)) return act1DoClose(opts);
+  return false;
+}
+
+/* ----- the router: every wt4 take lands here ----- */
+function act1OnText(text, opts, userOnText) {
+  if (userOnText) { try { userOnText(text); } catch { /* the bar's own sync */ } }
+  const hint = opts && opts.hint;
+  let full = String(text || "").trim();
+  let hadFragment = false;
+  if (act1State.fragment && full) {
+    /* a continuation that just repeats the held fragment word
+       for word makes no progress — the fragment stays as it was
+       (and the no-progress join counts toward the drop below) */
+    full = act1NormWord(full) === act1NormWord(act1State.fragment)
+      ? act1State.fragment
+      : (act1State.fragment + " " + full).trim();
+    act1State.fragment = "";
+    act1State.joinPending = false;
+    act1State.joinArrived = true;
+    hadFragment = true;
+  }
+  if (!full) return;
+
+  /* an armed confirm window gets first claim on yes/no */
+  if (act1State.confirm && Date.now() <= act1State.confirm.until) {
+    const w = act1YesNo(full);
+    if (w === "yes") { act1FireConfirmed(); return; }
+    if (w === "no") {
+      act1DisarmConfirm();
+      if (hint) hint.textContent = t("act1_cancelled");
+      act1Audit("confirm-no", 2, full, "");
+      return;
+    }
+  }
+
+  if (act1Control(full, opts)) return;
+
+  const isFrag = act1IsFragment(full);
+  const c = isFrag ? null : act1ClassifyText(full);
+  if (hadFragment && (isFrag || (c && (c.cls === "unknown" || c.cls === "ambiguous")))) {
+    act1State.joinFails++;
+    if (act1State.joinFails >= 3) {
+      act1State.joinFails = 0;
+      act1State.fragment = "";
+      if (hint) hint.textContent = t("act1_drop");
+      act1Audit("drop", null, full, "");
+      return;
+    }
+  } else if (hadFragment) {
+    act1State.joinFails = 0;
+  }
+
+  if (isFrag) {
+    act1State.fragment = full;
+    act1State.joinPending = true;
+    act1State.joinArrived = false;
+    act1State.fragSawTake = false;
+    if (hint) hint.textContent = t("act1_frag");
+    setTimeout(() => {
+      if (act1State.fragment === full && act1State.joinPending) {
+        try { ezListen(opts); } catch { /* the ear re-opens only if it can */ }
+      }
+    }, 380);
+    return;
+  }
+
+  if (c.cls === "never") {
+    if (hint) hint.textContent = t("act1_never");
+    act1Speak("act1_never");
+    act1Audit("never", "never", full, "");
+    return;
+  }
+  if (c.cls === 0 || c.cls === 1) {
+    if (act1BrakeHot()) {
+      if (act1ArmBrake(c)) {
+        if (hint) hint.textContent = t("act1_brake");
+        act1Speak("act1_brake");
+      }
+      return;
+    }
+    act1FireInstant(c, full);
+    return;
+  }
+  if (c.cls === 2) {
+    act1ShowPlan(c, opts);
+    const plan = c.kind === "chain"
+      ? { items: c.parts.flatMap(p => p.plan ? p.plan.items : []), steps: c.parts.flatMap(p => p.plan ? p.plan.steps : []) }
+      : c.plan;
+    const say = t("act1_plan_say") + " " + plan.items.map((it, i) => (i + 1) + ". " + it.step.intent).join(" ") + " " + t("act1_plan_ask");
+    try { ezSpeak(say); } catch { /* the window arms regardless */ }
+    act1ArmConfirm({ cls: 2, text: full, plan, parts: c.kind === "chain" ? c.parts : null });
+    return;
+  }
+  if (c.cls === 3) {
+    act1ShowPlan(c, opts);
+    if (hint) hint.textContent = t("act1_tap_execute");
+    act1Audit("class3", 3, full, "");
+    return;
+  }
+  /* unknown / ambiguous — never fires; today's flow + one line */
+  if (c.plan && c.plan.items.length) act1ShowPlan(c, opts);
+  if (hint) hint.textContent = t("act1_unsure");
+  act1Audit("unsure", c.cls, full, "");
+}
+
+/* ----- act1a: the endpoint watcher — rides the ear's own
+   level meter. Speech heard + endpointMs of silence = the
+   take stops itself through the ordinary path. A take that
+   heard NOTHING is left alone: ear2_'s verdict owns silence.
+   Only the wt4 command bar's takes endpoint (the orb's ear is
+   a different animal and keeps its own manners). ----- */
+setInterval(() => {
+  try {
+    if (typeof ear1State === "undefined" || ear1State.mode !== "recording") return;
+    const st = ear1State;
+    if (!st.target || !st.target.input || st.target.input.id !== "wt4-input") return;
+    if (st.lastLoudAt <= st.startedAt) return; /* nothing heard yet */
+    if (performance.now() - st.lastLoudAt >= act1State.endpointMs) ear1Stop(false);
+  } catch { /* the watcher never breaks the ear */ }
+}, 100);
+
+/* ----- housekeeping: confirm-window expiry + the held
+   fragment's wordless-take retirement ----- */
+setInterval(() => {
+  try {
+    if (act1State.confirm && Date.now() > act1State.confirm.until) {
+      act1DisarmConfirm();
+      const hint = document.getElementById("wt4-hint");
+      if (hint) hint.textContent = t("act1_expired");
+    }
+    if (act1State.fragment && act1State.joinPending && typeof ear1State !== "undefined") {
+      if (ear1State.mode === "recording" || ear1State.mode === "working") act1State.fragSawTake = true;
+      else if (act1State.fragSawTake && ear1State.mode === "idle" && !act1State.joinArrived) {
+        /* the re-opened take ended wordless — the fragment retires */
+        act1State.fragment = "";
+        act1State.joinPending = false;
+        act1State.fragSawTake = false;
+      }
+    }
+  } catch { /* housekeeping never breaks the bar */ }
+}, 250);
+
+/* ----- the re-point: only takes whose input is #wt4-input
+   route through act1; every other caller keeps the ear (or
+   the orb) exactly as it was ----- */
+const __act1Listen = ezListen;
+ezListen = function (opts) {
+  if (typeof opts === "function" || !opts || !opts.input || opts.input.id !== "wt4-input") return __act1Listen(opts);
+  const userOnText = opts.onText;
+  const wrapped = Object.assign({}, opts, { onText: (text) => act1OnText(text, opts, userOnText) });
+  return __act1Listen(wrapped);
+};
+window.ezListen = ezListen;
+
+/* a finger execution stands the spoken gate down (wrap, house
+   pattern) — and act1's own fires pass through the same door */
+const _act1Ex1ConfirmExecute = ex1ConfirmExecute;
+ex1ConfirmExecute = function () {
+  try { act1DisarmConfirm(); } catch { /* the execute stands on its own */ }
+  return _act1Ex1ConfirmExecute();
+};
+window.ex1ConfirmExecute = ex1ConfirmExecute;
+
+/* closing the Watch disarms the gate + drops a held fragment */
+const _act1CloseWatch = wt1CloseWatch;
+wt1CloseWatch = function () {
+  try { act1DisarmConfirm(); act1State.fragment = ""; act1State.joinPending = false; } catch { /* the close stands */ }
+  _act1CloseWatch();
+};
+window.wt1CloseWatch = wt1CloseWatch;
+
+window.__act1 = { state: act1State, classify: act1ClassifyText, armConfirm: act1ArmConfirm, onText: act1OnText };
 
 /* =====================================================================
    rod2_ — BIG ROD: NO RECTANGLE, 40% SMALLER, ALWAYS INSIDE, NEVER
