@@ -38887,6 +38887,368 @@ const I18N_WT1 = {
 };
 for (const L of Object.keys(I18N_WT1)) { if (I18N[L]) Object.assign(I18N[L], I18N_WT1[L]); }
 
+/* wv2_ — WATCH V2 RECEIVER (Rodrigo's order, 2026-12-18): the
+   watchv2.js module from ~/workspace/ezbot-watch-v2/, INLINED
+   here (this repo's one-file habit) directly above the wt1_
+   block. Stream-first receiver (MJPEG) + wt3_ polling fallback
+   + LIVE fps/lag badge. Wired in wt1StartWatch/wt1StopWatch/
+   wt1EndWatch below; the banner, Recording OFF chip, session
+   rows, stale/cap law and +18 auto-lock are NOT touched. */
+/*
+ * watchv2.js — EZBot Watch v2 receiver (MJPEG stream + polling fallback)
+ * =====================================================================
+ * Drop-in module for the wt1_/wt2_ Watch screen (app.js theater61+).
+ * No dependencies, no build step. Load it after app.js (or inline it)
+ * and call WatchV2.attach(...) from wt1StartWatch — see INTEGRATION.md.
+ *
+ * What it does:
+ *   1. STREAM MODE (default): points a hidden <img> at the Mac agent's
+ *      /stream.mjpeg (watch agent v1.5+) and paints every arriving
+ *      frame into the Watch screen's existing <canvas> (#wt1-canvas).
+ *      A LIVE badge shows the agent-measured fps + a lag estimate.
+ *   2. FALLBACK: if the stream errors, the agent stops writing parts
+ *      (dead connection), the agent's stats go unreachable, or frames
+ *      arrive but never paint — the module hands control back to the
+ *      wt3_ polling lane (opts.pollFrame, driven at opts.pollMs) and
+ *      says so on the badge. Nothing ever fakes a picture.
+ *
+ * The module NEVER touches the session rows, the "EZBot is watching"
+ * banner, or the Recording OFF chip — those stay wt1_'s, exactly as
+ * INTEGRATION.md specifies.
+ *
+ * opts.canvas / opts.badgeEl / opts.cursorEl accept either an element
+ * or a zero-arg function returning one — the Watch screen re-renders
+ * its innerHTML on state changes, so the integrator passes getters
+ * (e.g. function () { return document.getElementById('wt1-canvas'); })
+ * and the module always works on the live element.
+ *
+ * Agent contract (watch-1.5):
+ *   GET {base}/stream.mjpeg?token=...  multipart/x-mixed-replace,
+ *                                      boundary "ezframe", one JPEG
+ *                                      (or PNG from the fake) per part
+ *   GET {base}/cursor.json?token=...   {x,y,pw,ph, stream:{clients,
+ *                                      seq, fps, last_write_age_s}}
+ *   GET {base}/frame.webp?token=...    the still lane (fallback)
+ */
+(function (global) {
+  'use strict';
+
+  var DEFAULT_STALL_MS = 2500;   // agent silent this long -> fallback
+  var DEFAULT_STATS_MS = 1000;   // /cursor.json stats poll cadence
+  var PAINT_CHECK_MS = 3000;     // stream flows but nothing paints -> fallback
+
+  function WatchV2(opts) {
+    this.base = String(opts.baseUrl || '').replace(/\/+$/, '');
+    this.token = opts.token || '';
+    this._canvasOpt = opts.canvas || null;
+    this._badgeOpt = opts.badgeEl || null;
+    this._cursorOpt = opts.cursorEl || null;
+    this.onFrame = opts.onFrame || function () {};
+    this.onFallback = opts.onFallback || function () {};
+    this.onMode = opts.onMode || function () {};
+    this.pollFrame = opts.pollFrame || null;   // one polling-lane fetch
+    this.pollMs = opts.pollMs || 300;          // WT1_FRAME_MS in the app
+    this.stallMs = opts.stallMs || DEFAULT_STALL_MS;
+    this.statsMs = opts.statsMs || DEFAULT_STATS_MS;
+
+    this.mode = 'off';           // 'stream' | 'polling' | 'off'
+    this._img = null;
+    this._raf = 0;
+    this._watchdog = null;
+    this._statsTimer = null;
+    this._pollTimer = null;
+    this._startedAt = 0;
+    this._lastFrameAt = 0;       // last NEW frame painted (client side)
+    this._frameTimes = [];       // client-detected frame arrivals
+    this._thumb = null;          // 16x9 change-detection canvas
+    this._lastHash = null;
+    this._agentFps = 0;          // from /cursor.json stream stats
+    this._agentWriteAgeS = null; // seconds since agent's last part write
+    this._rttMs = null;          // last stats fetch round-trip
+    this._statsFails = 0;
+    this._fellBack = false;
+  }
+
+  function resolve(opt) {
+    if (!opt) return null;
+    return (typeof opt === 'function') ? opt() : opt;
+  }
+
+  WatchV2.prototype._canvasEl = function () {
+    return resolve(this._canvasOpt);
+  };
+
+  WatchV2.prototype._streamUrl = function () {
+    return this.base + '/stream.mjpeg?token=' +
+      encodeURIComponent(this.token);
+  };
+
+  WatchV2.prototype._statsUrl = function () {
+    return this.base + '/cursor.json?token=' +
+      encodeURIComponent(this.token) + '&t=' + Date.now();
+  };
+
+  WatchV2.prototype.start = function () {
+    if (!this.base || !this.token || !this._canvasEl()) return;
+    this.stop();
+    this.mode = 'stream';
+    this._fellBack = false;
+    this._startedAt = Date.now();
+    this._lastFrameAt = 0;
+    this._frameTimes = [];
+    this._lastHash = null;
+    this._agentFps = 0;
+    this._agentWriteAgeS = null;
+    this._statsFails = 0;
+
+    var img = document.createElement('img');
+    /* wv2_ integration fix (2026-12-18, found by tests/wv2.js): the
+       app page is cross-origin to the Mac agent, and a plain <img>
+       taints the canvas — drawImage paints, but the change-detection
+       getImageData() throws SecurityError, so no frame ever counted
+       and stream mode always fell back after ~3 s. The agent sends
+       Access-Control-Allow-Origin: *, so CORS mode is approved and
+       the readback stays clean. One line; nothing else changed. */
+    img.crossOrigin = 'anonymous';
+    img.alt = '';
+    img.setAttribute('aria-hidden', 'true');
+    // Painted into the canvas by the draw loop; kept technically
+    // visible (1px, transparent) because some browsers throttle
+    // decoding of display:none stream images.
+    img.style.cssText = 'position:absolute;width:1px;height:1px;' +
+      'opacity:0;pointer-events:none;left:0;top:0';
+    var self = this;
+    img.onerror = function () { self._fallback('stream error'); };
+    this._img = img;
+    var cv0 = this._canvasEl();
+    ((cv0 && cv0.parentNode) || document.body).appendChild(img);
+    img.src = this._streamUrl();
+
+    this._thumb = document.createElement('canvas');
+    this._thumb.width = 16;
+    this._thumb.height = 9;
+
+    this._drawLoop();
+    this._pollStats();
+    this._statsTimer = setInterval(
+      function () { self._pollStats(); }, this.statsMs);
+    this._watchdog = setInterval(
+      function () { self._checkHealth(); }, 500);
+    this._badge('stream', null);
+    this.onMode('stream');
+  };
+
+  WatchV2.prototype.stop = function () {
+    this.mode = 'off';
+    if (this._raf) cancelAnimationFrame(this._raf);
+    this._raf = 0;
+    if (this._watchdog) clearInterval(this._watchdog);
+    if (this._statsTimer) clearInterval(this._statsTimer);
+    if (this._pollTimer) clearTimeout(this._pollTimer);
+    this._watchdog = this._statsTimer = this._pollTimer = null;
+    if (this._img) {
+      this._img.onerror = null;
+      this._img.removeAttribute('src');
+      if (this._img.parentNode) {
+        this._img.parentNode.removeChild(this._img);
+      }
+      this._img = null;
+    }
+  };
+
+  WatchV2.prototype.retry = function () {
+    // Back to the stream lane (e.g. the agent came back). The
+    // session itself is untouched — this only swaps the receiver.
+    if (this.mode === 'off') return;
+    this.start();
+  };
+
+  /* -- the draw loop: stream <img> -> Watch canvas ---------------- */
+  WatchV2.prototype._drawLoop = function () {
+    if (this.mode !== 'stream') return;
+    var self = this;
+    this._raf = requestAnimationFrame(function () { self._drawLoop(); });
+    var img = this._img;
+    if (!img || !img.naturalWidth) return;
+    var cv = this._canvasEl();
+    if (!cv) return;
+    // The Watch screen re-renders its innerHTML on state changes,
+    // which can orphan the stream <img>: re-home it next to the
+    // live canvas so stream decoding never stalls on a dead subtree.
+    if (!img.isConnected && cv.parentNode) {
+      cv.parentNode.appendChild(img);
+    }
+    if (cv.width !== img.naturalWidth || cv.height !== img.naturalHeight) {
+      cv.width = img.naturalWidth;
+      cv.height = img.naturalHeight;
+    }
+    var ctx = cv.getContext('2d');
+    if (!ctx) return;
+    try {
+      ctx.drawImage(img, 0, 0);
+    } catch (e) {
+      return; // a half-arrived frame is not a verdict
+    }
+    // Change detection on a 16x9 thumbnail: cheap, and it counts
+    // only frames that actually PAINTED — the honest client fps.
+    var tctx = this._thumb.getContext('2d');
+    if (!tctx) return;
+    try {
+      tctx.drawImage(cv, 0, 0, 16, 9);
+      var d = tctx.getImageData(0, 0, 16, 9).data;
+      var hash = 0;
+      for (var i = 0; i < d.length; i += 16) {
+        hash = ((hash * 31) + d[i]) >>> 0;
+      }
+      if (hash !== this._lastHash) {
+        this._lastHash = hash;
+        var now = Date.now();
+        this._lastFrameAt = now;
+        this._frameTimes.push(now);
+        this.onFrame(now);
+      }
+    } catch (e) { /* tainted or mid-frame: skip this tick */ }
+  };
+
+  WatchV2.prototype._clientFps = function () {
+    var now = Date.now();
+    this._frameTimes = this._frameTimes.filter(function (t) {
+      return now - t < 2000;
+    });
+    return this._frameTimes.length / 2;
+  };
+
+  /* -- agent stats: fps truth + the dead-connection detector ------- */
+  WatchV2.prototype._pollStats = function () {
+    if (this.mode === 'off') return;
+    var self = this;
+    var t0 = (window.performance && performance.now)
+      ? performance.now() : Date.now();
+    fetch(this._statsUrl(), { cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('stats ' + res.status);
+        return res.json();
+      })
+      .then(function (j) {
+        self._statsFails = 0;
+        var t1 = (window.performance && performance.now)
+          ? performance.now() : Date.now();
+        self._rttMs = t1 - t0;
+        if (j && j.stream) {
+          self._agentFps = j.stream.fps || 0;
+          self._agentWriteAgeS = j.stream.last_write_age_s;
+        }
+        // The cursor dot rides the same answer (mirrors the app's
+        // wt1FetchCursor math; no agent data = no dot, never faked).
+        var dot = resolve(self._cursorOpt);
+        if (dot) {
+          if (j && j.pw > 0 && j.ph > 0) {
+            dot.style.left = (100 * j.x / j.pw) + '%';
+            dot.style.top = (100 * j.y / j.ph) + '%';
+            dot.classList.remove('hidden');
+          } else {
+            dot.classList.add('hidden');
+          }
+        }
+        self._badge(self.mode, null);
+      })
+      .catch(function () {
+        self._statsFails += 1;
+        if (self.mode === 'stream' && self._statsFails >= 3) {
+          self._fallback('agent unreachable');
+        }
+      });
+  };
+
+  WatchV2.prototype._checkHealth = function () {
+    if (this.mode !== 'stream') return;
+    var age = Date.now() - this._startedAt;
+    // The agent re-sends a heartbeat part every ~1 s while a stream
+    // client is attached, so a living connection keeps the agent's
+    // last-write age near zero EVEN on a static screen. If writes
+    // stopped > stallMs ago, the line is dead — fall back.
+    if (this._agentWriteAgeS !== null &&
+        this._agentWriteAgeS * 1000 > this.stallMs) {
+      this._fallback('stream stalled');
+      return;
+    }
+    // Frames flow (agent fps > 0) but nothing has painted on this
+    // canvas for a while: this browser can't paint the stream.
+    // The polling lane (createImageBitmap) is the proven path.
+    if (age > PAINT_CHECK_MS && this._agentFps > 0 &&
+        this._clientFps() === 0) {
+      this._fallback('stream does not paint here');
+    }
+  };
+
+  WatchV2.prototype._fallback = function (reason) {
+    if (this.mode !== 'stream' || this._fellBack) return;
+    this._fellBack = true;
+    this.mode = 'polling';
+    if (this._raf) cancelAnimationFrame(this._raf);
+    this._raf = 0;
+    if (this._watchdog) clearInterval(this._watchdog);
+    this._watchdog = null;
+    if (this._img) {
+      this._img.onerror = null;
+      this._img.removeAttribute('src');
+      if (this._img.parentNode) {
+        this._img.parentNode.removeChild(this._img);
+      }
+      this._img = null;
+    }
+    this._badge('polling', reason);
+    this.onMode('polling');
+    this.onFallback(reason);
+    // Drive the polling lane here if the integrator handed us the
+    // fetcher; otherwise the integrator's onFallback starts its own
+    // loop (in the app: wt1FrameLoop()).
+    var self = this;
+    if (this.pollFrame) {
+      var step = function () {
+        if (self.mode !== 'polling') return;
+        Promise.resolve()
+          .then(function () { return self.pollFrame(); })
+          .catch(function () {})
+          .then(function () {
+            if (self.mode === 'polling') {
+              self._pollTimer = setTimeout(step, self.pollMs);
+            }
+          });
+      };
+      step();
+    }
+  };
+
+  /* -- the LIVE badge ---------------------------------------------- */
+  WatchV2.prototype._badge = function (mode, reason) {
+    var el = resolve(this._badgeOpt);
+    if (!el) return;
+    if (mode === 'polling') {
+      el.textContent = '● LIVE (compat · polling)';
+      el.setAttribute('data-wv2', 'polling');
+      return;
+    }
+    var fps = this._agentFps > 0 ? this._agentFps : this._clientFps();
+    if (!fps) {
+      el.textContent = '● LIVE · stream';
+      el.setAttribute('data-wv2', 'stream');
+      return;
+    }
+    // Lag estimate: one frame interval (the newest frame is at most
+    // this old) + half the measured round-trip to the agent.
+    var lag = (1 / fps) + (this._rttMs ? (this._rttMs / 2) / 1000 : 0);
+    el.textContent = '● LIVE · ' + (Math.round(fps * 10) / 10) +
+      ' fps · lag ≈' + lag.toFixed(1) + 's';
+    el.setAttribute('data-wv2', 'stream');
+  };
+
+  global.WatchV2 = {
+    attach: function (opts) { return new WatchV2(opts); },
+    _Class: WatchV2,
+  };
+})(window);
+
 /* wt3_ — WATCH SPEED BUMP (Rodrigo's order, 2026-12-18 ~01:05 EST):
    session fps 3 -> 5 (the agent's own clamp max) + frame poll
    WT1_FRAME_MS 700 -> 300. Frame WIDTH stays agent-side (the app
@@ -38982,7 +39344,7 @@ function wt1RenderWatch() {
     <span id="wt1-cursor" class="wt1-cursor hidden"></span>
   </div>
   <div class="wt1-status">
-    ${st === "live" ? `<span class="wt1-live">● ${esc(t("wt1_live"))}</span><span id="wt1-fps"></span>` : ""}
+    ${st === "live" ? `<span class="wt1-live">● ${esc(t("wt1_live"))}</span><span id="wt1-fps"></span> <span id="wt2-badge"></span>` : ""}
     ${live ? `<span id="wt1-since"></span><span id="wt1-cap"></span><span id="wt1-hb">${esc(t("wt1_mac_ok"))}</span>` : ""}
   </div>`}
   <div class="row gap" style="align-items:center">
@@ -39058,7 +39420,37 @@ async function wt1StartWatch() {
   };
   wt1View = { state: "waiting", msg: "", msgKind: "" }; wt1RenderWatch();
   wt1S.tickTimer = setInterval(wt1Tick, 1000);
-  wt1FrameLoop();
+  /* wv2_: the Watch v2 receiver drives the picture now — stream
+     first (MJPEG from the Mac agent), the wt3_ polling lane as the
+     automatic fallback. wt1FrameLoop() is no longer started here;
+     the module drives wt1FetchFrame() itself after a fallback. */
+  wt1S.wt2 = WatchV2.attach({
+    baseUrl: wt1Tailnet(),
+    token: wt1S.token,
+    /* getters, not elements: wt1RenderWatch() rebuilds the overlay's
+       innerHTML on every state change, so the canvas/badge/cursor
+       elements are replaced under us — the module resolves the live
+       element on every use, and re-homes its stream <img> if a
+       re-render orphaned it. */
+    canvas:   () => document.getElementById("wt1-canvas"),
+    badgeEl:  () => document.getElementById("wt2-badge"),
+    cursorEl: () => document.getElementById("wt1-cursor"),
+    /* the fallback lane is the app's own fetcher, driven by the
+       module at the app's own cadence */
+    pollFrame: () => wt1FetchFrame(),
+    pollMs: WT1_FRAME_MS,
+    onFrame: () => {
+      if (!wt1S || !wt1S.active) return;
+      if (wt1View.state === "waiting") {
+        wt1View.state = "live"; wt1RenderWatch();
+      }
+      wt1S.lastOkAt = Date.now();
+      wt1S.frames += 1;
+      wt1S.frameTimes.push(Date.now());
+    },
+    onFallback: () => { /* the module already drives pollFrame */ },
+  });
+  wt1S.wt2.start();
 }
 
 async function wt1PostStop() {
@@ -39082,6 +39474,7 @@ function wt1StopWatch(byUser) {
     wt1S.active = false;
     if (wt1S.frameTimer) clearTimeout(wt1S.frameTimer);
     if (wt1S.tickTimer) clearInterval(wt1S.tickTimer);
+    if (wt1S.wt2) { wt1S.wt2.stop(); wt1S.wt2 = null; }   /* wv2_ */
     wt1PostStop();
   }
   wt1View = { state: "ended", msg: t("wt1_ended_stop"), msgKind: "" };
@@ -39093,6 +39486,7 @@ function wt1EndWatch(reason) {
   wt1S.active = false;
   if (wt1S.frameTimer) clearTimeout(wt1S.frameTimer);
   if (wt1S.tickTimer) clearInterval(wt1S.tickTimer);
+  if (wt1S.wt2) { wt1S.wt2.stop(); wt1S.wt2 = null; }   /* wv2_ */
   wt1PostStop();
   wt1View = { state: "ended", msg: reason === "cap" ? t("wt1_ended_cap") : t("wt1_mac_gone"), msgKind: "err" };
   wt1RenderWatch();
