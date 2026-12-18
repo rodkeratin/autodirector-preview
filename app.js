@@ -40376,3 +40376,284 @@ window.icu10State = icu10State;
 window.icu10Render = icu10Render;
 window.icu10Send = icu10Send;
 window.icu10SetMedia = icu10SetMedia;
+
+/* =====================================================================
+   hf1_ — HFC: EZ'S OWN VOICE, ON-DEVICE (Rodrigo's pick, 2026-12-17
+   21:22 EST — "HFC — soft American female")
+   ---------------------------------------------------------------------
+   Rodrigo picked HFC — the FREE Piper voice en_US-hfc_female-medium
+   from his own saved Piper cast — as EZ's spoken voice, replacing
+   Bella as the DEFAULT. Bella and the other ElevenLabs voices stay
+   saved on the shelf as the next lane; nothing was deleted.
+
+   THE NEW SPEAK ORDER (this block wraps ezSpeak last, so HFC is the
+   outermost — first-tried — leg of the chain):
+     1. HFC on-device — Piper running IN the browser (piper-tts-web
+        runtime + onnxruntime-web WASM). The 63 MB model lazy-loads
+        ONCE from the piper-voices CDN and is then kept ON the device
+        by the runtime (OPFS), so repeat speaks are instant and work
+        offline. $0, no credits, can never run dry.
+     2. ElevenLabs — the theater40 ez-tts leg with the active saved
+        voice (Bella unless Rodrigo picks another), unchanged below.
+     3. Device voice — the original chain's last resort, unchanged.
+
+   HONESTY RULES (never fake her voice):
+     - HFC is ENGLISH. In ES/PT the chain skips her, the backup lane
+       speaks, and the voice line + shelf say she is English-only.
+     - A speak call NEVER waits on the 63 MB download: if HFC is not
+       warm yet, the next lane speaks THIS line, the voice line says
+       a backup spoke, and the warmup continues in the background.
+     - window.__hf1LastLane records which lane actually spoke.
+     - The model is NEVER committed to this repo — CDN + on-device
+       cache only.
+   Engine proven before wiring (2026-12-17 night, sandbox Chromium,
+   production-identical files): session ready 11.3 s incl. model
+   fetch, a 4.55 s line synthesized in 3.2 s, second line 2.0 s from
+   the OPFS cache, stored() = ["en_US-hfc_female-medium"].
+   ===================================================================== */
+const I18N_HF1 = {
+  en: { hf1_row_d: "Soft American female · FREE · runs on this device · English",
+    hf1_el_note: "HFC is EZ's voice now. The ElevenLabs voices below are the backup lane — your pick there still applies whenever they speak.",
+    hf1_state_t: "HFC voice (on this device)",
+    hf1_state_ready: "Ready — downloaded and cached on this device",
+    hf1_state_loading: "Downloading her voice… (63 MB, one time)",
+    hf1_state_loading_p: "Downloading her voice… {p}% (63 MB, one time)",
+    hf1_state_idle: "Not downloaded yet (63 MB, one time)",
+    hf1_state_down: "Unavailable right now — the backup voice will speak",
+    hf1_warm_btn: "Download HFC now",
+    hf1_line_hfc: "EZ's voice: HFC — free, on this device",
+    hf1_line_loading: "HFC is still downloading — a backup voice spoke",
+    hf1_line_down: "HFC unavailable — a backup voice spoke",
+    hf1_line_enonly: "HFC speaks English only — the backup voice spoke",
+    hf1_chain_t: "EZ's voice order (HFC first)",
+    hf1_leg1: "1 · HFC — on this device, free",
+    hf1_leg2: "2 · ElevenLabs — your saved voice (backup)",
+    hf1_leg3: "3 · Device voice — last resort" },
+  es: { hf1_row_d: "Femenina americana suave · GRATIS · corre en este dispositivo · Inglés",
+    hf1_el_note: "HFC es la voz de EZ ahora. Las voces de ElevenLabs de abajo son la vía de respaldo — tu elección allí sigue aplicando cuando ellas hablan.",
+    hf1_state_t: "Voz HFC (en este dispositivo)",
+    hf1_state_ready: "Lista — descargada y guardada en este dispositivo",
+    hf1_state_loading: "Descargando su voz… (63 MB, una sola vez)",
+    hf1_state_loading_p: "Descargando su voz… {p}% (63 MB, una sola vez)",
+    hf1_state_idle: "Aún no descargada (63 MB, una sola vez)",
+    hf1_state_down: "No disponible ahora — hablará la voz de respaldo",
+    hf1_warm_btn: "Descargar HFC ahora",
+    hf1_line_hfc: "La voz de EZ: HFC — gratis, en este dispositivo",
+    hf1_line_loading: "HFC aún se está descargando — habló una voz de respaldo",
+    hf1_line_down: "HFC no disponible — habló una voz de respaldo",
+    hf1_line_enonly: "HFC solo habla inglés — habló la voz de respaldo",
+    hf1_chain_t: "El orden de voz de EZ (HFC primero)",
+    hf1_leg1: "1 · HFC — en este dispositivo, gratis",
+    hf1_leg2: "2 · ElevenLabs — tu voz guardada (respaldo)",
+    hf1_leg3: "3 · Voz del dispositivo — último recurso" },
+  pt: { hf1_row_d: "Feminina americana suave · GRÁTIS · roda neste aparelho · Inglês",
+    hf1_el_note: "A HFC é a voz do EZ agora. As vozes da ElevenLabs abaixo são a via de reserva — sua escolha lá continua valendo quando elas falam.",
+    hf1_state_t: "Voz HFC (neste aparelho)",
+    hf1_state_ready: "Pronta — baixada e guardada neste aparelho",
+    hf1_state_loading: "Baixando a voz dela… (63 MB, uma única vez)",
+    hf1_state_loading_p: "Baixando a voz dela… {p}% (63 MB, uma única vez)",
+    hf1_state_idle: "Ainda não baixada (63 MB, uma única vez)",
+    hf1_state_down: "Indisponível agora — a voz de reserva vai falar",
+    hf1_warm_btn: "Baixar a HFC agora",
+    hf1_line_hfc: "A voz do EZ: HFC — grátis, neste aparelho",
+    hf1_line_loading: "A HFC ainda está baixando — uma voz de reserva falou",
+    hf1_line_down: "HFC indisponível — uma voz de reserva falou",
+    hf1_line_enonly: "A HFC só fala inglês — a voz de reserva falou",
+    hf1_chain_t: "A ordem de voz do EZ (HFC primeiro)",
+    hf1_leg1: "1 · HFC — neste aparelho, grátis",
+    hf1_leg2: "2 · ElevenLabs — sua voz salva (reserva)",
+    hf1_leg3: "3 · Voz do aparelho — último recurso" },
+};
+for (const L of Object.keys(I18N_HF1)) { if (I18N[L]) Object.assign(I18N[L], I18N_HF1[L]); }
+
+const HF1_VOICE_ID = "en_US-hfc_female-medium";
+const HF1_LIB_URL = "https://cdn.jsdelivr.net/npm/@mintplex-labs/piper-tts-web@1.0.5/dist/piper-tts-web.js";
+const HF1_PICK_KEY = "ad_hf1_pick"; /* "hfc" (default) | "el" */
+let hf1State = "idle"; /* idle | loading | ready | down */
+let hf1Session = null;
+let hf1DlPct = -1;
+let hf1DownUntil = 0;
+let hf1LibPromise = null;
+let hf1AudioEl = null;
+
+function hf1GetPick() {
+  try { return localStorage.getItem(HF1_PICK_KEY) === "el" ? "el" : "hfc"; } catch { return "hfc"; }
+}
+function hf1SetPick(p) {
+  try { localStorage.setItem(HF1_PICK_KEY, p === "el" ? "el" : "hfc"); } catch { /* private mode */ }
+  renderElVoices();
+  if (p !== "el") hf1Warmup();
+}
+/* Picking an ElevenLabs voice on the shelf moves the top lane back
+   to ElevenLabs — HFC stays one tap away on her own row. */
+const _hf1ElSetActive = elSetActive;
+elSetActive = function (voiceId) {
+  try { localStorage.setItem(HF1_PICK_KEY, "el"); } catch { /* private mode */ }
+  _hf1ElSetActive(voiceId);
+};
+
+function hf1StateText() {
+  if (hf1State === "ready") return t("hf1_state_ready");
+  if (hf1State === "loading") return hf1DlPct >= 0 ? t("hf1_state_loading_p").replace("{p}", String(hf1DlPct)) : t("hf1_state_loading");
+  if (hf1State === "down") return t("hf1_state_down");
+  return t("hf1_state_idle");
+}
+function hf1ShelfState() {
+  try {
+    const s = document.getElementById("hf1-state");
+    if (s) s.textContent = hf1StateText();
+    const l = document.getElementById("hf1-leg1-state");
+    if (l) l.textContent = hf1StateText();
+    if (hf1State === "ready") {
+      const b = document.querySelector("[data-hf1warm]");
+      if (b) b.style.display = "none";
+    }
+  } catch { /* status text is a bonus */ }
+}
+
+function hf1LoadLib() {
+  /* Test hook first (the house pattern — cf. kk1's __kokoroEngine):
+     a pre-injected runtime is used as-is; production dynamic-imports
+     the pinned CDN module. */
+  if (typeof window !== "undefined" && window.__hf1PiperLib) return Promise.resolve(window.__hf1PiperLib);
+  if (!hf1LibPromise) {
+    hf1LibPromise = import(HF1_LIB_URL).catch(e => { hf1LibPromise = null; throw e; });
+  }
+  return hf1LibPromise;
+}
+function hf1Warmup() {
+  if (hf1State === "ready" || hf1State === "loading") return Promise.resolve(hf1State === "ready");
+  if (Date.now() < hf1DownUntil) { hf1State = "down"; hf1ShelfState(); return Promise.resolve(false); }
+  hf1State = "loading"; hf1DlPct = -1; hf1ShelfState();
+  return hf1LoadLib()
+    .then(lib => lib.TtsSession.create({
+      voiceId: HF1_VOICE_ID,
+      progress: (p) => { if (p && p.total) { hf1DlPct = Math.max(0, Math.min(100, Math.round(100 * (p.loaded || 0) / p.total))); hf1ShelfState(); } },
+      logger: () => { /* the runtime's logs are not UI */ },
+    }))
+    .then(session => { hf1Session = session; hf1State = "ready"; hf1ShelfState(); return true; })
+    .catch(() => { hf1State = "down"; hf1DownUntil = Date.now() + 60000; hf1ShelfState(); return false; });
+}
+
+/* ----- the Settings shelf: HFC row on top of the ElevenLabs card -- */
+const _hf1RenderElVoices = renderElVoices;
+renderElVoices = function () {
+  _hf1RenderElVoices();
+  try {
+    const m = document.getElementById("el-voices-mount");
+    if (!m) return;
+    const list = m.querySelector(".t40-el-list");
+    if (!list || list.querySelector("[data-hf1row]")) return;
+    const pick = hf1GetPick();
+    const row = document.createElement("div");
+    row.className = "t40-el-row" + (pick === "hfc" ? " is-active" : "");
+    row.setAttribute("data-hf1row", "1");
+    row.innerHTML = `<div class="t40-el-main">
+        <strong>HFC</strong>
+        <span class="meta">${esc(t("hf1_row_d"))}</span>
+        ${pick === "hfc" ? `<span class="badge ok">${t("el_active")}</span>` : `<span class="meta">${t("el_saved")}</span>`}
+      </div>
+      ${pick === "hfc" ? "" : `<button class="btn btn-ghost small" type="button" data-hf1use="1">${t("el_use")}</button>`}`;
+    list.prepend(row);
+    const useBtn = row.querySelector("[data-hf1use]");
+    if (useBtn) useBtn.addEventListener("click", () => hf1SetPick("hfc"));
+    const card = m.querySelector(".t40-el");
+    if (card && !card.querySelector("[data-hf1status]")) {
+      const st = document.createElement("div");
+      st.setAttribute("data-hf1status", "1");
+      st.innerHTML = `<p class="meta" style="margin-top:10px">${esc(t("hf1_state_t"))}: <span id="hf1-state">${esc(hf1StateText())}</span></p>
+        ${hf1State !== "ready" ? `<button class="btn btn-ghost small" type="button" data-hf1warm="1">${esc(t("hf1_warm_btn"))}</button>` : ""}
+        ${pick === "hfc" ? `<p class="hint">${esc(t("hf1_el_note"))}</p>` : ""}`;
+      card.appendChild(st);
+      const wb = st.querySelector("[data-hf1warm]");
+      if (wb) wb.addEventListener("click", () => { hf1DownUntil = 0; if (hf1State === "down") hf1State = "idle"; hf1Warmup(); });
+    }
+    if (pick === "hfc") hf1Warmup();
+  } catch { /* the ElevenLabs shelf stands on its own */ }
+};
+
+/* ----- the speak leg ------------------------------------------------ */
+function hf1Audio() {
+  if (!hf1AudioEl) { try { hf1AudioEl = new Audio(); hf1AudioEl.preload = "auto"; } catch { hf1AudioEl = null; } }
+  return hf1AudioEl;
+}
+function hf1SetLine(kind) {
+  window.__hf1LastLane = kind;
+  try {
+    const el = document.getElementById("ez-voice-line");
+    if (el) el.textContent = t(kind === "hfc" ? "hf1_line_hfc" : kind === "loading" ? "hf1_line_loading" : kind === "enonly" ? "hf1_line_enonly" : "hf1_line_down");
+  } catch { /* the line is a label, not load-bearing */ }
+}
+function hf1SpeakLine(text, after) {
+  /* HFC takes the line ONLY when her engine is already warm — a speak
+     call never blocks on the 63 MB download; it falls through to the
+     next lane for THIS line and the warmup continues in background. */
+  if (hf1State !== "ready" || !hf1Session) {
+    hf1SetLine(hf1State === "down" ? "down" : "loading");
+    hf1Warmup();
+    return false;
+  }
+  const au = hf1Audio();
+  if (!au) { hf1SetLine("down"); return false; }
+  let settled = false;
+  const fail = () => {
+    if (settled) return; settled = true;
+    hf1State = "down"; hf1DownUntil = Date.now() + 60000; hf1ShelfState();
+    hf1SetLine("down");
+    _hf1PrevSpeak(text, after);
+  };
+  ezOrb("speaking");
+  try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch { /* no device speech here */ }
+  let safety = setTimeout(fail, 30000 + text.length * 150);
+  hf1Session.predict(text).then(blob => {
+    if (settled) return;
+    if (!blob || !blob.size) { clearTimeout(safety); fail(); return; }
+    const url = URL.createObjectURL(blob);
+    au.onended = () => {
+      if (settled) return; settled = true; clearTimeout(safety);
+      try { URL.revokeObjectURL(url); } catch { /* already gone */ }
+      ezOrb("idle");
+      if (after) after();
+    };
+    au.onerror = () => { clearTimeout(safety); fail(); };
+    au.onplaying = () => { clearTimeout(safety); safety = setTimeout(fail, 30000 + text.length * 150); hf1SetLine("hfc"); };
+    au.src = url;
+    const pr = au.play();
+    if (pr && pr.catch) pr.catch(() => { clearTimeout(safety); fail(); });
+  }).catch(() => { clearTimeout(safety); fail(); });
+  return true;
+}
+const _hf1PrevSpeak = ezSpeak;
+ezSpeak = function (text, after) {
+  const line = String(text || "");
+  if (!line.trim() || hf1GetPick() !== "hfc") { _hf1PrevSpeak(text, after); return; }
+  const lang = (typeof LANG === "string" ? LANG : "en").toLowerCase().slice(0, 2);
+  if (lang !== "en") { hf1SetLine("enonly"); _hf1PrevSpeak(text, after); return; }
+  if (!hf1SpeakLine(line, after)) _hf1PrevSpeak(line, after);
+};
+
+/* ----- Settings chain card: the current, honest voice order -------- */
+const _hf1Dv1Settings = dv1RenderSettings;
+dv1RenderSettings = function () {
+  _hf1Dv1Settings();
+  try {
+    const m = document.getElementById("dv1-mount");
+    if (!m || m.querySelector(".hf1-chain")) return;
+    m.insertAdjacentHTML("beforeend", `<div class="hf1-chain" style="margin-top:12px">
+      <p class="ba-lbl">${esc(t("hf1_chain_t"))}</p>
+      <p class="meta">${esc(t("hf1_leg1"))} — <span id="hf1-leg1-state">${esc(hf1StateText())}</span></p>
+      <p class="meta">${esc(t("hf1_leg2"))}</p>
+      <p class="meta">${esc(t("hf1_leg3"))}</p>
+    </div>`);
+  } catch { /* the settings panel stands on its own */ }
+};
+
+/* Warm her up in the background shortly after boot (only when she is
+   the picked voice) so the first spoken line is already hers. */
+setTimeout(() => { if (hf1GetPick() === "hfc") hf1Warmup(); }, 4000);
+
+window.hf1GetState = () => hf1State;
+window.hf1GetPick = hf1GetPick;
+window.hf1SetPick = hf1SetPick;
+window.hf1Warmup = hf1Warmup;
+window.HF1_VOICE_ID = HF1_VOICE_ID;
