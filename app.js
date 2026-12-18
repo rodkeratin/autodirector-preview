@@ -8464,7 +8464,7 @@ function ezAnswer(text) {
     else if (/free|fuel|credit|gratis|grátis|combust/.test(s)) ezSpeak(t("ez_a_free"), () => ezListen(ezHeard));
     else if (/next|step|siguiente|próximo|proximo/.test(s)) { ezOrb("pointing"); ezSpeak(t("ez_a_next"), () => ezListen(ezHeard)); }
     else ezSpeak(t("ez_a_def"), () => ezListen(ezHeard));
-  }, 450);
+  }, 0); /* cr2_ F5: the speed audit's artificial 450 ms think-pause is deleted — the answer starts now */
 }
 function ezHeard(txt) {
   if (!ez.awake) return;
@@ -17328,7 +17328,13 @@ ezSpeak = function (text, after) {
     elTtsDownUntil = Date.now() + 60000;
     _ezSpeakT40Prev(text, after);
   };
-  const safety = setTimeout(viaFallback, 12000 + line.length * 60);
+  /* cr2_ F1 FAST-FAIL: while a talk sentence is speaking, cr2_
+     sets window.__cr2TtsRaceMs (1200) and this attempt races that
+     deadline — on deadline the fallback lane speaks the sentence
+     NOW instead of waiting out the historical safety. Outside
+     the talk lane the safety stands exactly as it was. */
+  const raceMs = (typeof window !== "undefined" && window.__cr2TtsRaceMs) || 0;
+  const safety = setTimeout(viaFallback, raceMs > 0 ? raceMs : 12000 + line.length * 60);
   callFn(EL_TTS_FN, { text: line, voice_id: cfg.voiceId, model_id: cfg.model, lang: cfg.lang })
     .then(data => {
       const b64 = data && (data.audio_base64 || data.audio);
@@ -42148,7 +42154,7 @@ function lf1RunDelegate(text, spoken) {
       } catch { reply = lf1T("lf1_status_none"); }
       lf1Bg(lf1T("lf1_bg_done").replace("{x}", reply));
       lf1Line("ez", reply); lf1Speak(reply);
-    }, 500);
+    }, 0); /* cr2_ F5: the speed audit's artificial 500 ms status delay is deleted — the answer starts now */
     return;
   }
   if (job.kind === "time") {
@@ -45846,7 +45852,12 @@ function act1OnText(text, opts, userOnText) {
     act1Audit("class3", 3, full, "");
     return;
   }
-  /* unknown / ambiguous — never fires; today's flow + one line */
+  /* unknown / ambiguous — never fires as a command. cr2_ gets
+     first refusal on a pure unknown: words that are not a
+     command are a CONVERSATION, and the talk lane answers them.
+     If the talk lane declines (a parsed step exists, ambiguous,
+     no session, wrong surface), today's flow + one line stands. */
+  if (typeof cr2TalkHook === "function" && cr2TalkHook(full, c, opts)) { act1Audit("talk", c.cls, full, ""); return; }
   if (c.plan && c.plan.items.length) act1ShowPlan(c, opts);
   if (hint) hint.textContent = t("act1_unsure");
   act1Audit("unsure", c.cls, full, "");
@@ -46591,3 +46602,510 @@ ezListen = function (opts) {
   cr1TryStream(opts);
 };
 window.ezListen = ezListen;
+
+/* =====================================================================
+   cr2_ — ROD TALKS BACK (Rodrigo's order, 2026-12-18 16:27 EST:
+   "do the rest, free, fast — this machine is going to fly… a jet").
+   TEST COPY ONLY, on top of cr1_.
+
+   THE JET PACKAGE, four parts:
+
+   1. THE TALK LANE — a Watch-bar take that act1_ classifies as
+      NOT a command (cls "unknown": a question, a chat line) no
+      longer dies on the "I'm not sure what to open" line. The
+      words route to the ez-talk edge function, which streams a
+      spoken-style answer from ONE fast brain (Groq streaming;
+      DeepSeek failover lives inside the function) with the Brain
+      Pack micro-pack as its system prefix. The two-model ez-chat
+      chain is never touched by this lane. The same lane answers
+      behind the orb's ask path (the ezAnswer wrap below): the
+      canned status answers keep their exact keyword triggers;
+      everything else talks — and any talk failure falls back to
+      the original canned answer, so the orb is never left mute.
+      (Live Face keeps its own delegate chain — lf1RunDelegate is
+      a different seam with two wraps of its own; it is NOT wired
+      here, deliberately.)
+
+   2. SENTENCE-CHUNK SPEAK (F2) + F1 FAST-FAIL + F3 WARM HFC —
+      as SSE tokens arrive, sentences are cut at their boundaries
+      and sentence 1 starts speaking as soon as it exists; the
+      rest queue in order (the icu10Listen splitter's pattern,
+      streaming edition). While a talk sentence speaks, the ez-tts
+      leg races a 1,200 ms deadline (window.__cr2TtsRaceMs, read
+      by theater40's wrapper): on deadline the next lane (HFC
+      warm → device) speaks that sentence NOW — a hung Bella can
+      never hold a conversation hostage. hf1Warmup() fires when a
+      talk session starts (mic tap on the command bar, and again
+      at cr2Talk), not only at boot/Settings.
+
+   3. SPECULATION (shadow-first) — on the cr1_ Deepgram lane,
+      when an interim transcript holds stable across a pause
+      (≥600 ms unchanged), the talk lane pre-drafts the answer in
+      the background and LOGS it (window.__cr2.spec) WITHOUT
+      speaking or painting anything. When the final transcript
+      lands and matches the speculated input, the pre-draft is
+      used — spoken from its first sentence, zero brain wait.
+      If he kept talking or the words differ, the draft is
+      discarded silently. Speculation never fires while an
+      answer is already talking, and only once per distinct
+      stable text (Groq's free tier is spent on answers, not
+      on echoes).
+
+   4. BARGE-IN (honest scope: tap-to-interrupt, NOT full-duplex)
+      — starting a new mic take on the command bar, or tapping
+      the "Rod is talking" indicator, cancels the current speech
+      immediately through the speak chain's own mouths (device
+      synthesis cancel + the Bella element + the HFC element).
+      On this surface the mic opens only once Rod is silent;
+      nothing here claims the phone hears him mid-sentence.
+
+   LANE TRUTH: the talk box stamps which brain answered —
+   Groq or DeepSeek — from the stream's own meta/done events,
+   never from a guess.
+   ================================================================ */
+const CR2_TTS_RACE_MS = 1200;   /* F1: the ez-tts deadline while a talk sentence speaks */
+const CR2_SPEC_STABLE_MS = 600; /* speculation: interim unchanged this long = a pause */
+
+const I18N_CR2 = {
+  en: {
+    cr2_thinking: "Thinking…",
+    cr2_brain: "Brain: {x}",
+    cr2_nokey: "I can't chat yet — no brain key is saved. Save a Groq or DeepSeek key in Settings and I'll talk.",
+    cr2_failed: "The brain lane hiccuped — say that again and I'll try once more.",
+    cr2_talking: "Rod is talking — tap to stop him",
+  },
+  es: {
+    cr2_thinking: "Pensando…",
+    cr2_brain: "Cerebro: {x}",
+    cr2_nokey: "Todavía no puedo conversar — no hay clave de cerebro guardada. Guarda una clave de Groq o DeepSeek en Ajustes y hablamos.",
+    cr2_failed: "La vía del cerebro falló — dilo otra vez y lo intento de nuevo.",
+    cr2_talking: "Rod está hablando — toca para detenerlo",
+  },
+  pt: {
+    cr2_thinking: "Pensando…",
+    cr2_brain: "Cérebro: {x}",
+    cr2_nokey: "Ainda não posso conversar — nenhuma chave de cérebro salva. Salve uma chave do Groq ou DeepSeek em Ajustes e a gente conversa.",
+    cr2_failed: "A via do cérebro falhou — diga de novo que eu tento outra vez.",
+    cr2_talking: "O Rod está falando — toque para parar",
+  },
+};
+for (const L of Object.keys(I18N_CR2)) { if (I18N[L]) Object.assign(I18N[L], I18N_CR2[L]); }
+
+const cr2State = {
+  gen: 0,                 /* session id — bumped by every start and every cancel */
+  talking: false,         /* a talk session is live (streaming or speaking) */
+  speaking: false,        /* the indicator's truth: a sentence is in a mouth */
+  speakBusy: false,       /* the queue is inside an ezSpeak call */
+  queue: [],              /* sentences waiting for the mouth, in order */
+  streamDone: false,      /* the SSE stream (or the spec draft) finished */
+  spokenCount: 0,         /* sentences fully spoken this session */
+  abort: null,            /* the live fetch's AbortController */
+  opts: null,             /* the live session's { surface, hint, onDone, onFail } */
+  raceMs: CR2_TTS_RACE_MS,        /* tests may shrink it */
+  specStableMs: CR2_SPEC_STABLE_MS, /* tests may shrink it */
+  specInFlight: false,
+  specFailText: "",       /* a text whose speculation failed — not retried */
+  lastSeg: "",            /* the speculation watcher's last seen segment */
+  lastSegAt: 0,
+  specLog: [],            /* every speculation, capped — the shadow log */
+  specUsed: null,         /* { input, brain, at } when a pre-draft was used */
+};
+window.__cr2 = { state: cr2State, spec: null, talk: null, cancel: null, hook: null };
+
+function cr2Norm(s) {
+  return String(s || "").toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
+}
+function cr2BrainLabel(brain) { return brain === "deepseek" ? "DeepSeek" : "Groq"; }
+
+/* ----- the talk box on the command card ----------------------- */
+function cr2Box() { return document.getElementById("cr2-talk"); }
+function cr2MountTalk() {
+  const card = document.getElementById("wt4-cmd");
+  if (!card || card.querySelector("#cr2-talk")) return;
+  const box = document.createElement("div");
+  box.className = "cr2-talk";
+  box.id = "cr2-talk";
+  box.hidden = true;
+  box.innerHTML = `
+    <p class="cr2-brain meta" id="cr2-brain"></p>
+    <p class="cr2-answer" id="cr2-answer"></p>
+    <button class="btn btn-ghost small cr2-stopbtn" type="button" id="cr2-stop" hidden>${esc(t("cr2_talking"))}</button>`;
+  const plan = document.getElementById("wt4-plan");
+  if (plan) plan.insertAdjacentElement("afterend", box); else card.appendChild(box);
+  const stop = box.querySelector("#cr2-stop");
+  /* BARGE-IN, second door: tapping the speaking indicator
+     cancels the current speech immediately (see cr2CancelSpeech) */
+  if (stop) stop.addEventListener("click", () => { try { cr2CancelSpeech(); } catch { /* the tap stands */ } });
+}
+const _cr2MountCmd = wt4MountCmd;
+wt4MountCmd = function () {
+  _cr2MountCmd();
+  try { cr2MountTalk(); } catch { /* the bar stands on its own */ }
+};
+window.wt4MountCmd = wt4MountCmd;
+
+function cr2ShowBox() { const b = cr2Box(); if (b) b.hidden = false; }
+function cr2SetBrain(label) {
+  const el = document.getElementById("cr2-brain");
+  if (el) el.textContent = label ? t("cr2_brain").replace("{x}", label) : "";
+}
+function cr2SetAnswer(text) {
+  const el = document.getElementById("cr2-answer");
+  if (el) el.textContent = text || "";
+}
+function cr2SetSpeaking(on) {
+  cr2State.speaking = !!on;
+  const btn = document.getElementById("cr2-stop");
+  if (btn) btn.hidden = !on;
+}
+
+/* ----- the streaming sentence cutter (F2) ----------------------
+   The icu10Listen splitter's pattern, streaming edition: cut at
+   a sentence boundary as soon as one exists in the buffer, so
+   sentence 1 reaches the mouth while the brain is still writing
+   sentence 2. A buffer that grows past ~240 chars without a
+   boundary is soft-cut at a word edge — a spoken line never
+   waits for a period that isn't coming. */
+function cr2CutSentences(buf, flush) {
+  const out = [];
+  let rest = String(buf || "");
+  for (;;) {
+    const m = rest.match(/[.!?…]+["'”’)\]]*\s/);
+    if (m) {
+      const end = m.index + m[0].length;
+      const sent = rest.slice(0, end).trim();
+      if (sent) out.push(sent);
+      rest = rest.slice(end);
+      continue;
+    }
+    if (rest.length >= 240) {
+      let cut = rest.lastIndexOf(" ", 240);
+      if (cut < 80) cut = 240;
+      const sent = rest.slice(0, cut).trim();
+      if (sent) out.push(sent);
+      rest = rest.slice(cut).replace(/^\s+/, "");
+      continue;
+    }
+    break;
+  }
+  if (flush) {
+    const s = rest.trim();
+    if (s) out.push(s);
+    rest = "";
+  }
+  return { sentences: out, rest };
+}
+
+/* ----- the mouth queue ------------------------------------------
+   One sentence in the mouth at a time, in order. While a talk
+   sentence speaks, window.__cr2TtsRaceMs arms theater40's F1
+   race; it disarms when the queue drains, so no other speak in
+   the app ever inherits the talk lane's deadline. */
+function cr2Enqueue(gen, sentence) {
+  if (gen !== cr2State.gen || !sentence) return;
+  cr2State.queue.push(sentence);
+  cr2Pump(gen);
+}
+function cr2Pump(gen) {
+  if (gen !== cr2State.gen || cr2State.speakBusy) return;
+  const next = cr2State.queue.shift();
+  if (!next) {
+    window.__cr2TtsRaceMs = 0;
+    cr2SetSpeaking(false);
+    cr2MaybeFinish(gen);
+    return;
+  }
+  cr2State.speakBusy = true;
+  cr2SetSpeaking(true);
+  window.__cr2TtsRaceMs = cr2State.raceMs;
+  try {
+    ezSpeak(next, () => {
+      if (gen !== cr2State.gen) return;
+      cr2State.speakBusy = false;
+      cr2State.spokenCount++;
+      cr2Pump(gen);
+    });
+  } catch { cr2State.speakBusy = false; cr2Pump(gen); }
+}
+function cr2MaybeFinish(gen) {
+  if (gen !== cr2State.gen) return;
+  if (!cr2State.streamDone || cr2State.speakBusy || cr2State.queue.length) return;
+  cr2State.talking = false;
+  const opts = cr2State.opts;
+  cr2State.opts = null;
+  if (opts && opts.onDone) { try { opts.onDone(); } catch { /* the session ended either way */ } }
+}
+
+/* ----- BARGE-IN: the cancel -------------------------------------
+   Tap-to-interrupt, honestly labeled: this is NOT full-duplex.
+   Every mouth the speak chain owns closes NOW — the device
+   synthesis cancels, the Bella element pauses, the HFC element
+   pauses — the fetch aborts, the queue dies, the generation
+   bumps so any late callback from the old session is a no-op. */
+function cr2CancelSpeech() {
+  cr2State.gen++;
+  if (cr2State.abort) { try { cr2State.abort.abort(); } catch { /* already gone */ } cr2State.abort = null; }
+  cr2State.queue = [];
+  cr2State.speakBusy = false;
+  cr2State.talking = false;
+  cr2State.streamDone = false;
+  cr2State.spokenCount = 0;
+  cr2State.opts = null;
+  window.__cr2TtsRaceMs = 0;
+  try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch { /* no device speech here */ }
+  try { const au = (typeof ezElAudio === "function") ? ezElAudio() : null; if (au) au.pause(); } catch { /* no Bella element */ }
+  try { const hau = (typeof hf1Audio === "function") ? hf1Audio() : null; if (hau) hau.pause(); } catch { /* no HFC element */ }
+  cr2SetSpeaking(false);
+  try { ezOrb("idle"); } catch { /* the orb is a bonus */ }
+}
+
+/* ----- the SSE client: one call to ez-talk ----------------------
+   Mirrors cr1FetchToken's endpoint + headers. Events: meta
+   (brain stamp), token (answer text), done. A non-OK response
+   throws with the function's own CODE (no_brain_key / …). */
+async function cr2FetchTalk(text, handlers, signal) {
+  const s = (typeof session === "function") ? session() : null;
+  const res = await fetch(`${CONFIG.SUPABASE_URL}/functions/v1/ez-talk`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "apikey": CONFIG.SUPABASE_ANON_KEY,
+      ...(s ? { "Authorization": `Bearer ${s.access_token}` } : {}),
+    },
+    body: JSON.stringify({ text, lang: (typeof LANG !== "undefined" ? LANG : "en") }),
+    signal,
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    const err = new Error(data.error || ("HTTP " + res.status));
+    err.code = data.code || ("http_" + res.status);
+    err.status = res.status;
+    throw err;
+  }
+  if (!res.body || !res.body.getReader) {
+    const err = new Error("the talk lane answered without a stream");
+    err.code = "no_stream";
+    throw err;
+  }
+  const reader = res.body.getReader();
+  const dec = new TextDecoder();
+  let buf = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true });
+    let idx;
+    while ((idx = buf.indexOf("\n\n")) >= 0) {
+      const raw = buf.slice(0, idx);
+      buf = buf.slice(idx + 2);
+      const line = raw.split("\n").find(l => l.startsWith("data:"));
+      if (!line) continue;
+      let ev;
+      try { ev = JSON.parse(line.slice(5).trim()); } catch { continue; }
+      if (ev.type === "meta") { if (handlers.onMeta) handlers.onMeta(ev); }
+      else if (ev.type === "token") { if (handlers.onToken) handlers.onToken(String(ev.text || "")); }
+      else if (ev.type === "done") { if (handlers.onDoneMeta) handlers.onDoneMeta(ev); }
+      else if (ev.type === "error") {
+        const err = new Error(ev.error || "the brain stream broke");
+        err.code = ev.code || "stream_error";
+        throw err;
+      }
+    }
+  }
+}
+
+/* ----- the talk session ------------------------------------------
+   opts: { surface: "watch"|"orb", hint, onDone, onFail }.
+   A speculation whose input matches is consumed first — the
+   pre-draft is spoken from its first sentence with no brain
+   wait. Any other held speculation is discarded silently the
+   moment a different final lands. */
+function cr2Talk(text, opts) {
+  opts = opts || {};
+  cr2CancelSpeech();            /* a new question retires the old answer */
+  const gen = cr2State.gen;     /* the cancel bumped it — this session owns it */
+  cr2State.talking = true;
+  cr2State.opts = opts;
+  try { hf1Warmup(); } catch { /* F3: warm her at session start; never block on it */ }
+  const hint = opts.hint || null;
+  if (opts.surface !== "orb") {
+    cr2ShowBox();
+    cr2SetAnswer("");
+    cr2SetBrain("");
+    if (hint) hint.textContent = t("cr2_thinking");
+  }
+
+  const spec = window.__cr2.spec;
+  if (spec && spec.done && spec.answer && cr2Norm(spec.input) === cr2Norm(text)) {
+    window.__cr2.spec = null;
+    cr2State.specUsed = { input: spec.input, brain: spec.brain, at: Date.now() };
+    cr2SetBrain(cr2BrainLabel(spec.brain));
+    if (opts.surface !== "orb") cr2SetAnswer(spec.answer);
+    const cut = cr2CutSentences(spec.answer, true);
+    for (const s of cut.sentences) cr2Enqueue(gen, s);
+    cr2State.streamDone = true;
+    cr2MaybeFinish(gen);
+    return Promise.resolve({ brain: spec.brain, spec: true });
+  }
+  if (spec) window.__cr2.spec = null; /* a different final — the draft is discarded silently */
+
+  const ac = ("AbortController" in window) ? new AbortController() : null;
+  cr2State.abort = ac;
+  let buf = "";
+  let painted = "";
+  return cr2FetchTalk(text, {
+    onMeta: (ev) => { if (gen === cr2State.gen) cr2SetBrain(cr2BrainLabel(ev.brain)); },
+    onToken: (tok) => {
+      if (gen !== cr2State.gen) return;
+      buf += tok;
+      painted += tok;
+      if (opts.surface !== "orb") cr2SetAnswer(painted);
+      const cut = cr2CutSentences(buf, false);
+      buf = cut.rest;
+      for (const s of cut.sentences) cr2Enqueue(gen, s);
+    },
+  }, ac ? ac.signal : undefined).then(() => {
+    if (gen !== cr2State.gen) return;
+    const cut = cr2CutSentences(buf, true);
+    for (const s of cut.sentences) cr2Enqueue(gen, s);
+    cr2State.streamDone = true;
+    cr2MaybeFinish(gen);
+  }).catch((e) => {
+    if (gen !== cr2State.gen) return;
+    if (e && e.name === "AbortError") return; /* a cancel already reset the session */
+    cr2State.streamDone = true;
+    const nothingHeard = !cr2State.spokenCount && !painted;
+    if (nothingHeard) {
+      if (opts.surface !== "orb" && hint) {
+        hint.textContent = t(e && e.code === "no_brain_key" ? "cr2_nokey" : "cr2_failed");
+      }
+      if (opts.onFail) { try { opts.onFail(e); } catch { /* the fallback stands on its own */ } }
+    }
+    cr2MaybeFinish(gen);
+  });
+}
+
+/* ----- the act1 seam: first refusal on a pure unknown ------------
+   Called from act1OnText's unknown/ambiguous tail (one guarded
+   line there). Takes the words ONLY when: the class is a pure
+   "unknown" (ambiguous keeps the plan flow — a name collision is
+   command-shaped), the plan parser understood NOTHING
+   actionable in them (the wt1 core stamps a shell plan on any
+   text; a take whose every plan item is "bad" is a conversation,
+   while one good parsed step — "open the pod bay doors" — is a
+   command that missed, and keeps the plan flow), the take
+   belongs to the Watch command bar, its input is still on the
+   page, and Rod is signed in (ez-talk verifies the JWT — signed
+   out, the old line stands). Returns true = the talk lane owns
+   these words. */
+function cr2TalkHook(full, c, opts) {
+  try {
+    if (!c || c.cls !== "unknown") return false;
+    if (c.plan && c.plan.items && c.plan.items.some(it => !it.bad)) return false;
+    if (!opts || !opts.input || opts.input.id !== "wt4-input") return false;
+    if (opts.input.isConnected === false) return false;
+    const s = (typeof session === "function") ? session() : null;
+    if (!s || !s.access_token) return false;
+    cr2Talk(full, { surface: "watch", hint: opts.hint || null });
+    return true;
+  } catch { return false; }
+}
+
+/* ----- SPECULATION (shadow-first) ---------------------------------
+   The watcher rides cr1_'s own state: while a streaming take is
+   live, the segment-in-progress is finals-since-delivery +
+   interim. When that text holds stable for specStableMs, ONE
+   background ez-talk draft is made and logged — never spoken,
+   never painted. The draft is spent only if the delivered
+   final matches it (see cr2Talk). */
+function cr2Speculate(seg) {
+  cr2State.specInFlight = true;
+  const ac = ("AbortController" in window) ? new AbortController() : null;
+  if (ac) setTimeout(() => { try { ac.abort(); } catch { /* spent either way */ } }, 25000);
+  let answer = "";
+  let brain = "";
+  cr2FetchTalk(seg, {
+    onMeta: (ev) => { brain = ev.brain || brain; },
+    onToken: (tok) => { answer += tok; },
+    onDoneMeta: (ev) => { brain = ev.brain || brain; },
+  }, ac ? ac.signal : undefined).then(() => {
+    cr2State.specInFlight = false;
+    if (!answer.trim()) { cr2State.specFailText = seg; return; }
+    window.__cr2.spec = { input: seg, answer: answer.trim(), brain: brain || "groq", done: true, at: Date.now() };
+    cr2State.specLog.push({ input: seg, brain: brain || "groq", chars: answer.length, at: Date.now() });
+    if (cr2State.specLog.length > 10) cr2State.specLog.shift();
+  }).catch(() => {
+    cr2State.specInFlight = false;
+    cr2State.specFailText = seg; /* a failed draft is not retried for the same words */
+  });
+}
+setInterval(() => {
+  try {
+    if (typeof cr1State === "undefined" || typeof ear1State === "undefined") return;
+    if (!cr1State.open || ear1State.mode !== "recording") { cr2State.lastSeg = ""; return; }
+    if (cr2State.talking || cr2State.specInFlight) return;
+    const seg = (((cr1State.finalText || "").slice(cr1State.deliveredLen || 0)) + " " + (cr1State.interim || ""))
+      .trim().replace(/\s+/g, " ");
+    if (seg !== cr2State.lastSeg) { cr2State.lastSeg = seg; cr2State.lastSegAt = Date.now(); return; }
+    if (!seg || seg.length < 8) return;
+    if (Date.now() - cr2State.lastSegAt < cr2State.specStableMs) return;
+    if (window.__cr2.spec && window.__cr2.spec.input === seg) return;
+    if (cr2State.specFailText === seg) return;
+    cr2Speculate(seg);
+  } catch { /* the watcher never breaks the ear */ }
+}, 150);
+
+/* ----- BARGE-IN, first door + F3 ----------------------------------
+   A new take on the command bar silences Rod mid-answer BEFORE
+   the ear opens (tap-to-interrupt), and the talk session warms
+   HFC at its start. Every other caller keeps the chain exactly
+   as it was. */
+const __cr2Listen = ezListen;
+ezListen = function (opts) {
+  if (opts && typeof opts === "object" && opts.input && opts.input.id === "wt4-input") {
+    try { if (cr2State.talking || cr2State.speaking) cr2CancelSpeech(); } catch { /* the take stands */ }
+    try { hf1Warmup(); } catch { /* F3: session-start warm; never block the take on it */ }
+  }
+  return __cr2Listen(opts);
+};
+window.ezListen = ezListen;
+
+/* ----- the orb seam: ezAnswer --------------------------------------
+   ezAnswer is the orb's single ask door (ezHeard falls through
+   to it). Its canned keyword lanes keep their EXACT triggers —
+   copied verbatim below — and answer locally as they always
+   have. Everything else is a conversation now: the talk lane
+   streams and speaks it; the ear re-opens when Rod finishes.
+   Any talk failure hands the words back to the original
+   ezAnswer, so the orb's worst case is yesterday's behavior. */
+const CR2_CANNED = [
+  /qc|check|quality|calidad|qualidade/,
+  /free|fuel|credit|gratis|grátis|combust/,
+  /next|step|siguiente|próximo|proximo/,
+];
+const _cr2EzAnswer = ezAnswer;
+ezAnswer = function (text) {
+  const raw = String(text || "");
+  const s = raw.toLowerCase();
+  let signedIn = false;
+  try { const ss = session(); signedIn = !!(ss && ss.access_token); } catch { signedIn = false; }
+  if (!signedIn || CR2_CANNED.some(re => re.test(s))) { _cr2EzAnswer(text); return; }
+  try { ezOrb("thinking"); } catch { /* the orb is a bonus */ }
+  cr2Talk(raw, {
+    surface: "orb",
+    onDone: () => { if (typeof ez !== "undefined" && ez.awake) { try { ezListen(ezHeard); } catch { /* the ear re-opens by its own laws */ } } },
+    onFail: () => { _cr2EzAnswer(text); },
+  });
+};
+
+/* closing the Watch retires any live talk with it */
+const _cr2CloseWatch = wt1CloseWatch;
+wt1CloseWatch = function () {
+  try { cr2CancelSpeech(); } catch { /* the close stands */ }
+  _cr2CloseWatch();
+};
+window.wt1CloseWatch = wt1CloseWatch;
+
+window.__cr2.talk = cr2Talk;
+window.__cr2.cancel = cr2CancelSpeech;
+window.__cr2.hook = cr2TalkHook;

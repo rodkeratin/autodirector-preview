@@ -2967,3 +2967,14 @@ body.av2-face #ez-fab.parked-l .hm1-tip, body.av2-face #ez-fab.parked-r .hm1-tip
    Groq / the auto line before the first take) */
 .cr1-chip{margin:8px 0 0;padding:5px 10px;display:inline-block;border:1px solid var(--border);border-radius:999px;font-size:12px;line-height:1.35;color:var(--muted,#8a8f98);background:var(--surface)}
 .cr1-chip[data-lane="stream"]{color:var(--cyan,#35c4ff);border-color:var(--cyan,#35c4ff)}
+
+/* ===== cr2_ — ROD TALKS BACK: the talk box on the command card.
+   The answer streams in as text under the plan area; the brain
+   stamp is a quiet meta line; the stop button is the barge-in
+   door (tap-to-interrupt) and shows only while Rod is talking. */
+.cr2-talk { margin-top: 10px; }
+.cr2-talk[hidden] { display: none; }
+.cr2-brain { margin: 0 0 4px; }
+.cr2-answer { margin: 0; font-size: 16px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: break-word; }
+.cr2-stopbtn { margin-top: 8px; min-height: 44px; }
+.cr2-stopbtn[hidden] { display: none; }
