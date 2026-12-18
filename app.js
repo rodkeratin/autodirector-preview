@@ -42178,6 +42178,11 @@ function lf1Delegate(text) {
   return null;
 }
 function lf1RunDelegate(text, spoken) {
+  /* rb1_ (2026-12-18): a pure clock/date ask gets the REAL
+     time/date here, ahead of the delegate's own lanes — one
+     clock law on every talk surface (see rb1ClockAsk). */
+  const rb1Line = (typeof rb1ClockAsk === "function") ? rb1ClockAsk(text) : null;
+  if (rb1Line) { lf1Line("ez", rb1Line); lf1Speak(rb1Line); return; }
   const job = lf1Delegate(text);
   if (!job) { lf1Speak(lf1T("lf1_heard") + ": " + spoken + ". " + lf1T("lf1_default_reply")); return; }
   if (job.kind === "status") {
@@ -47130,6 +47135,17 @@ const CR2_CANNED = [
 ];
 const _cr2EzAnswer = ezAnswer;
 ezAnswer = function (text) {
+  /* rb1_ (2026-12-18): a pure clock/date ask is answered HERE,
+     from the real clock, before the canned lanes and before the
+     brain — the real time IS the real answer (see rb1ClockAsk
+     in the rb1_ block). Works signed out too: the clock needs
+     no key. */
+  const rb1Line = (typeof rb1ClockAsk === "function") ? rb1ClockAsk(text) : null;
+  if (rb1Line) {
+    try { ezOrb("happy"); } catch { /* the orb is a bonus */ }
+    ezSpeak(rb1Line, () => { try { ezListen(ezHeard); } catch { /* the ear re-opens by its own laws */ } });
+    return;
+  }
   const raw = String(text || "");
   const s = raw.toLowerCase();
   let signedIn = false;
@@ -47646,771 +47662,1050 @@ lf1StartSession = async function () {
 };
 window.lf1StartSession = lf1StartSession;
 
-/* =====================================================================
-   rod5_ — ONE ROD: BIG ROD IS THE ONLY COMPANION AND THE TALK SURFACE
-   (Rodrigo's order, 2026-12-18 17:49 EST: "Just leave the big one…
-   do the same thing the little one does — you click on it, say hi
-   Rod, and then I ask all my questions. I want to see his mouth
-   moving… him talking to me… dance, move, turn into a car — whatever
-   motion I tell him to do he needs to do it, based on what he can do.
-   Forget about the little one. When I want to put him to the side I
-   put him to the side; when I tell him to sleep he sleeps; tell him
-   to leave, he leaves. The voice command is not working at all.
-   Fix it."). TEST COPY ONLY, on top of rod4_. $0.
+/* ================================================================
+   sec1_ — PERSONAL FACE BIOMETRIC GATES (Rodrigo's order,
+   2026-12-18 18:23 EST: "Private should have only opened [with]
+   Face ID, and the commands inside of private — only my voice
+   command, my high pitch, nobody can ask anything inside of
+   Personal. My personal file — nobody. Only my voice
+   recognition. Face recognition to get in. And when you're in,
+   wanna ask something to robot, only my voice he can listen,
+   obeys nobody else. Body on public it's okay.")
+   TEST COPY ONLY, on top of vc1_. TWO GATES, both living INSIDE
+   the Personal Face (tf1_); the Store Face's behavior is
+   byte-untouched — the public body stays exactly as open as it
+   was ("body on public it's okay").
 
-   1. THE LITTLE ROD DIES. #ez-fab never renders again — in any
-      state (parked / awake / gone), on any screen. The death is a
-      body class (rod5-one) + a display:none !important rule + an
-      inline !important re-asserted by an observer, so no state
-      machine underneath (av2 gone/return, ezWake/ezSleep, the park
-      ghost) can ever paint him again. His satellites retire with
-      him: the action chips (#ez-actions), his stage (#ez-stage)
-      and his long-press menu (#ez-menu) — all were anchored to the
-      fab. The round center button keeps Rod's face: it is a
-      button, not a robot, and it is the door that brings Big Rod
-      back. rod3_'s hide-while-open rule for the fab is moot now
-      (he is hidden ALWAYS); its lf1-face / cmd-face / qk-ez rules
-      still stand untouched.
+   GATE 1 — FACE ID ENTRY. Personal unlock gains a Face ID door
+   (WebAuthn platform authenticator: navigator.credentials with
+   authenticatorAttachment "platform", userVerification
+   "required"). Enrollment is offered inside the open Personal
+   Face ("Turn on Face ID") after a PIN unlock. What is stored:
+   the credential ID + the credential's PUBLIC key — ON-DEVICE
+   ONLY (localStorage ad_sec1_cred). The private key never
+   leaves the phone's secure hardware; EZBot never sees it.
+   Unlock: credentials.get() for the stored credential ID, then
+   the assertion signature is verified against the stored public
+   key with SubtleCrypto (ECDSA P-256 / SHA-256, DER→raw) where
+   the stored key format allows; if no usable key was stored
+   (older browser without getPublicKey), a successful assertion
+   for the stored credential ID — with platform user
+   verification performed — is the floor, exactly as specified.
+   If WebAuthn is missing or fails (in-app webviews cannot do
+   Face ID), the honest line says so and THE PIN ALWAYS REMAINS:
+   this door can never lock Rodrigo out of his own face.
 
-   2. TAP BIG ROD = TALK. Big Rod himself was never wired to
-      listen — that is why "the voice command is not working at
-      all": the ear lived on the little one and on the Watch bar.
-      Now: Big Rod appearing (center tap) starts a talk session ON
-      HIM, and tapping HIM (not dragging — the rod1_ drag keeps its
-      threshold discipline) drives the session: tap while he
-      records = finish the take; tap while he speaks = barge-in
-      (cr2CancelSpeech, the chain's own cancel); tap while dormant
-      = listen again. Listening goes through ONE indirection,
-      rod5Listen():
-        a. vc1_'s SHARED EAR ENTRY — window.ezEarTake, detected
-           at runtime on every call (surface: "bigrod"; its lane
-           law lives inside it: SR only where it works, record-ear
-           fallback inside the same take, takes end on ~900 ms of
-           quiet after real sound). This is THE ear whenever it
-           exists; rod5 never wires SpeechRecognition directly —
-           vc1 owns SR's law, including retiring it after dead
-           takes. (Runtime detection is the law: whichever head
-           serves this layer, ezEarTake wins the moment it
-           exists in it.)
-        b. ONLY when ezEarTake is absent: the shared record-ear
-           stack through the LIVE ezListen binding with the
-           options form — cr1_ (Deepgram streaming lane) over
-           ear1_ (Groq record ear) over ear2_'s silence verdict,
-           the stack the build chat proved works where
-           SpeechRecognition is dead (in-app webviews). Never
-           both lanes at once: ezEarTake's presence is checked
-           first, every take.
-        c. no ear entry anywhere → the honest card ("My ear is
-           being fixed — type to me here") whose button opens the
-           existing Command Rod panel (cmdOpenPanel) — never a
-           dead tap.
-      Takes taken on Big Rod endpoint like the Watch bar's do
-      (act1a's pattern, mirrored for this surface): speech heard +
-      ~900 ms of quiet stops the take through ear1Stop. A take
-      that dies unheard (denied / blocked window) does NOT retry
-      in a loop — Rod goes dormant with a "Tap me to talk" caption
-      instead of spamming mic prompts.
-      Transcripts route through rod5Route: Big Rod life commands
-      and motion commands first (below), a greeting second, then
-      the EXISTING handlers — act1OnText for everything the
-      command stack owns (doors, Mac plans, recipes, spoken-yes
-      confirms), and cr2Talk (the ez-talk lane) called directly
-      for pure conversation, because cr2TalkHook only accepts
-      #wt4-input takes. Nothing about the ear, the brain or
-      ezSpeak is rewritten here; this layer only wires Big Rod
-      into them.
+   GATE 2 — HIS VOICE ONLY, INSIDE PERSONAL. Enrollment (the
+   "My voice only" card inside Personal): he records 3 short
+   takes; a pitch profile (median fundamental frequency +
+   spread) is computed ON-DEVICE by autocorrelation and stored
+   ON-DEVICE ONLY (localStorage ad_sec1_voice). While Personal
+   is open AND a profile exists, every voice take destined for
+   Rod is pitch-checked BEFORE Rod hears a word of it:
+   - the sampler rides ear1State.an — the AnalyserNode that
+     ear1_ record takes AND cr1_ streaming takes already wear.
+     NO second mic stream is ever opened for the gate.
+   - record ear (ear1_): the verdict lands in ear1OnStopped
+     BEFORE the clip is uploaded — a stranger's take is never
+     transcribed, never sent anywhere; Rod simply refuses.
+   - streaming ear (cr1_): deliveries are HELD (cr1Deliver)
+     while the take runs; at the stop (cr1StopTake) the pitch
+     of the whole take is checked from the same sampler, and
+     only then do the held words flow to act1_/the talk lane —
+     or die with the refusal. (Interim words still paint in his
+     own input box while he watches — display only, on his
+     screen; nothing executes and nothing reaches the brain.)
+   - SpeechRecognition takes are NEVER gated-eligible: SR
+     holds no audio the app can check, so while the gate
+     applies, vc1SrDead is forced true and every Rod-bound take
+     rides the record ear, where the audio exists. (vc1_'s own
+     law already retires a dead SR the same way.)
+   - match → the take proceeds EXACTLY as today. Mismatch →
+     nothing executes, nothing is sent to the brain, and Rod
+     refuses out loud, politely, in the app's language:
+     "In Personal, I only take orders from Rodrigo."
+   - a take with too little pitched voice to judge (a grunt, a
+     one-word tap of sound — fewer than SEC1_MIN_FRAMES voiced
+     frames) is UNJUDGED and passes: pitch cannot be read from
+     it, for him or for a stranger, and the gate never blocks
+     on a guess. Full sentences — the thing the gate exists to
+     stop — always carry plenty of pitch.
+   - no enrollment → the gate is OFF and the card invites him
+     to enroll. He is never blocked before he enrolls.
 
-   3. HIS MOUTH MOVES WHILE HE TALKS. Shipped mechanism: a JAW
-      LAYER — a second copy of Rod's own cut-out pixels, masked
-      to a soft ellipse over the mouth/chin band (measured on
-      rod-day-full.png: mouth center ≈ 51% × 12.3% of the frame),
-      which drops a few pixels in speech rhythm while — and only
-      while — speech is actually being produced. The drive is the
-      ezm_ discipline (no WebAudio analyser; the voice path is
-      never rerouted): a speaking union of the ezSpeak wrap below,
-      cr2State.speaking, speechSynthesis.speaking, the persistent
-      ez-tts element (window.tt1AudioEl) and the HFC element
-      (hf1Audio()). Silent = jaw at rest, pixel-identical to the
-      still. Nothing is redrawn; only his own pixels move, only in
-      the mouth band. THE CLIP SLOT: rod5RegisterTalkClip(file)
-      (window.__rod5.registerTalkClip) — when a pre-rendered Rod
-      talking clip exists (LivePortrait/MuseTalk from Rodrigo's
-      filming), registering it makes speech show THAT clip in his
-      frame instead of the jaw layer. No clip is registered in
-      this build, so the jaw layer is what ships.
+   HONEST SCOPE (v1 soft lock): a pitch profile stops OTHER
+   PEOPLE — a different voice, a different pitch. A recording
+   of Rodrigo's own voice played at his phone is the known
+   limit of any pitch check; the documented upgrade is a
+   speaker-embedding model (a voiceprint, not a pitch), which
+   is a bigger on-device build for another day. Face ID is the
+   strong door; the voice gate is the second lock inside it.
 
-   4. ~~MOTION COMMANDS~~ — CUT BY RODRIGO, 2026-12-18 18:40 EST:
-      "Forget about making those moves. No moves no nothing."
-      No motion routing, no motion clips, no refusal speeches:
-      if he asks for a move, the words fall through to the normal
-      talk brain (act1 / ez-talk) like any other sentence.
-
-   5. VOICE LIFE COMMANDS, inside the session (EN/ES/PT):
-      "go to the side / park" → he slides to the nearest edge at
-      68% size, session STAYS live; "come back / wake up" → he
-      returns to his pre-park spot at full size; "sleep / go to
-      sleep" → the session ends, the ear closes (like ezSleep,
-      sleep is silent — waking is a TAP on him, said on his
-      caption, because a sleeping ear cannot hear "wake up");
-      "leave / go away / be gone" (av2's own gone-words included)
-      → a short goodbye, then he exits; the center button brings
-      him back, as always. The × and the center toggle keep their
-      rod4_/rod1_ behavior; closing him ends the session and
-      cancels any speech in flight.
-   ===================================================================== */
-const I18N_ROD5 = {
+   ISOLATION LAW: the Face ID public key + credential ID and
+   the pitch profile live ON-DEVICE ONLY. Zero Supabase writes,
+   zero network calls carry them — enrollment audio is never
+   uploaded (the enrollment capture is local-only, below), and
+   the suite asserts no request payload ever contains them.
+   The +18 room inherits both gates automatically: it lives
+   inside Personal, behind the same entry, under the same open
+   face the voice gate watches.
+   ================================================================ */
+const I18N_SEC1 = {
   en: {
-    rod5_listening: "Listening… tap Rod when you're done",
-    rod5_tap_talk: "Tap Rod to talk",
-    rod5_ear_card: "My ear is being fixed — type to me here",
-    rod5_type_btn: "Type to Rod",
-    rod5_hello: "Hi! I'm Rod — ask me anything.",
-    rod5_park_line: "Moving to the side — say 'come back' when you want me back.",
-    rod5_parked: "Parked — say 'come back', or tap me",
-    rod5_back_line: "I'm back.",
-    rod5_sleep_line: "Going to sleep — tap me when you need me.",
-    rod5_sleeping: "Sleeping — tap me to wake up",
-    rod5_bye_line: "Bye for now.",
-    rod5_busy: "My ear is busy — one moment…",
+    sec1_sec_t: "Personal Security",
+    sec1_face_t: "Face ID entry",
+    sec1_face_d: "Open your Personal Face with your face. Only a public key is kept, on this device — the private key never leaves your phone's secure hardware. Your PIN always remains as the back door.",
+    sec1_face_turnon: "Turn on Face ID",
+    sec1_face_on: "Face ID: ON — your face opens Personal.",
+    sec1_face_off: "Turn off Face ID",
+    sec1_face_btn: "Unlock with Face ID",
+    sec1_face_or_pin: "…or use your PIN below — it always works.",
+    sec1_face_unavail: "Face ID needs Safari or the Home Screen app — your PIN works everywhere.",
+    sec1_face_fail: "Face ID didn't match. Your PIN works.",
+    sec1_face_ok: "Face ID is on. Next time, your face opens Personal.",
+    sec1_face_off_done: "Face ID is off. Your PIN opens Personal.",
+    sec1_voice_t: "My voice only",
+    sec1_voice_d: "Inside Personal, Rod takes voice orders from your voice only — your pitch, checked on this device. Your voice print never leaves this phone. It stops other people; a recording of your voice is the known limit.",
+    sec1_voice_on: "Voice gate: ON",
+    sec1_voice_off: "Voice gate: OFF — not enrolled yet",
+    sec1_voice_enroll: "Enroll my voice",
+    sec1_voice_reenroll: "Re-enroll my voice",
+    sec1_voice_turnoff: "Turn off the voice gate",
+    sec1_voice_turnoff2: "Tap again to turn it off",
+    sec1_voice_off_done: "Voice gate off. Your voice print was deleted from this device.",
+    sec1_voice_take_btn: "Record take",
+    sec1_voice_say: "Tap Record take, then say one full sentence out loud, like: “Rod, open my personal notes and read me the plan for today.”",
+    sec1_voice_take_n: "Take {n} of 3",
+    sec1_voice_listening: "Listening… speak now.",
+    sec1_voice_tooshort: "I didn't hear enough of your voice in that take — try again with a longer sentence.",
+    sec1_voice_done: "Your voice is enrolled. Inside Personal, Rod obeys your voice only.",
+    sec1_voice_pitch: "Your pitch, kept on this device: about {hz} Hz.",
+    sec1_voice_busy: "The ear is busy right now — finish the current take first.",
+    sec1_cancel: "Cancel",
+    sec1_refuse: "In Personal, I only take orders from Rodrigo.",
+    sec1_checking: "Checking the voice…",
   },
   es: {
-    rod5_listening: "Escuchando… toca a Rod cuando termines",
-    rod5_tap_talk: "Toca a Rod para hablar",
-    rod5_ear_card: "Mi oído está en reparación — escríbeme aquí",
-    rod5_type_btn: "Escribir a Rod",
-    rod5_hello: "¡Hola! Soy Rod — pregúntame lo que quieras.",
-    rod5_park_line: "Me muevo a un lado — di 'vuelve' cuando me quieras de vuelta.",
-    rod5_parked: "A un lado — di 'vuelve', o tócame",
-    rod5_back_line: "Ya volví.",
-    rod5_sleep_line: "Me voy a dormir — tócame cuando me necesites.",
-    rod5_sleeping: "Durmiendo — tócame para despertar",
-    rod5_bye_line: "Hasta luego.",
-    rod5_busy: "Mi oído está ocupado — un momento…",
+    sec1_sec_t: "Seguridad Personal",
+    sec1_face_t: "Entrada con Face ID",
+    sec1_face_d: "Abre tu Cara Personal con tu rostro. Solo se guarda una clave pública, en este dispositivo — la clave privada nunca sale del hardware seguro de tu teléfono. Tu PIN siempre queda como puerta de respaldo.",
+    sec1_face_turnon: "Activar Face ID",
+    sec1_face_on: "Face ID: ACTIVADO — tu rostro abre Personal.",
+    sec1_face_off: "Desactivar Face ID",
+    sec1_face_btn: "Abrir con Face ID",
+    sec1_face_or_pin: "…o usa tu PIN abajo — siempre funciona.",
+    sec1_face_unavail: "Face ID necesita Safari o la app de la pantalla de inicio — tu PIN funciona en todas partes.",
+    sec1_face_fail: "Face ID no coincidió. Tu PIN funciona.",
+    sec1_face_ok: "Face ID está activo. La próxima vez, tu rostro abre Personal.",
+    sec1_face_off_done: "Face ID está desactivado. Tu PIN abre Personal.",
+    sec1_voice_t: "Solo mi voz",
+    sec1_voice_d: "Dentro de Personal, Rod acepta órdenes de voz solo de tu voz — tu tono, revisado en este dispositivo. Tu huella de voz nunca sale de este teléfono. Detiene a otras personas; una grabación de tu voz es el límite conocido.",
+    sec1_voice_on: "Puerta de voz: ACTIVADA",
+    sec1_voice_off: "Puerta de voz: DESACTIVADA — aún sin registrar",
+    sec1_voice_enroll: "Registrar mi voz",
+    sec1_voice_reenroll: "Registrar mi voz otra vez",
+    sec1_voice_turnoff: "Apagar la puerta de voz",
+    sec1_voice_turnoff2: "Toca otra vez para apagarla",
+    sec1_voice_off_done: "Puerta de voz apagada. Tu huella de voz fue borrada de este dispositivo.",
+    sec1_voice_take_btn: "Grabar toma",
+    sec1_voice_say: "Toca Grabar toma y di una frase completa en voz alta, como: “Rod, abre mis notas personales y léeme el plan de hoy.”",
+    sec1_voice_take_n: "Toma {n} de 3",
+    sec1_voice_listening: "Escuchando… habla ahora.",
+    sec1_voice_tooshort: "No escuché suficiente de tu voz en esa toma — inténtalo otra vez con una frase más larga.",
+    sec1_voice_done: "Tu voz quedó registrada. Dentro de Personal, Rod obedece solo tu voz.",
+    sec1_voice_pitch: "Tu tono, guardado en este dispositivo: unos {hz} Hz.",
+    sec1_voice_busy: "El oído está ocupado ahora — termina la toma actual primero.",
+    sec1_cancel: "Cancelar",
+    sec1_refuse: "En Personal, solo acepto órdenes de Rodrigo.",
+    sec1_checking: "Revisando la voz…",
   },
   pt: {
-    rod5_listening: "Ouvindo… toque no Rod quando terminar",
-    rod5_tap_talk: "Toque no Rod para falar",
-    rod5_ear_card: "Meu ouvido está sendo consertado — digite para mim aqui",
-    rod5_type_btn: "Digitar para o Rod",
-    rod5_hello: "Oi! Eu sou o Rod — pergunte o que quiser.",
-    rod5_park_line: "Indo para o lado — diga 'volta' quando quiser que eu volte.",
-    rod5_parked: "De lado — diga 'volta', ou toque em mim",
-    rod5_back_line: "Voltei.",
-    rod5_sleep_line: "Vou dormir — toque em mim quando precisar.",
-    rod5_sleeping: "Dormindo — toque para acordar",
-    rod5_bye_line: "Até logo.",
-    rod5_busy: "Meu ouvido está ocupado — um momento…",
+    sec1_sec_t: "Segurança Pessoal",
+    sec1_face_t: "Entrada com Face ID",
+    sec1_face_d: "Abra sua Face Pessoal com o rosto. Só uma chave pública fica guardada, neste aparelho — a chave privada nunca sai do hardware seguro do seu telefone. Seu PIN sempre fica como porta de reserva.",
+    sec1_face_turnon: "Ativar o Face ID",
+    sec1_face_on: "Face ID: ATIVADO — seu rosto abre a Personal.",
+    sec1_face_off: "Desativar o Face ID",
+    sec1_face_btn: "Abrir com Face ID",
+    sec1_face_or_pin: "…ou use seu PIN abaixo — ele sempre funciona.",
+    sec1_face_unavail: "O Face ID precisa do Safari ou do app da tela inicial — seu PIN funciona em todo lugar.",
+    sec1_face_fail: "O Face ID não conferiu. Seu PIN funciona.",
+    sec1_face_ok: "Face ID ativado. Da próxima vez, seu rosto abre a Personal.",
+    sec1_face_off_done: "Face ID desativado. Seu PIN abre a Personal.",
+    sec1_voice_t: "Só a minha voz",
+    sec1_voice_d: "Dentro da Personal, o Rod aceita ordens de voz só da sua voz — seu tom, conferido neste aparelho. Sua impressão de voz nunca sai deste telefone. Para outras pessoas; uma gravação da sua voz é o limite conhecido.",
+    sec1_voice_on: "Porta de voz: ATIVADA",
+    sec1_voice_off: "Porta de voz: DESATIVADA — ainda sem cadastro",
+    sec1_voice_enroll: "Cadastrar minha voz",
+    sec1_voice_reenroll: "Cadastrar minha voz de novo",
+    sec1_voice_turnoff: "Desligar a porta de voz",
+    sec1_voice_turnoff2: "Toque de novo para desligar",
+    sec1_voice_off_done: "Porta de voz desligada. Sua impressão de voz foi apagada deste aparelho.",
+    sec1_voice_take_btn: "Gravar tomada",
+    sec1_voice_say: "Toque em Gravar tomada e diga uma frase completa em voz alta, como: “Rod, abra minhas notas pessoais e leia o plano de hoje.”",
+    sec1_voice_take_n: "Tomada {n} de 3",
+    sec1_voice_listening: "Ouvindo… pode falar.",
+    sec1_voice_tooshort: "Não ouvi voz suficiente nessa tomada — tente de novo com uma frase mais longa.",
+    sec1_voice_done: "Sua voz foi cadastrada. Dentro da Personal, o Rod obedece só à sua voz.",
+    sec1_voice_pitch: "Seu tom, guardado neste aparelho: cerca de {hz} Hz.",
+    sec1_voice_busy: "O ouvido está ocupado agora — termine a tomada atual primeiro.",
+    sec1_cancel: "Cancelar",
+    sec1_refuse: "Na Personal, eu só aceito ordens do Rodrigo.",
+    sec1_checking: "Conferindo a voz…",
   },
 };
-for (const L of Object.keys(I18N_ROD5)) { if (I18N[L]) Object.assign(I18N[L], I18N_ROD5[L]); }
+for (const L of Object.keys(I18N_SEC1)) { if (I18N[L]) Object.assign(I18N[L], I18N_SEC1[L]); }
 
-const rod5State = {
-  session: false,     /* a talk session is live on Big Rod */
-  listening: false,   /* a rod5 take is open (recording or transcribing) */
-  takeAt: 0,          /* when the current take was opened */
-  delivered: false,   /* the current take produced words */
-  dormant: false,     /* ear went quiet unheard — a tap re-opens it */
-  speaking: false,    /* rod5's ezSpeak flag (mouth + loop gate) */
-  speakUntil: 0,      /* safety cap for the speaking flag */
-  parked: false,
-  prePark: null,      /* the spot "come back" restores */
-  sleeping: false,
-  earPath: "",        /* which lane rod5Listen last used */
-  takeGen: 0,         /* bumped per take + per session end (stale-callback guard) */
-  vc1BusyUntil: 0,    /* ezEarTake said busy — the loop waits this out */
-  nullTakes: 0,       /* consecutive vc1 takes that heard nothing — 2 opens the typed card */
-  cardShownAt: 0,     /* when the ear card last appeared (trailing-click guard) */
-  cardBtnAt: 0,       /* last card-button press (pointerdown/click dedupe) */
-  lastHeard: "",
-  lastSpoken: "",     /* the last sentence handed to the voice chain in session */
+const SEC1_CRED_KEY = "ad_sec1_cred";   /* Face ID: { id, spki, jwk } — on-device only */
+const SEC1_VOICE_KEY = "ad_sec1_voice"; /* pitch profile { v, f0, madSt, n, ts } — on-device only */
+const SEC1_MIN_FRAMES = 5;              /* fewer voiced frames than this = unjudged, never a guess */
+const SEC1_ENROLL_TAKES = 3;
+
+const sec1State = {
+  frames: [],          /* voiced F0 frames banked from the live take (the sampler) */
+  curTake: -1,         /* ear1State.startedAt of the take being banked */
+  sbuf: null,          /* sampler scratch buffer */
+  streamVerified: false, /* a held streaming delivery is being flushed after a pass */
+  faceMsg: "", faceKind: "",
+  voiceMsg: "", voiceKind: "",
+  enroll: null,        /* { takes: [[f0...] x n], busy: bool } while enrolling */
+  voiceOffArm: false,
 };
-window.__rod5 = { state: rod5State };
 
-/* ----- DOM: the pieces Big Rod grows (built once) ----------------- */
-let rod5Els = null;
-function rod5Build() {
-  if (rod5Els) return rod5Els;
-  const big = rod1El();
-  if (!big) return null;
-  /* vp1_'s own law: videos inside [data-ez-layer] are "EZ's own
-     action clips — not movie players" and get NO control bar.
-     Big Rod IS that layer; without the marker, vp1 decorated
-     rod5's two videos with in-flow bars that stretched his box
-     to 372x434 and blocked the screen under him. The marker goes
-     on BEFORE the videos exist, and each video also carries
-     vp1's own skip stamp. */
-  big.setAttribute("data-ez-layer", "rod5");
-  const glow = document.createElement("div");
-  glow.id = "rod5-glow"; glow.className = "rod5-glow"; glow.setAttribute("aria-hidden", "true");
-  const jaw = document.createElement("div");
-  jaw.id = "rod5-jaw"; jaw.className = "rod5-jaw"; jaw.dataset.state = "closed"; jaw.setAttribute("aria-hidden", "true");
-  const talk = document.createElement("video");
-  talk.id = "rod5-talkvid"; talk.className = "rod5-vid hidden"; talk.muted = true; talk.playsInline = true;
-  talk.dataset.vp1 = "skip";
-  talk.loop = true; talk.setAttribute("playsinline", ""); talk.setAttribute("preload", "none");
-  const input = document.createElement("input");
-  input.type = "text"; input.id = "rod5-ear-input"; input.className = "rod5-ear-input";
-  input.setAttribute("autocomplete", "off"); input.setAttribute("aria-hidden", "true"); input.tabIndex = -1;
-  const cap = document.createElement("div");
-  cap.id = "rod5-cap"; cap.className = "rod5-cap hidden";
-  cap.innerHTML = '<span class="rod5-dot" aria-hidden="true"></span><span id="rod5-cap-text"></span>';
-  const card = document.createElement("div");
-  card.id = "rod5-card"; card.className = "rod5-card hidden";
-  card.innerHTML = '<p id="rod5-card-text"></p><button type="button" id="rod5-card-btn"></button>';
-  const x = document.getElementById("rod1-big-x");
-  for (const el of [glow, jaw, talk, input, cap, card]) {
-    if (x) big.insertBefore(el, x); else big.appendChild(el);
+/* ================= the pitch core (pure — the suite drives it) ================= */
+function sec1Median(a) {
+  if (!a || !a.length) return 0;
+  const s = a.slice().sort((x, y) => x - y);
+  const m = Math.floor(s.length / 2);
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
+/* fundamental frequency by autocorrelation over one analyser
+   frame. Normalized correlation; the reported lag is the
+   SMALLEST lag reaching 92% of the best correlation (the
+   octave guard — a tone's double-period peak never wins). */
+function sec1AutoF0(buf, sr) {
+  const n = buf.length;
+  let e0 = 0;
+  for (let i = 0; i < n; i++) e0 += buf[i] * buf[i];
+  if (e0 <= 0) return 0;
+  const minLag = Math.max(2, Math.floor(sr / 400));
+  const maxLag = Math.min(Math.floor(n / 2), Math.ceil(sr / 50));
+  if (maxLag <= minLag) return 0;
+  let best = 0, bestLag = -1;
+  const corrs = new Float32Array(maxLag - minLag + 1);
+  for (let lag = minLag; lag <= maxLag; lag++) {
+    let c = 0;
+    const lim = n - lag;
+    for (let i = 0; i < lim; i++) c += buf[i] * buf[i + lag];
+    const cn = c / (e0 * (lim / n));
+    corrs[lag - minLag] = cn;
+    if (cn > best) { best = cn; bestLag = lag; }
   }
-  const img = document.getElementById("rod1-big-img");
-  if (img) rod5SyncJaw(img);
-  /* the card button is wired on capture-phase pointerdown — the
-     rod4_ law for buttons inside #rod1-big: the figure's drag
-     machinery captures the pointer, so a plain click can be
-     retargeted to the figure and never reach the button. The
-     click listener stays as a backstop, deduped by timestamp. */
-  const cardBtn = card.querySelector("#rod5-card-btn");
-  const cardBtnGo = () => {
-    /* the tap that SUMMONED the card can land its trailing click
-       on this button (the no-ear verdict is near-instant, the card
-       appears under the still-landing tap) — a press inside 600 ms
-       of the show is that echo, never a reading user */
-    if (performance.now() - (rod5State.cardShownAt || 0) < 600) return;
-    if (performance.now() - (rod5State.cardBtnAt || 0) < 900) return;
-    rod5State.cardBtnAt = performance.now();
-    rod5HideEarCard();
-    try { cmdOpenPanel(); } catch { /* the panel stands on its own */ }
-  };
-  cardBtn.addEventListener("pointerdown", (e) => { e.stopPropagation(); cardBtnGo(); }, true);
-  cardBtn.addEventListener("click", (e) => { e.stopPropagation(); cardBtnGo(); });
-  rod5Els = {
-    big, glow, jaw, talk, input, cap,
-    capText: cap.querySelector("#rod5-cap-text"),
-    card, cardText: card.querySelector("#rod5-card-text"), cardBtn: card.querySelector("#rod5-card-btn"),
-  };
-  rod5PaintStatic();
-  return rod5Els;
+  if (bestLag < 0 || best < 0.3) return 0;
+  for (let lag = minLag; lag <= maxLag; lag++) {
+    if (corrs[lag - minLag] >= best * 0.92) return sr / lag;
+  }
+  return sr / bestLag;
 }
-function rod5PaintStatic() {
-  if (!rod5Els) return;
-  rod5Els.cardText.textContent = t("rod5_ear_card");
-  rod5Els.cardBtn.textContent = t("rod5_type_btn");
+/* one frame's verdict material: an F0 in the human voice band,
+   or null when the frame is quiet or unpitched */
+function sec1FrameF0(buf, sr) {
+  let sum = 0;
+  for (let i = 0; i < buf.length; i += 4) sum += buf[i] * buf[i];
+  const rms = Math.sqrt(sum / Math.max(1, Math.floor(buf.length / 4)));
+  if (rms < 0.02) return null; /* ear1_'s own loud floor */
+  const f0 = sec1AutoF0(buf, sr);
+  return (f0 >= 50 && f0 <= 400) ? f0 : null;
 }
-function rod5SetCap(txt) { if (rod5Els && txt != null) rod5Els.capText.textContent = txt; }
-function rod5ShowCap() { if (rod5Els) rod5Els.cap.classList.remove("hidden"); }
-function rod5HideCap() { if (rod5Els) rod5Els.cap.classList.add("hidden"); }
-function rod5ShowEarCard() { if (rod5Els) { rod5PaintStatic(); rod5State.cardShownAt = performance.now(); rod5Els.card.classList.remove("hidden"); } }
-function rod5HideEarCard() { if (rod5Els) rod5Els.card.classList.add("hidden"); }
+function sec1ProfileFrom(takesFrames) {
+  const all = [];
+  (takesFrames || []).forEach(fr => { if (fr) all.push.apply(all, fr); });
+  if (all.length < SEC1_MIN_FRAMES) return null;
+  const f0 = sec1Median(all);
+  if (!f0) return null;
+  const devs = all.map(f => Math.abs(12 * Math.log2(f / f0)));
+  return { v: 1, f0: Math.round(f0 * 10) / 10, madSt: Math.round(sec1Median(devs) * 100) / 100, n: all.length, ts: Date.now() };
+}
+/* the gate's one question, answered from banked frames:
+   pass / refuse / unjudged (too little pitch to judge — the
+   gate never blocks on a guess) */
+function sec1CheckFrames(frames, profile) {
+  if (!profile || !frames || frames.length < SEC1_MIN_FRAMES) {
+    return { verdict: "unjudged", n: frames ? frames.length : 0 };
+  }
+  const med = sec1Median(frames);
+  const st = Math.abs(12 * Math.log2(med / profile.f0));
+  const tol = Math.min(6, Math.max(3, 2.5 + 3 * (profile.madSt || 0)));
+  return { verdict: st <= tol ? "pass" : "refuse", st: Math.round(st * 100) / 100, tol: Math.round(tol * 100) / 100, f0: Math.round(med * 10) / 10, n: frames.length };
+}
 
-/* ----- 1 · THE LITTLE ROD DIES --------------------------------------
-   Body class on from this layer's first breath; the CSS rule does
-   the killing and the observer re-asserts an inline !important so
-   no class flip or inline style anywhere can resurrect him. */
-document.body.classList.add("rod5-one");
-(function rod5KillFab() {
-  const kill = () => {
-    const fab = document.getElementById("ez-fab");
-    if (fab) { try { fab.style.setProperty("display", "none", "important"); } catch { /* CSS rule stands */ } }
-  };
-  kill();
-  const fab = document.getElementById("ez-fab");
-  if (fab && !fab.dataset.rod5Watched) {
-    fab.dataset.rod5Watched = "1";
-    new MutationObserver(kill).observe(fab, { attributes: true, attributeFilter: ["class", "style"] });
-  }
-  if (!fab) {
-    new MutationObserver(() => { const f = document.getElementById("ez-fab"); if (f) kill(); })
-      .observe(document.body, { childList: true, subtree: true });
-  }
-})();
-
-/* ----- the speaking union (the mouth's truth, ezm_ discipline) ---- */
-function rod5AnySpeech() {
-  if (rod5State.speaking) {
-    if (Date.now() < rod5State.speakUntil) return true;
-    rod5State.speaking = false; /* the after never came — the cap speaks */
-  }
-  try { if (typeof cr2State !== "undefined" && cr2State.speaking) return true; } catch { /* lane absent */ }
-  try { if (window.speechSynthesis && speechSynthesis.speaking) return true; } catch { /* no device lane */ }
-  try { const au = window.tt1AudioEl; if (au && !au.paused && !au.ended) return true; } catch { /* no ez-tts element */ }
-  try { const hau = (typeof hf1Audio === "function") ? hf1Audio() : null; if (hau && !hau.paused && !hau.ended) return true; } catch { /* no HFC element */ }
-  return false;
+/* ================= storage — on-device only, never the network ================= */
+function sec1Profile() {
+  try { const p = JSON.parse(localStorage.getItem(SEC1_VOICE_KEY) || "null"); return (p && p.v === 1 && p.f0) ? p : null; }
+  catch { return null; }
 }
-/* ezSpeak wrap (house pattern): any sentence spoken while a rod5
-   session is live raises the speaking flag until its own after
-   fires (or the length-based cap does). */
-ezSpeak = (function (orig) {
-  return function (text, after) {
-    const track = rod5State.session || rod5State.speaking;
-    if (track) {
-      rod5State.speaking = true;
-      rod5State.speakUntil = Date.now() + Math.min(25000, 1500 + String(text || "").length * 110);
-      rod5State.lastSpoken = String(text || "");
+function sec1CredStored() {
+  try { const c = JSON.parse(localStorage.getItem(SEC1_CRED_KEY) || "null"); return (c && c.id) ? c : null; }
+  catch { return null; }
+}
+/* THE GATE'S SCOPE: Personal open (tf1_'s own truth) + a voice
+   enrolled. Nothing here ever applies to the Store Face. */
+function sec1GateApplies() {
+  try { return !!(typeof tf1PersonalOpen === "function" && tf1PersonalOpen() && sec1Profile()); }
+  catch { return false; }
+}
+function sec1TakeVerdict() { return sec1CheckFrames(sec1State.frames, sec1Profile()); }
+
+/* ================= the sampler — rides the ear's own analyser =================
+   ear1_ record takes and cr1_ streaming takes both wear
+   ear1State (stream, analyser, startedAt). The sampler banks
+   voiced F0 frames from that analyser while a take records.
+   It opens NOTHING: no stream, no context, no second mic. */
+setInterval(() => {
+  try {
+    if (typeof ear1State === "undefined" || !ear1State) return;
+    if (ear1State.mode !== "recording" || !ear1State.an) return;
+    if (sec1State.curTake !== ear1State.startedAt) {
+      sec1State.curTake = ear1State.startedAt;
+      sec1State.frames = [];
     }
-    if (!after && !track) return orig.call(this, text, after);
-    const done = function () { if (track) rod5State.speaking = false; if (after) return after.apply(this, arguments); };
-    return orig.call(this, text, done);
-  };
-})(ezSpeak);
-window.ezSpeak = ezSpeak;
-function rod5Speak(text, after) {
-  rod5State.speaking = true;
-  rod5State.speakUntil = Date.now() + Math.min(25000, 1500 + String(text || "").length * 110);
-  try { ezSpeak(text, () => { rod5State.speaking = false; if (after) after(); }); }
-  catch { rod5State.speaking = false; if (after) after(); }
+    const an = ear1State.an;
+    if (!sec1State.sbuf || sec1State.sbuf.length !== an.fftSize) sec1State.sbuf = new Float32Array(an.fftSize);
+    an.getFloatTimeDomainData(sec1State.sbuf);
+    const sr = (ear1State.ac && ear1State.ac.sampleRate) || 44100;
+    const f = sec1FrameF0(sec1State.sbuf, sr);
+    if (f) sec1State.frames.push(f);
+    if (sec1State.frames.length > 4000) sec1State.frames.splice(0, 2000); /* a capped take can't grow this forever */
+  } catch { /* the sampler never breaks the ear */ }
+}, 90);
+
+/* ================= the refusal — one polite line, nothing else happens ================= */
+function sec1Refuse(target) {
+  const line = t("sec1_refuse");
+  if (target && target.hint) { try { target.hint.textContent = line; } catch { /* hint is garnish */ } }
+  try { ezSpeak(line); } catch { /* the refusal stands in text too */ }
 }
 
-/* ----- 3 · THE MOUTH: jaw layer + the talk-clip slot ----------------
-   Mouth band measured on rod-day-full.png (456×1200): lips at
-   ≈ (51.1%, 12.3%); the masked band centers on (51%, 13.4%) so the
-   lower lip + chin ride it. Drop peaks at ≈0.62% of frame height —
-   a couple of pixels at phone size, on purpose. */
-const ROD5_MOUTH = { x: 51, y: 13.4, rx: 11, ry: 3.4, drop: 0.0062 };
-let rod5TalkClipFile = null;
-function rod5RegisterTalkClip(file) {
-  rod5TalkClipFile = file || null;
-  if (rod5Els) {
-    if (rod5TalkClipFile) { rod5Els.talk.src = rod5TalkClipFile; }
-    else { try { rod5Els.talk.pause(); } catch { /* already still */ } rod5Els.talk.removeAttribute("src"); }
+/* ================= GATE: the record ear (ear1_) =================
+   ear1OnStopped is the single door between a finished clip and
+   the transcription upload. While the gate applies, the verdict
+   is read from the banked frames FIRST: a refusal returns
+   before the original runs — the clip is never uploaded, never
+   transcribed, and its words never reach act1_ or the brain. */
+const _sec1Ear1OnStopped = ear1OnStopped;
+ear1OnStopped = async function (blob, mime) {
+  if (sec1GateApplies()) {
+    const v = sec1TakeVerdict();
+    if (v.verdict === "refuse") {
+      const target = (typeof ear1State !== "undefined" && ear1State) ? ear1State.target : null;
+      try { ear1Finish(); } catch { /* the finish stands on its own */ }
+      sec1Refuse(target);
+      return;
+    }
+  }
+  return _sec1Ear1OnStopped(blob, mime);
+};
+
+/* ================= GATE: the streaming ear (cr1_) =================
+   Deliveries hold while the gate applies; the stop verifies.
+   cr1Deliver is called on every speech_final AND by the stop
+   flush — holding it holds both, and deliveredLen never
+   advances, so the flush at the stop still owns every word. */
+const _sec1Cr1Deliver = cr1Deliver;
+cr1Deliver = function (target) {
+  if (sec1GateApplies() && !sec1State.streamVerified) {
+    if (target && target.hint) { try { target.hint.textContent = t("sec1_checking"); } catch { /* hint is garnish */ } }
+    return "";
+  }
+  return _sec1Cr1Deliver(target);
+};
+const _sec1Cr1StopTake = cr1StopTake;
+cr1StopTake = function () {
+  let snap = null;
+  if (sec1GateApplies()) {
+    snap = {
+      cancelled: !!(typeof ear1State !== "undefined" && ear1State && ear1State.cancelled),
+      text: (typeof cr1State !== "undefined" && cr1State) ? cr1State.finalText : "",
+      target: (typeof ear1State !== "undefined" && ear1State) ? ear1State.target : null,
+    };
+  }
+  _sec1Cr1StopTake();
+  if (!snap || snap.cancelled || !snap.text || !snap.target) return;
+  const v = sec1TakeVerdict();
+  if (v.verdict === "refuse") {
+    if (snap.target.input) {
+      try { snap.target.input.value = ""; snap.target.input.dispatchEvent(new Event("input", { bubbles: true })); } catch { /* the words die either way */ }
+    }
+    sec1Refuse(snap.target);
+    return;
+  }
+  /* pass (or unjudged): the held words flow through the
+     original door, once, exactly as an ungated take's would */
+  cr1State.finalText = snap.text;
+  cr1State.deliveredLen = 0;
+  sec1State.streamVerified = true;
+  try { _sec1Cr1Deliver(snap.target); }
+  finally {
+    sec1State.streamVerified = false;
+    cr1State.finalText = "";
+    cr1State.deliveredLen = 0;
+  }
+};
+
+/* ================= GATE: SR never carries a gated take =================
+   SpeechRecognition holds no audio the app can pitch-check, so
+   while the gate applies the SR lane is retired and vc1_'s
+   shared entry rides the record ear — the lane whose audio
+   the app legitimately holds. vc1_'s own retirement law is the
+   precedent; this is the same switch, thrown by the gate. */
+const _sec1Vc1SrDead = vc1SrDead;
+vc1SrDead = function () {
+  if (sec1GateApplies()) return true;
+  return _sec1Vc1SrDead();
+};
+if (window.__vc1) window.__vc1.srDead = vc1SrDead;
+
+/* ================= FACE ID (WebAuthn platform authenticator) ================= */
+function sec1B64e(bytes) {
+  const u = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  let s = "";
+  for (let i = 0; i < u.length; i++) s += String.fromCharCode(u[i]);
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function sec1B64d(str) {
+  const b = String(str || "").replace(/-/g, "+").replace(/_/g, "/");
+  const pad = b.length % 4 ? "=".repeat(4 - (b.length % 4)) : "";
+  const bin = atob(b + pad);
+  const u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return u;
+}
+function sec1WebAuthnAvailable() {
+  try {
+    return !!(window.PublicKeyCredential && navigator.credentials &&
+      typeof navigator.credentials.create === "function" &&
+      typeof navigator.credentials.get === "function" && window.crypto && crypto.subtle);
+  } catch { return false; }
+}
+/* ECDSA signatures from an authenticator are DER-encoded;
+   WebCrypto wants the raw r||s pair. A malformed DER with a
+   usable key on file is a failed verification, not a pass. */
+function sec1DerToRaw(der) {
+  try {
+    let i = 0;
+    if (der[i++] !== 0x30) return null;
+    let len = der[i++];
+    if (len & 0x80) { const nb = len & 0x7f; i += nb; }
+    const readInt = () => {
+      if (der[i++] !== 0x02) return null;
+      let l = der[i++];
+      if (l & 0x80) { const nb = l & 0x7f; l = 0; for (let k = 0; k < nb; k++) l = (l << 8) | der[i++]; }
+      let v = der.slice(i, i + l); i += l;
+      while (v.length > 1 && v[0] === 0x00) v = v.slice(1);
+      if (v.length > 32) return null;
+      const out = new Uint8Array(32);
+      out.set(v, 32 - v.length);
+      return out;
+    };
+    const r = readInt(); if (!r) return null;
+    const s = readInt(); if (!s) return null;
+    const raw = new Uint8Array(64);
+    raw.set(r, 0); raw.set(s, 32);
+    return raw;
+  } catch { return null; }
+}
+async function sec1VerifyAssertion(assertion, challenge, stored) {
+  /* returns true (signature verified) / false (checked and
+     WRONG) / "idonly" (no usable stored key — the platform's
+     own user verification for the stored credential ID is the
+     floor, per the build's spec) */
+  try {
+    let key = null;
+    if (stored.jwk) key = await crypto.subtle.importKey("jwk", stored.jwk, { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+    else if (stored.spki) key = await crypto.subtle.importKey("spki", sec1B64d(stored.spki).buffer, { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+    if (!key) return "idonly";
+    const resp = assertion.response;
+    let cd = null;
+    try { cd = JSON.parse(new TextDecoder().decode(resp.clientDataJSON)); } catch { return false; }
+    if (!cd || cd.type !== "webauthn.get") return false;
+    if (cd.challenge !== sec1B64e(challenge)) return false;
+    const raw = sec1DerToRaw(new Uint8Array(resp.signature));
+    if (!raw) return false;
+    const clientHash = await crypto.subtle.digest("SHA-256", resp.clientDataJSON);
+    const authData = new Uint8Array(resp.authenticatorData);
+    const signed = new Uint8Array(authData.length + clientHash.byteLength);
+    signed.set(authData, 0);
+    signed.set(new Uint8Array(clientHash), authData.length);
+    const ok = await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, raw, signed);
+    return ok ? true : false;
+  } catch { return "idonly"; }
+}
+function sec1UnlockSuccess() {
+  /* the same end state tf1PadDone's unlock branch produces */
+  tf1Unlocked = true; tf1SetFace("personal"); tf1Entry = ""; tf1Stage = null; tf1Msg = ""; tf1MsgKind = "";
+  renderTf1();
+}
+async function sec1FaceIdEnroll() {
+  if (!sec1WebAuthnAvailable()) {
+    sec1State.faceMsg = t("sec1_face_unavail"); sec1State.faceKind = "err"; renderTf1(); return;
+  }
+  try {
+    const challenge = crypto.getRandomValues(new Uint8Array(32));
+    const userId = crypto.getRandomValues(new Uint8Array(16));
+    const cred = await navigator.credentials.create({
+      publicKey: {
+        challenge,
+        rp: { name: "EZBot" },
+        user: { id: userId, name: "rodrigo", displayName: "Rodrigo" },
+        pubKeyCredParams: [{ type: "public-key", alg: -7 }],
+        authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required", residentKey: "preferred" },
+        timeout: 60000,
+        attestation: "none",
+      },
+    });
+    if (!cred || !cred.rawId) throw new Error("no credential");
+    let spki = null, jwk = null;
+    try {
+      const pk = cred.response && typeof cred.response.getPublicKey === "function" ? cred.response.getPublicKey() : null;
+      if (pk) {
+        spki = sec1B64e(new Uint8Array(pk));
+        const key = await crypto.subtle.importKey("spki", pk, { name: "ECDSA", namedCurve: "P-256" }, true, ["verify"]);
+        jwk = await crypto.subtle.exportKey("jwk", key);
+      }
+    } catch { /* id-only storage: the assertion floor still applies */ }
+    try { localStorage.setItem(SEC1_CRED_KEY, JSON.stringify({ id: sec1B64e(new Uint8Array(cred.rawId)), spki, jwk })); } catch { /* private mode */ }
+    sec1State.faceMsg = t("sec1_face_ok"); sec1State.faceKind = "ok";
+  } catch {
+    sec1State.faceMsg = t("sec1_face_fail"); sec1State.faceKind = "err";
+  }
+  renderTf1();
+}
+async function sec1FaceIdUnlock() {
+  const stored = sec1CredStored();
+  if (!stored) return;
+  if (!sec1WebAuthnAvailable()) {
+    sec1State.faceMsg = t("sec1_face_unavail"); sec1State.faceKind = "err"; renderTf1(); return;
+  }
+  try {
+    const challenge = crypto.getRandomValues(new Uint8Array(32));
+    const assertion = await navigator.credentials.get({
+      publicKey: {
+        challenge,
+        allowCredentials: [{ id: sec1B64d(stored.id).buffer, type: "public-key" }],
+        userVerification: "required",
+        timeout: 60000,
+      },
+    });
+    if (!assertion || !assertion.rawId || sec1B64e(new Uint8Array(assertion.rawId)) !== stored.id) {
+      sec1State.faceMsg = t("sec1_face_fail"); sec1State.faceKind = "err"; renderTf1(); return;
+    }
+    const ok = await sec1VerifyAssertion(assertion, challenge, stored);
+    if (ok === false) {
+      sec1State.faceMsg = t("sec1_face_fail"); sec1State.faceKind = "err"; renderTf1(); return;
+    }
+    sec1State.faceMsg = ""; sec1State.faceKind = "";
+    sec1UnlockSuccess();
+  } catch {
+    sec1State.faceMsg = t("sec1_face_fail"); sec1State.faceKind = "err"; renderTf1();
   }
 }
-window.__rod5.registerTalkClip = rod5RegisterTalkClip;
-window.__rod5.talkClip = rod5RegisterTalkClip;
-function rod5SyncJaw(img) {
-  if (!rod5Els || !img) return;
-  const src = img.getAttribute("src") || "";
-  if (src && rod5Els.jaw.dataset.src !== src) {
-    rod5Els.jaw.dataset.src = src;
-    rod5Els.jaw.style.backgroundImage = 'url("' + src + '")';
-  }
+function sec1FaceIdOff() {
+  try { localStorage.removeItem(SEC1_CRED_KEY); } catch { /* private mode */ }
+  sec1State.faceMsg = t("sec1_face_off_done"); sec1State.faceKind = "ok";
+  renderTf1();
 }
-let rod5MouthClock = 0, rod5MouthWall = 0;
-function rod5MouthTick() {
-  const els = rod5Build(); if (!els) return;
-  if (!rod1BigOpen()) return;
-  const img = document.getElementById("rod1-big-img");
-  rod5SyncJaw(img);
-  const speaking = rod5AnySpeech() && !rod5State.sleeping;
-  /* the clip slot wins over the jaw while speech runs */
-  if (rod5TalkClipFile) {
-    if (speaking) {
-      els.talk.classList.remove("hidden");
-      els.jaw.style.transform = "translateY(0px)";
-      els.jaw.dataset.state = "closed";
-      if (els.talk.paused) { const p = els.talk.play(); if (p && p.catch) p.catch(() => { /* jaw stands behind */ }); }
+
+/* ================= VOICE ENROLLMENT — local capture, local math =================
+   Its own short capture (Rodrigo taps Record take inside
+   Personal; no Rod take is running — guarded). The audio is
+   analysed in-page and discarded: nothing is recorded to
+   disk, nothing is uploaded, ever. */
+async function sec1EnrollCapture() {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  const AC = window.AudioContext || window.webkitAudioContext;
+  const ac = new AC();
+  try { if (ac.resume) await ac.resume(); } catch { /* state read below is the judge */ }
+  const src = ac.createMediaStreamSource(stream);
+  const an = ac.createAnalyser();
+  an.fftSize = 2048;
+  src.connect(an);
+  const buf = new Float32Array(an.fftSize);
+  const frames = [];
+  const t0 = performance.now();
+  let lastFrameAt = 0;
+  await new Promise((resolve) => {
+    const iv = setInterval(() => {
+      try { an.getFloatTimeDomainData(buf); } catch { /* frame skipped */ }
+      const f = sec1FrameF0(buf, ac.sampleRate);
+      if (f) { frames.push(f); lastFrameAt = performance.now(); }
+      const el = performance.now() - t0;
+      const saidEnough = frames.length >= 30 && el > 1400;
+      const sentenceDone = frames.length >= 8 && el > 1200 && performance.now() - lastFrameAt > 700;
+      if (saidEnough || sentenceDone || el > 4500) { clearInterval(iv); resolve(); }
+    }, 90);
+  });
+  try { stream.getTracks().forEach(tr => tr.stop()); } catch { /* already gone */ }
+  try { ac.close(); } catch { /* already closed */ }
+  return frames;
+}
+async function sec1EnrollTake() {
+  const en = sec1State.enroll;
+  if (!en || en.busy) return;
+  if (typeof ear1State !== "undefined" && ear1State && ear1State.mode !== "idle") {
+    sec1State.voiceMsg = t("sec1_voice_busy"); sec1State.voiceKind = "err"; renderTf1(); return;
+  }
+  en.busy = true;
+  sec1State.voiceMsg = t("sec1_voice_listening"); sec1State.voiceKind = "";
+  renderTf1();
+  let frames = [];
+  try { frames = await sec1EnrollCapture(); } catch { frames = []; }
+  en.busy = false;
+  if (sec1State.enroll !== en) return; /* cancelled mid-take */
+  if (frames.length < SEC1_MIN_FRAMES) {
+    sec1State.voiceMsg = t("sec1_voice_tooshort"); sec1State.voiceKind = "err";
+    renderTf1(); return;
+  }
+  en.takes.push(frames);
+  if (en.takes.length >= SEC1_ENROLL_TAKES) {
+    const profile = sec1ProfileFrom(en.takes);
+    sec1State.enroll = null;
+    if (profile) {
+      try { localStorage.setItem(SEC1_VOICE_KEY, JSON.stringify(profile)); } catch { /* private mode */ }
+      sec1State.voiceMsg = t("sec1_voice_done"); sec1State.voiceKind = "ok";
     } else {
-      els.talk.classList.add("hidden");
-      try { els.talk.pause(); } catch { /* already still */ }
+      sec1State.voiceMsg = t("sec1_voice_tooshort"); sec1State.voiceKind = "err";
+    }
+  } else {
+    sec1State.voiceMsg = ""; sec1State.voiceKind = "";
+  }
+  renderTf1();
+}
+function sec1VoiceOff() {
+  if (!sec1State.voiceOffArm) { sec1State.voiceOffArm = true; renderTf1(); return; }
+  sec1State.voiceOffArm = false;
+  try { localStorage.removeItem(SEC1_VOICE_KEY); } catch { /* private mode */ }
+  sec1State.voiceMsg = t("sec1_voice_off_done"); sec1State.voiceKind = "ok";
+  renderTf1();
+}
+
+/* ================= the cards — injected by a renderTf1 wrap (tf1_ untouched) ================= */
+function sec1FaceCardHTML() {
+  const cred = sec1CredStored();
+  const avail = sec1WebAuthnAvailable();
+  let body = "";
+  if (!avail) {
+    body = `<p class="meta">${esc(t("sec1_face_unavail"))}</p>`;
+  } else if (cred) {
+    body = `<p class="meta"><strong class="tf1-badge-open">${esc(t("sec1_face_on"))}</strong></p>
+      <div class="tf1-lab-actions"><button class="btn btn-ghost small" type="button" data-sec1-faceoff="1">${esc(t("sec1_face_off"))}</button></div>`;
+  } else {
+    body = `<div class="tf1-lab-actions"><button class="btn btn-gold small" type="button" data-sec1-faceon="1">${esc(t("sec1_face_turnon"))}</button></div>`;
+  }
+  return `<div class="card">
+    <h3>${ic("user")} ${esc(t("sec1_face_t"))} <span class="badge gold">${esc(t("tf1_live"))}</span></h3>
+    <p class="meta">${esc(t("sec1_face_d"))}</p>
+    ${body}
+    <p class="a18-msg ${sec1State.faceKind}">${esc(sec1State.faceMsg)}</p>
+  </div>`;
+}
+function sec1VoiceCardHTML() {
+  const profile = sec1Profile();
+  const en = sec1State.enroll;
+  let body = "";
+  if (en) {
+    const n = Math.min(en.takes.length + 1, SEC1_ENROLL_TAKES);
+    body = `<p class="meta"><strong>${esc(t("sec1_voice_take_n").replace("{n}", String(n)))}</strong></p>
+      <p class="meta">${esc(t("sec1_voice_say"))}</p>
+      <div class="tf1-lab-actions">
+        <button class="btn btn-gold small" type="button" data-sec1-vtake="1" ${en.busy ? "disabled" : ""}>${esc(t("sec1_voice_take_btn"))}</button>
+        <button class="btn btn-ghost small" type="button" data-sec1-vcancel="1">${esc(t("sec1_cancel"))}</button>
+      </div>`;
+  } else if (profile) {
+    body = `<p class="meta"><strong class="tf1-badge-open">${esc(t("sec1_voice_on"))}</strong></p>
+      <p class="meta">${esc(t("sec1_voice_pitch").replace("{hz}", String(Math.round(profile.f0))))}</p>
+      <div class="tf1-lab-actions">
+        <button class="btn btn-ghost small" type="button" data-sec1-venroll="1">${esc(t("sec1_voice_reenroll"))}</button>
+        <button class="btn btn-ghost small" type="button" data-sec1-voff="1">${esc(t(sec1State.voiceOffArm ? "sec1_voice_turnoff2" : "sec1_voice_turnoff"))}</button>
+      </div>`;
+  } else {
+    body = `<p class="meta"><strong>${esc(t("sec1_voice_off"))}</strong></p>
+      <div class="tf1-lab-actions"><button class="btn btn-gold small" type="button" data-sec1-venroll="1">${esc(t("sec1_voice_enroll"))}</button></div>`;
+  }
+  return `<div class="card">
+    <h3>${ic("mic")} ${esc(t("sec1_voice_t"))} <span class="badge gold">${esc(t("tf1_live"))}</span></h3>
+    <p class="meta">${esc(t("sec1_voice_d"))}</p>
+    ${body}
+    <p class="a18-msg ${sec1State.voiceKind}">${esc(sec1State.voiceMsg)}</p>
+  </div>`;
+}
+function sec1RenderCards() {
+  const root = document.getElementById("tf1-root");
+  if (!root) return;
+  if (!tf1Unlocked) {
+    /* the Face ID door stands on the lockcard, above the pad —
+       the PIN below it never moves and never stops working */
+    const lock = root.querySelector("#tf1-lockcard");
+    if (lock && sec1CredStored() && !lock.querySelector("[data-sec1-face]")) {
+      const wrap = document.createElement("div");
+      wrap.className = "sec1-face-wrap";
+      wrap.innerHTML = `<button class="btn btn-gold" type="button" data-sec1-face="1">${esc(t("sec1_face_btn"))}</button>
+        <p class="a18-msg ${sec1State.faceKind}">${esc(sec1State.faceMsg)}</p>
+        <p class="meta">${esc(t("sec1_face_or_pin"))}</p>`;
+      const pad = lock.querySelector(".a18-pad");
+      if (pad) lock.insertBefore(wrap, pad); else lock.appendChild(wrap);
+      const btn = wrap.querySelector("[data-sec1-face]");
+      if (btn) btn.addEventListener("click", () => { sec1FaceIdUnlock(); });
     }
     return;
   }
-  if (!speaking) {
-    if (els.jaw.dataset.state !== "closed") { els.jaw.dataset.state = "closed"; els.jaw.style.transform = "translateY(0px)"; }
-    rod5MouthWall = performance.now();
-    return;
-  }
-  /* speech clock: follow the ez-tts element's own position when it
-     advances (ezm_'s trick), else advance on wall time */
-  const now = performance.now();
-  let advanced = false;
-  try {
-    const au = window.tt1AudioEl;
-    if (au && !au.paused && !au.ended && au.currentTime > rod5MouthClock + 0.02) { rod5MouthClock = au.currentTime; advanced = true; }
-  } catch { /* wall clock below */ }
-  if (!advanced) rod5MouthClock += Math.max(0, (now - rod5MouthWall) / 1000);
-  rod5MouthWall = now;
-  const tt = rod5MouthClock;
-  const gate = Math.sin(tt * 0.85) > 0.93;              /* word gaps: the mouth rests */
-  const a = Math.abs(Math.sin(tt * 8.6) * Math.sin(tt * 2.9 + 1.2)) * (0.65 + 0.35 * Math.sin(tt * 1.7 + 0.5));
-  const h = (img && img.clientHeight) || 336;
-  const drop = (gate || a < 0.18) ? 0 : a * ROD5_MOUTH.drop * h;
-  els.jaw.style.transform = "translateY(" + drop.toFixed(2) + "px)";
-  els.jaw.dataset.state = drop === 0 ? "closed" : (a < 0.52 ? "mid" : "open");
-}
-setInterval(rod5MouthTick, 85);
-
-
-/* ----- 4 · MOTIONS — CUT BY RODRIGO (2026-12-18 18:40 EST: "Forget
-   about making those moves. No moves no nothing.") — no motion
-   routing, no clips, no refusals: move words are just talk now
-   and the normal talk brain answers them. ----- */
-function rod5Norm(txt) {
-  return " " + String(txt || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-zñ ]+/g, " ").replace(/\s+/g, " ").trim() + " ";
-}
-
-/* ----- 5 · LIFE COMMANDS -------------------------------------------- */
-function rod5Park() {
-  const els = rod5Build(); if (!els) return;
-  if (!rod5State.parked) rod5State.prePark = rod1Pos ? { x: rod1Pos.x, y: rod1Pos.y } : null;
-  rod5State.parked = true;
-  els.big.classList.add("rod5-parked");
-  const w = els.big.offsetWidth || 130;
-  const cx = (rod1Pos ? rod1Pos.x : 0) + w / 2;
-  rod1Pos = rod1Pos || { x: 8, y: 8 };
-  rod1Pos.x = cx < window.innerWidth / 2 ? 8 : Math.max(8, window.innerWidth - w - 8);
-  els.big.classList.add("rod2-snap");
-  rod1Place(); rod1SavePos();
-  setTimeout(() => els.big.classList.remove("rod2-snap"), 240);
-  rod5Speak(t("rod5_park_line"));
-  rod5SetCap(t("rod5_parked"));
-}
-function rod5Unpark(silent) {
-  const els = rod5Build(); if (!els) return;
-  rod5State.parked = false;
-  els.big.classList.remove("rod5-parked");
-  if (rod5State.prePark) {
-    rod1Pos = { x: rod5State.prePark.x, y: rod5State.prePark.y };
-    rod5State.prePark = null;
-    els.big.classList.add("rod2-snap");
-    rod1Place(); rod1SavePos();
-    setTimeout(() => els.big.classList.remove("rod2-snap"), 240);
-  }
-  if (!silent) { rod5Speak(t("rod5_back_line")); rod5SetCap(t("rod5_listening")); }
-}
-function rod5Sleep() {
-  const els = rod5Build(); if (!els) return;
-  try { cr2CancelSpeech(); } catch { /* no talk in flight */ }
-  const finalize = () => {
-    if (rod5State.sleeping) return;
-    rod5EndSession(true);
-    rod5State.sleeping = true;
-    els.big.classList.add("rod5-sleeping");
-    rod5ShowCap(); rod5SetCap(t("rod5_sleeping"));
-  };
-  rod5Speak(t("rod5_sleep_line"), finalize);
-  /* the line's after may never come — sleep anyway, but never
-     cut the goodbye line off mid-word */
-  const arm = (ms) => setTimeout(() => {
-    if (!rod5State.session || rod5State.sleeping) return;
-    if (rod5AnySpeech()) { arm(1200); return; }
-    finalize();
-  }, ms);
-  arm(2500);
-}
-function rod5Leave() {
-  try { cr2CancelSpeech(); } catch { /* no talk in flight */ }
-  const bye = () => { if (!rod1BigOpen()) return; rod5EndSession(true); rod1HideBig(); };
-  rod5Speak(t("rod5_bye_line"), bye);
-  const arm = (ms) => setTimeout(() => {
-    if (!rod1BigOpen()) return;
-    if (rod5AnySpeech()) { arm(1000); return; }
-    bye();
-  }, ms);
-  arm(1800);
-}
-function rod5LifeIntent(txt) {
-  if (typeof av2IsGoneWord === "function" && av2IsGoneWord(txt)) return "leave";
-  /* command-shaped matching: drop a leading/trailing name or
-     politeness token, then the text must START with the order —
-     so "what time does the park open" is a question, not parking */
-  let words = rod5Norm(txt).trim().split(" ").filter(Boolean);
-  const drop = new Set(["hey", "ok", "rod", "ez", "easy", "please", "por", "favor"]);
-  while (words.length && drop.has(words[0])) words.shift();
-  while (words.length && drop.has(words[words.length - 1])) words.pop();
-  const s = words.join(" ");
-  const n = words.length;
-  const starts = (list) => list.some(p => s === p || s.startsWith(p + " "));
-  if (n <= 5 && starts(["leave", "go away", "get out", "vete", "fuera", "vaza", "sal de aqui", "be gone", "disappear", "desaparece", "some"])) return "leave";
-  if (n <= 5 && starts(["sleep", "go to sleep", "duerme", "a dormir", "dorme", "vai dormir", "go sleep", "hora de dormir", "dormir"])) return "sleep";
-  if (n <= 7 && starts(["park", "go to the side", "to the side", "move to the side", "move aside", "go aside", "a un lado", "ponte a un lado", "hazte a un lado", "para o lado", "pro lado", "vai para o lado", "fica de lado", "de lado"])) return "park";
-  if (rod5State.parked || rod5State.sleeping) {
-    if (n <= 5 && starts(["come back", "come here", "wake up", "wake", "vuelve", "regresa", "volver", "volta", "voltar", "despierta", "desperta", "acorda", "retorna"])) return "comeback";
-    if (typeof ezWakeMatch === "function" && ezWakeMatch(txt) && rod5Norm(txt).trim().split(" ").filter(Boolean).length <= 4) return "comeback";
-  }
-  return null;
-}
-
-/* ----- 2 · THE SESSION ---------------------------------------------- */
-const rod5Opts = { input: null, hint: null, onText: (text) => rod5Deliver(text) };
-function rod5EarBusy() {
-  try { if (typeof ear1State !== "undefined" && ear1State.mode !== "idle") return true; } catch { /* ear absent */ }
-  try { if (typeof cr1State !== "undefined" && cr1State.pending) return true; } catch { /* lane absent */ }
-  if (rod5State.vc1BusyUntil && performance.now() < rod5State.vc1BusyUntil) return true;
-  return false;
-}
-function rod5RecordEarAvailable() {
-  return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
-}
-function rod5EarExists() {
-  if (typeof window.ezEarTake === "function") return true;
-  if (rod5RecordEarAvailable() && typeof ezListen === "function") return true;
-  return false;
-}
-function rod5StartSession() {
-  const els = rod5Build(); if (!els) return;
-  if (rod5State.session) return;
-  rod5State.session = true;
-  rod5State.sleeping = false;
-  rod5State.nullTakes = 0;
-  els.big.classList.remove("rod5-sleeping");
-  els.big.classList.add("rod5-live");
-  rod5HideEarCard();
-  rod5ShowCap();
-  try { hf1Warmup(); } catch { /* warm-up is a bonus */ }
-  if (!rod5EarExists()) { rod5ShowEarCard(); rod5State.dormant = true; rod5SetCap(t("rod5_ear_card")); return; }
-  rod5State.dormant = false;
-  rod5Listen();
-}
-function rod5EndSession(silent) {
-  rod5State.session = false;
-  rod5State.listening = false;
-  rod5State.dormant = false;
-  rod5State.speaking = false;
-  rod5State.takeGen++; /* a late vc1 onText from this session's takes lands nowhere */
-  try { if (typeof ear1State !== "undefined" && ear1State.target && rod5Els && ear1State.target.input === rod5Els.input) ear1Cancel(); } catch { /* ear already idle */ }
-  try { cr2CancelSpeech(); } catch { /* no talk in flight */ }
-  if (rod5Els) {
-    rod5Els.big.classList.remove("rod5-live", "rod5-listening");
-    if (!rod5State.sleeping) rod5HideCap();
-    rod5HideEarCard();
-  }
-  void silent;
-}
-window.__rod5.startSession = rod5StartSession;
-window.__rod5.endSession = rod5EndSession;
-
-/* rod5Listen — THE indirection. One door for Big Rod's ear:
-   vc1_'s ezEarTake whenever it exists at runtime → the shared
-   record-ear stack (cr1_/ear1_) only when it doesn't → the
-   honest typed card. rod5 never wires SpeechRecognition
-   directly; vc1 owns SR's law. */
-function rod5Listen() {
-  const els = rod5Build(); if (!els) return;
-  if (!rod5State.session || rod5State.sleeping || rod5State.listening) return;
-  if (rod5EarBusy()) { rod5SetCap(t("rod5_busy")); return; }
-  rod5Opts.input = els.input; rod5Opts.hint = els.capText;
-  rod5State.listening = true;
-  rod5State.delivered = false;
-  rod5State.takeAt = performance.now();
-  els.big.classList.add("rod5-listening");
-  rod5SetCap(t("rod5_listening"));
-  /* (a) vc1_'s shared ear entry — THE ear whenever present */
-  if (typeof window.ezEarTake === "function") {
-    rod5State.earPath = "vc1(ezEarTake)";
-    const gen = ++rod5State.takeGen;
-    let started = false;
-    try {
-      started = window.ezEarTake({
-        surface: "bigrod",
-        onText: (text) => {
-          if (gen !== rod5State.takeGen || !rod5State.listening) return; /* a stale take lands nowhere */
-          if (text && String(text).trim()) { rod5State.nullTakes = 0; rod5Deliver(text); }
-          else {
-            rod5State.listening = false;
-            rod5State.nullTakes++;
-            /* the ear exists but cannot hear in this browser at
-               all (silence / denied / norec twice in a row) — the
-               typed door opens, per the never-a-dead-tap law */
-            if (rod5State.nullTakes >= 2) rod5ShowEarCard();
-            rod5GoDormant();
-          }
-        },
-        onInterim: (text) => { if (gen === rod5State.takeGen && text) rod5SetCap(String(text)); },
-        onStatus: (line) => { if (gen === rod5State.takeGen && line) rod5SetCap(String(line)); },
-        onState: (st) => { if (gen === rod5State.takeGen) rod5State.vc1State = st; },
-      }) === true;
-    } catch { started = false; }
-    if (started) return;
-    /* busy (another surface's take) or refused: not a dead ear —
-       the loop waits it out and tries again */
-    rod5State.listening = false;
-    rod5State.vc1BusyUntil = performance.now() + 4000;
-    els.big.classList.remove("rod5-listening");
-    rod5SetCap(t("rod5_busy"));
-    return;
-  }
-  /* (b) ezEarTake absent: the record-ear stack via ezListen */
-  if (rod5RecordEarAvailable() && typeof ezListen === "function") {
-    rod5State.earPath = (typeof cr1State !== "undefined") ? "record(cr1-deepgram>ear1-groq)" : "record(ear1-groq)";
-    try { ezListen(rod5Opts); return; } catch { /* fall through to the card */ }
-  }
-  /* (c) no ear entry anywhere — the honest typed card */
-  rod5State.listening = false;
-  rod5State.earPath = "none";
-  els.big.classList.remove("rod5-listening");
-  rod5ShowEarCard();
-}
-window.__rod5.listen = rod5Listen;
-/* a take that ended with nothing heard: Rod waits to be tapped
-   instead of retrying a dead ear in a loop */
-function rod5GoDormant() {
-  rod5State.dormant = true;
-  if (rod5Els) rod5Els.big.classList.remove("rod5-listening");
-  if (rod5State.session && !rod5State.sleeping) rod5SetCap(t("rod5_tap_talk"));
-}
-/* act1a's endpointing, mirrored for this surface: speech heard on
-   a rod5 take + ~900 ms of quiet ends the take through the ear's
-   own stop door. A take that heard nothing is left to ear2_. */
-setInterval(() => {
-  try {
-    if (typeof ear1State === "undefined" || ear1State.mode !== "recording") return;
-    if (!rod5Els || !ear1State.target || ear1State.target.input !== rod5Els.input) return;
-    if (ear1State.lastLoudAt <= ear1State.startedAt) return;
-    if (performance.now() - ear1State.lastLoudAt >= 900) ear1Stop(false);
-  } catch { /* the watcher never breaks the ear */ }
-}, 120);
-
-/* the transcript door — every lane lands here */
-function rod5Deliver(text) {
-  rod5State.listening = false;
-  rod5State.delivered = true;
-  rod5State.dormant = false;
-  if (rod5Els) rod5Els.big.classList.remove("rod5-listening");
-  const txt = String(text || "").trim();
-  if (!txt) return;
-  rod5State.lastHeard = txt;
-  if (!rod5State.session || rod5State.sleeping) return;
-  rod5Route(txt);
-}
-function rod5Route(txt) {
-  /* life first — his words about Rod himself outrank everything */
-  const life = rod5LifeIntent(txt);
-  if (life === "leave") { rod5Leave(); return; }
-  if (life === "sleep") { rod5Sleep(); return; }
-  if (life === "park") { rod5Park(); return; }
-  if (life === "comeback") {
-    if (rod5State.sleeping) { rod5State.sleeping = false; rod5Build().big.classList.remove("rod5-sleeping"); rod5StartSession(); }
-    else rod5Unpark();
-    return;
-  }
-  /* NO motion code (Rodrigo's cut, 2026-12-18 18:40 EST): move
-     words fall straight through to the greeting check and the
-     normal talk brain below, like any other sentence. */
-  /* a greeting gets a greeting, then he keeps listening */
-  if (rod5IsGreeting(txt)) { rod5Speak(t("rod5_hello")); return; }
-  /* commands to the command stack; pure conversation to ez-talk */
-  let cls = null;
-  try { cls = (typeof act1ClassifyText === "function") ? act1ClassifyText(txt) : null; } catch { cls = null; }
-  const pureTalk = cls && cls.cls === "unknown" && !(cls.plan && cls.plan.items && cls.plan.items.some(it => !it.bad));
-  if (pureTalk) {
-    let signedIn = false;
-    try { const s = (typeof session === "function") ? session() : null; signedIn = !!(s && s.access_token); } catch { signedIn = false; }
-    if (signedIn && typeof cr2Talk === "function") {
-      rod5SetCap(t("cr2_thinking"));
-      try { cr2Talk(txt, { surface: "rod5", hint: rod5Els ? rod5Els.capText : null }); return; }
-      catch { /* fall through to act1's honest line */ }
-    }
-  }
-  try { act1OnText(txt, rod5Opts, null); }
-  catch { rod5SetCap(t("act1_unsure")); }
-}
-function rod5IsGreeting(txt) {
-  const s = rod5Norm(txt).trim();
-  if (!s || s.split(" ").length > 4) return false;
-  return /^(hi|hey|hello|hola|oi|ola|buenas|e ai|eai)( rod| ez| easy)?$/.test(s)
-    || /^(rod|ez|easy) (hi|hey|hello|hola|oi|ola)$/.test(s);
-}
-/* barge-in: his tap (or a spoken "stop") while he talks — the
-   chain's own cancel closes every mouth, then the ear re-opens */
-function rod5Interrupt() {
-  try { cr2CancelSpeech(); } catch { /* talk lane absent */ }
-  try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch { /* no device lane */ }
-  try { const au = window.tt1AudioEl; if (au) au.pause(); } catch { /* no element */ }
-  try { const hau = (typeof hf1Audio === "function") ? hf1Audio() : null; if (hau) hau.pause(); } catch { /* no element */ }
-  rod5State.speaking = false;
-  rod5State.dormant = false;
-  rod5Listen();
-}
-window.__rod5.interrupt = rod5Interrupt;
-window.__rod5.route = rod5Route;
-
-/* the conversation loop: when a turn fully ends (speech done,
-   brain idle, ear idle) the next take opens by itself. A take
-   that dies unheard parks the loop in dormant — a tap re-opens
-   it; the loop never retries a dead ear on its own. */
-let rod5PrevBusy = false;
-setInterval(() => {
-  try {
-    if (!rod5State.session || rod5State.sleeping) { rod5PrevBusy = false; return; }
-    /* listening chrome follows the ear's truth for rod5 takes */
-    if (rod5Els) {
-      const mine = rod5EarBusy() && rod5State.listening;
-      rod5Els.big.classList.toggle("rod5-listening", !!mine);
-    }
-    const busy = rod5State.listening || rod5EarBusy() || rod5AnySpeech()
-      || (typeof cr2State !== "undefined" && cr2State.talking);
-    if (rod5PrevBusy && !busy && !rod5State.dormant) rod5Listen();
-    /* a take that opened nothing and heard nothing — go dormant.
-       The window matches the lane: the record ear convicts fast
-       (ear2_'s own 3 s verdict rides the same clock), while a vc1
-       take is vc1's business until its onText lands — the 65 s
-       cap is only a safety net under a hung take. */
-    const deadMs = rod5State.earPath.indexOf("vc1") === 0 ? 65000 : 3000;
-    if (rod5State.listening && !rod5State.delivered && !rod5EarBusy()
-      && performance.now() - rod5State.takeAt > deadMs) {
-      rod5State.listening = false;
-      rod5GoDormant();
-    }
-    rod5PrevBusy = busy;
-  } catch { /* the loop never breaks the app */ }
-}, 300);
-
-/* show/hide: appearing starts his session (the little one's old
-   tap-to-wake, on the big one); vanishing ends it, speech too */
-(function rod5WatchBig() {
-  const els = rod5Build(); if (!els) return;
-  let wasHidden = !rod1BigOpen();
-  new MutationObserver(() => {
-    const hidden = !rod1BigOpen();
-    if (hidden === wasHidden) return;
-    wasHidden = hidden;
-    if (hidden) { if (rod5State.session) rod5EndSession(true); }
-    else if (!rod5State.session && !rod5State.sleeping) rod5StartSession();
-  }).observe(els.big, { attributes: true, attributeFilter: ["class"] });
-})();
-
-/* tap vs drag on the figure himself: a press that barely moves
-   and lifts fast is a TAP (rod1_'s drag owns every other press) */
-(function rod5TapWire() {
-  const els = rod5Build(); if (!els) return;
-  let press = null;
-  els.big.addEventListener("pointerdown", (e) => {
-    if (rod5State.parked) { /* grabbing a parked Rod un-scales him in place — no teleport */
-      rod5State.parked = false; rod5State.prePark = null;
-      els.big.classList.remove("rod5-parked");
-    }
-    press = { x: e.clientX, y: e.clientY, at: performance.now() };
+  if (!tf1PersonalOpen()) return;
+  if (root.querySelector("#sec1-cards")) return;
+  const div = document.createElement("div");
+  div.id = "sec1-cards";
+  div.innerHTML = `<h2 class="screen-title">${ic("lock")} ${esc(t("sec1_sec_t"))}</h2>` + sec1FaceCardHTML() + sec1VoiceCardHTML();
+  const labTitle = root.querySelector("h2.screen-title");
+  if (labTitle) root.insertBefore(div, labTitle); else root.appendChild(div);
+  const faceOn = div.querySelector("[data-sec1-faceon]");
+  if (faceOn) faceOn.addEventListener("click", () => { sec1FaceIdEnroll(); });
+  const faceOff = div.querySelector("[data-sec1-faceoff]");
+  if (faceOff) faceOff.addEventListener("click", () => { sec1FaceIdOff(); });
+  const vEnroll = div.querySelector("[data-sec1-venroll]");
+  if (vEnroll) vEnroll.addEventListener("click", () => {
+    sec1State.enroll = { takes: [], busy: false };
+    sec1State.voiceOffArm = false;
+    sec1State.voiceMsg = ""; sec1State.voiceKind = "";
+    renderTf1();
   });
-  els.big.addEventListener("pointerup", (e) => {
-    if (!press) return;
-    const moved = Math.hypot(e.clientX - press.x, e.clientY - press.y);
-    const dt = performance.now() - press.at;
-    press = null;
-    if (moved > 10 || dt > 450) return;                    /* that was a drag */
-    if (e.target && e.target.closest && (e.target.closest("#rod1-big-x") || e.target.closest("#rod5-card"))) return;
-    rod5Tap();
-  });
-  els.big.addEventListener("pointercancel", () => { press = null; });
-})();
-function rod5Tap() {
-  if (rod5State.sleeping) {                     /* tap = wake */
-    rod5State.sleeping = false;
-    const els = rod5Build(); if (els) els.big.classList.remove("rod5-sleeping");
-    rod5StartSession();
-    return;
-  }
-  if (!rod5State.session) { rod5StartSession(); return; }
-  if (rod5AnySpeech()) { rod5Interrupt(); return; }        /* tap = barge-in */
-  if (rod5State.listening) {                               /* tap = "I'm done talking" */
-    /* only MY record-ear takes stop here — a vc1 take ends by
-       vc1's own law (~900 ms of quiet), never by my hand */
-    try {
-      if (typeof ear1State !== "undefined" && ear1State.mode === "recording"
-        && rod5Els && ear1State.target && ear1State.target.input === rod5Els.input) ear1Stop(false);
-    } catch { /* ear stands */ }
-    return;
-  }
-  if (rod5EarBusy()) return;                              /* transcribing — let it land */
-  rod5State.dormant = false;                               /* dormant → listen again */
-  rod5Listen();
+  const vTake = div.querySelector("[data-sec1-vtake]");
+  if (vTake) vTake.addEventListener("click", () => { sec1EnrollTake(); });
+  const vCancel = div.querySelector("[data-sec1-vcancel]");
+  if (vCancel) vCancel.addEventListener("click", () => { sec1State.enroll = null; sec1State.voiceMsg = ""; sec1State.voiceKind = ""; renderTf1(); });
+  const vOff = div.querySelector("[data-sec1-voff]");
+  if (vOff) vOff.addEventListener("click", () => { sec1VoiceOff(); });
 }
-window.__rod5.tap = rod5Tap;
+/* language repaints ride tf1_'s own applyLang wrap, which calls
+   renderTf1 — the wrap below keeps the cards in the new tongue */
+const _sec1RenderTf1 = renderTf1;
+renderTf1 = function () {
+  _sec1RenderTf1();
+  try { sec1RenderCards(); } catch { /* the faces stand on their own */ }
+};
+window.tf1Render = renderTf1;
 
-/* labels follow the language switch (rod1_ pattern) */
-const _rod5ApplyLang = applyLang;
-applyLang = function () {
-  _rod5ApplyLang();
-  try { rod5PaintStatic(); } catch { /* labels are decorative */ }
+window.__sec1 = {
+  state: sec1State,
+  profile: sec1Profile,
+  credStored: sec1CredStored,
+  gateApplies: sec1GateApplies,
+  takeVerdict: sec1TakeVerdict,
+  checkFrames: sec1CheckFrames,
+  profileFrom: sec1ProfileFrom,
+  frameF0: sec1FrameF0,
+  autoF0: sec1AutoF0,
+  faceIdEnroll: sec1FaceIdEnroll,
+  faceIdUnlock: sec1FaceIdUnlock,
+  webauthnAvailable: sec1WebAuthnAvailable,
+  verifyAssertion: sec1VerifyAssertion,
+  derToRaw: sec1DerToRaw,
 };
 
-rod5Build();
+/* ================================================================
+   rb1_ — ROD ANSWERS LIKE A ROBOT (Rodrigo's ruling, 2026-12-18
+   ~18:26 EST: "she doesn't have a watch in her pocket — why did
+   she answer me like that? She should have had the brain of a
+   robot"). He asked "what time is it" and the ez-talk brain,
+   wearing the micro-pack persona, deflected like a person with
+   pockets. No canned line did that — the brain improvised it.
+   Two-part fix (the manners half lives in ez-talk's
+   SPOKEN_REPLY, server side):
+
+   1. THE CLOCK IS LOCAL. A pure clock/date ask never reaches
+      the brain: rb1ClockAsk answers from the device clock, in
+      the app language, on BOTH talk paths — the orb (the cr2
+      ezAnswer wrap checks it first) and Live Face (the top of
+      lf1RunDelegate). The real time IS the real answer.
+   2. THE RULE IS NARROW, on purpose. A take is intercepted
+      ONLY when the whole normalized take (lowercase, accents
+      stripped, punctuation gone, politeness trimmed) is
+      EXACTLY one of the listed pure asks AND is at most
+      6 words long. Anything carrying another subject — "what
+      time does the salon open tomorrow?" — is not a clock ask:
+      it falls through to the brain/delegate untouched, word
+      for word.
+   ================================================================ */
+const RB1_TIME_ASKS = new Set([
+  /* en */ "what time is it", "what time is it now", "whats the time", "whats the time now",
+  "what is the time", "do you have the time", "have you got the time", "tell me the time",
+  /* es */ "que hora es", "que hora es ahora", "que horas son", "me dices la hora",
+  "me dice la hora", "tienes la hora", "tienes hora",
+  /* pt */ "que horas sao", "que horas sao agora", "qual e a hora", "qual a hora",
+  "voce tem horas", "tem horas",
+]);
+const RB1_DATE_ASKS = new Set([
+  /* en */ "what day is it", "what day is today", "what day is it today", "whats todays date",
+  "what is todays date", "whats the date", "what is the date", "what date is it",
+  "what date is today", "tell me the date", "tell me todays date",
+  /* es */ "que dia es", "que dia es hoy", "cual es la fecha", "cual es la fecha de hoy",
+  "que fecha es hoy",
+  /* pt */ "que dia e hoje", "qual e a data", "qual e a data de hoje", "qual a data de hoje",
+  "que data e hoje",
+]);
+const RB1_WEEKDAYS = {
+  en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+  es: ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"],
+  pt: ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"],
+};
+const RB1_MONTHS = {
+  en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+  es: ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"],
+  pt: ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"],
+};
+function rb1Norm(s) {
+  let n = String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  n = n.replace(/['’`]/g, "").replace(/[¿?¡!.,;:()"“”«»]/g, " ").replace(/\s+/g, " ").trim();
+  n = n.replace(/^(please|por favor)\s+/, "").replace(/\s+(please|por favor)$/, "");
+  return n;
+}
+function rb1FmtTime(d) {
+  let h = d.getHours() % 12; if (h === 0) h = 12;
+  return h + ":" + String(d.getMinutes()).padStart(2, "0") + " " + (d.getHours() >= 12 ? "PM" : "AM");
+}
+/* The one clock law: a pure time/date ask -> the spoken answer
+   string, in the app language, off the real device clock.
+   Anything else -> null (the take is not ours). */
+function rb1ClockAsk(text) {
+  const n = rb1Norm(text);
+  if (!n || n.split(" ").length > 6) return null;
+  const isTime = RB1_TIME_ASKS.has(n), isDate = RB1_DATE_ASKS.has(n);
+  if (!isTime && !isDate) return null;
+  const lg = (typeof LANG === "string" && RB1_WEEKDAYS[LANG]) ? LANG : "en";
+  const d = new Date();
+  if (isTime) {
+    const t = rb1FmtTime(d);
+    const one = d.getHours() % 12 === 1;
+    if (lg === "es") return (one ? "Es la " : "Son las ") + t + ".";
+    if (lg === "pt") return (one ? "É " : "São ") + t + ".";
+    return "It's " + t + ".";
+  }
+  const wd = RB1_WEEKDAYS[lg][d.getDay()], mo = RB1_MONTHS[lg][d.getMonth()];
+  if (lg === "es") return "Hoy es " + wd + ", " + d.getDate() + " de " + mo + " de " + d.getFullYear() + ".";
+  if (lg === "pt") return "Hoje é " + wd + ", " + d.getDate() + " de " + mo + " de " + d.getFullYear() + ".";
+  return "Today is " + wd + ", " + mo + " " + d.getDate() + ", " + d.getFullYear() + ".";
+}
+window.__rb1 = { ask: rb1ClockAsk, norm: rb1Norm, time: RB1_TIME_ASKS, date: RB1_DATE_ASKS };
+
+/* =====================================================================
+   vc2_ — ROD SPEAKS WITH RODRIGO'S OWN VOICE (the HeyGen clone lane)
+   (Rodrigo's GO, 2026-12-18 18:41 EST: "Build both free: ez-voice +
+   Cartesia clone test" — this block is the ez-voice half.)
+   ---------------------------------------------------------------------
+   The hunt proved it the same day (report:
+   research_notes/ezbot-voice-extraction-hunt/report.md): his HeyGen
+   clone "Rod" — the voice HE approved ("I like the voice. It's my
+   voice.") — answers from code, through the ez-voice edge function,
+   with HIS saved HeyGen key. This block adds that lane to the speak
+   chain as a PICK, next to HFC and Bella on the Settings shelf:
+
+   - The pick lives in its OWN storage key (ad_vc2_pick = "rod"),
+     beside hf1's ad_hf1_pick. Picking HFC or any ElevenLabs voice
+     clears the Rod pick (he chose another voice); picking Rod keeps
+     the hf1 pick untouched underneath — it is his FALLBACK chain.
+   - Speak order while Rod is picked (this block wraps ezSpeak last,
+     so Rod is the outermost — first-tried — leg):
+       1. ez-voice (HeyGen) — lane "free" while the local counter
+          ad_vc2_free_left > 0 (starts at 2: the workspace had 3
+          free API generations, 1 spent on the 2026-12-18 proof),
+          then lane "turbo" (wallet-billed, ≈$0.0135/min).
+       2. The existing chain, untouched (HFC → ElevenLabs → device).
+   - COUNTER LAW: the counter decrements EXACTLY ONCE per successful
+     FREE synthesis, at the moment HeyGen's audio arrives (the
+     generation is spent then, whatever local playback does next).
+     A failed call NEVER decrements. At 0 the pick's label gains
+     "(free tries used — Turbo needs HeyGen wallet funds)".
+   - FALLBACK IS LAW: ANY ez-voice failure — no key (404), HeyGen
+     down, a timeout, or error "wallet_empty" (402, his HeyGen
+     wallet is $0 until he funds it) — hands the line to the
+     existing chain with the house 60 s backoff, and the voice line
+     SAYS which happened. ez-voice can never silence Rod.
+   - Like every server lane, Rod's voice needs him signed in (his
+     key lives server-side in the vault); signed out, the chain
+     below speaks, exactly as it does for ez-tts.
+   ===================================================================== */
+const I18N_VC2 = {
+  en: { vc2_row_t: "My voice — Rod (HeyGen)",
+    vc2_row_d: "Rodrigo's own cloned voice · {n} free tries left · then Turbo ≈ $0.0135/min",
+    vc2_free_used: "(free tries used — Turbo needs HeyGen wallet funds)",
+    vc2_chain_note: "My voice speaks first. HFC and ElevenLabs are his backup — if HeyGen can't speak, they do, and the voice line says so.",
+    vc2_line_rod: "Rod's voice: your own voice (HeyGen)",
+    vc2_line_wallet: "My voice is paused — the HeyGen wallet is empty. A backup voice spoke.",
+    vc2_line_down: "My voice (HeyGen) unavailable — a backup voice spoke." },
+  es: { vc2_row_t: "Mi voz — Rod (HeyGen)",
+    vc2_row_d: "La voz clonada de Rodrigo · quedan {n} pruebas gratis · luego Turbo ≈ $0.0135/min",
+    vc2_free_used: "(pruebas gratis agotadas — Turbo necesita fondos en la billetera de HeyGen)",
+    vc2_chain_note: "Mi voz habla primero. HFC y ElevenLabs son su respaldo — si HeyGen no puede hablar, hablan ellos, y la línea de voz lo dice.",
+    vc2_line_rod: "La voz de Rod: tu propia voz (HeyGen)",
+    vc2_line_wallet: "Mi voz está en pausa — la billetera de HeyGen está vacía. Habló una voz de respaldo.",
+    vc2_line_down: "Mi voz (HeyGen) no disponible — habló una voz de respaldo." },
+  pt: { vc2_row_t: "Minha voz — Rod (HeyGen)",
+    vc2_row_d: "A voz clonada do Rodrigo · restam {n} testes grátis · depois Turbo ≈ $0.0135/min",
+    vc2_free_used: "(testes grátis usados — o Turbo precisa de fundos na carteira da HeyGen)",
+    vc2_chain_note: "Minha voz fala primeiro. HFC e ElevenLabs são a reserva dele — se o HeyGen não puder falar, eles falam, e a linha de voz avisa.",
+    vc2_line_rod: "A voz do Rod: sua própria voz (HeyGen)",
+    vc2_line_wallet: "Minha voz está pausada — a carteira da HeyGen está vazia. Uma voz de reserva falou.",
+    vc2_line_down: "Minha voz (HeyGen) indisponível — uma voz de reserva falou." },
+};
+for (const L of Object.keys(I18N_VC2)) { if (I18N[L]) Object.assign(I18N[L], I18N_VC2[L]); }
+
+const VC2_FN = "ez-voice";
+const VC2_PICK_KEY = "ad_vc2_pick";       /* "rod" while his voice is the pick */
+const VC2_FREE_KEY = "ad_vc2_free_left";  /* HeyGen free generations left — starts at 2 */
+let vc2DownUntil = 0;
+let vc2AudioEl = null;
+
+function vc2GetPick() {
+  try { return localStorage.getItem(VC2_PICK_KEY) === "rod" ? "rod" : ""; } catch { return ""; }
+}
+function vc2SetPick() {
+  try { localStorage.setItem(VC2_PICK_KEY, "rod"); } catch { /* private mode */ }
+  renderElVoices();
+}
+function vc2ClearPick() {
+  try { if (localStorage.getItem(VC2_PICK_KEY)) localStorage.removeItem(VC2_PICK_KEY); } catch { /* private mode */ }
+}
+function vc2FreeLeft() {
+  try {
+    const n = parseInt(localStorage.getItem(VC2_FREE_KEY), 10);
+    return Number.isFinite(n) && n >= 0 ? n : 2;
+  } catch { return 2; }
+}
+function vc2FreeSet(n) {
+  try { localStorage.setItem(VC2_FREE_KEY, String(Math.max(0, n | 0))); } catch { /* private mode */ }
+}
+function vc2FreeDecrement() { vc2FreeSet(vc2FreeLeft() - 1); }
+function vc2Lang() {
+  const l = (typeof LANG === "string" ? LANG : "en").toLowerCase().slice(0, 2);
+  return ["es", "pt"].includes(l) ? l : "en";
+}
+/* Picking any OTHER voice (HFC's row or an ElevenLabs voice) clears
+   the Rod pick — one crown on the shelf. hf1SetPick / elSetActive
+   both re-render the shelf themselves, and they run AFTER the clear,
+   so the Rod row repaints unpicked. */
+const _vc2Hf1SetPick = hf1SetPick;
+hf1SetPick = function (p) { vc2ClearPick(); _vc2Hf1SetPick(p); };
+const _vc2ElSetActive = elSetActive;
+elSetActive = function (voiceId) { vc2ClearPick(); _vc2ElSetActive(voiceId); };
+
+/* ----- the Settings shelf: the Rod row leads the voice list ------- */
+const _vc2RenderElVoices = renderElVoices;
+renderElVoices = function () {
+  _vc2RenderElVoices();
+  try {
+    const m = document.getElementById("el-voices-mount");
+    if (!m) return;
+    const list = m.querySelector(".t40-el-list");
+    if (!list || list.querySelector("[data-vc2row]")) return;
+    const pick = vc2GetPick();
+    const left = vc2FreeLeft();
+    const row = document.createElement("div");
+    row.className = "t40-el-row" + (pick === "rod" ? " is-active" : "");
+    row.setAttribute("data-vc2row", "1");
+    const label = t("vc2_row_t") + (left <= 0 ? " " + t("vc2_free_used") : "");
+    row.innerHTML = `<div class="t40-el-main">
+        <strong>${esc(label)}</strong>
+        <span class="meta">${esc(t("vc2_row_d").replace("{n}", String(left)))}</span>
+        ${pick === "rod" ? `<span class="badge ok">${t("el_active")}</span>` : `<span class="meta">${t("el_saved")}</span>`}
+      </div>
+      ${pick === "rod" ? "" : `<button class="btn btn-ghost small" type="button" data-vc2use="1">${t("el_use")}</button>`}`;
+    list.prepend(row);
+    const useBtn = row.querySelector("[data-vc2use]");
+    if (useBtn) useBtn.addEventListener("click", () => vc2SetPick());
+    if (pick === "rod") {
+      /* honest shelf: while Rod wears the crown, the rows below
+         drop their active marks — they are the backup chain now */
+      list.querySelectorAll("[data-hf1row].is-active, [data-elrow].is-active").forEach(r => {
+        r.classList.remove("is-active");
+        const b = r.querySelector(".badge.ok"); if (b) b.remove();
+      });
+      const card = m.querySelector(".t40-el");
+      if (card && !card.querySelector("[data-vc2note]")) {
+        const n = document.createElement("p");
+        n.className = "hint";
+        n.setAttribute("data-vc2note", "1");
+        n.textContent = t("vc2_chain_note");
+        card.appendChild(n);
+      }
+    }
+  } catch { /* the ElevenLabs shelf stands on its own */ }
+};
+
+/* ----- the speak leg ------------------------------------------------ */
+function vc2Audio() {
+  if (!vc2AudioEl) { try { vc2AudioEl = new Audio(); vc2AudioEl.preload = "auto"; } catch { vc2AudioEl = null; } }
+  return vc2AudioEl;
+}
+function vc2SetLine(kind) {
+  window.__vc2LastLane = kind;
+  try {
+    const el = document.getElementById("ez-voice-line");
+    if (el) el.textContent = t(kind === "rod" ? "vc2_line_rod" : kind === "wallet" ? "vc2_line_wallet" : "vc2_line_down");
+  } catch { /* the line is a label, not load-bearing */ }
+}
+function vc2SpeakLine(text, after) {
+  const lane = vc2FreeLeft() > 0 ? "free" : "turbo";
+  ezOrb("speaking");
+  try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch { /* no device speech here */ }
+  let settled = false;
+  const fallback = (why) => {
+    /* FALLBACK IS LAW: the previous chain (HFC → ElevenLabs →
+       device) speaks this line, and the voice line says why. */
+    if (settled) return; settled = true;
+    vc2DownUntil = Date.now() + 60000;
+    vc2SetLine(why);
+    _vc2PrevSpeak(text, after);
+  };
+  /* cr2_ F1 pattern: during a talk sentence the attempt races the
+     cr2 deadline (window.__cr2TtsRaceMs); outside the talk lane the
+     safety is generous — the free HeyGen lane took ~2 s on the
+     proven proof line, and a slow success beats a fast fake. */
+  const raceMs = (typeof window !== "undefined" && window.__cr2TtsRaceMs) || 0;
+  const safety = setTimeout(() => fallback("down"), raceMs > 0 ? raceMs : 15000 + text.length * 60);
+  callFn(VC2_FN, { text, lang: vc2Lang(), lane })
+    .then(data => {
+      const b64 = data && (data.audio_b64 || data.audio_base64);
+      if (!b64) { clearTimeout(safety); fallback("down"); return; }
+      /* The generation happened: the free counter moves exactly
+         once, HERE — even if local playback below fails, and even
+         if a timeout already handed this line to the backup. */
+      if (lane === "free") { vc2FreeDecrement(); try { renderElVoices(); } catch { /* shelf repaint is a bonus */ } }
+      if (settled) return; /* the backup already owns this line */
+      const au = vc2Audio();
+      if (!au) { clearTimeout(safety); fallback("down"); return; }
+      au.onended = () => { if (settled) return; settled = true; clearTimeout(safety); vc2SetLine("rod"); ezOrb("idle"); if (after) after(); };
+      au.onerror = () => { clearTimeout(safety); fallback("down"); };
+      au.onplaying = () => { clearTimeout(safety); };
+      au.src = "data:" + ((data && data.mime) || "audio/wav") + ";base64," + b64;
+      const pr = au.play();
+      if (pr && pr.catch) pr.catch(() => { clearTimeout(safety); fallback("down"); });
+    })
+    .catch(err => {
+      clearTimeout(safety);
+      fallback(err && /wallet_empty/.test(String((err && err.message) || err)) ? "wallet" : "down");
+    });
+}
+const _vc2PrevSpeak = ezSpeak;
+ezSpeak = function (text, after) {
+  const line = String(text || "");
+  if (!line.trim() || vc2GetPick() !== "rod") { _vc2PrevSpeak(text, after); return; }
+  let canTry = false;
+  try {
+    canTry = typeof callFn === "function" && backendReady()
+      && !!session() && Date.now() > vc2DownUntil;
+  } catch { canTry = false; }
+  if (!canTry) { _vc2PrevSpeak(text, after); return; } /* FALLBACK: the chain below */
+  vc2SpeakLine(line, after);
+};
+
+window.vc2GetPick = vc2GetPick;
+window.vc2SetPick = vc2SetPick;
+window.vc2FreeLeft = vc2FreeLeft;
+window.__vc2 = { getPick: vc2GetPick, setPick: vc2SetPick, clearPick: vc2ClearPick, freeLeft: vc2FreeLeft };
