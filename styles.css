@@ -2992,3 +2992,24 @@ body.rod3-bigopen #ez-fab{display:none!important}
 body.rod3-bigopen #lf1-face{display:none!important}
 body.rod3-bigopen .cmd-face{display:none!important}
 body.rod3-bigopen #qk-ez{display:none!important}
+
+/* ===== rod4_ — THE × ALWAYS CLOSES BIG ROD (Rodrigo's report,
+   2026-12-18: the × closed Big Rod only sometimes). Diagnosis: the
+   × was a 40×40 circle (border-radius:50%) with no z-index of its
+   own, so a press on a corner of its box landed on the #rod1-big
+   drag surface underneath (elementFromPoint at all 4 corners
+   returned #rod1-big, not the ×), started a drag, and the drag's
+   pointer capture swallowed the click — the close never fired.
+   Center presses closed fine, which is why it looked random.
+   THE FIX (× door only): the × becomes a 48×48 SQUARE hit area —
+   every corner and edge of the box is the × — while the visible
+   ~40px disc is drawn as a radial-gradient (dark fill, 1px cyan
+   ring, transparent outside), so the look is unchanged. The box is
+   offset (top:0;right:-4px vs the old top:4px;right:0) so the disc
+   sits in exactly the same spot as before. z-index:10 +
+   position:absolute + pointer-events:auto keep it above every
+   Big Rod layer; touch-action:none so a press on it can never be
+   reinterpreted as a scroll/drag gesture. The capture-phase wiring
+   that makes a press on the × never start a drag lives in the
+   rod4_ block at the end of app.js. ===== */
+#rod1-big-x{position:absolute;top:0;right:-4px;width:48px;height:48px;border:0;border-radius:0;background:radial-gradient(circle at center,rgba(8,12,18,.88) 0 19px,rgba(53,196,255,.65) 19px 20px,rgba(53,196,255,0) 20.5px);z-index:10;pointer-events:auto;touch-action:none;line-height:48px;text-align:center}

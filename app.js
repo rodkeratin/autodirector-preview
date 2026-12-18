@@ -47233,3 +47233,44 @@ window.ezSpeak = ezSpeak;
   rod3Sync();
   window.__rod3 = { sync: rod3Sync };
 })();
+
+/* =====================================================================
+   rod4_ — THE × ALWAYS CLOSES BIG ROD (Rodrigo's report, 2026-12-18:
+   the × on Big Rod closed only sometimes). TEST COPY ONLY, on top of
+   rod3_. Diagnosis (repro in autodirector-rod4-test): the × was a
+   40×40 circle with no z-index of its own; elementFromPoint at the
+   four corners of its box returned #rod1-big, not the × — a press on
+   a corner landed on the drag surface underneath, started a drag,
+   and the wrapper's pointer capture swallowed the click, so the
+   close never fired. Center presses closed fine — that's why it
+   looked random.
+   THE FIX (× door only, nothing else): the rod4_ CSS in styles.css
+   makes the × a 48×48 square hit area (the visible ~40px disc is
+   unchanged, drawn as a radial-gradient) with z-index 10 above every
+   Big Rod layer. Here, a capture-phase pointerdown on the × stops
+   propagation so a press on it can NEVER start a drag, and a
+   capture-phase click calls the LIVE global rod1HideBig() — the
+   rod3_-wrapped hide — so closing Big Rod still brings the little
+   Rod back (the rod3_ one-Rod rule). rod1_'s own bubble-phase click
+   listener on the × still fires too; hide is idempotent.
+   ===================================================================== */
+(function rod4Init() {
+  function rod4Wire() {
+    var x = document.getElementById("rod1-big-x");
+    if (!x) return false;
+    if (x.dataset.rod4Wired) return true;
+    x.dataset.rod4Wired = "1";
+    x.addEventListener("pointerdown", function (e) { e.stopPropagation(); }, true);
+    x.addEventListener("click", function (e) {
+      e.stopPropagation();
+      try { rod1HideBig(); }
+      catch (err) { try { if (window.rod1HideBig) window.rod1HideBig(); } catch { /* the × stands on its own */ } }
+    }, true);
+    return true;
+  }
+  if (!rod4Wire()) {
+    var rod4Obs = new MutationObserver(function () { if (rod4Wire()) rod4Obs.disconnect(); });
+    rod4Obs.observe(document.body, { childList: true });
+  }
+  window.__rod4 = { wire: rod4Wire };
+})();
