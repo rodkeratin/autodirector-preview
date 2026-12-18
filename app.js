@@ -42388,3 +42388,169 @@ window.lf1Delegate = lf1Delegate;
 window.lf1State = () => lf1S;
 window.LF1_CAP_SEC = LF1_CAP_SEC;
 window.LF1_WARN_SEC = LF1_WARN_SEC;
+
+/* ================================================================
+   lf2_ — LIVE FACE CAMERA BOX: move / hide / half-screen
+   (Rodrigo's order 2026-12-18 10:46 EST, after his iPhone test of
+   lf1_ — camera opens, he sees his face: "Can you make the box
+   movable so I can move it to the side and hide it, and also if
+   I click it, it can open bigger — not fully, half the screen.")
+   Additive layer on lf1_: the user-camera preview (#lf1-cam) is
+   wrapped in a draggable box (#lf2-cambox) inside the lf1 stage.
+   - DRAG (pointer events, touch + mouse): finger drags the box
+     anywhere in the stage; touch-action:none stops page scroll
+     while dragging; the box is clamped inside the stage edges;
+     a movement threshold (8px) separates a drag from a tap.
+   - TAP (no drag): toggles small (104px, the lf1_ size) <->
+     HALF-SCREEN (50% of the stage width, height follows the
+     video) — never full screen, per his words.
+   - HIDE: a "– Hide" chip on the box (>=44px touch target)
+     collapses it to an edge pill ("Camera hidden — still on,
+     nothing recorded · Show"); tapping the pill restores the
+     box. Hiding is VISUAL ONLY: the video is display:none'd,
+     the stream and its tracks keep running, the session stays
+     on, and END CALL still stops the tracks (lf1_ path).
+   - Position / size / hidden persist in localStorage
+     (ad_lf2_cambox) and are re-applied after every lf1Render
+     (lf1_ rebuilds #lf1-body on each render, so lf2_ re-wraps
+     the fresh video element and re-attaches srcObject by moving
+     the SAME node — the stream never restarts).
+   Nothing else in lf1_ changes: barge-in, stay-quiet,
+   expressiveness, memory card, delegation, timer/cap, AI label,
+   language switch and the locked Nuance door stand as built.
+   ================================================================ */
+const LF2_KEY = "ad_lf2_cambox";
+const LF2_DRAG_PX = 8;
+const LF2_STR = {
+  en: { lf2_hide: "Hide", lf2_pill: "Camera hidden — still on, nothing recorded · Show" },
+  es: { lf2_hide: "Ocultar", lf2_pill: "Cámara oculta — sigue encendida, nada se graba · Mostrar" },
+  pt: { lf2_hide: "Ocultar", lf2_pill: "Câmera oculta — continua ligada, nada é gravado · Mostrar" },
+};
+function lf2Lang() { try { return typeof lf1Lang === "function" ? lf1Lang() : "en"; } catch { return "en"; } }
+function lf2T(k) { const L = LF2_STR[lf2Lang()] || LF2_STR.en; return L[k] || LF2_STR.en[k] || k; }
+function lf2Load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(LF2_KEY) || "null");
+    if (s && typeof s === "object") {
+      return {
+        x: typeof s.x === "number" ? s.x : null,
+        y: typeof s.y === "number" ? s.y : null,
+        size: s.size === "half" ? "half" : "small",
+        hidden: s.hidden === true,
+      };
+    }
+  } catch { /* private mode / bad json */ }
+  return { x: null, y: null, size: "small", hidden: false };
+}
+let lf2State = lf2Load();
+const lf2Drag = { cur: null };
+function lf2Save() { try { localStorage.setItem(LF2_KEY, JSON.stringify(lf2State)); } catch { /* private mode */ } }
+function lf2Stage() { const v = document.getElementById("lf1-cam"); return v ? v.closest(".lf1-stage") : null; }
+function lf2Clamp(box, stage) {
+  const sw = stage.clientWidth, sh = stage.clientHeight;
+  const w = box.offsetWidth, h = box.offsetHeight;
+  let x = box.offsetLeft, y = box.offsetTop;
+  x = Math.max(0, Math.min(x, Math.max(0, sw - w)));
+  y = Math.max(0, Math.min(y, Math.max(0, sh - h)));
+  box.style.left = x + "px"; box.style.top = y + "px";
+  box.style.right = "auto"; box.style.bottom = "auto";
+  return { x, y };
+}
+function lf2ToggleSize() {
+  lf2State.size = lf2State.size === "half" ? "small" : "half";
+  lf2Save(); lf2Apply();
+}
+function lf2WireBox(box, hb) {
+  hb.addEventListener("pointerdown", (e) => { e.stopPropagation(); });
+  hb.addEventListener("click", (e) => {
+    e.stopPropagation();
+    lf2State.hidden = true; lf2Save(); lf2Apply();
+  });
+  box.addEventListener("pointerdown", (e) => {
+    if (e.target === hb || hb.contains(e.target)) return;
+    const x = box.offsetLeft, y = box.offsetTop;
+    box.style.left = x + "px"; box.style.top = y + "px";
+    box.style.right = "auto"; box.style.bottom = "auto";
+    lf2Drag.cur = { id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: x, oy: y, moved: false };
+    try { box.setPointerCapture(e.pointerId); } catch { /* capture is a nicety */ }
+  });
+  box.addEventListener("pointermove", (e) => {
+    const d = lf2Drag.cur; if (!d || e.pointerId !== d.id) return;
+    const dx = e.clientX - d.sx, dy = e.clientY - d.sy;
+    if (!d.moved && Math.hypot(dx, dy) < LF2_DRAG_PX) return;
+    d.moved = true;
+    const stage = box.offsetParent; if (!stage) return;
+    let nx = d.ox + dx, ny = d.oy + dy;
+    nx = Math.max(0, Math.min(nx, Math.max(0, stage.clientWidth - box.offsetWidth)));
+    ny = Math.max(0, Math.min(ny, Math.max(0, stage.clientHeight - box.offsetHeight)));
+    box.style.left = nx + "px"; box.style.top = ny + "px";
+    if (e.cancelable) e.preventDefault();
+  });
+  const endDrag = (e) => {
+    const d = lf2Drag.cur; if (!d || e.pointerId !== d.id) return;
+    lf2Drag.cur = null;
+    if (d.moved) { lf2State.x = box.offsetLeft; lf2State.y = box.offsetTop; lf2Save(); }
+    else lf2ToggleSize();
+  };
+  box.addEventListener("pointerup", endDrag);
+  box.addEventListener("pointercancel", () => { lf2Drag.cur = null; });
+}
+function lf2Apply() {
+  const stage = lf2Stage(); if (!stage) return;
+  const vid = document.getElementById("lf1-cam"); if (!vid) return;
+  let box = document.getElementById("lf2-cambox");
+  if (!box || box.parentElement !== stage || !box.contains(vid)) {
+    if (box) box.remove();
+    box = document.createElement("div");
+    box.id = "lf2-cambox"; box.className = "lf2-cambox";
+    const hb = document.createElement("button");
+    hb.type = "button"; hb.id = "lf2-hide"; hb.className = "lf2-hidebtn";
+    hb.textContent = "– " + lf2T("lf2_hide");
+    hb.setAttribute("aria-label", lf2T("lf2_hide"));
+    stage.insertBefore(box, vid);
+    box.appendChild(vid);
+    box.appendChild(hb);
+    lf2WireBox(box, hb);
+  }
+  const hb = box.querySelector("#lf2-hide");
+  if (hb) hb.textContent = "– " + lf2T("lf2_hide");
+  let pill = document.getElementById("lf2-campill");
+  if (!pill || pill.parentElement !== stage) {
+    if (pill) pill.remove();
+    pill = document.createElement("button");
+    pill.type = "button"; pill.id = "lf2-campill"; pill.className = "lf2-campill";
+    pill.addEventListener("click", () => { lf2State.hidden = false; lf2Save(); lf2Apply(); });
+    stage.appendChild(pill);
+  }
+  pill.textContent = lf2T("lf2_pill");
+  box.classList.toggle("lf2-half", lf2State.size === "half");
+  if (lf2State.x != null && lf2State.y != null) {
+    box.style.left = lf2State.x + "px"; box.style.top = lf2State.y + "px";
+    box.style.right = "auto"; box.style.bottom = "auto";
+  } else { box.style.left = ""; box.style.top = ""; box.style.right = ""; box.style.bottom = ""; }
+  const live = !vid.classList.contains("hidden");
+  const showBox = live && !lf2State.hidden;
+  box.style.display = showBox ? "" : "none";
+  pill.style.display = live && lf2State.hidden ? "" : "none";
+  if (showBox) {
+    const p = lf2Clamp(box, stage);
+    if (lf2State.x !== p.x || lf2State.y !== p.y) { lf2State.x = p.x; lf2State.y = p.y; lf2Save(); }
+  }
+}
+
+/* ----- hooks: re-apply after every lf1 render / session edge ----- */
+const _lf2Lf1Render = lf1Render;
+lf1Render = function () { const r = _lf2Lf1Render(); try { lf2Apply(); } catch { /* box is decorative */ } return r; };
+window.lf1Render = lf1Render;
+const _lf2Lf1Start = lf1StartSession;
+lf1StartSession = async function () { const r = await _lf2Lf1Start(); try { lf2Apply(); } catch { /* box is decorative */ } return r; };
+window.lf1StartSession = lf1StartSession;
+const _lf2Lf1End = lf1EndSession;
+lf1EndSession = function (silent) { const r = _lf2Lf1End(silent); try { lf2Apply(); } catch { /* box is decorative */ } return r; };
+window.lf1EndSession = lf1EndSession;
+window.addEventListener("resize", () => { try { lf2Apply(); } catch { /* decorative */ } });
+
+window.lf2Apply = lf2Apply;
+window.lf2ToggleSize = lf2ToggleSize;
+window.lf2State = () => lf2State;
+window.LF2_KEY = LF2_KEY;

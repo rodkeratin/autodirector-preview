@@ -2845,3 +2845,19 @@ body.av2-face #ez-fab.parked-l .hm1-tip, body.av2-face #ez-fab.parked-r .hm1-tip
 .lf1-line.ez{color:#35c4ff}
 .lf1-door{margin-top:12px;opacity:.92}
 #lf1-expr{width:100%}
+
+/* ===== lf2_ — LIVE FACE CAMERA BOX (move / hide / half-screen) =====
+   The box wraps the lf1_ camera preview inside the lf1 stage.
+   touch-action:none keeps the page from scrolling while the
+   finger drags the box. Hide is visual only — stream untouched. */
+.lf2-cambox{position:absolute;right:6px;bottom:10px;width:104px;z-index:3;touch-action:none;border-radius:12px}
+.lf2-cambox.lf2-half{width:50%}
+.lf2-cambox .lf1-cam{position:static;width:100%;height:auto}
+.lf2-cambox .lf1-cam:not(.hidden){display:block}
+.lf2-hidebtn{position:absolute;top:-16px;left:-16px;min-width:44px;min-height:44px;padding:4px 10px;border-radius:999px;border:1px solid #35c4ff;background:rgba(10,14,18,.88);color:#35c4ff;font-size:13px;line-height:1;cursor:pointer;z-index:2}
+.lf2-campill{position:absolute;right:6px;bottom:10px;z-index:3;min-height:44px;max-width:80%;padding:8px 14px;border-radius:999px;border:1px solid #35c4ff;background:rgba(10,14,18,.92);color:#35c4ff;font-size:13px;cursor:pointer}
+/* lf2_: the vp1_ player layer appends its control bar next to any
+   <video> — inside the camera box that bar is wrong (a live camera
+   preview has nothing to play/pause) and it inflates the box.
+   Suppressed inside the cambox only; vp1_ stands everywhere else. */
+.lf2-cambox .vp1-bar{display:none}
