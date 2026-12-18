@@ -41759,3 +41759,597 @@ window.dl1Configured = dl1Configured;
 window.dl1RenderCard = dl1RenderCard;
 window.dl1Save = dl1Save;
 window.dl1SendViaLane = dl1SendViaLane;
+
+/* =====================================================================
+   lf1_ — EZ LIVE FACE (Rodrigo's order 2026-12-18: absorb what
+   Nuance Labs' Emma/Nuplex does best — "make it easy but more
+   powerful and stronger and smarter"). TEST COPY only.
+
+   Seven free powers, all on-device / existing EZBot lanes, $0:
+   1. BARGE-IN — while EZ speaks, the browser ear (SpeechRecognition
+      activity — the signal actually used, labeled on screen, NOT a
+      full-duplex claim) stops EZ mid-sentence.
+   2. BACKCHANNEL — while Rodrigo speaks, EZ wears the listening /
+      thinking face and shows a short "mm-hmm" chip (visual only —
+      no TTS spam; labeled on screen).
+   3. STAY-QUIET — EZ answers only when addressed by name ("EZ") or
+      after a long silence; otherwise he visibly stays quiet.
+   4. EXPRESSIVENESS 0–2 — Calm / Normal / Expressive: how often
+      EZ's face changes expression (asset swaps + transition speed
+      only — no bobbing, no flying, the mic stays still).
+   5. MEMORY — at session start EZ loads what this phone already
+      holds (ad_profile via t43ProfileLoad, the Brain Pack flag,
+      ad_projects) into a "What EZ remembers" card; session notes
+      live in ad_lf1_notes, view / edit / delete on-device. Nothing
+      leaves the device; the card says so.
+   6. TOOL DELEGATION WHILE TALKING — a "Working in the background"
+      line wired ONLY to routes that already exist: project status
+      (projectsList) answered inside the session, and opening a
+      module via go() (which honestly ends the face session — EZ
+      says so before he goes). Deep chat is NOT faked: a real
+      button opens the standing Command EZ panel.
+   7. HONEST FACE + CLOCK — "EZ is an AI" label always visible,
+      session timer, END CALL (stops camera + mic tracks), and a
+      60-minute soft cap with a wrap-up warning at 59:30 — EZBot's
+      own choice, mirroring Nuance's pattern, labeled as such.
+
+   Voices: EN rides ezSpeak — EZ's standing lanes (HFC first when
+   picked and warm, device voice after), exactly as wired by hf1_.
+   ES/PT speak with the device voice (pickMaleVoice) and the screen
+   labels that: HFC is English-only.
+   Nuance Live appears ONLY as a locked door card: no signup link,
+   no purchase button, no integration, no account.
+   ===================================================================== */
+
+const I18N_LF1 = {
+en: { lf1_title: "EZ Live Face", lf1_mod_sub: "Talk face-to-face with EZ — he listens, stops when you talk, and remembers",
+  lf1_sub: "A live conversation with EZ's face. Everything runs on this phone — $0, no keys, nothing uploaded.",
+  lf1_ai_label: "EZ is an AI", lf1_cam_note: "Camera stays on this device. Nothing is recorded or sent anywhere.",
+  lf1_start: "START SESSION", lf1_end: "END CALL", lf1_time: "Session",
+  lf1_listening: "Listening… talk to EZ.", lf1_speaking: "EZ is speaking — start talking and he stops.",
+  lf1_idle: "Tap START SESSION, allow the camera and mic, then just talk.",
+  lf1_cam_denied: "Camera/mic are off for this app. Allow them in the browser prompt, then tap START again. You can still read everything on this screen.",
+  lf1_no_ear: "This browser has no speech ear (SpeechRecognition), so EZ cannot hear you here. The face, memory and controls still work — for voice, use a browser with a speech ear, or Command EZ.",
+  lf1_barge_line: "Barge-in signal: speech-recognition activity — this browser's ear. Not full-duplex: EZ stops when the ear hears you.",
+  lf1_back_line: "Backchannel: visual only (face + mm-hmm chip) — EZ never talks over you with robot noises.",
+  lf1_quiet_t: "Stay-quiet", lf1_quiet_d: "ON: EZ answers only when you say his name (\"EZ\") or after a long silence. OFF: normal turn-taking.",
+  lf1_quiet_waiting: "Staying quiet — say \"EZ\" to talk to me.",
+  lf1_expr_t: "Expressiveness", lf1_expr_0: "0 · Calm", lf1_expr_1: "1 · Normal", lf1_expr_2: "2 · Expressive",
+  lf1_expr_d: "How much EZ's face moves: expression changes only — the mic stays still, always.",
+  lf1_lang_t: "Conversation language", lf1_voice_en: "Voice: EZ's standing lanes — HFC first when picked, device voice after.",
+  lf1_voice_espt: "Voice: device voice — HFC is English-only, so ES/PT ride the device lane (labeled, never hidden).",
+  lf1_mem_t: "What EZ remembers", lf1_mem_d: "Loaded from this phone at session start: your profile, your projects, the Brain Pack flag, and your Live Face notes. Nothing leaves this device.",
+  lf1_mem_profile: "Profile", lf1_mem_projects: "Projects on this phone", lf1_mem_pack_on: "Brain Pack: imported on this device",
+  lf1_mem_pack_off: "Brain Pack: not imported", lf1_mem_notes: "Live Face notes",
+  lf1_mem_empty: "No notes yet. End a session and save one — EZ will see it here next time.",
+  lf1_note_ph: "Write a note for next time…", lf1_note_save: "SAVE NOTE", lf1_note_edit: "EDIT", lf1_note_del: "DELETE",
+  lf1_note_save_btn: "SAVE", lf1_note_cancel: "CANCEL", lf1_undo: "UNDO",
+  lf1_bg_idle: "Working in the background: idle — ask for your project status and EZ checks while you keep talking.",
+  lf1_bg_working: "Working in the background: {x}…", lf1_bg_done: "Background done: {x}",
+  lf1_wrap_warn: "One minute left — EZ will wrap up and end the call at 60:00 (EZBot's own cap, mirroring Nuance's pattern).",
+  lf1_ended: "Session ended. Camera and mic are off.",
+  lf1_save_prompt: "Save a note from this session for next time?",
+  lf1_brain_btn: "ASK THE BRAIN — COMMAND EZ", lf1_brain_d: "EZ answers here from this phone: your notes, your project status, and module commands. Deep chat rides the standing Command EZ panel — this button really opens it.",
+  lf1_heard: "I heard you", lf1_default_reply: "Say \"status\" and I'll check your projects, or \"open Radar\" (or Settings, Library, Console, Music Eye, ICU) and I'll take you there — opening a module ends our face session, and I'll say so first.",
+  lf1_status_reply: "You have {n} project(s) on this phone. Latest: {x}.",
+  lf1_status_none: "No projects on this phone yet.",
+  lf1_open_reply: "Opening {x} — that ends our face session. See you there.",
+  lf1_time_reply: "It is {x}.",
+  lf1_door_t: "SUPERPOWER door — Nuance Live", lf1_door_d: "Stock face Mira, $0.10/min ($6/hour), English only, no custom face, AI label — needs your tap and an account. Not connected.",
+  lf1_locked: "LOCKED" },
+es: { lf1_title: "EZ Live Face", lf1_mod_sub: "Habla cara a cara con EZ — escucha, se detiene cuando hablas y recuerda",
+  lf1_sub: "Una conversación en vivo con la cara de EZ. Todo corre en este teléfono — $0, sin claves, nada se sube.",
+  lf1_ai_label: "EZ es una IA", lf1_cam_note: "La cámara se queda en este dispositivo. Nada se graba ni se envía a ningún lado.",
+  lf1_start: "INICIAR SESIÓN", lf1_end: "TERMINAR", lf1_time: "Sesión",
+  lf1_listening: "Escuchando… habla con EZ.", lf1_speaking: "EZ está hablando — empieza a hablar y se detiene.",
+  lf1_idle: "Toca INICIAR SESIÓN, permite la cámara y el micrófono, y simplemente habla.",
+  lf1_cam_denied: "La cámara/el micrófono están apagados para esta app. Permítelos en el aviso del navegador y toca INICIAR de nuevo.",
+  lf1_no_ear: "Este navegador no tiene oído de voz (SpeechRecognition), así que EZ no puede escucharte aquí. La cara, la memoria y los controles sí funcionan.",
+  lf1_barge_line: "Señal de interrupción: actividad del reconocimiento de voz — el oído de este navegador. No es full-duplex: EZ se detiene cuando el oído te escucha.",
+  lf1_back_line: "Backchannel: solo visual (cara + chip mm-hmm) — EZ nunca habla encima de ti con ruidos de robot.",
+  lf1_quiet_t: "Modo silencioso", lf1_quiet_d: "ON: EZ responde solo cuando dices su nombre (\"EZ\") o tras un silencio largo. OFF: turnos normales.",
+  lf1_quiet_waiting: "Quedándome callado — di \"EZ\" para hablar conmigo.",
+  lf1_expr_t: "Expresividad", lf1_expr_0: "0 · Calmo", lf1_expr_1: "1 · Normal", lf1_expr_2: "2 · Expresivo",
+  lf1_expr_d: "Cuánto se mueve la cara de EZ: solo cambios de expresión — el micrófono siempre quieto.",
+  lf1_lang_t: "Idioma de la conversación", lf1_voice_en: "Voz: las rutas de siempre de EZ — HFC primero cuando está elegida, voz del dispositivo después.",
+  lf1_voice_espt: "Voz: voz del dispositivo — HFC es solo inglés, así que ES/PT van por la ruta del dispositivo (etiquetado, nunca oculto).",
+  lf1_mem_t: "Lo que EZ recuerda", lf1_mem_d: "Cargado desde este teléfono al iniciar: tu perfil, tus proyectos, el indicador del Brain Pack y tus notas de Live Face. Nada sale de este dispositivo.",
+  lf1_mem_profile: "Perfil", lf1_mem_projects: "Proyectos en este teléfono", lf1_mem_pack_on: "Brain Pack: importado en este dispositivo",
+  lf1_mem_pack_off: "Brain Pack: no importado", lf1_mem_notes: "Notas de Live Face",
+  lf1_mem_empty: "Sin notas todavía. Termina una sesión y guarda una — EZ la verá aquí la próxima vez.",
+  lf1_note_ph: "Escribe una nota para la próxima vez…", lf1_note_save: "GUARDAR NOTA", lf1_note_edit: "EDITAR", lf1_note_del: "BORRAR",
+  lf1_note_save_btn: "GUARDAR", lf1_note_cancel: "CANCELAR", lf1_undo: "DESHACER",
+  lf1_bg_idle: "Trabajo en segundo plano: en espera — pide el estado de tus proyectos y EZ lo revisa mientras sigues hablando.",
+  lf1_bg_working: "Trabajando en segundo plano: {x}…", lf1_bg_done: "Segundo plano listo: {x}",
+  lf1_wrap_warn: "Queda un minuto — EZ cerrará y terminará la llamada a los 60:00 (tope propio de EZBot, siguiendo el patrón de Nuance).",
+  lf1_ended: "Sesión terminada. Cámara y micrófono apagados.",
+  lf1_save_prompt: "¿Guardar una nota de esta sesión para la próxima vez?",
+  lf1_brain_btn: "PREGUNTAR AL CEREBRO — COMMAND EZ", lf1_brain_d: "EZ responde aquí desde este teléfono: tus notas, el estado de tus proyectos y comandos de módulos. El chat profundo va por el panel de Command EZ — este botón sí lo abre.",
+  lf1_heard: "Te escuché", lf1_default_reply: "Di \"estado\" y reviso tus proyectos, o \"abre Radar\" (o Ajustes, Biblioteca, Consola, Music Eye, ICU) y te llevo ahí — abrir un módulo termina nuestra sesión cara a cara, y te lo digo antes.",
+  lf1_status_reply: "Tienes {n} proyecto(s) en este teléfono. Último: {x}.",
+  lf1_status_none: "Todavía no hay proyectos en este teléfono.",
+  lf1_open_reply: "Abriendo {x} — eso termina nuestra sesión cara a cara. Nos vemos ahí.",
+  lf1_time_reply: "Son las {x}.",
+  lf1_door_t: "Puerta SUPERPOWER — Nuance Live", lf1_door_d: "Cara de catálogo Mira, $0.10/min ($6/hora), solo inglés, sin cara personalizada, etiqueta de IA — necesita tu toque y una cuenta. No conectado.",
+  lf1_locked: "BLOQUEADO" },
+pt: { lf1_title: "EZ Live Face", lf1_mod_sub: "Fale cara a cara com o EZ — ele escuta, para quando você fala e lembra",
+  lf1_sub: "Uma conversa ao vivo com o rosto do EZ. Tudo roda neste telefone — $0, sem chaves, nada é enviado.",
+  lf1_ai_label: "EZ é uma IA", lf1_cam_note: "A câmera fica neste dispositivo. Nada é gravado nem enviado para lugar nenhum.",
+  lf1_start: "INICIAR SESSÃO", lf1_end: "ENCERRAR", lf1_time: "Sessão",
+  lf1_listening: "Ouvindo… fale com o EZ.", lf1_speaking: "EZ está falando — comece a falar e ele para.",
+  lf1_idle: "Toque INICIAR SESSÃO, permita a câmera e o microfone, e simplesmente fale.",
+  lf1_cam_denied: "Câmera/microfone estão desligados para este app. Permita no aviso do navegador e toque INICIAR de novo.",
+  lf1_no_ear: "Este navegador não tem ouvido de voz (SpeechRecognition), então o EZ não consegue te ouvir aqui. O rosto, a memória e os controles funcionam.",
+  lf1_barge_line: "Sinal de interrupção: atividade do reconhecimento de voz — o ouvido deste navegador. Não é full-duplex: o EZ para quando o ouvido te escuta.",
+  lf1_back_line: "Backchannel: só visual (rosto + chip mm-hmm) — o EZ nunca fala por cima de você com ruídos de robô.",
+  lf1_quiet_t: "Modo silencioso", lf1_quiet_d: "ON: o EZ responde só quando você diz o nome dele (\"EZ\") ou após um silêncio longo. OFF: turnos normais.",
+  lf1_quiet_waiting: "Ficando quieto — diga \"EZ\" para falar comigo.",
+  lf1_expr_t: "Expressividade", lf1_expr_0: "0 · Calmo", lf1_expr_1: "1 · Normal", lf1_expr_2: "2 · Expressivo",
+  lf1_expr_d: "Quanto o rosto do EZ se move: só mudanças de expressão — o microfone sempre parado.",
+  lf1_lang_t: "Idioma da conversa", lf1_voice_en: "Voz: as rotas de sempre do EZ — HFC primeiro quando escolhida, voz do dispositivo depois.",
+  lf1_voice_espt: "Voz: voz do dispositivo — HFC é só inglês, então ES/PT vão pela rota do dispositivo (etiquetado, nunca escondido).",
+  lf1_mem_t: "O que o EZ lembra", lf1_mem_d: "Carregado deste telefone ao iniciar: seu perfil, seus projetos, o indicador do Brain Pack e suas notas do Live Face. Nada sai deste dispositivo.",
+  lf1_mem_profile: "Perfil", lf1_mem_projects: "Projetos neste telefone", lf1_mem_pack_on: "Brain Pack: importado neste dispositivo",
+  lf1_mem_pack_off: "Brain Pack: não importado", lf1_mem_notes: "Notas do Live Face",
+  lf1_mem_empty: "Nenhuma nota ainda. Encerre uma sessão e salve uma — o EZ a verá aqui na próxima vez.",
+  lf1_note_ph: "Escreva uma nota para a próxima vez…", lf1_note_save: "SALVAR NOTA", lf1_note_edit: "EDITAR", lf1_note_del: "APAGAR",
+  lf1_note_save_btn: "SALVAR", lf1_note_cancel: "CANCELAR", lf1_undo: "DESFAZER",
+  lf1_bg_idle: "Trabalho em segundo plano: parado — peça o estado dos seus projetos e o EZ verifica enquanto você continua falando.",
+  lf1_bg_working: "Trabalhando em segundo plano: {x}…", lf1_bg_done: "Segundo plano pronto: {x}",
+  lf1_wrap_warn: "Falta um minuto — o EZ vai fechar e encerrar a chamada aos 60:00 (teto do próprio EZBot, seguindo o padrão da Nuance).",
+  lf1_ended: "Sessão encerrada. Câmera e microfone desligados.",
+  lf1_save_prompt: "Salvar uma nota desta sessão para a próxima vez?",
+  lf1_brain_btn: "PERGUNTAR AO CÉREBRO — COMMAND EZ", lf1_brain_d: "O EZ responde aqui deste telefone: suas notas, o estado dos seus projetos e comandos de módulos. O chat profundo vai pelo painel do Command EZ — este botão abre ele de verdade.",
+  lf1_heard: "Te ouvi", lf1_default_reply: "Diga \"status\" e eu verifico seus projetos, ou \"abre o Radar\" (ou Ajustes, Biblioteca, Console, Music Eye, ICU) e te levo lá — abrir um módulo encerra nossa sessão cara a cara, e eu aviso antes.",
+  lf1_status_reply: "Você tem {n} projeto(s) neste telefone. Último: {x}.",
+  lf1_status_none: "Nenhum projeto neste telefone ainda.",
+  lf1_open_reply: "Abrindo {x} — isso encerra nossa sessão cara a cara. Te vejo lá.",
+  lf1_time_reply: "São {x}.",
+  lf1_door_t: "Porta SUPERPOWER — Nuance Live", lf1_door_d: "Rosto de catálogo Mira, $0.10/min ($6/hora), só inglês, sem rosto personalizado, etiqueta de IA — precisa do seu toque e de uma conta. Não conectado.",
+  lf1_locked: "BLOQUEADO" }
+};
+for (const L of Object.keys(I18N_LF1)) { if (I18N[L]) Object.assign(I18N[L], I18N_LF1[L]); }
+
+const LF1_NOTES_KEY = "ad_lf1_notes";
+const LF1_EXPR_KEY = "ad_lf1_expr";
+const LF1_LANG_KEY = "ad_lf1_lang";
+const LF1_QUIET_KEY = "ad_lf1_quiet";
+const LF1_CAP_SEC = 3600;          /* 60-minute soft cap (EZBot's own choice) */
+const LF1_WARN_SEC = 3570;         /* wrap-up warning at 59:30 */
+const LF1_QUIET_MS = 12000;        /* long-silence path for stay-quiet */
+
+const lf1S = {
+  on: false, speaking: false, stream: null, rec: null, recWanted: false,
+  startedAt: 0, tick: null, warned: false, lastBackchannel: 0,
+  pendingQuiet: null, pendingAt: 0, editIdx: -1, lastDeleted: null,
+  face: "idle", bgText: ""
+};
+function lf1Lang() {
+  let l = "en";
+  try { l = localStorage.getItem(LF1_LANG_KEY) || ""; } catch { /* private mode */ }
+  if (!["en", "es", "pt"].includes(l)) l = (typeof LANG === "string" && ["en", "es", "pt"].includes(LANG)) ? LANG : "en";
+  return l;
+}
+function lf1SetLang(l) { try { localStorage.setItem(LF1_LANG_KEY, l); } catch { /* private mode */ } }
+function lf1T(k) { const d = I18N_LF1[lf1Lang()] || I18N_LF1.en; return d[k] || I18N_LF1.en[k] || k; }
+function lf1Expr() { let v = 1; try { v = Number(localStorage.getItem(LF1_EXPR_KEY)); } catch { /* private mode */ } return [0, 1, 2].includes(v) ? v : 1; }
+function lf1Quiet() { try { return localStorage.getItem(LF1_QUIET_KEY) === "1"; } catch { return false; } }
+
+/* ----- pure logic (suite-tested) ----- */
+function lf1FmtTime(sec) {
+  const s = Math.max(0, Math.floor(sec || 0));
+  return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+}
+function lf1WrapState(sec) { return sec >= LF1_CAP_SEC ? "cap" : sec >= LF1_WARN_SEC ? "warn" : "ok"; }
+function lf1Decide(text, opts) {
+  const o = opts || {};
+  const named = /\b(ez|easy)\b/i.test(String(text || ""));
+  if (!o.stayQuiet) return { answer: true, reason: "normal" };
+  if (named) return { answer: true, reason: "name" };
+  if ((o.silenceMs || 0) >= (o.quietMs || LF1_QUIET_MS)) return { answer: true, reason: "long-silence" };
+  return { answer: false, reason: "stay-quiet" };
+}
+function lf1Notes() {
+  try { const n = JSON.parse(localStorage.getItem(LF1_NOTES_KEY) || "[]"); return Array.isArray(n) ? n : []; }
+  catch { return []; }
+}
+function lf1SaveNotes(n) { try { localStorage.setItem(LF1_NOTES_KEY, JSON.stringify((n || []).slice(0, 50))); } catch { /* quota */ } }
+function lf1SaveNote(text) {
+  const tx = String(text || "").trim(); if (!tx) return lf1Notes();
+  const n = lf1Notes(); n.unshift({ ts: Date.now(), text: tx }); lf1SaveNotes(n); return n;
+}
+function lf1DeleteNote(i) {
+  const n = lf1Notes(); if (i < 0 || i >= n.length) return n;
+  lf1S.lastDeleted = { idx: i, note: n[i] }; n.splice(i, 1); lf1SaveNotes(n); return n;
+}
+function lf1UndoDelete() {
+  const d = lf1S.lastDeleted; if (!d) return lf1Notes();
+  const n = lf1Notes(); n.splice(Math.min(d.idx, n.length), 0, d.note); lf1S.lastDeleted = null; lf1SaveNotes(n); return n;
+}
+function lf1LoadMemory() {
+  const mem = { profileLines: [], projects: [], pack: false, notes: lf1Notes() };
+  try { const p = t43ProfileLoad(); if (p) { mem.profileLines = [].concat(p.identity || []).concat(p.projects || []).slice(0, 4); } } catch { /* profile is a bonus */ }
+  try { mem.projects = projectsList(); } catch { /* no store yet */ }
+  try { mem.pack = !!localStorage.getItem("ad_bp1_pack"); } catch { /* private mode */ }
+  return mem;
+}
+
+/* ----- face ----- */
+const LF1_FACES = { idle: "ez-happy-clear.png?v=ezfix1", listening: "ez-thinking-clear.png?v=ezfix1", thinking: "ez-thinking-clear.png?v=ezfix1", speaking: "ez-happy-clear.png?v=ezfix1", happy: "ez-celebrating-clear.png?v=ezfix1", sleepy: "ez-sleepy-clear.png?v=ezfix1" };
+function lf1SetFace(state) {
+  lf1S.face = state;
+  const img = document.getElementById("lf1-face");
+  if (!img) return;
+  const src = LF1_FACES[state] || LF1_FACES.idle;
+  if (img.getAttribute("src") !== src) img.src = src;
+  const ex = lf1Expr();
+  img.style.transitionDuration = ex === 0 ? "0ms" : ex === 1 ? "350ms" : "180ms";
+}
+
+/* ----- speaking (existing lanes only) ----- */
+function lf1StopSpeak() {
+  lf1S.speaking = false;
+  try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch { /* no speech here */ }
+  try { if (typeof hf1AudioEl !== "undefined" && hf1AudioEl) { hf1AudioEl.pause(); } } catch { /* HFC lane idle */ }
+  try { ezOrb("idle"); } catch { /* orb is decorative */ }
+  if (lf1S.on) lf1SetFace("listening");
+}
+function lf1Speak(text, after) {
+  const line = String(text || "").trim(); if (!line) { if (after) after(); return; }
+  lf1S.speaking = true; lf1SetFace("speaking");
+  const done = () => { lf1S.speaking = false; if (lf1S.on) lf1SetFace("listening"); if (after) after(); };
+  if (lf1Lang() === "en") {
+    try { ezSpeak(line, done); return; } catch { /* fall through to device voice */ }
+  }
+  try {
+    const u = new SpeechSynthesisUtterance(line);
+    u.lang = lf1Lang() === "pt" ? "pt-BR" : lf1Lang() === "es" ? "es-US" : "en-US";
+    const mv = (typeof pickMaleVoice === "function") ? pickMaleVoice(u.lang) : null;
+    if (mv) u.voice = mv;
+    u.onend = done; u.onerror = done;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+    setTimeout(() => { if (lf1S.speaking) done(); }, 1800 + line.length * 110);
+  } catch { done(); }
+}
+
+/* ----- transcript ----- */
+function lf1Line(who, text) {
+  const box = document.getElementById("lf1-transcript"); if (!box) return;
+  const p = document.createElement("p");
+  p.className = "lf1-line " + (who === "ez" ? "ez" : "me");
+  p.innerHTML = `<strong>${esc(who === "ez" ? "EZ" : "You")}:</strong> ${esc(text)}`;
+  box.appendChild(p); box.scrollTop = box.scrollHeight;
+}
+function lf1Status(text) { const el = document.getElementById("lf1-status"); if (el) el.textContent = text; }
+function lf1Bg(text) { lf1S.bgText = text; const el = document.getElementById("lf1-bg"); if (el) el.textContent = text; }
+function lf1Chip(text) {
+  const c = document.getElementById("lf1-chip"); if (!c) return;
+  c.textContent = text; c.classList.remove("hidden");
+  clearTimeout(lf1Chip._t); lf1Chip._t = setTimeout(() => c.classList.add("hidden"), 1600);
+}
+
+/* ----- tool delegation (existing routes only) ----- */
+const LF1_MODULES = [
+  { keys: ["radar"], screen: "radar", label: "Radar" },
+  { keys: ["settings", "ajustes", "configura"], screen: "settings", label: "Settings" },
+  { keys: ["library", "biblioteca", "bibliote"], screen: "projects", label: "Library" },
+  { keys: ["console", "consola"], screen: "console", label: "Console" },
+  { keys: ["music eye", "musica", "música"], screen: "mus1", label: "Music Eye" },
+  { keys: ["icu", "i see you"], screen: "icu2", label: "ICU" }
+];
+function lf1Delegate(text) {
+  const tx = String(text || "").toLowerCase();
+  if (/\b(status|estado|project|projeto|proyecto|projects|projetos|proyectos)\b/.test(tx)) {
+    return { kind: "status" };
+  }
+  if (/\b(time|hora|hours)\b/.test(tx) && /\b(what|que|qué|qual)\b/.test(tx)) return { kind: "time" };
+  if (/\b(open|opens|abre|abrir|abra|vai para|go to)\b/.test(tx)) {
+    for (const m of LF1_MODULES) { if (m.keys.some(k => tx.includes(k))) return { kind: "open", screen: m.screen, label: m.label }; }
+  }
+  return null;
+}
+function lf1RunDelegate(text, spoken) {
+  const job = lf1Delegate(text);
+  if (!job) { lf1Speak(lf1T("lf1_heard") + ": " + spoken + ". " + lf1T("lf1_default_reply")); return; }
+  if (job.kind === "status") {
+    lf1Bg(lf1T("lf1_bg_working").replace("{x}", "projects"));
+    setTimeout(() => {
+      let reply;
+      try {
+        const ps = projectsList();
+        if (!ps.length) reply = lf1T("lf1_status_none");
+        else { const last = ps[0]; reply = lf1T("lf1_status_reply").replace("{n}", String(ps.length)).replace("{x}", String(last.title || last.name || "—")); }
+      } catch { reply = lf1T("lf1_status_none"); }
+      lf1Bg(lf1T("lf1_bg_done").replace("{x}", reply));
+      lf1Line("ez", reply); lf1Speak(reply);
+    }, 500);
+    return;
+  }
+  if (job.kind === "time") {
+    const reply = lf1T("lf1_time_reply").replace("{x}", new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }));
+    lf1Line("ez", reply); lf1Speak(reply); return;
+  }
+  if (job.kind === "open") {
+    const reply = lf1T("lf1_open_reply").replace("{x}", job.label);
+    lf1Line("ez", reply);
+    lf1Speak(reply, () => { const s = job.screen; lf1EndSession(true); try { go(s); } catch { /* route stands */ } });
+  }
+}
+
+/* ----- conversation turns ----- */
+function lf1HandleFinal(text) {
+  const line = String(text || "").trim(); if (!line) return;
+  lf1Line("me", line);
+  const decide = lf1Decide(line, { stayQuiet: lf1Quiet(), silenceMs: 0 });
+  if (!decide.answer) {
+    lf1S.pendingQuiet = line; lf1S.pendingAt = Date.now();
+    lf1Chip(lf1T("lf1_quiet_waiting")); lf1Status(lf1T("lf1_quiet_waiting"));
+    return;
+  }
+  lf1RunDelegate(line, line);
+}
+function lf1OnSpeechActivity() {
+  /* barge-in: the ear heard Rodrigo while EZ was talking */
+  if (lf1S.speaking) { lf1StopSpeak(); lf1Chip("EZ stopped — listening"); }
+  if (lf1S.on && lf1Expr() >= 1) {
+    const now = Date.now();
+    if (now - lf1S.lastBackchannel > 4500) {
+      lf1S.lastBackchannel = now;
+      if (lf1Expr() >= 1) { lf1SetFace("listening"); lf1Chip("mm-hmm"); }
+    }
+  }
+}
+
+/* ----- recognition (the existing browser ear) ----- */
+function lf1StartRec() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const note = document.getElementById("lf1-ear-note");
+  if (!SR) { if (note) { note.textContent = lf1T("lf1_no_ear"); note.classList.remove("hidden"); } return; }
+  try { if (lf1S.rec) { lf1S.rec.onend = null; lf1S.rec.stop(); } } catch { /* old ear */ }
+  const rec = new SR();
+  rec.lang = lf1Lang() === "pt" ? "pt-BR" : lf1Lang() === "es" ? "es-US" : "en-US";
+  rec.continuous = true; rec.interimResults = true;
+  rec.onresult = (ev) => {
+    let finalText = "";
+    for (let i = ev.resultIndex; i < ev.results.length; i++) {
+      const r = ev.results[i];
+      if (r && r[0]) { lf1OnSpeechActivity(); if (r.isFinal) finalText += r[0].transcript; }
+    }
+    if (finalText.trim()) lf1HandleFinal(finalText);
+  };
+  rec.onerror = (e) => {
+    if (e && (e.error === "not-allowed" || e.error === "service-not-allowed")) {
+      lf1S.recWanted = false;
+      const n = document.getElementById("lf1-ear-note");
+      if (n) { n.textContent = lf1T("lf1_cam_denied"); n.classList.remove("hidden"); }
+    }
+  };
+  rec.onend = () => { if (lf1S.recWanted && lf1S.on) { try { rec.start(); } catch { /* already running */ } } };
+  lf1S.rec = rec; lf1S.recWanted = true;
+  try { rec.start(); } catch { /* already running */ }
+}
+function lf1StopRec() {
+  lf1S.recWanted = false;
+  try { if (lf1S.rec) { lf1S.rec.onend = null; lf1S.rec.stop(); } } catch { /* ear already off */ }
+  lf1S.rec = null;
+}
+
+/* ----- session ----- */
+async function lf1StartSession() {
+  if (lf1S.on) return;
+  lf1S.on = true; lf1S.warned = false; lf1S.startedAt = Date.now();
+  lf1Render();
+  const vid = document.getElementById("lf1-cam");
+  try {
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      lf1S.stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      const v2 = document.getElementById("lf1-cam");
+      if (v2 && lf1S.stream) { v2.srcObject = lf1S.stream; v2.classList.remove("hidden"); }
+    }
+  } catch {
+    const n = document.getElementById("lf1-ear-note");
+    if (n) { n.textContent = lf1T("lf1_cam_denied"); n.classList.remove("hidden"); }
+  }
+  if (vid && !lf1S.stream) vid.classList.add("hidden");
+  lf1StartRec();
+  lf1Status(lf1T("lf1_listening"));
+  lf1SetFace("listening");
+  clearInterval(lf1S.tick);
+  lf1S.tick = setInterval(lf1Tick, 250);
+}
+function lf1Tick() {
+  if (!lf1S.on) return;
+  const sec = (Date.now() - lf1S.startedAt) / 1000;
+  const el = document.getElementById("lf1-timer");
+  if (el) el.textContent = lf1T("lf1_time") + " " + lf1FmtTime(sec);
+  const st = lf1WrapState(sec);
+  if (st === "warn" && !lf1S.warned) {
+    lf1S.warned = true;
+    const w = document.getElementById("lf1-wrap");
+    if (w) { w.textContent = lf1T("lf1_wrap_warn"); w.classList.remove("hidden"); }
+    lf1Speak(lf1T("lf1_wrap_warn"));
+  }
+  if (st === "cap") { lf1EndSession(false); return; }
+  if (lf1S.pendingQuiet && (Date.now() - lf1S.pendingAt) >= LF1_QUIET_MS) {
+    const line = lf1S.pendingQuiet; lf1S.pendingQuiet = null;
+    const d = lf1Decide(line, { stayQuiet: true, silenceMs: LF1_QUIET_MS });
+    if (d.answer) lf1RunDelegate(line, line);
+  }
+}
+function lf1EndSession(silent) {
+  if (!lf1S.on) { lf1Render(); return; }
+  lf1S.on = false; lf1S.pendingQuiet = null;
+  clearInterval(lf1S.tick); lf1StopRec(); lf1StopSpeak();
+  try { if (lf1S.stream) lf1S.stream.getTracks().forEach(tr => { try { tr.stop(); } catch { /* track done */ } }); } catch { /* no stream */ }
+  lf1S.stream = null;
+  lf1Render();
+  if (!silent) lf1Status(lf1T("lf1_ended"));
+}
+
+/* ----- render ----- */
+function lf1Render() {
+  const body = document.getElementById("lf1-body"); if (!body) return;
+  const mem = lf1LoadMemory();
+  const ex = lf1Expr(); const q = lf1Quiet(); const lg = lf1Lang();
+  const notes = mem.notes;
+  body.innerHTML = `
+  <p class="hint">${esc(lf1T("lf1_sub"))}</p>
+  <div class="lf1-stage">
+    <span class="badge gold lf1-ai">${esc(lf1T("lf1_ai_label"))}</span>
+    <img id="lf1-face" class="lf1-face" src="${esc(LF1_FACES.idle)}" alt="" draggable="false">
+    <video id="lf1-cam" class="lf1-cam ${lf1S.stream ? "" : "hidden"}" autoplay muted playsinline></video>
+    <span id="lf1-chip" class="lf1-chip hidden"></span>
+  </div>
+  <p class="meta" id="lf1-timer">${esc(lf1T("lf1_time"))} 00:00</p>
+  <p class="hint" id="lf1-status">${esc(lf1S.on ? lf1T("lf1_listening") : lf1T("lf1_idle"))}</p>
+  <p class="hint hidden" id="lf1-ear-note"></p>
+  <p class="hint hidden" id="lf1-wrap"></p>
+  <p class="hint">${esc(lf1T("lf1_cam_note"))}</p>
+  <p class="hint">${esc(lf1T("lf1_barge_line"))}</p>
+  <p class="hint">${esc(lf1T("lf1_back_line"))}</p>
+  <div class="lf1-controls">
+    ${lf1S.on
+      ? `<button class="btn" id="lf1-end" type="button">${esc(lf1T("lf1_end"))}</button>`
+      : `<button class="btn" id="lf1-start" type="button">${esc(lf1T("lf1_start"))}</button>`}
+  </div>
+  <div class="card lf1-card">
+    <p class="ba-lbl">${esc(lf1T("lf1_lang_t"))}</p>
+    <div class="lf1-langrow">
+      ${["en", "es", "pt"].map(L => `<button type="button" class="chip ${lg === L ? "on" : ""}" data-lf1-lang="${L}">${L.toUpperCase()}</button>`).join("")}
+    </div>
+    <p class="hint">${esc(lg === "en" ? lf1T("lf1_voice_en") : lf1T("lf1_voice_espt"))}</p>
+    <p class="ba-lbl">${esc(lf1T("lf1_expr_t"))}</p>
+    <input type="range" id="lf1-expr" min="0" max="2" step="1" value="${ex}" aria-label="${esc(lf1T("lf1_expr_t"))}">
+    <p class="meta" id="lf1-expr-line">${esc(lf1T("lf1_expr_" + ex))} — ${esc(lf1T("lf1_expr_d"))}</p>
+    <label class="toggle-row"><span>${esc(lf1T("lf1_quiet_t"))}</span><input type="checkbox" id="lf1-quiet" ${q ? "checked" : ""}></label>
+    <p class="hint">${esc(lf1T("lf1_quiet_d"))}</p>
+  </div>
+  <div class="card lf1-card">
+    <p class="ba-lbl">${esc(lf1T("lf1_mem_t"))}</p>
+    <p class="hint">${esc(lf1T("lf1_mem_d"))}</p>
+    <p class="meta"><strong>${esc(lf1T("lf1_mem_profile"))}:</strong> ${esc(mem.profileLines.join(" · ") || "—")}</p>
+    <p class="meta"><strong>${esc(lf1T("lf1_mem_projects"))}:</strong> ${mem.projects.length}</p>
+    <p class="meta">${esc(mem.pack ? lf1T("lf1_mem_pack_on") : lf1T("lf1_mem_pack_off"))}</p>
+    <p class="ba-lbl">${esc(lf1T("lf1_mem_notes"))}</p>
+    ${notes.length ? notes.map((n, i) => lf1S.editIdx === i ? `
+      <div class="lf1-note" data-lf1-note="${i}">
+        <textarea id="lf1-note-edit" rows="2">${esc(n.text)}</textarea>
+        <button type="button" class="chip" data-lf1-note-save="${i}">${esc(lf1T("lf1_note_save_btn"))}</button>
+        <button type="button" class="chip" data-lf1-note-cancel="1">${esc(lf1T("lf1_note_cancel"))}</button>
+      </div>` : `
+      <div class="lf1-note" data-lf1-note="${i}">
+        <span class="lf1-note-tx">${esc(n.text)}</span>
+        <button type="button" class="chip" data-lf1-note-edit="${i}">${esc(lf1T("lf1_note_edit"))}</button>
+        <button type="button" class="chip" data-lf1-note-del="${i}">${esc(lf1T("lf1_note_del"))}</button>
+      </div>`).join("") : `<p class="hint">${esc(lf1T("lf1_mem_empty"))}</p>`}
+    ${lf1S.lastDeleted ? `<button type="button" class="chip" id="lf1-undo">${esc(lf1T("lf1_undo"))}</button>` : ""}
+    <p class="ba-lbl">${esc(lf1T("lf1_save_prompt"))}</p>
+    <textarea id="lf1-note-new" rows="2" placeholder="${esc(lf1T("lf1_note_ph"))}"></textarea>
+    <button class="btn btn-ghost" id="lf1-note-add" type="button">${esc(lf1T("lf1_note_save"))}</button>
+  </div>
+  <p class="meta" id="lf1-bg">${esc(lf1S.bgText || lf1T("lf1_bg_idle"))}</p>
+  <div class="card lf1-card">
+    <button class="btn" id="lf1-brain" type="button">${esc(lf1T("lf1_brain_btn"))}</button>
+    <p class="hint">${esc(lf1T("lf1_brain_d"))}</p>
+  </div>
+  <div id="lf1-transcript" class="lf1-transcript"></div>
+  <div class="card lf1-door">
+    <p class="ba-lbl">${esc(lf1T("lf1_door_t"))} <span class="badge">${esc(lf1T("lf1_locked"))}</span></p>
+    <p class="hint">${esc(lf1T("lf1_door_d"))}</p>
+  </div>`;
+  const vid = document.getElementById("lf1-cam");
+  if (vid && lf1S.stream) { try { vid.srcObject = lf1S.stream; } catch { /* preview only */ } }
+  lf1Wire(body);
+}
+function lf1Wire(body) {
+  const start = body.querySelector("#lf1-start"); if (start) start.addEventListener("click", lf1StartSession);
+  const end = body.querySelector("#lf1-end"); if (end) end.addEventListener("click", () => lf1EndSession(false));
+  body.querySelectorAll("[data-lf1-lang]").forEach(b => b.addEventListener("click", () => {
+    lf1SetLang(b.dataset.lf1Lang);
+    lf1S.bgText = ""; /* the background line re-renders in the new language; spoken history stays in the transcript */
+    if (lf1S.on) { lf1StopRec(); lf1StartRec(); }
+    lf1Render();
+  }));
+  const ex = body.querySelector("#lf1-expr");
+  if (ex) ex.addEventListener("input", () => {
+    try { localStorage.setItem(LF1_EXPR_KEY, String(Number(ex.value))); } catch { /* private mode */ }
+    const line = body.querySelector("#lf1-expr-line");
+    if (line) line.textContent = lf1T("lf1_expr_" + Number(ex.value)) + " — " + lf1T("lf1_expr_d");
+    lf1SetFace(lf1S.face);
+  });
+  const qt = body.querySelector("#lf1-quiet");
+  if (qt) qt.addEventListener("change", () => { try { localStorage.setItem(LF1_QUIET_KEY, qt.checked ? "1" : "0"); } catch { /* private mode */ } });
+  const add = body.querySelector("#lf1-note-add");
+  if (add) add.addEventListener("click", () => {
+    const ta = body.querySelector("#lf1-note-new");
+    if (ta && ta.value.trim()) { lf1SaveNote(ta.value); lf1Render(); }
+  });
+  body.querySelectorAll("[data-lf1-note-edit]").forEach(b => b.addEventListener("click", () => { lf1S.editIdx = Number(b.dataset.lf1NoteEdit); lf1Render(); }));
+  body.querySelectorAll("[data-lf1-note-del]").forEach(b => b.addEventListener("click", () => { lf1DeleteNote(Number(b.dataset.lf1NoteDel)); lf1Render(); }));
+  body.querySelectorAll("[data-lf1-note-save]").forEach(b => b.addEventListener("click", () => {
+    const i = Number(b.dataset.lf1NoteSave); const ta = body.querySelector("#lf1-note-edit");
+    const n = lf1Notes(); if (ta && n[i]) { n[i].text = ta.value; lf1SaveNotes(n); }
+    lf1S.editIdx = -1; lf1Render();
+  }));
+  const cancel = body.querySelector("[data-lf1-note-cancel]");
+  if (cancel) cancel.addEventListener("click", () => { lf1S.editIdx = -1; lf1Render(); });
+  const undo = body.querySelector("#lf1-undo");
+  if (undo) undo.addEventListener("click", () => { lf1UndoDelete(); lf1Render(); });
+  const brain = body.querySelector("#lf1-brain");
+  if (brain) brain.addEventListener("click", () => { try { cmdOpenPanel(); } catch { /* panel stands */ } });
+}
+
+/* ----- Modules sheet entry (eb1_ precedent: a full-width row
+   under the tile grid — NOT a grid tile; the grid count is a
+   locked surface) ----- */
+const _lf1Hm1OpenModules = hm1OpenModules;
+hm1OpenModules = function () {
+  _lf1Hm1OpenModules();
+  try {
+    const bodyEl = document.getElementById("sheet-body");
+    const grid = bodyEl ? bodyEl.querySelector(".mg1-grid") : null;
+    if (!bodyEl || !grid || bodyEl.querySelector("[data-lf1-mod]")) return;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "lf1-mod-row";
+    btn.dataset.lf1Mod = "1";
+    btn.innerHTML = `<span class="t31-mod-ic">${ic("mic")}</span>
+      <span class="eb1-bar-tx"><strong>${esc(t("lf1_title"))}</strong><small>${esc(t("lf1_mod_sub"))}</small></span>
+      ${ic("chevR")}`;
+    btn.addEventListener("click", () => { try { closeSheet(); } catch { /* sheet */ } lf1Render(); go("lf1"); });
+    grid.insertAdjacentElement("afterend", btn);
+  } catch { /* the sheet stands on its own */ }
+};
+window.hm1OpenModules = hm1OpenModules;
+
+/* ----- navigation + language hooks ----- */
+const _lf1Go = go;
+go = function (screen) {
+  const r = _lf1Go(screen);
+  try {
+    if (screen === "lf1") lf1Render();
+    else if (lf1S.on) lf1EndSession(true);
+  } catch { /* navigation stands */ }
+  return r;
+};
+const _lf1ApplyLang = applyLang;
+applyLang = function () {
+  _lf1ApplyLang();
+  try { if (currentScreen === "lf1") lf1Render(); } catch { /* decorative */ }
+};
+
+window.lf1Render = lf1Render;
+window.lf1StartSession = lf1StartSession;
+window.lf1EndSession = lf1EndSession;
+window.lf1Decide = lf1Decide;
+window.lf1WrapState = lf1WrapState;
+window.lf1FmtTime = lf1FmtTime;
+window.lf1Notes = lf1Notes;
+window.lf1SaveNote = lf1SaveNote;
+window.lf1DeleteNote = lf1DeleteNote;
+window.lf1UndoDelete = lf1UndoDelete;
+window.lf1LoadMemory = lf1LoadMemory;
+window.lf1Delegate = lf1Delegate;
+window.lf1State = () => lf1S;
+window.LF1_CAP_SEC = LF1_CAP_SEC;
+window.LF1_WARN_SEC = LF1_WARN_SEC;

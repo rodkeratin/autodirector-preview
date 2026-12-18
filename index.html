@@ -895,6 +895,18 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
     <button class="btn btn-ghost" data-nav="home" type="button"><span data-i18n="back_home">Back to Home</span></button>
   </section>
 
+  <!-- ================= EZ LIVE FACE (lf1_) =================
+       Nuance-inspired live conversation face (Rodrigo's order
+       2026-12-18): barge-in, backchannel, stay-quiet, expressiveness
+       0-2, on-device memory, tool delegation while talking.
+       Everything free, on-device / existing lanes. Built by
+       lf1Render() at the end of app.js. -->
+  <section class="screen" id="screen-lf1">
+    <h1 class="screen-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.6"/><path d="M5 20c.8-3.2 3.6-5 7-5s6.2 1.8 7 5"/></svg> <span data-i18n="lf1_title">EZ Live Face</span></h1>
+    <div id="lf1-body"></div>
+    <button class="btn btn-ghost" data-nav="home" type="button"><span data-i18n="back_home">Back to Home</span></button>
+  </section>
+
   <!-- ============ SCREEN: SETTINGS ============ -->
   <section class="screen" id="screen-settings">
     <h1 class="screen-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 19.5 7.5v9L12 20.8 4.5 16.5v-9L12 3.2Z"/><circle cx="12" cy="12" r="3.1"/></svg> <span data-i18n="nav_settings">Settings</span></h1>
@@ -1040,7 +1052,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
 </nav>
 
 <script src="radar-feed.js?v=keys1"></script>
-<script src="app.js?v=dl1"></script>
+<script src="app.js?v=lf1"></script>
 <div id="ez-menu" class="hidden" role="menu">
   <button type="button" id="ez-menu-help" data-i18n="ez_menu_help">How to move EZ</button>
   <button type="button" id="ez-menu-type" data-i18n="ez_menu_type">Type instead</button>
