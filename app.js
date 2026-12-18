@@ -42612,11 +42612,17 @@ window.LF2_KEY = LF2_KEY;
      batch row with dry_run:false. No one-tap execution; Bella's
      gate is intact. dl1_'s direct-lane button rides the same sheet,
      as in the door.
-   - The MIC is the app's existing ear, t39Dictate() (the Home /
-     Brief dictation): live interim letters land in the input, the
-     language follows the app's language (ezEarLang), a blocked or
-     absent ear says so in plain words and focuses the input —
-     never a faked listening state.
+   - The MIC is THE EAR (ear1_, Rodrigo's GO 2026-12-18 13:02
+     EST): tap it and the bar RECORDS his voice and sends the clip
+     to the deployed ez-ear function; the transcript lands in the
+     input as plain text. The old live-letters dictation wiring
+     was removed from this bar — it died silently inside in-app
+     browsers (his defect: "when you click the microphone you
+     cannot see anything"). The record ear works in every browser
+     that can record, and while it records a big visible panel
+     shows the listening (waveform, timer, STOP). The plan gate
+     is exactly as before: words land as text, nothing runs
+     until EXECUTE.
    - After EXECUTE (or SEND), the shared batch watcher
      (wt1BatchStartWatch / wt1PollBatch) reports into the command
      bar's own status line: wt1LineEl / wt1StopEl / wt1ExpEl resolve
@@ -42762,6 +42768,7 @@ function wt4MountCmd() {
     <div class="row gap"><button class="btn btn-ghost small" type="button" id="wt4-stop-batch" style="display:none">${esc(t("wt1_stop_batch"))}</button></div>`;
   const anchor = ov.querySelector(".wt1-stop") || ov.querySelector(".wt1-point");
   if (anchor) ov.insertBefore(card, anchor); else ov.appendChild(card);
+  ear1MountPanel(card);
   const inp = document.getElementById("wt4-input");
   if (inp) inp.value = wt4State.text;
   const sync = () => {
@@ -42775,7 +42782,7 @@ function wt4MountCmd() {
   const pb = document.getElementById("wt4-plan-btn");
   if (pb) pb.addEventListener("click", () => { if (inp) wt4State.text = inp.value; wt4RenderPlan(); });
   const mic = document.getElementById("wt4-mic");
-  if (mic) mic.addEventListener("click", () => t39Dictate(mic, inp, document.getElementById("wt4-hint"), sync));
+  if (mic) mic.addEventListener("click", () => ezListen({ input: inp, hint: document.getElementById("wt4-hint"), onText: sync }));
   const sb = document.getElementById("wt4-stop-batch");
   if (sb) sb.addEventListener("click", wt1StopBatch);
   if (wt4State.planShown && wt4State.text.trim()) wt4RenderPlan();
@@ -42826,6 +42833,394 @@ window.wt4MountCmd = wt4MountCmd;
 window.wt4RenderPlan = wt4RenderPlan;
 window.wt4Ex1Return = wt4Ex1Return;
 window.wt4State = wt4State;
+
+/* ================================================================
+   ear1_ — THE EAR (Rodrigo's GO, 2026-12-18 13:02 EST). TEST COPY
+   ONLY. $0.
+
+   The Watch command bar's mic is now a RECORD ear: tap it, the
+   bar records his voice (MediaRecorder), shows a big VISIBLE
+   listening panel — live waveform, elapsed timer, pulsing dot,
+   a STOP button at least 56px tall — and on stop it sends the
+   clip ONCE to the deployed ez-ear edge function (Groq Whisper),
+   whose transcript lands in the wt4 input as plain text.
+
+   WHY: the browser's built-in live recognition is absent or
+   silently dead inside in-app browsers — his 2026-12-18 defect,
+   in his words: "when you click the microphone you cannot see
+   anything." The record ear works in every browser that can
+   record, and the panel makes listening something he can SEE.
+
+   THE CONTRACT (mirrors the function's own source): POST
+   { audio_base64, mime, lang } answers { text, lang,
+   duration_est, model }; failures carry a code — 401
+   unauthorized, 409 no_ear_key, 400 audio_too_large — and each
+   code maps to its own plain-words line in EN/ES/PT. One
+   recording = one call, never a silent retry. The 60s cap
+   auto-stops the note and the WORKING state says the cap was
+   hit. Three seconds of silence swaps the status to the
+   say-something line. Closing the Watch mid-recording cancels
+   the note UNSENT. The plan / EXECUTE gate is untouched: this
+   block only turns voice into text inside the input.
+
+   THE NAME: ezListen is re-pointed by this block. Called with
+   an options object ({ input, hint, onText }) it runs this ear.
+   Called with a plain callback — the EZ orb's older callers —
+   it delegates to the orb's own ear, captured below BEFORE the
+   re-point so their behavior is byte-for-byte what it was.
+   ================================================================ */
+const EAR1_MAX_MS = 60000;
+const I18N_EAR1 = {
+  en: {
+    ear1_listening: "Listening… tap ■ when done",
+    ear1_silence: "I don't hear anything yet — go ahead, I'm listening.",
+    ear1_working: "EZ is writing down what you said…",
+    ear1_cap: "Stopped at 1:00 — that is the longest note.",
+    ear1_heard: "Heard:",
+    ear1_denied: "EZ can't reach the microphone — allow the mic for this site, or type the command.",
+    ear1_norec: "This browser can't record — type it instead.",
+    ear1_priv: "Your voice goes to Groq to become text. Nothing is kept after that.",
+    ear1_stop: "■ Stop",
+    ear1_nowords: "EZ heard no words in that note — try again, a little closer to the mic.",
+    ear1_signin: "Sign in again so EZ can use the server ear.",
+    ear1_nokey: "The server ear needs your free Groq key — save it in Settings and this works.",
+    ear1_toolong: "That note was too long for the ear — keep it under a minute.",
+    ear1_failed: "EZ couldn't write that down — try once more.",
+  },
+  es: {
+    ear1_listening: "Escuchando… toca ■ al terminar",
+    ear1_silence: "Todavía no escucho nada — dale, te estoy escuchando.",
+    ear1_working: "EZ está escribiendo lo que dijiste…",
+    ear1_cap: "Se detuvo en 1:00 — esa es la nota más larga.",
+    ear1_heard: "Escuché:",
+    ear1_denied: "EZ no llega al micrófono — permite el micrófono para este sitio, o escribe la orden.",
+    ear1_norec: "Este navegador no puede grabar — escríbelo mejor.",
+    ear1_priv: "Tu voz va a Groq para volverse texto. Nada se guarda después.",
+    ear1_stop: "■ Detener",
+    ear1_nowords: "EZ no escuchó palabras en esa nota — inténtalo otra vez, más cerca del micrófono.",
+    ear1_signin: "Inicia sesión otra vez para que EZ use el oído del servidor.",
+    ear1_nokey: "El oído del servidor necesita tu clave gratuita de Groq — guárdala en Ajustes y esto funciona.",
+    ear1_toolong: "Esa nota fue muy larga para el oído — que sea de menos de un minuto.",
+    ear1_failed: "EZ no pudo escribir eso — inténtalo una vez más.",
+  },
+  pt: {
+    ear1_listening: "Ouvindo… toque ■ quando terminar",
+    ear1_silence: "Ainda não ouço nada — pode falar, estou ouvindo.",
+    ear1_working: "O EZ está escrevendo o que você disse…",
+    ear1_cap: "Parou em 1:00 — essa é a nota mais longa.",
+    ear1_heard: "Ouvi:",
+    ear1_denied: "O EZ não alcança o microfone — permita o microfone para este site, ou digite o comando.",
+    ear1_norec: "Este navegador não consegue gravar — digite então.",
+    ear1_priv: "Sua voz vai ao Groq para virar texto. Nada fica guardado depois.",
+    ear1_stop: "■ Parar",
+    ear1_nowords: "O EZ não ouviu palavras nessa nota — tente de novo, mais perto do microfone.",
+    ear1_signin: "Entre de novo para o EZ usar o ouvido do servidor.",
+    ear1_nokey: "O ouvido do servidor precisa da sua chave gratuita do Groq — salve em Ajustes e isso funciona.",
+    ear1_toolong: "Essa nota foi longa demais para o ouvido — mantenha abaixo de um minuto.",
+    ear1_failed: "O EZ não conseguiu escrever isso — tente mais uma vez.",
+  },
+};
+for (const L of Object.keys(I18N_EAR1)) { if (I18N[L]) Object.assign(I18N[L], I18N_EAR1[L]); }
+
+/* the app's current language as the 2-letter code the ear wants */
+function ear1Lang2() {
+  const l = String(LANG || "en").slice(0, 2).toLowerCase();
+  return ["en", "es", "pt"].includes(l) ? l : "en";
+}
+
+/* ONE call to the deployed ez-ear function. Mirrors callFn's
+   endpoint and headers (apikey + the session JWT), but keeps
+   the function's own error CODE on the thrown error so the
+   caller can map it to plain words. */
+async function ear1CallEar(audioB64, mime) {
+  const s = session();
+  const res = await fetch(`${CONFIG.SUPABASE_URL}/functions/v1/ez-ear`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "apikey": CONFIG.SUPABASE_ANON_KEY,
+      ...(s ? { "Authorization": `Bearer ${s.access_token}` } : {}),
+    },
+    body: JSON.stringify({ audio_base64: audioB64, mime: mime, lang: ear1Lang2() }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const err = new Error(data.error || ("HTTP " + res.status));
+    err.code = data.code || ("http_" + res.status);
+    err.status = res.status;
+    throw err;
+  }
+  return data;
+}
+
+const ear1State = {
+  mode: "idle",            /* idle | recording | working */
+  maxMs: EAR1_MAX_MS,      /* the auto-stop cap (tests may shrink it) */
+  stream: null, rec: null, chunks: [], mime: "",
+  ac: null, an: null, raf: 0, tick: 0,
+  startedAt: 0, lastLoudAt: 0, quietShown: false,
+  capHit: false, cancelled: false, target: null,
+};
+window.__ear1 = { state: ear1State };
+
+function ear1Els() {
+  const p = document.querySelector(".ear1-panel");
+  if (!p) return {};
+  return {
+    panel: p,
+    status: p.querySelector(".ear1-status"),
+    timer: p.querySelector(".ear1-timer"),
+    wave: p.querySelector(".ear1-wave"),
+  };
+}
+function ear1Fmt(ms) {
+  const s = Math.floor(ms / 1000);
+  return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+}
+function ear1SetStatus(txt) {
+  const els = ear1Els();
+  if (els.status) els.status.textContent = txt;
+}
+
+/* the VISIBLE listening panel, mounted inside the Watch command
+   card by wt4MountCmd — hidden until a recording starts */
+function ear1MountPanel(card) {
+  if (!card || card.querySelector(".ear1-panel")) return;
+  const p = document.createElement("div");
+  p.className = "ear1-panel";
+  p.hidden = true;
+  p.innerHTML = `
+    <div class="ear1-top"><span class="ear1-dot"></span><span class="ear1-status"></span><span class="ear1-timer">0:00</span></div>
+    <canvas class="ear1-wave" width="300" height="44"></canvas>
+    <p class="ear1-priv">${esc(t("ear1_priv"))}</p>
+    <button class="ear1-stop" type="button">${esc(t("ear1_stop"))}</button>`;
+  card.appendChild(p);
+  const stop = p.querySelector(".ear1-stop");
+  if (stop) stop.addEventListener("click", () => ear1Stop(false));
+}
+window.ear1MountPanel = ear1MountPanel;
+
+/* stop the hardware (tracks, analyser, timers) — the panel and
+   the state machine are the caller's business */
+function ear1StopHardware() {
+  const st = ear1State;
+  if (st.tick) { clearInterval(st.tick); st.tick = 0; }
+  if (st.raf) { cancelAnimationFrame(st.raf); st.raf = 0; }
+  if (st.stream) { try { st.stream.getTracks().forEach(tr => tr.stop()); } catch { /* already gone */ } st.stream = null; }
+  if (st.ac) { try { st.ac.close(); } catch { /* already closed */ } st.ac = null; st.an = null; }
+}
+function ear1Finish() {
+  const st = ear1State;
+  st.mode = "idle";
+  st.target = null;
+  const els = ear1Els();
+  if (els.panel) els.panel.hidden = true;
+}
+
+/* the waveform: a real AnalyserNode on the same stream the
+   recorder eats — what he sees IS what the mic hears. The same
+   loop watches the level: 3s of quiet swaps the status line to
+   the say-something line, and sound brings the listening line
+   back. */
+function ear1Draw() {
+  const st = ear1State;
+  if (st.mode !== "recording") return;
+  const els = ear1Els();
+  const cv = els.wave;
+  if (cv && st.an) {
+    const ctx2d = cv.getContext("2d");
+    const data = new Uint8Array(st.an.fftSize);
+    st.an.getByteTimeDomainData(data);
+    let sum = 0;
+    for (let i = 0; i < data.length; i += 16) { const v = (data[i] - 128) / 128; sum += v * v; }
+    const rms = Math.sqrt(sum / Math.max(1, Math.floor(data.length / 16)));
+    const now = performance.now();
+    if (rms > 0.02) {
+      st.lastLoudAt = now;
+      if (st.quietShown) { st.quietShown = false; ear1SetStatus(t("ear1_listening")); }
+    } else if (!st.quietShown && now - st.lastLoudAt > 3000) {
+      st.quietShown = true;
+      ear1SetStatus(t("ear1_silence"));
+    }
+    if (ctx2d) {
+      const W = cv.width, H = cv.height;
+      ctx2d.clearRect(0, 0, W, H);
+      ctx2d.lineWidth = 2;
+      ctx2d.strokeStyle = "#e5484d";
+      ctx2d.beginPath();
+      const step = Math.max(1, Math.floor(data.length / W));
+      for (let x = 0; x < W; x++) {
+        const v = data[Math.min(data.length - 1, x * step)] / 255;
+        const y = v * H;
+        if (x === 0) ctx2d.moveTo(x, y); else ctx2d.lineTo(x, y);
+      }
+      ctx2d.stroke();
+    }
+  }
+  st.raf = requestAnimationFrame(ear1Draw);
+}
+
+function ear1Tick() {
+  const st = ear1State;
+  if (st.mode !== "recording") return;
+  const el = performance.now() - st.startedAt;
+  const els = ear1Els();
+  if (els.timer) els.timer.textContent = ear1Fmt(el);
+  if (el >= st.maxMs) ear1Stop(true);
+}
+
+/* the recorder stopped (STOP tap, the cap, or a cancel): pack
+   the clip and hand it to the one transcription call — or, if
+   the Watch was closed mid-note, throw it away UNSENT. */
+function ear1HandleStopped() {
+  const st = ear1State;
+  const wasCancelled = st.cancelled;
+  const wasCap = st.capHit;
+  const blob = new Blob(st.chunks, { type: st.mime || "audio/webm" });
+  const mime = blob.type || "audio/webm";
+  st.chunks = [];
+  ear1StopHardware();
+  if (wasCancelled) { ear1Finish(); return; }
+  st.mode = "working";
+  ear1SetStatus(t("ear1_working") + (wasCap ? " " + t("ear1_cap") : ""));
+  ear1OnStopped(blob, mime);
+}
+
+async function ear1OnStopped(blob, mime) {
+  const st = ear1State;
+  const target = st.target;
+  try {
+    const dataUrl = await new Promise((resolve, reject) => {
+      const fr = new FileReader();
+      fr.onload = () => resolve(fr.result);
+      fr.onerror = () => reject(new Error("read_failed"));
+      fr.readAsDataURL(blob);
+    });
+    const audioB64 = String(dataUrl || "").split(",")[1] || "";
+    const out = await ear1CallEar(audioB64, mime);
+    const text = String((out && out.text) || "").trim();
+    if (!text) {
+      ear1Finish();
+      if (target && target.hint) target.hint.textContent = t("ear1_nowords");
+      return;
+    }
+    if (target && target.input) {
+      target.input.value = text;
+      try { target.input.dispatchEvent(new Event("input", { bubbles: true })); } catch { /* sync below covers it */ }
+      target.input.classList.add("ear1-flash");
+      setTimeout(() => { try { target.input.classList.remove("ear1-flash"); } catch { /* cosmetic only */ } }, 900);
+    }
+    if (target && target.hint) target.hint.textContent = t("ear1_heard") + " " + text;
+    if (target && target.onText) { try { target.onText(text); } catch { /* the words are in the input either way */ } }
+    ear1Finish();
+  } catch (e) {
+    const code = (e && e.code) || "";
+    ear1Finish();
+    if (target && target.hint) {
+      target.hint.textContent = t(code === "unauthorized" ? "ear1_signin"
+        : code === "no_ear_key" ? "ear1_nokey"
+        : code === "audio_too_large" ? "ear1_toolong"
+        : "ear1_failed");
+    }
+  }
+}
+
+function ear1Stop(cap) {
+  const st = ear1State;
+  if (st.mode !== "recording") return;
+  st.capHit = !!cap;
+  try { st.rec.stop(); } catch { ear1HandleStopped(); }
+}
+
+/* closing the Watch mid-recording: the note dies UNSENT */
+function ear1Cancel() {
+  const st = ear1State;
+  if (st.mode !== "recording") return;
+  st.cancelled = true;
+  try { st.rec.stop(); } catch { ear1StopHardware(); ear1Finish(); }
+}
+
+function ear1Start(opts) {
+  const st = ear1State;
+  if (st.mode !== "idle") return;
+  const target = {
+    input: opts.input || null,
+    hint: opts.hint || null,
+    onText: typeof opts.onText === "function" ? opts.onText : null,
+  };
+  if (typeof MediaRecorder === "undefined" || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    if (target.hint) target.hint.textContent = t("ear1_norec");
+    return;
+  }
+  st.target = target;
+  navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => {
+    if (st.mode !== "idle" || st.target !== target) { /* superseded while asking */
+      try { stream.getTracks().forEach(tr => tr.stop()); } catch { /* nothing to clean */ }
+      return;
+    }
+    st.stream = stream;
+    const pick = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg"]
+      .find(m => { try { return MediaRecorder.isTypeSupported(m); } catch { return false; } }) || "";
+    let rec = null;
+    try { rec = pick ? new MediaRecorder(stream, { mimeType: pick }) : new MediaRecorder(stream); }
+    catch { rec = null; }
+    if (!rec) {
+      ear1StopHardware();
+      st.target = null;
+      if (target.hint) target.hint.textContent = t("ear1_norec");
+      return;
+    }
+    st.rec = rec;
+    st.mime = rec.mimeType || pick || "audio/webm";
+    st.chunks = [];
+    rec.addEventListener("dataavailable", (e) => { if (e.data && e.data.size) st.chunks.push(e.data); });
+    rec.addEventListener("stop", ear1HandleStopped);
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        st.ac = new AC();
+        if (st.ac.resume) st.ac.resume();
+        const src = st.ac.createMediaStreamSource(stream);
+        st.an = st.ac.createAnalyser();
+        st.an.fftSize = 2048;
+        src.connect(st.an);
+      }
+    } catch { st.an = null; /* the panel still shows timer + dot */ }
+    st.mode = "recording";
+    st.capHit = false;
+    st.cancelled = false;
+    st.quietShown = false;
+    st.startedAt = performance.now();
+    st.lastLoudAt = st.startedAt;
+    const els = ear1Els();
+    if (els.panel) els.panel.hidden = false;
+    if (els.timer) els.timer.textContent = "0:00";
+    ear1SetStatus(t("ear1_listening"));
+    try { rec.start(250); } catch { ear1Cancel(); return; }
+    st.tick = setInterval(ear1Tick, 100);
+    ear1Draw();
+  }).catch(() => {
+    if (st.target === target) st.target = null;
+    if (target.hint) target.hint.textContent = t("ear1_denied");
+  });
+}
+
+/* the re-point: an options object runs THE EAR; a plain callback
+   keeps the orb's own ear, captured here before the name moves */
+const __ear1OrbListen = ezListen;
+ezListen = function (opts) {
+  if (typeof opts === "function" || !opts) return __ear1OrbListen(opts);
+  return ear1Start(opts);
+};
+window.ezListen = ezListen;
+
+/* wrap (house pattern): closing the Watch cancels a live note */
+const _ear1CloseWatch = wt1CloseWatch;
+wt1CloseWatch = function () {
+  try { ear1Cancel(); } catch { /* the close stands on its own */ }
+  _ear1CloseWatch();
+};
+window.wt1CloseWatch = wt1CloseWatch;
 
 /* ================================================================
    lf3_ — EZ LIVE FACE FIXES (Rodrigo's iPhone screenshot
