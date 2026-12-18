@@ -39262,8 +39262,8 @@ const WT1_STALE_MS = 15000;             /* no frame answer for ~15 s = Mac gone 
 const WT1_DIM_MS = 2500;                /* picture dims + "reconnecting" past this */
 const WT1_FRAME_MS = 300;               /* wt3_: 700 -> 300 (speed bump, Rodrigo's order 2026-12-18) */
 const WT1_CMD_TTL_MS = 5 * 60 * 1000;   /* commands expire in 5 min (standing rule) */
-const WT1_SAFE_APPS = ["Notes", "Safari", "Finder", "Calendar", "Reminders", "Mail", "Music", "Photos", "Calculator", "TextEdit"];
-const WT1_SAFE_HOSTS = ["easybeautyai.com", "www.easybeautyai.com", "rodkeratin.github.io"];
+const WT1_SAFE_APPS = ["Notes", "Safari", "Finder", "Calendar", "Reminders", "Mail", "Music", "Photos", "Calculator", "TextEdit", "WhatsApp"];
+const WT1_SAFE_HOSTS = ["easybeautyai.com", "www.easybeautyai.com", "rodkeratin.github.io", "127.0.0.1:8791"];
 const WT1_ALLOWED_KEYS = ["Return", "Tab", "Escape", "Space", "Delete", "Up", "Down", "Left", "Right", "cmd+f", "cmd+s", "cmd+a"];
 const WT1_ASK_RE = /\b(send|enviar|envia|pay|pagar|paga|buy|comprar|compra|delete|apagar|borrar|eliminar|publish|publicar|sign|assinar|firmar|checkout|transfer|transferir|submit|confirmar pagamento)\b/i;
 const WT1_NEVER_RE = /\b(terminal|shell|password|senha|contrase[nñ]a|bank|banco|wire|sudo|format|erase disk|apagar disco)\b/i;
@@ -41320,6 +41320,23 @@ const WT1_RECIPES_FALLBACK = [
   "status": "ready"
  },
  {
+  "id": "whatsapp-ready",
+  "title": {
+   "en": "WhatsApp ready",
+   "es": "WhatsApp listo",
+   "pt": "WhatsApp pronto"
+  },
+  "does": {
+   "en": "Opens WhatsApp on the Mac so messages are one glance away.",
+   "es": "Abre WhatsApp en la Mac para tener los mensajes a la vista.",
+   "pt": "Abre o WhatsApp no Mac para deixar as mensagens à vista."
+  },
+  "lines": [
+   "open WhatsApp"
+  ],
+  "status": "ready"
+ },
+ {
   "id": "meeting-mode",
   "title": {
    "en": "Meeting mode",
@@ -41424,6 +41441,24 @@ const WT1_RECIPES_FALLBACK = [
   "lines": [
    "open Reminders",
    "read screen"
+  ],
+  "status": "ready"
+ },
+ {
+  "id": "watch-check",
+  "title": {
+   "en": "Watch check",
+   "es": "Revisar Watch",
+   "pt": "Verificar o Watch"
+  },
+  "does": {
+   "en": "Opens the Watch agent's own status page in Safari on the Mac (127.0.0.1 is the Mac itself).",
+   "es": "Abre la página de estado del agente Watch en Safari en la Mac (127.0.0.1 es la propia Mac).",
+   "pt": "Abre a página de status do agente Watch no Safari do Mac (127.0.0.1 é o próprio Mac)."
+  },
+  "lines": [
+   "open Safari",
+   "open http://127.0.0.1:8791/"
   ],
   "status": "ready"
  },
