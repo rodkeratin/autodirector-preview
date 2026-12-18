@@ -27052,7 +27052,9 @@ function ez1Note(txt) {
 }
 function ez1Mic() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { ez1State.hear = "nohear"; ez1Render(); return; }
+  /* vc1_: no SR is no longer a dead end — the record ear (vc1_'s
+     ezEarTake, behind ezListen) hears in browsers SR never visits */
+  if (!SR && !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== "undefined")) { ez1State.hear = "nohear"; ez1Render(); return; }
   try { if (typeof ez !== "undefined" && ez && !ez.awake && typeof ezWake === "function") ezWake(); } catch { /* the ear reports its own state */ }
   if (typeof ezListen !== "function") { ez1State.hear = "nohear"; ez1Render(); return; }
   ezListen(txt => {
@@ -47274,3 +47276,372 @@ window.ezSpeak = ezSpeak;
   }
   window.__rod4 = { wire: rod4Wire };
 })();
+
+/* =====================================================================
+   vc1_ — VOICE COMMAND WORKS EVERYWHERE (Rodrigo's report, 2026-12-18
+   17:49 EST: "I'm not able to talk to him — the voice command is not
+   working at all. Fix it."). TEST COPY ONLY, on top of rod4_ (= fix2).
+
+   THE DIAGNOSIS (proven in source, not guessed):
+   - THE ORB: ezListen(onHeard) takes a plain callback, and ear1_'s
+     re-point deliberately routes plain callbacks to the CAPTURED
+     original ezListen — which hears ONLY through SpeechRecognition.
+     Where SR does not exist (every WKWebView in-app window — the
+     Muse app window Rodrigo opens links in — and several iOS
+     browsers), the original "listens" for 1.8 s, hears nothing by
+     construction, and calls back null. The orb has been deaf there
+     since ear1_ shipped; the Watch bar worked because it is the
+     only surface that calls ezListen with an options object.
+   - LIVE FACE: lf1StartRec is SR-only the same way — no SR, and
+     the session shows lf1_no_ear and never hears a word.
+   - THE WATCH BAR is the working pattern (options-object take →
+     cr1_ Deepgram streaming → ear1_/ear2_ record ear) and is NOT
+     touched by this block.
+   - THE SPEAK-BACK HALF IS HEALTHY: cr2FetchTalk's ez-talk call
+     (endpoint, apikey + session-JWT headers, SSE meta/token/done
+     parsing) matches the deployed function's shape — Rod was
+     silent because nothing ever reached his brain, not because
+     the brain door is broken.
+
+   THE FIX — ONE SHARED EAR ENTRY, ezEarTake(opts):
+       ezEarTake({
+         onText(textOrNull),   // exactly once per take
+         onState(state),       // listening|working|done|silence|
+                               // denied|norec|nowords|busy|error
+         onInterim(text),      // optional — SR lane only
+         onStatus(line),       // optional — the ear's own plain
+                               // status lines, for the surface
+                               // to paint where it paints text
+         surface: "orb"|"lf"|"ez1"|...,  // diagnostics only
+       }) -> true if a take started, false if the ear was busy.
+   Lane law inside ezEarTake: SpeechRecognition ONLY as an
+   opportunistic fast lane where it genuinely exists AND keeps
+   working (two consecutive dead SR takes retire it for the
+   session); everywhere else the take rides the ear1_/cr1_
+   record machinery (record → Deepgram is wt4-only by cr1_'s own
+   gate, so non-Watch takes ride the record ear → ez-ear/Groq,
+   with ear2_'s level-based silence verdict + webview hint fully
+   intact). A record take ends on the ear's own cap, on a
+   vc1 endpoint pause (~900 ms of quiet after real sound — the
+   same law act1_ applies on the Watch bar), or on cancel.
+   ezListen's shapes do NOT change: a plain callback still gets
+   (textOrNull) exactly once; an options object still runs the
+   Watch chain untouched. act1OnText and ezSpeak are untouched.
+
+   SURFACES RE-POINTED HERE:
+   - the orb: ezListen(callback) now runs through ezEarTake
+     (SR fast lane first where real; the record ear otherwise),
+     delivering into the same callback — ezHeard and every caller
+     downstream (ezAnswer/cr2 talk, the Brief walk, ez1) keep
+     their exact shapes. Interims still paint via t38EzHeard;
+     the record lane's status lines paint there too.
+   - Live Face: with SR present and alive, lf1StartRec keeps its
+     continuous SR session untouched. With SR absent/dead, the
+     session runs a record-ear loop: one ezEarTake note at a
+     time, each transcript into lf1HandleFinal, looping while
+     the session is on; a silence verdict, a denied mic or a
+     missing recorder stops the loop with the plain note on
+     #lf1-ear-note. In record mode the session's own camera
+     stream gives up its audio tracks so the ear owns the mic
+     (the SR lane never used those tracks — it captures alone).
+   - ez1 (Easy Mode mic): its own !SR dead-end gate now also
+     accepts the record ear's capability — it calls the same
+     ezListen(callback), which routes here.
+
+   ONE MORE DEFECT FOUND BY THIS BUILD'S FIRST TEST RUN (the
+   reason the first vc1 orb take still died): ear1Draw couples
+   the LEVEL METER to the ear1 panel's canvas — the meter block
+   runs only when a .ear1-wave canvas is in the DOM, and that
+   canvas exists only inside the Watch command card. On any
+   other surface the meter never runs: lastLoudAt never
+   advances, so ear2_'s (correct) level-based verdict convicts
+   EVERY take as webview silence at 3 s, however loud the user
+   is. vc1RecordTake therefore mounts the ear's own panel into
+   a 1px invisible host for the length of the take (the meter
+   is the panel's analyser loop; a hidden canvas meters fine)
+   and removes the host when the take finishes. If a panel
+   already exists (the Watch card is mounted), nothing is
+   added — the mounted panel meters as it always has.
+   ===================================================================== */
+const I18N_VC1 = {
+  en: {
+    vc1_listening: "Listening… speak now.",
+    vc1_lf_record: "Voice here runs on the record ear: Rod takes one note at a time and answers after each one.",
+  },
+  es: {
+    vc1_listening: "Escuchando… habla ahora.",
+    vc1_lf_record: "La voz aquí usa el oído que graba: Rod toma una nota a la vez y responde después de cada una.",
+  },
+  pt: {
+    vc1_listening: "Ouvindo… pode falar.",
+    vc1_lf_record: "A voz aqui usa o ouvido que grava: o Rod pega uma nota por vez e responde depois de cada uma.",
+  },
+};
+for (const L of Object.keys(I18N_VC1)) { if (I18N[L]) Object.assign(I18N[L], I18N_VC1[L]); }
+
+const VC1_ENDPOINT_MS = 900; /* quiet-after-sound that ends a record take (act1_'s law, record edition) */
+const vc1State = {
+  take: null,        /* the live ezEarTake take object, or null */
+  srNulls: 0,        /* consecutive SR takes that produced nothing */
+  srDead: false,     /* SR retired for this session (2 dead takes) */
+  lfLoop: false,     /* Live Face record-ear loop is running */
+  lfEmpty: 0,        /* consecutive wordless LF takes */
+};
+function vc1SrDead() {
+  return vc1State.srDead || !(window.SpeechRecognition || window.webkitSpeechRecognition);
+}
+window.__vc1 = { state: vc1State, srDead: vc1SrDead };
+
+/* ----- lane 1: SpeechRecognition, single take -------------------
+   Mirrors the orb ear's own bookkeeping (ez.recog / ez.listening /
+   micDenied) so ezSleep and the wake watcher keep working. A dead
+   SR (an error that is not a permission, or a clean empty end)
+   falls back ONCE to the record lane inside the same take. */
+function vc1SrTake(tk) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  tk.lane = "sr";
+  let rec = null;
+  let fellBack = false;
+  const fallback = () => {
+    if (tk.done || fellBack) return;
+    fellBack = true;
+    tk.countNull = true;
+    try { if (typeof ez !== "undefined") ez.listening = false; } catch { /* no orb here */ }
+    vc1RecordTake(tk);
+  };
+  try {
+    rec = new SR();
+  } catch { fallback(); return; }
+  try { if (typeof ez !== "undefined") { ez.recog = rec; ez.listening = true; } } catch { /* bookkeeping only */ }
+  try { ezOrb("listening"); } catch { /* the orb is a bonus */ }
+  try { tk.onState("listening"); } catch { /* state is a bonus */ }
+  rec.lang = (typeof ezEarLang === "function") ? ezEarLang() : "en-US";
+  rec.interimResults = true;
+  rec.continuous = false;
+  rec.onresult = (e) => {
+    let interim = "", finalTxt = "";
+    for (let i = 0; i < e.results.length; i++) {
+      const res = e.results[i], tr = (res[0] && res[0].transcript) || "";
+      if (res.isFinal) finalTxt += tr; else interim += tr;
+    }
+    if (finalTxt) tk.finish(finalTxt);
+    else if (interim && tk.onInterim) { try { tk.onInterim(interim); } catch { /* paint only */ } }
+  };
+  rec.onerror = (e) => {
+    const err = (e && e.error) || "";
+    if (err === "not-allowed" || err === "service-not-allowed") {
+      try { if (typeof ez !== "undefined") { ez.micDenied = true; ez.earBlocked = true; ez.listening = false; } } catch { /* bookkeeping only */ }
+      tk.fail("denied");
+      return;
+    }
+    if (err === "no-speech" || err === "aborted") { tk.finish(null); return; }
+    fallback(); /* network / audio-capture / anything else: SR is a stub here — the record ear decides */
+  };
+  rec.onend = () => {
+    try { if (typeof ez !== "undefined") ez.listening = false; } catch { /* bookkeeping only */ }
+    if (!tk.done && !fellBack) { tk.countNull = true; tk.finish(null); }
+  };
+  try { rec.start(); } catch { fallback(); }
+}
+
+/* ----- lane 2: the record ear (ear1_/ear2_ machinery) -----------
+   Rides the EXISTING chain entry with an options object whose
+   input is null and whose hint is a proxy: the ear's own status
+   lines are mapped to take states (the ear2_ silence verdict
+   included) and forwarded to the surface's status painter. The
+   transcript arrives through the chain's onText, exactly as it
+   does for the Watch bar. */
+const __vc1Chain = ezListen; /* the cr2-wrapped chain, captured before the vc1 wrap below */
+function vc1RecordTake(tk) {
+  if (typeof ear1State === "undefined" || !ear1State || ear1State.mode !== "idle") { tk.fail("busy"); return; }
+  tk.lane = "record";
+  /* the meter lives in the panel's canvas loop (see the header):
+     no panel in the DOM = no meter = every take convicted silent.
+     Mount the ear's own panel into an invisible host for this
+     take; remove it in tk.finish. */
+  if (!document.querySelector(".ear1-panel") && typeof ear1MountPanel === "function") {
+    try {
+      const host = document.createElement("div");
+      host.className = "vc1-ear-host";
+      host.setAttribute("aria-hidden", "true");
+      host.style.cssText = "position:absolute;left:-10px;top:-10px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;";
+      document.body.appendChild(host);
+      ear1MountPanel(host);
+      if (host.querySelector(".ear1-panel")) tk.host = host; else { host.remove(); }
+    } catch { /* the take proceeds unmetered — the cap still ends it */ }
+  }
+  try { tk.onState("listening"); } catch { /* state is a bonus */ }
+  try { ezOrb("listening"); } catch { /* the orb is a bonus */ }
+  if (tk.onStatus) { try { tk.onStatus(t("vc1_listening")); } catch { /* paint only */ } }
+  const hintProxy = {};
+  Object.defineProperty(hintProxy, "textContent", {
+    configurable: true,
+    get() { return ""; },
+    set(v) {
+      const s = String(v || "");
+      if (tk.onStatus && s) { try { tk.onStatus(s); } catch { /* paint only */ } }
+      if (tk.done) return;
+      if (s === t("ear2_silence")) tk.fail("silence");
+      else if (s === t("ear1_denied")) tk.fail("denied");
+      else if (s === t("ear1_norec")) tk.fail("norec");
+      else if (s === t("ear1_nowords")) tk.fail("nowords");
+      else if (s.indexOf(t("ear1_working")) === 0) { try { tk.onState("working"); } catch { /* state is a bonus */ } }
+    },
+  });
+  tk.poll = setInterval(() => {
+    if (tk.done) return;
+    try {
+      if (ear1State.mode === "recording") {
+        tk.armed = true;
+        /* vc1 endpointing: real sound heard, then ~900 ms of
+           quiet — the take is over, hand the words over */
+        if (ear1State.lastLoudAt > ear1State.startedAt &&
+            performance.now() - ear1State.lastLoudAt > VC1_ENDPOINT_MS) {
+          try { ear1Stop(false); } catch { /* the cap is the backstop */ }
+        }
+      } else if (tk.armed && ear1State.mode === "idle") {
+        tk.finish(null); /* cancelled (ezSleep / surface close) or an unmapped end */
+      }
+    } catch { /* the poll never breaks the ear */ }
+  }, 120);
+  try {
+    __vc1Chain({ input: null, hint: hintProxy, onText: (txt) => tk.finish(txt) });
+  } catch { tk.fail("error"); }
+}
+
+/* ----- THE SHARED ENTRY ------------------------------------------ */
+function ezEarTake(opts) {
+  opts = opts || {};
+  const tk = {
+    surface: opts.surface || "orb",
+    onText: typeof opts.onText === "function" ? opts.onText : function () {},
+    onState: typeof opts.onState === "function" ? opts.onState : function () {},
+    onInterim: typeof opts.onInterim === "function" ? opts.onInterim : null,
+    onStatus: typeof opts.onStatus === "function" ? opts.onStatus : null,
+    lane: null, done: false, armed: false, poll: 0, countNull: false,
+    finish: null, fail: null,
+  };
+  tk.finish = function (txt) {
+    if (tk.done) return;
+    tk.done = true;
+    if (tk.poll) { clearInterval(tk.poll); tk.poll = 0; }
+    if (tk.host) { const h = tk.host; tk.host = null; setTimeout(() => { try { h.remove(); } catch { /* host is garnish */ } }, 30); }
+    if (vc1State.take === tk) vc1State.take = null;
+    if (txt) {
+      vc1State.srNulls = 0;
+      try { tk.onState("done"); } catch { /* state is a bonus */ }
+    } else if (tk.countNull) {
+      vc1State.srNulls++;
+      if (vc1State.srNulls >= 2) vc1State.srDead = true; /* SR proved dead here — stop asking it */
+    }
+    try { tk.onText(txt || null); } catch { /* the caller's door stands */ }
+  };
+  tk.fail = function (state) {
+    try { tk.onState(state); } catch { /* state is a bonus */ }
+    tk.finish(null);
+  };
+  if (vc1State.take) { try { tk.onState("busy"); } catch { /* state is a bonus */ } return false; }
+  vc1State.take = tk;
+  if (!vc1SrDead()) vc1SrTake(tk); else vc1RecordTake(tk);
+  return true;
+}
+window.ezEarTake = ezEarTake;
+window.__vc1.take = ezEarTake;
+
+/* ----- the orb re-point ------------------------------------------
+   ezListen keeps BOTH shapes: an options object runs the Watch
+   chain exactly as before; a plain callback — the orb, the Brief
+   walk, ez1 — now runs through ezEarTake. The callback still
+   receives (textOrNull) exactly once. */
+const __vc1Listen = ezListen;
+ezListen = function (opts) {
+  if (typeof opts === "function" || !opts) {
+    const cb = (typeof opts === "function") ? opts : function () {};
+    const started = ezEarTake({
+      surface: "orb",
+      onInterim: (txt) => { try { t38EzHeard(txt, false); } catch { /* paint only */ } },
+      onStatus: (line) => { try { t38EzHeard(line, true); } catch { /* paint only */ } },
+      onText: (txt) => {
+        if (txt) { try { t38EzHeard(txt, true); } catch { /* paint only */ } try { ezOrb("thinking"); } catch { /* bonus */ } }
+        else { try { ezOrb("idle"); } catch { /* bonus */ } }
+        cb(txt || null);
+      },
+    });
+    if (!started) cb(null); /* the ear is busy with another take — the orb hears "nothing" this round, as before */
+    return;
+  }
+  return __vc1Listen(opts);
+};
+window.ezListen = ezListen;
+
+/* going to sleep retires a live vc1 record take with the orb */
+const _vc1EzSleep = ezSleep;
+ezSleep = function () {
+  try { if (vc1State.take && vc1State.take.lane === "record") ear1Cancel(); } catch { /* sleep stands */ }
+  return _vc1EzSleep();
+};
+window.ezSleep = ezSleep;
+
+/* ----- Live Face re-point -----------------------------------------
+   SR present and alive: the original continuous session, byte-
+   untouched. SR absent/dead: the record-ear loop. */
+function vc1LfTake() {
+  if (!vc1State.lfLoop || typeof lf1S === "undefined" || !lf1S.on) return;
+  ezEarTake({
+    surface: "lf",
+    onText: (txt) => {
+      if (txt) {
+        vc1State.lfEmpty = 0;
+        try { lf1OnSpeechActivity(); } catch { /* barge-in garnish only */ }
+        try { lf1HandleFinal(txt); } catch { /* the delegate stands on its own */ }
+      } else {
+        vc1State.lfEmpty++;
+      }
+      if (vc1State.lfLoop && lf1S.on && vc1State.lfEmpty < 8) setTimeout(vc1LfTake, 350);
+      else vc1State.lfLoop = false;
+    },
+    onState: (st) => {
+      if (st === "silence" || st === "denied" || st === "norec") {
+        vc1State.lfLoop = false;
+        const n = document.getElementById("lf1-ear-note");
+        if (n) {
+          n.textContent = st === "silence" ? t("ear2_silence") : st === "denied" ? lf1T("lf1_cam_denied") : lf1T("lf1_no_ear");
+          n.classList.remove("hidden");
+        }
+      }
+    },
+  });
+}
+const _vc1Lf1StartRec = lf1StartRec;
+lf1StartRec = function () {
+  if (!vc1SrDead()) return _vc1Lf1StartRec();
+  vc1State.lfLoop = true;
+  vc1State.lfEmpty = 0;
+  try { lf1S.recWanted = true; } catch { /* flag is garnish */ }
+  const n = document.getElementById("lf1-ear-note");
+  if (n) { n.textContent = t("vc1_lf_record"); n.classList.remove("hidden"); }
+  try { lf1Status(lf1T("lf1_listening")); } catch { /* status is garnish */ }
+  vc1LfTake();
+};
+window.lf1StartRec = lf1StartRec;
+const _vc1Lf1StopRec = lf1StopRec;
+lf1StopRec = function () {
+  if (vc1State.lfLoop) {
+    vc1State.lfLoop = false;
+    try { if (vc1State.take && vc1State.take.surface === "lf") ear1Cancel(); } catch { /* stop stands */ }
+  }
+  return _vc1Lf1StopRec();
+};
+window.lf1StopRec = lf1StopRec;
+/* in record mode the face-cam stream gives up its audio tracks
+   before the ear loop starts (lf1StartRec runs inside the
+   original), so the ear owns the only open mic */
+const _vc1Lf1StartSession = lf1StartSession;
+lf1StartSession = async function () {
+  const r = await _vc1Lf1StartSession();
+  if (vc1SrDead() && typeof lf1S !== "undefined" && lf1S.stream) {
+    try { lf1S.stream.getAudioTracks().forEach(tr => { try { tr.stop(); } catch { /* track done */ } }); } catch { /* video stands */ }
+  }
+  return r;
+};
+window.lf1StartSession = lf1StartSession;
