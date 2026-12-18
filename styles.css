@@ -2978,17 +2978,3 @@ body.av2-face #ez-fab.parked-l .hm1-tip, body.av2-face #ez-fab.parked-r .hm1-tip
 .cr2-answer { margin: 0; font-size: 16px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: break-word; }
 .cr2-stopbtn { margin-top: 8px; min-height: 44px; }
 .cr2-stopbtn[hidden] { display: none; }
-
-/* ===== rod3_ — ONE ROD ON SCREEN: while Big Rod is open (body
-   .rod3-bigopen, toggled by rod3_ in app.js), the little floating
-   Rod (#ez-fab) and every other Rod figure — the Live Face
-   standing figure (#lf1-face), the Command panel face (.cmd-face),
-   the Quick Create figure (#qk-ez) — are display:none: completely
-   gone, not parked, not peeking, not dimmed. Their own state is
-   never touched, so each returns exactly as it was when Big Rod
-   closes. The round center button's face is NOT hidden — it is
-   the door that closes Big Rod. ===== */
-body.rod3-bigopen #ez-fab{display:none!important}
-body.rod3-bigopen #lf1-face{display:none!important}
-body.rod3-bigopen .cmd-face{display:none!important}
-body.rod3-bigopen #qk-ez{display:none!important}

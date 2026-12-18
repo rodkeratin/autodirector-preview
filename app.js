@@ -27559,6 +27559,16 @@ function icu2SaveJob(job) {
 
 /* ---- state + live log ---------------------------------------------- */
 const icu2State = { mode: "video", clipName: "", armed: false, fixOpen: false, undo: null, log: [], camStream: null };
+/* fix1_ — the ICU self-check camera stream used to be assigned
+   and NEVER stopped: every re-render destroyed its <video>
+   element while the camera kept running, orphaned, until the
+   page died. One stop door now: called before a new open, and
+   at the top of every icu2Render (a render rebuilds the cambox,
+   so a live preview cannot survive one — the stream dies with
+   its element instead of leaking past it). */
+function icu2CamStop() {
+  if (icu2State.camStream) { try { icu2State.camStream.getTracks().forEach(tr => tr.stop()); } catch { /* already gone */ } icu2State.camStream = null; }
+}
 function icu2Log(msg) {
   icu2State.log.unshift({ ts: Date.now(), msg: String(msg) });
   icu2State.log = icu2State.log.slice(0, 30);
@@ -27677,6 +27687,7 @@ function icu2LowWords(words) { return (words || []).filter(([, c]) => c < ICU2_L
 
 /* ---- THE SCREEN — everything ICU in one place ---------------------- */
 function icu2Render() {
+  icu2CamStop(); /* fix1_: a render rebuilds the cambox — the camera never outlives its element */
   const m = document.getElementById("icu2-mount");
   if (!m) return;
   const ctx = icu2Context();
@@ -27818,6 +27829,7 @@ function icu2Wire(m) {
     try {
       const md = navigator.mediaDevices;
       if (!md || !md.getUserMedia) throw new Error("no-camera");
+      icu2CamStop(); /* fix1_: never stack a second stream on a leaked first one */
       icu2State.camStream = await md.getUserMedia({ video: true });
       if (box) box.innerHTML = `<video class="icu2-cam" autoplay playsinline muted></video>`;
       const v = box ? box.querySelector("video") : null;
@@ -39568,44 +39580,67 @@ async function wt1FrameLoop() {
   await wt1FetchFrame();
   if (wt1S && wt1S.active) wt1S.frameTimer = setTimeout(wt1FrameLoop, WT1_FRAME_MS);
 }
-async function wt1FetchFrame() {
-  const base = wt1Tailnet();
-  if (!base || !wt1S || !wt1S.active) return;
+/* fix1_ — ONE SHARED FRAME RECEIVER for every Watch mount (the
+   computer door, the Live Face viewport, any future mount). It
+   owns the URL construction — base + /frame.webp + the session
+   token, ALWAYS encodeURIComponent'd from the live session
+   object — the bitmap paint, and the cursor fetch. No surface
+   hand-copies a fetcher ever again: the lf5_ black-screen defect
+   (diagnosis 2026-12-18) was a hand copy whose token had been
+   scrubbed into a literal placeholder, so the agent refused
+   every frame request (403) forever, silently. sess = the
+   mount's own session object {token, active}; els = element
+   getters {canvas, cursor}; onPaint = the mount's bookkeeping,
+   run only after a frame actually painted. */
+async function wt1FetchFrameFor(base, sess, els, onPaint) {
+  if (!base || !sess || !sess.active) return false;
   try {
-    const res = await fetch(`${base}/frame.webp?token=${encodeURIComponent(wt1S.token)}&t=${Date.now()}`, { cache: "no-store" });
-    if (!res.ok) return;
+    const res = await fetch(`${base}/frame.webp?token=${encodeURIComponent(sess.token)}&t=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) return false;
     const blob = await res.blob();
-    if (!blob || !blob.size) return;
+    if (!blob || !blob.size) return false;
     const bmp = await createImageBitmap(blob);
-    if (!wt1S || !wt1S.active) { if (bmp.close) bmp.close(); return; }
-    if (wt1View.state === "waiting") { wt1View.state = "live"; wt1RenderWatch(); }
-    const cv = document.getElementById("wt1-canvas");
+    if (!sess.active) { if (bmp.close) bmp.close(); return false; }
+    const cv = els && els.canvas ? els.canvas() : null;
     if (cv) {
       if (cv.width !== bmp.width || cv.height !== bmp.height) { cv.width = bmp.width; cv.height = bmp.height; }
       const ctx = cv.getContext("2d");
       if (ctx) ctx.drawImage(bmp, 0, 0);
     }
     if (bmp.close) bmp.close();
-    wt1S.lastOkAt = Date.now();
-    wt1S.frames += 1;
-    wt1S.frameTimes.push(Date.now());
-    wt1FetchCursor(base);
-  } catch { /* a missed frame is not a verdict — the stale clock decides */ }
+    if (onPaint) onPaint();
+    return true;
+  } catch { return false; /* a missed frame is not a verdict — the stale clock decides */ }
 }
 /* the cursor rides its own channel; it is drawn ONLY when the Mac
    agent reports a position. No agent data = no cursor, never faked. */
-async function wt1FetchCursor(base) {
-  if (!wt1S || !wt1S.active) return;
+async function wt1FetchCursorFor(base, sess, cursorEl) {
+  if (!base || !sess || !sess.active) return;
   try {
-    const res = await fetch(`${base}/cursor.json?token=${encodeURIComponent(wt1S.token)}&t=${Date.now()}`, { cache: "no-store" });
+    const res = await fetch(`${base}/cursor.json?token=${encodeURIComponent(sess.token)}&t=${Date.now()}`, { cache: "no-store" });
     if (!res.ok) return;
     const c = await res.json();
-    const dot = document.getElementById("wt1-cursor");
+    const dot = cursorEl ? cursorEl() : null;
     if (!dot || !c || !(c.pw > 0) || !(c.ph > 0)) return;
     dot.style.left = (100 * c.x / c.pw) + "%";
     dot.style.top = (100 * c.y / c.ph) + "%";
     dot.classList.remove("hidden");
   } catch { /* no agent data = no cursor */ }
+}
+async function wt1FetchFrame() {
+  const base = wt1Tailnet();
+  if (!base || !wt1S || !wt1S.active) return;
+  await wt1FetchFrameFor(base, wt1S, { canvas: () => document.getElementById("wt1-canvas") }, () => {
+    if (wt1View.state === "waiting") { wt1View.state = "live"; wt1RenderWatch(); }
+    wt1S.lastOkAt = Date.now();
+    wt1S.frames += 1;
+    wt1S.frameTimes.push(Date.now());
+    wt1FetchCursor(base);
+  });
+}
+async function wt1FetchCursor(base) {
+  if (!wt1S || !wt1S.active) return;
+  return wt1FetchCursorFor(base, wt1S, () => document.getElementById("wt1-cursor"));
 }
 
 /* ================= COMPUTER-DOOR v2 — THE COMPOSER ================= */
@@ -44150,39 +44185,24 @@ function lf5PaintPanel() {
 
 /* ----- the stream: wt1StartWatch's handshake, WatchV2's receiver,
    this screen's canvas ----- */
+/* fix1_: these were hand copies carrying a literal placeholder
+   where the session token belonged — the agent refused every
+   request and this surface stayed black forever (diagnosis
+   2026-12-18). They are now one-line delegations to the shared
+   receiver (wt1FetchFrameFor / wt1FetchCursorFor); the token
+   comes from the live session object, encoded, every time. */
 async function lf5FetchCursor() {
   const s = lf5State.sess; if (!s || !s.active) return;
-  try {
-    const res = await fetch(`${lf5Addr()}/cursor.json?token=<redacted>&t=${Date.now()}`, { cache: "no-store" });
-    if (!res.ok) return;
-    const c = await res.json();
-    const dot = document.getElementById("lf5-cursor");
-    if (!dot || !c || !(c.pw > 0) || !(c.ph > 0)) return;
-    dot.style.left = (100 * c.x / c.pw) + "%";
-    dot.style.top = (100 * c.y / c.ph) + "%";
-    dot.classList.remove("hidden");
-  } catch { /* no agent data = no cursor, never faked */ }
+  return wt1FetchCursorFor(lf5Addr(), s, () => document.getElementById("lf5-cursor"));
 }
 async function lf5FetchFrame() {
   const s = lf5State.sess; const base = lf5Addr();
   if (!base || !s || !s.active) return;
-  try {
-    const res = await fetch(`${base}/frame.webp?token=<redacted>&t=${Date.now()}`, { cache: "no-store" });
-    if (!res.ok) return;
-    const blob = await res.blob();
-    if (!blob || !blob.size) return;
-    const bmp = await createImageBitmap(blob);
-    if (!lf5State.sess || !lf5State.sess.active) { if (bmp.close) bmp.close(); return; }
-    const cv = document.getElementById("lf5-canvas");
-    if (cv) {
-      if (cv.width !== bmp.width || cv.height !== bmp.height) { cv.width = bmp.width; cv.height = bmp.height; }
-      const ctx = cv.getContext("2d");
-      if (ctx) ctx.drawImage(bmp, 0, 0);
-    }
-    if (bmp.close) bmp.close();
+  await wt1FetchFrameFor(base, s, { canvas: () => document.getElementById("lf5-canvas") }, () => {
     s.frames += 1;
+    s.lastOkAt = Date.now();
     lf5FetchCursor();
-  } catch { /* a missed frame is not a verdict */ }
+  });
 }
 async function lf5StartStream() {
   if (lf5State.sess) return;
@@ -44208,7 +44228,7 @@ async function lf5StartStream() {
     if (state) state.textContent = t("wt1_sess_fail");
     return;
   }
-  lf5State.sess = { active: true, sessionId: sid, token, startedAt: Date.now(), frames: 0 };
+  lf5State.sess = { active: true, sessionId: sid, token, startedAt: Date.now(), lastOkAt: Date.now(), frames: 0 }; /* fix1_: lastOkAt feeds the stale law below */
   if (state) state.textContent = lf5T("lf5_waiting");
   try {
     lf5State.wt2 = WatchV2.attach({
@@ -44222,6 +44242,7 @@ async function lf5StartStream() {
       onFrame: () => {
         if (!lf5State.sess || !lf5State.sess.active) return;
         lf5State.sess.frames += 1;
+        lf5State.sess.lastOkAt = Date.now(); /* fix1_: stream frames answer the stale clock too */
         const st = document.getElementById("lf5-state");
         if (st) st.textContent = lf5T("lf5_live");
       },
@@ -44229,6 +44250,27 @@ async function lf5StartStream() {
     });
     lf5State.wt2.start();
   } catch { if (state) state.textContent = t("wt1_sess_fail"); }
+  /* fix1_: the door's stale law runs on this mount too */
+  if (lf5State.staleTimer) clearInterval(lf5State.staleTimer);
+  lf5State.staleTimer = setInterval(lf5StaleTick, 1000);
+}
+/* fix1_ — lf5 STALE LAW (the door's wt1Tick law, this mount):
+   ~15 s (WT1_STALE_MS) without one frame answer — on either
+   lane — means the Mac is gone. Before this fix the panel sat
+   on "Waiting for your Mac…" forever; now it ends the session
+   and says so with the door's own line. */
+function lf5StaleTick() {
+  const s = lf5State.sess;
+  if (!s || !s.active) return;
+  const last = s.lastOkAt || s.startedAt;
+  if (Date.now() - last <= WT1_STALE_MS) return;
+  if (lf5State.staleTimer) { clearInterval(lf5State.staleTimer); lf5State.staleTimer = 0; }
+  if (lf5State.wt2) { try { lf5State.wt2.stop(); } catch { /* receiver off */ } lf5State.wt2 = null; }
+  s.active = false;
+  lf5PostStop();
+  lf5State.sess = null;
+  const st = document.getElementById("lf5-state");
+  if (st) st.textContent = t("wt1_mac_gone");
 }
 async function lf5PostStop() {
   const s0 = lf5State.sess;
@@ -44261,6 +44303,7 @@ function lf5OpenComputer(src) {
   return true;
 }
 function lf5CloseComputer(src) {
+  if (lf5State.staleTimer) { clearInterval(lf5State.staleTimer); lf5State.staleTimer = 0; } /* fix1_ */
   if (lf5State.wt2) { try { lf5State.wt2.stop(); } catch { /* receiver off */ } lf5State.wt2 = null; }
   if (lf5State.sess && lf5State.sess.active) { lf5State.sess.active = false; lf5PostStop(); }
   lf5State.sess = null;
@@ -47110,59 +47153,26 @@ window.__cr2.talk = cr2Talk;
 window.__cr2.cancel = cr2CancelSpeech;
 window.__cr2.hook = cr2TalkHook;
 
-/* =====================================================================
-   rod3_ — ONE ROD ON SCREEN (Rodrigo's screenshot + order, 2026-12-18
-   17:14 EST: "he's showing like two robots. I just need the big one
-   not the little one."). TEST COPY ONLY, on top of rod2_.
-   While Big Rod (#rod1-big) stands open, the little floating Rod —
-   #ez-fab, the draggable companion whose img #ez-orb-fab has worn
-   the full-body Rod cut-out since wfix1_ (the small Rod inside the
-   pale circle in his photo) — is COMPLETELY hidden, and so is every
-   other element that can paint a second Rod figure while Big Rod is
-   open: the Live Face standing figure (#lf1-face), the Command
-   panel face (.cmd-face) and the Quick Create figure (#qk-ez).
-   The hiding is ONE body class (rod3-bigopen) + the rod3_ CSS
-   display:none rules in styles.css: the fab's own classes, inline
-   spot, parked/gone state and saved position are NEVER touched, so
-   the moment Big Rod closes (x or the center-button toggle) the
-   little Rod returns to exactly its prior state and behavior.
-   The round center button keeps Rod's face — it is the door that
-   closes Big Rod, not a second robot.
-   ===================================================================== */
-(function rod3Init() {
-  function rod3Sync() {
-    var open = false;
-    try { open = (typeof rod1BigOpen === "function") ? !!rod1BigOpen() : false; } catch { open = false; }
-    document.body.classList.toggle("rod3-bigopen", open);
-    return open;
-  }
-  /* the two doors, wrapped — every show/hide in the app rides these
-     names (center tap, x, be-gone), so the class follows them all */
-  if (typeof rod1ShowBig === "function") {
-    var _rod3Show = rod1ShowBig;
-    rod1ShowBig = function () { var r = _rod3Show.apply(this, arguments); try { rod3Sync(); } catch { /* sync rides the observer too */ } return r; };
-    window.rod1ShowBig = rod1ShowBig;
-  }
-  if (typeof rod1HideBig === "function") {
-    var _rod3Hide = rod1HideBig;
-    rod1HideBig = function () { var r = _rod3Hide.apply(this, arguments); try { rod3Sync(); } catch { /* sync rides the observer too */ } return r; };
-    window.rod1HideBig = rod1HideBig;
-  }
-  /* catch-all: any other hand that flips Big Rod's hidden class
-     still drives the rule — the class attribute is the truth */
-  function rod3Watch(el) {
-    if (!el || el.dataset.rod3Watched) return;
-    el.dataset.rod3Watched = "1";
-    new MutationObserver(rod3Sync).observe(el, { attributes: true, attributeFilter: ["class"] });
-  }
-  var big0 = document.getElementById("rod1-big");
-  rod3Watch(big0);
-  if (!big0) {
-    new MutationObserver(function () {
-      var el = document.getElementById("rod1-big");
-      if (el) { rod3Watch(el); rod3Sync(); }
-    }).observe(document.body, { childList: true });
-  }
-  rod3Sync();
-  window.__rod3 = { sync: rod3Sync };
-})();
+/* ================================================================
+   fix1_ — NO MIC OPEN WHILE ROD TALKS (the AirPods law).
+   Run-through 2026-12-18, Area 4: on iOS, ANY live page capture
+   flips WebKit's audio session to play-and-record, and AirPods
+   drop from stereo (A2DP) to call mode (HFP — 16 kHz mono,
+   "funny noise") for EVERYTHING that plays until the mic
+   closes. The web cannot override that session; the only
+   defense is that no mic is ever open when sound plays. Every
+   ear path already stops its hardware on every exit (audited:
+   ear1, cr1, eng1, mus1, lf1) — this wrap is the safety net
+   under all of them: if the ear is IDLE yet its hardware
+   somehow lingers, speaking frees it first. A live take
+   (mode "recording"/"working") is never touched, and Live
+   Face's own session stream is a different object — untouched.
+   ================================================================ */
+const _fix1EzSpeak = ezSpeak;
+ezSpeak = function (text, after) {
+  try {
+    if (typeof ear1State !== "undefined" && ear1State && ear1State.mode === "idle" && (ear1State.stream || ear1State.ac)) ear1StopHardware();
+  } catch { /* the speak stands on its own */ }
+  return _fix1EzSpeak(text, after);
+};
+window.ezSpeak = ezSpeak;
