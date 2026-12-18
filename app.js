@@ -46143,3 +46143,451 @@ setInterval(() => {
 
 window.wfix1RodFull = wfix1RodFull;
 window.wfix1RefreshFaces = wfix1RefreshFaces;
+
+/* ================================================================
+   cr1_ — THE STREAMING EAR (Deepgram) for the Watch command bar.
+   Rodrigo's GO, 2026-12-18 ("do it, do it all, build it").
+   TEST COPY ONLY. $0 (his Deepgram credit carries the seconds).
+
+   THE SHAPE: tap the wt4 mic while signed in → the bar first asks
+   the ez-ear-dg edge function for a SHORT-LIVED Deepgram token
+   (the real key never leaves the server — ez-ear-dg mints it
+   from his own provider_keys row) → a WebSocket opens straight
+   to Deepgram (nova-3, the app's EN/ES/PT language, interim
+   results, smart format) → MediaRecorder chunks stream up every
+   250 ms (container audio — NO encoding/sample_rate params:
+   Deepgram reads the container, per its own docs) → interim
+   words PAINT into #wt4-input as they arrive, finals commit,
+   and every speech_final segment is handed to act1_ EXACTLY the
+   way an ear1 transcript is handed over (same onText door), so
+   Instant Act consumes streaming finals unchanged.
+
+   THE TAKE WEARS EAR1'S CLOTHES: a streaming take registers
+   itself in ear1State (target / stream / analyser / tick / draw)
+   exactly like a record take, with ONE adapter — ear1State.rec
+   is a { stop } object whose stop() lands in cr1StopTake. That
+   is what lets act1_'s endpoint watcher stop a streaming take
+   (it calls ear1Stop), ear2_'s level-based silence verdict
+   convict a silent streaming take (ear2SilenceStop), and the
+   Watch-close cancel discard one (ear1Cancel) — all three call
+   rec.stop() and all three keep their exact ear1 semantics.
+
+   FALLBACK LAW: any streaming failure — no Deepgram key (404
+   from ez-ear-dg), token fetch failure/timeout, socket error
+   before anything was heard, no socket/recorder in this
+   browser — hands the take to the existing ear1/ear2 record ear
+   with an honest line in the hint, never a dead mic. A socket
+   that drops AFTER a final already landed ends the take with
+   the dropped line (what was heard stands; nothing re-records
+   behind his back).
+
+   THE CHIP: the command card carries a lane chip that tells the
+   truth per session — "Streaming ear (Deepgram)" while/after a
+   streaming take, "Backup ear (Groq)" when the record ear
+   served, and the auto line before the first take.
+   ================================================================ */
+const CR1_DG_WS = "wss://api.deepgram.com/v1/listen";
+const CR1_MODEL = "nova-3"; /* Deepgram's current general model; its language list covers en/es/pt (models-languages overview, 2026-12-16) */
+const CR1_DG_ENDPOINTING = 300; /* Deepgram-side: speech_final after ~300 ms of silence; act1_'s watcher still owns the take's stop */
+const CR1_TOKEN_TIMEOUT_MS = 3000; /* the streaming lane never makes the mic wait longer than this for a token */
+
+const I18N_CR1 = {
+  en: {
+    cr1_chip_auto: "Ear: Deepgram first · Groq backup",
+    cr1_chip_stream: "Streaming ear (Deepgram)",
+    cr1_chip_backup: "Backup ear (Groq)",
+    cr1_priv: "Your voice streams to Deepgram and becomes text live. Nothing is kept after that.",
+    cr1_fallback: "The streaming ear couldn't start — the backup ear (Groq) is listening instead.",
+    cr1_nokey: "No Deepgram key saved yet — the backup ear (Groq) is listening. Save the Deepgram key in Settings to get the streaming ear.",
+    cr1_dropped: "The streaming ear dropped mid-sentence — tap the mic to talk again.",
+  },
+  es: {
+    cr1_chip_auto: "Oído: Deepgram primero · Groq de respaldo",
+    cr1_chip_stream: "Oído en vivo (Deepgram)",
+    cr1_chip_backup: "Oído de respaldo (Groq)",
+    cr1_priv: "Tu voz va en vivo a Deepgram y se vuelve texto al momento. Nada se guarda después.",
+    cr1_fallback: "El oído en vivo no pudo arrancar — el oído de respaldo (Groq) está escuchando.",
+    cr1_nokey: "Todavía no hay clave de Deepgram guardada — el oído de respaldo (Groq) está escuchando. Guarda la clave de Deepgram en Ajustes para tener el oído en vivo.",
+    cr1_dropped: "El oído en vivo se cortó a mitad de frase — toca el micrófono para hablar otra vez.",
+  },
+  pt: {
+    cr1_chip_auto: "Ouvido: Deepgram primeiro · Groq de reserva",
+    cr1_chip_stream: "Ouvido ao vivo (Deepgram)",
+    cr1_chip_backup: "Ouvido de reserva (Groq)",
+    cr1_priv: "Sua voz vai ao vivo ao Deepgram e vira texto na hora. Nada fica guardado depois.",
+    cr1_fallback: "O ouvido ao vivo não conseguiu começar — o ouvido de reserva (Groq) está ouvindo.",
+    cr1_nokey: "Ainda não há chave do Deepgram salva — o ouvido de reserva (Groq) está ouvindo. Salve a chave do Deepgram em Ajustes para ter o ouvido ao vivo.",
+    cr1_dropped: "O ouvido ao vivo caiu no meio da frase — toque no microfone para falar de novo.",
+  },
+};
+for (const L of Object.keys(I18N_CR1)) { if (I18N[L]) Object.assign(I18N[L], I18N_CR1[L]); }
+
+const cr1State = {
+  lane: "auto",              /* auto | stream | backup — the chip's truth */
+  pending: false,            /* a lane decision / socket open is in flight */
+  tokenTimeoutMs: CR1_TOKEN_TIMEOUT_MS, /* tests may shrink it */
+  ws: null,                  /* the Deepgram socket (this take) */
+  rec: null,                 /* the streaming MediaRecorder (this take) */
+  stream: null,              /* the mic stream before ear1State adopts it */
+  rawOpts: null,             /* the caller's original opts (fallback + act1 wrap) */
+  open: false,               /* the socket opened and the take engaged */
+  stopping: false,           /* cr1StopTake idempotence */
+  finalText: "",             /* every is_final segment, joined */
+  interim: "",               /* the live interim segment */
+  deliveredLen: 0,           /* chars of finalText already handed to act1 */
+  gotFinal: false,           /* any is_final heard this take */
+};
+window.__cr1 = { state: cr1State };
+
+/* ----- the lane chip ----- */
+function cr1SetLane(lane) {
+  cr1State.lane = lane;
+  const chip = document.getElementById("cr1-chip");
+  if (chip) {
+    chip.textContent = t(lane === "stream" ? "cr1_chip_stream" : lane === "backup" ? "cr1_chip_backup" : "cr1_chip_auto");
+    chip.dataset.lane = lane;
+  }
+}
+function cr1MountChip() {
+  const card = document.getElementById("wt4-cmd");
+  if (!card || card.querySelector(".cr1-chip")) return;
+  const chip = document.createElement("p");
+  chip.className = "cr1-chip";
+  chip.id = "cr1-chip";
+  const row = card.querySelector(".wt4-row");
+  if (row) card.insertBefore(chip, row); else card.appendChild(chip);
+  cr1SetLane(cr1State.lane);
+}
+/* wrap (house pattern): the chip mounts with the command card */
+const _cr1MountCmd = wt4MountCmd;
+wt4MountCmd = function () {
+  _cr1MountCmd();
+  try { cr1MountChip(); } catch { /* the bar stands on its own */ }
+};
+window.wt4MountCmd = wt4MountCmd;
+
+/* the panel's privacy line tells the truth per lane */
+function cr1SetPriv(streaming) {
+  const p = document.querySelector(".ear1-panel .ear1-priv");
+  if (p) p.textContent = t(streaming ? "cr1_priv" : "ear1_priv");
+}
+
+/* ----- the token door: ONE call to ez-ear-dg, raced against a
+   timeout so a dead network can never hold the mic hostage.
+   Mirrors ear1CallEar's endpoint + headers; the thrown error
+   keeps the function's own CODE (no_dg_key / unauthorized / …) */
+async function cr1FetchToken() {
+  const s = session();
+  const call = (async () => {
+    const res = await fetch(`${CONFIG.SUPABASE_URL}/functions/v1/ez-ear-dg`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": CONFIG.SUPABASE_ANON_KEY,
+        ...(s ? { "Authorization": `Bearer ${s.access_token}` } : {}),
+      },
+      body: "{}",
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const err = new Error(data.error || ("HTTP " + res.status));
+      err.code = data.code || ("http_" + res.status);
+      err.status = res.status;
+      throw err;
+    }
+    if (!data.token) { const err = new Error("token door answered without a token"); err.code = "no_token"; throw err; }
+    return data.token;
+  })();
+  const timeout = new Promise((_, reject) => setTimeout(() => {
+    const err = new Error("token door too slow");
+    err.code = "token_timeout";
+    reject(err);
+  }, cr1State.tokenTimeoutMs));
+  return Promise.race([call, timeout]);
+}
+
+/* ----- the fallback: the record ear takes the take, with the
+   honest line already standing in the hint ----- */
+function cr1Fallback(opts, lineKey) {
+  cr1State.pending = false;
+  cr1SetLane("backup");
+  cr1SetPriv(false);
+  if (opts && opts.hint) opts.hint.textContent = t(lineKey);
+  return __cr1Listen(opts);
+}
+
+/* ----- transcript painting + delivery -----
+   Interim replaces; finals commit. Delivery = one act1 take:
+   each speech_final segment (and the stop-flush remainder) goes
+   through the SAME onText door an ear1 transcript uses — the
+   act1 wrap itself, rebuilt here exactly as act1 built it. */
+function cr1ActOnText(opts) {
+  const userOnText = opts && typeof opts.onText === "function" ? opts.onText : null;
+  if (typeof act1OnText === "function") return (text) => act1OnText(text, opts, userOnText);
+  return userOnText;
+}
+function cr1Paint(target) {
+  if (!target || !target.input) return;
+  const shown = [cr1State.finalText, cr1State.interim].filter(Boolean).join(" ");
+  target.input.value = shown;
+  try { target.input.dispatchEvent(new Event("input", { bubbles: true })); } catch { /* wt4State sync is a nicety */ }
+}
+function cr1Deliver(target) {
+  const seg = cr1State.finalText.slice(cr1State.deliveredLen).trim();
+  if (!seg) return "";
+  cr1State.deliveredLen = cr1State.finalText.length;
+  if (target && target.hint) target.hint.textContent = t("ear1_heard") + " " + seg;
+  if (target && target.onText) { try { target.onText(seg); } catch { /* the words are painted either way */ } }
+  return seg;
+}
+function cr1OnMsg(ev) {
+  let msg;
+  try { msg = JSON.parse(ev.data); } catch { return; }
+  if (!msg || msg.type !== "Results") return;
+  const alt = msg.channel && msg.channel.alternatives && msg.channel.alternatives[0];
+  if (!alt) return;
+  const txt = String(alt.transcript || "").trim();
+  const target = ear1State.target;
+  if (msg.is_final) {
+    if (txt) {
+      cr1State.finalText = (cr1State.finalText ? cr1State.finalText + " " : "") + txt;
+      cr1State.gotFinal = true;
+    }
+    cr1State.interim = "";
+  } else {
+    cr1State.interim = txt;
+  }
+  cr1Paint(target);
+  if (msg.speech_final) cr1Deliver(target);
+}
+
+/* ----- the stop: ear1Stop / ear2SilenceStop / ear1Cancel all
+   land here through the ear1State.rec adapter. Cancelled takes
+   (Watch closed, silence verdict) discard the undelivered
+   remainder UNSENT — delivered segments already stand, exactly
+   like an ear1 transcript that already landed. ----- */
+function cr1StopTake() {
+  if (cr1State.stopping) return;
+  cr1State.stopping = true;
+  const st = ear1State;
+  const wasCancelled = st.cancelled;
+  const wasSilent = st.silentAbort;
+  const wasCap = st.capHit;
+  const target0 = st.target;
+  const heardAny = cr1State.gotFinal;
+  try { if (cr1State.rec) cr1State.rec.stop(); } catch { /* already inactive */ }
+  cr1State.rec = null;
+  const ws = cr1State.ws;
+  cr1State.ws = null;
+  cr1State.open = false;
+  cr1State.pending = false;
+  if (ws) {
+    ws.onopen = ws.onmessage = ws.onerror = ws.onclose = null;
+    try { ws.send(JSON.stringify({ type: "CloseStream" })); } catch { /* closing anyway */ }
+    try { ws.close(); } catch { /* already gone */ }
+  }
+  ear1StopHardware();
+  ear1Finish();
+  if (wasCancelled) {
+    cr1State.finalText = ""; cr1State.interim = ""; cr1State.deliveredLen = 0; cr1State.gotFinal = false;
+    if (wasSilent && target0 && target0.hint) target0.hint.textContent = t("ear2_silence");
+    return;
+  }
+  const seg = cr1Deliver(target0);
+  if (seg && wasCap && target0 && target0.hint) target0.hint.textContent += " " + t("ear1_cap");
+  if (!seg && !heardAny && target0 && target0.hint) target0.hint.textContent = t("ear1_nowords");
+  cr1State.finalText = ""; cr1State.interim = ""; cr1State.deliveredLen = 0; cr1State.gotFinal = false;
+}
+
+/* ----- a dead socket: before anything was heard, the backup
+   ear takes the take; after a landed final, the take ends with
+   the dropped line and what was heard stands ----- */
+function cr1SocketFail() {
+  if (cr1State.stopping) return;
+  if (!cr1State.ws && !cr1State.open) return; /* already handled */
+  const wasEngaged = cr1State.open;
+  const gotAnything = cr1State.gotFinal || cr1State.deliveredLen > 0;
+  const target0 = ear1State.target;
+  try { if (cr1State.rec) cr1State.rec.stop(); } catch { /* already inactive */ }
+  cr1State.rec = null;
+  const ws = cr1State.ws;
+  cr1State.ws = null;
+  cr1State.open = false;
+  if (ws) {
+    ws.onopen = ws.onmessage = ws.onerror = ws.onclose = null;
+    try { ws.close(); } catch { /* already gone */ }
+  }
+  if (cr1State.stream) {
+    try { cr1State.stream.getTracks().forEach(tr => tr.stop()); } catch { /* already gone */ }
+    cr1State.stream = null;
+  }
+  cr1State.finalText = ""; cr1State.interim = ""; cr1State.deliveredLen = 0; cr1State.gotFinal = false;
+  if (wasEngaged) {
+    ear1StopHardware();
+    ear1Finish();
+    if (gotAnything) {
+      cr1State.pending = false;
+      if (target0 && target0.hint) target0.hint.textContent = t("cr1_dropped");
+      return;
+    }
+  }
+  cr1Fallback(cr1State.rawOpts, "cr1_fallback");
+}
+
+/* ----- engage: the socket is open — the take puts on ear1's
+   clothes (state, analyser, tick, draw) and starts streaming --- */
+function cr1Engage(target, stream, ws) {
+  const st = ear1State;
+  st.target = target;
+  st.stream = stream;
+  cr1State.stream = null; /* ear1State owns the stream now */
+  try { const tr0 = stream.getAudioTracks && stream.getAudioTracks()[0]; st.trackMuted = !!(tr0 && tr0.muted); } catch { st.trackMuted = false; }
+  const pick = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg"]
+    .find(m => { try { return MediaRecorder.isTypeSupported(m); } catch { return false; } }) || "";
+  let rec = null;
+  try { rec = pick ? new MediaRecorder(stream, { mimeType: pick }) : new MediaRecorder(stream); }
+  catch { rec = null; }
+  if (!rec) {
+    try { ws.close(); } catch { /* nothing to close cleanly */ }
+    ear1StopHardware();
+    ear1Finish();
+    cr1Fallback(cr1State.rawOpts, "cr1_fallback");
+    return;
+  }
+  cr1State.rec = rec;
+  st.mime = rec.mimeType || pick || "audio/webm";
+  st.chunks = [];
+  rec.addEventListener("dataavailable", (e) => {
+    if (e.data && e.data.size && cr1State.ws && cr1State.ws.readyState === 1) {
+      try { cr1State.ws.send(e.data); } catch { /* a dead socket surfaces via onclose */ }
+    }
+  });
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC && !st.ac) st.ac = new AC(); /* reuse the gesture-born context when it exists */
+    if (st.ac) {
+      if (st.ac.resume) st.ac.resume();
+      const src = st.ac.createMediaStreamSource(stream);
+      st.an = st.ac.createAnalyser();
+      st.an.fftSize = 2048;
+      src.connect(st.an);
+    }
+  } catch { st.an = null; /* the panel still shows timer + dot */ }
+  /* THE ADAPTER: the ear's three stop doors (STOP tap /
+     endpoint watcher / cap, the silence verdict, the Watch-close
+     cancel) all call ear1State.rec.stop() — for a streaming take
+     that lands in cr1StopTake, with ear1's semantics intact. */
+  st.rec = { stop: () => cr1StopTake() };
+  st.mode = "recording";
+  st.capHit = false;
+  st.cancelled = false;
+  st.silentAbort = false;
+  st.quietShown = false;
+  st.peakRms = 0;
+  st.startedAt = performance.now();
+  st.lastLoudAt = st.startedAt;
+  const els = ear1Els();
+  if (els.panel) els.panel.hidden = false;
+  if (els.timer) els.timer.textContent = "0:00";
+  ear1SetStatus(t("ear1_listening"));
+  cr1SetPriv(true);
+  cr1SetLane("stream");
+  cr1State.open = true;
+  cr1State.pending = false;
+  cr1State.stopping = false;
+  try { rec.start(250); } catch { cr1SocketFail(); return; }
+  st.tick = setInterval(ear1Tick, 100);
+  ear1Draw();
+}
+
+/* ----- open the lane: mic first (the stream waits for nobody),
+   then the socket; the take engages on socket open ----- */
+function cr1OpenStream(opts, token) {
+  const target = {
+    input: opts.input || null,
+    hint: opts.hint || null,
+    onText: cr1ActOnText(opts),
+  };
+  if (typeof WebSocket === "undefined" || typeof MediaRecorder === "undefined" || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    cr1Fallback(opts, "cr1_fallback");
+    return;
+  }
+  ear1State.gumCalls++;
+  navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => {
+    if (!target.input || !target.input.isConnected) { /* the bar went away mid-flight */
+      try { stream.getTracks().forEach(tr => tr.stop()); } catch { /* nothing to clean */ }
+      cr1State.pending = false;
+      return;
+    }
+    cr1State.stream = stream;
+    const q = new URLSearchParams({
+      model: CR1_MODEL,
+      language: ear1Lang2(),
+      interim_results: "true",
+      smart_format: "true",
+      endpointing: String(CR1_DG_ENDPOINTING),
+    });
+    let ws;
+    try { ws = new WebSocket(CR1_DG_WS + "?" + q.toString(), ["token", token]); }
+    catch {
+      try { stream.getTracks().forEach(tr => tr.stop()); } catch { /* nothing to clean */ }
+      cr1State.stream = null;
+      cr1Fallback(opts, "cr1_fallback");
+      return;
+    }
+    cr1State.ws = ws;
+    cr1State.finalText = "";
+    cr1State.interim = "";
+    cr1State.deliveredLen = 0;
+    cr1State.gotFinal = false;
+    ws.onopen = () => cr1Engage(target, stream, ws);
+    ws.onmessage = (ev) => cr1OnMsg(ev);
+    ws.onerror = () => cr1SocketFail();
+    ws.onclose = () => { if (!cr1State.stopping && cr1State.ws === ws) cr1SocketFail(); };
+  }).catch(() => {
+    /* the mic itself refused — ear1's own denial line, its own
+       hardware cleanup (the gesture-born context dies too) */
+    cr1State.pending = false;
+    ear1StopHardware();
+    if (target.hint) target.hint.textContent = t("ear1_denied");
+  });
+}
+
+/* ----- try the streaming lane: gesture-born hearing context
+   FIRST (ear2_'s iOS law — before any await), then the token,
+   then the socket. Any failure hands the take to the record
+   ear with the honest line for the failure that happened. ----- */
+async function cr1TryStream(opts) {
+  cr1State.rawOpts = opts;
+  const AC0 = window.AudioContext || window.webkitAudioContext;
+  if (AC0 && !ear1State.ac) {
+    try { ear1State.ac = new AC0(); if (ear1State.ac.resume) ear1State.ac.resume(); } catch { ear1State.ac = null; }
+  }
+  let token;
+  try {
+    token = await cr1FetchToken();
+  } catch (e) {
+    cr1Fallback(opts, (e && e.code === "no_dg_key") ? "cr1_nokey" : "cr1_fallback");
+    return;
+  }
+  cr1OpenStream(opts, token);
+}
+
+/* ----- the re-point (top of the chain): only #wt4-input takes
+   try the streaming lane, and only while signed in; every other
+   caller — the orb, other inputs, signed-out taps — keeps the
+   chain exactly as it was. A take already running swallows the
+   tap, as ear1Start always has. ----- */
+const __cr1Listen = ezListen;
+ezListen = function (opts) {
+  if (typeof opts === "function" || !opts || !opts.input || opts.input.id !== "wt4-input") return __cr1Listen(opts);
+  if (cr1State.pending || ear1State.mode !== "idle") return;
+  const s = session();
+  if (!s || !s.access_token) {
+    cr1SetLane("backup"); /* signed out, the record ear is the only ear — and it will say "sign in" itself */
+    return __cr1Listen(opts);
+  }
+  cr1State.pending = true;
+  cr1TryStream(opts);
+};
+window.ezListen = ezListen;

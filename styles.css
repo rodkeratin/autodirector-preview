@@ -2961,3 +2961,9 @@ body.av2-face #ez-fab.parked-l .hm1-tip, body.av2-face #ez-fab.parked-r .hm1-tip
 /* wfix1_ — the Watch black-screen hint line (plain, above the
    frame, never overlaps the picture) */
 .wfix1-hint{margin:10px 0 0;padding:10px 12px;border:1px solid var(--cyan,#35c4ff);border-radius:10px;font-size:14px;line-height:1.45}
+
+/* cr1_ — the lane chip on the Watch command card: small, honest,
+   one line — which ear is serving (streaming Deepgram / backup
+   Groq / the auto line before the first take) */
+.cr1-chip{margin:8px 0 0;padding:5px 10px;display:inline-block;border:1px solid var(--border);border-radius:999px;font-size:12px;line-height:1.35;color:var(--muted,#8a8f98);background:var(--surface)}
+.cr1-chip[data-lane="stream"]{color:var(--cyan,#35c4ff);border-color:var(--cyan,#35c4ff)}
