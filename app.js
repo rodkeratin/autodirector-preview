@@ -38887,12 +38887,18 @@ const I18N_WT1 = {
 };
 for (const L of Object.keys(I18N_WT1)) { if (I18N[L]) Object.assign(I18N[L], I18N_WT1[L]); }
 
+/* wt3_ — WATCH SPEED BUMP (Rodrigo's order, 2026-12-18 ~01:05 EST):
+   session fps 3 -> 5 (the agent's own clamp max) + frame poll
+   WT1_FRAME_MS 700 -> 300. Frame WIDTH stays agent-side (the app
+   requests no width; the canvas adopts the bitmap it receives), so
+   no width change rides in this bump. Nothing else touched. */
+
 /* ----- constants: the session law + the v2 core's own lists, ported 1:1 ----- */
 const WT1_TAILNET_KEY = "ad_wt1_tailnet";
 const WT1_CAP_MS = 30 * 60 * 1000;      /* hard session cap: 30 min */
 const WT1_STALE_MS = 15000;             /* no frame answer for ~15 s = Mac gone */
 const WT1_DIM_MS = 2500;                /* picture dims + "reconnecting" past this */
-const WT1_FRAME_MS = 700;               /* frame poll cadence (server sends on change) */
+const WT1_FRAME_MS = 300;               /* wt3_: 700 -> 300 (speed bump, Rodrigo's order 2026-12-18) */
 const WT1_CMD_TTL_MS = 5 * 60 * 1000;   /* commands expire in 5 min (standing rule) */
 const WT1_SAFE_APPS = ["Notes", "Safari", "Finder", "Calendar", "Reminders", "Mail", "Music", "Photos", "Calculator", "TextEdit"];
 const WT1_SAFE_HOSTS = ["easybeautyai.com", "www.easybeautyai.com", "rodkeratin.github.io"];
@@ -39037,7 +39043,7 @@ async function wt1StartWatch() {
       body: JSON.stringify({
         created_by: (s.user && s.user.id) || null,
         action: "screen_start",
-        params: { session_id: sid, token, fps: 3, expires_at: new Date(Date.now() + WT1_CAP_MS).toISOString(), v: "wt1" },
+        params: { session_id: sid, token, fps: 5, expires_at: new Date(Date.now() + WT1_CAP_MS).toISOString(), v: "wt1" },
       }),
     });
     const rows = await res.json().catch(() => []);
