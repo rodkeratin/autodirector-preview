@@ -42826,3 +42826,148 @@ window.wt4MountCmd = wt4MountCmd;
 window.wt4RenderPlan = wt4RenderPlan;
 window.wt4Ex1Return = wt4Ex1Return;
 window.wt4State = wt4State;
+
+/* ================================================================
+   lf3_ — EZ LIVE FACE FIXES (Rodrigo's iPhone screenshot
+   2026-12-18 12:30 EST, light mode, ?v=lf2 build — defects proven
+   on his own phone, fixed here, nothing else touched)
+
+   1. TITLE SHOWED THE RAW KEY "lf1_title".
+      Root cause: lf1_ merges its strings into the global I18N
+      dictionary near the END of app.js (line ~41976), but the
+      boot-time applyLang() passes — which paint the static HTML
+      title span via the [data-i18n] sweep — all run BEFORE that
+      merge, and no layer after the merge (lf2_, wt4_) ever calls
+      applyLang() again. So the sweep stamped the raw key into
+      the title and nothing ever repainted it. (The rest of the
+      screen looked fine because lf1Render paints its own strings
+      through lf1T(), which reads I18N_LF1 directly.)
+      Fix, two belts: (a) one clean applyLang() re-apply below,
+      now that every merge in the file has run — the codebase's
+      own standing pattern for this exact trap; (b) a paint guard
+      (lf3PaintGuard) that runs on entry to the lf1 screen and on
+      every applyLang pass: any [data-i18n] element inside
+      #screen-lf1 whose text is still its raw key (or empty) is
+      repainted from the dictionaries, and the title has a hard
+      fallback — it can NEVER render "lf1_title" again.
+      Audit: the only lf1_-keyed element painted by the global
+      sweep is the title span (the rest of the screen is
+      lf1Render/lf1T work); the screen's other static key,
+      back_home, lives in the base dictionary (line ~236) and
+      predates every boot pass. Both are covered by the guard.
+
+   2. BOTTOM CONTENT TRAPPED UNDER THE SAFARI BAR + TABBAR —
+      CSS only, in styles.css (#screen-lf1 deeper bottom pad:
+      250px + env(safe-area-inset-bottom), over the global 190px).
+
+   3. STRAY CHROME FACE CLIPPED AT THE TOP-RIGHT OF THE STAGE —
+      the element is #ez-fab (the floating EZ, img
+      ez-face-idle.png — the sleepy chrome head, used nowhere
+      else). Its spot lives in ezPos (persisted, ad_ez_pos) and
+      is rendered by ezFabPlace(); that placer runs at init,
+      on drag-end and on resize — but NOT on screen navigation,
+      and a Safari tab/bfcache restore re-runs none of them, so
+      a spot saved at a wider viewport (or any stale inline
+      inset) can sit half off the right edge over the lf1 stage
+      indefinitely. Fix, scoped to this screen only and built
+      on the fab's own machinery: on entry to lf1 (and on
+      resize while there) lf3ClampFab() re-asserts the spot
+      through ezFabPlace(), and if the saved spot itself is
+      clipped, pulls ezPos inside the viewport (8px margin)
+      and saves it. The parked state is NOT a defect: parked
+      renders only the small pull-tab at the edge (the figure
+      is fully off-screen by Rodrigo's locked design) — the
+      clamp leaves parked exactly as designed, here and
+      everywhere; every other screen is untouched.
+   ================================================================ */
+(function lf3Init() {
+  /* (1a) one clean re-apply now that every merge has run */
+  try { applyLang(); } catch { /* the guard below still paints */ }
+
+  var LF3_FALLBACK_TITLE = "EZ Live Face";
+  function lf3TitleText() {
+    var lg = "en";
+    try { lg = lf1Lang(); } catch { /* default en */ }
+    var v = "";
+    try {
+      if (typeof I18N_LF1 !== "undefined" && I18N_LF1[lg] && I18N_LF1[lg].lf1_title) v = I18N_LF1[lg].lf1_title;
+      else if (typeof I18N !== "undefined" && I18N[lg] && I18N[lg].lf1_title) v = I18N[lg].lf1_title;
+      else if (typeof I18N !== "undefined" && I18N.en && I18N.en.lf1_title) v = I18N.en.lf1_title;
+    } catch { /* fall through to the hard fallback */ }
+    return v || LF3_FALLBACK_TITLE;
+  }
+
+  /* (1b) paint guard — no raw key can survive on the lf1 screen */
+  function lf3PaintGuard() {
+    var sec = document.getElementById("screen-lf1");
+    if (!sec) return;
+    sec.querySelectorAll("[data-i18n]").forEach(function (el) {
+      var k = el.getAttribute("data-i18n");
+      if (!k) return;
+      var txt = (el.textContent || "").trim();
+      if (txt !== k && txt !== "") return;
+      var v = "";
+      if (k === "lf1_title") v = lf3TitleText();
+      else if (k.indexOf("lf1_") === 0 && typeof lf1T === "function") { var r1 = lf1T(k); if (r1 && r1 !== k) v = r1; }
+      else { try { var r2 = t(k); if (r2 && r2 !== k) v = r2; } catch { /* keep */ } }
+      if (v) el.textContent = v;
+    });
+  }
+
+  /* (3) keep the floating EZ fully on-screen while on lf1 —
+     through the fab's own spot state (ezPos + ezFabPlace) */
+  function lf3ClampFab() {
+    if (typeof currentScreen === "undefined" || currentScreen !== "lf1") return;
+    var fab = document.getElementById("ez-fab");
+    if (!fab) return;
+    if (typeof ezPos === "undefined" || typeof ezFabPlace !== "function") return;
+    if (ezPos.parked) return; /* parked renders only the pull-tab, by design */
+    var cs = getComputedStyle(fab);
+    if (cs.display === "none" || cs.visibility === "hidden") return;
+    var M = 8, W = window.innerWidth, H = window.innerHeight;
+    var w = fab.offsetWidth || 108, h = fab.offsetHeight || 108;
+    var nx = ezPos.x, ny = ezPos.y, moved = false;
+    if (typeof nx === "number") {
+      if (nx < M) { nx = M; moved = true; }
+      if (nx + w > W - M) { nx = W - M - w; moved = true; }
+    }
+    if (typeof ny === "number") {
+      if (ny < M) { ny = M; moved = true; }
+      if (ny + h > H - M) { ny = H - M - h; moved = true; }
+    }
+    if (moved) {
+      ezPos.x = nx; ezPos.y = ny;
+      try { ezFabSave(); } catch { /* spot still fixed for this session */ }
+    }
+    /* always re-assert the rendered spot from ezPos on this
+       screen — heals a stale inline inset (tab/bfcache restore)
+       even when the saved spot itself was already legal */
+    try { ezFabPlace(); } catch { /* fab keeps its own last spot */ }
+  }
+
+  function lf3OnLf1() { lf3PaintGuard(); lf3ClampFab(); }
+
+  /* hooks — the same wrap pattern lf1_/lf2_ use */
+  var _lf3Go = go;
+  go = function (screen) {
+    var r = _lf3Go(screen);
+    try {
+      if (screen === "lf1") { lf3OnLf1(); setTimeout(lf3OnLf1, 400); }
+    } catch { /* navigation stands */ }
+    return r;
+  };
+  var _lf3ApplyLang = applyLang;
+  applyLang = function () {
+    _lf3ApplyLang();
+    try { lf3PaintGuard(); lf3ClampFab(); } catch { /* decorative */ }
+  };
+  window.addEventListener("resize", function () {
+    try { lf3ClampFab(); } catch { /* noop */ }
+  });
+
+  try { lf3PaintGuard(); } catch { /* noop */ }
+
+  window.lf3PaintGuard = lf3PaintGuard;
+  window.lf3ClampFab = lf3ClampFab;
+  window.lf3TitleText = lf3TitleText;
+})();

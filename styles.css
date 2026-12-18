@@ -2876,3 +2876,16 @@ body.av2-face #ez-fab.parked-l .hm1-tip, body.av2-face #ez-fab.parked-r .hm1-tip
    preview has nothing to play/pause) and it inflates the box.
    Suppressed inside the cambox only; vp1_ stands everywhere else. */
 .lf2-cambox .vp1-bar{display:none}
+
+/* ===== lf3_ — EZ LIVE FACE FIXES (Rodrigo's iPhone screenshot
+   2026-12-18 12:30 EST, ?v=lf2 build) =====
+   Bottom safe-area: the global .screen padding (190px + safe-area)
+   clears the app tabbar in a plain browser viewport, but on his
+   iPhone the lf1 session lines ("Session 00:00", the START
+   instruction, the camera-honesty line, END CALL) still landed
+   under the Safari bottom bar + tabbar. The lf1 screen gets a
+   deeper bottom pad — tabbar + browser chrome + margin, on top of
+   the safe-area inset — so every lf1 element can scroll fully
+   clear of both, in light and dark mode (padding is theme-blind).
+   Scoped to #screen-lf1 only; no other screen changes. */
+#screen-lf1{padding-bottom:calc(250px + env(safe-area-inset-bottom))}
