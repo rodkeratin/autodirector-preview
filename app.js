@@ -39303,7 +39303,13 @@ async function wt1PollBatch() {
       line.textContent = `✅ ${t("wt1_st_done")}. ${r.result || ""}`.trim();
       wt1BatchStopWatch(); if (stopBtn) stopBtn.style.display = "none";
     } else if (r.status === "error") {
-      line.textContent = `⚠️ ${t("wt1_st_error")}: ${r.result || ("exit " + r.exit_code)}`;
+      /* ex1_: the executor's two named terminal states get their own
+         honest labels instead of the generic error line — a gate stop
+         is not a failure, and a safety refusal is not a crash. */
+      const resTxt = String(r.result || "");
+      if (/APPROVAL GATE/i.test(resTxt)) line.textContent = `🛑 ${t("ex1_st_gated")}. ${resTxt}`;
+      else if (/REFUSED/i.test(resTxt)) line.textContent = `⛔ ${t("ex1_st_refused")}: ${resTxt}`;
+      else line.textContent = `⚠️ ${t("wt1_st_error")}: ${r.result || ("exit " + r.exit_code)}`;
       wt1BatchStopWatch(); if (stopBtn) stopBtn.style.display = "none";
     } else if (r.status === "expired") {
       line.textContent = `⏰ ${t("wt1_st_expired")}`;
@@ -39318,7 +39324,7 @@ async function wt1StopBatch() {
   if (!wt1Batch || !session()) return;
   const s = session();
   try {
-    await fetch(`${CONFIG.SUPABASE_URL}/rest/v1/mac_commands`, {
+    const res = await fetch(`${CONFIG.SUPABASE_URL}/rest/v1/mac_commands`, {
       method: "POST",
       headers: { ...pc1Headers(), "Prefer": "return=representation" },
       body: JSON.stringify({
@@ -39327,8 +39333,11 @@ async function wt1StopBatch() {
         params: { batch_id: wt1Batch.id, v: "wt1" },
       }),
     });
+    /* ex1_: the DB action constraint does not accept stop_batch yet —
+       a refused insert must say so honestly, never fake a sent stop. */
+    if (!res.ok) throw new Error("stop_batch");
     if (line) line.textContent = t("wt1_stop_sent");
-  } catch { /* the batch still expires on its own in 5 min */ }
+  } catch { if (line) line.textContent = t("ex1_stop_notconn"); /* the batch still expires on its own in 5 min */ }
 }
 
 /* ================= THE AUDIT LOG ================= */
@@ -40663,3 +40672,166 @@ window.hf1GetPick = hf1GetPick;
 window.hf1SetPick = hf1SetPick;
 window.hf1Warmup = hf1Warmup;
 window.HF1_VOICE_ID = HF1_VOICE_ID;
+
+/* =====================================================================
+   ex1_ — THE EXECUTE WIRE (Rodrigo's GO, 2026-12-18 01:29 EST:
+   "Build the EXECUTE wire now"). TEST COPY ONLY. $0.
+
+   Until now the Computer-door composer could only ever send PLAN
+   batches: wt1SendBatch posts dry_run:true and the Mac executor
+   (Porteiro v2) validates the plan and writes it back without
+   touching anything. ex1_ adds the one deliberate road to a REAL run:
+
+   - The EXECUTE button exists ONLY inside a rendered dry-run plan
+     with ZERO blocked lines (no NEVER / not-a-step / off-list line —
+     the same gate that reveals SEND). wt1RenderPlan is wrapped so
+     the button is injected right after each plan render; before any
+     preview, and on any blocked plan, it does not exist.
+   - ASK steps are allowed in an executable plan (the Mac executor
+     stops at Bella's approval gate for those) — but the plan then
+     carries a visible warning line saying exactly that.
+   - Tapping EXECUTE opens ONE confirm sheet (the Produce pattern:
+     sheet-head, numbered plan, cost line, one gold go button, one
+     cancel). Only the sheet's EXECUTE posts — exactly one batch row,
+     the same shape as SEND but dry_run:false. CANCEL posts nothing.
+   - The composer lives inside this same sheet, so the confirm's X
+     and CANCEL restore the door (typed plan intact) instead of
+     closing the sheet into nothing.
+   - SEND is untouched: still dry_run:true, plan-only.
+   - After an execute send, the door's batch line + poll (the shared
+     wt1Batch watcher) report the executor's result: running, done
+     with its result text, approval-gate stop, safety refusal.
+   ===================================================================== */
+const I18N_EX1 = {
+  en: {
+    ex1_exec_btn: "▶ EXECUTE ON MY MAC",
+    ex1_ask_warn: "⚠️ This plan has ask-first step(s): the Mac stops at that step and waits for approval — nothing after it runs.",
+    ex1_confirm_t: "Execute on your Mac?",
+    ex1_gate: "EZ will run these steps on your Mac now.",
+    ex1_cost: "Cost: $0.00 — the Mac agent checks every step again before it runs.",
+    ex1_go: "EXECUTE",
+    ex1_cancel: "CANCEL",
+    ex1_sent: "Executing — the Mac is running these steps now…",
+    ex1_st_gated: "Stopped at the approval gate",
+    ex1_st_refused: "Refused by the Mac's safety check",
+    ex1_stop_notconn: "Stop not connected yet",
+  },
+  es: {
+    ex1_exec_btn: "▶ EJECUTAR EN MI MAC",
+    ex1_ask_warn: "⚠️ Este plan tiene paso(s) de preguntar primero: la Mac se detiene en ese paso y espera aprobación — nada después de él se ejecuta.",
+    ex1_confirm_t: "¿Ejecutar en tu Mac?",
+    ex1_gate: "EZ ejecutará estos pasos en tu Mac ahora.",
+    ex1_cost: "Costo: $0.00 — el agente de la Mac revisa cada paso otra vez antes de ejecutarlo.",
+    ex1_go: "EJECUTAR",
+    ex1_cancel: "CANCELAR",
+    ex1_sent: "Ejecutando — la Mac está corriendo estos pasos ahora…",
+    ex1_st_gated: "Detenido en la puerta de aprobación",
+    ex1_st_refused: "Rechazado por la revisión de seguridad de la Mac",
+    ex1_stop_notconn: "Parada aún no conectada",
+  },
+  pt: {
+    ex1_exec_btn: "▶ EXECUTAR NO MEU MAC",
+    ex1_ask_warn: "⚠️ Este plano tem passo(s) de perguntar primeiro: o Mac para nesse passo e espera aprovação — nada depois dele roda.",
+    ex1_confirm_t: "Executar no seu Mac?",
+    ex1_gate: "O EZ vai rodar estes passos no seu Mac agora.",
+    ex1_cost: "Custo: $0.00 — o agente do Mac confere cada passo de novo antes de rodar.",
+    ex1_go: "EXECUTAR",
+    ex1_cancel: "CANCELAR",
+    ex1_sent: "Executando — o Mac está rodando estes passos agora…",
+    ex1_st_gated: "Parou na porta de aprovação",
+    ex1_st_refused: "Recusado pela checagem de segurança do Mac",
+    ex1_stop_notconn: "Parada ainda não conectada",
+  },
+};
+for (const L of Object.keys(I18N_EX1)) { if (I18N[L]) Object.assign(I18N[L], I18N_EX1[L]); }
+
+let ex1Pending = null; /* { steps, items, text } — the confirm sheet's snapshot */
+
+function ex1InjectExec() {
+  const mount = document.getElementById("wt1-plan");
+  if (!mount || !wt1PlanNow || !wt1PlanNow.items.length || wt1PlanNow.problems) return;
+  const box = mount.querySelector(".wt1-plan");
+  if (!box || document.getElementById("ex1-exec")) return;
+  const asks = wt1PlanNow.items.filter(i => i.risk === "ask").length;
+  box.insertAdjacentHTML("beforeend", `
+    ${asks ? `<p class="wt1-gate" id="ex1-ask-warn">${esc(t("ex1_ask_warn"))}</p>` : ""}
+    <button class="btn btn-gold" type="button" id="ex1-exec" style="width:100%;margin-top:8px">${esc(t("ex1_exec_btn"))}</button>`);
+  const b = document.getElementById("ex1-exec");
+  if (b) b.addEventListener("click", ex1OpenConfirm);
+}
+/* the button lives and dies with the plan preview: every re-render
+   of the plan re-decides whether EXECUTE may exist at all */
+const _ex1RenderPlan = wt1RenderPlan;
+wt1RenderPlan = function () {
+  _ex1RenderPlan();
+  try { ex1InjectExec(); } catch { /* the plan stands on its own */ }
+};
+
+function ex1OpenConfirm() {
+  if (!wt1PlanNow || wt1PlanNow.problems || !wt1PlanNow.items.length) return;
+  const ta = document.getElementById("wt1-input");
+  ex1Pending = { steps: wt1PlanNow.steps, items: wt1PlanNow.items, text: ta ? ta.value : "" };
+  openSheet(`
+    <div class="sheet-head"><strong>${esc(t("ex1_confirm_t"))}</strong><button class="sheet-x" id="ex1-x" type="button" aria-label="${t("sheet_close")}">${ic("x")}</button></div>
+    <p class="meta"><strong>${esc(t("ex1_gate"))}</strong></p>
+    <div class="wt1-plan" style="margin-top:10px">
+      ${ex1Pending.items.map((it, i) => `
+      <div class="wt1-step"><span class="wt1-n">${i + 1}</span>
+        <div style="flex:1"><div>${esc(it.step.intent)}</div></div></div>`).join("")}
+    </div>
+    <p class="meta" style="margin-top:8px">${esc(t("ex1_cost"))}</p>
+    <button class="btn btn-gold big" id="ex1-go" type="button" style="width:100%;margin-top:10px">${esc(t("ex1_go"))}</button>
+    <div class="row gap" style="margin-top:8px"><button class="btn" id="ex1-cancel" type="button">${esc(t("ex1_cancel"))}</button></div>`);
+  const go = document.getElementById("ex1-go");
+  if (go) go.addEventListener("click", ex1ConfirmExecute);
+  const cancel = document.getElementById("ex1-cancel");
+  if (cancel) cancel.addEventListener("click", () => ex1RestoreDoor());
+  const x = document.getElementById("ex1-x");
+  if (x) x.addEventListener("click", () => ex1RestoreDoor());
+}
+
+/* back to the Computer door with the typed plan intact — used by
+   CANCEL, by the sheet X, and right before an execute send so the
+   batch status line lives in the door where it belongs */
+function ex1RestoreDoor(textOverride) {
+  const text = typeof textOverride === "string" ? textOverride : (ex1Pending ? ex1Pending.text : "");
+  pc1OpenPanel();
+  if (text) {
+    const ta = document.getElementById("wt1-input");
+    if (ta) { ta.value = text; wt1RenderPlan(); }
+  }
+}
+
+async function ex1ConfirmExecute() {
+  const pending = ex1Pending;
+  if (!pending || !pending.steps.length) return;
+  ex1Pending = null; /* consumed — a second tap can never double-post */
+  ex1RestoreDoor(pending.text);
+  const line = document.getElementById("wt1-batch-line");
+  if (!backendReady() || !session()) { if (line) line.textContent = t("wt1_signin"); return; }
+  if (line) line.textContent = "…";
+  const s = session();
+  try {
+    const res = await fetch(`${CONFIG.SUPABASE_URL}/rest/v1/mac_commands`, {
+      method: "POST",
+      headers: { ...pc1Headers(), "Prefer": "return=representation" },
+      body: JSON.stringify({
+        created_by: (s.user && s.user.id) || null,
+        action: "batch",
+        params: { v: "porteiro-2.0-core", cost_usd: 0, dry_run: false, steps: pending.steps },
+      }),
+    });
+    const rows = await res.json().catch(() => []);
+    if (!res.ok || !Array.isArray(rows) || !rows.length) throw new Error("batch");
+    wt1Batch = { id: rows[0].id, createdAt: new Date(rows[0].created_at || Date.now()).getTime(), pollTimer: null, tickTimer: null };
+    if (line) line.textContent = t("ex1_sent");
+    const stopBtn = document.getElementById("wt1-stop-batch");
+    if (stopBtn) stopBtn.style.display = "";
+    wt1BatchStartWatch();
+  } catch {
+    if (line) line.textContent = t("wt1_batch_fail");
+  }
+}
+
+window.ex1OpenConfirm = ex1OpenConfirm;
+window.ex1ConfirmExecute = ex1ConfirmExecute;
