@@ -38669,8 +38669,7 @@ const I18N_WT1 = {
     wt1_banner: "EZBot is watching this Mac",
     wt1_ready_d: "Your Mac's screen will appear here. Nothing streams until you tap Start.",
     wt1_notconn_t: "Watch not connected yet",
-    wt1_notconn_d: "Paste your Mac's Tailscale address in Settings, then come back. No address = no picture — EZBot never fakes a feed.",
-    wt1_gosettings: "Open Settings",
+    wt1_notconn_d: "Paste your Mac's Tailscale address right here. No address = no picture — EZBot never fakes a feed.", /* wt2_: inline paste replaced the Settings detour */
     wt1_set_t: "Watch — Mac screen (Tailscale)",
     wt1_set_d: "The Watch screen reaches your Mac only through your private Tailscale address (it looks like https://your-mac.tailnet.ts.net). Saved on this phone only. Supabase carries the commands — never the picture.",
     wt1_set_ph: "https://your-mac.tailnet.ts.net",
@@ -38744,8 +38743,7 @@ const I18N_WT1 = {
     wt1_banner: "EZBot está mirando esta Mac",
     wt1_ready_d: "La pantalla de tu Mac aparecerá aquí. Nada se transmite hasta que toques Iniciar.",
     wt1_notconn_t: "Ver aún no está conectado",
-    wt1_notconn_d: "Pega la dirección Tailscale de tu Mac en Ajustes y vuelve. Sin dirección no hay imagen — EZBot nunca finge una señal.",
-    wt1_gosettings: "Abrir Ajustes",
+    wt1_notconn_d: "Pega la dirección Tailscale de tu Mac aquí mismo. Sin dirección no hay imagen — EZBot nunca finge una señal.", /* wt2_ */
     wt1_set_t: "Ver — pantalla de la Mac (Tailscale)",
     wt1_set_d: "La pantalla Ver llega a tu Mac solo por tu dirección privada de Tailscale (se ve como https://tu-mac.tailnet.ts.net). Se guarda solo en este teléfono. Supabase lleva los comandos — nunca la imagen.",
     wt1_set_ph: "https://tu-mac.tailnet.ts.net",
@@ -38819,8 +38817,7 @@ const I18N_WT1 = {
     wt1_banner: "O EZBot está olhando este Mac",
     wt1_ready_d: "A tela do seu Mac vai aparecer aqui. Nada transmite até você tocar em Começar.",
     wt1_notconn_t: "Ver ainda não está conectado",
-    wt1_notconn_d: "Cole o endereço Tailscale do seu Mac em Ajustes e volte. Sem endereço, sem imagem — o EZBot nunca finge um sinal.",
-    wt1_gosettings: "Abrir Ajustes",
+    wt1_notconn_d: "Cole o endereço Tailscale do seu Mac aqui mesmo. Sem endereço, sem imagem — o EZBot nunca finge um sinal.", /* wt2_ */
     wt1_set_t: "Ver — tela do Mac (Tailscale)",
     wt1_set_d: "A tela Ver alcança seu Mac só pelo seu endereço privado do Tailscale (parece https://seu-mac.tailnet.ts.net). Salvo só neste telefone. O Supabase carrega os comandos — nunca a imagem.",
     wt1_set_ph: "https://seu-mac.tailnet.ts.net",
@@ -38963,7 +38960,14 @@ function wt1RenderWatch() {
   ${st === "notconn" ? `<div class="card">
       <h3>${ic("lock")} ${esc(t("wt1_notconn_t"))}</h3>
       <p class="meta">${esc(t("wt1_notconn_d"))}</p>
-      <div class="row gap" style="margin-top:8px"><button class="btn btn-gold small" type="button" data-wt1-settings>${esc(t("wt1_gosettings"))}</button></div>
+      <!-- wt2_: ONE-BUTTON WATCH — the Tailscale address is pasted
+           right here on this card (same localStorage key, same
+           validation as the Settings field). The old "Open Settings"
+           detour button is gone; Settings keeps its own field too. -->
+      <label class="meta" for="wt2-addr" style="display:block;margin-top:10px">${esc(t("wt2_paste_l"))}</label>
+      <input type="text" inputmode="url" id="wt2-addr" value="${esc(wt1Tailnet())}" placeholder="${esc(t("wt1_set_ph"))}" style="width:100%;box-sizing:border-box;margin-top:6px">
+      <div class="row gap" style="margin-top:8px"><button class="btn btn-gold" type="button" data-wt2-save>${esc(t("wt1_set_save"))}</button></div>
+      <p class="hint" id="wt2-addr-line"></p>
     </div>` : `
   <div class="wt1-framewrap">
     <canvas id="wt1-canvas" width="1280" height="720"></canvas>
@@ -38994,7 +38998,18 @@ function wt1RenderWatch() {
   bind("[data-wt1-start]", () => wt1StartWatch());
   bind("[data-wt1-cancel]", () => wt1StopWatch(true));
   bind("[data-wt1-stop]", () => wt1StopWatch(true));
-  bind("[data-wt1-settings]", () => { wt1CloseWatch(); go("settings"); });
+  /* wt2_: inline address save — same key (ad_wt1_tailnet) and the
+     same validation as the Settings field; a good save flips this
+     card straight to the ready state (Start button), no detour. */
+  bind("[data-wt2-save]", () => {
+    const inp = q1("#wt2-addr");
+    const line = q1("#wt2-addr-line");
+    const v = (inp && inp.value || "").trim().replace(/\/+$/, "");
+    if (!/^https?:\/\/\S+$/.test(v)) { if (line) line.textContent = t("wt1_set_bad"); return; }
+    try { localStorage.setItem(WT1_TAILNET_KEY, v); } catch { /* private mode */ }
+    wt1View = { state: "ready", msg: "", msgKind: "" };
+    wt1RenderWatch();
+  });
   bind("[data-wt1-rec]", () => {
     const line = q1("#wt1-rec-line");
     if (line) { line.textContent = t("wt1_rec_no"); line.style.display = ""; }
@@ -39435,6 +39450,68 @@ window.wt1RenderSettings = wt1RenderSettings;
 window.wt1LoadAudit = wt1LoadAudit;
 window.WT1_STALE_MS = WT1_STALE_MS;
 window.WT1_CAP_MS = WT1_CAP_MS;
+
+/* =====================================================================
+   wt2_ — ONE-BUTTON WATCH (Rodrigo's direct order, 2026-12-17 night:
+   "it's too complicated… it should be an easy button. Watch go
+   directly to watch the screen"). TEST COPY ONLY. $0.
+
+   Two moves, nothing else:
+   1) THE COMPUTER DOOR: the Watch entry leaves the bottom of the
+      door (the wt1_ watch section is removed as the door renders)
+      and becomes ONE big full-width button at the TOP of the door,
+      right under the door title, above the v1 quick buttons. One
+      tap on it opens the Watch screen directly — the same
+      wt1OpenWatch() flow and the same session engine, untouched.
+   2) THE NOT-CONNECTED CARD: the Tailscale address is pasted inline
+      on the card itself (the wt2_ branch inside wt1RenderWatch) —
+      same ad_wt1_tailnet key, same validation as the Settings
+      field; a good save flips the card straight to the ready state.
+      The Settings field stays exactly as it was; both write the
+      same key.
+
+   Every wt1_ safety behavior is unchanged: per-session token, the
+   watching banner, the ~15 s stale clock, the 30-min hard cap,
+   RECORD OFF, the +18 auto-lock on watch start, and the honest
+   not-connected state when no address is saved.
+   ===================================================================== */
+const I18N_WT2 = {
+  en: {
+    wt2_watch_btn: "WATCH MY MAC",
+    wt2_paste_l: "Paste your Mac's Tailscale address — ends in .ts.net",
+  },
+  es: {
+    wt2_watch_btn: "VER MI MAC",
+    wt2_paste_l: "Pega la dirección Tailscale de tu Mac — termina en .ts.net",
+  },
+  pt: {
+    wt2_watch_btn: "VER MEU MAC",
+    wt2_paste_l: "Cole o endereço Tailscale do seu Mac — termina em .ts.net",
+  },
+};
+for (const L of Object.keys(I18N_WT2)) { if (I18N[L]) Object.assign(I18N[L], I18N_WT2[L]); }
+
+/* ----- the door: Watch becomes the one big button at the top ----- */
+const _wt2Pc1OpenPanel = pc1OpenPanel;
+pc1OpenPanel = function () {
+  _wt2Pc1OpenPanel();
+  const body = document.getElementById("sheet-body");
+  if (!body || document.getElementById("wt2-watch-top")) return;
+  /* the wt1_ Watch section leaves the bottom of the door: the door
+     gets exactly ONE Watch button, and it lives at the top. */
+  const old = document.getElementById("wt1-panel");
+  if (old) old.remove();
+  const btnHTML = `<div class="wt2-watch-top" id="wt2-watch-top">
+    <button class="btn btn-gold" type="button" id="wt2-open-watch" style="width:100%;padding:18px 16px;font-size:1.15rem;font-weight:700;letter-spacing:.02em">${ic("globe")} ${esc(t("wt2_watch_btn"))}</button>
+  </div>`;
+  const head = body.querySelector(".sheet-head");
+  if (head) head.insertAdjacentHTML("afterend", btnHTML);
+  else body.insertAdjacentHTML("afterbegin", btnHTML);
+  const b = document.getElementById("wt2-open-watch");
+  if (b) b.addEventListener("click", () => { closeSheet(); wt1OpenWatch(); });
+};
+window.pc1OpenPanel = pc1OpenPanel;
+window.wt2OpenWatch = wt1OpenWatch;
 /* =====================================================================
    av1_ — EZ WAKE-ANSWER GUARD (Rodrigo's live test, 2026-12-17:
    "I tap the bot and nothing happens — not listening, not talking,
