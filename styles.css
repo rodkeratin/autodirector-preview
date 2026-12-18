@@ -2925,3 +2925,12 @@ body.av2-face #ez-fab.parked-l .hm1-tip, body.av2-face #ez-fab.parked-r .hm1-tip
 
 /* sync2_ — PROFILE SYNC row */
 .sync2-row{align-items:center;flex-wrap:wrap}
+
+/* ================= rod1_ — BIG ROD =================
+   The full-body DAY cut-out (rod-day-full.png, true alpha) floating
+   over the app. Still body in v1 — no animation, by order. The × is
+   a real 40px tap target; the figure itself is the drag surface. */
+.rod1-big{position:fixed;left:auto;top:auto;z-index:65;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.rod1-big.hidden{display:none}
+.rod1-big img{height:min(66vh,560px);width:auto;display:block;pointer-events:none;filter:drop-shadow(0 14px 28px rgba(0,0,0,.45))}
+#rod1-big-x{position:absolute;top:4px;right:0;width:40px;height:40px;border-radius:50%;border:1px solid rgba(53,196,255,.65);background:rgba(8,12,18,.88);color:#eaf6ff;font-size:22px;line-height:1;cursor:pointer;padding:0}

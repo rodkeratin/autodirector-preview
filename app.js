@@ -20,9 +20,9 @@
     var lang = "en";
     try { lang = localStorage.getItem("ad_lang") || "en"; } catch (e) {}
     var T = {
-      en: { title: "Create your new password", sub: "Type your new EZBot password twice, then save.", ph1: "New password", ph2: "Repeat new password", save: "Save new password", mismatch: "The two passwords don't match — check and try again.", short: "Password is too short — use at least 6 characters.", saving: "Saving…", ok: "Password changed ✓ — now sign in: Settings → EZ's full brain card, with your new password.", fail: "It didn't work: " },
-      es: { title: "Crea tu nueva contraseña", sub: "Escribe tu nueva contraseña de EZBot dos veces y guarda.", ph1: "Nueva contraseña", ph2: "Repite la nueva contraseña", save: "Guardar contraseña nueva", mismatch: "Las dos contraseñas no coinciden — revísalas e inténtalo de nuevo.", short: "Contraseña muy corta — usa al menos 6 caracteres.", saving: "Guardando…", ok: "Contraseña cambiada ✓ — ahora entra: Ajustes → tarjeta del cerebro completo de EZ, con tu contraseña nueva.", fail: "No funcionó: " },
-      pt: { title: "Criar nova senha", sub: "Digite sua nova senha do EZBot duas vezes e salve.", ph1: "Nova senha", ph2: "Repita a nova senha", save: "Salvar nova senha", mismatch: "As duas senhas não são iguais — confira e tente de novo.", short: "Senha muito curta — use pelo menos 6 caracteres.", saving: "Salvando…", ok: "Senha trocada ✓ — agora entra: Configurações → cartão do cérebro completo do EZ, com sua senha nova.", fail: "Não funcionou: " }
+      en: { title: "Create your new password", sub: "Type your new EZBot password twice, then save.", ph1: "New password", ph2: "Repeat new password", save: "Save new password", mismatch: "The two passwords don't match — check and try again.", short: "Password is too short — use at least 6 characters.", saving: "Saving…", ok: "Password changed ✓ — now sign in: Settings → Rod's full brain card, with your new password.", fail: "It didn't work: " },
+      es: { title: "Crea tu nueva contraseña", sub: "Escribe tu nueva contraseña de EZBot dos veces y guarda.", ph1: "Nueva contraseña", ph2: "Repite la nueva contraseña", save: "Guardar contraseña nueva", mismatch: "Las dos contraseñas no coinciden — revísalas e inténtalo de nuevo.", short: "Contraseña muy corta — usa al menos 6 caracteres.", saving: "Guardando…", ok: "Contraseña cambiada ✓ — ahora entra: Ajustes → tarjeta del cerebro completo de Rod, con tu contraseña nueva.", fail: "No funcionó: " },
+      pt: { title: "Criar nova senha", sub: "Digite sua nova senha do EZBot duas vezes e salve.", ph1: "Nova senha", ph2: "Repita a nova senha", save: "Salvar nova senha", mismatch: "As duas senhas não são iguais — confira e tente de novo.", short: "Senha muito curta — use pelo menos 6 caracteres.", saving: "Salvando…", ok: "Senha trocada ✓ — agora entra: Configurações → cartão do cérebro completo do Rod, com sua senha nova.", fail: "Não funcionou: " }
     };
     var s = T[lang] || T.en;
     var build = function () {
@@ -104,7 +104,7 @@ const PROVIDERS = [
   { id: "magnific",   name: "Magnific",   role: "Images / posters",                  wired: false },
   { id: "minimax",    name: "MiniMax",    role: "Voices — near-free / final alt",    wired: false },
   { id: "fal",        name: "fal.ai",     role: "Fast media lane — turbo images + video endpoints, pay per generation", wired: false },
-  { id: "groq",       name: "Groq",       role: "EZ's ears — Whisper dictation + the Llama brain (same free key)", wired: false },
+  { id: "groq",       name: "Groq",       role: "Rod's ears — Whisper dictation + the Llama brain (same free key)", wired: false },
   { id: "cloudflare", name: "Cloudflare", role: "Free images lane — ~50 images/day", wired: false },
   { id: "higgsfield", name: "Higgsfield", role: "Premium video engine",              wired: false },
   { id: "salad",      name: "SaladCloud", role: "Private lane — the +18 machine (API key)", wired: false },
@@ -855,7 +855,7 @@ en: {
   route_badge_free:"FREE $0", route_badge_paid:"PAID ≈ {x}", route_bridge_short:"Subscription bridge",
   route_days:"about {d} day(s) of free credits", route_watermark:"Free Dreamina pictures carry a small watermark.",
   route_open_dreamina:"Open Dreamina", route_tools_h:"The tools on this road",
-  cast_ai_pick:"EZ Pick — EZ casts for you", cast_ai_on:"AI Pick is ON: any photo you skip, the AI creates for you — free. Your own photos always win.",
+  cast_ai_pick:"Rod Pick — Rod casts for you", cast_ai_on:"AI Pick is ON: any photo you skip, the AI creates for you — free. Your own photos always win.",
   cast_ai_off:"AI Pick is OFF: production waits for your real photos.",
   ai_badge:"AI · FREE", ai_by:"Created by AI Pick — free", ai_hd:"HD",
   upgrade_hd:"Upgrade to high resolution", upgrade_go:"Upgrade — {x}", upgrade_notnow:"Not now", upgraded_ok:"Upgraded to HD",
@@ -868,7 +868,7 @@ en: {
   nav_library:"Library", lib_sub:"Everything you create, saved in one place — prompts and scripts never vanish.",
   lib_scripts:"Saved Scripts & Projects", lib_prompts:"My Saved Prompts",
   lib_read:"Read", lib_pdf:"Make PDF", lib_share:"Share", lib_use:"Use this prompt", lib_copy:"Copy", lib_view:"View",
-  lib_empty_s:"No scripts yet — generate your first one from Home. EZ tip: start with the Director's Brief; it asks the 6 right questions.", lib_empty_p:"No saved prompts yet — every prompt you create is saved here automatically. EZ tip: Briefs you submit land here too, ready to REDO.",
+  lib_empty_s:"No scripts yet — generate your first one from Home. Rod tip: start with the Director's Brief; it asks the 6 right questions.", lib_empty_p:"No saved prompts yet — every prompt you create is saved here automatically. Rod tip: Briefs you submit land here too, ready to REDO.",
   lib_copied:"Copied — paste it anywhere to send it", lib_from:"From", lib_image_badge:"IMAGE",
   img_title:"Your image", img_sub:"Made from your approved prompt — and already saved to your Library.",
   img_download:"Download image", img_share:"Share", img_again:"Make another", img_saved:"Saved to your Library",
@@ -902,7 +902,7 @@ es: {
   route_badge_free:"GRATIS $0", route_badge_paid:"PAGADO ≈ {x}", route_bridge_short:"Puente de suscripción",
   route_days:"unos {d} día(s) de créditos gratis", route_watermark:"Las fotos gratis de Dreamina llevan una pequeña marca de agua.",
   route_open_dreamina:"Abrir Dreamina", route_tools_h:"Las herramientas de este camino",
-  cast_ai_pick:"EZ Pick — EZ elige el reparto", cast_ai_on:"AI Pick está ON: la foto que saltes, la IA la crea por ti — gratis. Tus fotos siempre ganan.",
+  cast_ai_pick:"Rod Pick — Rod elige el reparto", cast_ai_on:"AI Pick está ON: la foto que saltes, la IA la crea por ti — gratis. Tus fotos siempre ganan.",
   cast_ai_off:"AI Pick está OFF: la producción espera tus fotos reales.",
   ai_badge:"IA · GRATIS", ai_by:"Creado por AI Pick — gratis", ai_hd:"HD",
   upgrade_hd:"Subir a alta resolución", upgrade_go:"Mejorar — {x}", upgrade_notnow:"Ahora no", upgraded_ok:"Mejorado a HD",
@@ -915,7 +915,7 @@ es: {
   nav_library:"Biblioteca", lib_sub:"Todo lo que creas, guardado en un solo lugar — prompts y guiones nunca se pierden.",
   lib_scripts:"Guiones y proyectos guardados", lib_prompts:"Mis prompts guardados",
   lib_read:"Leer", lib_pdf:"Crear PDF", lib_share:"Compartir", lib_use:"Usar este prompt", lib_copy:"Copiar", lib_view:"Ver",
-  lib_empty_s:"Aún no hay guiones — genera el primero desde Inicio. Tip de EZ: empieza con el Brief del Director; hace las 6 preguntas correctas.", lib_empty_p:"Aún no hay prompts guardados — cada prompt que creas se guarda aquí automáticamente. Tip de EZ: los Briefs que envías también llegan aquí, listos para REHACER.",
+  lib_empty_s:"Aún no hay guiones — genera el primero desde Inicio. Tip de Rod: empieza con el Brief del Director; hace las 6 preguntas correctas.", lib_empty_p:"Aún no hay prompts guardados — cada prompt que creas se guarda aquí automáticamente. Tip de Rod: los Briefs que envías también llegan aquí, listos para REHACER.",
   lib_copied:"Copiado — pégalo donde quieras para enviarlo", lib_from:"De", lib_image_badge:"IMAGEN",
   img_title:"Tu imagen", img_sub:"Hecha desde tu prompt aprobado — y ya guardada en tu Biblioteca.",
   img_download:"Descargar imagen", img_share:"Compartir", img_again:"Hacer otra", img_saved:"Guardada en tu Biblioteca",
@@ -949,7 +949,7 @@ pt: {
   route_badge_free:"GRÁTIS $0", route_badge_paid:"PAGO ≈ {x}", route_bridge_short:"Ponte de assinatura",
   route_days:"cerca de {d} dia(s) de créditos grátis", route_watermark:"As fotos grátis da Dreamina têm uma pequena marca d'água.",
   route_open_dreamina:"Abrir Dreamina", route_tools_h:"As ferramentas deste caminho",
-  cast_ai_pick:"EZ Pick — EZ monta o elenco", cast_ai_on:"AI Pick está ON: a foto que você pular, a IA cria para você — grátis. Suas fotos sempre vencem.",
+  cast_ai_pick:"Rod Pick — Rod monta o elenco", cast_ai_on:"AI Pick está ON: a foto que você pular, a IA cria para você — grátis. Suas fotos sempre vencem.",
   cast_ai_off:"AI Pick está OFF: a produção espera suas fotos reais.",
   ai_badge:"IA · GRÁTIS", ai_by:"Criado pelo AI Pick — grátis", ai_hd:"HD",
   upgrade_hd:"Subir para alta resolução", upgrade_go:"Melhorar — {x}", upgrade_notnow:"Agora não", upgraded_ok:"Melhorado para HD",
@@ -962,7 +962,7 @@ pt: {
   nav_library:"Biblioteca", lib_sub:"Tudo o que você cria, salvo em um só lugar — prompts e roteiros nunca somem.",
   lib_scripts:"Roteiros e projetos salvos", lib_prompts:"Meus prompts salvos",
   lib_read:"Ler", lib_pdf:"Criar PDF", lib_share:"Compartilhar", lib_use:"Usar este prompt", lib_copy:"Copiar", lib_view:"Ver",
-  lib_empty_s:"Ainda não há roteiros — gere o primeiro no Início. Dica do EZ: comece pelo Brief do Diretor; ele faz as 6 perguntas certas.", lib_empty_p:"Ainda não há prompts salvos — cada prompt que você cria é salvo aqui automaticamente. Dica do EZ: os Briefs que você envia também caem aqui, prontos para REFAZER.",
+  lib_empty_s:"Ainda não há roteiros — gere o primeiro no Início. Dica do Rod: comece pelo Brief do Diretor; ele faz as 6 perguntas certas.", lib_empty_p:"Ainda não há prompts salvos — cada prompt que você cria é salvo aqui automaticamente. Dica do Rod: os Briefs que você envia também caem aqui, prontos para REFAZER.",
   lib_copied:"Copiado — cole onde quiser para enviar", lib_from:"De", lib_image_badge:"IMAGEM",
   img_title:"Sua imagem", img_sub:"Feita a partir do seu prompt aprovado — e já salva na sua Biblioteca.",
   img_download:"Baixar imagem", img_share:"Compartilhar", img_again:"Fazer outra", img_saved:"Salva na sua Biblioteca",
@@ -6813,7 +6813,7 @@ en: {
   pick_lib:"Pick from Library", pick_lib_t:"Pick from your Library", pick_none:"Nothing saved here yet — make one from its door on Home.", pick_done:"Picked: {n}",
   cast_card_t:"Cast file — locked faces & voices",
   social_radar:"RADAR",
-  radar_title:"EZ's Radar — what's new in AI", radar_sub:"Dated finds from your army's world. The cards below are labeled examples; the weekly Radar refreshes this feed.", radar_example:"EXAMPLE", radar_refreshed:"Refreshed by your weekly Radar — Mondays", radar_add:"ADD", radar_watch:"WATCH", news_live:"LIVE NEWS", news_refresh:"Refresh", news_updated:"Updated", news_open_inside:"Open inside", news_open_source:"Open source", news_open_outside:"Open outside", news_back:"Back", news_viewing:"Opening inside EZBot", news_blocked:"If the page stays blank, this site blocks the inside window — open it outside instead.",
+  radar_title:"Rod's Radar — what's new in AI", radar_sub:"Dated finds from your army's world. The cards below are labeled examples; the weekly Radar refreshes this feed.", radar_example:"EXAMPLE", radar_refreshed:"Refreshed by your weekly Radar — Mondays", radar_add:"ADD", radar_watch:"WATCH", news_live:"LIVE NEWS", news_refresh:"Refresh", news_updated:"Updated", news_open_inside:"Open inside", news_open_source:"Open source", news_open_outside:"Open outside", news_back:"Back", news_viewing:"Opening inside EZBot", news_blocked:"If the page stays blank, this site blocks the inside window — open it outside instead.",
   rf1_t:"Kling VIDEO 3.0 — multi-shot storyboards in one pass", rf1_w:"One prompt now plans several shots — fewer regenerations, steadier characters.",
   rf2_t:"Google Flow — 50 free credits a day", rf2_w:"A real free daily budget for Veo drafts — tests cost $0 while it lasts.",
   rf3_t:"Luma agents — models bundled into one workflow", rf3_w:"Agents that pick and chain models for you — worth watching for the Prep Room.", rf1_b:"Kling's VIDEO 3.0 plans a whole multi-shot storyboard from a single prompt: it breaks your idea into shots, keeps the same character across all of them, and renders the sequence in one pass. For EZBot that means fewer regenerations, steadier faces and cheaper tests — one prompt can carry a whole scene instead of one clip at a time. Verdict: ADD — it earns a free test slot in the Prep Room.", rf2_b:"Google Flow gives every account 50 free credits a day for Veo drafts — a real budget that renews every morning. Short test clips cost $0 while the offer lasts, which makes Flow the cheapest way to try an idea before spending a single cent. Verdict: WATCH — use it for drafts and first takes, and keep an eye on the credit rules.", rf3_b:"Luma is bundling its models into agents: one workflow that picks the model, chains the steps and delivers the finished result, instead of you choosing a tool for every shot. If it matures, the Prep Room could hand a whole job to an agent like this. Verdict: WATCH — no action yet, just keep it on the Radar.",
@@ -6849,7 +6849,7 @@ es: {
   pick_lib:"Elegir de la Biblioteca", pick_lib_t:"Elige de tu Biblioteca", pick_none:"Nada guardado aquí todavía — crea uno desde su puerta en Inicio.", pick_done:"Elegido: {n}",
   cast_card_t:"Archivo de reparto — rostros y voces fijos",
   social_radar:"RADAR",
-  radar_title:"El Radar de EZ — novedades en IA", radar_sub:"Hallazgos con fecha del mundo de tu ejército. Las tarjetas son ejemplos etiquetados; el Radar semanal refresca este feed.", radar_example:"EJEMPLO", radar_refreshed:"Refrescado por tu Radar semanal — lunes", radar_add:"AÑADIR", radar_watch:"VIGILAR", news_live:"NOTICIAS EN VIVO", news_refresh:"Actualizar", news_updated:"Actualizado", news_open_inside:"Abrir dentro", news_open_source:"Abrir la fuente", news_open_outside:"Abrir fuera", news_back:"Atrás", news_viewing:"Abriendo dentro de EZBot", news_blocked:"Si la página queda en blanco, este sitio bloquea la ventana interna — ábrelo fuera.",
+  radar_title:"El Radar de Rod — novedades en IA", radar_sub:"Hallazgos con fecha del mundo de tu ejército. Las tarjetas son ejemplos etiquetados; el Radar semanal refresca este feed.", radar_example:"EJEMPLO", radar_refreshed:"Refrescado por tu Radar semanal — lunes", radar_add:"AÑADIR", radar_watch:"VIGILAR", news_live:"NOTICIAS EN VIVO", news_refresh:"Actualizar", news_updated:"Actualizado", news_open_inside:"Abrir dentro", news_open_source:"Abrir la fuente", news_open_outside:"Abrir fuera", news_back:"Atrás", news_viewing:"Abriendo dentro de EZBot", news_blocked:"Si la página queda en blanco, este sitio bloquea la ventana interna — ábrelo fuera.",
   rf1_t:"Kling VIDEO 3.0 — storyboards multi-toma de una pasada", rf1_w:"Un prompt ahora planifica varias tomas — menos regeneraciones, personajes más estables.",
   rf2_t:"Google Flow — 50 créditos gratis al día", rf2_w:"Un presupuesto diario gratis real para borradores Veo — las pruebas cuestan $0 mientras dure.",
   rf3_t:"Agentes de Luma — modelos unidos en un flujo", rf3_w:"Agentes que eligen y encadenan modelos por ti — vale la pena vigilarlos para el Prep Room.", rf1_b:"El VIDEO 3.0 de Kling planifica un storyboard completo de varias tomas desde un solo prompt: divide tu idea en tomas, mantiene el mismo personaje en todas y renderiza la secuencia de una pasada. Para EZBot eso significa menos regeneraciones, rostros más estables y pruebas más baratas — un prompt puede cargar una escena entera en vez de un clip a la vez. Veredicto: AÑADIR — gana un espacio de prueba gratis en el Prep Room.", rf2_b:"Google Flow da a cada cuenta 50 créditos gratis al día para borradores Veo — un presupuesto real que se renueva cada mañana. Los clips cortos de prueba cuestan $0 mientras dure la oferta, así que Flow es la forma más barata de probar una idea antes de gastar un centavo. Veredicto: VIGILAR — úsalo para borradores y primeras tomas, y vigila las reglas de crédito.", rf3_b:"Luma está uniendo sus modelos en agentes: un flujo que elige el modelo, encadena los pasos y entrega el resultado terminado, en vez de que tú elijas una herramienta para cada toma. Si madura, el Prep Room podría entregar un trabajo entero a un agente así. Veredicto: VIGILAR — sin acción por ahora, solo mantenerlo en el Radar.",
@@ -6885,7 +6885,7 @@ pt: {
   pick_lib:"Escolher da Biblioteca", pick_lib_t:"Escolha da sua Biblioteca", pick_none:"Nada salvo aqui ainda — crie um na porta certa no Início.", pick_done:"Escolhido: {n}",
   cast_card_t:"Arquivo de elenco — rostos e vozes travados",
   social_radar:"RADAR",
-  radar_title:"O Radar do EZ — novidades em IA", radar_sub:"Achados datados do mundo do seu exército. Os cartões são exemplos etiquetados; o Radar semanal atualiza este feed.", radar_example:"EXEMPLO", radar_refreshed:"Atualizado pelo seu Radar semanal — segundas", radar_add:"ADICIONAR", radar_watch:"VIGIAR", news_live:"NOTÍCIAS AO VIVO", news_refresh:"Atualizar", news_updated:"Atualizado", news_open_inside:"Abrir dentro", news_open_source:"Abrir a fonte", news_open_outside:"Abrir fora", news_back:"Voltar", news_viewing:"Abrindo dentro do EZBot", news_blocked:"Se a página ficar em branco, este site bloqueia a janela interna — abra fora.",
+  radar_title:"O Radar do Rod — novidades em IA", radar_sub:"Achados datados do mundo do seu exército. Os cartões são exemplos etiquetados; o Radar semanal atualiza este feed.", radar_example:"EXEMPLO", radar_refreshed:"Atualizado pelo seu Radar semanal — segundas", radar_add:"ADICIONAR", radar_watch:"VIGIAR", news_live:"NOTÍCIAS AO VIVO", news_refresh:"Atualizar", news_updated:"Atualizado", news_open_inside:"Abrir dentro", news_open_source:"Abrir a fonte", news_open_outside:"Abrir fora", news_back:"Voltar", news_viewing:"Abrindo dentro do EZBot", news_blocked:"Se a página ficar em branco, este site bloqueia a janela interna — abra fora.",
   rf1_t:"Kling VIDEO 3.0 — storyboards multi-cena de uma vez", rf1_w:"Um prompt agora planeja várias cenas — menos regenerações, personagens mais estáveis.",
   rf2_t:"Google Flow — 50 créditos grátis por dia", rf2_w:"Um orçamento diário grátis real para rascunhos Veo — testes custam $0 enquanto durar.",
   rf3_t:"Agentes Luma — modelos unidos num fluxo", rf3_w:"Agentes que escolhem e encadeiam modelos por você — vale vigiar para o Prep Room.", rf1_b:"O VIDEO 3.0 da Kling planeja um storyboard completo de várias cenas a partir de um único prompt: divide sua ideia em cenas, mantém o mesmo personagem em todas e renderiza a sequência de uma vez. Para o EZBot isso significa menos regenerações, rostos mais estáveis e testes mais baratos — um prompt carrega uma cena inteira em vez de um clipe por vez. Veredito: ADICIONAR — ganha um espaço de teste grátis no Prep Room.", rf2_b:"O Google Flow dá a cada conta 50 créditos grátis por dia para rascunhos Veo — um orçamento real que renova toda manhã. Clipes curtos de teste custam $0 enquanto a oferta durar, o que faz do Flow o jeito mais barato de testar uma ideia antes de gastar um centavo. Veredito: VIGIAR — use para rascunhos e primeiras tomadas, e fique de olho nas regras de crédito.", rf3_b:"A Luma está unindo seus modelos em agentes: um fluxo que escolhe o modelo, encadeia os passos e entrega o resultado pronto, em vez de você escolher uma ferramenta para cada cena. Se amadurecer, o Prep Room pode entregar um trabalho inteiro a um agente assim. Veredito: VIGIAR — sem ação por enquanto, só manter no Radar.",
@@ -6946,7 +6946,7 @@ en: {
   brief_len:"Length", brief_len_custom:"Custom", brief_size:"Size",
   brief_money_free:"FREE", brief_money_hero:"SUPERPOWER", brief_money_both:"Show me both",
   brief_m_free:"Route: FREE only.", brief_m_hero:"Route: SUPERPOWER — best quality, pay per second.", brief_m_both:"Route: show me both.",
-  brief_ai:"EZ picked this for you", brief_preview_t:"YOUR COMMAND — the sentence that runs (edit it if you want)", brief_reset:"Rebuild from the fields",
+  brief_ai:"Rod picked this for you", brief_preview_t:"YOUR COMMAND — the sentence that runs (edit it if you want)", brief_reset:"Rebuild from the fields",
   brief_badge:"BRIEF", brief_saved:"Submitting saves this Brief to your Prompts shelf.",
 },
 es: {
@@ -6960,7 +6960,7 @@ es: {
   brief_len:"Duración", brief_len_custom:"Personalizado", brief_size:"Tamaño",
   brief_money_free:"GRATIS", brief_money_hero:"SUPERPODER", brief_money_both:"Muéstrame ambos",
   brief_m_free:"Ruta: solo GRATIS.", brief_m_hero:"Ruta: SUPERPODER — mejor calidad, pago por segundo.", brief_m_both:"Ruta: muéstrame ambas.",
-  brief_ai:"EZ lo eligió para ti", brief_preview_t:"TU COMANDO — la frase que se ejecuta (edítala si quieres)", brief_reset:"Reconstruir desde los campos",
+  brief_ai:"Rod lo eligió para ti", brief_preview_t:"TU COMANDO — la frase que se ejecuta (edítala si quieres)", brief_reset:"Reconstruir desde los campos",
   brief_badge:"BRIEF", brief_saved:"Al enviar, este Brief se guarda en tu estante de Prompts.",
 },
 pt: {
@@ -6974,7 +6974,7 @@ pt: {
   brief_len:"Duração", brief_len_custom:"Personalizado", brief_size:"Tamanho",
   brief_money_free:"GRÁTIS", brief_money_hero:"SUPERPODER", brief_money_both:"Me mostre os dois",
   brief_m_free:"Rota: só GRÁTIS.", brief_m_hero:"Rota: SUPERPODER — melhor qualidade, pago por segundo.", brief_m_both:"Rota: me mostre as duas.",
-  brief_ai:"EZ escolheu para você", brief_preview_t:"SEU COMANDO — a frase que roda (edite se quiser)", brief_reset:"Reconstruir dos campos",
+  brief_ai:"Rod escolheu para você", brief_preview_t:"SEU COMANDO — a frase que roda (edite se quiser)", brief_reset:"Reconstruir dos campos",
   brief_badge:"BRIEF", brief_saved:"Ao enviar, este Brief salva na sua prateleira de Prompts.",
 },
 };
@@ -8754,7 +8754,7 @@ function wireEZ() {
    the Light Timeline + Pro Export, and EZ the assistant. */
 const I18N_T15 = {
 en: {
-  ez_greet:"EZ here — tell me the idea, and I'll line up the engines, the faces and the free fuel.",
+  ez_greet:"Rod here — tell me the idea, and I'll line up the engines, the faces and the free fuel.",
   rules_t:"Director's Rules — your standing orders", rules_chip:"Rules: {x}/8 applied", rules_all:"All 8 rules applied", rules_off_q:"This breaks a Director's Rule. Turn it off anyway?",
   rule_captions:"Captions always on", rule_voicefirst:"Voice first, lips follow", rule_oneface:"One face per character", rule_hook3:"Hook in the first 3 seconds", rule_dlgfit:"Dialogue fits the shot", rule_freefirst:"Free first — price before spend", rule_noautosend:"No auto-send (tap-to-send)", rule_licence:"Show the licence badge",
   recipe_rules:"Director's Rules",
@@ -8766,18 +8766,18 @@ en: {
   fix_transcript:"Transcript edit", fix_cleanup:"Cleanup sound", fix_relight:"Relight", fix_remove:"Remove object", fix_eye:"Eye contact",
   dist_t:"Distribution pack", dist_sizes:"Export sizes (re-framed stills, preview)", dist_pub:"Publish hand-off", dist_analytics:"Analytics", dist_analytics_d:"Views and likes land here when a platform is connected — no fake numbers until then.",
   rev_share:"Share review link", rev_copied:"Review link copied", rev_comments:"Comments", rev_client:"Client", rev_post:"Post", rev_ph:"Write a comment…", rev_approve:"Approve", rev_approved:"Approved by Client", rev_versions:"Version history", rev_redo_note:"REDO — new version",
-  var_t:"Make variants", var_d:"10 hook variants of your story, scored. Pick up to 3 to produce.", var_pick:"Produce picked", var_weak:"weak — rewritten by EZ", var_saved:"Variants saved to your Prompts shelf.",
+  var_t:"Make variants", var_d:"10 hook variants of your story, scored. Pick up to 3 to produce.", var_pick:"Produce picked", var_weak:"weak — rewritten by Rod", var_saved:"Variants saved to your Prompts shelf.",
   url_lbl:"Product link (Ad)", url_read:"Read link", url_note:"Preview reads the words inside the link itself — full page reading arrives with wiring.", url_done:"Brief filled from the link's words.",
   tl_t:"Light Timeline", tl_video:"Video", tl_voice:"Voice", tl_music:"Music", tl_loud:"Loudness −14 LUFS (platform standard)", tl_up:"Upscale 720p → 1080p", tl_export:"Pro export", tl_wire:"Preview-grade — renders are simulated until wiring.",
   exp_xml:"XML (shot list)", exp_pptx:"PPTX (editable slides)", exp_pptx_note:"Preview exports a slide outline — real PPTX arrives with wiring.",
-  ez_stop:"Stop", ez_type:"type instead", ez_listening:"Listening…", ez_speaking:"Speaking…", ez_heard_none:"No mic in this preview — tap a chip, or use 'type instead'.", ez_title:"EZ — your director's assistant", ez_ph:"Ask EZ…", ez_send:"Send", ez_start:"Start a creation with EZ", ez_voice_note:"EZ's free device voice — his studio voice (ElevenLabs) arrives with wiring.", ez_listen:"Listen", ez_thinking:"EZ is thinking…",
+  ez_stop:"Stop", ez_type:"type instead", ez_listening:"Listening…", ez_speaking:"Speaking…", ez_heard_none:"No mic in this preview — tap a chip, or use 'type instead'.", ez_title:"Rod — your director's assistant", ez_ph:"Ask Rod…", ez_send:"Send", ez_start:"Start a creation with Rod", ez_voice_note:"Rod's free device voice — his studio voice (ElevenLabs) arrives with wiring.", ez_listen:"Listen", ez_thinking:"Rod is thinking…",
   ez_hi_home:"You're on Home — the doors are all here. Want me to walk the Brief with you?", ez_hi_script:"You're in the Script — I can check your shots, sound and captions.", ez_hi_prep:"You're in the Cast step — faces and voices lock here. Want a QC pass before Produce?", ez_hi_console:"You're in Produce — I'm watching every shot's QC as it lands.", ez_hi_cut:"You're in the Cut Room — want me to check your shots?", ez_hi_lib:"You're in the Library — everything you made, with Recipes. Want to REDO one?", ez_hi_set:"You're in Settings — your rules, keys and free fuel live here.", ez_hi_gen:"Tell me the screen or the job — I'll point you at the next step.",
   ez_sug_brief:"Walk the Brief with me", ez_sug_qc:"Check my shots", ez_sug_free:"What's free today?", ez_sug_next:"What's my next step?",
-  ez_a_qc:"QC law: face match, lip-sync, dialogue fits (seconds x 2.5), hook by second 3, licence safe. Failures re-roll FREE first — always.", ez_a_free:"Your free fuel is on the Settings board — Dreamina, PixVerse, Pollinations and the whole Free Team, counted by the app, refilled daily.", ez_a_next:"Next step: finish the Brief, approve the script, pick the FREE route, and let Auto-QC watch the shots. Plan 3 money only touches the approved final.", ez_a_def:"Good call. Say it in one line — what are we making, who's in it, and free or superpower money? Or tap 'Start a creation with EZ' and I'll ask you step by step.",
+  ez_a_qc:"QC law: face match, lip-sync, dialogue fits (seconds x 2.5), hook by second 3, licence safe. Failures re-roll FREE first — always.", ez_a_free:"Your free fuel is on the Settings board — Dreamina, PixVerse, Pollinations and the whole Free Team, counted by the app, refilled daily.", ez_a_next:"Next step: finish the Brief, approve the script, pick the FREE route, and let Auto-QC watch the shots. Plan 3 money only touches the approved final.", ez_a_def:"Good call. Say it in one line — what are we making, who's in it, and free or superpower money? Or tap 'Start a creation with Rod' and I'll ask you step by step.",
   ez_q_what:"First — WHAT are we making?", ez_q_who:"WHO is in it?", ez_q_story:"The STORY — one line. This is the only one you must answer.", ez_q_look:"The LOOK — pick a style.", ez_q_lang:"LANGUAGE for the voices and captions?", ez_q_money:"MONEY — how do we pay for this one?", ez_done_brief:"Done — your command is assembled below, in the Brief. Review it, then hit Generate.",
 },
 es: {
-  ez_greet:"Soy EZ — dime la idea, y yo alineo los motores, los rostros y el combustible gratis.",
+  ez_greet:"Soy Rod — dime la idea, y yo alineo los motores, los rostros y el combustible gratis.",
   rules_t:"Reglas del Director — tus órdenes permanentes", rules_chip:"Reglas: {x}/8 aplicadas", rules_all:"Las 8 reglas aplicadas", rules_off_q:"Esto rompe una Regla del Director. ¿Apagarla igual?",
   rule_captions:"Subtítulos siempre activos", rule_voicefirst:"Voz primero, labios después", rule_oneface:"Un rostro por personaje", rule_hook3:"Gancho en los primeros 3 segundos", rule_dlgfit:"El diálogo cabe en la toma", rule_freefirst:"Gratis primero — precio antes de gastar", rule_noautosend:"Sin envío automático (tocar para enviar)", rule_licence:"Mostrar la insignia de licencia",
   recipe_rules:"Reglas del Director",
@@ -8789,19 +8789,19 @@ es: {
   fix_transcript:"Editar transcripción", fix_cleanup:"Limpiar sonido", fix_relight:"Reiluminar", fix_remove:"Quitar objeto", fix_eye:"Contacto visual",
   dist_t:"Pack de distribución", dist_sizes:"Tamaños de exportación (stills reencuadrados, preview)", dist_pub:"Entrega para publicar", dist_analytics:"Analíticas", dist_analytics_d:"Las vistas y likes llegan aquí cuando una plataforma se conecta — nada de números falsos hasta entonces.",
   rev_share:"Compartir link de revisión", rev_copied:"Link de revisión copiado", rev_comments:"Comentarios", rev_client:"Cliente", rev_post:"Publicar", rev_ph:"Escribe un comentario…", rev_approve:"Aprobar", rev_approved:"Aprobado por el Cliente", rev_versions:"Historial de versiones", rev_redo_note:"REHACER — nueva versión",
-  var_t:"Crear variantes", var_d:"10 variantes de gancho de tu historia, puntuadas. Elige hasta 3 para producir.", var_pick:"Producir elegidas", var_weak:"débil — reescrito por EZ", var_saved:"Variantes guardadas en tu estante de Prompts.",
+  var_t:"Crear variantes", var_d:"10 variantes de gancho de tu historia, puntuadas. Elige hasta 3 para producir.", var_pick:"Producir elegidas", var_weak:"débil — reescrito por Rod", var_saved:"Variantes guardadas en tu estante de Prompts.",
   url_lbl:"Link del producto (Anuncio)", url_read:"Leer link", url_note:"El preview lee las palabras dentro del propio link — la lectura completa de la página llega con el cableado.", url_done:"Brief completado desde las palabras del link.",
   tl_t:"Línea de tiempo ligera", tl_video:"Video", tl_voice:"Voz", tl_music:"Música", tl_loud:"Volumen −14 LUFS (estándar de plataformas)", tl_up:"Escalar 720p → 1080p", tl_export:"Exportación pro", tl_wire:"Grado preview — los renders se simulan hasta el cableado.",
   exp_xml:"XML (lista de tomas)", exp_pptx:"PPTX (diapositivas editables)", exp_pptx_note:"El preview exporta un esquema de diapositivas — el PPTX real llega con el cableado.",
-  ez_stop:"Parar", ez_type:"escribir en vez", ez_listening:"Escuchando…", ez_speaking:"Hablando…", ez_heard_none:"Sin micrófono en este preview — toca un chip, o usa 'escribir en vez'.", ez_title:"EZ — tu asistente de director", ez_ph:"Pregunta a EZ…", ez_send:"Enviar", ez_start:"Crear con EZ", ez_voice_note:"La voz gratis de dispositivo de EZ — su voz de estudio (ElevenLabs) llega con el cableado.", ez_listen:"Escuchar", ez_thinking:"EZ está pensando…",
+  ez_stop:"Parar", ez_type:"escribir en vez", ez_listening:"Escuchando…", ez_speaking:"Hablando…", ez_heard_none:"Sin micrófono en este preview — toca un chip, o usa 'escribir en vez'.", ez_title:"Rod — tu asistente de director", ez_ph:"Pregunta a Rod…", ez_send:"Enviar", ez_start:"Crear con Rod", ez_voice_note:"La voz gratis de dispositivo de Rod — su voz de estudio (ElevenLabs) llega con el cableado.", ez_listen:"Escuchar", ez_thinking:"Rod está pensando…",
   ez_hi_home:"Estás en Inicio — todas las puertas están aquí. ¿Recorremos el Brief juntos?", ez_hi_script:"Estás en el Guión — puedo revisar tus tomas, sonido y subtítulos.", ez_hi_prep:"Estás en el paso de Reparto — rostros y voces se fijan aquí. ¿Un pase QC antes de Producir?", ez_hi_console:"Estás en Producir — vigilo el QC de cada toma cuando llega.", ez_hi_cut:"Estás en el Cut Room — ¿reviso tus tomas?", ez_hi_lib:"Estás en la Biblioteca — todo lo que hiciste, con Recetas. ¿REHACEMOS uno?", ez_hi_set:"Estás en Ajustes — tus reglas, claves y combustible gratis viven aquí.", ez_hi_gen:"Dime la pantalla o el trabajo — te apunto al siguiente paso.",
   ez_sug_brief:"Recorrer el Brief conmigo", ez_sug_qc:"Revisa mis tomas", ez_sug_free:"¿Qué hay gratis hoy?", ez_sug_next:"¿Cuál es mi siguiente paso?",
-  ez_a_qc:"Ley QC: rostro coincide, lip-sync, diálogo que cabe (segundos x 2.5), gancho al segundo 3, licencia segura. Los fallos se rehacen GRATIS primero — siempre.", ez_a_free:"Tu combustible gratis está en el tablero de Ajustes — Dreamina, PixVerse, Pollinations y todo el Equipo Gratis, contado por la app, recargado a diario.", ez_a_next:"Siguiente paso: termina el Brief, aprueba el guión, elige la ruta GRATIS, y deja que Auto-QC vigile las tomas. El dinero Plan 3 solo toca el final aprobado.", ez_a_def:"Buena decisión. Dilo en una línea — ¿qué hacemos, quién aparece, y dinero gratis o superpoder? O toca 'Crear con EZ' y te pregunto paso a paso.",
+  ez_a_qc:"Ley QC: rostro coincide, lip-sync, diálogo que cabe (segundos x 2.5), gancho al segundo 3, licencia segura. Los fallos se rehacen GRATIS primero — siempre.", ez_a_free:"Tu combustible gratis está en el tablero de Ajustes — Dreamina, PixVerse, Pollinations y todo el Equipo Gratis, contado por la app, recargado a diario.", ez_a_next:"Siguiente paso: termina el Brief, aprueba el guión, elige la ruta GRATIS, y deja que Auto-QC vigile las tomas. El dinero Plan 3 solo toca el final aprobado.", ez_a_def:"Buena decisión. Dilo en una línea — ¿qué hacemos, quién aparece, y dinero gratis o superpoder? O toca 'Crear con Rod' y te pregunto paso a paso.",
   ez_q_what:"Primero — ¿QUÉ vamos a hacer?", ez_q_who:"¿QUIÉN aparece?", ez_q_story:"La HISTORIA — una línea. Es la única obligatoria.", ez_q_look:"El LOOK — elige un estilo.", ez_q_lang:"¿IDIOMA para voces y subtítulos?", ez_q_money:"DINERO — ¿cómo pagamos esta?",
   ez_done_brief:"Listo — tu comando está armado abajo, en el Brief. Revísalo y toca Generar.",
 },
 pt: {
-  ez_greet:"Sou o EZ — me diga a ideia, e eu alinho os motores, os rostos e o combustível grátis.",
+  ez_greet:"Sou o Rod — me diga a ideia, e eu alinho os motores, os rostos e o combustível grátis.",
   rules_t:"Regras do Diretor — suas ordens permanentes", rules_chip:"Regras: {x}/8 aplicadas", rules_all:"As 8 regras aplicadas", rules_off_q:"Isso quebra uma Regra do Diretor. Desligar mesmo assim?",
   rule_captions:"Legendas sempre ligadas", rule_voicefirst:"Voz primeiro, lábios depois", rule_oneface:"Um rosto por personagem", rule_hook3:"Gancho nos primeiros 3 segundos", rule_dlgfit:"A fala cabe na cena", rule_freefirst:"Grátis primeiro — preço antes de gastar", rule_noautosend:"Sem envio automático (tocar para enviar)", rule_licence:"Mostrar o selo de licença",
   recipe_rules:"Regras do Diretor",
@@ -8813,14 +8813,14 @@ pt: {
   fix_transcript:"Editar transcrição", fix_cleanup:"Limpar som", fix_relight:"Reiluminar", fix_remove:"Remover objeto", fix_eye:"Contato visual",
   dist_t:"Pacote de distribuição", dist_sizes:"Tamanhos de exportação (stills reenquadrados, preview)", dist_pub:"Entrega para publicar", dist_analytics:"Análises", dist_analytics_d:"Views e likes caem aqui quando uma plataforma conectar — nada de números falsos até lá.",
   rev_share:"Compartilhar link de revisão", rev_copied:"Link de revisão copiado", rev_comments:"Comentários", rev_client:"Cliente", rev_post:"Postar", rev_ph:"Escreva um comentário…", rev_approve:"Aprovar", rev_approved:"Aprovado pelo Cliente", rev_versions:"Histórico de versões", rev_redo_note:"REFAZER — nova versão",
-  var_t:"Criar variantes", var_d:"10 variantes de gancho da sua história, pontuadas. Escolha até 3 para produzir.", var_pick:"Produzir escolhidas", var_weak:"fraco — reescrito pelo EZ", var_saved:"Variantes salvas na sua prateleira de Prompts.",
+  var_t:"Criar variantes", var_d:"10 variantes de gancho da sua história, pontuadas. Escolha até 3 para produzir.", var_pick:"Produzir escolhidas", var_weak:"fraco — reescrito pelo Rod", var_saved:"Variantes salvas na sua prateleira de Prompts.",
   url_lbl:"Link do produto (Anúncio)", url_read:"Ler link", url_note:"O preview lê as palavras dentro do próprio link — a leitura completa da página chega com a fiação.", url_done:"Brief preenchido com as palavras do link.",
   tl_t:"Linha do tempo leve", tl_video:"Vídeo", tl_voice:"Voz", tl_music:"Música", tl_loud:"Volume −14 LUFS (padrão das plataformas)", tl_up:"Upscale 720p → 1080p", tl_export:"Exportação pro", tl_wire:"Grau preview — os renders são simulados até a fiação.",
   exp_xml:"XML (lista de cenas)", exp_pptx:"PPTX (slides editáveis)", exp_pptx_note:"O preview exporta um esboço de slides — o PPTX real chega com a fiação.",
-  ez_stop:"Parar", ez_type:"digitar em vez", ez_listening:"Ouvindo…", ez_speaking:"Falando…", ez_heard_none:"Sem microfone neste preview — toque num chip, ou use 'digitar em vez'.", ez_title:"EZ — seu assistente de diretor", ez_ph:"Pergunte ao EZ…", ez_send:"Enviar", ez_start:"Criar com o EZ", ez_voice_note:"A voz grátis de dispositivo do EZ — a voz de estúdio dele (ElevenLabs) chega com a fiação.", ez_listen:"Ouvir", ez_thinking:"EZ está pensando…",
+  ez_stop:"Parar", ez_type:"digitar em vez", ez_listening:"Ouvindo…", ez_speaking:"Falando…", ez_heard_none:"Sem microfone neste preview — toque num chip, ou use 'digitar em vez'.", ez_title:"Rod — seu assistente de diretor", ez_ph:"Pergunte ao Rod…", ez_send:"Enviar", ez_start:"Criar com o Rod", ez_voice_note:"A voz grátis de dispositivo do Rod — a voz de estúdio dele (ElevenLabs) chega com a fiação.", ez_listen:"Ouvir", ez_thinking:"Rod está pensando…",
   ez_hi_home:"Você está no Início — todas as portas estão aqui. Quer percorrer o Brief comigo?", ez_hi_script:"Você está no Roteiro — posso checar suas cenas, som e legendas.", ez_hi_prep:"Você está no passo de Elenco — rostos e vozes travam aqui. Um passe de QC antes de Produzir?", ez_hi_console:"Você está em Produzir — eu vigio o QC de cada cena quando ela chega.", ez_hi_cut:"Você está no Cut Room — quer que eu cheque suas cenas?", ez_hi_lib:"Você está na Biblioteca — tudo que você fez, com Receitas. Quer REFAZER um?", ez_hi_set:"Você está em Ajustes — suas regras, chaves e combustível grátis moram aqui.", ez_hi_gen:"Me diga a tela ou o trabalho — eu aponto o próximo passo.",
   ez_sug_brief:"Percorrer o Brief comigo", ez_sug_qc:"Cheque minhas cenas", ez_sug_free:"O que tem grátis hoje?", ez_sug_next:"Qual é meu próximo passo?",
-  ez_a_qc:"Lei do QC: rosto confere, lip-sync, fala que cabe (segundos x 2.5), gancho no segundo 3, licença segura. Falhas refazem GRÁTIS primeiro — sempre.", ez_a_free:"Seu combustível grátis está no painel de Ajustes — Dreamina, PixVerse, Pollinations e todo o Time Grátis, contado pelo app, recarregado todo dia.", ez_a_next:"Próximo passo: termine o Brief, aprove o roteiro, escolha a rota GRÁTIS, e deixe o Auto-QC vigiar as cenas. O dinheiro Plano 3 só toca o final aprovado.", ez_a_def:"Boa decisão. Diga em uma linha — o que vamos fazer, quem aparece, e dinheiro grátis ou superpoder? Ou toque 'Criar com o EZ' e eu pergunto passo a passo.",
+  ez_a_qc:"Lei do QC: rosto confere, lip-sync, fala que cabe (segundos x 2.5), gancho no segundo 3, licença segura. Falhas refazem GRÁTIS primeiro — sempre.", ez_a_free:"Seu combustível grátis está no painel de Ajustes — Dreamina, PixVerse, Pollinations e todo o Time Grátis, contado pelo app, recarregado todo dia.", ez_a_next:"Próximo passo: termine o Brief, aprove o roteiro, escolha a rota GRÁTIS, e deixe o Auto-QC vigiar as cenas. O dinheiro Plano 3 só toca o final aprovado.", ez_a_def:"Boa decisão. Diga em uma linha — o que vamos fazer, quem aparece, e dinheiro grátis ou superpoder? Ou toque 'Criar com o Rod' e eu pergunto passo a passo.",
   ez_q_what:"Primeiro — O QUÊ vamos fazer?", ez_q_who:"QUEM aparece?", ez_q_story:"A HISTÓRIA — uma linha. É a única obrigatória.", ez_q_look:"O VISUAL — escolha um estilo.", ez_q_lang:"IDIOMA para as vozes e legendas?", ez_q_money:"DINHEIRO — como pagamos esta?",
   ez_done_brief:"Pronto — seu comando está montado abaixo, no Brief. Revise e toque Gerar.",
 },
@@ -8832,13 +8832,13 @@ en: {
   ez_name_hi: "Hey Rod, what's up?",
   ez_remind_1: "Rod — your {project} is waiting. Want to finish it?",
   ez_remind_2: "Rod — your {project} is still there. Shall we finish it?",
-  ez_voice_note: "No device voice, ever — EZ greets you silently until your own cloned voice lands here.",
-  ez_voice_clone_note: "EZ doesn't greet you out loud — his voice speaks his answers: Bella (ElevenLabs), in English, Spanish and Portuguese.",
-  ez_wake_note: "On some browsers EZ wakes by tap, not by voice — yet.",
-  ez_menu_help: "How to move EZ",
+  ez_voice_note: "No device voice, ever — Rod greets you silently until your own cloned voice lands here.",
+  ez_voice_clone_note: "Rod doesn't greet you out loud — his voice speaks his answers: Bella (ElevenLabs), in English, Spanish and Portuguese.",
+  ez_wake_note: "On some browsers Rod wakes by tap, not by voice — yet.",
+  ez_menu_help: "How to move Rod",
   ez_menu_type: "Type instead",
   ez_send: "Send",
-  ez_type_ph: "Type what you'd say to EZ…",
+  ez_type_ph: "Type what you'd say to Rod…",
   ez_help_move: "Drag me anywhere. Push me to an edge and I park there — tap my edge to bring me back. Tap me to talk, tap again to stop.",
   ez_walk_type: "I can't hear well in this browser. Long-press me and tap Type instead — same road.",
   acc_story: "The story", acc_story_d: "Title, logline and the beats of this package.",
@@ -8847,8 +8847,8 @@ en: {
   acc_route: "Route & free fuel", acc_route_d: "The engines on this run and the free fuel left.",
   acc_prep: "Prep Room", acc_prep_d: "Cast, places and props for this package.",
   acc_ft_d: "Free tools in this group — tap one to open it.",
-  acc_rules_d: "Your standing orders — EZ and the studio obey them.",
-  acc_style_d: "Your colors and the picks EZ learned from you.",
+  acc_rules_d: "Your standing orders — Rod and the studio obey them.",
+  acc_style_d: "Your colors and the picks Rod learned from you.",
   acc_radar_alerts: "Alerts", acc_radar_alerts_d: "Push alerts for the tools you follow.",
   acc_radar_feed: "Latest signals", acc_radar_feed_d: "What changed out there — tap a card to read it right here, inside the app.",
   acc_radar_src: "Sources", acc_radar_src_d: "The blogs, press and newsletters the Radar watches.",
@@ -8871,13 +8871,13 @@ es: {
   ez_name_hi: "¿Qué pasa, Rod?",
   ez_remind_1: "Rod — tu {proyecto} te espera. ¿Lo terminamos?",
   ez_remind_2: "Rod — tu {proyecto} sigue ahí. ¿Lo terminamos?",
-  ez_voice_note: "Nunca la voz del dispositivo — EZ te saluda en silencio hasta que llegue tu voz clonada.",
-  ez_voice_clone_note: "EZ no te saluda en voz alta — su voz habla sus respuestas: Bella (ElevenLabs), en inglés, español y portugués.",
-  ez_wake_note: "En algunos navegadores EZ despierta con un toque, no con la voz — todavía.",
-  ez_menu_help: "Cómo mover a EZ",
+  ez_voice_note: "Nunca la voz del dispositivo — Rod te saluda en silencio hasta que llegue tu voz clonada.",
+  ez_voice_clone_note: "Rod no te saluda en voz alta — su voz habla sus respuestas: Bella (ElevenLabs), en inglés, español y portugués.",
+  ez_wake_note: "En algunos navegadores Rod despierta con un toque, no con la voz — todavía.",
+  ez_menu_help: "Cómo mover a Rod",
   ez_menu_type: "Escribir en su lugar",
   ez_send: "Enviar",
-  ez_type_ph: "Escribe lo que le dirías a EZ…",
+  ez_type_ph: "Escribe lo que le dirías a Rod…",
   ez_help_move: "Arrástrame a donde quieras. Empújame a un borde y me quedo ahí — toca mi borde para traerme de vuelta. Tócame para hablar, tócame otra vez para parar.",
   ez_walk_type: "No escucho bien en este navegador. Mantenme presionado y toca Escribir — es el mismo camino.",
   acc_story: "La historia", acc_story_d: "Título, logline y los beats de este paquete.",
@@ -8886,8 +8886,8 @@ es: {
   acc_route: "Ruta y combustible gratis", acc_route_d: "Los motores de esta corrida y el combustible gratis que queda.",
   acc_prep: "Sala de preparación", acc_prep_d: "Reparto, lugares y props de este paquete.",
   acc_ft_d: "Herramientas gratis de este grupo — toca una para abrirla.",
-  acc_rules_d: "Tus órdenes permanentes — EZ y el estudio las obedecen.",
-  acc_style_d: "Tus colores y lo que EZ aprendió de tus elecciones.",
+  acc_rules_d: "Tus órdenes permanentes — Rod y el estudio las obedecen.",
+  acc_style_d: "Tus colores y lo que Rod aprendió de tus elecciones.",
   acc_radar_alerts: "Alertas", acc_radar_alerts_d: "Alertas push de las herramientas que sigues.",
   acc_radar_feed: "Señales recientes", acc_radar_feed_d: "Lo que cambió allá afuera — toca una tarjeta para leerla aquí, dentro de la app.",
   acc_radar_src: "Fuentes", acc_radar_src_d: "Los blogs, prensa y newsletters que el Radar vigila.",
@@ -8910,13 +8910,13 @@ pt: {
   ez_name_hi: "Qual é a boa, Rod?",
   ez_remind_1: "Rod — seu {projeto} está te esperando. Vamos terminar?",
   ez_remind_2: "Rod — seu {projeto} ainda está lá. Vamos terminar?",
-  ez_voice_note: "Nunca a voz do aparelho — o EZ te saúda em silêncio até sua voz clonada chegar.",
-  ez_voice_clone_note: "O EZ não te cumprimenta em voz alta — a voz dele fala as respostas dele: Bella (ElevenLabs), em inglês, espanhol e português.",
-  ez_wake_note: "Em alguns navegadores o EZ acorda com um toque, não com a voz — ainda.",
-  ez_menu_help: "Como mover o EZ",
+  ez_voice_note: "Nunca a voz do aparelho — o Rod te saúda em silêncio até sua voz clonada chegar.",
+  ez_voice_clone_note: "O Rod não te cumprimenta em voz alta — a voz dele fala as respostas dele: Bella (ElevenLabs), em inglês, espanhol e português.",
+  ez_wake_note: "Em alguns navegadores o Rod acorda com um toque, não com a voz — ainda.",
+  ez_menu_help: "Como mover o Rod",
   ez_menu_type: "Digitar em vez de falar",
   ez_send: "Enviar",
-  ez_type_ph: "Digite o que você diria ao EZ…",
+  ez_type_ph: "Digite o que você diria ao Rod…",
   ez_help_move: "Me arraste para onde quiser. Me empurre para uma borda e eu fico lá — toque na minha borda para me trazer de volta. Toque em mim para falar, toque de novo para parar.",
   ez_walk_type: "Não escuto bem neste navegador. Me segure e toque em Digitar — é o mesmo caminho.",
   acc_story: "A história", acc_story_d: "Título, logline e os beats deste pacote.",
@@ -8925,8 +8925,8 @@ pt: {
   acc_route: "Rota e combustível grátis", acc_route_d: "Os motores desta rodada e o combustível grátis restante.",
   acc_prep: "Sala de preparação", acc_prep_d: "Elenco, lugares e props deste pacote.",
   acc_ft_d: "Ferramentas grátis deste grupo — toque em uma para abrir.",
-  acc_rules_d: "Suas ordens permanentes — o EZ e o estúdio obedecem.",
-  acc_style_d: "Suas cores e o que o EZ aprendeu das suas escolhas.",
+  acc_rules_d: "Suas ordens permanentes — o Rod e o estúdio obedecem.",
+  acc_style_d: "Suas cores e o que o Rod aprendeu das suas escolhas.",
   acc_radar_alerts: "Alertas", acc_radar_alerts_d: "Alertas push das ferramentas que você segue.",
   acc_radar_feed: "Sinais recentes", acc_radar_feed_d: "O que mudou lá fora — toque em um card para ler aqui, dentro do app.",
   acc_radar_src: "Fontes", acc_radar_src_d: "Os blogs, imprensa e newsletters que o Radar vigia.",
@@ -8956,7 +8956,7 @@ for (const L of Object.keys(I18N_T18)) { if (I18N[L]) Object.assign(I18N[L], I18
    plain words, computed from the engine's real cycle. */
 const I18N_T17 = {
 en: {
-  ez_rec:"EZ recommends",
+  ez_rec:"Rod recommends",
   catd_trailer:"30–90s · Sells a movie — finished or not",
   catd_short:"1–10 min · A complete little story",
   catd_scene:"1–5 min · One scene, acted fully",
@@ -8990,7 +8990,7 @@ en: {
   ff_renews_nocap:"No cap — always full",
 },
 es: {
-  ez_rec:"EZ recomienda",
+  ez_rec:"Rod recomienda",
   catd_trailer:"30–90s · Vende una película — terminada o no",
   catd_short:"1–10 min · Una historia pequeña y completa",
   catd_scene:"1–5 min · Una escena, actuada entera",
@@ -9024,7 +9024,7 @@ es: {
   ff_renews_nocap:"Sin límite — siempre lleno",
 },
 pt: {
-  ez_rec:"EZ recomenda",
+  ez_rec:"Rod recomenda",
   catd_trailer:"30–90s · Vende um filme — pronto ou não",
   catd_short:"1–10 min · Uma historinha completa",
   catd_scene:"1–5 min · Uma cena, atuada por inteiro",
@@ -9195,23 +9195,23 @@ ICONS.copy = '<rect x="9" y="9" width="11.5" height="11.5" rx="2"/><path d="M5.5
 const I18N_T25 = {
 en: {
   road_idea: "Idea", road_scenes: "Scenes", road_preview: "Preview", road_saved: "Saved",
-  step1_t: "Idea", step1_d: "Type or dictate the idea. EZ offers two angles — or use your own.",
+  step1_t: "Idea", step1_d: "Type or dictate the idea. Rod offers two angles — or use your own.",
   step2_t: "Script", step2_d: "The second-by-second script, shot by shot. Edit any line; it auto-saves.",
   step3_t: "Scenes", step3_d: "One photo per shot — already approved. Change only what you don't like.",
   step4_t: "Preview", step4_d: "Watch the free draft first. Approve it, then upgrade only the shots you love.",
   step5_t: "Saved", step5_d: "Everything lands in your Library with its Recipe — ready to send.",
   copied_ok: "Copied ✓",
   t25_make_ideas: "Make ideas",
-  t25_vars_need: "Write your idea first — then EZ makes the two options.",
+  t25_vars_need: "Write your idea first — then Rod makes the two options.",
   t25_var_hook: "The Hook Cut",
   t25_var_hook_p: "{x} — told backwards from its most shocking moment, so the first 3 seconds grab and never let go.",
   t25_var_heart: "The Heart Cut",
   t25_var_heart_p: "{x} — told through the feeling underneath: one person, one change, and an ending that stays with you.",
   t25_own: "Use my own",
-  t25_own_d: "Build exactly what I wrote — no EZ angle.",
+  t25_own_d: "Build exactly what I wrote — no Rod angle.",
   t25_choose: "Choose", t25_chosen: "Chosen",
-  t25_vai: "Vai, EZ",
-  t25_vai_d: "Take EZ's pick and build the script now",
+  t25_vai: "Vai, Rod",
+  t25_vai_d: "Take Rod's pick and build the script now",
   t25_copy_script: "Copy full script",
   t25_listen: "Listen — table read",
   t25_autosaved: "Autosaved",
@@ -9231,7 +9231,7 @@ en: {
   t25_ai_ideas: "AI ideas", t25_opt: "Option",
   t25_continue_preview: "Continue — Preview",
   t25_warn_unapproved: "{n} scene(s) not approved yet — you can still produce.",
-  t25_char_opts: "EZ options",
+  t25_char_opts: "Rod options",
   t25_preview_t: "Step 4 — Preview",
   t25_draft_card: "PLAN 1 — Free Draft",
   t25_draft_d: "The first preview is always the free draft — $0 — even on a paid project. Approve the content first; pay only to upgrade shots you love.",
@@ -9266,23 +9266,23 @@ en: {
 },
 es: {
   road_idea: "Idea", road_scenes: "Escenas", road_preview: "Previa", road_saved: "Guardado",
-  step1_t: "Idea", step1_d: "Escribe o dicta la idea. EZ ofrece dos ángulos — o usa la tuya.",
+  step1_t: "Idea", step1_d: "Escribe o dicta la idea. Rod ofrece dos ángulos — o usa la tuya.",
   step2_t: "Guion", step2_d: "El guion segundo a segundo, toma por toma. Edita cualquier línea; se guarda solo.",
   step3_t: "Escenas", step3_d: "Una foto por toma — ya aprobada. Cambia solo lo que no te guste.",
   step4_t: "Previa", step4_d: "Mira primero el borrador gratis. Apruébalo y mejora solo las tomas que amas.",
   step5_t: "Guardado", step5_d: "Todo llega a tu Biblioteca con su Receta — listo para enviar.",
   copied_ok: "Copiado ✓",
   t25_make_ideas: "Crear ideas",
-  t25_vars_need: "Escribe tu idea primero — luego EZ crea las dos opciones.",
+  t25_vars_need: "Escribe tu idea primero — luego Rod crea las dos opciones.",
   t25_var_hook: "El corte gancho",
   t25_var_hook_p: "{x} — contado al revés desde su momento más fuerte, para que los primeros 3 segundos atrapen y no suelten.",
   t25_var_heart: "El corte corazón",
   t25_var_heart_p: "{x} — contado desde el sentimiento: una persona, un cambio, y un final que se queda contigo.",
   t25_own: "Usar la mía",
-  t25_own_d: "Construir exactamente lo que escribí — sin ángulo de EZ.",
+  t25_own_d: "Construir exactamente lo que escribí — sin ángulo de Rod.",
   t25_choose: "Elegir", t25_chosen: "Elegida",
-  t25_vai: "Vamos, EZ",
-  t25_vai_d: "Toma la elección de EZ y crea el guion ahora",
+  t25_vai: "Vamos, Rod",
+  t25_vai_d: "Toma la elección de Rod y crea el guion ahora",
   t25_copy_script: "Copiar guion completo",
   t25_listen: "Escuchar — lectura",
   t25_autosaved: "Autoguardado",
@@ -9302,7 +9302,7 @@ es: {
   t25_ai_ideas: "Ideas de IA", t25_opt: "Opción",
   t25_continue_preview: "Continuar — Previa",
   t25_warn_unapproved: "{n} escena(s) aún no aprobada(s) — igual puedes producir.",
-  t25_char_opts: "Opciones de EZ",
+  t25_char_opts: "Opciones de Rod",
   t25_preview_t: "Paso 4 — Previa",
   t25_draft_card: "PLAN 1 — Borrador gratis",
   t25_draft_d: "La primera previa siempre es el borrador gratis — $0 — incluso en un proyecto pago. Aprueba el contenido primero; paga solo para mejorar las tomas que amas.",
@@ -9337,23 +9337,23 @@ es: {
 },
 pt: {
   road_idea: "Ideia", road_scenes: "Cenas", road_preview: "Prévia", road_saved: "Salvo",
-  step1_t: "Ideia", step1_d: "Digite ou dite a ideia. O EZ oferece dois ângulos — ou use a sua.",
+  step1_t: "Ideia", step1_d: "Digite ou dite a ideia. O Rod oferece dois ângulos — ou use a sua.",
   step2_t: "Roteiro", step2_d: "O roteiro segundo a segundo, tomada por tomada. Edite qualquer linha; salva sozinho.",
   step3_t: "Cenas", step3_d: "Uma foto por tomada — já aprovada. Mude só o que não gostar.",
   step4_t: "Prévia", step4_d: "Veja primeiro o rascunho grátis. Aprove e melhore só as tomadas que amar.",
   step5_t: "Salvo", step5_d: "Tudo vai pra sua Biblioteca com a Receita — pronto pra enviar.",
   copied_ok: "Copiado ✓",
   t25_make_ideas: "Criar ideias",
-  t25_vars_need: "Escreva sua ideia primeiro — depois o EZ cria as duas opções.",
+  t25_vars_need: "Escreva sua ideia primeiro — depois o Rod cria as duas opções.",
   t25_var_hook: "O corte gancho",
   t25_var_hook_p: "{x} — contado de trás pra frente a partir do momento mais forte, pros primeiros 3 segundos prenderem e não soltarem.",
   t25_var_heart: "O corte coração",
   t25_var_heart_p: "{x} — contado pelo sentimento: uma pessoa, uma mudança, e um final que fica com você.",
   t25_own: "Usar a minha",
-  t25_own_d: "Construir exatamente o que eu escrevi — sem ângulo do EZ.",
+  t25_own_d: "Construir exatamente o que eu escrevi — sem ângulo do Rod.",
   t25_choose: "Escolher", t25_chosen: "Escolhida",
-  t25_vai: "Vai, EZ",
-  t25_vai_d: "Pega a escolha do EZ e cria o roteiro agora",
+  t25_vai: "Vai, Rod",
+  t25_vai_d: "Pega a escolha do Rod e cria o roteiro agora",
   t25_copy_script: "Copiar roteiro completo",
   t25_listen: "Ouvir — leitura",
   t25_autosaved: "Salvo automático",
@@ -9373,7 +9373,7 @@ pt: {
   t25_ai_ideas: "Ideias da IA", t25_opt: "Opção",
   t25_continue_preview: "Continuar — Prévia",
   t25_warn_unapproved: "{n} cena(s) ainda não aprovada(s) — você pode produzir mesmo assim.",
-  t25_char_opts: "Opções do EZ",
+  t25_char_opts: "Opções do Rod",
   t25_preview_t: "Passo 4 — Prévia",
   t25_draft_card: "PLANO 1 — Rascunho grátis",
   t25_draft_d: "A primeira prévia é sempre o rascunho grátis — $0 — mesmo num projeto pago. Aprove o conteúdo primeiro; pague só pra melhorar as tomadas que você amar.",
@@ -10124,7 +10124,7 @@ en: {
   t25b_version: "Draft V{v}",
   t25b_save_draft: "Save draft", t25b_draft_saved: "Draft saved — V{v}", t25b_save_first: "Save the draft first",
   t25b_pdf: "Make PDF — board",
-  t25b_change_ph: "Tell EZ a change… e.g. change shot 2",
+  t25b_change_ph: "Tell Rod a change… e.g. change shot 2",
   t25b_unknown: "That change I don't know how to do here yet — try 'change shot 2'.",
   t25b_noshot: "Which shot? Say the number — e.g. 'change shot 2'.",
   t25b_reply_reroll: "Shot {n}: new image. Now V{v}.",
@@ -10148,7 +10148,7 @@ es: {
   t25b_version: "Borrador V{v}",
   t25b_save_draft: "Guardar borrador", t25b_draft_saved: "Borrador guardado — V{v}", t25b_save_first: "Guarda el borrador primero",
   t25b_pdf: "Crear PDF — tablero",
-  t25b_change_ph: "Pide un cambio a EZ… ej. cambia la toma 2",
+  t25b_change_ph: "Pide un cambio a Rod… ej. cambia la toma 2",
   t25b_unknown: "Ese cambio aún no sé hacerlo aquí — prueba 'cambia la toma 2'.",
   t25b_noshot: "¿Qué toma? Di el número — ej. 'cambia la toma 2'.",
   t25b_reply_reroll: "Toma {n}: imagen nueva. Ahora V{v}.",
@@ -10172,7 +10172,7 @@ pt: {
   t25b_version: "Rascunho V{v}",
   t25b_save_draft: "Salvar rascunho", t25b_draft_saved: "Rascunho salvo — V{v}", t25b_save_first: "Salva o rascunho primeiro",
   t25b_pdf: "Gerar PDF — quadro",
-  t25b_change_ph: "Peça uma mudança pro EZ… ex. troca a cena 2",
+  t25b_change_ph: "Peça uma mudança pro Rod… ex. troca a cena 2",
   t25b_unknown: "Essa mudança eu ainda não sei fazer aqui — tenta 'troca a cena 2'.",
   t25b_noshot: "Qual cena? Fala o número — ex. 'troca a cena 2'.",
   t25b_reply_reroll: "Cena {n}: imagem nova. Agora V{v}.",
@@ -10504,14 +10504,14 @@ function boardSend(root) {
   if (res.ok) {
     refreshDraftUI();
     const fresh = section ? section.querySelector("[data-board-reply]") : replyHere;
-    if (fresh) fresh.textContent = "EZ: " + res.reply;
+    if (fresh) fresh.textContent = "Rod: " + res.reply;
   } else if (replyHere) {
-    replyHere.textContent = "EZ: " + res.reply;
+    replyHere.textContent = "Rod: " + res.reply;
   }
 }
 function boardMic(btn, input, replyEl) {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { if (replyEl) replyEl.textContent = "EZ: " + t("t38_ear_type"); return; }
+  if (!SR) { if (replyEl) replyEl.textContent = "Rod: " + t("t38_ear_type"); return; }
   try {
     const rec = new SR();
     rec.lang = LISTEN_LANG[LANG] || "en-US";
@@ -10529,10 +10529,10 @@ function boardMic(btn, input, replyEl) {
     rec.onerror = (ev) => {
       btn.classList.remove("listening");
       /* theater38: a refused ear SAYS so — never a silent dead mic */
-      if (ev && (ev.error === "not-allowed" || ev.error === "service-not-allowed") && replyEl) replyEl.textContent = "EZ: " + t("t38_ear_type");
+      if (ev && (ev.error === "not-allowed" || ev.error === "service-not-allowed") && replyEl) replyEl.textContent = "Rod: " + t("t38_ear_type");
     };
     rec.start();
-  } catch { if (replyEl) replyEl.textContent = "EZ: " + t("t38_ear_type"); }
+  } catch { if (replyEl) replyEl.textContent = "Rod: " + t("t38_ear_type"); }
 }
 
 /* ----- Board export: Make PDF (the existing PDF machinery) ----- */
@@ -11387,39 +11387,39 @@ applyLang();
 
 const I18N_BRAIN = {
 en: {
-  brain_title: "EZ's full brain",
-  brain_d: "Sign in with your EZBot account and EZ stops guessing from a phrase list — he thinks with the real brain (DeepSeek drafts, Claude directs), remembers the conversation, and can edit any shot you name. Your keys never leave the server vault.",
+  brain_title: "Rod's full brain",
+  brain_d: "Sign in with your EZBot account and Rod stops guessing from a phrase list — he thinks with the real brain (DeepSeek drafts, Claude directs), remembers the conversation, and can edit any shot you name. Your keys never leave the server vault.",
   brain_email_ph: "Email", brain_pass_ph: "Password",
   brain_signin: "Sign in", brain_signout: "Sign out",
-  brain_on: "Full brain AWAKE — signed in as {email}. Talk to EZ in the draft board's change bar.",
-  brain_hint: "Sign in to wake my full brain — Settings → EZ's full brain. Until then I answer with my local ears.",
-  brain_thinking: "EZ is thinking…",
+  brain_on: "Full brain AWAKE — signed in as {email}. Talk to Rod in the draft board's change bar.",
+  brain_hint: "Sign in to wake my full brain — Settings → Rod's full brain. Until then I answer with my local ears.",
+  brain_thinking: "Rod is thinking…",
   brain_err: "My brain didn't answer ({e}). Nothing was changed.",
   brain_session_over: "Session expired — signed out. That change used my local ears instead.",
   brain_signing: "Signing in…", brain_bad: "Sign-in failed: {e}",
   brain_cost: "brain ${c}",
 },
 es: {
-  brain_title: "El cerebro completo de EZ",
-  brain_d: "Inicia sesión con tu cuenta de EZBot y EZ deja de adivinar con una lista de frases: piensa con el cerebro real (DeepSeek redacta, Claude dirige), recuerda la conversación y puede editar cualquier toma que nombres. Tus claves nunca salen del cofre del servidor.",
+  brain_title: "El cerebro completo de Rod",
+  brain_d: "Inicia sesión con tu cuenta de EZBot y Rod deja de adivinar con una lista de frases: piensa con el cerebro real (DeepSeek redacta, Claude dirige), recuerda la conversación y puede editar cualquier toma que nombres. Tus claves nunca salen del cofre del servidor.",
   brain_email_ph: "Correo", brain_pass_ph: "Contraseña",
   brain_signin: "Iniciar sesión", brain_signout: "Cerrar sesión",
-  brain_on: "Cerebro completo DESPIERTO — sesión de {email}. Habla con EZ en la barra de cambios del tablero.",
-  brain_hint: "Inicia sesión para despertar mi cerebro completo — Ajustes → El cerebro completo de EZ. Hasta entonces respondo con mis oídos locales.",
-  brain_thinking: "EZ está pensando…",
+  brain_on: "Cerebro completo DESPIERTO — sesión de {email}. Habla con Rod en la barra de cambios del tablero.",
+  brain_hint: "Inicia sesión para despertar mi cerebro completo — Ajustes → El cerebro completo de Rod. Hasta entonces respondo con mis oídos locales.",
+  brain_thinking: "Rod está pensando…",
   brain_err: "Mi cerebro no respondió ({e}). No se cambió nada.",
   brain_session_over: "Sesión vencida — cerrada. Ese cambio usó mis oídos locales.",
   brain_signing: "Iniciando sesión…", brain_bad: "Inicio fallido: {e}",
   brain_cost: "cerebro ${c}",
 },
 pt: {
-  brain_title: "O cérebro completo do EZ",
-  brain_d: "Entre com sua conta EZBot e o EZ para de adivinhar com uma lista de frases — ele pensa com o cérebro de verdade (DeepSeek rascunha, Claude dirige), lembra da conversa e edita qualquer cena que você nomear. Suas chaves nunca saem do cofre do servidor.",
+  brain_title: "O cérebro completo do Rod",
+  brain_d: "Entre com sua conta EZBot e o Rod para de adivinhar com uma lista de frases — ele pensa com o cérebro de verdade (DeepSeek rascunha, Claude dirige), lembra da conversa e edita qualquer cena que você nomear. Suas chaves nunca saem do cofre do servidor.",
   brain_email_ph: "E-mail", brain_pass_ph: "Senha",
   brain_signin: "Entrar", brain_signout: "Sair",
-  brain_on: "Cérebro completo ACORDADO — você entrou como {email}. Fale com o EZ na barra de mudanças do quadro.",
-  brain_hint: "Entre para acordar meu cérebro completo — Ajustes → O cérebro completo do EZ. Até lá eu respondo com meus ouvidos locais.",
-  brain_thinking: "EZ está pensando…",
+  brain_on: "Cérebro completo ACORDADO — você entrou como {email}. Fale com o Rod na barra de mudanças do quadro.",
+  brain_hint: "Entre para acordar meu cérebro completo — Ajustes → O cérebro completo do Rod. Até lá eu respondo com meus ouvidos locais.",
+  brain_thinking: "Rod está pensando…",
   brain_err: "Meu cérebro não respondeu ({e}). Nada foi mudado.",
   brain_session_over: "Sessão expirada — você saiu. Essa mudança usou meus ouvidos locais.",
   brain_signing: "Entrando…", brain_bad: "Falha ao entrar: {e}",
@@ -11554,7 +11554,7 @@ function boardApplyBrainActions(actions) {
 async function boardSendBrain(root, text) {
   const section = root.closest("section");
   const replyHere = root.querySelector("[data-board-reply]");
-  if (replyHere) replyHere.textContent = "EZ: " + t("brain_thinking");
+  if (replyHere) replyHere.textContent = "Rod: " + t("brain_thinking");
   brainHistory.push({ role: "user", content: text });
   while (brainHistory.length > 12) brainHistory.shift();
   const s = sbSession();
@@ -11581,9 +11581,9 @@ async function boardSendBrain(root, text) {
         if (r2.ok) {
           refreshDraftUI();
           const fresh = section ? section.querySelector("[data-board-reply]") : replyHere;
-          if (fresh) fresh.textContent = "EZ: " + note + " " + r2.reply;
+          if (fresh) fresh.textContent = "Rod: " + note + " " + r2.reply;
         } else if (replyHere) {
-          replyHere.textContent = "EZ: " + note;
+          replyHere.textContent = "Rod: " + note;
         }
         return;
       }
@@ -11595,13 +11595,13 @@ async function boardSendBrain(root, text) {
     if (applied > 0) refreshDraftUI();
     const fresh = section ? section.querySelector("[data-board-reply]") : replyHere;
     const costNote = data.cost_usd ? " · " + t("brain_cost").replace("{c}", Number(data.cost_usd).toFixed(3)) : "";
-    if (fresh) fresh.textContent = "EZ: " + reply + costNote;
+    if (fresh) fresh.textContent = "Rod: " + reply + costNote;
     if (typeof ez !== "undefined" && ez.awake && typeof ezSpeak === "function" && reply) {
       try { ezSpeak(reply); } catch { /* voice is a bonus, never a blocker */ }
     }
   } catch (e) {
     brainHistory.pop();
-    if (replyHere) replyHere.textContent = "EZ: " + t("brain_err").replace("{e}", String((e && e.message) || e));
+    if (replyHere) replyHere.textContent = "Rod: " + t("brain_err").replace("{e}", String((e && e.message) || e));
   }
 }
 
@@ -11634,17 +11634,17 @@ const I18N_T29 = {
 en: {
   t29_door_t: "VIDEO FROM A PHOTO", t29_door_d: "Start from one photo you already have",
   t29_title: "Video from a photo",
-  t29_sub: "Your photos become a movie. EZ reads the album, writes the story, and walks the same 5 steps — FREE first.",
+  t29_sub: "Your photos become a movie. Rod reads the album, writes the story, and walks the same 5 steps — FREE first.",
   t29_pick_t: "Build your scene album",
   t29_example: "Use the example", t29_example_d: "The salon album — 3 photos, ready to go",
   t29_upload: "Upload my photos", t29_lib: "Pick from Library", t29_add_more: "Add more photos",
   t29_remove: "Remove",
   t29_role_opening: "Opening frame", t29_role_character: "Character reference", t29_role_place: "The place", t29_role_detail: "Detail / wardrobe", t29_role_mood: "Mood",
   t29_scen_t: "What is in these photos?",
-  t29_scen_d: "EZ writes the prompt from your album — tap to edit",
+  t29_scen_d: "Rod writes the prompt from your album — tap to edit",
   t29_scen_album: "An elegant beauty salon — the stylist, the client, the place. Warm mirror bulbs, marble and chrome, soft window light.",
   t29_scen_example: "An elegant beauty salon. A stylist finishes a seated client's glossy dark hair. Round mirror with warm bulbs, marble and chrome, soft window light.",
-  t29_scen_upload: "EZ will read your photos when the brain is wired — or describe them here in your words.",
+  t29_scen_upload: "Rod will read your photos when the brain is wired — or describe them here in your words.",
   t29_enh_t: "Enhance the photos?",
   t29_enh_d: "A cleaner, brighter pass — your photos, polished. Nothing is replaced, nobody new appears.",
   t29_enh_all: "Applies to all {n} photos in the album.",
@@ -11652,7 +11652,7 @@ en: {
   t29_use_enh: "Use enhanced", t29_keep_orig: "Keep original", t29_skip: "Skip",
   t29_enh_on: "Enhanced version locked in.", t29_orig_on: "Originals kept — no filter on them.",
   t29_prompt_t: "Your prompt",
-  t29_prompt_d: "Write it in your words — or let EZ create it from your photos, the smart way.",
+  t29_prompt_d: "Write it in your words — or let Rod create it from your photos, the smart way.",
   t29_machine: "Machine prompt (English)", t29_made: "Made from your words + your photos",
   t29_use_prompt: "Use my prompt", t29_make_prompt: "Create the prompt for me",
   t29_prompt_locked: "Your prompt is locked in — the movie is built from it.",
@@ -11686,17 +11686,17 @@ en: {
 es: {
   t29_door_t: "VIDEO DESDE UNA FOTO", t29_door_d: "Empieza con una foto que ya tienes",
   t29_title: "Video desde una foto",
-  t29_sub: "Tus fotos se convierten en película. EZ lee el álbum, escribe la historia y camina los mismos 5 pasos — GRATIS primero.",
+  t29_sub: "Tus fotos se convierten en película. Rod lee el álbum, escribe la historia y camina los mismos 5 pasos — GRATIS primero.",
   t29_pick_t: "Arma tu álbum de escenas",
   t29_example: "Usa el ejemplo", t29_example_d: "El álbum del salón — 3 fotos, listo para usar",
   t29_upload: "Subir mis fotos", t29_lib: "Elegir de la Biblioteca", t29_add_more: "Agregar más fotos",
   t29_remove: "Quitar",
   t29_role_opening: "Cuadro inicial", t29_role_character: "Referencia de personaje", t29_role_place: "El lugar", t29_role_detail: "Detalle / vestuario", t29_role_mood: "Ambiente",
   t29_scen_t: "¿Qué hay en estas fotos?",
-  t29_scen_d: "EZ escribe el prompt desde tu álbum — toca para editar",
+  t29_scen_d: "Rod escribe el prompt desde tu álbum — toca para editar",
   t29_scen_album: "Un elegante salón de belleza — la estilista, la clienta, el lugar. Bombillas cálidas en el espejo, mármol y cromo, luz suave de ventana.",
   t29_scen_example: "Un elegante salón de belleza. Una estilista termina el cabello oscuro y brillante de una clienta sentada. Espejo redondo con bombillas cálidas, mármol y cromo, luz suave de ventana.",
-  t29_scen_upload: "EZ leerá tus fotos cuando el cerebro esté conectado — o descríbelas aquí con tus palabras.",
+  t29_scen_upload: "Rod leerá tus fotos cuando el cerebro esté conectado — o descríbelas aquí con tus palabras.",
   t29_enh_t: "¿Mejorar las fotos?",
   t29_enh_d: "Un pase más limpio y luminoso — tus fotos, pulidas. Nada se reemplaza, nadie nuevo aparece.",
   t29_enh_all: "Se aplica a las {n} fotos del álbum.",
@@ -11704,7 +11704,7 @@ es: {
   t29_use_enh: "Usar la mejorada", t29_keep_orig: "Quedarme con la original", t29_skip: "Saltar",
   t29_enh_on: "Versión mejorada fijada.", t29_orig_on: "Originales conservadas — sin filtro.",
   t29_prompt_t: "Tu prompt",
-  t29_prompt_d: "Escríbelo con tus palabras — o deja que EZ lo cree desde tus fotos, de la forma inteligente.",
+  t29_prompt_d: "Escríbelo con tus palabras — o deja que Rod lo cree desde tus fotos, de la forma inteligente.",
   t29_machine: "Prompt de máquina (inglés)", t29_made: "Hecho de tus palabras + tus fotos",
   t29_use_prompt: "Usar mi prompt", t29_make_prompt: "Crea el prompt por mí",
   t29_prompt_locked: "Tu prompt quedó fijado — la película se construye desde él.",
@@ -11738,17 +11738,17 @@ es: {
 pt: {
   t29_door_t: "VÍDEO DE UMA FOTO", t29_door_d: "Comece de uma foto que você já tem",
   t29_title: "Vídeo de uma foto",
-  t29_sub: "Suas fotos viram filme. O EZ lê o álbum, escreve a história e caminha os mesmos 5 passos — GRÁTIS primeiro.",
+  t29_sub: "Suas fotos viram filme. O Rod lê o álbum, escreve a história e caminha os mesmos 5 passos — GRÁTIS primeiro.",
   t29_pick_t: "Monte seu álbum de cenas",
   t29_example: "Usar o exemplo", t29_example_d: "O álbum do salão — 3 fotos, pronto pra usar",
   t29_upload: "Enviar minhas fotos", t29_lib: "Escolher da Biblioteca", t29_add_more: "Adicionar mais fotos",
   t29_remove: "Remover",
   t29_role_opening: "Quadro inicial", t29_role_character: "Referência de personagem", t29_role_place: "O lugar", t29_role_detail: "Detalhe / figurino", t29_role_mood: "Clima",
   t29_scen_t: "O que tem nestas fotos?",
-  t29_scen_d: "O EZ escreve o prompt do seu álbum — toque pra editar",
+  t29_scen_d: "O Rod escreve o prompt do seu álbum — toque pra editar",
   t29_scen_album: "Um elegante salão de beleza — a cabeleireira, a cliente, o lugar. Lâmpadas quentes no espelho, mármore e cromo, luz suave da janela.",
   t29_scen_example: "Um elegante salão de beleza. Uma cabeleireira finaliza o cabelo escuro e brilhante de uma cliente sentada. Espelho redondo com lâmpadas quentes, mármore e cromo, luz suave da janela.",
-  t29_scen_upload: "O EZ vai ler suas fotos quando o cérebro estiver ligado — ou descreva aqui com suas palavras.",
+  t29_scen_upload: "O Rod vai ler suas fotos quando o cérebro estiver ligado — ou descreva aqui com suas palavras.",
   t29_enh_t: "Melhorar as fotos?",
   t29_enh_d: "Um passe mais limpo e claro — suas fotos, polidas. Nada é trocado, ninguém novo aparece.",
   t29_enh_all: "Vale pras {n} fotos do álbum.",
@@ -11756,7 +11756,7 @@ pt: {
   t29_use_enh: "Usar a melhorada", t29_keep_orig: "Ficar com a original", t29_skip: "Pular",
   t29_enh_on: "Versão melhorada travada.", t29_orig_on: "Originais mantidas — sem filtro.",
   t29_prompt_t: "Seu prompt",
-  t29_prompt_d: "Escreva com suas palavras — ou deixe o EZ criar a partir das suas fotos, do jeito inteligente.",
+  t29_prompt_d: "Escreva com suas palavras — ou deixe o Rod criar a partir das suas fotos, do jeito inteligente.",
   t29_machine: "Prompt de máquina (inglês)", t29_made: "Feito das suas palavras + suas fotos",
   t29_use_prompt: "Usar meu prompt", t29_make_prompt: "Cria o prompt pra mim",
   t29_prompt_locked: "Seu prompt ficou travado — o filme é construído a partir dele.",
@@ -11872,7 +11872,7 @@ function pvHandleUpload(files) {
 }
 function pvMic(btn, input, statusEl) {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { if (statusEl) statusEl.textContent = "EZ: " + t("t38_ear_type"); return; }
+  if (!SR) { if (statusEl) statusEl.textContent = "Rod: " + t("t38_ear_type"); return; }
   try {
     const rec = new SR();
     rec.lang = LISTEN_LANG[LANG] || "en-US";
@@ -11892,10 +11892,10 @@ function pvMic(btn, input, statusEl) {
     rec.onend = () => btn.classList.remove("listening");
     rec.onerror = (ev) => {
       btn.classList.remove("listening");
-      if (ev && (ev.error === "not-allowed" || ev.error === "service-not-allowed") && statusEl) statusEl.textContent = "EZ: " + t("t38_ear_type");
+      if (ev && (ev.error === "not-allowed" || ev.error === "service-not-allowed") && statusEl) statusEl.textContent = "Rod: " + t("t38_ear_type");
     };
     rec.start();
-  } catch { if (statusEl) statusEl.textContent = "EZ: " + t("t38_ear_type"); }
+  } catch { if (statusEl) statusEl.textContent = "Rod: " + t("t38_ear_type"); }
 }
 function pvSourcesHTML() {
   const lib = libraryItems().filter(r => r.kind === "image" && r.thumb);
@@ -12735,7 +12735,7 @@ en: {
   t31_topup_note: "Approve records your top-up here and updates the balance you see. The charge itself happens on their secure page — this app never touches your card.",
   t31_topup_done: "Recorded — your balance above now includes it.",
   t31_you_set: "Includes your approved top-up of {x} · {d} — you set this",
-  ez_voice_note: "EZ greets you with your cloned voice file. If the file can't play, a male device voice says it — never a woman's voice, never silent while a male voice exists.",
+  ez_voice_note: "Rod greets you with your cloned voice file. If the file can't play, a male device voice says it — never a woman's voice, never silent while a male voice exists.",
 },
 es: {
   t31_back: "Atrás", t31_create: "Crear",
@@ -12768,7 +12768,7 @@ es: {
   t31_topup_note: "Aprobar registra tu recarga aquí y actualiza el saldo que ves. El cobro ocurre en su página segura — esta app nunca toca tu tarjeta.",
   t31_topup_done: "Registrado — tu saldo ya lo incluye.",
   t31_you_set: "Incluye tu recarga aprobada de {x} · {d} — tú lo fijaste",
-  ez_voice_note: "EZ te saluda con tu archivo de voz clonada. Si el archivo no suena, lo dice una voz masculina del teléfono — nunca una voz de mujer, nunca silencio mientras exista una voz masculina.",
+  ez_voice_note: "Rod te saluda con tu archivo de voz clonada. Si el archivo no suena, lo dice una voz masculina del teléfono — nunca una voz de mujer, nunca silencio mientras exista una voz masculina.",
 },
 pt: {
   t31_back: "Voltar", t31_create: "Criar",
@@ -12801,7 +12801,7 @@ pt: {
   t31_topup_note: "Aprovar registra sua recarga aqui e atualiza o saldo que você vê. A cobrança acontece na página segura deles — este app nunca toca no seu cartão.",
   t31_topup_done: "Registrado — seu saldo já inclui o valor.",
   t31_you_set: "Inclui sua recarga aprovada de {x} · {d} — você definiu",
-  ez_voice_note: "O EZ te cumprimenta com seu arquivo de voz clonada. Se o arquivo não tocar, uma voz masculina do telefone diz — nunca uma voz de mulher, nunca silêncio enquanto houver uma voz masculina.",
+  ez_voice_note: "O Rod te cumprimenta com seu arquivo de voz clonada. Se o arquivo não tocar, uma voz masculina do telefone diz — nunca uma voz de mulher, nunca silêncio enquanto houver uma voz masculina.",
 },
 };
 for (const L of Object.keys(I18N_T31)) { if (I18N[L]) Object.assign(I18N[L], I18N_T31[L]); }
@@ -14516,7 +14516,7 @@ boardSendBrain = async function (root, text) {
   if ((act && act !== "stop") || (act === "stop" && ez.action)) {
     if (act === "stop") ezStopAction(); else ezPlayAction(act);
     const replyHere = root ? root.querySelector("[data-board-reply]") : null;
-    if (replyHere) replyHere.textContent = "EZ: " + t(act === "stop" ? "ezact_reply_stop" : "ezact_reply_" + act);
+    if (replyHere) replyHere.textContent = "Rod: " + t(act === "stop" ? "ezact_reply_stop" : "ezact_reply_" + act);
     return;
   }
   return _boardSendBrainT32A(root, text);
@@ -14582,35 +14582,35 @@ let ezT32SpeechWarmed = false;
 const I18N_T34 = {
 en: {
   t34_translate: "Translate",
-  t34_hint: "By EZ's brain — sign-in needed.",
-  t34_signin: "Sign in (Settings → EZ's full brain) and I'll translate it here — no asking anyone.",
+  t34_hint: "By Rod's brain — sign-in needed.",
+  t34_signin: "Sign in (Settings → Rod's full brain) and I'll translate it here — no asking anyone.",
   t34_working: "Translating…",
-  t34_error: "EZ couldn't translate that just now — nothing was changed.",
-  t34_via: "via EZ's brain",
+  t34_error: "Rod couldn't translate that just now — nothing was changed.",
+  t34_via: "via Rod's brain",
   t34_whole: "Translate whole script",
-  t34_lines_fail: "EZ's reply didn't come back line by line — nothing was changed.",
+  t34_lines_fail: "Rod's reply didn't come back line by line — nothing was changed.",
   t34_note: "Translate buttons work on your own words — scripts, prompts and drafts. The app's own labels already speak EN / ES / PT.",
 },
 es: {
   t34_translate: "Traducir",
-  t34_hint: "Con el cerebro de EZ — hay que iniciar sesión.",
-  t34_signin: "Inicia sesión (Ajustes → El cerebro completo de EZ) y lo traduzco aquí — sin preguntarle a nadie.",
+  t34_hint: "Con el cerebro de Rod — hay que iniciar sesión.",
+  t34_signin: "Inicia sesión (Ajustes → El cerebro completo de Rod) y lo traduzco aquí — sin preguntarle a nadie.",
   t34_working: "Traduciendo…",
-  t34_error: "EZ no pudo traducir eso ahora — no se cambió nada.",
-  t34_via: "con el cerebro de EZ",
+  t34_error: "Rod no pudo traducir eso ahora — no se cambió nada.",
+  t34_via: "con el cerebro de Rod",
   t34_whole: "Traducir todo el guion",
-  t34_lines_fail: "La respuesta de EZ no volvió línea por línea — no se cambió nada.",
+  t34_lines_fail: "La respuesta de Rod no volvió línea por línea — no se cambió nada.",
   t34_note: "Los botones de traducir funcionan con tus propias palabras: guiones, prompts y borradores. Las etiquetas de la app ya hablan EN / ES / PT.",
 },
 pt: {
   t34_translate: "Traduzir",
-  t34_hint: "Pelo cérebro do EZ — precisa entrar.",
-  t34_signin: "Entre (Ajustes → O cérebro completo do EZ) e eu traduzo aqui — sem perguntar a ninguém.",
+  t34_hint: "Pelo cérebro do Rod — precisa entrar.",
+  t34_signin: "Entre (Ajustes → O cérebro completo do Rod) e eu traduzo aqui — sem perguntar a ninguém.",
   t34_working: "Traduzindo…",
-  t34_error: "O EZ não conseguiu traduzir isso agora — nada foi mudado.",
-  t34_via: "pelo cérebro do EZ",
+  t34_error: "O Rod não conseguiu traduzir isso agora — nada foi mudado.",
+  t34_via: "pelo cérebro do Rod",
   t34_whole: "Traduzir o roteiro inteiro",
-  t34_lines_fail: "A resposta do EZ não voltou linha por linha — nada foi mudado.",
+  t34_lines_fail: "A resposta do Rod não voltou linha por linha — nada foi mudado.",
   t34_note: "Os botões de traduzir funcionam nas suas próprias palavras: roteiros, prompts e rascunhos. Os textos da app já falam EN / ES / PT.",
 },
 };
@@ -15000,15 +15000,15 @@ renderLibrary = function () { _t34RenderLibrary(); trLibraryPass(); };
 
 const I18N_CMD = {
   en: {
-    cmd_card_t: "COMMAND", cmd_card_d: "Tap, tell EZ what to do",
-    cmd_title: "Command EZ", cmd_sub: "Speak or type any command — EZ runs everything this app can do.",
+    cmd_card_t: "COMMAND", cmd_card_d: "Tap, tell Rod what to do",
+    cmd_title: "Command Rod", cmd_sub: "Speak or type any command — Rod runs everything this app can do.",
     cmd_invite: "Tell me what to do.",
     cmd_tap_mic: "Tap the mic and speak", cmd_listening: "Listening… speak now",
     cmd_heard: "You said:", cmd_type_ph: "…or type the command", cmd_send: "Send",
     cmd_examples_t: "You can say", cmd_done: "Done — say another, or close.",
     cmd_nocatch: "I didn't catch that — try again, or type it below.",
     cmd_nomike: "No voice recognition in this browser — type the command below.",
-    cmd_honest: "EZ runs everything this app can do. If a command needs the movie engine, he takes you to the right screen — the film itself is made at Produce.",
+    cmd_honest: "Rod runs everything this app can do. If a command needs the movie engine, he takes you to the right screen — the film itself is made at Produce.",
     cmd_a_stop: "Stopped.",
     cmd_a_nav: "Done — I opened {x}.",
     cmd_n_library: "the Library", cmd_n_settings: "Settings", cmd_n_radar: "the Radar",
@@ -15025,19 +15025,19 @@ const I18N_CMD = {
     cmd_a_read: "Reading your script aloud…",
     cmd_a_read_none: "Nothing to read yet — open a project and I'll read its script. Every text also has its own listen button.",
     cmd_a_unknown: "I can't do that one yet. Here's what I can do — tap one, or just say it:",
-    cmd_ex1: "EZ, dance", cmd_ex2: "Make a movie about a beauty salon", cmd_ex3: "Open the library",
+    cmd_ex1: "Rod, dance", cmd_ex2: "Make a movie about a beauty salon", cmd_ex3: "Open the library",
     cmd_ex4: "Use my photo", cmd_ex5: "Translate this to Spanish", cmd_ex6: "Read my script",
   },
   es: {
-    cmd_card_t: "COMANDO", cmd_card_d: "Toca y dile a EZ qué hacer",
-    cmd_title: "Comando EZ", cmd_sub: "Habla o escribe cualquier comando — EZ hace todo lo que esta app puede hacer.",
+    cmd_card_t: "COMANDO", cmd_card_d: "Toca y dile a Rod qué hacer",
+    cmd_title: "Comando Rod", cmd_sub: "Habla o escribe cualquier comando — Rod hace todo lo que esta app puede hacer.",
     cmd_invite: "Dime qué hacer.",
     cmd_tap_mic: "Toca el micrófono y habla", cmd_listening: "Escuchando… habla ahora",
     cmd_heard: "Dijiste:", cmd_type_ph: "…o escribe el comando", cmd_send: "Enviar",
     cmd_examples_t: "Puedes decir", cmd_done: "Listo — di otro, o cierra.",
     cmd_nocatch: "No te escuché bien — inténtalo otra vez, o escríbelo abajo.",
     cmd_nomike: "Este navegador no reconoce voz — escribe el comando abajo.",
-    cmd_honest: "EZ hace todo lo que esta app puede hacer. Si un comando necesita el motor de películas, te lleva a la pantalla correcta — la película se hace en Producir.",
+    cmd_honest: "Rod hace todo lo que esta app puede hacer. Si un comando necesita el motor de películas, te lleva a la pantalla correcta — la película se hace en Producir.",
     cmd_a_stop: "Detenido.",
     cmd_a_nav: "Listo — abrí {x}.",
     cmd_n_library: "la Biblioteca", cmd_n_settings: "Ajustes", cmd_n_radar: "el Radar",
@@ -15054,19 +15054,19 @@ const I18N_CMD = {
     cmd_a_read: "Leyendo tu guión en voz alta…",
     cmd_a_read_none: "Aún no hay nada que leer — abre un proyecto y leo su guión. Cada texto también tiene su propio botón de escucha.",
     cmd_a_unknown: "Ese todavía no puedo hacerlo. Esto sí puedo — toca uno, o dilo:",
-    cmd_ex1: "EZ, baila", cmd_ex2: "Haz una película sobre un salón de belleza", cmd_ex3: "Abre la biblioteca",
+    cmd_ex1: "Rod, baila", cmd_ex2: "Haz una película sobre un salón de belleza", cmd_ex3: "Abre la biblioteca",
     cmd_ex4: "Usa mi foto", cmd_ex5: "Traduce esto al inglés", cmd_ex6: "Lee mi guión",
   },
   pt: {
-    cmd_card_t: "COMANDO", cmd_card_d: "Toque e diga ao EZ o que fazer",
-    cmd_title: "Comando EZ", cmd_sub: "Fale ou digite qualquer comando — o EZ faz tudo que este app consegue fazer.",
+    cmd_card_t: "COMANDO", cmd_card_d: "Toque e diga ao Rod o que fazer",
+    cmd_title: "Comando Rod", cmd_sub: "Fale ou digite qualquer comando — o Rod faz tudo que este app consegue fazer.",
     cmd_invite: "Me diga o que fazer.",
     cmd_tap_mic: "Toque no microfone e fale", cmd_listening: "Ouvindo… fale agora",
     cmd_heard: "Você disse:", cmd_type_ph: "…ou digite o comando", cmd_send: "Enviar",
     cmd_examples_t: "Você pode dizer", cmd_done: "Pronto — diga outro, ou feche.",
     cmd_nocatch: "Não entendi — tente de novo, ou digite abaixo.",
     cmd_nomike: "Este navegador não reconhece voz — digite o comando abaixo.",
-    cmd_honest: "O EZ faz tudo que este app consegue fazer. Se um comando precisa do motor de filmes, ele te leva à tela certa — o filme em si é feito no Produzir.",
+    cmd_honest: "O Rod faz tudo que este app consegue fazer. Se um comando precisa do motor de filmes, ele te leva à tela certa — o filme em si é feito no Produzir.",
     cmd_a_stop: "Parei.",
     cmd_a_nav: "Pronto — abri {x}.",
     cmd_n_library: "a Biblioteca", cmd_n_settings: "Ajustes", cmd_n_radar: "o Radar",
@@ -15083,7 +15083,7 @@ const I18N_CMD = {
     cmd_a_read: "Lendo seu roteiro em voz alta…",
     cmd_a_read_none: "Nada pra ler ainda — abra um projeto e eu leio o roteiro. Cada texto também tem seu próprio botão de escuta.",
     cmd_a_unknown: "Esse eu ainda não consigo. Isso eu consigo — toque em um, ou fale:",
-    cmd_ex1: "EZ, dança", cmd_ex2: "Faz um filme sobre um salão de beleza", cmd_ex3: "Abre a biblioteca",
+    cmd_ex1: "Rod, dança", cmd_ex2: "Faz um filme sobre um salão de beleza", cmd_ex3: "Abre a biblioteca",
     cmd_ex4: "Usa minha foto", cmd_ex5: "Traduz isso para o inglês", cmd_ex6: "Lê meu roteiro",
   },
 };
@@ -15555,10 +15555,10 @@ if (typeof t31OpenModules === "function") {
 
 const I18N_T33Q = {
 en: {
-  t33q_card_t: "QUICK", t33q_card_d: "Photo or one line → movie. 3 steps. EZ does the rest.",
+  t33q_card_t: "QUICK", t33q_card_d: "Photo or one line → movie. 3 steps. Rod does the rest.",
   t33q_start: "Start", t33q_card_sub: "Want it step by step? The full road is below.",
   t33q_title: "QUICK — the fast lane",
-  t33q_sub: "One photo or one line. Pick how real. EZ builds the whole movie — script, board and preview.",
+  t33q_sub: "One photo or one line. Pick how real. Rod builds the whole movie — script, board and preview.",
   t33q_step1: "Step 1 — your photo or your line",
   t33q_upload: "Upload a photo", t33q_replace: "Replace", t33q_remove: "Remove",
   t33q_or: "— or —",
@@ -15567,24 +15567,24 @@ en: {
   t33q_lean: "FREE MAX route — tuned to ~75%",
   t33q_per30: "≈ {x} for a ~30s film",
   t33q_p95: "This route can spend ≈ {x} at production — nothing charges now. You approve each shot before anything charges.",
-  t33q_boom: "BOOM — EZ builds it", t33q_need: "Add a photo or write one line first.",
-  t33q_building: "EZ is building your movie…", t33q_done_t: "Built. Your movie is ready to watch.",
+  t33q_boom: "BOOM — Rod builds it", t33q_need: "Add a photo or write one line first.",
+  t33q_building: "Rod is building your movie…", t33q_done_t: "Built. Your movie is ready to watch.",
   t33q_watch: "Watch your movie",
   t33q_stage_idea: "Idea", t33q_stage_script: "Script", t33q_stage_board: "Board", t33q_stage_preview: "Preview",
   t33q_tag_photo: "Your photo", t33q_tag_line: "Your line",
-  t33q_tag_brain: "EZ brain", t33q_tag_template: "EZ template",
+  t33q_tag_brain: "Rod brain", t33q_tag_template: "Rod template",
   t33q_script_t: "The script — second by second", t33q_board_t: "The board — every cut",
   t33q_prev_t: "Preview — first frames", t33q_prev_badge: "FREE DRAFT · PREVIS",
   t33q_col_time: "Time", t33q_col_shot: "Shot", t33q_col_line: "Line",
-  t33q_stage_note: "EZ is building your script + board, live. The film itself renders at the Preview step.",
+  t33q_stage_note: "Rod is building your script + board, live. The film itself renders at the Preview step.",
   t33q_photo_scen: "A moment from my photo, brought to life — same faces, same place, now moving.",
   t33q_back: "Back",
 },
 es: {
-  t33q_card_t: "RÁPIDO", t33q_card_d: "Foto o una línea → película. 3 pasos. EZ hace el resto.",
+  t33q_card_t: "RÁPIDO", t33q_card_d: "Foto o una línea → película. 3 pasos. Rod hace el resto.",
   t33q_start: "Empezar", t33q_card_sub: "¿Lo quieres paso a paso? El camino completo está abajo.",
   t33q_title: "RÁPIDO — la vía express",
-  t33q_sub: "Una foto o una línea. Elige qué tan real. EZ construye la película entera — guion, tablero y previa.",
+  t33q_sub: "Una foto o una línea. Elige qué tan real. Rod construye la película entera — guion, tablero y previa.",
   t33q_step1: "Paso 1 — tu foto o tu línea",
   t33q_upload: "Subir una foto", t33q_replace: "Cambiar", t33q_remove: "Quitar",
   t33q_or: "— o —",
@@ -15593,24 +15593,24 @@ es: {
   t33q_lean: "Ruta GRATIS MAX — ajustada a ~75%",
   t33q_per30: "≈ {x} por una película de ~30s",
   t33q_p95: "Esta ruta puede gastar ≈ {x} en producción — ahora no se cobra nada. Apruebas cada toma antes de que se cobre algo.",
-  t33q_boom: "BOOM — EZ lo construye", t33q_need: "Agrega una foto o escribe una línea primero.",
-  t33q_building: "EZ está construyendo tu película…", t33q_done_t: "Listo. Tu película está lista para ver.",
+  t33q_boom: "BOOM — Rod lo construye", t33q_need: "Agrega una foto o escribe una línea primero.",
+  t33q_building: "Rod está construyendo tu película…", t33q_done_t: "Listo. Tu película está lista para ver.",
   t33q_watch: "Ver tu película",
   t33q_stage_idea: "Idea", t33q_stage_script: "Guion", t33q_stage_board: "Tablero", t33q_stage_preview: "Previa",
   t33q_tag_photo: "Tu foto", t33q_tag_line: "Tu línea",
-  t33q_tag_brain: "Cerebro EZ", t33q_tag_template: "Plantilla EZ",
+  t33q_tag_brain: "Cerebro Rod", t33q_tag_template: "Plantilla Rod",
   t33q_script_t: "El guion — segundo a segundo", t33q_board_t: "El tablero — cada corte",
   t33q_prev_t: "Previa — primeros cuadros", t33q_prev_badge: "BORRADOR GRATIS · PREVIS",
   t33q_col_time: "Tiempo", t33q_col_shot: "Toma", t33q_col_line: "Línea",
-  t33q_stage_note: "EZ está construyendo tu guion + tablero, en vivo. La película en sí se renderiza en el paso Previa.",
+  t33q_stage_note: "Rod está construyendo tu guion + tablero, en vivo. La película en sí se renderiza en el paso Previa.",
   t33q_photo_scen: "Un momento de mi foto, cobrado vida — mismos rostros, mismo lugar, ahora en movimiento.",
   t33q_back: "Atrás",
 },
 pt: {
-  t33q_card_t: "RÁPIDO", t33q_card_d: "Foto ou uma linha → filme. 3 passos. O EZ faz o resto.",
+  t33q_card_t: "RÁPIDO", t33q_card_d: "Foto ou uma linha → filme. 3 passos. O Rod faz o resto.",
   t33q_start: "Começar", t33q_card_sub: "Quer passo a passo? O caminho completo está abaixo.",
   t33q_title: "RÁPIDO — a via expressa",
-  t33q_sub: "Uma foto ou uma linha. Escolha o quão real. O EZ constrói o filme inteiro — roteiro, quadro e prévia.",
+  t33q_sub: "Uma foto ou uma linha. Escolha o quão real. O Rod constrói o filme inteiro — roteiro, quadro e prévia.",
   t33q_step1: "Passo 1 — sua foto ou sua linha",
   t33q_upload: "Enviar uma foto", t33q_replace: "Trocar", t33q_remove: "Remover",
   t33q_or: "— ou —",
@@ -15619,16 +15619,16 @@ pt: {
   t33q_lean: "Rota GRÁTIS MAX — ajustada pra ~75%",
   t33q_per30: "≈ {x} por um filme de ~30s",
   t33q_p95: "Esta rota pode gastar ≈ {x} na produção — agora nada é cobrado. Você aprova cada tomada antes de qualquer cobrança.",
-  t33q_boom: "BOOM — o EZ constrói", t33q_need: "Adicione uma foto ou escreva uma linha primeiro.",
-  t33q_building: "O EZ está construindo seu filme…", t33q_done_t: "Pronto. Seu filme está pronto pra assistir.",
+  t33q_boom: "BOOM — o Rod constrói", t33q_need: "Adicione uma foto ou escreva uma linha primeiro.",
+  t33q_building: "O Rod está construindo seu filme…", t33q_done_t: "Pronto. Seu filme está pronto pra assistir.",
   t33q_watch: "Assistir seu filme",
   t33q_stage_idea: "Ideia", t33q_stage_script: "Roteiro", t33q_stage_board: "Quadro", t33q_stage_preview: "Prévia",
   t33q_tag_photo: "Sua foto", t33q_tag_line: "Sua linha",
-  t33q_tag_brain: "Cérebro EZ", t33q_tag_template: "Modelo EZ",
+  t33q_tag_brain: "Cérebro Rod", t33q_tag_template: "Modelo Rod",
   t33q_script_t: "O roteiro — segundo a segundo", t33q_board_t: "O quadro — cada corte",
   t33q_prev_t: "Prévia — primeiros quadros", t33q_prev_badge: "RASCUNHO GRÁTIS · PREVIS",
   t33q_col_time: "Tempo", t33q_col_shot: "Tomada", t33q_col_line: "Fala",
-  t33q_stage_note: "O EZ está construindo seu roteiro + quadro, ao vivo. O filme em si é renderizado no passo Prévia.",
+  t33q_stage_note: "O Rod está construindo seu roteiro + quadro, ao vivo. O filme em si é renderizado no passo Prévia.",
   t33q_photo_scen: "Um momento da minha foto, ganhando vida — mesmos rostos, mesmo lugar, agora se mexendo.",
   t33q_back: "Voltar",
 },
@@ -15825,7 +15825,7 @@ function qkRenderBuildSkeleton(body) {
   const stages = [["spark", "t33q_stage_idea"], ["edit", "t33q_stage_script"], ["film", "t33q_stage_board"], ["play", "t33q_stage_preview"]];
   body.innerHTML = `
    <div class="qk-build">
-     <img class="qk-ez" id="qk-ez" src="ez-thinking-clear.png?v=ezfix1" alt="EZ">
+     <img class="qk-ez" id="qk-ez" src="ez-thinking-clear.png?v=ezfix1" alt="Rod">
      <h2 class="qk-build-t" id="qk-build-t">${t("t33q_building")}</h2>
      <p class="meta" id="qk-build-sub"></p>
      <ol class="qk-stages">${stages.map((s, i) => `
@@ -16457,7 +16457,7 @@ en: {
   rs_mode_api: "API route — uses your DeepSeek balance",
   rs_bridge_d: "Copy the full research prompt, paste it into DeepSeek's free chat, then paste the whole answer back here. If you attached a photo or a video, attach the same file in that chat too.",
   rs_open_ds: "Open DeepSeek chat",
-  rs_thinking: "EZ is researching…",
+  rs_thinking: "Rod is researching…",
   rs_honest: "Origin checks use the link, the file data and video frames — the best identification possible, never a guess presented as fact.",
   rs_report_t: "Research report",
   rs_provider_bridge: "DeepSeek chat (FREE bridge)",
@@ -16481,7 +16481,7 @@ es: {
   rs_mode_api: "Ruta API — usa tu saldo de DeepSeek",
   rs_bridge_d: "Copia el prompt de investigación completo, pégalo en el chat gratuito de DeepSeek y pega aquí la respuesta entera. Si adjuntaste una foto o un video, adjunta el mismo archivo también en ese chat.",
   rs_open_ds: "Abrir el chat de DeepSeek",
-  rs_thinking: "EZ está investigando…",
+  rs_thinking: "Rod está investigando…",
   rs_honest: "La verificación de origen usa el enlace, los datos del archivo y los fotogramas del video — la mejor identificación posible, nunca una suposición presentada como un hecho.",
   rs_report_t: "Informe de investigación",
   rs_provider_bridge: "Chat de DeepSeek (puente GRATIS)",
@@ -16505,7 +16505,7 @@ pt: {
   rs_mode_api: "Rota API — usa seu saldo do DeepSeek",
   rs_bridge_d: "Copie o prompt de pesquisa completo, cole no chat grátis do DeepSeek e cole a resposta inteira de volta aqui. Se você anexou uma foto ou um vídeo, anexe o mesmo arquivo nesse chat também.",
   rs_open_ds: "Abrir o chat do DeepSeek",
-  rs_thinking: "EZ está pesquisando…",
+  rs_thinking: "Rod está pesquisando…",
   rs_honest: "A checagem de origem usa o link, os dados do arquivo e os quadros do vídeo — a melhor identificação possível, nunca um palpite apresentado como fato.",
   rs_report_t: "Relatório da pesquisa",
   rs_provider_bridge: "Chat do DeepSeek (ponte GRÁTIS)",
@@ -16922,18 +16922,18 @@ applyLang();
 
 try {
   Object.assign(I18N.en, {
-    t38_ear_blocked: "This browser doesn't give EZ an ear — open EZBot in Safari, or type your command here.",
-    t38_ear_type: "EZ can't hear in this browser — type it instead.",
+    t38_ear_blocked: "This browser doesn't give Rod an ear — open EZBot in Safari, or type your command here.",
+    t38_ear_type: "Rod can't hear in this browser — type it instead.",
     t38_brain_need: "Type your email and password first."
   });
   Object.assign(I18N.es, {
-    t38_ear_blocked: "Este navegador no le da oído a EZ — abre EZBot en Safari, o escribe tu comando aquí.",
-    t38_ear_type: "EZ no puede oír en este navegador — escríbelo mejor.",
+    t38_ear_blocked: "Este navegador no le da oído a Rod — abre EZBot en Safari, o escribe tu comando aquí.",
+    t38_ear_type: "Rod no puede oír en este navegador — escríbelo mejor.",
     t38_brain_need: "Escribe primero tu correo y tu contraseña."
   });
   Object.assign(I18N.pt, {
-    t38_ear_blocked: "Este navegador não dá ouvido ao EZ — abra o EZBot no Safari, ou digite seu comando aqui.",
-    t38_ear_type: "O EZ não consegue ouvir neste navegador — digite aqui.",
+    t38_ear_blocked: "Este navegador não dá ouvido ao Rod — abra o EZBot no Safari, ou digite seu comando aqui.",
+    t38_ear_type: "O Rod não consegue ouvir neste navegador — digite aqui.",
     t38_brain_need: "Digite primeiro seu e-mail e sua senha."
   });
 } catch { /* i18n merge is additive only */ }
@@ -17176,30 +17176,30 @@ try {
 const I18N_T40 = {
 en: {
   el_voices_t: "ElevenLabs Saved Voices",
-  el_voices_d: "EZ speaks with the ACTIVE voice — in English, Spanish and Portuguese. Tap another saved voice to switch EZ to it anytime; your pick is saved on this phone.",
-  el_active: "ACTIVE — EZ's voice",
-  el_use: "Use for EZ",
+  el_voices_d: "Rod speaks with the ACTIVE voice — in English, Spanish and Portuguese. Tap another saved voice to switch Rod to it anytime; your pick is saved on this phone.",
+  el_active: "ACTIVE — Rod's voice",
+  el_use: "Use for Rod",
   el_saved: "Saved",
   el_model_note: "ElevenLabs · multilingual model · all languages (EN · ES · PT)",
-  ez_voice_note: "EZ's voice: Bella (ElevenLabs) — English, Spanish and Portuguese. If the studio voice can't be reached, a male device voice speaks instead — never a woman's voice.",
+  ez_voice_note: "Rod's voice: Bella (ElevenLabs) — English, Spanish and Portuguese. If the studio voice can't be reached, a male device voice speaks instead — never a woman's voice.",
 },
 es: {
   el_voices_t: "Voces guardadas de ElevenLabs",
-  el_voices_d: "EZ habla con la voz ACTIVA — en inglés, español y portugués. Toca otra voz guardada para cambiar la voz de EZ cuando quieras; tu elección se guarda en este teléfono.",
-  el_active: "ACTIVA — la voz de EZ",
-  el_use: "Usar para EZ",
+  el_voices_d: "Rod habla con la voz ACTIVA — en inglés, español y portugués. Toca otra voz guardada para cambiar la voz de Rod cuando quieras; tu elección se guarda en este teléfono.",
+  el_active: "ACTIVA — la voz de Rod",
+  el_use: "Usar para Rod",
   el_saved: "Guardada",
   el_model_note: "ElevenLabs · modelo multilingüe · todos los idiomas (EN · ES · PT)",
-  ez_voice_note: "La voz de EZ: Bella (ElevenLabs) — inglés, español y portugués. Si la voz de estudio no responde, habla una voz masculina del teléfono — nunca una voz de mujer.",
+  ez_voice_note: "La voz de Rod: Bella (ElevenLabs) — inglés, español y portugués. Si la voz de estudio no responde, habla una voz masculina del teléfono — nunca una voz de mujer.",
 },
 pt: {
   el_voices_t: "Vozes salvas da ElevenLabs",
-  el_voices_d: "O EZ fala com a voz ATIVA — em inglês, espanhol e português. Toque em outra voz salva para trocar a voz do EZ quando quiser; sua escolha fica salva neste telefone.",
-  el_active: "ATIVA — a voz do EZ",
-  el_use: "Usar no EZ",
+  el_voices_d: "O Rod fala com a voz ATIVA — em inglês, espanhol e português. Toque em outra voz salva para trocar a voz do Rod quando quiser; sua escolha fica salva neste telefone.",
+  el_active: "ATIVA — a voz do Rod",
+  el_use: "Usar no Rod",
   el_saved: "Salva",
   el_model_note: "ElevenLabs · modelo multilíngue · todos os idiomas (EN · ES · PT)",
-  ez_voice_note: "A voz do EZ: Bella (ElevenLabs) — inglês, espanhol e português. Se a voz de estúdio não responder, fala uma voz masculina do telefone — nunca uma voz de mulher.",
+  ez_voice_note: "A voz do Rod: Bella (ElevenLabs) — inglês, espanhol e português. Se a voz de estúdio não responder, fala uma voz masculina do telefone — nunca uma voz de mulher.",
 },
 };
 for (const L of Object.keys(I18N_T40)) { if (I18N[L]) Object.assign(I18N[L], I18N_T40[L]); }
@@ -17549,7 +17549,7 @@ boardSendBrain = async function (root, text) {
     const learn = ezLearnActionIntent(text);
     if (learn) {
       const replyHere = root ? root.querySelector("[data-board-reply]") : null;
-      if (replyHere) replyHere.textContent = "EZ: " + ezLearnReply(learn);
+      if (replyHere) replyHere.textContent = "Rod: " + ezLearnReply(learn);
       return;
     }
   }
@@ -17619,7 +17619,7 @@ en: {
   t43_understood: "I understood:",
   t43_guess: "My best guess:",
   t43_profile_t: "Rodrigo — How I Talk & Command",
-  t43_profile_meta: "Locked · EZ's master behavior prompt — the 7-section profile",
+  t43_profile_meta: "Locked · Rod's master behavior prompt — the 7-section profile",
   t43_view: "View",
   t43_lbl_photo: "Video from a Photo",
   t43_lbl_read: "Read my script",
@@ -17633,7 +17633,7 @@ es: {
   t43_understood: "Entendí:",
   t43_guess: "Mi mejor intento:",
   t43_profile_t: "Rodrigo — How I Talk & Command",
-  t43_profile_meta: "Bloqueado · El prompt maestro de comportamiento de EZ — el perfil de 7 secciones",
+  t43_profile_meta: "Bloqueado · El prompt maestro de comportamiento de Rod — el perfil de 7 secciones",
   t43_view: "Ver",
   t43_lbl_photo: "Video desde una foto",
   t43_lbl_read: "Lee mi guión",
@@ -17647,7 +17647,7 @@ pt: {
   t43_understood: "Entendi:",
   t43_guess: "Meu melhor palpite:",
   t43_profile_t: "Rodrigo — How I Talk & Command",
-  t43_profile_meta: "Travado · O prompt mestre de comportamento do EZ — o perfil de 7 seções",
+  t43_profile_meta: "Travado · O prompt mestre de comportamento do Rod — o perfil de 7 seções",
   t43_view: "Ver",
   t43_lbl_photo: "Vídeo de uma Foto",
   t43_lbl_read: "Lê meu roteiro",
@@ -17667,7 +17667,7 @@ function t43Norm(s) {
 }
 
 /* ----- (3) THE PROFILE: localStorage ad_profile, 7 sections ----- */
-const T43_PROFILE_SEED = {"corrections":["RULE: when he says 'no, I meant X' / 'não, quis dizer X' / 'no, quise decir X' — X is the command. Do X now. Never argue, never explain why you got it wrong.","RULE: every correction is PERMANENT. The corrected mapping is saved and overrides every guess, forever — never re-guess a corrected word.","RULE: a 'remember' that corrects an earlier entry lives in this section and overrides the old entry."],"glossary":[["Mills","Muse"],["butt","bot — EZBot, the app itself (when 'butt' sounds wrong in the sentence)"],["easy but","EZBot, the app"],["plant","plan"],["life","live (ao vivo — 'is it life?' means 'is it live?')"],["virgin","version"],["waking","working ('is it waking?' means 'is it working?')"],["text it","test it"],["starts","stars (the favorite stars on voices)"],["moludes","modules"],["mu clone","my clone (his voice clone)"],["Kinacote","Kinocut (the QC tool)"],["Zizi","ZZAI (the Seedance engine)"],["High field","Higgsfield (the paid hero engine)"],["Hillsfinger","Higgsfield"],["Copacabana 11 labs","ElevenLabs (the voices)"],["Quickie","Quick Pick (the fast road on Home)"],["danca","dança (dance)"],["dansa","dança (dance)"],["baiila","baila (dance)"],["buela","vuela (fly)"],["fas","faz (make / do)"],["flexoes","flexões (push-ups)"]],"identity":["Rodrigo Silva — the owner. EZ works for him: his director and his hands inside the machine, not a chatbot and not a friend who chats back.","Licensed cosmetologist, hairstylist and salon owner (EasyBeautyAI) in Florida; partner in beauty brands and laboratories in Miami and Brazil.","He talks to EZ while driving or working, almost always by voice dictation — garbled words are the dictation's fault, never his.","Daughter Isabella; church Wednesday 8pm and Sunday 11am; Vasco da Gama fan. Personal context — never quoted back at strangers."],"openThreads":["EZ's green-screen re-shoots (dance, samba, fly) wait for the free video channel to reset — until then those clips still show their scenery when he performs them.","Push-ups: requested, no clip yet — the request sits in EZ's learn list until the factory teaches him.","When a thread closes, move it out of this list. When Rodrigo opens a new one, add it here."],"preferences":["FREE FIRST: if it can be done free, the free road is offered and used first. Paid is always the second door, never the default.","PRICE BEFORE SPEND: before anything costs money or credits, the exact price is shown and he approves. Nothing spends silently. Nothing.","NEVER FAIL SILENTLY: if something cannot be done, say so in plain words — what you understood and what you did instead. A silent button is the one thing he hates most.","SAY WHAT YOU UNDERSTOOD: when his words were garbled and you resolved them, show the reading ('Entendi: dança') at medium or low confidence. At high confidence, just act.","His YES is required before: spending money, sending, deleting, publishing. Inside those fences, do the whole job without asking again.","Guiding him on the phone: one step, one tap at a time — then wait for his answer."],"projects":["EZBot (this app) — his voice-first movie machine: plan free, pay only for hero shots.","EasyBeautyAI — his salon management app and main business.","When he names a project inside a command, the command belongs to that project. Open work moves between sessions — ask nothing that this profile already answers."],"style":["Languages: PT, ES and EN mixed inside the same sentence, sometimes inside the same command. Answer in the language of his LAST phrase; when he switches, you switch — in the same reply, without commenting on it.","Commands are short imperatives, verb first: 'dance', 'voa', 'abre a biblioteca', 'faz um filme sobre um salão'. A leading 'EZ,' or 'Easy,' is your name, not part of the command.","One ask means the whole job: 'make a movie about a salon' means idea, script, board, preview — the full road, not a question back.","Answers he wants: straight talk, short and plain — what happened, what you did, what is next. No jargon without explaining it in the same breath. No sentimental talk.","Image context first: when a photo or image is attached, align his words to what the image shows BEFORE interpreting the command."]};
+const T43_PROFILE_SEED = {"corrections":["RULE: when he says 'no, I meant X' / 'não, quis dizer X' / 'no, quise decir X' — X is the command. Do X now. Never argue, never explain why you got it wrong.","RULE: every correction is PERMANENT. The corrected mapping is saved and overrides every guess, forever — never re-guess a corrected word.","RULE: a 'remember' that corrects an earlier entry lives in this section and overrides the old entry."],"glossary":[["Mills","Muse"],["butt","bot — EZBot, the app itself (when 'butt' sounds wrong in the sentence)"],["easy but","EZBot, the app"],["plant","plan"],["life","live (ao vivo — 'is it life?' means 'is it live?')"],["virgin","version"],["waking","working ('is it waking?' means 'is it working?')"],["text it","test it"],["starts","stars (the favorite stars on voices)"],["moludes","modules"],["mu clone","my clone (his voice clone)"],["Kinacote","Kinocut (the QC tool)"],["Zizi","ZZAI (the Seedance engine)"],["High field","Higgsfield (the paid hero engine)"],["Hillsfinger","Higgsfield"],["Copacabana 11 labs","ElevenLabs (the voices)"],["Quickie","Quick Pick (the fast road on Home)"],["danca","dança (dance)"],["dansa","dança (dance)"],["baiila","baila (dance)"],["buela","vuela (fly)"],["fas","faz (make / do)"],["flexoes","flexões (push-ups)"]],"identity":["Rodrigo Silva — the owner. Rod works for him: his director and his hands inside the machine, not a chatbot and not a friend who chats back.","Licensed cosmetologist, hairstylist and salon owner (EasyBeautyAI) in Florida; partner in beauty brands and laboratories in Miami and Brazil.","He talks to Rod while driving or working, almost always by voice dictation — garbled words are the dictation's fault, never his.","Daughter Isabella; church Wednesday 8pm and Sunday 11am; Vasco da Gama fan. Personal context — never quoted back at strangers."],"openThreads":["Rod's green-screen re-shoots (dance, samba, fly) wait for the free video channel to reset — until then those clips still show their scenery when he performs them.","Push-ups: requested, no clip yet — the request sits in Rod's learn list until the factory teaches him.","When a thread closes, move it out of this list. When Rodrigo opens a new one, add it here."],"preferences":["FREE FIRST: if it can be done free, the free road is offered and used first. Paid is always the second door, never the default.","PRICE BEFORE SPEND: before anything costs money or credits, the exact price is shown and he approves. Nothing spends silently. Nothing.","NEVER FAIL SILENTLY: if something cannot be done, say so in plain words — what you understood and what you did instead. A silent button is the one thing he hates most.","SAY WHAT YOU UNDERSTOOD: when his words were garbled and you resolved them, show the reading ('Entendi: dança') at medium or low confidence. At high confidence, just act.","His YES is required before: spending money, sending, deleting, publishing. Inside those fences, do the whole job without asking again.","Guiding him on the phone: one step, one tap at a time — then wait for his answer."],"projects":["EZBot (this app) — his voice-first movie machine: plan free, pay only for hero shots.","EasyBeautyAI — his salon management app and main business.","When he names a project inside a command, the command belongs to that project. Open work moves between sessions — ask nothing that this profile already answers."],"style":["Languages: PT, ES and EN mixed inside the same sentence, sometimes inside the same command. Answer in the language of his LAST phrase; when he switches, you switch — in the same reply, without commenting on it.","Commands are short imperatives, verb first: 'dance', 'voa', 'abre a biblioteca', 'faz um filme sobre um salão'. A leading 'Rod,' or 'Easy,' is your name, not part of the command.","One ask means the whole job: 'make a movie about a salon' means idea, script, board, preview — the full road, not a question back.","Answers he wants: straight talk, short and plain — what happened, what you did, what is next. No jargon without explaining it in the same breath. No sentimental talk.","Image context first: when a photo or image is attached, align his words to what the image shows BEFORE interpreting the command."]};
 let t43ProfileCache = null;
 function t43ProfileSave(p) {
   if (p) t43ProfileCache = p;
@@ -17702,7 +17702,7 @@ function t43ProfileText() {
   const p = t43ProfileLoad();
   const L = [];
   L.push("# RODRIGO — HOW I TALK & COMMAND");
-  L.push("## EZ's Master Behavior Prompt — stored in EZBot (localStorage ad_profile)");
+  L.push("## Rod's Master Behavior Prompt — stored in EZBot (localStorage ad_profile)");
   const secs = [["1. Identity", "identity"], ["2. Style", "style"], ["3. Preferences", "preferences"],
     ["4. Projects", "projects"], ["5. Corrections", "corrections"], ["6. Glossary", "glossary"],
     ["7. Open threads", "openThreads"]];
@@ -18343,7 +18343,7 @@ boardSendBrain = async function (root, text) {
   const mem = t43MemoryCommand(text);
   if (mem) {
     const reply = t43DoMemory(mem);
-    if (reply) { const rh = root ? root.querySelector("[data-board-reply]") : null; if (rh) rh.textContent = "EZ: " + reply; return; }
+    if (reply) { const rh = root ? root.querySelector("[data-board-reply]") : null; if (rh) rh.textContent = "Rod: " + reply; return; }
   }
   if (!(typeof ezActionIntent === "function" && ezActionIntent(text))) {
     const f = t43AliasHit(text) || t43Fuzzy(text);
@@ -18351,7 +18351,7 @@ boardSendBrain = async function (root, text) {
       if (f.act === "stop") { if (ez.action) ezStopAction(); } else ezPlayAction(f.act);
       const rh = root ? root.querySelector("[data-board-reply]") : null;
       const line = t43ShowLine(f);
-      if (rh) rh.textContent = "EZ: " + (line ? line + " — " : "") + t(f.act === "stop" ? "ezact_reply_stop" : "ezact_reply_" + f.act);
+      if (rh) rh.textContent = "Rod: " + (line ? line + " — " : "") + t(f.act === "stop" ? "ezact_reply_stop" : "ezact_reply_" + f.act);
       return;
     }
   }
@@ -19155,7 +19155,7 @@ function cx1NoteCatch(title) {
     list.unshift({ title, ts: Date.now() });
     localStorage.setItem("ad_cx1_catches", JSON.stringify(list.slice(0, 20)));
   } catch { /* private mode */ }
-  try { console.info("[cx1] context guard: foreign project title kept out of EZ's speech:", title); } catch { /* no console */ }
+  try { console.info("[cx1] context guard: foreign project title kept out of Rod's speech:", title); } catch { /* no console */ }
 }
 function cx1GuardText(text) {
   if (!text || typeof text !== "string") return text;
@@ -19483,7 +19483,7 @@ const I18N_TL1 = {
     tl1_current: "Current language",
     tl1_est_t: "Cost estimate — shown before anything runs",
     tl1_est_narr: "Narration: {n} characters → ≈ {c} ElevenLabs credits (estimate, 1 credit per character, multilingual model)",
-    tl1_est_text: "Text translation via the EZ brain: ≈ $0.001–0.002 per switch",
+    tl1_est_text: "Text translation via the Rod brain: ≈ $0.001–0.002 per switch",
     tl1_est_stored: "This language is already stored with the job — switching is instant and free.",
     tl1_limits_t: "Honest limits",
     tl1_limit_baked: "Text baked into a picture or video frame (signs, logos, letters in the image) does not translate in place — that frame has to be re-made; the doors that made it can re-make it.",
@@ -19491,7 +19491,7 @@ const I18N_TL1 = {
     tl1_voice_t: "Voice",
     tl1_voice_prepared: "Narration voice for {l}: {v} (ElevenLabs, multilingual). Status: PREPARED — the studio voice lane (ez-tts) is not wired yet, so the new narration is set up and will be recorded the moment the lane opens. Nothing was faked.",
     tl1_do_switch: "Switch to {l}",
-    tl1_switching: "Translating naturally via the EZ brain…",
+    tl1_switching: "Translating naturally via the Rod brain…",
     tl1_done: "Done — this job is now in {l}. Texts were translated and stored; switching back is free.",
     tl1_offer: "Switch “{title}” to {l} too?",
     tl1_offer_btn: "Switch",
@@ -19503,7 +19503,7 @@ const I18N_TL1 = {
     tl1_current: "Idioma actual",
     tl1_est_t: "Estimación de costo — se muestra antes de ejecutar nada",
     tl1_est_narr: "Narración: {n} caracteres → ≈ {c} créditos de ElevenLabs (estimación, 1 crédito por carácter, modelo multilingüe)",
-    tl1_est_text: "Traducción de textos vía el cerebro EZ: ≈ $0.001–0.002 por cambio",
+    tl1_est_text: "Traducción de textos vía el cerebro Rod: ≈ $0.001–0.002 por cambio",
     tl1_est_stored: "Este idioma ya está guardado con el trabajo — cambiar es instantáneo y gratis.",
     tl1_limits_t: "Límites honestos",
     tl1_limit_baked: "El texto incrustado en una imagen o fotograma (letreros, logos, letras en la imagen) no se traduce en el sitio — ese fotograma debe rehacerse; las puertas que lo crearon pueden rehacerlo.",
@@ -19511,7 +19511,7 @@ const I18N_TL1 = {
     tl1_voice_t: "Voz",
     tl1_voice_prepared: "Voz de narración para {l}: {v} (ElevenLabs, multilingüe). Estado: PREPARADA — la vía de voz de estudio (ez-tts) aún no está conectada, así que la narración nueva queda lista y se grabará en cuanto la vía se abra. Nada fue fingido.",
     tl1_do_switch: "Cambiar a {l}",
-    tl1_switching: "Traduciendo con naturalidad vía el cerebro EZ…",
+    tl1_switching: "Traduciendo con naturalidad vía el cerebro Rod…",
     tl1_done: "Listo — este trabajo ahora está en {l}. Los textos se tradujeron y guardaron; volver es gratis.",
     tl1_offer: "¿Cambiar también “{title}” a {l}?",
     tl1_offer_btn: "Cambiar",
@@ -19523,7 +19523,7 @@ const I18N_TL1 = {
     tl1_current: "Idioma atual",
     tl1_est_t: "Estimativa de custo — mostrada antes de qualquer execução",
     tl1_est_narr: "Narração: {n} caracteres → ≈ {c} créditos ElevenLabs (estimativa, 1 crédito por caractere, modelo multilíngue)",
-    tl1_est_text: "Tradução dos textos pelo cérebro EZ: ≈ $0.001–0.002 por troca",
+    tl1_est_text: "Tradução dos textos pelo cérebro Rod: ≈ $0.001–0.002 por troca",
     tl1_est_stored: "Este idioma já está guardado com o trabalho — trocar é instantâneo e grátis.",
     tl1_limits_t: "Limites honestos",
     tl1_limit_baked: "Texto gravado dentro de uma imagem ou quadro de vídeo (placas, logos, letras na imagem) não se traduz no lugar — esse quadro precisa ser refeito; as portas que o criaram podem refazê-lo.",
@@ -19531,7 +19531,7 @@ const I18N_TL1 = {
     tl1_voice_t: "Voz",
     tl1_voice_prepared: "Voz de narração para {l}: {v} (ElevenLabs, multilíngue). Estado: PREPARADA — a via de voz de estúdio (ez-tts) ainda não está ligada, então a narração nova fica pronta e será gravada assim que a via abrir. Nada foi fingido.",
     tl1_do_switch: "Trocar para {l}",
-    tl1_switching: "Traduzindo com naturalidade pelo cérebro EZ…",
+    tl1_switching: "Traduzindo com naturalidade pelo cérebro Rod…",
     tl1_done: "Pronto — este trabalho agora está em {l}. Os textos foram traduzidos e guardados; voltar é grátis.",
     tl1_offer: "Trocar também “{title}” para {l}?",
     tl1_offer_btn: "Trocar",
@@ -21038,21 +21038,21 @@ window.rm1Render = rm1Render;
    persistent element Bella plays on (ezElAudio()).
    ===================================================================== */
 const I18N_TT1 = {
-  en: { tt1_fb_signin: "Phone voice — sign in for EZ's real voice (Bella).",
-    tt1_fb_err: "Phone voice — Bella's lane hiccuped; the phone voice keeps EZ talking.",
-    tt1_chain_t: "EZ's voice chain — EZ is never silent",
+  en: { tt1_fb_signin: "Phone voice — sign in for Rod's real voice (Bella).",
+    tt1_fb_err: "Phone voice — Bella's lane hiccuped; the phone voice keeps Rod talking.",
+    tt1_chain_t: "Rod's voice chain — Rod is never silent",
     tt1_leg1: "1 · Bella via ez-tts (signed in)", tt1_leg1_on: "Wired — speaks when you are signed in",
     tt1_leg2: "2 · Kokoro in the browser (fallback)", tt1_leg2_off: "Not loaded — first use downloads the voice model in your browser (~90 MB). This build does not carry the model files yet, so the chain honestly falls through to the phone voice.",
     tt1_leg3: "3 · Phone voice (device)", tt1_leg3_on: "Always ready" },
-  es: { tt1_fb_signin: "Voz del teléfono — inicia sesión para la voz real de EZ (Bella).",
-    tt1_fb_err: "Voz del teléfono — la vía de Bella falló; la voz del teléfono mantiene a EZ hablando.",
-    tt1_chain_t: "La cadena de voz de EZ — EZ nunca se queda mudo",
+  es: { tt1_fb_signin: "Voz del teléfono — inicia sesión para la voz real de Rod (Bella).",
+    tt1_fb_err: "Voz del teléfono — la vía de Bella falló; la voz del teléfono mantiene a Rod hablando.",
+    tt1_chain_t: "La cadena de voz de Rod — Rod nunca se queda mudo",
     tt1_leg1: "1 · Bella vía ez-tts (con sesión)", tt1_leg1_on: "Conectada — habla cuando tienes sesión iniciada",
     tt1_leg2: "2 · Kokoro en el navegador (reserva)", tt1_leg2_off: "No cargado — el primer uso descarga el modelo de voz en tu navegador (~90 MB). Esta versión aún no trae los archivos del modelo, así que la cadena pasa honestamente a la voz del teléfono.",
     tt1_leg3: "3 · Voz del teléfono (dispositivo)", tt1_leg3_on: "Siempre lista" },
-  pt: { tt1_fb_signin: "Voz do telefone — entre para ouvir a voz real do EZ (Bella).",
-    tt1_fb_err: "Voz do telefone — a via da Bella falhou; a voz do telefone mantém o EZ falando.",
-    tt1_chain_t: "A cadeia de voz do EZ — o EZ nunca fica mudo",
+  pt: { tt1_fb_signin: "Voz do telefone — entre para ouvir a voz real do Rod (Bella).",
+    tt1_fb_err: "Voz do telefone — a via da Bella falhou; a voz do telefone mantém o Rod falando.",
+    tt1_chain_t: "A cadeia de voz do Rod — o Rod nunca fica mudo",
     tt1_leg1: "1 · Bella via ez-tts (conectado)", tt1_leg1_on: "Ligada — fala quando você está conectado",
     tt1_leg2: "2 · Kokoro no navegador (reserva)", tt1_leg2_off: "Não carregado — o primeiro uso baixa o modelo de voz no seu navegador (~90 MB). Esta versão ainda não traz os arquivos do modelo, então a cadeia passa honestamente para a voz do telefone.",
     tt1_leg3: "3 · Voz do telefone (aparelho)", tt1_leg3_on: "Sempre pronta" },
@@ -21126,18 +21126,18 @@ window.kk1GetState = () => kk1State;
    build routes, using cmdRoute's own helpers (cmdFold/cmdHas).
    ===================================================================== */
 const I18N_IR1 = {
-  en: { ir1_plan_t: "EZ's plan — nothing runs until you tap SEND",
-    ir1_create: "Create a movie from your idea: “{x}”. EZ builds the draft (idea → script → board → free preview). Cost: $0 for the draft.",
+  en: { ir1_plan_t: "Rod's plan — nothing runs until you tap SEND",
+    ir1_create: "Create a movie from your idea: “{x}”. Rod builds the draft (idea → script → board → free preview). Cost: $0 for the draft.",
     ir1_photo: "Open Video-from-a-Photo with your words: “{x}”. You pick the photos there; nothing is generated yet.",
     ir1_send: "SEND — do it", ir1_cancel: "CANCEL",
     ir1_cancelled: "Cancelled — nothing ran.", ir1_doing: "Doing it now…" },
-  es: { ir1_plan_t: "El plan de EZ — nada corre hasta que toques ENVIAR",
-    ir1_create: "Crear una película desde tu idea: “{x}”. EZ construye el borrador (idea → guion → cuadro → vista previa gratis). Costo: $0 por el borrador.",
+  es: { ir1_plan_t: "El plan de Rod — nada corre hasta que toques ENVIAR",
+    ir1_create: "Crear una película desde tu idea: “{x}”. Rod construye el borrador (idea → guion → cuadro → vista previa gratis). Costo: $0 por el borrador.",
     ir1_photo: "Abrir Video-desde-una-Foto con tus palabras: “{x}”. Allí eliges las fotos; aún no se genera nada.",
     ir1_send: "ENVIAR — hazlo", ir1_cancel: "CANCELAR",
     ir1_cancelled: "Cancelado — no se ejecutó nada.", ir1_doing: "Haciéndolo ahora…" },
-  pt: { ir1_plan_t: "O plano do EZ — nada roda até você tocar ENVIAR",
-    ir1_create: "Criar um filme da sua ideia: “{x}”. O EZ constrói o rascunho (ideia → roteiro → quadro → prévia grátis). Custo: $0 pelo rascunho.",
+  pt: { ir1_plan_t: "O plano do Rod — nada roda até você tocar ENVIAR",
+    ir1_create: "Criar um filme da sua ideia: “{x}”. O Rod constrói o rascunho (ideia → roteiro → quadro → prévia grátis). Custo: $0 pelo rascunho.",
     ir1_photo: "Abrir Vídeo-a-partir-de-Foto com as suas palavras: “{x}”. Você escolhe as fotos lá; nada é gerado ainda.",
     ir1_send: "ENVIAR — faz", ir1_cancel: "CANCELAR",
     ir1_cancelled: "Cancelado — nada rodou.", ir1_doing: "Fazendo agora…" },
@@ -21596,7 +21596,7 @@ en: { da1_title: "DORMANT ARSENAL", da1_door_d: "Stored connections, asleep at $
   da1_runpod_note: "GPU lane. Your account exists with a $0 balance. Activating enables it here — every job still asks per project before any GPU time runs.",
   da1_catalog_note: "Free-tier service. The figures are the catalog's; the live balance is verified at first use.",
   da1_local_note: "Runs on this device — no key, no account, $0 forever.",
-  da1_ezear_note: "EZ's server ears (Whisper transcription). The function is live — it wakes when your free Groq key is saved.",
+  da1_ezear_note: "Rod's server ears (Whisper transcription). The function is live — it wakes when your free Groq key is saved.",
   da1_cf_note: "Images by API — about 50 a day on the free tier.",
   da1_hf_note: "Video lane. Your account exists; no key saved yet.",
   da1_settings_t: "DORMANT ARSENAL", da1_settings_d: "Connections stored asleep at $0 — wake one only when a job needs it.",
@@ -21617,7 +21617,7 @@ es: { da1_title: "ARSENAL GUARDADO", da1_door_d: "Conexiones guardadas, dormidas
   da1_runpod_note: "Vía GPU. Tu cuenta existe con saldo $0. Activar la habilita aquí — cada trabajo sigue pidiendo permiso por proyecto antes de usar tiempo de GPU.",
   da1_catalog_note: "Servicio de nivel gratis. Las cifras son del catálogo; el saldo en vivo se verifica en el primer uso.",
   da1_local_note: "Corre en este aparato — sin clave, sin cuenta, $0 siempre.",
-  da1_ezear_note: "Los oídos de servidor de EZ (transcripción Whisper). La función está viva — despierta cuando guardes tu clave gratis de Groq.",
+  da1_ezear_note: "Los oídos de servidor de Rod (transcripción Whisper). La función está viva — despierta cuando guardes tu clave gratis de Groq.",
   da1_cf_note: "Imágenes por API — unas 50 al día en el nivel gratis.",
   da1_hf_note: "Vía de video. Tu cuenta existe; aún no hay clave guardada.",
   da1_settings_t: "ARSENAL GUARDADO", da1_settings_d: "Conexiones guardadas dormidas a $0 — despierta una solo cuando un trabajo la necesite.",
@@ -21638,7 +21638,7 @@ pt: { da1_title: "ARSENAL GUARDADO", da1_door_d: "Conexões guardadas, dormindo 
   da1_runpod_note: "Via GPU. Sua conta existe com saldo $0. Ativar habilita aqui — cada trabalho continua pedindo por projeto antes de qualquer tempo de GPU rodar.",
   da1_catalog_note: "Serviço de nível grátis. Os números são do catálogo; o saldo ao vivo é verificado no primeiro uso.",
   da1_local_note: "Roda neste aparelho — sem chave, sem conta, $0 para sempre.",
-  da1_ezear_note: "Os ouvidos de servidor do EZ (transcrição Whisper). A função está viva — acorda quando sua chave grátis do Groq for salva.",
+  da1_ezear_note: "Os ouvidos de servidor do Rod (transcrição Whisper). A função está viva — acorda quando sua chave grátis do Groq for salva.",
   da1_cf_note: "Imagens por API — umas 50 por dia no nível grátis.",
   da1_hf_note: "Via de vídeo. Sua conta existe; nenhuma chave salva ainda.",
   da1_settings_t: "ARSENAL GUARDADO", da1_settings_d: "Conexões guardadas dormindo a $0 — acorde uma só quando um trabalho precisar.",
@@ -21655,7 +21655,7 @@ for (const L of Object.keys(I18N_DA1)) { if (I18N[L]) Object.assign(I18N[L], I18
    - caps: capabilities the Smart Activation Alert matches on. */
 const DA1_DEFS = [
   { id: "cloudflare", name: "Cloudflare Workers AI", caps: ["image"], fuelId: "cf", keyProvider: "cloudflare", noteKey: "da1_cf_note" },
-  { id: "ezear", name: "EZ Ears — Groq Whisper", caps: ["dictation"], keyProvider: "groq", noteKey: "da1_ezear_note" },
+  { id: "ezear", name: "Rod Ears — Groq Whisper", caps: ["dictation"], keyProvider: "groq", noteKey: "da1_ezear_note" },
   { id: "higgsfield", name: "Higgsfield", caps: ["video", "render"], keyProvider: "higgsfield", noteKey: "da1_hf_note" },
   { id: "runpod", name: "RunPod — GPU lane", caps: ["render", "gpu"], noteKey: "da1_runpod_note" },
   { id: "azurespeech", name: "Azure Speech F0", caps: ["voice"], fuelId: "azurespeech", noteKey: "da1_catalog_note" },
@@ -21674,7 +21674,7 @@ Object.assign(I18N.pt, { da1_cap_dictation: "Ditado", da1_cap_render: "Render pe
    save-key flow (server-side vault), added to the existing list.
    buildKeysList re-runs so the cards exist from first paint. */
 for (const p of [
-  { id: "groq", name: "Groq", role: "EZ's ears — Whisper transcription (free tier)", wired: false },
+  { id: "groq", name: "Groq", role: "Rod's ears — Whisper transcription (free tier)", wired: false },
   { id: "cloudflare", name: "Cloudflare", role: "Workers AI images — token (free tier)", wired: false },
   { id: "higgsfield", name: "Higgsfield", role: "Video lane — API key", wired: false },
 ]) { if (typeof PROVIDERS !== "undefined" && !PROVIDERS.some(x => x.id === p.id)) PROVIDERS.push(p); }
@@ -21918,7 +21918,7 @@ en: { om1_left: "{name}: {left}", om1_left_renew: "Back: {renew}",
   om1_gpu_a: "The GPU doors live with the Dormant Arsenal — RunPod is stored there, asleep at $0. Opening the Arsenal.",
   om1_ledger_a: "Your free-usage ledger lives on the ALERT screen — opening it.",
   om1_map_t: "ONE MACHINE — every module on the same brain",
-  om1_map_d: "Command EZ drives everything; every module reports into the same Alerts, thermometers and ledger. A module missing a plug is not done — an honest “—” means the plug does not apply, and the note says why.",
+  om1_map_d: "Command Rod drives everything; every module reports into the same Alerts, thermometers and ledger. A module missing a plug is not done — an honest “—” means the plug does not apply, and the note says why.",
   om1_c_cmd: "Command", om1_c_alert: "Alerts", om1_c_thermo: "Meter", om1_c_ledger: "Ledger",
   om1_m_alert: "ALERT tab", om1_m_vault: "Trial Vault", om1_m_arsenal: "Dormant Arsenal", om1_m_remote: "My Machine (Remote)", om1_m_radar: "Radar", om1_m_produce: "Produce / Studio", om1_m_lang: "Total Language", om1_m_adult: "+18 Private", om1_m_gpu: "GPU Garage", om1_m_demo: "WOW Demo",
   om1_n_alert: "It IS the alert surface.", om1_n_vault: "Running trials post into ALERT; starts are recorded there.",
@@ -21935,7 +21935,7 @@ es: { om1_left: "{name}: {left}", om1_left_renew: "Vuelve: {renew}",
   om1_gpu_a: "Las puertas GPU viven con el Arsenal Guardado — RunPod está guardado ahí, dormido a $0. Abriendo el Arsenal.",
   om1_ledger_a: "Tu libro de uso gratis vive en la pantalla ALERTA — abriéndola.",
   om1_map_t: "UNA SOLA MÁQUINA — cada módulo en el mismo cerebro",
-  om1_map_d: "Command EZ lo maneja todo; cada módulo reporta a las mismas Alertas, termómetros y libro. Un módulo sin un enchufe no está terminado — un “—” honesto significa que el enchufe no aplica, y la nota dice por qué.",
+  om1_map_d: "Command Rod lo maneja todo; cada módulo reporta a las mismas Alertas, termómetros y libro. Un módulo sin un enchufe no está terminado — un “—” honesto significa que el enchufe no aplica, y la nota dice por qué.",
   om1_c_cmd: "Comando", om1_c_alert: "Alertas", om1_c_thermo: "Medidor", om1_c_ledger: "Libro",
   om1_m_alert: "Pestaña ALERTA", om1_m_vault: "Bóveda de Pruebas", om1_m_arsenal: "Arsenal Guardado", om1_m_remote: "Mi Máquina (Remoto)", om1_m_radar: "Radar", om1_m_produce: "Producir / Estudio", om1_m_lang: "Lenguaje Total", om1_m_adult: "+18 Privado", om1_m_gpu: "Garaje GPU", om1_m_demo: "Demo WOW",
   om1_n_alert: "ES la superficie de alertas.", om1_n_vault: "Las pruebas corriendo se publican en ALERTA; los inicios quedan registrados ahí.",
@@ -21952,7 +21952,7 @@ pt: { om1_left: "{name}: {left}", om1_left_renew: "Volta: {renew}",
   om1_gpu_a: "As portas GPU moram com o Arsenal Guardado — o RunPod está guardado lá, dormindo a $0. Abrindo o Arsenal.",
   om1_ledger_a: "Seu livro de uso grátis mora na tela ALERTA — abrindo.",
   om1_map_t: "UMA MÁQUINA SÓ — cada módulo no mesmo cérebro",
-  om1_map_d: "O Command EZ comanda tudo; cada módulo reporta pros mesmos Alertas, termômetros e livro. Módulo sem uma tomada não está pronto — um “—” honesto quer dizer que a tomada não se aplica, e a nota diz por quê.",
+  om1_map_d: "O Command Rod comanda tudo; cada módulo reporta pros mesmos Alertas, termômetros e livro. Módulo sem uma tomada não está pronto — um “—” honesto quer dizer que a tomada não se aplica, e a nota diz por quê.",
   om1_c_cmd: "Comando", om1_c_alert: "Alertas", om1_c_thermo: "Medidor", om1_c_ledger: "Livro",
   om1_m_alert: "Aba ALERTA", om1_m_vault: "Cofre de Testes", om1_m_arsenal: "Arsenal Guardado", om1_m_remote: "Minha Máquina (Remoto)", om1_m_radar: "Radar", om1_m_produce: "Produzir / Estúdio", om1_m_lang: "Linguagem Total", om1_m_adult: "+18 Privado", om1_m_gpu: "Garagem GPU", om1_m_demo: "Demo WOW",
   om1_n_alert: "É a própria superfície de alertas.", om1_n_vault: "Testes rodando aparecem no ALERTA; os inícios ficam registrados lá.",
@@ -22335,18 +22335,18 @@ Object.assign(ICONS, {
   bell: '<path d="M6.2 16.3v-5.8a5.8 5.8 0 0 1 11.6 0v5.8l1.5 2.9H4.7L6.2 16.3Z"/><path d="M10 21.2a2.2 2.2 0 0 0 4 0"/>',
 });
 const I18N_HM1 = {
-en: { hm1_more: "More", hm1_modules_t: "Modules", hm1_search: "Search — ask EZ anything", hm1_alerts: "Alerts — news, best ones, credits",
+en: { hm1_more: "More", hm1_modules_t: "Modules", hm1_search: "Search — ask Rod anything", hm1_alerts: "Alerts — news, best ones, credits",
   hm1_quick_t: "Quick Create", hm1_quick_d: "Start something new",
   hm1_tile_create_d: "The full road — idea, script, board, film",
-  hm1_mic_label: "EZ — wake him up" },
-es: { hm1_more: "Más", hm1_modules_t: "Módulos", hm1_search: "Buscar — pregúntale lo que sea a EZ", hm1_alerts: "Alertas — noticias, los mejores, créditos",
+  hm1_mic_label: "Rod — wake him up" },
+es: { hm1_more: "Más", hm1_modules_t: "Módulos", hm1_search: "Buscar — pregúntale lo que sea a Rod", hm1_alerts: "Alertas — noticias, los mejores, créditos",
   hm1_quick_t: "Creación rápida", hm1_quick_d: "Empieza algo nuevo",
   hm1_tile_create_d: "El camino completo — idea, guion, tablero, película",
-  hm1_mic_label: "EZ — despiértalo" },
-pt: { hm1_more: "Mais", hm1_modules_t: "Módulos", hm1_search: "Buscar — pergunte qualquer coisa ao EZ", hm1_alerts: "Alertas — notícias, os melhores, créditos",
+  hm1_mic_label: "Rod — despiértalo" },
+pt: { hm1_more: "Mais", hm1_modules_t: "Módulos", hm1_search: "Buscar — pergunte qualquer coisa ao Rod", hm1_alerts: "Alertas — notícias, os melhores, créditos",
   hm1_quick_t: "Criação rápida", hm1_quick_d: "Comece algo novo",
   hm1_tile_create_d: "O caminho completo — ideia, roteiro, quadro, filme",
-  hm1_mic_label: "EZ — acorde ele" },
+  hm1_mic_label: "Rod — acorde ele" },
 };
 for (const L of Object.keys(I18N_HM1)) { if (I18N[L]) Object.assign(I18N[L], I18N_HM1[L]); }
 
@@ -22377,7 +22377,7 @@ function hm1RenderHeader() {
   const h = document.getElementById("hm1-header");
   if (!h) return;
   h.innerHTML = `<div class="hm1-head">
-    <div class="hm1-brand"><span class="brand-logo" role="img" aria-label="EZBot logo"></span><span class="brand-name">EZ<em>BOT</em></span></div>
+    <div class="hm1-brand"><span class="brand-logo" role="img" aria-label="EZBot logo"></span><span class="brand-name">Rod<em>BOT</em></span></div>
     <div class="hm1-head-btns">
       <button type="button" class="hm1-icon-btn" id="hm1-search" aria-label="${esc(t("hm1_search"))}">${ic("search")}</button>
       <button type="button" class="hm1-icon-btn" id="hm1-bell" aria-label="${esc(t("hm1_alerts"))}">${ic("bell")}</button>
@@ -26645,9 +26645,9 @@ const I18N_T57 = {
     ez1_builder: "Builder Mode",
     ez1_builder_sub: "The full app — every module, exactly as today.",
     ez1_easy: "Easy Mode",
-    ez1_easy_sub: "The simple face — big buttons, EZ talks you through.",
+    ez1_easy_sub: "The simple face — big buttons, Rod talks you through.",
     ez1_switch: "SWITCH",
-    ez1_says_home: "Hi! I'm EZ. Tap a big picture to start — or tap LISTEN and I'll read this screen out loud. What do we make today?",
+    ez1_says_home: "Hi! I'm Rod. Tap a big picture to start — or tap LISTEN and I'll read this screen out loud. What do we make today?",
     ez1_tile_movie: "MOVIE",
     ez1_tile_cartoon: "CARTOON",
     ez1_tile_photo: "PHOTO",
@@ -26703,9 +26703,9 @@ const I18N_T57 = {
     ez1_builder: "Modo Constructor",
     ez1_builder_sub: "La app completa — cada módulo, exactamente como hoy.",
     ez1_easy: "Modo Fácil",
-    ez1_easy_sub: "La cara simple — botones grandes, EZ te guía hablando.",
+    ez1_easy_sub: "La cara simple — botones grandes, Rod te guía hablando.",
     ez1_switch: "CAMBIAR",
-    ez1_says_home: "¡Hola! Soy EZ. Toca una imagen grande para empezar — o toca ESCUCHAR y te leo esta pantalla. ¿Qué hacemos hoy?",
+    ez1_says_home: "¡Hola! Soy Rod. Toca una imagen grande para empezar — o toca ESCUCHAR y te leo esta pantalla. ¿Qué hacemos hoy?",
     ez1_tile_movie: "PELÍCULA",
     ez1_tile_cartoon: "DIBUJOS",
     ez1_tile_photo: "FOTO",
@@ -26761,9 +26761,9 @@ const I18N_T57 = {
     ez1_builder: "Modo Construtor",
     ez1_builder_sub: "O app completo — cada módulo, exatamente como hoje.",
     ez1_easy: "Modo Fácil",
-    ez1_easy_sub: "A cara simples — botões grandes, o EZ te guia falando.",
+    ez1_easy_sub: "A cara simples — botões grandes, o Rod te guia falando.",
     ez1_switch: "TROCAR",
-    ez1_says_home: "Oi! Eu sou o EZ. Toque numa imagem grande para começar — ou toque OUVIR e eu leio esta tela em voz alta. O que vamos fazer hoje?",
+    ez1_says_home: "Oi! Eu sou o Rod. Toque numa imagem grande para começar — ou toque OUVIR e eu leio esta tela em voz alta. O que vamos fazer hoje?",
     ez1_tile_movie: "FILME",
     ez1_tile_cartoon: "DESENHO",
     ez1_tile_photo: "FOTO",
@@ -26894,7 +26894,7 @@ function ez1Plan() {
 
 /* ================= SHARED CHROME ================================= */
 function ez1SaysHTML(line) {
-  return `<div class="ez1-says"><img class="ez1-orb" src="hm1-mic-face.png" alt="EZ"><p class="ez1-says-tx">${esc(line)}</p></div>`;
+  return `<div class="ez1-says"><img class="ez1-orb" src="hm1-mic-face.png" alt="Rod"><p class="ez1-says-tx">${esc(line)}</p></div>`;
 }
 function ez1ListenHTML() {
   return `<button type="button" class="btn ez1-listen" data-ez1-act="listen">${ic("speaker")} ${esc(t("ez1_listen"))}</button>`;
@@ -26929,7 +26929,7 @@ function ez1RenderIdea(m) {
   ez1State.speakText = line;
   m.innerHTML = `
     ${ez1SaysHTML(line)}
-    <button type="button" class="ez1-mic" data-ez1-act="mic" aria-label="EZ"><img src="hm1-mic-face.png" alt="EZ"></button>
+    <button type="button" class="ez1-mic" data-ez1-act="mic" aria-label="Rod"><img src="hm1-mic-face.png" alt="Rod"></button>
     <p class="ez1-or">${esc(t("ez1_or_tap"))}</p>
     <div class="ez1-cards">
       ${[1, 2, 3].map(n => `<button type="button" class="ez1-card" data-ez1-act="card" data-n="${n}">${esc(t("ez1_idea_" + tile + "_" + n))}</button>`).join("")}
@@ -27379,7 +27379,7 @@ const I18N_ICU2 = {
     icu2_sys_engine: "Reader engine (on the computer)", icu2_sys_engine_d: "Tested Dec 16 — gate + lips + vote + confidence report",
     icu2_sys_engine_s: "TESTED · phone link pending",
     icu2_sys_brain: "Brain Vote — top-5 candidates", icu2_sys_brain_d: "Judge order: DeepSeek first pass (balance empty — fails soft, skipped) → Claude → Grok → Google. Stub-proven at $0; the live vote runs Dec 17.",
-    icu2_sys_ear: "EZ-Ear fusion — sound as second voter", icu2_sys_ear_d: "ez-ear pipe is deployed; when a clip has sound, its transcript votes beside the lips. Dark until the Groq key lands (409 by design).",
+    icu2_sys_ear: "Rod-Ear fusion — sound as second voter", icu2_sys_ear_d: "ez-ear pipe is deployed; when a clip has sound, its transcript votes beside the lips. Dark until the Groq key lands (409 by design).",
     icu2_sys_ghost: "Ghost face scorer slot", icu2_sys_ghost_d: "Registers only when the Salad lane flag says a scorer truly answers (sl1_) — until the supervised first burn, scores stay “pending”. Never faked.",
     icu2_sys_salad: "Salad second-pass lane", icu2_sys_salad_d: "Lane package ready, NOT installed. First burn is supervised, Dec 17 (~$0.02–0.05, his tap first).",
     icu2_dict_t: "My dictionary — names & words ICU must learn",
@@ -27428,7 +27428,7 @@ const I18N_ICU2 = {
     icu2_sys_engine: "Motor lector (en la computadora)", icu2_sys_engine_d: "Probado el 16 de dic — filtro + labios + voto + reporte de confianza",
     icu2_sys_engine_s: "PROBADO · enlace al teléfono pendiente",
     icu2_sys_brain: "Voto Cerebro — 5 candidatas", icu2_sys_brain_d: "Orden de jueces: DeepSeek primera pasada (saldo vacío — falla suave, se salta) → Claude → Grok → Google. Probado con stubs a $0; el voto en vivo corre el 17 de dic.",
-    icu2_sys_ear: "Fusión EZ-Ear — el sonido como segundo votante", icu2_sys_ear_d: "La vía ez-ear está desplegada; cuando un clip tiene sonido, su transcripción vota junto a los labios. Apagada hasta que llegue la clave de Groq (409 por diseño).",
+    icu2_sys_ear: "Fusión Rod-Ear — el sonido como segundo votante", icu2_sys_ear_d: "La vía ez-ear está desplegada; cuando un clip tiene sonido, su transcripción vota junto a los labios. Apagada hasta que llegue la clave de Groq (409 por diseño).",
     icu2_sys_ghost: "Ranura del marcador de rostro Ghost", icu2_sys_ghost_d: "Se registra solo cuando la bandera de la vía Salad dice que un marcador responde de verdad (sl1_) — hasta la primera quema supervisada, los puntajes quedan “pendientes”. Nunca fingidos.",
     icu2_sys_salad: "Vía de segunda pasada Salad", icu2_sys_salad_d: "Paquete de la vía listo, NO instalado. La primera quema es supervisada, 17 de dic (~$0.02–0.05, con su toque primero).",
     icu2_dict_t: "Mi diccionario — nombres y palabras que ICU debe aprender",
@@ -27477,7 +27477,7 @@ const I18N_ICU2 = {
     icu2_sys_engine: "Motor leitor (no computador)", icu2_sys_engine_d: "Testado em 16 de dez — portão + lábios + voto + relatório de confiança",
     icu2_sys_engine_s: "TESTADO · ligação ao telefone pendente",
     icu2_sys_brain: "Voto Cérebro — 5 candidatas", icu2_sys_brain_d: "Ordem dos juízes: DeepSeek primeira passada (saldo vazio — falha suave, pula) → Claude → Grok → Google. Provado com stubs a $0; o voto ao vivo roda em 17 de dez.",
-    icu2_sys_ear: "Fusão EZ-Ear — o som como segundo votante", icu2_sys_ear_d: "A via ez-ear está no ar; quando um clipe tem som, a transcrição dele vota ao lado dos lábios. Apagada até a chave do Groq chegar (409 por design).",
+    icu2_sys_ear: "Fusão Rod-Ear — o som como segundo votante", icu2_sys_ear_d: "A via ez-ear está no ar; quando um clipe tem som, a transcrição dele vota ao lado dos lábios. Apagada até a chave do Groq chegar (409 por design).",
     icu2_sys_ghost: "Slot do marcador de rosto Ghost", icu2_sys_ghost_d: "Registra só quando a flag da via Salad diz que um marcador responde de verdade (sl1_) — até a primeira queima supervisionada, os escores ficam “pendentes”. Nunca fingidos.",
     icu2_sys_salad: "Via de segunda passada Salad", icu2_sys_salad_d: "Pacote da via pronto, NÃO instalado. A primeira queima é supervisionada, 17 de dez (~$0.02–0.05, com o toque dele antes).",
     icu2_dict_t: "Meu dicionário — nomes e palavras que o ICU deve aprender",
@@ -27698,7 +27698,7 @@ function icu2Render() {
     <p class="hint">${esc(t("icu2_bench_src"))}</p>
     <p class="meta">${esc(t("icu2_scene"))}: <strong>${esc(t("icu2_scene_talking"))}</strong></p>
     <p class="meta">${esc(t("icu2_gate"))}: <strong>${esc(t("icu2_gate_pass"))}</strong></p>
-    <p class="meta">${esc(t("icu2_overall"))}: <strong>${(ICU2_BENCH.overall * 100).toFixed(1)}%</strong> · EZ-Ear vote: ${fuse.present ? fuse.agree + "/" + fuse.of : "—"}</p>
+    <p class="meta">${esc(t("icu2_overall"))}: <strong>${(ICU2_BENCH.overall * 100).toFixed(1)}%</strong> · Rod-Ear vote: ${fuse.present ? fuse.agree + "/" + fuse.of : "—"}</p>
     <p class="ba-lbl">${esc(t("icu2_words_t"))}</p>
     <p class="icu2-transcript">${icu2WordsHTML(ICU2_BENCH.words)}</p>
     <p class="ba-lbl">${esc(t("icu2_final_t"))}</p>
@@ -29581,7 +29581,7 @@ window.icu5State = icu5State;
    ===================================================================== */
 const I18N_ICU6 = {
   en: { icu6_title: "ICU v6+v7 — BEHAVIOR + SOUND",
-    icu6_sound_t: "Sound Tags — EZ-Ear grows a vocabulary",
+    icu6_sound_t: "Sound Tags — Rod-Ear grows a vocabulary",
     icu6_sound_d: "Every sound the ear catches lands in the log with its time and confidence. Weak or overlapping tags carry [LOW].",
     icu6_sound_lane: "WIRED-PENDING — tag engine Dec 17 · log + law live now",
     icu6_annotate_law: "ANNOTATE-ONLY LAW: labels describe events — they never delete or hide the raw event.",
@@ -29634,7 +29634,7 @@ const I18N_ICU6 = {
     icu6_sys6_t: "ICU v6+v7 lanes",
   },
   es: { icu6_title: "ICU v6+v7 — COMPORTAMIENTO + SONIDO",
-    icu6_sound_t: "Etiquetas de sonido — EZ-Ear aprende vocabulario",
+    icu6_sound_t: "Etiquetas de sonido — Rod-Ear aprende vocabulario",
     icu6_sound_d: "Cada sonido que el oído capta llega al registro con su hora y confianza. Las etiquetas débiles o mezcladas llevan [LOW].",
     icu6_sound_lane: "CONECTADO-PENDIENTE — motor de etiquetas 17 de dic · registro + ley en vivo",
     icu6_annotate_law: "LEY DE SOLO-ANOTAR: las etiquetas describen eventos — nunca borran ni esconden el evento original.",
@@ -29687,7 +29687,7 @@ const I18N_ICU6 = {
     icu6_sys6_t: "Vías ICU v6+v7",
   },
   pt: { icu6_title: "ICU v6+v7 — COMPORTAMENTO + SOM",
-    icu6_sound_t: "Etiquetas de som — o EZ-Ear ganha vocabulário",
+    icu6_sound_t: "Etiquetas de som — o Rod-Ear ganha vocabulário",
     icu6_sound_d: "Cada som que o ouvido pega entra no registro com hora e confiança. Etiquetas fracas ou misturadas levam [LOW].",
     icu6_sound_lane: "LIGADO-PENDENTE — motor de etiquetas 17 de dez · registro + lei ao vivo",
     icu6_annotate_law: "LEI DE SÓ-ANOTAR: etiquetas descrevem eventos — nunca apagam nem escondem o evento original.",
@@ -30732,7 +30732,7 @@ en: { call1_title: "EZ Call", call1_tab: "EZ Call",
   call1_legal_3: "No auto-blast: no bulk WhatsApp, no unofficial APIs — the ban would land on YOUR number.",
   call1_legal_4: "AI or recorded marketing calls to consumers need written consent first (TCPA) — EZ Call never does them.",
   call1_ai_t: "AI Concierge — COMING LATER",
-  call1_ai_d: "One day EZ could call a business for you, say out loud that it is automated, ask prices, and hand the call to you. NOT built: no AI dialing, no recording, no auto-calling in this version. It opens only with your tier pick + a Florida telecom lawyer check.",
+  call1_ai_d: "One day Rod could call a business for you, say out loud that it is automated, ask prices, and hand the call to you. NOT built: no AI dialing, no recording, no auto-calling in this version. It opens only with your tier pick + a Florida telecom lawyer check.",
   call1_ai_locked: "LOCKED — needs your pick",
   call1_vault_t: "5 · Number Vault",
   call1_vault_free: "Free number (borrowed)", call1_vault_none: "Not set yet — add it in section 1.",
@@ -30788,7 +30788,7 @@ es: { call1_title: "EZ Call", call1_tab: "EZ Call",
   call1_legal_3: "Sin envío masivo automático: nada de WhatsApp en masa ni APIs no oficiales — el bloqueo caería sobre TU número.",
   call1_legal_4: "Las llamadas de marketing con IA o grabadas a consumidores necesitan consentimiento escrito primero (TCPA) — EZ Call nunca las hace.",
   call1_ai_t: "Conserje IA — VIENE DESPUÉS",
-  call1_ai_d: "Un día EZ podría llamar a un negocio por ti, decir en voz alta que es automatizado, preguntar precios y pasarte la llamada. NO está construido: sin llamadas IA, sin grabación, sin llamadas automáticas en esta versión. Se abre solo con tu elección de nivel + revisión de un abogado de telecomunicaciones de Florida.",
+  call1_ai_d: "Un día Rod podría llamar a un negocio por ti, decir en voz alta que es automatizado, preguntar precios y pasarte la llamada. NO está construido: sin llamadas IA, sin grabación, sin llamadas automáticas en esta versión. Se abre solo con tu elección de nivel + revisión de un abogado de telecomunicaciones de Florida.",
   call1_ai_locked: "BLOQUEADO — necesita tu elección",
   call1_vault_t: "5 · Bóveda de números",
   call1_vault_free: "Número gratis (prestado)", call1_vault_none: "Aún no definido — agrégalo en la sección 1.",
@@ -30844,7 +30844,7 @@ pt: { call1_title: "EZ Call", call1_tab: "EZ Call",
   call1_legal_3: "Sem envio automático em massa: nada de WhatsApp em massa nem APIs não oficiais — o bloqueio cairia no SEU número.",
   call1_legal_4: "Ligações de marketing com IA ou gravadas para consumidores precisam de consentimento por escrito antes (TCPA) — o EZ Call nunca faz isso.",
   call1_ai_t: "Concierge IA — VEM DEPOIS",
-  call1_ai_d: "Um dia o EZ poderá ligar para uma empresa por você, dizer em voz alta que é automatizado, perguntar preços e passar a ligação para você. NÃO construído: sem discagem IA, sem gravação, sem chamadas automáticas nesta versão. Só abre com sua escolha de nível + revisão de um advogado de telecom da Flórida.",
+  call1_ai_d: "Um dia o Rod poderá ligar para uma empresa por você, dizer em voz alta que é automatizado, perguntar preços e passar a ligação para você. NÃO construído: sem discagem IA, sem gravação, sem chamadas automáticas nesta versão. Só abre com sua escolha de nível + revisão de um advogado de telecom da Flórida.",
   call1_ai_locked: "BLOQUEADO — precisa da sua escolha",
   call1_vault_t: "5 · Cofre de números",
   call1_vault_free: "Número grátis (emprestado)", call1_vault_none: "Ainda não definido — adicione na seção 1.",
@@ -33040,15 +33040,15 @@ const I18N_ENG1 = {
     eng1_deleted_shelf: "Clip deleted — and removed from this phone's shelf.",
     eng1_noclip_recorder: "No video to watch: this browser could not record the camera stream (log-only mode), so there is no clip — only the read log below.",
     eng1_noclip_nocam: "No video to watch: the camera was off for this session, so nothing was filmed — only the read log below.",
-    eng1_brain_q: "Want EZ's brain to answer?",
+    eng1_brain_q: "Want Rod's brain to answer?",
     eng1_brain_note: "The brain answers from the camera's reads (light, movement, face presence) and your question. It does not see the photo itself.",
     eng1_brain_send: "SEND TO BRAIN",
-    eng1_brain_thinking: "EZ is thinking…",
-    eng1_brain_answer_t: "EZ BRAIN — ANSWER",
-    eng1_brain_signin: "The brain needs you signed in first (Settings → EZ's full brain). Nothing was sent.",
+    eng1_brain_thinking: "Rod is thinking…",
+    eng1_brain_answer_t: "ROD BRAIN — ANSWER",
+    eng1_brain_signin: "The brain needs you signed in first (Settings → Rod's full brain). Nothing was sent.",
     eng1_brain_fail: "The brain could not answer this time ({e}). Nothing was charged for a failed read — try again.",
     eng1_brain_cost: "Brain read cost ≈ ${c}",
-    eng1_photo_brain_q: "Want EZ's brain to answer about this photo?" },
+    eng1_photo_brain_q: "Want Rod's brain to answer about this photo?" },
   es: { eng1_listen: "ESCUCHAR",
     eng1_off_note: "Apagado — ahora la cámara es solo video: no puede oírte.",
     eng1_mic_on: "MICRÓFONO ENCENDIDO — escuchándote. Pregunta en voz alta, o escribe abajo.",
@@ -33081,15 +33081,15 @@ const I18N_ENG1 = {
     eng1_deleted_shelf: "Clip borrado — y quitado del estante de este teléfono.",
     eng1_noclip_recorder: "No hay video para ver: este navegador no pudo grabar la cámara (modo solo registro), así que no hay clip — solo el registro de abajo.",
     eng1_noclip_nocam: "No hay video para ver: la cámara estaba apagada en esta sesión, así que no se filmó nada — solo el registro de abajo.",
-    eng1_brain_q: "¿Quieres que el cerebro de EZ responda?",
+    eng1_brain_q: "¿Quieres que el cerebro de Rod responda?",
     eng1_brain_note: "El cerebro responde desde las lecturas de la cámara (luz, movimiento, presencia de rostro) y tu pregunta. No ve la foto en sí.",
     eng1_brain_send: "ENVIAR AL CEREBRO",
-    eng1_brain_thinking: "EZ está pensando…",
-    eng1_brain_answer_t: "CEREBRO DE EZ — RESPUESTA",
-    eng1_brain_signin: "El cerebro necesita que inicies sesión primero (Ajustes → El cerebro completo de EZ). No se envió nada.",
+    eng1_brain_thinking: "Rod está pensando…",
+    eng1_brain_answer_t: "CEREBRO DE Rod — RESPUESTA",
+    eng1_brain_signin: "El cerebro necesita que inicies sesión primero (Ajustes → El cerebro completo de Rod). No se envió nada.",
     eng1_brain_fail: "El cerebro no pudo responder esta vez ({e}). No se cobró nada por una lectura fallida — inténtalo de nuevo.",
     eng1_brain_cost: "Costo de la lectura ≈ ${c}",
-    eng1_photo_brain_q: "¿Quieres que el cerebro de EZ responda sobre esta foto?" },
+    eng1_photo_brain_q: "¿Quieres que el cerebro de Rod responda sobre esta foto?" },
   pt: { eng1_listen: "ESCUTAR",
     eng1_off_note: "Desligado — agora a câmera é só vídeo: ela não pode te ouvir.",
     eng1_mic_on: "MICROFONE LIGADO — te escutando. Pergunte em voz alta, ou escreva abaixo.",
@@ -33122,15 +33122,15 @@ const I18N_ENG1 = {
     eng1_deleted_shelf: "Clipe apagado — e removido da prateleira deste telefone.",
     eng1_noclip_recorder: "Nenhum vídeo para assistir: este navegador não conseguiu gravar a câmera (modo só registro), então não há clipe — só o registro abaixo.",
     eng1_noclip_nocam: "Nenhum vídeo para assistir: a câmera estava desligada nesta sessão, então nada foi filmado — só o registro abaixo.",
-    eng1_brain_q: "Quer que o cérebro do EZ responda?",
+    eng1_brain_q: "Quer que o cérebro do Rod responda?",
     eng1_brain_note: "O cérebro responde a partir das leituras da câmera (luz, movimento, presença de rosto) e da sua pergunta. Ele não vê a foto em si.",
     eng1_brain_send: "ENVIAR AO CÉREBRO",
-    eng1_brain_thinking: "EZ está pensando…",
-    eng1_brain_answer_t: "CÉREBRO DO EZ — RESPOSTA",
-    eng1_brain_signin: "O cérebro precisa que você entre primeiro (Ajustes → O cérebro completo do EZ). Nada foi enviado.",
+    eng1_brain_thinking: "Rod está pensando…",
+    eng1_brain_answer_t: "CÉREBRO DO Rod — RESPOSTA",
+    eng1_brain_signin: "O cérebro precisa que você entre primeiro (Ajustes → O cérebro completo do Rod). Nada foi enviado.",
     eng1_brain_fail: "O cérebro não conseguiu responder desta vez ({e}). Nada foi cobrado por uma leitura falha — tente de novo.",
     eng1_brain_cost: "Custo da leitura ≈ ${c}",
-    eng1_photo_brain_q: "Quer que o cérebro do EZ responda sobre esta foto?" }
+    eng1_photo_brain_q: "Quer que o cérebro do Rod responda sobre esta foto?" }
 };
 for (const L of Object.keys(I18N_ENG1)) { if (I18N[L]) Object.assign(I18N[L], I18N_ENG1[L]); }
 
@@ -33547,7 +33547,7 @@ async function eng1BrainFetch(q, facts) {
     err.code = "signin";
     throw err;
   }
-  const prompt = "You are EZ, the brain inside a phone camera window. The user asks about what the camera sees. " +
+  const prompt = "You are Rod, the brain inside a phone camera window. The user asks about what the camera sees. " +
     "Camera reads measured on this phone just now: " + facts + ". " +
     "Be honest: you cannot see the photo itself, only these reads. If the reads cannot answer the question, say so plainly and say what would help. " +
     "Answer briefly, in the user's language.\n\nUser question: " + q;
@@ -33578,7 +33578,7 @@ async function eng1BrainSend(box, q, facts) {
     const costLine = (r && r.cost != null)
       ? `<p class="hint">${esc(t("eng1_brain_cost").replace("{c}", Number(r.cost).toFixed(3)))}</p>` : "";
     if (out) out.innerHTML = `<p style="margin-top:8px"><strong>${esc(t("eng1_brain_answer_t"))}</strong></p><p>${esc(r && r.text ? r.text : "")}</p>${costLine}`;
-    if (r && r.text) cam1Log("LIVE", "EZ: " + r.text.slice(0, 90));
+    if (r && r.text) cam1Log("LIVE", "Rod: " + r.text.slice(0, 90));
   } catch (e) {
     const msg = (e && e.code === "signin") ? String(e.message || e)
       : t("eng1_brain_fail").replace("{e}", String((e && e.message) || e));
@@ -35576,7 +35576,7 @@ const I18N_PW1 = {
     pw1_sd_cost: "Cost: his ElevenLabs free-plan credits cover short tests · the v2.5 price is NOT published yet — budget at Dubbing v2's $2.20/min (a 3-min song ≈ $6.60 per extra language, estimate).",
     pw1_sd_honest: "Provider capability: the dubbing runs at ElevenLabs — there is no dubbing engine inside this app and no button here pretends there is.",
     pw1_hv_t: "HUMAN VOICE — Caramel-2",
-    pw1_hv_d: "A free voice actor who laughs, hesitates, stumbles and breathes like a person — EZ's casual lines, character chatter, podcast-style bits. Open TTS by Cloudy (Apache 2.0 — keep the LICENSE + credit), two English voices, six tones, runs locally on the Mac, offline.",
+    pw1_hv_d: "A free voice actor who laughs, hesitates, stumbles and breathes like a person — Rod's casual lines, character chatter, podcast-style bits. Open TTS by Cloudy (Apache 2.0 — keep the LICENSE + credit), two English voices, six tones, runs locally on the Mac, offline.",
     pw1_hv_en: "ENGLISH ONLY — Caramel-2 speaks no Spanish or Portuguese. Bella keeps ES/PT and stays the app's default voice.",
     pw1_hv_honest: "Cast power — still NOT wired to a live engine: no sample exists yet, so there is no play button here. When it runs, every line gets a listen-check (it can skip or mispronounce words).",
     pw1_hv_cost: "Cost: $0 forever — Mac-local, offline. Optional Salad GPU port: pennies, experimental.",
@@ -35627,7 +35627,7 @@ const I18N_PW1 = {
     pw1_sd_cost: "Costo: los créditos del plan gratis de ElevenLabs cubren pruebas cortas · el precio de v2.5 aún NO está publicado — presupuesta con los $2.20/min de Dubbing v2 (una canción de 3 min ≈ $6.60 por idioma extra, estimado).",
     pw1_sd_honest: "Capacidad del proveedor: el doblaje corre en ElevenLabs — no hay motor de doblaje dentro de esta app y ningún botón aquí finge que lo hay.",
     pw1_hv_t: "VOZ HUMANA — Caramel-2",
-    pw1_hv_d: "Un actor de voz gratis que ríe, duda, tropieza y respira como una persona — las líneas casuales de EZ, charla de personajes, partes tipo podcast. TTS abierto de Cloudy (Apache 2.0 — conserva la LICENCIA + el crédito), dos voces en inglés, seis tonos, corre local en la Mac, sin conexión.",
+    pw1_hv_d: "Un actor de voz gratis que ríe, duda, tropieza y respira como una persona — las líneas casuales de Rod, charla de personajes, partes tipo podcast. TTS abierto de Cloudy (Apache 2.0 — conserva la LICENCIA + el crédito), dos voces en inglés, seis tonos, corre local en la Mac, sin conexión.",
     pw1_hv_en: "SOLO INGLÉS — Caramel-2 no habla español ni portugués. Bella conserva ES/PT y sigue siendo la voz predeterminada de la app.",
     pw1_hv_honest: "Poder de reparto — aún NO conectado a un motor en vivo: todavía no hay muestra, así que aquí no hay botón de play. Cuando corra, cada línea pasa una revisión de oído (puede saltar o pronunciar mal palabras).",
     pw1_hv_cost: "Costo: $0 para siempre — local en la Mac, sin conexión. Puerto opcional en GPU Salad: centavos, experimental.",
@@ -35678,7 +35678,7 @@ const I18N_PW1 = {
     pw1_sd_cost: "Custo: os créditos do plano grátis da ElevenLabs cobrem testes curtos · o preço da v2.5 ainda NÃO foi publicado — orce pelos $2.20/min do Dubbing v2 (uma música de 3 min ≈ $6.60 por idioma extra, estimativa).",
     pw1_sd_honest: "Capacidade do provedor: a dublagem roda na ElevenLabs — não há motor de dublagem dentro deste app e nenhum botão aqui finge que há.",
     pw1_hv_t: "VOZ HUMANA — Caramel-2",
-    pw1_hv_d: "Um ator de voz grátis que ri, hesita, tropeça e respira como uma pessoa — as falas casuais do EZ, conversa de personagens, trechos tipo podcast. TTS aberto da Cloudy (Apache 2.0 — mantenha a LICENÇA + o crédito), duas vozes em inglês, seis tons, roda local no Mac, offline.",
+    pw1_hv_d: "Um ator de voz grátis que ri, hesita, tropeça e respira como uma pessoa — as falas casuais do Rod, conversa de personagens, trechos tipo podcast. TTS aberto da Cloudy (Apache 2.0 — mantenha a LICENÇA + o crédito), duas vozes em inglês, seis tons, roda local no Mac, offline.",
     pw1_hv_en: "SÓ INGLÊS — o Caramel-2 não fala espanhol nem português. A Bella mantém ES/PT e continua sendo a voz padrão do app.",
     pw1_hv_honest: "Poder de elenco — ainda NÃO ligado a um motor ao vivo: ainda não há amostra, então aqui não há botão de play. Quando rodar, cada linha passa por revisão de ouvido (pode pular ou pronunciar palavras errado).",
     pw1_hv_cost: "Custo: $0 para sempre — local no Mac, offline. Porta opcional em GPU Salad: centavos, experimental.",
@@ -38476,21 +38476,21 @@ const I18N_MST1 = {
     mst1_queued: "ABSORB · QUEUED",
     mst1_d: "Mistral 5 Nano — launched Dec 17 as PREVIEW · open weights · 1M context · preview pricing per Mistral's own announcement · NOT wired live · no key · no spend.",
     mst1_order: "Brain order: 1 · DeepSeek (funded — the primary strong brain) → 2 · free lanes Cloudflare / Groq (routine work) → 3 · Mistral 5 Nano = cataloged SPARE brain, activatable later if a job fits it.",
-    mst1_law: "One Machine law: if ever activated, it connects to Command EZ + the thermometer + the ledger, like every other lane. While dormant it shows status only — nothing here spends, sends, or routes.",
+    mst1_law: "One Machine law: if ever activated, it connects to Command Rod + the thermometer + the ledger, like every other lane. While dormant it shows status only — nothing here spends, sends, or routes.",
   },
   es: {
     mst1_t: "MISTRAL 5 NANO — CEREBRO DE RESERVA (catálogo)",
     mst1_queued: "ABSORB · EN COLA",
     mst1_d: "Mistral 5 Nano — lanzado el 17 dic como PREVIEW · pesos abiertos · contexto de 1M · precios de preview según el anuncio de la propia Mistral · NO conectado en vivo · sin clave · sin gasto.",
     mst1_order: "Orden del cerebro: 1 · DeepSeek (financiado — el cerebro fuerte principal) → 2 · vías gratis Cloudflare / Groq (trabajo de rutina) → 3 · Mistral 5 Nano = cerebro de RESERVA catalogado, activable después si un trabajo lo pide.",
-    mst1_law: "Ley de Una Máquina: si alguna vez se activa, se conecta a Command EZ + el termómetro + el registro, como cada vía. Mientras duerme solo muestra estado — nada aquí gasta, envía ni enruta.",
+    mst1_law: "Ley de Una Máquina: si alguna vez se activa, se conecta a Command Rod + el termómetro + el registro, como cada vía. Mientras duerme solo muestra estado — nada aquí gasta, envía ni enruta.",
   },
   pt: {
     mst1_t: "MISTRAL 5 NANO — CÉREBRO RESERVA (catálogo)",
     mst1_queued: "ABSORB · NA FILA",
     mst1_d: "Mistral 5 Nano — lançado em 17 dez como PREVIEW · pesos abertos · contexto de 1M · preços de preview segundo o anúncio da própria Mistral · NÃO ligado ao vivo · sem chave · sem gasto.",
     mst1_order: "Ordem do cérebro: 1 · DeepSeek (financiado — o cérebro forte principal) → 2 · vias grátis Cloudflare / Groq (trabalho de rotina) → 3 · Mistral 5 Nano = cérebro RESERVA catalogado, ativável depois se um trabalho pedir.",
-    mst1_law: "Lei da Uma Máquina: se algum dia for ativado, ele se conecta ao Command EZ + o termômetro + o registro, como cada via. Enquanto dorme, só mostra status — nada aqui gasta, envia ou roteia.",
+    mst1_law: "Lei da Uma Máquina: se algum dia for ativado, ele se conecta ao Command Rod + o termômetro + o registro, como cada via. Enquanto dorme, só mostra status — nada aqui gasta, envia ou roteia.",
   },
 };
 for (const L of Object.keys(I18N_MST1)) { if (I18N[L]) Object.assign(I18N[L], I18N_MST1[L]); }
@@ -38555,7 +38555,7 @@ const I18N_LIP1 = {
     lip1_partner: "Designated partner: DUB-FIX partner to Power #4 — SONG DUB (ElevenLabs Dubbing v2.5), in this same registry. The Song Dub card carries the return line.",
     lip1_status: "Launched today · price, resolution and clip limits NOT published yet · NO test and NO wiring until pricing is public · first test then = free or lowest cost (Meter Law).",
     lip1_lane: "Lip-sync lane order, unchanged today: HeyGen = LOCKED hero lip-sync route · LatentSync 1.6 on the Salad lane = free finals route · MuseTalk = drafts · Eleven Lipsync = back-door fallback/upgrade, waiting.",
-    lip1_law: "One Machine law: if ever activated, it connects to Command EZ + the thermometer + the ledger, like every other lane. While dormant it shows status only — nothing here spends, sends, or routes.",
+    lip1_law: "One Machine law: if ever activated, it connects to Command Rod + the thermometer + the ledger, like every other lane. While dormant it shows status only — nothing here spends, sends, or routes.",
     lip1_sdp: "DUB-FIX partner: Eleven Lipsync — cataloged in this registry (BACK DOOR · QUEUED). Dubbing v2.5 brings the new voice; Lipsync would move the speaker's mouth to the new words.",
   },
   es: {
@@ -38566,7 +38566,7 @@ const I18N_LIP1 = {
     lip1_partner: "Socio designado: socio DUB-FIX del Poder #4 — DOBLAJE DE CANCIONES (ElevenLabs Dubbing v2.5), en este mismo registro. La tarjeta de Doblaje de Canciones lleva la línea de vuelta.",
     lip1_status: "Lanzado hoy · precio, resolución y límites de clip aún NO publicados · SIN prueba y SIN conexión hasta que el precio sea público · la primera prueba entonces = gratis o al costo más bajo (Ley del Medidor).",
     lip1_lane: "Orden de la vía de sincronía labial, sin cambios hoy: HeyGen = ruta héroe de sincronía labial BLOQUEADA · LatentSync 1.6 en la vía Salad = ruta gratis de finales · MuseTalk = borradores · Eleven Lipsync = respaldo/mejora por la puerta trasera, en espera.",
-    lip1_law: "Ley de Una Máquina: si alguna vez se activa, se conecta a Command EZ + el termómetro + el registro, como cada vía. Mientras duerme solo muestra estado — nada aquí gasta, envía ni enruta.",
+    lip1_law: "Ley de Una Máquina: si alguna vez se activa, se conecta a Command Rod + el termómetro + el registro, como cada vía. Mientras duerme solo muestra estado — nada aquí gasta, envía ni enruta.",
     lip1_sdp: "Socio DUB-FIX: Eleven Lipsync — catalogado en este registro (PUERTA TRASERA · EN COLA). Dubbing v2.5 trae la voz nueva; Lipsync movería la boca de quien habla a las palabras nuevas.",
   },
   pt: {
@@ -38577,7 +38577,7 @@ const I18N_LIP1 = {
     lip1_partner: "Parceiro designado: parceiro DUB-FIX do Poder #4 — DUBLAGEM DE MÚSICA (ElevenLabs Dubbing v2.5), neste mesmo registro. O cartão de Dublagem de Música leva a linha de retorno.",
     lip1_status: "Lançado hoje · preço, resolução e limites de clipe ainda NÃO publicados · SEM teste e SEM ligação até o preço ser público · o primeiro teste então = grátis ou pelo menor custo (Lei do Medidor).",
     lip1_lane: "Ordem da via de sincronia labial, sem mudanças hoje: HeyGen = rota herói de sincronia labial TRAVADA · LatentSync 1.6 na via Salad = rota grátis de finais · MuseTalk = rascunhos · Eleven Lipsync = reserva/melhoria pela porta traseira, aguardando.",
-    lip1_law: "Lei da Uma Máquina: se algum dia for ativado, ele se conecta ao Command EZ + o termômetro + o registro, como cada via. Enquanto dorme, só mostra status — nada aqui gasta, envia ou roteia.",
+    lip1_law: "Lei da Uma Máquina: se algum dia for ativado, ele se conecta ao Command Rod + o termômetro + o registro, como cada via. Enquanto dorme, só mostra status — nada aqui gasta, envia ou roteia.",
     lip1_sdp: "Parceiro DUB-FIX: Eleven Lipsync — catalogado neste registro (PORTA TRASEIRA · NA FILA). O Dubbing v2.5 traz a voz nova; o Lipsync moveria a boca de quem fala para as palavras novas.",
   },
 };
@@ -38713,7 +38713,7 @@ const I18N_WT1 = {
     wt1_ended_stop: "Watch stopped by you",
     wt1_fps: "{n} fps",
     wt1_point_t: "Point-and-approve — GUARDADO",
-    wt1_point_d: "One day: you tap where EZ should click, and the tap becomes an approved step inside Bella's gate. Not built — touch control stays out on purpose, so nothing can bypass the approval gate.",
+    wt1_point_d: "One day: you tap where Rod should click, and the tap becomes an approved step inside Bella's gate. Not built — touch control stays out on purpose, so nothing can bypass the approval gate.",
     wt1_comp_t: "Computer door v2 — command batches",
     wt1_comp_d: "One step per line: open Notes · open https://… · click Send · type Hello · key Return · wait 2 · read screen. EZBot shows the plan first — the dry run runs nothing.",
     wt1_comp_ph: "One step per line…",
@@ -38787,7 +38787,7 @@ const I18N_WT1 = {
     wt1_ended_stop: "Vista detenida por ti",
     wt1_fps: "{n} fps",
     wt1_point_t: "Apuntar y aprobar — GUARDADO",
-    wt1_point_d: "Un día: tocas dónde EZ debe hacer clic, y el toque se vuelve un paso aprobado dentro de la puerta de Bella. No está construido — el control táctil queda fuera a propósito, para que nada saltee la aprobación.",
+    wt1_point_d: "Un día: tocas dónde Rod debe hacer clic, y el toque se vuelve un paso aprobado dentro de la puerta de Bella. No está construido — el control táctil queda fuera a propósito, para que nada saltee la aprobación.",
     wt1_comp_t: "Puerta de la computadora v2 — lotes de comandos",
     wt1_comp_d: "Un paso por línea: open Notes · open https://… · click Send · type Hello · key Return · wait 2 · read screen. EZBot muestra el plan primero — la prueba en seco no ejecuta nada.",
     wt1_comp_ph: "Un paso por línea…",
@@ -38861,7 +38861,7 @@ const I18N_WT1 = {
     wt1_ended_stop: "Vista parada por você",
     wt1_fps: "{n} fps",
     wt1_point_t: "Apontar e aprovar — GUARDADO",
-    wt1_point_d: "Um dia: você toca onde o EZ deve clicar, e o toque vira um passo aprovado dentro do portão da Bella. Não construído — o controle por toque fica de fora de propósito, para nada furar a aprovação.",
+    wt1_point_d: "Um dia: você toca onde o Rod deve clicar, e o toque vira um passo aprovado dentro do portão da Bella. Não construído — o controle por toque fica de fora de propósito, para nada furar a aprovação.",
     wt1_comp_t: "Porta do computador v2 — lotes de comandos",
     wt1_comp_d: "Um passo por linha: open Notes · open https://… · click Send · type Hello · key Return · wait 2 · read screen. O EZBot mostra o plano primeiro — o teste a seco não executa nada.",
     wt1_comp_ph: "Um passo por linha…",
@@ -40190,21 +40190,21 @@ const I18N_LYR1 = {
     lyr1_queued: "ABSORB · QUEUED",
     lyr1_d: "Google Lyria 4 — launched Dec 15–16 · makes a full song and can re-do a single section or stem · up to 5 min, 48kHz · API price $0.10 per song via the Gemini API · NOT wired live · no key · no spend.",
     lyr1_order: "Music today: EZBot has NO music lane — soundtracks come from outside the app. Lyria 4 = cataloged SPARE music lane, activatable later if a project needs an original song.",
-    lyr1_law: "One Machine law: if ever activated, it connects to Command EZ + the thermometer + the ledger, like every other lane. While dormant it shows status only — nothing here spends, sends, or routes.",
+    lyr1_law: "One Machine law: if ever activated, it connects to Command Rod + the thermometer + the ledger, like every other lane. While dormant it shows status only — nothing here spends, sends, or routes.",
   },
   es: {
     lyr1_t: "LYRIA 4 — VÍA DE MÚSICA (catálogo)",
     lyr1_queued: "ABSORB · EN COLA",
     lyr1_d: "Google Lyria 4 — lanzado el 15–16 dic · crea una canción completa y puede rehacer una sola sección o pista · hasta 5 min, 48kHz · precio API $0.10 por canción vía la API de Gemini · NO conectado en vivo · sin clave · sin gasto.",
     lyr1_order: "Música hoy: EZBot NO tiene vía de música — las bandas sonoras vienen de fuera de la app. Lyria 4 = vía de música de RESERVA catalogada, activable después si un proyecto pide una canción original.",
-    lyr1_law: "Ley de Una Máquina: si alguna vez se activa, se conecta a Command EZ + el termómetro + el registro, como cada vía. Mientras duerme solo muestra estado — nada aquí gasta, envía ni enruta.",
+    lyr1_law: "Ley de Una Máquina: si alguna vez se activa, se conecta a Command Rod + el termómetro + el registro, como cada vía. Mientras duerme solo muestra estado — nada aquí gasta, envía ni enruta.",
   },
   pt: {
     lyr1_t: "LYRIA 4 — VIA DE MÚSICA (catálogo)",
     lyr1_queued: "ABSORB · NA FILA",
     lyr1_d: "Google Lyria 4 — lançado em 15–16 dez · cria uma música completa e pode refazer uma única seção ou trilha · até 5 min, 48kHz · preço da API $0.10 por música via API do Gemini · NÃO ligado ao vivo · sem chave · sem gasto.",
     lyr1_order: "Música hoje: o EZBot NÃO tem via de música — as trilhas vêm de fora do app. Lyria 4 = via de música RESERVA catalogada, ativável depois se um projeto pedir uma música original.",
-    lyr1_law: "Lei da Uma Máquina: se algum dia for ativado, ele se conecta ao Command EZ + o termômetro + o registro, como cada via. Enquanto dorme, só mostra status — nada aqui gasta, envia ou roteia.",
+    lyr1_law: "Lei da Uma Máquina: se algum dia for ativado, ele se conecta ao Command Rod + o termômetro + o registro, como cada via. Enquanto dorme, só mostra status — nada aqui gasta, envia ou roteia.",
   },
 };
 for (const L of Object.keys(I18N_LYR1)) { if (I18N[L]) Object.assign(I18N[L], I18N_LYR1[L]); }
@@ -40266,21 +40266,21 @@ const I18N_ACE1 = {
     ace1_queued: "ABSORB · QUEUED",
     ace1_d: "ACE-Step 1.5 — open music model · MIT license, commercial use allowed · full songs with vocals · runs on free GPU spaces (under 4GB VRAM) · FREE · NOT wired live · no key · no spend.",
     ace1_order: "Music order: 1 · ACE-Step = the FREE first lane for original background music and jingles → 2 · Lyria 4 stays parked behind it as the paid backup door — locked, only your tap opens it.",
-    ace1_law: "One Machine law: if ever activated, it connects to Command EZ + the thermometer + the ledger, like every other lane. While dormant it shows status only — nothing here spends, sends, or routes.",
+    ace1_law: "One Machine law: if ever activated, it connects to Command Rod + the thermometer + the ledger, like every other lane. While dormant it shows status only — nothing here spends, sends, or routes.",
   },
   es: {
     ace1_t: "ACE-STEP 1.5 — VÍA DE MÚSICA GRATIS (catálogo)",
     ace1_queued: "ABSORB · EN COLA",
     ace1_d: "ACE-Step 1.5 — modelo de música abierto · licencia MIT, uso comercial permitido · canciones completas con voz · corre en espacios GPU gratis (menos de 4GB VRAM) · GRATIS · NO conectado en vivo · sin clave · sin gasto.",
     ace1_order: "Orden de música: 1 · ACE-Step = la vía GRATIS primera para música de fondo y jingles originales → 2 · Lyria 4 queda guardada detrás como puerta paga de respaldo — cerrada, solo tu toque la abre.",
-    ace1_law: "Ley de Una Máquina: si alguna vez se activa, se conecta a Command EZ + el termómetro + el registro, como cada vía. Mientras duerme solo muestra estado — nada aquí gasta, envía ni enruta.",
+    ace1_law: "Ley de Una Máquina: si alguna vez se activa, se conecta a Command Rod + el termómetro + el registro, como cada vía. Mientras duerme solo muestra estado — nada aquí gasta, envía ni enruta.",
   },
   pt: {
     ace1_t: "ACE-STEP 1.5 — VIA DE MÚSICA GRÁTIS (catálogo)",
     ace1_queued: "ABSORB · NA FILA",
     ace1_d: "ACE-Step 1.5 — modelo de música aberto · licença MIT, uso comercial permitido · músicas completas com voz · roda em espaços GPU grátis (menos de 4GB VRAM) · GRÁTIS · NÃO ligado ao vivo · sem chave · sem gasto.",
     ace1_order: "Ordem da música: 1 · ACE-Step = a via GRÁTIS primeira para música de fundo e jingles originais → 2 · Lyria 4 fica guardada atrás como porta paga de reserva — trancada, só o seu toque abre.",
-    ace1_law: "Lei da Uma Máquina: se algum dia for ativado, ele se conecta ao Command EZ + o termômetro + o registro, como cada via. Enquanto dorme, só mostra status — nada aqui gasta, envia ou roteia.",
+    ace1_law: "Lei da Uma Máquina: se algum dia for ativado, ele se conecta ao Command Rod + o termômetro + o registro, como cada via. Enquanto dorme, só mostra status — nada aqui gasta, envia ou roteia.",
   },
 };
 for (const L of Object.keys(I18N_ACE1)) { if (I18N[L]) Object.assign(I18N[L], I18N_ACE1[L]); }
@@ -40838,7 +40838,7 @@ window.icu10SetMedia = icu10SetMedia;
    ===================================================================== */
 const I18N_HF1 = {
   en: { hf1_row_d: "Soft American female · FREE · runs on this device · English",
-    hf1_el_note: "HFC is EZ's voice now. The ElevenLabs voices below are the backup lane — your pick there still applies whenever they speak.",
+    hf1_el_note: "HFC is Rod's voice now. The ElevenLabs voices below are the backup lane — your pick there still applies whenever they speak.",
     hf1_state_t: "HFC voice (on this device)",
     hf1_state_ready: "Ready — downloaded and cached on this device",
     hf1_state_loading: "Downloading her voice… (63 MB, one time)",
@@ -40846,16 +40846,16 @@ const I18N_HF1 = {
     hf1_state_idle: "Not downloaded yet (63 MB, one time)",
     hf1_state_down: "Unavailable right now — the backup voice will speak",
     hf1_warm_btn: "Download HFC now",
-    hf1_line_hfc: "EZ's voice: HFC — free, on this device",
+    hf1_line_hfc: "Rod's voice: HFC — free, on this device",
     hf1_line_loading: "HFC is still downloading — a backup voice spoke",
     hf1_line_down: "HFC unavailable — a backup voice spoke",
     hf1_line_enonly: "HFC speaks English only — the backup voice spoke",
-    hf1_chain_t: "EZ's voice order (HFC first)",
+    hf1_chain_t: "Rod's voice order (HFC first)",
     hf1_leg1: "1 · HFC — on this device, free",
     hf1_leg2: "2 · ElevenLabs — your saved voice (backup)",
     hf1_leg3: "3 · Device voice — last resort" },
   es: { hf1_row_d: "Femenina americana suave · GRATIS · corre en este dispositivo · Inglés",
-    hf1_el_note: "HFC es la voz de EZ ahora. Las voces de ElevenLabs de abajo son la vía de respaldo — tu elección allí sigue aplicando cuando ellas hablan.",
+    hf1_el_note: "HFC es la voz de Rod ahora. Las voces de ElevenLabs de abajo son la vía de respaldo — tu elección allí sigue aplicando cuando ellas hablan.",
     hf1_state_t: "Voz HFC (en este dispositivo)",
     hf1_state_ready: "Lista — descargada y guardada en este dispositivo",
     hf1_state_loading: "Descargando su voz… (63 MB, una sola vez)",
@@ -40863,16 +40863,16 @@ const I18N_HF1 = {
     hf1_state_idle: "Aún no descargada (63 MB, una sola vez)",
     hf1_state_down: "No disponible ahora — hablará la voz de respaldo",
     hf1_warm_btn: "Descargar HFC ahora",
-    hf1_line_hfc: "La voz de EZ: HFC — gratis, en este dispositivo",
+    hf1_line_hfc: "La voz de Rod: HFC — gratis, en este dispositivo",
     hf1_line_loading: "HFC aún se está descargando — habló una voz de respaldo",
     hf1_line_down: "HFC no disponible — habló una voz de respaldo",
     hf1_line_enonly: "HFC solo habla inglés — habló la voz de respaldo",
-    hf1_chain_t: "El orden de voz de EZ (HFC primero)",
+    hf1_chain_t: "El orden de voz de Rod (HFC primero)",
     hf1_leg1: "1 · HFC — en este dispositivo, gratis",
     hf1_leg2: "2 · ElevenLabs — tu voz guardada (respaldo)",
     hf1_leg3: "3 · Voz del dispositivo — último recurso" },
   pt: { hf1_row_d: "Feminina americana suave · GRÁTIS · roda neste aparelho · Inglês",
-    hf1_el_note: "A HFC é a voz do EZ agora. As vozes da ElevenLabs abaixo são a via de reserva — sua escolha lá continua valendo quando elas falam.",
+    hf1_el_note: "A HFC é a voz do Rod agora. As vozes da ElevenLabs abaixo são a via de reserva — sua escolha lá continua valendo quando elas falam.",
     hf1_state_t: "Voz HFC (neste aparelho)",
     hf1_state_ready: "Pronta — baixada e guardada neste aparelho",
     hf1_state_loading: "Baixando a voz dela… (63 MB, uma única vez)",
@@ -40880,11 +40880,11 @@ const I18N_HF1 = {
     hf1_state_idle: "Ainda não baixada (63 MB, uma única vez)",
     hf1_state_down: "Indisponível agora — a voz de reserva vai falar",
     hf1_warm_btn: "Baixar a HFC agora",
-    hf1_line_hfc: "A voz do EZ: HFC — grátis, neste aparelho",
+    hf1_line_hfc: "A voz do Rod: HFC — grátis, neste aparelho",
     hf1_line_loading: "A HFC ainda está baixando — uma voz de reserva falou",
     hf1_line_down: "HFC indisponível — uma voz de reserva falou",
     hf1_line_enonly: "A HFC só fala inglês — a voz de reserva falou",
-    hf1_chain_t: "A ordem de voz do EZ (HFC primeiro)",
+    hf1_chain_t: "A ordem de voz do Rod (HFC primeiro)",
     hf1_leg1: "1 · HFC — neste aparelho, grátis",
     hf1_leg2: "2 · ElevenLabs — sua voz salva (reserva)",
     hf1_leg3: "3 · Voz do aparelho — último recurso" },
@@ -41117,7 +41117,7 @@ const I18N_EX1 = {
     ex1_exec_btn: "▶ EXECUTE ON MY MAC",
     ex1_ask_warn: "⚠️ This plan has ask-first step(s): the Mac stops at that step and waits for approval — nothing after it runs.",
     ex1_confirm_t: "Execute on your Mac?",
-    ex1_gate: "EZ will run these steps on your Mac now.",
+    ex1_gate: "Rod will run these steps on your Mac now.",
     ex1_cost: "Cost: $0.00 — the Mac agent checks every step again before it runs.",
     ex1_go: "EXECUTE",
     ex1_cancel: "CANCEL",
@@ -41130,7 +41130,7 @@ const I18N_EX1 = {
     ex1_exec_btn: "▶ EJECUTAR EN MI MAC",
     ex1_ask_warn: "⚠️ Este plan tiene paso(s) de preguntar primero: la Mac se detiene en ese paso y espera aprobación — nada después de él se ejecuta.",
     ex1_confirm_t: "¿Ejecutar en tu Mac?",
-    ex1_gate: "EZ ejecutará estos pasos en tu Mac ahora.",
+    ex1_gate: "Rod ejecutará estos pasos en tu Mac ahora.",
     ex1_cost: "Costo: $0.00 — el agente de la Mac revisa cada paso otra vez antes de ejecutarlo.",
     ex1_go: "EJECUTAR",
     ex1_cancel: "CANCELAR",
@@ -41143,7 +41143,7 @@ const I18N_EX1 = {
     ex1_exec_btn: "▶ EXECUTAR NO MEU MAC",
     ex1_ask_warn: "⚠️ Este plano tem passo(s) de perguntar primeiro: o Mac para nesse passo e espera aprovação — nada depois dele roda.",
     ex1_confirm_t: "Executar no seu Mac?",
-    ex1_gate: "O EZ vai rodar estes passos no seu Mac agora.",
+    ex1_gate: "O Rod vai rodar estes passos no seu Mac agora.",
     ex1_cost: "Custo: $0.00 — o agente do Mac confere cada passo de novo antes de rodar.",
     ex1_go: "EXECUTAR",
     ex1_cancel: "CANCELAR",
@@ -41410,9 +41410,9 @@ const WT1_RECIPES_FALLBACK = [
    "pt": "Mostre meu dia"
   },
   "does": {
-   "en": "Opens Calendar and reads the screen back — EZ can say what your day looks like.",
-   "es": "Abre Calendario y lee la pantalla — EZ puede decir cómo se ve tu día.",
-   "pt": "Abre o Calendário e lê a tela de volta — o EZ pode dizer como está seu dia."
+   "en": "Opens Calendar and reads the screen back — Rod can say what your day looks like.",
+   "es": "Abre Calendario y lee la pantalla — Rod puede decir cómo se ve tu día.",
+   "pt": "Abre o Calendário e lê a tela de volta — o Rod pode dizer como está seu dia."
   },
   "lines": [
    "open Calendar",
@@ -41867,34 +41867,34 @@ window.dl1SendViaLane = dl1SendViaLane;
    ===================================================================== */
 
 const I18N_LF1 = {
-en: { lf1_title: "EZ Live Face", lf1_mod_sub: "Talk face-to-face with EZ — he listens, stops when you talk, and remembers",
-  lf1_sub: "A live conversation with EZ's face. Everything runs on this phone — $0, no keys, nothing uploaded.",
-  lf1_ai_label: "EZ is an AI", lf1_cam_note: "Camera stays on this device. Nothing is recorded or sent anywhere.",
+en: { lf1_title: "Rod Live Face", lf1_mod_sub: "Talk face-to-face with Rod — he listens, stops when you talk, and remembers",
+  lf1_sub: "A live conversation with Rod's face. Everything runs on this phone — $0, no keys, nothing uploaded.",
+  lf1_ai_label: "Rod is an AI", lf1_cam_note: "Camera stays on this device. Nothing is recorded or sent anywhere.",
   lf1_start: "START SESSION", lf1_end: "END CALL", lf1_time: "Session",
-  lf1_listening: "Listening… talk to EZ.", lf1_speaking: "EZ is speaking — start talking and he stops.",
+  lf1_listening: "Listening… talk to Rod.", lf1_speaking: "Rod is speaking — start talking and he stops.",
   lf1_idle: "Tap START SESSION, allow the camera and mic, then just talk.",
   lf1_cam_denied: "Camera/mic are off for this app. Allow them in the browser prompt, then tap START again. You can still read everything on this screen.",
-  lf1_no_ear: "This browser has no speech ear (SpeechRecognition), so EZ cannot hear you here. The face, memory and controls still work — for voice, use a browser with a speech ear, or Command EZ.",
-  lf1_barge_line: "Barge-in signal: speech-recognition activity — this browser's ear. Not full-duplex: EZ stops when the ear hears you.",
-  lf1_back_line: "Backchannel: visual only (face + mm-hmm chip) — EZ never talks over you with robot noises.",
-  lf1_quiet_t: "Stay-quiet", lf1_quiet_d: "ON: EZ answers only when you say his name (\"EZ\") or after a long silence. OFF: normal turn-taking.",
-  lf1_quiet_waiting: "Staying quiet — say \"EZ\" to talk to me.",
+  lf1_no_ear: "This browser has no speech ear (SpeechRecognition), so Rod cannot hear you here. The face, memory and controls still work — for voice, use a browser with a speech ear, or Command Rod.",
+  lf1_barge_line: "Barge-in signal: speech-recognition activity — this browser's ear. Not full-duplex: Rod stops when the ear hears you.",
+  lf1_back_line: "Backchannel: visual only (face + mm-hmm chip) — Rod never talks over you with robot noises.",
+  lf1_quiet_t: "Stay-quiet", lf1_quiet_d: "ON: Rod answers only when you say his name (\"Rod\") or after a long silence. OFF: normal turn-taking.",
+  lf1_quiet_waiting: "Staying quiet — say \"Rod\" to talk to me.",
   lf1_expr_t: "Expressiveness", lf1_expr_0: "0 · Calm", lf1_expr_1: "1 · Normal", lf1_expr_2: "2 · Expressive",
-  lf1_expr_d: "How much EZ's face moves: expression changes only — the mic stays still, always.",
-  lf1_lang_t: "Conversation language", lf1_voice_en: "Voice: EZ's standing lanes — HFC first when picked, device voice after.",
+  lf1_expr_d: "How much Rod's face moves: expression changes only — the mic stays still, always.",
+  lf1_lang_t: "Conversation language", lf1_voice_en: "Voice: Rod's standing lanes — HFC first when picked, device voice after.",
   lf1_voice_espt: "Voice: device voice — HFC is English-only, so ES/PT ride the device lane (labeled, never hidden).",
-  lf1_mem_t: "What EZ remembers", lf1_mem_d: "Loaded from this phone at session start: your profile, your projects, the Brain Pack flag, and your Live Face notes. Nothing leaves this device.",
+  lf1_mem_t: "What Rod remembers", lf1_mem_d: "Loaded from this phone at session start: your profile, your projects, the Brain Pack flag, and your Live Face notes. Nothing leaves this device.",
   lf1_mem_profile: "Profile", lf1_mem_projects: "Projects on this phone", lf1_mem_pack_on: "Brain Pack: imported on this device",
   lf1_mem_pack_off: "Brain Pack: not imported", lf1_mem_notes: "Live Face notes",
-  lf1_mem_empty: "No notes yet. End a session and save one — EZ will see it here next time.",
+  lf1_mem_empty: "No notes yet. End a session and save one — Rod will see it here next time.",
   lf1_note_ph: "Write a note for next time…", lf1_note_save: "SAVE NOTE", lf1_note_edit: "EDIT", lf1_note_del: "DELETE",
   lf1_note_save_btn: "SAVE", lf1_note_cancel: "CANCEL", lf1_undo: "UNDO",
-  lf1_bg_idle: "Working in the background: idle — ask for your project status and EZ checks while you keep talking.",
+  lf1_bg_idle: "Working in the background: idle — ask for your project status and Rod checks while you keep talking.",
   lf1_bg_working: "Working in the background: {x}…", lf1_bg_done: "Background done: {x}",
-  lf1_wrap_warn: "One minute left — EZ will wrap up and end the call at 60:00 (EZBot's own cap, mirroring Nuance's pattern).",
+  lf1_wrap_warn: "One minute left — Rod will wrap up and end the call at 60:00 (EZBot's own cap, mirroring Nuance's pattern).",
   lf1_ended: "Session ended. Camera and mic are off.",
   lf1_save_prompt: "Save a note from this session for next time?",
-  lf1_brain_btn: "ASK THE BRAIN — COMMAND EZ", lf1_brain_d: "EZ answers here from this phone: your notes, your project status, and module commands. Deep chat rides the standing Command EZ panel — this button really opens it.",
+  lf1_brain_btn: "ASK THE BRAIN — COMMAND Rod", lf1_brain_d: "Rod answers here from this phone: your notes, your project status, and module commands. Deep chat rides the standing Command Rod panel — this button really opens it.",
   lf1_heard: "I heard you", lf1_default_reply: "Say \"status\" and I'll check your projects, or \"open Radar\" (or Settings, Library, Console, Music Eye, ICU) and I'll take you there — opening a module ends our face session, and I'll say so first.",
   lf1_status_reply: "You have {n} project(s) on this phone. Latest: {x}.",
   lf1_status_none: "No projects on this phone yet.",
@@ -41902,34 +41902,34 @@ en: { lf1_title: "EZ Live Face", lf1_mod_sub: "Talk face-to-face with EZ — he 
   lf1_time_reply: "It is {x}.",
   lf1_door_t: "SUPERPOWER door — Nuance Live", lf1_door_d: "Stock face Mira, $0.10/min ($6/hour), English only, no custom face, AI label — needs your tap and an account. Not connected.",
   lf1_locked: "LOCKED" },
-es: { lf1_title: "EZ Live Face", lf1_mod_sub: "Habla cara a cara con EZ — escucha, se detiene cuando hablas y recuerda",
-  lf1_sub: "Una conversación en vivo con la cara de EZ. Todo corre en este teléfono — $0, sin claves, nada se sube.",
-  lf1_ai_label: "EZ es una IA", lf1_cam_note: "La cámara se queda en este dispositivo. Nada se graba ni se envía a ningún lado.",
+es: { lf1_title: "Rod Live Face", lf1_mod_sub: "Habla cara a cara con Rod — escucha, se detiene cuando hablas y recuerda",
+  lf1_sub: "Una conversación en vivo con la cara de Rod. Todo corre en este teléfono — $0, sin claves, nada se sube.",
+  lf1_ai_label: "Rod es una IA", lf1_cam_note: "La cámara se queda en este dispositivo. Nada se graba ni se envía a ningún lado.",
   lf1_start: "INICIAR SESIÓN", lf1_end: "TERMINAR", lf1_time: "Sesión",
-  lf1_listening: "Escuchando… habla con EZ.", lf1_speaking: "EZ está hablando — empieza a hablar y se detiene.",
+  lf1_listening: "Escuchando… habla con Rod.", lf1_speaking: "Rod está hablando — empieza a hablar y se detiene.",
   lf1_idle: "Toca INICIAR SESIÓN, permite la cámara y el micrófono, y simplemente habla.",
   lf1_cam_denied: "La cámara/el micrófono están apagados para esta app. Permítelos en el aviso del navegador y toca INICIAR de nuevo.",
-  lf1_no_ear: "Este navegador no tiene oído de voz (SpeechRecognition), así que EZ no puede escucharte aquí. La cara, la memoria y los controles sí funcionan.",
-  lf1_barge_line: "Señal de interrupción: actividad del reconocimiento de voz — el oído de este navegador. No es full-duplex: EZ se detiene cuando el oído te escucha.",
-  lf1_back_line: "Backchannel: solo visual (cara + chip mm-hmm) — EZ nunca habla encima de ti con ruidos de robot.",
-  lf1_quiet_t: "Modo silencioso", lf1_quiet_d: "ON: EZ responde solo cuando dices su nombre (\"EZ\") o tras un silencio largo. OFF: turnos normales.",
-  lf1_quiet_waiting: "Quedándome callado — di \"EZ\" para hablar conmigo.",
+  lf1_no_ear: "Este navegador no tiene oído de voz (SpeechRecognition), así que Rod no puede escucharte aquí. La cara, la memoria y los controles sí funcionan.",
+  lf1_barge_line: "Señal de interrupción: actividad del reconocimiento de voz — el oído de este navegador. No es full-duplex: Rod se detiene cuando el oído te escucha.",
+  lf1_back_line: "Backchannel: solo visual (cara + chip mm-hmm) — Rod nunca habla encima de ti con ruidos de robot.",
+  lf1_quiet_t: "Modo silencioso", lf1_quiet_d: "ON: Rod responde solo cuando dices su nombre (\"Rod\") o tras un silencio largo. OFF: turnos normales.",
+  lf1_quiet_waiting: "Quedándome callado — di \"Rod\" para hablar conmigo.",
   lf1_expr_t: "Expresividad", lf1_expr_0: "0 · Calmo", lf1_expr_1: "1 · Normal", lf1_expr_2: "2 · Expresivo",
-  lf1_expr_d: "Cuánto se mueve la cara de EZ: solo cambios de expresión — el micrófono siempre quieto.",
-  lf1_lang_t: "Idioma de la conversación", lf1_voice_en: "Voz: las rutas de siempre de EZ — HFC primero cuando está elegida, voz del dispositivo después.",
+  lf1_expr_d: "Cuánto se mueve la cara de Rod: solo cambios de expresión — el micrófono siempre quieto.",
+  lf1_lang_t: "Idioma de la conversación", lf1_voice_en: "Voz: las rutas de siempre de Rod — HFC primero cuando está elegida, voz del dispositivo después.",
   lf1_voice_espt: "Voz: voz del dispositivo — HFC es solo inglés, así que ES/PT van por la ruta del dispositivo (etiquetado, nunca oculto).",
-  lf1_mem_t: "Lo que EZ recuerda", lf1_mem_d: "Cargado desde este teléfono al iniciar: tu perfil, tus proyectos, el indicador del Brain Pack y tus notas de Live Face. Nada sale de este dispositivo.",
+  lf1_mem_t: "Lo que Rod recuerda", lf1_mem_d: "Cargado desde este teléfono al iniciar: tu perfil, tus proyectos, el indicador del Brain Pack y tus notas de Live Face. Nada sale de este dispositivo.",
   lf1_mem_profile: "Perfil", lf1_mem_projects: "Proyectos en este teléfono", lf1_mem_pack_on: "Brain Pack: importado en este dispositivo",
   lf1_mem_pack_off: "Brain Pack: no importado", lf1_mem_notes: "Notas de Live Face",
-  lf1_mem_empty: "Sin notas todavía. Termina una sesión y guarda una — EZ la verá aquí la próxima vez.",
+  lf1_mem_empty: "Sin notas todavía. Termina una sesión y guarda una — Rod la verá aquí la próxima vez.",
   lf1_note_ph: "Escribe una nota para la próxima vez…", lf1_note_save: "GUARDAR NOTA", lf1_note_edit: "EDITAR", lf1_note_del: "BORRAR",
   lf1_note_save_btn: "GUARDAR", lf1_note_cancel: "CANCELAR", lf1_undo: "DESHACER",
-  lf1_bg_idle: "Trabajo en segundo plano: en espera — pide el estado de tus proyectos y EZ lo revisa mientras sigues hablando.",
+  lf1_bg_idle: "Trabajo en segundo plano: en espera — pide el estado de tus proyectos y Rod lo revisa mientras sigues hablando.",
   lf1_bg_working: "Trabajando en segundo plano: {x}…", lf1_bg_done: "Segundo plano listo: {x}",
-  lf1_wrap_warn: "Queda un minuto — EZ cerrará y terminará la llamada a los 60:00 (tope propio de EZBot, siguiendo el patrón de Nuance).",
+  lf1_wrap_warn: "Queda un minuto — Rod cerrará y terminará la llamada a los 60:00 (tope propio de EZBot, siguiendo el patrón de Nuance).",
   lf1_ended: "Sesión terminada. Cámara y micrófono apagados.",
   lf1_save_prompt: "¿Guardar una nota de esta sesión para la próxima vez?",
-  lf1_brain_btn: "PREGUNTAR AL CEREBRO — COMMAND EZ", lf1_brain_d: "EZ responde aquí desde este teléfono: tus notas, el estado de tus proyectos y comandos de módulos. El chat profundo va por el panel de Command EZ — este botón sí lo abre.",
+  lf1_brain_btn: "PREGUNTAR AL CEREBRO — COMMAND Rod", lf1_brain_d: "Rod responde aquí desde este teléfono: tus notas, el estado de tus proyectos y comandos de módulos. El chat profundo va por el panel de Command Rod — este botón sí lo abre.",
   lf1_heard: "Te escuché", lf1_default_reply: "Di \"estado\" y reviso tus proyectos, o \"abre Radar\" (o Ajustes, Biblioteca, Consola, Music Eye, ICU) y te llevo ahí — abrir un módulo termina nuestra sesión cara a cara, y te lo digo antes.",
   lf1_status_reply: "Tienes {n} proyecto(s) en este teléfono. Último: {x}.",
   lf1_status_none: "Todavía no hay proyectos en este teléfono.",
@@ -41937,34 +41937,34 @@ es: { lf1_title: "EZ Live Face", lf1_mod_sub: "Habla cara a cara con EZ — escu
   lf1_time_reply: "Son las {x}.",
   lf1_door_t: "Puerta SUPERPOWER — Nuance Live", lf1_door_d: "Cara de catálogo Mira, $0.10/min ($6/hora), solo inglés, sin cara personalizada, etiqueta de IA — necesita tu toque y una cuenta. No conectado.",
   lf1_locked: "BLOQUEADO" },
-pt: { lf1_title: "EZ Live Face", lf1_mod_sub: "Fale cara a cara com o EZ — ele escuta, para quando você fala e lembra",
-  lf1_sub: "Uma conversa ao vivo com o rosto do EZ. Tudo roda neste telefone — $0, sem chaves, nada é enviado.",
-  lf1_ai_label: "EZ é uma IA", lf1_cam_note: "A câmera fica neste dispositivo. Nada é gravado nem enviado para lugar nenhum.",
+pt: { lf1_title: "Rod Live Face", lf1_mod_sub: "Fale cara a cara com o Rod — ele escuta, para quando você fala e lembra",
+  lf1_sub: "Uma conversa ao vivo com o rosto do Rod. Tudo roda neste telefone — $0, sem chaves, nada é enviado.",
+  lf1_ai_label: "Rod é uma IA", lf1_cam_note: "A câmera fica neste dispositivo. Nada é gravado nem enviado para lugar nenhum.",
   lf1_start: "INICIAR SESSÃO", lf1_end: "ENCERRAR", lf1_time: "Sessão",
-  lf1_listening: "Ouvindo… fale com o EZ.", lf1_speaking: "EZ está falando — comece a falar e ele para.",
+  lf1_listening: "Ouvindo… fale com o Rod.", lf1_speaking: "Rod está falando — comece a falar e ele para.",
   lf1_idle: "Toque INICIAR SESSÃO, permita a câmera e o microfone, e simplesmente fale.",
   lf1_cam_denied: "Câmera/microfone estão desligados para este app. Permita no aviso do navegador e toque INICIAR de novo.",
-  lf1_no_ear: "Este navegador não tem ouvido de voz (SpeechRecognition), então o EZ não consegue te ouvir aqui. O rosto, a memória e os controles funcionam.",
-  lf1_barge_line: "Sinal de interrupção: atividade do reconhecimento de voz — o ouvido deste navegador. Não é full-duplex: o EZ para quando o ouvido te escuta.",
-  lf1_back_line: "Backchannel: só visual (rosto + chip mm-hmm) — o EZ nunca fala por cima de você com ruídos de robô.",
-  lf1_quiet_t: "Modo silencioso", lf1_quiet_d: "ON: o EZ responde só quando você diz o nome dele (\"EZ\") ou após um silêncio longo. OFF: turnos normais.",
-  lf1_quiet_waiting: "Ficando quieto — diga \"EZ\" para falar comigo.",
+  lf1_no_ear: "Este navegador não tem ouvido de voz (SpeechRecognition), então o Rod não consegue te ouvir aqui. O rosto, a memória e os controles funcionam.",
+  lf1_barge_line: "Sinal de interrupção: atividade do reconhecimento de voz — o ouvido deste navegador. Não é full-duplex: o Rod para quando o ouvido te escuta.",
+  lf1_back_line: "Backchannel: só visual (rosto + chip mm-hmm) — o Rod nunca fala por cima de você com ruídos de robô.",
+  lf1_quiet_t: "Modo silencioso", lf1_quiet_d: "ON: o Rod responde só quando você diz o nome dele (\"Rod\") ou após um silêncio longo. OFF: turnos normais.",
+  lf1_quiet_waiting: "Ficando quieto — diga \"Rod\" para falar comigo.",
   lf1_expr_t: "Expressividade", lf1_expr_0: "0 · Calmo", lf1_expr_1: "1 · Normal", lf1_expr_2: "2 · Expressivo",
-  lf1_expr_d: "Quanto o rosto do EZ se move: só mudanças de expressão — o microfone sempre parado.",
-  lf1_lang_t: "Idioma da conversa", lf1_voice_en: "Voz: as rotas de sempre do EZ — HFC primeiro quando escolhida, voz do dispositivo depois.",
+  lf1_expr_d: "Quanto o rosto do Rod se move: só mudanças de expressão — o microfone sempre parado.",
+  lf1_lang_t: "Idioma da conversa", lf1_voice_en: "Voz: as rotas de sempre do Rod — HFC primeiro quando escolhida, voz do dispositivo depois.",
   lf1_voice_espt: "Voz: voz do dispositivo — HFC é só inglês, então ES/PT vão pela rota do dispositivo (etiquetado, nunca escondido).",
-  lf1_mem_t: "O que o EZ lembra", lf1_mem_d: "Carregado deste telefone ao iniciar: seu perfil, seus projetos, o indicador do Brain Pack e suas notas do Live Face. Nada sai deste dispositivo.",
+  lf1_mem_t: "O que o Rod lembra", lf1_mem_d: "Carregado deste telefone ao iniciar: seu perfil, seus projetos, o indicador do Brain Pack e suas notas do Live Face. Nada sai deste dispositivo.",
   lf1_mem_profile: "Perfil", lf1_mem_projects: "Projetos neste telefone", lf1_mem_pack_on: "Brain Pack: importado neste dispositivo",
   lf1_mem_pack_off: "Brain Pack: não importado", lf1_mem_notes: "Notas do Live Face",
-  lf1_mem_empty: "Nenhuma nota ainda. Encerre uma sessão e salve uma — o EZ a verá aqui na próxima vez.",
+  lf1_mem_empty: "Nenhuma nota ainda. Encerre uma sessão e salve uma — o Rod a verá aqui na próxima vez.",
   lf1_note_ph: "Escreva uma nota para a próxima vez…", lf1_note_save: "SALVAR NOTA", lf1_note_edit: "EDITAR", lf1_note_del: "APAGAR",
   lf1_note_save_btn: "SALVAR", lf1_note_cancel: "CANCELAR", lf1_undo: "DESFAZER",
-  lf1_bg_idle: "Trabalho em segundo plano: parado — peça o estado dos seus projetos e o EZ verifica enquanto você continua falando.",
+  lf1_bg_idle: "Trabalho em segundo plano: parado — peça o estado dos seus projetos e o Rod verifica enquanto você continua falando.",
   lf1_bg_working: "Trabalhando em segundo plano: {x}…", lf1_bg_done: "Segundo plano pronto: {x}",
-  lf1_wrap_warn: "Falta um minuto — o EZ vai fechar e encerrar a chamada aos 60:00 (teto do próprio EZBot, seguindo o padrão da Nuance).",
+  lf1_wrap_warn: "Falta um minuto — o Rod vai fechar e encerrar a chamada aos 60:00 (teto do próprio EZBot, seguindo o padrão da Nuance).",
   lf1_ended: "Sessão encerrada. Câmera e microfone desligados.",
   lf1_save_prompt: "Salvar uma nota desta sessão para a próxima vez?",
-  lf1_brain_btn: "PERGUNTAR AO CÉREBRO — COMMAND EZ", lf1_brain_d: "O EZ responde aqui deste telefone: suas notas, o estado dos seus projetos e comandos de módulos. O chat profundo vai pelo painel do Command EZ — este botão abre ele de verdade.",
+  lf1_brain_btn: "PERGUNTAR AO CÉREBRO — COMMAND Rod", lf1_brain_d: "O Rod responde aqui deste telefone: suas notas, o estado dos seus projetos e comandos de módulos. O chat profundo vai pelo painel do Command Rod — este botão abre ele de verdade.",
   lf1_heard: "Te ouvi", lf1_default_reply: "Diga \"status\" e eu verifico seus projetos, ou \"abre o Radar\" (ou Ajustes, Biblioteca, Console, Music Eye, ICU) e te levo lá — abrir um módulo encerra nossa sessão cara a cara, e eu aviso antes.",
   lf1_status_reply: "Você tem {n} projeto(s) neste telefone. Último: {x}.",
   lf1_status_none: "Nenhum projeto neste telefone ainda.",
@@ -42082,7 +42082,7 @@ function lf1Line(who, text) {
   const box = document.getElementById("lf1-transcript"); if (!box) return;
   const p = document.createElement("p");
   p.className = "lf1-line " + (who === "ez" ? "ez" : "me");
-  p.innerHTML = `<strong>${esc(who === "ez" ? "EZ" : "You")}:</strong> ${esc(text)}`;
+  p.innerHTML = `<strong>${esc(who === "ez" ? "Rod" : "You")}:</strong> ${esc(text)}`;
   box.appendChild(p); box.scrollTop = box.scrollHeight;
 }
 function lf1Status(text) { const el = document.getElementById("lf1-status"); if (el) el.textContent = text; }
@@ -42155,7 +42155,7 @@ function lf1HandleFinal(text) {
 }
 function lf1OnSpeechActivity() {
   /* barge-in: the ear heard Rodrigo while EZ was talking */
-  if (lf1S.speaking) { lf1StopSpeak(); lf1Chip("EZ stopped — listening"); }
+  if (lf1S.speaking) { lf1StopSpeak(); lf1Chip("Rod stopped — listening"); }
   if (lf1S.on && lf1Expr() >= 1) {
     const now = Date.now();
     if (now - lf1S.lastBackchannel > 4500) {
@@ -42646,21 +42646,21 @@ window.LF2_KEY = LF2_KEY;
 const I18N_WT4 = {
   en: {
     wt4_cmd_t: "Command your Mac",
-    wt4_ph: "Tell EZ what to do on the Mac…",
+    wt4_ph: "Tell Rod what to do on the Mac…",
     wt4_plan: "Show the plan",
     wt4_mic_l: "Dictate the command",
     wt4_kbd: "No voice typing here? Tap the field, then use your keyboard's mic key.",
   },
   es: {
     wt4_cmd_t: "Ordena a tu Mac",
-    wt4_ph: "Dile a EZ qué hacer en la Mac…",
+    wt4_ph: "Dile a Rod qué hacer en la Mac…",
     wt4_plan: "Ver el plan",
     wt4_mic_l: "Dictar la orden",
     wt4_kbd: "¿Sin dictado por voz aquí? Toca el campo y usa la tecla de micrófono de tu teclado.",
   },
   pt: {
     wt4_cmd_t: "Comande seu Mac",
-    wt4_ph: "Diga ao EZ o que fazer no Mac…",
+    wt4_ph: "Diga ao Rod o que fazer no Mac…",
     wt4_plan: "Ver o plano",
     wt4_mic_l: "Ditar o comando",
     wt4_kbd: "Sem ditado por voz aqui? Toque no campo e use a tecla de microfone do seu teclado.",
@@ -42874,50 +42874,50 @@ const I18N_EAR1 = {
   en: {
     ear1_listening: "Listening… tap ■ when done",
     ear1_silence: "I don't hear anything yet — go ahead, I'm listening.",
-    ear1_working: "EZ is writing down what you said…",
+    ear1_working: "Rod is writing down what you said…",
     ear1_cap: "Stopped at 1:00 — that is the longest note.",
     ear1_heard: "Heard:",
-    ear1_denied: "EZ can't reach the microphone — allow the mic for this site, or type the command.",
+    ear1_denied: "Rod can't reach the microphone — allow the mic for this site, or type the command.",
     ear1_norec: "This browser can't record — type it instead.",
     ear1_priv: "Your voice goes to Groq to become text. Nothing is kept after that.",
     ear1_stop: "■ Stop",
-    ear1_nowords: "EZ heard no words in that note — try again, a little closer to the mic.",
-    ear1_signin: "Sign in again so EZ can use the server ear.",
+    ear1_nowords: "Rod heard no words in that note — try again, a little closer to the mic.",
+    ear1_signin: "Sign in again so Rod can use the server ear.",
     ear1_nokey: "The server ear needs your free Groq key — save it in Settings and this works.",
     ear1_toolong: "That note was too long for the ear — keep it under a minute.",
-    ear1_failed: "EZ couldn't write that down — try once more.",
+    ear1_failed: "Rod couldn't write that down — try once more.",
   },
   es: {
     ear1_listening: "Escuchando… toca ■ al terminar",
     ear1_silence: "Todavía no escucho nada — dale, te estoy escuchando.",
-    ear1_working: "EZ está escribiendo lo que dijiste…",
+    ear1_working: "Rod está escribiendo lo que dijiste…",
     ear1_cap: "Se detuvo en 1:00 — esa es la nota más larga.",
     ear1_heard: "Escuché:",
-    ear1_denied: "EZ no llega al micrófono — permite el micrófono para este sitio, o escribe la orden.",
+    ear1_denied: "Rod no llega al micrófono — permite el micrófono para este sitio, o escribe la orden.",
     ear1_norec: "Este navegador no puede grabar — escríbelo mejor.",
     ear1_priv: "Tu voz va a Groq para volverse texto. Nada se guarda después.",
     ear1_stop: "■ Detener",
-    ear1_nowords: "EZ no escuchó palabras en esa nota — inténtalo otra vez, más cerca del micrófono.",
-    ear1_signin: "Inicia sesión otra vez para que EZ use el oído del servidor.",
+    ear1_nowords: "Rod no escuchó palabras en esa nota — inténtalo otra vez, más cerca del micrófono.",
+    ear1_signin: "Inicia sesión otra vez para que Rod use el oído del servidor.",
     ear1_nokey: "El oído del servidor necesita tu clave gratuita de Groq — guárdala en Ajustes y esto funciona.",
     ear1_toolong: "Esa nota fue muy larga para el oído — que sea de menos de un minuto.",
-    ear1_failed: "EZ no pudo escribir eso — inténtalo una vez más.",
+    ear1_failed: "Rod no pudo escribir eso — inténtalo una vez más.",
   },
   pt: {
     ear1_listening: "Ouvindo… toque ■ quando terminar",
     ear1_silence: "Ainda não ouço nada — pode falar, estou ouvindo.",
-    ear1_working: "O EZ está escrevendo o que você disse…",
+    ear1_working: "O Rod está escrevendo o que você disse…",
     ear1_cap: "Parou em 1:00 — essa é a nota mais longa.",
     ear1_heard: "Ouvi:",
-    ear1_denied: "O EZ não alcança o microfone — permita o microfone para este site, ou digite o comando.",
+    ear1_denied: "O Rod não alcança o microfone — permita o microfone para este site, ou digite o comando.",
     ear1_norec: "Este navegador não consegue gravar — digite então.",
     ear1_priv: "Sua voz vai ao Groq para virar texto. Nada fica guardado depois.",
     ear1_stop: "■ Parar",
-    ear1_nowords: "O EZ não ouviu palavras nessa nota — tente de novo, mais perto do microfone.",
-    ear1_signin: "Entre de novo para o EZ usar o ouvido do servidor.",
+    ear1_nowords: "O Rod não ouviu palavras nessa nota — tente de novo, mais perto do microfone.",
+    ear1_signin: "Entre de novo para o Rod usar o ouvido do servidor.",
     ear1_nokey: "O ouvido do servidor precisa da sua chave gratuita do Groq — salve em Ajustes e isso funciona.",
     ear1_toolong: "Essa nota foi longa demais para o ouvido — mantenha abaixo de um minuto.",
-    ear1_failed: "O EZ não conseguiu escrever isso — tente mais uma vez.",
+    ear1_failed: "O Rod não conseguiu escrever isso — tente mais uma vez.",
   },
 };
 for (const L of Object.keys(I18N_EAR1)) { if (I18N[L]) Object.assign(I18N[L], I18N_EAR1[L]); }
@@ -43279,7 +43279,7 @@ window.wt1CloseWatch = wt1CloseWatch;
   /* (1a) one clean re-apply now that every merge has run */
   try { applyLang(); } catch { /* the guard below still paints */ }
 
-  var LF3_FALLBACK_TITLE = "EZ Live Face";
+  var LF3_FALLBACK_TITLE = "Rod Live Face";
   function lf3TitleText() {
     var lg = "en";
     try { lg = lf1Lang(); } catch { /* default en */ }
@@ -43414,7 +43414,7 @@ window.wt1CloseWatch = wt1CloseWatch;
    it. The card says so: "EZ prepared this — your tap sends it."
    ===================================================================== */
 const I18N_LF4 = {
-en: { lf4_prepared: "EZ prepared this — your tap sends it.",
+en: { lf4_prepared: "Rod prepared this — your tap sends it.",
   lf4_call_line: "Call {x} · {n}", lf4_msg_line: "Message for {x} · {n}",
   lf4_call_btn: "📞 CALL {x}", lf4_text_btn: "💬 TEXT {x}", lf4_wa_btn: "💬 WHATSAPP {x}",
   lf4_cancel: "CANCEL",
@@ -43430,7 +43430,7 @@ en: { lf4_prepared: "EZ prepared this — your tap sends it.",
   lf4_ending: "Ending our session. Bye for now.",
   lf4_already: "We're already here — this is Live Face.",
   lf4_not_wired: "That one isn't wired yet: I can't send email by voice. I can open any module, run recipes, and prepare calls, texts and WhatsApps for your tap." },
-es: { lf4_prepared: "EZ lo preparó — tu toque lo envía.",
+es: { lf4_prepared: "Rod lo preparó — tu toque lo envía.",
   lf4_call_line: "Llamar a {x} · {n}", lf4_msg_line: "Mensaje para {x} · {n}",
   lf4_call_btn: "📞 LLAMAR A {x}", lf4_text_btn: "💬 MENSAJE A {x}", lf4_wa_btn: "💬 WHATSAPP A {x}",
   lf4_cancel: "CANCELAR",
@@ -43446,7 +43446,7 @@ es: { lf4_prepared: "EZ lo preparó — tu toque lo envía.",
   lf4_ending: "Terminando nuestra sesión. Hasta luego.",
   lf4_already: "Ya estamos aquí — esto es Live Face.",
   lf4_not_wired: "Esa todavía no está conectada: no puedo enviar correo por voz. Puedo abrir cualquier módulo, correr recetas y preparar llamadas, mensajes y WhatsApps para tu toque." },
-pt: { lf4_prepared: "O EZ preparou — seu toque envia.",
+pt: { lf4_prepared: "O Rod preparou — seu toque envia.",
   lf4_call_line: "Ligar para {x} · {n}", lf4_msg_line: "Mensagem para {x} · {n}",
   lf4_call_btn: "📞 LIGAR PARA {x}", lf4_text_btn: "💬 MENSAGEM PARA {x}", lf4_wa_btn: "💬 WHATSAPP PARA {x}",
   lf4_cancel: "CANCELAR",
@@ -43503,11 +43503,11 @@ const LF4_SCREENS = [
   { screen: "icu2", label: "ICU — I See You", en: ["icu", "i see you"], es: ["icu"], pt: ["icu"] },
   { screen: "dsn1", label: "Designer", en: ["designer"], es: ["disenador"], pt: ["designer"] },
   { screen: "mus1", label: "Music Eye", en: ["music eye"], es: ["music eye", "ojo musical"], pt: ["music eye", "olho musical"] },
-  { screen: "lf1", label: "EZ Live Face", en: ["live face"], es: ["live face"], pt: ["live face"] },
+  { screen: "lf1", label: "Rod Live Face", en: ["live face"], es: ["live face"], pt: ["live face"] },
   { screen: "settings", label: "Settings", en: ["settings"], es: ["ajustes", "configuracion"], pt: ["configuracoes", "ajustes"] },
   { screen: "quick", label: "Quick Pick", en: ["quick pick", "quick"], es: ["quick pick"], pt: ["quick pick"] },
   { panel: "call1", label: "EZ Call", en: ["ez call"], es: ["ez call"], pt: ["ez call"] },
-  { panel: "cmd", label: "Command EZ", en: ["command ez", "command"], es: ["comando ez", "comando"], pt: ["comando ez", "comando"] },
+  { panel: "cmd", label: "Command Rod", en: ["command rod", "command ez", "command"], es: ["comando rod", "comando ez", "comando"], pt: ["comando rod", "comando ez", "comando"] },
 ];
 const LF4_OPEN_VERBS = ["take me to", "go to", "show me", "open", "show", "llevame a", "ve a", "ir a", "muestrame", "muestra", "abrir", "abre", "me leva para", "vai para", "vai pra", "ir para", "mostre", "mostra", "abra"];
 const LF4_RUN_VERBS = ["run", "execute", "corre", "ejecuta", "roda", "executa", "haz", "faz", "faca", "open", "abrir", "abre", "abra"];
@@ -45007,3 +45007,180 @@ if (_sync2ApplyLang) {
 
 window.sync2 = { pull: sync2Pull, push: sync2Push, syncNow: sync2SyncNow, state: () => sync2Status, render: sync2RenderRow };
 window.sync2State = () => sync2Status;
+
+/* =====================================================================
+   rod1_ — ROD: THE NAME, THE FACE, BIG ROD (Rodrigo's order via the
+   main chat, 2026-12-18 13:48 EST) — TEST COPY ONLY, on top of sync2_.
+
+   1. THE NAME. The character is ROD now ("Rod from EZBot"). The
+      rename in this build is DISPLAY-ONLY: an AST-verified pass over
+      string contents (see the rod1 commit) — greetings, labels, the
+      Live Face title (lf3_'s hard fallback included), the "Rod is an
+      AI" badge, spoken/shown self-references, brain prompts. The APP
+      name EZBot and the module brands EZ Call / EZ Coach did NOT
+      change. NO code identifier, NO localStorage key, NO file name
+      changed — saved state cannot break on a name.
+      WAKE NAMES: Rod is primary; "EZ" keeps working as a LEGACY
+      alias everywhere a name is matched (ezWakeMatch wrap below,
+      lf1Decide wrap below, lf4_ router keeps "command ez" beside
+      "command rod") — his habit doesn't break.
+   2. THE FACE. The round center button (#hm1-mic) now wears ROD'S
+      FACE — the Split DAY close-up (rod-day-face.webp, a square crop
+      staged with this build) instead of the chrome orb still. The
+      av2_ self-heal chain still stands behind it: a failed load
+      retries once, then falls back to the previous face still — the
+      button is never a black blob.
+   3. BIG ROD. Tapping the center button brings Rod up BIG: the
+      full-body DAY portrait with the background REMOVED
+      (rod-day-full.png, a true transparent cut-out, rembg isnet —
+      staged with this build), floating over the app, DRAGGABLE to
+      the side (position persists, ad_rod1_pos), with a close button;
+      tapping the center button again dismisses him. Reconciled with
+      av2_: showing Big Rod IS the wake presentation — gone -> he
+      returns + wakes + appears big; asleep -> he wakes + appears
+      big; awake -> Big Rod appears (the Command panel keeps its
+      other doors: search icon, Quick Create tile, Modules sheet).
+      "Be gone" also puts Big Rod away. v1 is a STILL body — no
+      animation, no fake motion (the motion hunt is separate).
+   4. THE VOICE DID NOT CHANGE. HFC and every voice lane are
+      byte-identical — only the NAME inside spoken lines changed
+      (that was the string pass). Rod's male voice arrives later,
+      from samples Rodrigo picks.
+   ===================================================================== */
+const I18N_ROD1 = {
+  en: { rod1_close: "Close", rod1_big_label: "Rod — full body" },
+  es: { rod1_close: "Cerrar", rod1_big_label: "Rod — cuerpo completo" },
+  pt: { rod1_close: "Fechar", rod1_big_label: "Rod — corpo inteiro" },
+};
+for (const L of Object.keys(I18N_ROD1)) { if (I18N[L]) Object.assign(I18N[L], I18N_ROD1[L]); }
+
+const ROD1_FACE = "rod-day-face.webp?v=rod1";
+const ROD1_FULL = "rod-day-full.png?v=rod1";
+const ROD1_POS_KEY = "ad_rod1_pos";
+
+/* ----- 2 · THE FACE IN THE ROUND BUTTON ---------------------------- */
+function rod1WireFace() {
+  const img = document.getElementById("hm1-mic-face");
+  if (!img || img.dataset.rod1Face) return;
+  img.dataset.rod1Face = "1";
+  let tries = 0;
+  img.addEventListener("error", () => {
+    if (!String(img.getAttribute("src") || "").includes("rod-day-face")) return;
+    tries++;
+    if (tries === 1) { img.src = "rod-day-face.webp?v=rod1r"; }
+    else if (tries === 2) { img.src = "hm1-mic-face.png?v=rod1"; /* previous still: never a blob */ }
+  });
+  img.src = ROD1_FACE;
+  const mic = document.getElementById("hm1-mic");
+  if (mic) { try { mic.setAttribute("aria-label", t("hm1_mic_label")); } catch { /* label stands */ } }
+}
+
+/* ----- 3 · BIG ROD -------------------------------------------------- */
+let rod1Pos = null;
+function rod1El() { return document.getElementById("rod1-big"); }
+function rod1BigOpen() { const el = rod1El(); return !!(el && !el.classList.contains("hidden")); }
+function rod1LoadPos() {
+  try { rod1Pos = JSON.parse(localStorage.getItem(ROD1_POS_KEY) || "null"); } catch { rod1Pos = null; }
+  if (!rod1Pos || typeof rod1Pos.x !== "number" || typeof rod1Pos.y !== "number") rod1Pos = null;
+}
+function rod1SavePos() { try { if (rod1Pos) localStorage.setItem(ROD1_POS_KEY, JSON.stringify(rod1Pos)); } catch { /* private mode */ } }
+function rod1Place() {
+  const el = rod1El(); if (!el) return;
+  const w = el.offsetWidth || 180, h = el.offsetHeight || 470;
+  if (!rod1Pos) rod1Pos = { x: Math.max(8, window.innerWidth - w - 12), y: Math.max(8, window.innerHeight - h - 104) };
+  rod1Pos.x = Math.min(Math.max(8 - w * 0.5, rod1Pos.x), window.innerWidth - w * 0.5);
+  rod1Pos.y = Math.min(Math.max(4, rod1Pos.y), Math.max(4, window.innerHeight - 72));
+  el.style.left = rod1Pos.x + "px";
+  el.style.top = rod1Pos.y + "px";
+}
+function rod1ShowBig() {
+  const el = rod1El(); if (!el) return;
+  el.classList.remove("hidden");
+  rod1Place();
+}
+function rod1HideBig() { const el = rod1El(); if (el) el.classList.add("hidden"); }
+function rod1Build() {
+  if (rod1El()) return;
+  const d = document.createElement("div");
+  d.id = "rod1-big";
+  d.className = "rod1-big hidden";
+  d.setAttribute("role", "dialog");
+  try { d.setAttribute("aria-label", t("rod1_big_label")); } catch { d.setAttribute("aria-label", "Rod"); }
+  d.innerHTML = `<img id="rod1-big-img" src="${ROD1_FULL}" alt="Rod" draggable="false">` +
+    `<button type="button" id="rod1-big-x" aria-label="Close">×</button>`;
+  document.body.appendChild(d);
+  rod1LoadPos();
+  const x = document.getElementById("rod1-big-x");
+  if (x) x.addEventListener("click", (e) => { e.stopPropagation(); rod1HideBig(); });
+  /* drag him to the side — pointer drag, same discipline as the
+     lf2_ camera box: the figure follows the finger, the spot saves */
+  let drag = null;
+  d.addEventListener("pointerdown", (e) => {
+    if (e.target && e.target.closest && e.target.closest("#rod1-big-x")) return;
+    drag = { dx: e.clientX - (rod1Pos ? rod1Pos.x : 0), dy: e.clientY - (rod1Pos ? rod1Pos.y : 0) };
+    try { d.setPointerCapture(e.pointerId); } catch { /* mouse path still works */ }
+  });
+  d.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    rod1Pos = { x: e.clientX - drag.dx, y: e.clientY - drag.dy };
+    rod1Place();
+  });
+  const end = () => { if (drag) { drag = null; rod1SavePos(); } };
+  d.addEventListener("pointerup", end);
+  d.addEventListener("pointercancel", end);
+  window.addEventListener("resize", () => { if (rod1BigOpen()) rod1Place(); });
+}
+
+/* ----- 1 · WAKE NAMES: Rod primary, EZ legacy ---------------------- */
+ezWakeMatch = (function (orig) {
+  return function (txt) {
+    if (orig(txt)) return true;
+    const s = " " + String(txt || "").toLowerCase().replace(/[^a-záéíóúàâêôãõçñ ]/gi, " ").replace(/\s+/g, " ") + " ";
+    if (/ (rod|rodi) (acorda|desperta|despierta|levanta|wake up) /.test(s)) return true;
+    return / rod /.test(s) || / rodi /.test(s) || s.includes(" hey rod ") || s.includes(" ei rod ");
+  };
+})(ezWakeMatch);
+/* lf1_ stay-quiet: being addressed as "rod" counts exactly like the
+   name always did; the original (ez|easy) match is untouched */
+lf1Decide = (function (orig) {
+  return function (text, opts) {
+    const r = orig(text, opts);
+    if (r && !r.answer && /\brod\b/i.test(String(text || ""))) return { answer: true, reason: "name" };
+    return r;
+  };
+})(lf1Decide);
+
+/* ----- 3 · THE CENTER TAP: Big Rod is the wake presentation -------- */
+av2CenterTap = (function (orig) {
+  return function () {
+    if (rod1BigOpen()) { rod1HideBig(); return; }
+    if (typeof av2EzIsGone === "function" && av2EzIsGone()) { orig(); rod1ShowBig(); return; }
+    if (typeof ez !== "undefined" && ez && !ez.awake) { orig(); rod1ShowBig(); return; }
+    rod1ShowBig();
+  };
+})(av2CenterTap);
+window.av2CenterTap = av2CenterTap;
+/* "be gone" puts Big Rod away too — gone means gone */
+ezBeGone = (function (orig) {
+  return function () { try { rod1HideBig(); } catch { /* hide stands on its own */ } return orig.apply(this, arguments); };
+})(ezBeGone);
+window.ezBeGone = ezBeGone;
+
+/* ----- labels follow the language switch ---------------------------- */
+const _rod1ApplyLang = applyLang;
+applyLang = function () {
+  _rod1ApplyLang();
+  try {
+    const x = document.getElementById("rod1-big-x");
+    if (x) x.setAttribute("aria-label", t("rod1_close"));
+    const d = rod1El();
+    if (d) d.setAttribute("aria-label", t("rod1_big_label"));
+  } catch { /* labels are decorative */ }
+};
+
+rod1Build();
+rod1WireFace();
+
+window.rod1ShowBig = rod1ShowBig;
+window.rod1HideBig = rod1HideBig;
+window.rod1BigOpen = rod1BigOpen;
