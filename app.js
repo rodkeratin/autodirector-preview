@@ -42868,8 +42868,33 @@ window.wt4State = wt4State;
    Called with a plain callback — the EZ orb's older callers —
    it delegates to the orb's own ear, captured below BEFORE the
    re-point so their behavior is byte-for-byte what it was.
+
+   ear2_ FIX (2026-12-18, Rodrigo's silent-take defect — his
+   photo: 0:19 of flat waveform inside an in-app browser window
+   while the status still said "I'm listening"): the hunt proved
+   (1) the wiring was right — ONE mic stream feeds both the
+   recorder and the analyser (headless proof: a tone stream
+   moves the meter, and the recorded clip decodes non-silent);
+   (2) the format was right — the clip's own type is what is
+   sent, and the server maps mp4 to m4a; (3) the missing piece
+   was a VERDICT: at 3s of quiet the ear swapped its status text
+   and then sat on a silent take forever, and on stop it would
+   have sent the silence off and blamed his distance from the
+   mic. Now the meter is the judge: if no sound above the floor
+   is heard inside the silence window (3s, state-shrinkable),
+   the take stops itself, the silence is NEVER sent, and the
+   hint carries the plain verdict naming the roads that work
+   (Brave first — its mic is already on for him — then Safari).
+   (4) The analyser's hearing context is now created + resumed
+   synchronously inside the tap (in ear1Start, before the mic
+   request): a context born inside the mic promise can stay
+   suspended on iOS and would read flat silence even on a live
+   track. (5) An in-app-window warning line (ear2Env) rides the
+   command card before recording starts; it informs, the meter
+   enforces — level-based, never UA-based.
    ================================================================ */
 const EAR1_MAX_MS = 60000;
+const EAR2_SILENCE_MS = 3000;
 const I18N_EAR1 = {
   en: {
     ear1_listening: "Listening… tap ■ when done",
@@ -42886,6 +42911,8 @@ const I18N_EAR1 = {
     ear1_nokey: "The server ear needs your free Groq key — save it in Settings and this works.",
     ear1_toolong: "That note was too long for the ear — keep it under a minute.",
     ear1_failed: "EZ couldn't write that down — try once more.",
+    ear2_silence: "This window is giving me silence — your mic works, but this browser window blocks it. Open EZBot in Brave or Safari and tap the mic there.",
+    ear2_warn: "Heads-up: you are inside an app window — these can block the mic. If EZ hears only silence here, open EZBot in Brave or Safari.",
   },
   es: {
     ear1_listening: "Escuchando… toca ■ al terminar",
@@ -42902,6 +42929,8 @@ const I18N_EAR1 = {
     ear1_nokey: "El oído del servidor necesita tu clave gratuita de Groq — guárdala en Ajustes y esto funciona.",
     ear1_toolong: "Esa nota fue muy larga para el oído — que sea de menos de un minuto.",
     ear1_failed: "EZ no pudo escribir eso — inténtalo una vez más.",
+    ear2_silence: "Esta ventana me está dando silencio — tu micrófono funciona, pero esta ventana del navegador lo bloquea. Abre EZBot en Brave o Safari y toca el micrófono allí.",
+    ear2_warn: "Ojo: estás dentro de una ventana de app — estas pueden bloquear el micrófono. Si EZ escucha solo silencio aquí, abre EZBot en Brave o Safari.",
   },
   pt: {
     ear1_listening: "Ouvindo… toque ■ quando terminar",
@@ -42918,6 +42947,8 @@ const I18N_EAR1 = {
     ear1_nokey: "O ouvido do servidor precisa da sua chave gratuita do Groq — salve em Ajustes e isso funciona.",
     ear1_toolong: "Essa nota foi longa demais para o ouvido — mantenha abaixo de um minuto.",
     ear1_failed: "O EZ não conseguiu escrever isso — tente mais uma vez.",
+    ear2_silence: "Esta janela está me dando silêncio — seu microfone funciona, mas esta janela do navegador o bloqueia. Abra o EZBot no Brave ou no Safari e toque no microfone lá.",
+    ear2_warn: "Atenção: você está dentro de uma janela de app — elas podem bloquear o microfone. Se o EZ ouvir só silêncio aqui, abra o EZBot no Brave ou no Safari.",
   },
 };
 for (const L of Object.keys(I18N_EAR1)) { if (I18N[L]) Object.assign(I18N[L], I18N_EAR1[L]); }
@@ -42926,6 +42957,27 @@ for (const L of Object.keys(I18N_EAR1)) { if (I18N[L]) Object.assign(I18N[L], I1
 function ear1Lang2() {
   const l = String(LANG || "en").slice(0, 2).toLowerCase();
   return ["en", "es", "pt"].includes(l) ? l : "en";
+}
+
+/* ear2_: which window is EZ running in? An in-app browser view
+   (a web view inside another app) can hand the page a mic track
+   that carries only silence while the permission looks granted
+   — his 2026-12-18 case: iPhone Settings shows NO Safari mic
+   entry at all (Safari was never asked), Brave's mic is ON, and
+   the failing takes happened inside an app window. Detection:
+   "standalone" = the installed Home Screen app; "safari" = real
+   Safari (its UA carries the Safari token); "webview" = an iOS
+   web view (the UA drops that token); anything else is a plain
+   "browser". The warning line only informs — enforcement is
+   the level meter's verdict, never the UA's. */
+function ear2Env() {
+  try {
+    if (navigator.standalone === true) return "standalone";
+    if (window.matchMedia && matchMedia("(display-mode: standalone)").matches) return "standalone";
+    const ua = navigator.userAgent || "";
+    if (/iPhone|iPad|iPod/.test(ua)) return /Safari\//.test(ua) ? "safari" : "webview";
+    return "browser";
+  } catch { return "browser"; }
 }
 
 /* ONE call to the deployed ez-ear function. Mirrors callFn's
@@ -42956,12 +43008,16 @@ async function ear1CallEar(audioB64, mime) {
 const ear1State = {
   mode: "idle",            /* idle | recording | working */
   maxMs: EAR1_MAX_MS,      /* the auto-stop cap (tests may shrink it) */
+  silenceMs: EAR2_SILENCE_MS, /* ear2_: the no-sound verdict window (tests may shrink it) */
   stream: null, rec: null, chunks: [], mime: "",
   ac: null, an: null, raf: 0, tick: 0,
   startedAt: 0, lastLoudAt: 0, quietShown: false,
   capHit: false, cancelled: false, target: null,
+  /* ear2_ diagnostics + verdict state, readable via __ear1 */
+  silentAbort: false, peakRms: 0, gumCalls: 0,
+  trackMuted: null, acState: "", env: "",
 };
-window.__ear1 = { state: ear1State };
+window.__ear1 = { state: ear1State, env: ear2Env };
 
 function ear1Els() {
   const p = document.querySelector(".ear1-panel");
@@ -42995,6 +43051,18 @@ function ear1MountPanel(card) {
     <p class="ear1-priv">${esc(t("ear1_priv"))}</p>
     <button class="ear1-stop" type="button">${esc(t("ear1_stop"))}</button>`;
   card.appendChild(p);
+  /* ear2_: in an in-app window, warn BEFORE the first take —
+     these windows can hand over a silent mic track. The line
+     only informs; the meter's verdict enforces. */
+  try {
+    ear1State.env = ear2Env();
+    if (ear1State.env === "webview") {
+      const w = document.createElement("p");
+      w.className = "ear2-warn";
+      w.textContent = t("ear2_warn");
+      card.appendChild(w);
+    }
+  } catch { /* the warning is a courtesy, never a blocker */ }
   const stop = p.querySelector(".ear1-stop");
   if (stop) stop.addEventListener("click", () => ear1Stop(false));
 }
@@ -43034,6 +43102,7 @@ function ear1Draw() {
     let sum = 0;
     for (let i = 0; i < data.length; i += 16) { const v = (data[i] - 128) / 128; sum += v * v; }
     const rms = Math.sqrt(sum / Math.max(1, Math.floor(data.length / 16)));
+    if (rms > st.peakRms) st.peakRms = rms; /* ear2_: loudest moment of the take, for the record */
     const now = performance.now();
     if (rms > 0.02) {
       st.lastLoudAt = now;
@@ -43066,7 +43135,28 @@ function ear1Tick() {
   const el = performance.now() - st.startedAt;
   const els = ear1Els();
   if (els.timer) els.timer.textContent = ear1Fmt(el);
+  /* ear2_ diagnostics, sampled while the take runs */
+  if (st.stream) { const tr = st.stream.getAudioTracks()[0]; st.trackMuted = tr ? !!tr.muted : null; }
+  if (st.ac) st.acState = st.ac.state || "";
+  /* ear2_: THE METER IS THE JUDGE. A take that has heard
+     NOTHING above the floor inside the silence window is a
+     blocked window, not a quiet user — stop it, send nothing,
+     and say so plainly. A take that heard ANY sound, however
+     long the pause after, is never convicted. */
+  if (el >= st.silenceMs && st.lastLoudAt <= st.startedAt) { ear2SilenceStop(); return; }
   if (el >= st.maxMs) ear1Stop(true);
+}
+
+/* ear2_: auto-stop for a take the meter proves is silence.
+   The clip is discarded UNSENT (the cancelled path) and the
+   hint carries the verdict — not the closer-to-the-mic line,
+   because his mic was never the problem. */
+function ear2SilenceStop() {
+  const st = ear1State;
+  if (st.mode !== "recording") return;
+  st.silentAbort = true;
+  st.cancelled = true;
+  try { st.rec.stop(); } catch { ear1HandleStopped(); }
 }
 
 /* the recorder stopped (STOP tap, the cap, or a cancel): pack
@@ -43076,11 +43166,19 @@ function ear1HandleStopped() {
   const st = ear1State;
   const wasCancelled = st.cancelled;
   const wasCap = st.capHit;
+  const wasSilent = st.silentAbort;
+  const target0 = st.target;
   const blob = new Blob(st.chunks, { type: st.mime || "audio/webm" });
   const mime = blob.type || "audio/webm";
   st.chunks = [];
   ear1StopHardware();
-  if (wasCancelled) { ear1Finish(); return; }
+  if (wasCancelled) {
+    ear1Finish();
+    /* ear2_: a silence-aborted take explains itself — plainly,
+       naming the windows where his mic really works */
+    if (wasSilent && target0 && target0.hint) target0.hint.textContent = t("ear2_silence");
+    return;
+  }
   st.mode = "working";
   ear1SetStatus(t("ear1_working") + (wasCap ? " " + t("ear1_cap") : ""));
   ear1OnStopped(blob, mime);
@@ -43153,6 +43251,19 @@ function ear1Start(opts) {
     return;
   }
   st.target = target;
+  st.gumCalls++;
+  st.env = ear2Env();
+  /* ear2_: create + resume the analyser's hearing context
+     NOW, inside the tap gesture. Born inside the mic promise
+     (the old shape), it can stay suspended on iOS — and a
+     suspended context feeds the analyser flat silence even on
+     a live track, which looks exactly like a blocked mic. */
+  try {
+    const AC0 = window.AudioContext || window.webkitAudioContext;
+    if (AC0 && !st.ac) st.ac = new AC0();
+    if (st.ac && st.ac.resume) { const pr = st.ac.resume(); if (pr && pr.catch) pr.catch(() => {}); }
+    if (st.ac) st.acState = st.ac.state || "";
+  } catch { /* the stream-time setup below retries */ }
   navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => {
     if (st.mode !== "idle" || st.target !== target) { /* superseded while asking */
       try { stream.getTracks().forEach(tr => tr.stop()); } catch { /* nothing to clean */ }
@@ -43177,9 +43288,10 @@ function ear1Start(opts) {
     rec.addEventListener("stop", ear1HandleStopped);
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) {
-        st.ac = new AC();
-        if (st.ac.resume) st.ac.resume();
+      if (AC && !st.ac) st.ac = new AC(); /* ear2_: reuse the context born in the tap gesture */
+      if (st.ac) {
+        if (st.ac.resume) { const pr2 = st.ac.resume(); if (pr2 && pr2.catch) pr2.catch(() => {}); }
+        st.acState = st.ac.state || "";
         const src = st.ac.createMediaStreamSource(stream);
         st.an = st.ac.createAnalyser();
         st.an.fftSize = 2048;
@@ -43189,6 +43301,8 @@ function ear1Start(opts) {
     st.mode = "recording";
     st.capHit = false;
     st.cancelled = false;
+    st.silentAbort = false;
+    st.peakRms = 0;
     st.quietShown = false;
     st.startedAt = performance.now();
     st.lastLoudAt = st.startedAt;
