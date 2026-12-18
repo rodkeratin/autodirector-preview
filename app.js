@@ -39652,7 +39652,7 @@ function wt1RenderPlan() {
 }
 
 async function wt1SendBatch() {
-  const line = document.getElementById("wt1-batch-line");
+  const line = wt1LineEl(); /* wt4_: the visible context's status line (door or Watch command bar) */
   if (!wt1PlanNow || wt1PlanNow.problems || !wt1PlanNow.items.length) return;
   if (!backendReady() || !session()) { if (line) line.textContent = t("wt1_signin"); return; }
   if (line) line.textContent = "…";
@@ -39671,7 +39671,7 @@ async function wt1SendBatch() {
     if (!res.ok || !Array.isArray(rows) || !rows.length) throw new Error("batch");
     wt1Batch = { id: rows[0].id, createdAt: new Date(rows[0].created_at || Date.now()).getTime(), pollTimer: null, tickTimer: null };
     if (line) line.textContent = t("wt1_sent");
-    const stopBtn = document.getElementById("wt1-stop-batch");
+    const stopBtn = wt1StopEl(); /* wt4_ */
     if (stopBtn) stopBtn.style.display = "";
     wt1BatchStartWatch();
   } catch {
@@ -39692,13 +39692,13 @@ function wt1BatchStopWatch() {
   wt1Batch.pollTimer = wt1Batch.tickTimer = null;
 }
 function wt1BatchTick() {
-  const el = document.getElementById("wt1-exp");
+  const el = wt1ExpEl(); /* wt4_: the visible context's expiry line */
   if (!el || !wt1Batch) return;
   const left = wt1Batch.createdAt + WT1_CMD_TTL_MS - Date.now();
   el.textContent = left > 0 ? t("wt1_exp_in").replace("{t}", wt1MMSS(left)) : "";
 }
 async function wt1PollBatch() {
-  const line = document.getElementById("wt1-batch-line");
+  const line = wt1LineEl(); /* wt4_ */
   if (!line || !wt1Batch) { wt1BatchStopWatch(); return; }
   try {
     const res = await fetch(
@@ -39708,7 +39708,7 @@ async function wt1PollBatch() {
     const rows = await res.json().catch(() => []);
     if (!Array.isArray(rows) || !rows.length) return;
     const r = rows[0];
-    const stopBtn = document.getElementById("wt1-stop-batch");
+    const stopBtn = wt1StopEl(); /* wt4_ */
     if (r.status === "done") {
       line.textContent = `✅ ${t("wt1_st_done")}. ${r.result || ""}`.trim();
       wt1BatchStopWatch(); if (stopBtn) stopBtn.style.display = "none";
@@ -39730,7 +39730,7 @@ async function wt1PollBatch() {
   } catch { /* keep polling; a hiccup is not a verdict */ }
 }
 async function wt1StopBatch() {
-  const line = document.getElementById("wt1-batch-line");
+  const line = wt1LineEl(); /* wt4_ */
   if (!wt1Batch || !session()) return;
   const s = session();
   try {
@@ -41157,11 +41157,16 @@ for (const L of Object.keys(I18N_EX1)) { if (I18N[L]) Object.assign(I18N[L], I18
 
 let ex1Pending = null; /* { steps, items, text } — the confirm sheet's snapshot */
 
-function ex1InjectExec() {
-  const mount = document.getElementById("wt1-plan");
+function ex1InjectExec(mount) {
+  /* wt4_: the mount is a parameter (default = the Computer door's
+     plan, exactly as before) so the Watch command bar's plan gets
+     the SAME injection — same gate, same button, same handler. The
+     already-injected check is scoped to this plan box, so a stale
+     button in a hidden surface can never suppress a fresh one. */
+  mount = mount || document.getElementById("wt1-plan");
   if (!mount || !wt1PlanNow || !wt1PlanNow.items.length || wt1PlanNow.problems) return;
   const box = mount.querySelector(".wt1-plan");
-  if (!box || document.getElementById("ex1-exec")) return;
+  if (!box || box.querySelector("#ex1-exec")) return;
   const asks = wt1PlanNow.items.filter(i => i.risk === "ask").length;
   box.insertAdjacentHTML("beforeend", `
     ${asks ? `<p class="wt1-gate" id="ex1-ask-warn">${esc(t("ex1_ask_warn"))}</p>` : ""}
@@ -41179,7 +41184,10 @@ wt1RenderPlan = function () {
 
 function ex1OpenConfirm() {
   if (!wt1PlanNow || wt1PlanNow.problems || !wt1PlanNow.items.length) return;
-  const ta = document.getElementById("wt1-input");
+  /* wt4_: the snapshot text comes from whichever composer is on
+     screen — the door's textarea, or the Watch command bar's input
+     (the door sheet is wiped while the Watch overlay is up). */
+  const ta = document.getElementById("wt1-input") || document.getElementById("wt4-input");
   ex1Pending = { steps: wt1PlanNow.steps, items: wt1PlanNow.items, text: ta ? ta.value : "" };
   openSheet(`
     <div class="sheet-head"><strong>${esc(t("ex1_confirm_t"))}</strong><button class="sheet-x" id="ex1-x" type="button" aria-label="${t("sheet_close")}">${ic("x")}</button></div>
@@ -41205,6 +41213,12 @@ function ex1OpenConfirm() {
    batch status line lives in the door where it belongs */
 function ex1RestoreDoor(textOverride) {
   const text = typeof textOverride === "string" ? textOverride : (ex1Pending ? ex1Pending.text : "");
+  /* wt4_: when the Watch screen is up, the return lands THERE —
+     the command bar keeps the typed text and its plan, and the
+     Computer door stays shut — so Rodrigo keeps watching his Mac.
+     In the door (Watch closed) this hook declines and the original
+     restore below runs, byte for byte. */
+  if (typeof wt4Ex1Return === "function" && wt4Ex1Return(text)) return;
   pc1OpenPanel();
   if (text) {
     const ta = document.getElementById("wt1-input");
@@ -41217,7 +41231,7 @@ async function ex1ConfirmExecute() {
   if (!pending || !pending.steps.length) return;
   ex1Pending = null; /* consumed — a second tap can never double-post */
   ex1RestoreDoor(pending.text);
-  const line = document.getElementById("wt1-batch-line");
+  const line = wt1LineEl(); /* wt4_: on the Watch screen this is the command bar's own line */
   if (!backendReady() || !session()) { if (line) line.textContent = t("wt1_signin"); return; }
   if (line) line.textContent = "…";
   const s = session();
@@ -41235,7 +41249,7 @@ async function ex1ConfirmExecute() {
     if (!res.ok || !Array.isArray(rows) || !rows.length) throw new Error("batch");
     wt1Batch = { id: rows[0].id, createdAt: new Date(rows[0].created_at || Date.now()).getTime(), pollTimer: null, tickTimer: null };
     if (line) line.textContent = t("ex1_sent");
-    const stopBtn = document.getElementById("wt1-stop-batch");
+    const stopBtn = wt1StopEl(); /* wt4_ */
     if (stopBtn) stopBtn.style.display = "";
     wt1BatchStartWatch();
   } catch {
@@ -42570,3 +42584,245 @@ window.lf2Apply = lf2Apply;
 window.lf2ToggleSize = lf2ToggleSize;
 window.lf2State = () => lf2State;
 window.LF2_KEY = LF2_KEY;
+
+/* =====================================================================
+   wt4_ — THE WATCH COMMAND BAR (Rodrigo's order, 2026-12-18 12:11 EST,
+   from his own screenshot of the live Watch screen: "How can I make
+   commands and then see my screen moving — there is no microphone
+   there so I can talk. Just do what I just asked you."). TEST COPY
+   ONLY. $0.
+
+   The Watch screen gains ONE card, in the overlay's normal flow
+   under the video area (never a floating layer — it can overlap
+   neither the frame nor the STOP WATCH button): a text input, a
+   MIC button, and a SHOW THE PLAN button, with the plan, the batch
+   status line and the expiry line under the row.
+
+   NOTHING here is a second pipeline — every step reuses the
+   Computer door's own machinery:
+   - The parser is wt1Plan() (wt1ParseLine + the porteiro_v2 core
+     classification), and the plan preview is wt1RenderPlan's exact
+     markup rendered into the Watch mount — same steps, same risk
+     chips, same Bella gate line, same $0.00 cost line, same SEND
+     (wt1SendBatch, dry_run:true — the plan-only path, untouched).
+   - EXECUTE is ex1_'s own injection (ex1InjectExec, generalized to
+     take its mount): the button exists only inside a clean plan,
+     and it opens the SAME ex1_ confirm sheet — gate sentence,
+     numbered plan, $0.00 line — whose EXECUTE posts exactly one
+     batch row with dry_run:false. No one-tap execution; Bella's
+     gate is intact. dl1_'s direct-lane button rides the same sheet,
+     as in the door.
+   - The MIC is the app's existing ear, t39Dictate() (the Home /
+     Brief dictation): live interim letters land in the input, the
+     language follows the app's language (ezEarLang), a blocked or
+     absent ear says so in plain words and focuses the input —
+     never a faked listening state.
+   - After EXECUTE (or SEND), the shared batch watcher
+     (wt1BatchStartWatch / wt1PollBatch) reports into the command
+     bar's own status line: wt1LineEl / wt1StopEl / wt1ExpEl resolve
+     the status line, STOP BATCH button and expiry line of whichever
+     surface is visible — the door's, or the Watch bar's. The door's
+     behavior is unchanged when the door is the visible surface.
+   - The confirm sheet normally sits at z-70, UNDER the Watch
+     overlay (z-90): while watching, a body class raises the sheet
+     above the overlay (styles.css, body.wt4-watching) so the gate
+     is actually visible; ex1RestoreDoor returns to the Watch bar
+     (wt4Ex1Return) instead of reopening the door, so Rodrigo keeps
+     watching his Mac while it obeys.
+
+   Watch session behavior is untouched: banner, STOP WATCH,
+   Recording OFF, auto-stop, stale clock, and the +18 auto-lock on
+   watch start all stand exactly as wt1_/wv2_ built them. This
+   block only ADDS the card (a wt1RenderWatch wrap mounts it after
+   each render, in the waiting/live states only) and restores the
+   typed text + plan across the overlay's state-change re-renders.
+   ===================================================================== */
+const I18N_WT4 = {
+  en: {
+    wt4_cmd_t: "Command your Mac",
+    wt4_ph: "Tell EZ what to do on the Mac…",
+    wt4_plan: "Show the plan",
+    wt4_mic_l: "Dictate the command",
+    wt4_kbd: "No voice typing here? Tap the field, then use your keyboard's mic key.",
+  },
+  es: {
+    wt4_cmd_t: "Ordena a tu Mac",
+    wt4_ph: "Dile a EZ qué hacer en la Mac…",
+    wt4_plan: "Ver el plan",
+    wt4_mic_l: "Dictar la orden",
+    wt4_kbd: "¿Sin dictado por voz aquí? Toca el campo y usa la tecla de micrófono de tu teclado.",
+  },
+  pt: {
+    wt4_cmd_t: "Comande seu Mac",
+    wt4_ph: "Diga ao EZ o que fazer no Mac…",
+    wt4_plan: "Ver o plano",
+    wt4_mic_l: "Ditar o comando",
+    wt4_kbd: "Sem ditado por voz aqui? Toque no campo e use a tecla de microfone do seu teclado.",
+  },
+};
+for (const L of Object.keys(I18N_WT4)) { if (I18N[L]) Object.assign(I18N[L], I18N_WT4[L]); }
+
+/* ------- visible-context element resolution (wt1_/ex1_ call these;
+   function declarations hoist, so the earlier blocks can call them
+   at runtime). The door's sheet and the Watch overlay are never
+   both visible; when the ex1 confirm sheet is up over the Watch
+   screen, the door's line does not exist inside it and the fallback
+   lands on the Watch bar's line — which is where the status belongs
+   the moment the sheet closes. ------- */
+function wt4Ctx() {
+  const sheet = document.getElementById("ad-sheet");
+  if (sheet && !sheet.classList.contains("hidden")) return "door";
+  const ov = document.getElementById("wt1-overlay");
+  if (ov && !ov.classList.contains("hidden")) return "watch";
+  return "";
+}
+function wt1LineEl() {
+  const ctx = wt4Ctx();
+  if (ctx === "watch") { const el = document.getElementById("wt4-line"); if (el) return el; }
+  if (ctx === "door") { const el = document.getElementById("wt1-batch-line"); if (el) return el; }
+  return document.getElementById("wt1-batch-line") || document.getElementById("wt4-line");
+}
+function wt1StopEl() {
+  const ctx = wt4Ctx();
+  if (ctx === "watch") { const el = document.getElementById("wt4-stop-batch"); if (el) return el; }
+  if (ctx === "door") { const el = document.getElementById("wt1-stop-batch"); if (el) return el; }
+  return document.getElementById("wt1-stop-batch") || document.getElementById("wt4-stop-batch");
+}
+function wt1ExpEl() {
+  const ctx = wt4Ctx();
+  if (ctx === "watch") { const el = document.getElementById("wt4-exp"); if (el) return el; }
+  if (ctx === "door") { const el = document.getElementById("wt1-exp"); if (el) return el; }
+  return document.getElementById("wt1-exp") || document.getElementById("wt4-exp");
+}
+
+/* the bar's memory across the overlay's state-change re-renders:
+   the typed (or dictated) text, and whether the plan is showing */
+const wt4State = { text: "", planShown: false };
+
+/* the plan preview for the Watch mount — wt1RenderPlan's rendering,
+   fed by the same wt1Plan() parser and the same wt1PlanNow global
+   the ex1_ gate reads; SEND is wt1SendBatch itself, and EXECUTE is
+   ex1_'s own injection into this mount. */
+function wt4RenderPlan() {
+  const inp = document.getElementById("wt4-input");
+  const mount = document.getElementById("wt4-plan");
+  if (!inp || !mount) return;
+  const plan = wt1Plan(inp.value);
+  wt1PlanNow = plan;
+  wt4State.planShown = true;
+  if (!plan.items.length) {
+    mount.innerHTML = `<p class="hint">${esc(t("wt1_empty"))}</p>`;
+    return;
+  }
+  mount.innerHTML = `<div class="wt1-plan">
+    <strong>${esc(t("wt1_plan_t"))}</strong>
+    ${plan.items.map((it, i) => `
+    <div class="wt1-step"><span class="wt1-n">${i + 1}</span>
+      <div style="flex:1">
+        <div>${esc(it.step.intent)} <span class="wt1-risk ${it.risk}">${esc(t(it.risk === "ask" ? "wt1_risk_ask" : it.risk === "never" ? "wt1_risk_never" : it.bad ? "wt1_bad_chip" : "wt1_risk_low"))}</span></div>
+        ${it.risk === "ask" ? `<p class="wt1-gate">${esc(t("wt1_gate").replace("{q}", t("wt1_gate_q").replace("{el}", it.step.element || it.step.action)))}</p>` : ""}
+        ${it.risk === "never" ? `<p class="wt1-errline">${esc(t("wt1_never_d"))}</p>` : ""}
+        ${it.bad ? `<p class="wt1-errline">${esc(t("wt1_bad_d"))}</p>` : ""}
+        ${!it.bad && it.problem === "app" ? `<p class="wt1-errline">${esc(t("wt1_prob_app").replace("{x}", it.step.app || ""))}</p>` : ""}
+        ${!it.bad && it.problem === "key" ? `<p class="wt1-errline">${esc(t("wt1_prob_key").replace("{x}", it.step.key || ""))}</p>` : ""}
+        ${!it.bad && it.problem === "host" ? `<p class="wt1-errline">${esc(t("wt1_prob_host").replace("{x}", (it.step.url || "").replace(/^https?:\/\//, "").split("/")[0]))}</p>` : ""}
+      </div></div>`).join("")}
+    <p class="meta" style="margin-top:8px">${esc(t("wt1_cost"))}</p>
+    ${plan.problems ? `<p class="wt1-errline">${esc(t("wt1_fix_first"))}</p>` : `
+    <button class="btn btn-gold" type="button" id="wt4-send" style="width:100%;margin-top:8px">${esc(t("wt1_send"))}</button>`}
+  </div>`;
+  const send = document.getElementById("wt4-send");
+  if (send) send.addEventListener("click", wt1SendBatch);
+  try { ex1InjectExec(mount); } catch { /* the plan stands on its own */ }
+}
+
+/* mount the command card into the Watch overlay (waiting/live
+   states only), right before the STOP WATCH button — under the
+   video area, above the point-and-approve card, always in flow */
+function wt4MountCmd() {
+  const ov = document.getElementById("wt1-overlay");
+  if (!ov || ov.classList.contains("hidden")) return;
+  const st = wt1View && wt1View.state;
+  if (st !== "waiting" && st !== "live") return;
+  if (document.getElementById("wt4-cmd")) return;
+  const card = document.createElement("div");
+  card.className = "wt4-cmd";
+  card.id = "wt4-cmd";
+  card.innerHTML = `
+    <h3>${ic("mic")} ${esc(t("wt4_cmd_t"))}</h3>
+    <div class="wt4-row">
+      <input type="text" id="wt4-input" placeholder="${esc(t("wt4_ph"))}" autocomplete="off">
+      <button class="wt4-micbtn" type="button" id="wt4-mic" aria-label="${esc(t("wt4_mic_l"))}">${ic("mic")}</button>
+      <button class="btn btn-gold small" type="button" id="wt4-plan-btn">${esc(t("wt4_plan"))}</button>
+    </div>
+    <p class="hint" id="wt4-hint">${esc(t("wt4_kbd"))}</p>
+    <div id="wt4-plan"></div>
+    <p class="hint" id="wt4-line" style="margin-top:10px"></p>
+    <p class="hint" id="wt4-exp"></p>
+    <div class="row gap"><button class="btn btn-ghost small" type="button" id="wt4-stop-batch" style="display:none">${esc(t("wt1_stop_batch"))}</button></div>`;
+  const anchor = ov.querySelector(".wt1-stop") || ov.querySelector(".wt1-point");
+  if (anchor) ov.insertBefore(card, anchor); else ov.appendChild(card);
+  const inp = document.getElementById("wt4-input");
+  if (inp) inp.value = wt4State.text;
+  const sync = () => {
+    if (inp) wt4State.text = inp.value;
+    if (wt4State.planShown) wt4RenderPlan();
+  };
+  if (inp) {
+    inp.addEventListener("input", sync);
+    inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); wt4State.text = inp.value; wt4RenderPlan(); } });
+  }
+  const pb = document.getElementById("wt4-plan-btn");
+  if (pb) pb.addEventListener("click", () => { if (inp) wt4State.text = inp.value; wt4RenderPlan(); });
+  const mic = document.getElementById("wt4-mic");
+  if (mic) mic.addEventListener("click", () => t39Dictate(mic, inp, document.getElementById("wt4-hint"), sync));
+  const sb = document.getElementById("wt4-stop-batch");
+  if (sb) sb.addEventListener("click", wt1StopBatch);
+  if (wt4State.planShown && wt4State.text.trim()) wt4RenderPlan();
+}
+
+/* ex1RestoreDoor's Watch return (called by ex1_ only when the
+   overlay is up): close the confirm sheet, hand the typed text and
+   its plan back to the command bar, keep watching. Returning false
+   leaves the door's original restore untouched. */
+function wt4Ex1Return(text) {
+  const ov = document.getElementById("wt1-overlay");
+  if (!ov || ov.classList.contains("hidden")) return false;
+  closeSheet();
+  document.body.style.overflow = "hidden"; /* the Watch overlay still owns the screen */
+  const inp = document.getElementById("wt4-input");
+  if (inp) { inp.value = text || ""; wt4State.text = inp.value; }
+  if ((text || "").trim()) wt4RenderPlan();
+  return true;
+}
+
+/* ------- wraps (house pattern): the card mounts after every watch
+   render; the sheet-raising body class lives exactly as long as
+   the Watch screen is open; closing the watch clears the plan so
+   no stale EXECUTE button can leak into the door's own plan. --- */
+const _wt4RenderWatch = wt1RenderWatch;
+wt1RenderWatch = function () {
+  _wt4RenderWatch();
+  try { wt4MountCmd(); } catch { /* the watch stands on its own */ }
+};
+const _wt4OpenWatch = wt1OpenWatch;
+wt1OpenWatch = function () {
+  _wt4OpenWatch();
+  document.body.classList.add("wt4-watching");
+};
+window.wt1OpenWatch = wt1OpenWatch;
+if (typeof wt2OpenWatch !== "undefined") window.wt2OpenWatch = wt1OpenWatch;
+const _wt4CloseWatch = wt1CloseWatch;
+wt1CloseWatch = function () {
+  _wt4CloseWatch();
+  document.body.classList.remove("wt4-watching");
+  const mp = document.getElementById("wt4-plan");
+  if (mp) mp.innerHTML = "";
+  wt4State.planShown = false;
+};
+window.wt1CloseWatch = wt1CloseWatch;
+
+window.wt4MountCmd = wt4MountCmd;
+window.wt4RenderPlan = wt4RenderPlan;
+window.wt4Ex1Return = wt4Ex1Return;
+window.wt4State = wt4State;

@@ -2782,6 +2782,21 @@ body.rr-open #ez-fab{display:none}
 .wt1-audit-row .wt1-a-res{color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .wt1-textarea{width:100%; box-sizing:border-box; min-height:96px}
 .wt1-point{border-style:dashed}
+/* wt4_ — THE WATCH COMMAND BAR: a card in the overlay's normal flow
+   (never a floating layer), so it can overlap neither the frame nor
+   the STOP WATCH button; the row fits a 390px screen: the input
+   flexes, the mic and plan buttons keep their size. */
+.wt4-cmd{border:1px solid var(--border); background:var(--surface); border-radius:14px; padding:12px; margin-top:12px}
+.wt4-cmd h3{font-size:15px; margin:0 0 8px}
+.wt4-row{display:flex; gap:8px; align-items:stretch}
+.wt4-row input{flex:1; min-width:0; box-sizing:border-box}
+.wt4-micbtn{flex:none; width:46px; border:1px solid var(--border); background:var(--surface2); color:var(--text); border-radius:12px; cursor:pointer; display:flex; align-items:center; justify-content:center}
+.wt4-micbtn .ic{width:20px; height:20px}
+.wt4-micbtn.t39-listening{border-color:var(--cyan, #35c4ff); color:var(--cyan, #35c4ff); animation:ezPulse 0.7s ease-in-out infinite}
+/* wt4_: while the Watch overlay (z-90) is up, the shared sheet
+   (z-70) must rise above it or the ex1_ confirm sheet — Bella's
+   gate — would open invisibly underneath the Watch screen. */
+body.wt4-watching #ad-sheet{z-index:95}
 /* rcp1_ — RECIPES CHIP ROW: one horizontal scroll row above the
    composer; chips never wrap into the plan area. */
 .rcp1-head{font-size:12.5px; font-weight:700; color:var(--muted); margin:10px 0 6px}
