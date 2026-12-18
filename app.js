@@ -34884,6 +34884,10 @@ window.cam2IsBlack = cam2IsBlack;
    If the functions are not deployed yet or he is signed out, the card
    says so plainly — it never invents a status. FREE $0: two small
    status calls per open, nothing else.
+   gem1_ (2026-12-18): in THIS preview copy the brain half of those
+   calls rides ez-brain-preview (gemini-helium first on the Google
+   PUBLIC lane) — see the gem1_ block above brn1Fetch. The real app
+   still calls ez-brain.
    ===================================================================== */
 
 const I18N_BRN1 = {
@@ -34926,6 +34930,18 @@ pt: { brn1_title: "CÉREBRO E PILOTO AUTOMÁTICO",
 };
 for (const L of Object.keys(I18N_BRN1)) { if (I18N[L]) Object.assign(I18N[L], I18N_BRN1[L]); }
 
+/* =====================================================================
+   gem1_ — GEMINI HELIUM SWITCH, PREVIEW COPY ONLY (Rodrigo's GO
+   2026-12-18). This copy's brain calls ride the ez-brain-preview
+   edge function — a copy of ez-brain whose Google PUBLIC lane tries
+   gemini-helium FIRST, with production's primary
+   (gemini-3.5-flash-lite) as fallback — so Helium A/Bs against
+   production with zero production risk. The real app keeps calling
+   ez-brain. Autopilot is NOT part of the switch: it keeps its own
+   production function (ez-autopilot, shadow mode) below.
+   ===================================================================== */
+const GEM1_BRAIN_FN = "ez-brain-preview";
+
 const brn1 = { brain: undefined, ap: undefined, fetchedAt: 0, busy: false };
 
 async function brn1Fetch(force) {
@@ -34935,7 +34951,7 @@ async function brn1Fetch(force) {
   brn1.busy = true; brn1Paint();
   try {
     const [b, a] = await Promise.all([
-      callFn("ez-brain", { action: "status" }).catch(() => undefined),
+      callFn(GEM1_BRAIN_FN, { action: "status" }).catch(() => undefined),
       callFn("ez-autopilot", { action: "status" }).catch(() => undefined),
     ]);
     brn1.brain = b; brn1.ap = a;
