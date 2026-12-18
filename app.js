@@ -8251,13 +8251,17 @@ function ezEarLang() {
 }
 /* theater18: TRANSPARENT portraits (ez-*-clear.png) — the black
    square is gone; CSS drop-shadows ground him on any background. */
+/* wfix1_: ROD'S BODY ONLY — every state wears the Rod cut-out
+   (theme-aware values are (re)stamped by wfix1RefreshFaces at the
+   end of this file and on every theme flip). The old EZ robot
+   stills are never a display path again. */
 const EZ_FACES = {
-  idle: "ez-sleepy-clear.png?v=ezfix1",
-  listening: "ez-hero-clear.png?v=ezfix1",
-  thinking: "ez-thinking-clear.png?v=ezfix1",
-  speaking: "ez-happy-clear.png?v=ezfix1",
-  happy: "ez-celebrating-clear.png?v=ezfix1",
-  pointing: "ez-hero-clear.png?v=ezfix1"
+  idle: "rod-day-full.png?v=wfix1",
+  listening: "rod-day-full.png?v=wfix1",
+  thinking: "rod-day-full.png?v=wfix1",
+  speaking: "rod-day-full.png?v=wfix1",
+  happy: "rod-day-full.png?v=wfix1",
+  pointing: "rod-day-full.png?v=wfix1"
 };
 for (const f of new Set(Object.values(EZ_FACES))) { const im = new Image(); im.src = f; }
 function ezOrb(state) {
@@ -15454,7 +15458,7 @@ function cmdOpenPanel() {
   openSheet(`
     <div class="cmd-wrap">
       <div class="sheet-head"><strong>${esc(t("cmd_title"))}</strong><button class="sheet-x" data-close type="button" aria-label="${esc(t("cmd_title"))}">${ic("x")}</button></div>
-      <img class="cmd-face" src="ez-hero-clear.png?v=ezfix1" alt="" aria-hidden="true">
+      <img class="cmd-face" src="${document.documentElement.dataset.theme === "dark" ? "rod-night-full.png?v=wfix1" : "rod-day-full.png?v=wfix1"}" alt="" aria-hidden="true">
       <p class="cmd-sub">${esc(t("cmd_sub"))}</p>
       <button type="button" id="cmd-mic" class="cmd-mic" aria-label="${esc(t("cmd_tap_mic"))}">${ic("mic")}</button>
       <p class="cmd-state" id="cmd-state">${esc(t("cmd_tap_mic"))}</p>
@@ -15842,7 +15846,7 @@ function qkRenderBuildSkeleton(body) {
   const stages = [["spark", "t33q_stage_idea"], ["edit", "t33q_stage_script"], ["film", "t33q_stage_board"], ["play", "t33q_stage_preview"]];
   body.innerHTML = `
    <div class="qk-build">
-     <img class="qk-ez" id="qk-ez" src="ez-thinking-clear.png?v=ezfix1" alt="Rod">
+     <img class="qk-ez" id="qk-ez" src="rod-day-full.png?v=wfix1" alt="Rod">
      <h2 class="qk-build-t" id="qk-build-t">${t("t33q_building")}</h2>
      <p class="meta" id="qk-build-sub"></p>
      <ol class="qk-stages">${stages.map((s, i) => `
@@ -15869,7 +15873,7 @@ function qkStage(i, state, tagText) {
   }
   if (i === 3 && state === "active") {
     const ez = document.getElementById("qk-ez");
-    if (ez) ez.src = "ez-happy-clear.png?v=ezfix1";
+    if (ez) ez.src = document.documentElement.dataset.theme === "dark" ? "rod-night-full.png?v=wfix1" : "rod-day-full.png?v=wfix1";
   }
 }
 function qkShowIdea(srcKind, text) {
@@ -15995,7 +15999,7 @@ async function qkRevealPreview(pkg, seq) {
 }
 function qkFinishScreen() {
   const ez = document.getElementById("qk-ez");
-  if (ez) ez.src = "ez-celebrating-clear.png?v=ezfix1";
+  if (ez) ez.src = document.documentElement.dataset.theme === "dark" ? "rod-night-full.png?v=wfix1" : "rod-day-full.png?v=wfix1";
   const tt = document.getElementById("qk-build-t");
   if (tt) tt.textContent = t("t33q_done_t");
   const sub = document.getElementById("qk-build-sub");
@@ -16861,7 +16865,7 @@ async function rsSubmit() {
   rsBusy = true;
   rsEl("rs-result").innerHTML = `
     <div class="card" style="margin-top:12px"><div class="rs-think">
-      <img src="ez-thinking.webp" alt="" aria-hidden="true">
+      <img src="rod-day-face.webp?v=rod1" alt="" aria-hidden="true">
       <p class="meta">${esc(t("rs_thinking"))}</p>
     </div></div>`;
   try {
@@ -40139,7 +40143,7 @@ try {
   const micImg = document.getElementById("hm1-mic-face");
   if (micImg) {
     const heal = () => {
-      if (micImg.dataset.av2Healed) { micImg.src = "ez-hero-clear.png?v=ezfix1"; micImg.classList.add("av2-face-fallback"); return; }
+      if (micImg.dataset.av2Healed) { micImg.src = "rod-day-face.webp?v=rod1"; micImg.classList.add("av2-face-fallback"); return; }
       micImg.dataset.av2Healed = "1";
       micImg.src = "hm1-mic-face.png?v=av2";
     };
@@ -42057,7 +42061,7 @@ function lf1LoadMemory() {
 }
 
 /* ----- face ----- */
-const LF1_FACES = { idle: "ez-happy-clear.png?v=ezfix1", listening: "ez-thinking-clear.png?v=ezfix1", thinking: "ez-thinking-clear.png?v=ezfix1", speaking: "ez-happy-clear.png?v=ezfix1", happy: "ez-celebrating-clear.png?v=ezfix1", sleepy: "ez-sleepy-clear.png?v=ezfix1" };
+const LF1_FACES = { idle: "rod-day-full.png?v=wfix1", listening: "rod-day-full.png?v=wfix1", thinking: "rod-day-full.png?v=wfix1", speaking: "rod-day-full.png?v=wfix1", happy: "rod-day-full.png?v=wfix1", sleepy: "rod-day-full.png?v=wfix1" }; /* wfix1_: Rod cut-outs only (theme-stamped at EOF) */
 function lf1SetFace(state) {
   lf1S.face = state;
   const img = document.getElementById("lf1-face");
@@ -45986,3 +45990,156 @@ window.rod1Place = rod1Place;
   el.addEventListener("pointerup", snap);
   el.addEventListener("pointercancel", snap);
 })();
+
+/* =====================================================================
+   wfix1_ — ROD'S BODY EVERYWHERE + THE WATCH BLACK-SCREEN VERDICT
+   (Rodrigo's photo report, 2026-12-18 15:42 EST). TEST COPY ONLY. $0.
+   Builds on the folded act1 head (act1+dg1+ear2+rod1+rod2). Two
+   defects, two fixes:
+
+   1. THE OLD EZ ROBOT STILL SHOWED. The center button already wore
+      Rod's face (rod1_), but the bot's BODY paths still pointed at
+      the old silver EZ stills: EZ_FACES (the floating presence —
+      awake figure + parked ghost), AV2_FACES (the av2_ override of
+      that same presence), LF1_FACES (the Live Face standing figure —
+      the big robot in his photo), the Command panel face, the Quick
+      Create build figure and the Research thinking still. Every one
+      of those now wears the ROD CUT-OUTS: rod-day-full.png in the
+      Day theme, rod-night-full.png in the Night theme (a true
+      transparent cut-out, staged with this build). The maps are
+      (re)stamped here at boot and on EVERY theme flip (applyTheme
+      wrap below), and the live elements are repainted in place —
+      Big Rod's image follows the theme too. Big Rod's behavior is
+      untouched (rod1_/rod2_: transparent, 0.6x, clamped inside,
+      drag never dismisses, x + center button only). EZ Call /
+      EZ Coach brand strings untouched. The old EZ files stay in the
+      repo as unused assets — no display path references them.
+
+   2. WATCH BLACK / "ESPERANDO A TU MAC…" WITH THE MAC AWAKE. All
+      three Mac agents heartbeat fresh, yet the picture is black:
+      (a) his Mac DISPLAY now sleeps after 5 min on power — a sleeping
+      display captures black even with the CPU awake; (b) inside the
+      Muse in-app webview the tailnet feed may never arrive. The
+      Mac-side half (watch agent wakes + holds the display during a
+      session) ships as watch-1.6 on the Mac — NOT live until
+      Rodrigo re-copies that one file. This app-side half is the
+      honest verdict: a 1 s monitor rides any live Watch session;
+      it samples the painted canvas (16x9 thumb, mean brightness)
+      and shows ONE plain line (EN/ES/PT) when either the frames
+      arriving are black (mean < 10 for 3 samples in a row) or no
+      frame has arrived 10 s after Start. The line names the cause
+      and the road: screen asleep on the Mac, or open EZBot in
+      Brave/Safari when inside the Muse app. It clears itself the
+      moment a real (non-black) frame paints. NO "Wake Mac screen"
+      button: Porteiro v2's allowlist (open_app / open_url /
+      run_shortcut / click_element / type_text / press_key /
+      wait_for / read_screen) has NO display-wake action, and this
+      build does not invent one.
+   ===================================================================== */
+const I18N_WFIX1 = {
+  en: { wfix1_black: "Your Mac is awake but its screen is asleep/black — that's why the picture is black. The Mac's screen wakes by itself when a Watch session runs the new agent; until then, tap any key on the Mac once. And if you opened EZBot inside the Muse app, open it in Brave or Safari instead." },
+  es: { wfix1_black: "Tu Mac está despierta pero su pantalla está dormida/en negro — por eso la imagen se ve negra. La pantalla de la Mac se despierta sola cuando una sesión de Ver usa el agente nuevo; hasta entonces, toca cualquier tecla en la Mac una vez. Y si abriste EZBot dentro de la app de Muse, ábrelo en Brave o Safari." },
+  pt: { wfix1_black: "Seu Mac está acordado, mas a tela dele está dormindo/preta — por isso a imagem está preta. A tela do Mac acorda sozinha quando uma sessão do Ver usa o agente novo; até lá, toque qualquer tecla no Mac uma vez. E se você abriu o EZBot dentro do app do Muse, abra no Brave ou no Safari." },
+};
+for (const L of Object.keys(I18N_WFIX1)) { if (I18N[L]) Object.assign(I18N[L], I18N_WFIX1[L]); }
+
+function wfix1RodFull() {
+  return document.documentElement.dataset.theme === "dark"
+    ? "rod-night-full.png?v=wfix1" : "rod-day-full.png?v=wfix1";
+}
+/* preload both so a theme flip never flashes an empty figure */
+for (const f of ["rod-day-full.png?v=wfix1", "rod-night-full.png?v=wfix1"]) { const im = new Image(); im.src = f; }
+
+function wfix1RefreshFaces() {
+  const full = wfix1RodFull();
+  try { for (const k of Object.keys(EZ_FACES)) EZ_FACES[k] = full; } catch { /* map stands */ }
+  try { for (const k of Object.keys(LF1_FACES)) LF1_FACES[k] = full; } catch { /* map stands */ }
+  try { for (const k of Object.keys(AV2_FACES)) AV2_FACES[k] = full; } catch { /* map stands */ }
+  /* repaint the live elements in place */
+  try {
+    const orb = document.getElementById("ez-orb-fab");
+    if (orb) ezOrb(orb.dataset.state || (typeof ez !== "undefined" && ez && ez.awake ? "listening" : "idle"));
+  } catch { /* presence stands on its own */ }
+  try {
+    const lf = document.getElementById("lf1-face");
+    if (lf && typeof lf1SetFace === "function") lf1SetFace((typeof lf1S !== "undefined" && lf1S && lf1S.face) || "idle");
+  } catch { /* Live Face stands on its own */ }
+  try {
+    const big = document.getElementById("rod1-big-img");
+    if (big && big.getAttribute("src") !== full) big.src = full;
+  } catch { /* Big Rod stands on its own */ }
+}
+/* theme flips restamp every Rod body */
+applyTheme = (function (orig) {
+  return function () {
+    const r = orig.apply(this, arguments);
+    try { wfix1RefreshFaces(); } catch { /* theme stands on its own */ }
+    return r;
+  };
+})(applyTheme);
+wfix1RefreshFaces();
+
+/* ----- 2 · THE WATCH BLACK-SCREEN VERDICT ------------------------- */
+const wfix1Watch = { darkStreak: 0, shown: false, thumb: null };
+function wfix1HintEl() { return document.getElementById("wfix1-hint"); }
+function wfix1ShowHint() {
+  if (wfix1Watch.shown) return;
+  const wrap = document.querySelector("#wt1-overlay .wt1-framewrap");
+  if (!wrap || !wrap.parentNode) return;
+  const p = document.createElement("p");
+  p.id = "wfix1-hint";
+  p.className = "wfix1-hint";
+  p.textContent = t("wfix1_black");
+  wrap.parentNode.insertBefore(p, wrap.nextSibling);
+  wfix1Watch.shown = true;
+}
+function wfix1HideHint() {
+  const el = wfix1HintEl();
+  if (el) el.remove();
+  wfix1Watch.shown = false;
+  wfix1Watch.darkStreak = 0;
+}
+function wfix1SampleCanvas() {
+  const cv = document.getElementById("wt1-canvas");
+  if (!cv || !cv.width) return null;
+  try {
+    if (!wfix1Watch.thumb) {
+      wfix1Watch.thumb = document.createElement("canvas");
+      wfix1Watch.thumb.width = 16; wfix1Watch.thumb.height = 9;
+    }
+    const tc = wfix1Watch.thumb.getContext("2d", { willReadFrequently: true });
+    if (!tc) return null;
+    tc.drawImage(cv, 0, 0, 16, 9);
+    const d = tc.getImageData(0, 0, 16, 9).data;
+    let sum = 0, n = 0;
+    for (let i = 0; i < d.length; i += 4) { sum += (d[i] + d[i + 1] + d[i + 2]) / 3; n++; }
+    return n ? sum / n : null;
+  } catch { return null; /* tainted canvas: no verdict, never a guess */ }
+}
+setInterval(() => {
+  try {
+    if (typeof wt1S === "undefined" || !wt1S || !wt1S.active) {
+      if (wfix1Watch.shown) wfix1HideHint();
+      wfix1Watch.darkStreak = 0;
+      return;
+    }
+    const ov = document.getElementById("wt1-overlay");
+    if (!ov || ov.classList.contains("hidden")) return;
+    const now = Date.now();
+    /* no frame within ~10 s of Start = the same plain verdict */
+    if (!wt1S.frames && now - wt1S.startedAt > 10000) { wfix1ShowHint(); return; }
+    if (!wt1S.frames) return;
+    const mean = wfix1SampleCanvas();
+    if (mean == null) return;
+    if (mean < 10) {
+      wfix1Watch.darkStreak += 1;
+      if (wfix1Watch.darkStreak >= 3) wfix1ShowHint();
+    } else {
+      wfix1Watch.darkStreak = 0;
+      if (wfix1Watch.shown) wfix1HideHint();
+    }
+  } catch { /* the monitor never breaks the Watch */ }
+}, 1000);
+
+window.wfix1RodFull = wfix1RodFull;
+window.wfix1RefreshFaces = wfix1RefreshFaces;

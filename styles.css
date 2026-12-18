@@ -2953,3 +2953,11 @@ body.av2-face #ez-fab.parked-l .hm1-tip, body.av2-face #ez-fab.parked-r .hm1-tip
 /* drag-end snap: rod2_ adds this class only on release, so the
    figure can ease back inside without ever lagging the finger */
 .rod1-big.rod2-snap{transition:left .18s ease-out,top .18s ease-out}
+
+/* wfix1_ — Rod's cut-out in the floating presence: the fab box was
+   tuned for the old portrait (object-fit:cover cropped him); the
+   Rod cut-outs keep their whole figure inside the box. */
+#ez-orb-fab{object-fit:contain;object-position:50% 50%}
+/* wfix1_ — the Watch black-screen hint line (plain, above the
+   frame, never overlaps the picture) */
+.wfix1-hint{margin:10px 0 0;padding:10px 12px;border:1px solid var(--cyan,#35c4ff);border-radius:10px;font-size:14px;line-height:1.45}
