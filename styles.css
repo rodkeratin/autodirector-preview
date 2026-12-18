@@ -2934,3 +2934,20 @@ body.av2-face #ez-fab.parked-l .hm1-tip, body.av2-face #ez-fab.parked-r .hm1-tip
 .rod1-big.hidden{display:none}
 .rod1-big img{height:min(66vh,560px);width:auto;display:block;pointer-events:none;filter:drop-shadow(0 14px 28px rgba(0,0,0,.45))}
 #rod1-big-x{position:absolute;top:4px;right:0;width:40px;height:40px;border-radius:50%;border:1px solid rgba(53,196,255,.65);background:rgba(8,12,18,.88);color:#eaf6ff;font-size:22px;line-height:1;cursor:pointer;padding:0}
+
+/* ================= rod2_ — BIG ROD: NO RECTANGLE, 40% SMALLER =================
+   Rodrigo's correction (2026-12-18 14:37 EST), presentation only:
+   (1) NO RECTANGLE — rod1_ put a drop-shadow FILTER on the figure
+   img; iOS Safari renders that filter as a soft rectangular slab of
+   the whole image box behind him instead of the cut-out's alpha
+   silhouette. The filter is OFF and the wrapper + img are pinned to
+   transparent / no border / no shadow, so Rod floats on nothing.
+   (2) 40% SMALLER — the figure height is 0.6x the rod1_ default
+   (66vh/560px -> 39.6vh/336px). aspect-ratio keeps the box true
+   before the PNG arrives, so the rod2_ inside-viewport clamp in
+   app.js measures the real figure from the first frame. */
+.rod1-big{background:transparent;border:0;box-shadow:none;outline:none}
+.rod1-big img{height:min(39.6vh,336px);aspect-ratio:456/1200;background:transparent;border:0;box-shadow:none;outline:none;filter:none;-webkit-filter:none}
+/* drag-end snap: rod2_ adds this class only on release, so the
+   figure can ease back inside without ever lagging the finger */
+.rod1-big.rod2-snap{transition:left .18s ease-out,top .18s ease-out}

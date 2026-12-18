@@ -45184,3 +45184,74 @@ rod1WireFace();
 window.rod1ShowBig = rod1ShowBig;
 window.rod1HideBig = rod1HideBig;
 window.rod1BigOpen = rod1BigOpen;
+
+/* =====================================================================
+   rod2_ — BIG ROD: NO RECTANGLE, 40% SMALLER, ALWAYS INSIDE, NEVER
+   LOST BY DRAGGING (Rodrigo's correction, 2026-12-18 14:37 EST) —
+   TEST COPY ONLY, on top of rod1_. Changes ONLY the Big Rod
+   presentation; Rod himself, the cut-out asset, the button, the
+   rename, the wake behavior and the voice are untouched.
+   1. NO RECTANGLE — styles.css (rod2_ block) kills the rod1_
+      drop-shadow filter on the figure img: iOS Safari renders that
+      filter as a soft rectangular slab of the whole image box
+      behind him instead of following the cut-out's alpha. The
+      wrapper and the img are pinned transparent / borderless /
+      shadowless; the drag hit-area is the figure box itself and
+      stays invisible.
+   2. 40% SMALLER — styles.css: figure height is 0.6x the rod1_
+      default (66vh/560px -> 39.6vh/336px).
+   3. WHOLE FIGURE ALWAYS INSIDE — rod1Place is wrapped with the
+      lf3_ clamp pattern: on every placement (entry, drag, resize,
+      orientation change, image load) the saved spot is pulled so
+      the WHOLE figure — head to feet, both arms — sits inside the
+      viewport with an 8px margin. rod1_'s loose clamps (half the
+      figure allowed off either side; the top allowed down to
+      72px from the bottom edge, which buried most of him below
+      the fold) no longer decide the final spot. A legacy rod1_
+      spot saved half-off-screen heals on the next show, and the
+      healed spot is what gets saved.
+   4. NEVER LOST BY DRAGGING — there is no drag-to-dismiss in the
+      rod1_ wiring and this layer adds none: dragging in any
+      direction (including straight down) only moves him, and the
+      clamp runs on every move, so at drag end he is already fully
+      inside; the release just re-asserts the clamp with a short
+      ease (the rod2-snap class). Dismissal stays ONLY the x and
+      the center-button toggle.
+   ===================================================================== */
+rod1Place = (function (orig) {
+  return function () {
+    orig();
+    const el = rod1El(); if (!el || !rod1Pos) return;
+    const M = 8, W = window.innerWidth, H = window.innerHeight;
+    const w = el.offsetWidth || 108, h = el.offsetHeight || 282;
+    let moved = false;
+    if (rod1Pos.x < M) { rod1Pos.x = M; moved = true; }
+    if (rod1Pos.x + w > W - M) { rod1Pos.x = Math.max(M, W - M - w); moved = true; }
+    if (rod1Pos.y < M) { rod1Pos.y = M; moved = true; }
+    if (rod1Pos.y + h > H - M) { rod1Pos.y = Math.max(M, H - M - h); moved = true; }
+    el.style.left = rod1Pos.x + "px";
+    el.style.top = rod1Pos.y + "px";
+    if (moved) rod1SavePos();
+  };
+})(rod1Place);
+window.rod1Place = rod1Place;
+/* re-clamp when the cut-out finishes loading (its real box can
+   only be measured then) and when the phone turns */
+(function rod2ClampWire() {
+  const el = rod1El(); if (!el) return;
+  const img = document.getElementById("rod1-big-img");
+  if (img && !img.complete) img.addEventListener("load", () => { if (rod1BigOpen()) rod1Place(); });
+  window.addEventListener("orientationchange", () => { if (rod1BigOpen()) rod1Place(); });
+  /* drag end: never a dismissal — re-assert the inside clamp with
+     a short ease; the class comes off on the next grab so the
+     figure never lags the finger while dragging */
+  el.addEventListener("pointerdown", () => el.classList.remove("rod2-snap"));
+  const snap = () => {
+    if (!rod1BigOpen()) return;
+    el.classList.add("rod2-snap");
+    rod1Place();
+    setTimeout(() => el.classList.remove("rod2-snap"), 220);
+  };
+  el.addEventListener("pointerup", snap);
+  el.addEventListener("pointercancel", snap);
+})();
