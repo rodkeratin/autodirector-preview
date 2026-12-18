@@ -2782,6 +2782,15 @@ body.rr-open #ez-fab{display:none}
 .wt1-audit-row .wt1-a-res{color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .wt1-textarea{width:100%; box-sizing:border-box; min-height:96px}
 .wt1-point{border-style:dashed}
+/* rcp1_ — RECIPES CHIP ROW: one horizontal scroll row above the
+   composer; chips never wrap into the plan area. */
+.rcp1-head{font-size:12.5px; font-weight:700; color:var(--muted); margin:10px 0 6px}
+.rcp1-row{display:flex; gap:8px; overflow-x:auto; flex-wrap:nowrap; padding-bottom:6px; -webkit-overflow-scrolling:touch}
+.rcp1-chip{flex:none; border:1px solid var(--border); background:var(--surface2); color:var(--text); border-radius:999px; padding:8px 14px; font-size:13px; font-weight:700; cursor:pointer; white-space:nowrap}
+.rcp1-chip.locked{opacity:.55}
+.rcp1-lock{font-size:11px}
+/* dl1_ — DIRECT LANE CARD: field labels inside the door card. */
+.dl1-lbl{display:block; font-size:12.5px; font-weight:700; color:var(--muted); margin:10px 0 4px}
 /* av1_ — ASK BY VOICE: DONE = SEND. Listening state + SEND/CANCEL row. */
 .cam1-askrow { flex-wrap: wrap; }
 #cmd1-ask-btn.av1-listening { border-color: rgba(255, 84, 84, .9); color: #ffb3b3; animation: av1Pulse 1.1s ease-in-out infinite; }

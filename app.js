@@ -41229,3 +41229,533 @@ async function ex1ConfirmExecute() {
 
 window.ex1OpenConfirm = ex1OpenConfirm;
 window.ex1ConfirmExecute = ex1ConfirmExecute;
+
+/* =====================================================================
+   rcp1_ — RECIPES CHIP ROW (spec: ~/workspace/ezbot-recipes/
+   INTEGRATION.md patch A; Rodrigo's enhancement order, 2026-12-18).
+   TEST COPY ONLY. $0.
+
+   A row of one-tap recipe chips mounts directly above the Computer
+   door composer textarea (#wt1-input), below the section
+   description. The library ships as recipes.json at the repo root
+   and is fetched same-origin; on ANY fetch failure an inlined
+   fallback renders instead — the 10 ready recipes copied verbatim
+   from recipes.json. Chips never silently vanish, and the fallback
+   never contains a needs_allowlist recipe.
+
+   A ready chip's tap does exactly two things: fill the textarea
+   verbatim with the recipe's composer lines, then call the existing
+   wt1RenderPlan(). Nothing else. Because the fill goes through the
+   existing wt1Plan() -> wt1ParseLine() path, a filled recipe is
+   classified exactly like hand-typed lines. SEND stays plan-only
+   (wt1SendBatch still posts dry_run: true — untouched) and the
+   ex1_ EXECUTE gate is untouched: there is NO "run recipe" button,
+   on purpose.
+
+   A needs_allowlist chip is NOT disabled (Rodrigo can tap it and
+   learn why): tapping it writes the recipe's allowlist_fix text
+   into the batch status line (#wt1-batch-line) under the localized
+   locked heading, and does not touch the textarea — the honest
+   dead end beats a filled plan that can only fail.
+
+   Chip titles/descriptions come from recipes.json itself (already
+   trilingual); the two new i18n keys merge into I18N exactly like
+   every other block's table. Rendered once when the Computer door
+   opens, and again on language switch (the applyLang wrap below).
+   ===================================================================== */
+const I18N_RCP1 = {
+  en: {
+    wt1_recipes_t: "Recipes — one tap fills the plan",
+    wt1_recipes_locked: "Locked — needs a safe-list word from Rodrigo",
+  },
+  es: {
+    wt1_recipes_t: "Recetas — un toque llena el plan",
+    wt1_recipes_locked: "Bloqueada — necesita una palabra en la lista segura de Rodrigo",
+  },
+  pt: {
+    wt1_recipes_t: "Receitas — um toque preenche o plano",
+    wt1_recipes_locked: "Travada — precisa de uma palavra na lista segura do Rodrigo",
+  },
+};
+for (const L of Object.keys(I18N_RCP1)) { if (I18N[L]) Object.assign(I18N[L], I18N_RCP1[L]); }
+
+/* the 10 ready recipes, verbatim from recipes.json (id/title/does/
+   lines/status) — the offline fallback, never a locked recipe */
+const WT1_RECIPES_FALLBACK = [
+ {
+  "id": "morning-desk",
+  "title": {
+   "en": "Morning desk",
+   "es": "Mesa de la mañana",
+   "pt": "Mesa da manhã"
+  },
+  "does": {
+   "en": "Opens Notes, Safari and EZBot — the desk ready for the day.",
+   "es": "Abre Notas, Safari y EZBot — el escritorio listo para el día.",
+   "pt": "Abre Notas, Safari e EZBot — a mesa pronta para o dia."
+  },
+  "lines": [
+   "open Notes",
+   "open Safari",
+   "open https://rodkeratin.github.io/autodirector/"
+  ],
+  "status": "ready"
+ },
+ {
+  "id": "open-my-salon",
+  "title": {
+   "en": "Open my salon",
+   "es": "Abrir mi salón",
+   "pt": "Abrir meu salão"
+  },
+  "does": {
+   "en": "Opens EasyBeautyAI in Safari on the Mac.",
+   "es": "Abre EasyBeautyAI en Safari en la Mac.",
+   "pt": "Abre o EasyBeautyAI no Safari do Mac."
+  },
+  "lines": [
+   "open Safari",
+   "open https://easybeautyai.com"
+  ],
+  "status": "ready"
+ },
+ {
+  "id": "meeting-mode",
+  "title": {
+   "en": "Meeting mode",
+   "es": "Modo reunión",
+   "pt": "Modo reunião"
+  },
+  "does": {
+   "en": "Opens Calendar and Notes — agenda in view, notes ready to take.",
+   "es": "Abre Calendario y Notas — agenda a la vista, notas listas.",
+   "pt": "Abre Calendário e Notas — agenda à vista, notas prontas."
+  },
+  "lines": [
+   "open Calendar",
+   "open Notes"
+  ],
+  "status": "ready"
+ },
+ {
+  "id": "music-on",
+  "title": {
+   "en": "Music on",
+   "es": "Poner música",
+   "pt": "Ligar a música"
+  },
+  "does": {
+   "en": "Opens the Music app on the Mac.",
+   "es": "Abre la app Música en la Mac.",
+   "pt": "Abre o app Música no Mac."
+  },
+  "lines": [
+   "open Music",
+   "wait 2"
+  ],
+  "status": "ready"
+ },
+ {
+  "id": "show-my-day",
+  "title": {
+   "en": "Show me my day",
+   "es": "Muéstrame mi día",
+   "pt": "Mostre meu dia"
+  },
+  "does": {
+   "en": "Opens Calendar and reads the screen back — EZ can say what your day looks like.",
+   "es": "Abre Calendario y lee la pantalla — EZ puede decir cómo se ve tu día.",
+   "pt": "Abre o Calendário e lê a tela de volta — o EZ pode dizer como está seu dia."
+  },
+  "lines": [
+   "open Calendar",
+   "read screen"
+  ],
+  "status": "ready"
+ },
+ {
+  "id": "mail-check",
+  "title": {
+   "en": "Mail check",
+   "es": "Revisar el correo",
+   "pt": "Verificar o e-mail"
+  },
+  "does": {
+   "en": "Opens Mail, gives it a moment, and reads the inbox screen back.",
+   "es": "Abre Mail, le da un momento y lee la pantalla de la bandeja de entrada.",
+   "pt": "Abre o Mail, dá um momento e lê a tela da caixa de entrada de volta."
+  },
+  "lines": [
+   "open Mail",
+   "wait 2",
+   "read screen"
+  ],
+  "status": "ready"
+ },
+ {
+  "id": "focus",
+  "title": {
+   "en": "Focus",
+   "es": "Enfoque",
+   "pt": "Foco"
+  },
+  "does": {
+   "en": "Opens Notes and nothing else — one app, no noise.",
+   "es": "Abre Notas y nada más — una app, sin ruido.",
+   "pt": "Abre o Notas e nada mais — um app, sem ruído."
+  },
+  "lines": [
+   "open Notes"
+  ],
+  "status": "ready"
+ },
+ {
+  "id": "end-of-day",
+  "title": {
+   "en": "End of day",
+   "es": "Fin del día",
+   "pt": "Fim do dia"
+  },
+  "does": {
+   "en": "Opens Reminders and reads the screen back — what is left for tomorrow.",
+   "es": "Abre Recordatorios y lee la pantalla — lo que queda para mañana.",
+   "pt": "Abre os Lembretes e lê a tela de volta — o que ficou para amanhã."
+  },
+  "lines": [
+   "open Reminders",
+   "read screen"
+  ],
+  "status": "ready"
+ },
+ {
+  "id": "send-the-open-email",
+  "title": {
+   "en": "Send the open email",
+   "es": "Enviar el correo abierto",
+   "pt": "Enviar o e-mail aberto"
+  },
+  "does": {
+   "en": "Opens Mail and clicks Send on the email that is open — Bella asks out loud before the click, every time.",
+   "es": "Abre Mail y hace clic en Enviar en el correo que está abierto — Bella pregunta en voz alta antes del clic, siempre.",
+   "pt": "Abre o Mail e clica em Enviar no e-mail que está aberto — a Bella pergunta em voz alta antes do clique, sempre."
+  },
+  "lines": [
+   "open Mail",
+   "wait 2",
+   "click Send"
+  ],
+  "status": "ready"
+ },
+ {
+  "id": "save-my-note",
+  "title": {
+   "en": "Save my note",
+   "es": "Guardar mi nota",
+   "pt": "Salvar minha nota"
+  },
+  "does": {
+   "en": "Opens Notes and presses Cmd+S to save the note being edited.",
+   "es": "Abre Notas y pulsa Cmd+S para guardar la nota en edición.",
+   "pt": "Abre o Notas e aperta Cmd+S para salvar a nota em edição."
+  },
+  "lines": [
+   "open Notes",
+   "wait 1",
+   "key cmd+s"
+  ],
+  "status": "ready"
+ }
+];
+
+let rcp1Recipes = null;   /* the loaded library, or the fallback */
+let rcp1Loading = false;
+
+function rcp1Lang() {
+  const l = (typeof LANG !== "undefined" && LANG) || "en";
+  return (l === "es" || l === "pt") ? l : "en";
+}
+
+async function rcp1Load() {
+  if (rcp1Recipes || rcp1Loading) return;
+  rcp1Loading = true;
+  try {
+    const res = await fetch("recipes.json");
+    if (!res.ok) throw new Error("recipes " + res.status);
+    const data = await res.json();
+    if (!data || !Array.isArray(data.recipes) || !data.recipes.length) throw new Error("recipes shape");
+    rcp1Recipes = data.recipes;
+  } catch {
+    rcp1Recipes = WT1_RECIPES_FALLBACK;
+  }
+  rcp1Loading = false;
+  try { wt1RenderRecipes(); } catch { /* the composer stands on its own */ }
+}
+
+function wt1RenderRecipes() {
+  const mount = document.getElementById("wt1-recipes");
+  if (!mount) return;
+  if (!rcp1Recipes) { mount.innerHTML = ""; rcp1Load(); return; }
+  const lang = rcp1Lang();
+  mount.innerHTML = `
+    <p class="rcp1-head">${esc(t("wt1_recipes_t"))}</p>
+    <div class="rcp1-row">${rcp1Recipes.map((r, i) => {
+      const locked = r.status === "needs_allowlist";
+      const title = (r.title && (r.title[lang] || r.title.en)) || r.id;
+      const does = (r.does && (r.does[lang] || r.does.en)) || "";
+      return `<button class="rcp1-chip${locked ? " locked" : ""}" type="button" data-rcp1="${i}" title="${esc(does)}">${locked ? `<span class="rcp1-lock">🔒</span> ` : ""}${esc(title)}</button>`;
+    }).join("")}</div>`;
+  mount.querySelectorAll("[data-rcp1]").forEach(ch =>
+    ch.addEventListener("click", () => rcp1Tap(Number(ch.getAttribute("data-rcp1")))));
+}
+
+function rcp1Tap(i) {
+  const r = (rcp1Recipes || [])[i];
+  if (!r) return;
+  if (r.status === "needs_allowlist") {
+    const line = document.getElementById("wt1-batch-line");
+    if (line) line.textContent = `${t("wt1_recipes_locked")}: ${r.allowlist_fix || ""}`;
+    return;
+  }
+  const ta = document.getElementById("wt1-input");
+  if (!ta) return;
+  ta.value = (r.lines || []).join("\n");
+  wt1RenderPlan();
+}
+
+/* the row mounts with the door: directly above the composer textarea */
+const _rcp1Pc1OpenPanel = pc1OpenPanel;
+pc1OpenPanel = function () {
+  _rcp1Pc1OpenPanel();
+  const ta = document.getElementById("wt1-input");
+  if (ta && !document.getElementById("wt1-recipes")) {
+    ta.insertAdjacentHTML("beforebegin", `<div id="wt1-recipes" class="wt1-recipes"></div>`);
+  }
+  try { wt1RenderRecipes(); } catch { /* the composer stands on its own */ }
+};
+window.pc1OpenPanel = pc1OpenPanel;
+
+/* language switch re-renders the chip labels in the new language */
+const _rcp1ApplyLang = applyLang;
+applyLang = function () {
+  _rcp1ApplyLang();
+  try { wt1RenderRecipes(); } catch { /* decorative */ }
+};
+
+window.wt1RenderRecipes = wt1RenderRecipes;
+window.rcp1Tap = rcp1Tap;
+window.WT1_RECIPES_FALLBACK = WT1_RECIPES_FALLBACK;
+
+/* =====================================================================
+   dl1_ — THE DIRECT LANE (the ≤1s fast lane; Rodrigo's enhancement
+   order, 2026-12-18). TEST COPY ONLY. $0.
+
+   The Mac executor (Porteiro v2.1) also listens on a token-checked
+   HTTP lane on the Mac itself (127.0.0.1:8792), reachable from this
+   phone only through Tailscale Serve at https://<mac>.ts.net:8793.
+   A batch posted there starts moving the Mac in well under a
+   second; the Supabase cloud queue stays the anywhere fallback.
+
+   This card, inside the Computer door, holds the lane's two
+   settings — ON THIS PHONE ONLY (localStorage): the lane address
+   and the lane token. The Mac writes the token to
+   ~/.ezbot-porteiro/direct-token; Rodrigo pastes it here once. The
+   token renders as a password field, is never logged, and is sent
+   ONLY as the X-EZBot-Token header to the lane address itself —
+   the exact header the executor checks (porteiro2.py).
+
+   When BOTH are set, the ex1_ EXECUTE confirm sheet gains a second
+   road: "SEND VIA DIRECT LANE" posts the SAME params payload the
+   cloud EXECUTE posts ({ v, cost_usd: 0, dry_run: false, steps })
+   straight to {address}/batch — the body shape the executor's
+   handle_batch accepts — and shows the lane's own answer (the
+   executor runs the batch under the identical validation and
+   dry-run law, then replies with its status + result). On ANY lane
+   failure — network, 403 bad token, 409 busy, anything — the error
+   shows plainly and the cloud EXECUTE stays offered: the lane
+   NEVER silently falls back. When the lane is not configured, the
+   card says what it needs (the Mac install + the serve line,
+   $0.00) and the sheet gains nothing. The cloud SEND/EXECUTE paths
+   are untouched — ex1OpenConfirm is wrapped, never edited.
+   ===================================================================== */
+const I18N_DL1 = {
+  en: {
+    dl1_t: "Direct lane (this home only)",
+    dl1_d: "The fast lane talks straight to your Mac — a command starts moving in under a second, no cloud queue. It needs the Mac install (Porteiro v2.1) and its serve line running. Cost: $0.00.",
+    dl1_addr_l: "Mac fast-lane address",
+    dl1_addr_ph: "https://your-mac.ts.net:8793",
+    dl1_tok_l: "Direct-lane token",
+    dl1_tok_ph: "Paste the token from the Mac file ~/.ezbot-porteiro/direct-token",
+    dl1_tok_d: "Saved on this phone only. It is a key: EZBot never shows it, never logs it, and sends it only to your Mac's lane.",
+    dl1_save: "Save on this phone",
+    dl1_saved: "Saved on this phone.",
+    dl1_bad_addr: "That doesn't look like an address — it should start with https://",
+    dl1_bad_tok: "That token looks too short — copy the whole line from the token file.",
+    dl1_ready: "Direct lane ready on this phone — the EXECUTE confirm sheet can send through it.",
+    dl1_clear: "Forget the direct lane",
+    dl1_cleared: "Direct lane forgotten on this phone.",
+    dl1_send_btn: "⚡ SEND VIA DIRECT LANE",
+    dl1_sending: "Sending on the direct lane…",
+    dl1_ok: "The Mac answered on the direct lane",
+    dl1_fail: "The direct lane did not answer: {x}",
+    dl1_use_cloud: "Nothing was sent anywhere else — use the cloud EXECUTE above if you still want this run.",
+    dl1_done_note: "Ran on the direct lane — no cloud row was written for this run.",
+  },
+  es: {
+    dl1_t: "Vía directa (solo esta casa)",
+    dl1_d: "La vía rápida habla directo con tu Mac — un comando empieza a moverse en menos de un segundo, sin fila en la nube. Necesita la instalación en la Mac (Porteiro v2.1) y su línea serve corriendo. Costo: $0.00.",
+    dl1_addr_l: "Dirección rápida de la Mac",
+    dl1_addr_ph: "https://tu-mac.ts.net:8793",
+    dl1_tok_l: "Token de la vía directa",
+    dl1_tok_ph: "Pega el token del archivo de la Mac ~/.ezbot-porteiro/direct-token",
+    dl1_tok_d: "Se guarda solo en este teléfono. Es una llave: EZBot nunca la muestra, nunca la registra, y la envía solo a la vía de tu Mac.",
+    dl1_save: "Guardar en este teléfono",
+    dl1_saved: "Guardada en este teléfono.",
+    dl1_bad_addr: "Eso no parece una dirección — debería empezar con https://",
+    dl1_bad_tok: "Ese token parece muy corto — copia la línea completa del archivo del token.",
+    dl1_ready: "Vía directa lista en este teléfono — la hoja de confirmación de EJECUTAR puede enviar por ella.",
+    dl1_clear: "Olvidar la vía directa",
+    dl1_cleared: "Vía directa olvidada en este teléfono.",
+    dl1_send_btn: "⚡ ENVIAR POR LA VÍA DIRECTA",
+    dl1_sending: "Enviando por la vía directa…",
+    dl1_ok: "La Mac respondió por la vía directa",
+    dl1_fail: "La vía directa no respondió: {x}",
+    dl1_use_cloud: "Nada se envió a ningún otro lugar — usa el EJECUTAR en la nube de arriba si aún quieres esta corrida.",
+    dl1_done_note: "Se ejecutó por la vía directa — no se escribió ninguna fila en la nube para esta corrida.",
+  },
+  pt: {
+    dl1_t: "Via direta (só esta casa)",
+    dl1_d: "A via rápida fala direto com seu Mac — um comando começa a se mover em menos de um segundo, sem fila na nuvem. Precisa da instalação no Mac (Porteiro v2.1) e da linha serve dele rodando. Custo: $0.00.",
+    dl1_addr_l: "Endereço rápido do Mac",
+    dl1_addr_ph: "https://seu-mac.ts.net:8793",
+    dl1_tok_l: "Token da via direta",
+    dl1_tok_ph: "Cole o token do arquivo do Mac ~/.ezbot-porteiro/direct-token",
+    dl1_tok_d: "Salvo só neste telefone. É uma chave: o EZBot nunca mostra, nunca registra, e envia só para a via do seu Mac.",
+    dl1_save: "Salvar neste telefone",
+    dl1_saved: "Salvo neste telefone.",
+    dl1_bad_addr: "Isso não parece um endereço — deveria começar com https://",
+    dl1_bad_tok: "Esse token parece curto demais — copie a linha inteira do arquivo do token.",
+    dl1_ready: "Via direta pronta neste telefone — a folha de confirmação do EXECUTAR pode enviar por ela.",
+    dl1_clear: "Esquecer a via direta",
+    dl1_cleared: "Via direta esquecida neste telefone.",
+    dl1_send_btn: "⚡ ENVIAR PELA VIA DIRETA",
+    dl1_sending: "Enviando pela via direta…",
+    dl1_ok: "O Mac respondeu pela via direta",
+    dl1_fail: "A via direta não respondeu: {x}",
+    dl1_use_cloud: "Nada foi enviado para nenhum outro lugar — use o EXECUTAR na nuvem acima se ainda quiser esta corrida.",
+    dl1_done_note: "Rodou pela via direta — nenhuma linha na nuvem foi escrita para esta corrida.",
+  },
+};
+for (const L of Object.keys(I18N_DL1)) { if (I18N[L]) Object.assign(I18N[L], I18N_DL1[L]); }
+
+const DL1_ADDR_KEY = "ad_dl1_addr";
+const DL1_TOKEN_KEY = "ad_dl1_token";
+
+function dl1Addr() { try { return (localStorage.getItem(DL1_ADDR_KEY) || "").trim().replace(/\/+$/, ""); } catch { return ""; } }
+function dl1Token() { try { return (localStorage.getItem(DL1_TOKEN_KEY) || "").trim(); } catch { return ""; } }
+/* configured = an https address + a token of the executor's own
+   minimum length (its token check refuses anything under 32 chars) */
+function dl1Configured() { return /^https:\/\/\S+$/.test(dl1Addr()) && dl1Token().length >= 32; }
+
+function dl1RenderCard() {
+  const m = document.getElementById("dl1-card");
+  if (!m) return;
+  const ready = dl1Configured();
+  m.innerHTML = `
+    <h3>${ic("gauge")} ${esc(t("dl1_t"))}</h3>
+    <p class="meta">${esc(t("dl1_d"))}</p>
+    ${ready ? `<p class="hint" style="color:var(--ok)">${esc(t("dl1_ready"))}</p>` : ""}
+    <label class="dl1-lbl" for="dl1-addr">${esc(t("dl1_addr_l"))}</label>
+    <input type="text" inputmode="url" id="dl1-addr" value="${esc(dl1Addr())}" placeholder="${esc(t("dl1_addr_ph"))}" style="width:100%;box-sizing:border-box">
+    <label class="dl1-lbl" for="dl1-token">${esc(t("dl1_tok_l"))}</label>
+    <input type="password" id="dl1-token" value="${esc(dl1Token())}" placeholder="${esc(t("dl1_tok_ph"))}" autocomplete="off" style="width:100%;box-sizing:border-box">
+    <p class="meta">${esc(t("dl1_tok_d"))}</p>
+    <div class="row gap" style="margin-top:8px">
+      <button class="btn btn-gold small" type="button" id="dl1-save">${esc(t("dl1_save"))}</button>
+      ${ready ? `<button class="btn btn-ghost small" type="button" id="dl1-clear">${esc(t("dl1_clear"))}</button>` : ""}
+    </div>
+    <p class="hint" id="dl1-line"></p>`;
+  const save = document.getElementById("dl1-save");
+  if (save) save.addEventListener("click", dl1Save);
+  const clear = document.getElementById("dl1-clear");
+  if (clear) clear.addEventListener("click", () => {
+    try { localStorage.removeItem(DL1_ADDR_KEY); localStorage.removeItem(DL1_TOKEN_KEY); } catch { /* private mode */ }
+    dl1RenderCard();
+    const line = document.getElementById("dl1-line");
+    if (line) line.textContent = t("dl1_cleared");
+  });
+}
+
+function dl1Save() {
+  const line = document.getElementById("dl1-line");
+  const aInp = document.getElementById("dl1-addr");
+  const tInp = document.getElementById("dl1-token");
+  const addr = ((aInp && aInp.value) || "").trim().replace(/\/+$/, "");
+  const tok = ((tInp && tInp.value) || "").trim();
+  if (!/^https:\/\/\S+$/.test(addr)) { if (line) line.textContent = t("dl1_bad_addr"); return; }
+  if (tok.length < 32) { if (line) line.textContent = t("dl1_bad_tok"); return; }
+  try { localStorage.setItem(DL1_ADDR_KEY, addr); localStorage.setItem(DL1_TOKEN_KEY, tok); } catch { /* private mode */ }
+  dl1RenderCard();
+  const l2 = document.getElementById("dl1-line");
+  if (l2) l2.textContent = t("dl1_saved");
+}
+
+/* the card mounts in the Computer door, right after the composer */
+const _dl1Pc1OpenPanel = pc1OpenPanel;
+pc1OpenPanel = function () {
+  _dl1Pc1OpenPanel();
+  const ta = document.getElementById("wt1-input");
+  if (ta && !document.getElementById("dl1-card")) {
+    const sec = ta.closest(".wt1-sec") || ta.parentElement;
+    if (sec) sec.insertAdjacentHTML("afterend", `<div class="wt1-sec" id="dl1-card"></div>`);
+  }
+  try { dl1RenderCard(); } catch { /* the door stands on its own */ }
+};
+window.pc1OpenPanel = pc1OpenPanel;
+
+/* ----- the confirm sheet gains the lane road (ex1_ untouched) --- */
+const _dl1Ex1OpenConfirm = ex1OpenConfirm;
+ex1OpenConfirm = function () {
+  _dl1Ex1OpenConfirm();
+  try {
+    if (!ex1Pending || !dl1Configured() || document.getElementById("dl1-send")) return;
+    const go = document.getElementById("ex1-go");
+    if (!go) return;
+    go.insertAdjacentHTML("afterend", `
+      <button class="btn" id="dl1-send" type="button" style="width:100%;margin-top:8px">${esc(t("dl1_send_btn"))}</button>
+      <p class="hint" id="dl1-sheet-line" style="margin-top:8px"></p>`);
+    const b = document.getElementById("dl1-send");
+    if (b) b.addEventListener("click", dl1SendViaLane);
+  } catch { /* the confirm sheet stands on its own */ }
+};
+window.ex1OpenConfirm = ex1OpenConfirm;
+
+async function dl1SendViaLane() {
+  const pending = ex1Pending;
+  const line = document.getElementById("dl1-sheet-line");
+  if (!pending || !pending.steps.length || !dl1Configured()) return;
+  const btn = document.getElementById("dl1-send");
+  if (btn) btn.disabled = true;
+  if (line) line.textContent = t("dl1_sending");
+  try {
+    const res = await fetch(`${dl1Addr()}/batch`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-EZBot-Token": dl1Token() },
+      body: JSON.stringify({ v: "porteiro-2.0-core", cost_usd: 0, dry_run: false, steps: pending.steps }),
+    });
+    const body = await res.json().catch(() => null);
+    if (!res.ok) throw new Error((body && body.error) || ("HTTP " + res.status));
+    /* the run happened on the lane: the cloud EXECUTE in this same
+       sheet must not fire a second run of the same plan */
+    const go = document.getElementById("ex1-go");
+    if (go) go.disabled = true;
+    if (line) line.textContent = `✅ ${t("dl1_ok")}: ${(body && body.result) || (body && body.status) || ""} ${t("dl1_done_note")}`;
+  } catch (e) {
+    if (btn) btn.disabled = false;
+    if (line) line.textContent = `⚠️ ${t("dl1_fail").replace("{x}", (e && e.message) || "network")} ${t("dl1_use_cloud")}`;
+  }
+}
+
+window.dl1Configured = dl1Configured;
+window.dl1RenderCard = dl1RenderCard;
+window.dl1Save = dl1Save;
+window.dl1SendViaLane = dl1SendViaLane;
