@@ -42868,33 +42868,8 @@ window.wt4State = wt4State;
    Called with a plain callback — the EZ orb's older callers —
    it delegates to the orb's own ear, captured below BEFORE the
    re-point so their behavior is byte-for-byte what it was.
-
-   ear2_ FIX (2026-12-18, Rodrigo's silent-take defect — his
-   photo: 0:19 of flat waveform inside an in-app browser window
-   while the status still said "I'm listening"): the hunt proved
-   (1) the wiring was right — ONE mic stream feeds both the
-   recorder and the analyser (headless proof: a tone stream
-   moves the meter, and the recorded clip decodes non-silent);
-   (2) the format was right — the clip's own type is what is
-   sent, and the server maps mp4 to m4a; (3) the missing piece
-   was a VERDICT: at 3s of quiet the ear swapped its status text
-   and then sat on a silent take forever, and on stop it would
-   have sent the silence off and blamed his distance from the
-   mic. Now the meter is the judge: if no sound above the floor
-   is heard inside the silence window (3s, state-shrinkable),
-   the take stops itself, the silence is NEVER sent, and the
-   hint carries the plain verdict naming the roads that work
-   (Brave first — its mic is already on for him — then Safari).
-   (4) The analyser's hearing context is now created + resumed
-   synchronously inside the tap (in ear1Start, before the mic
-   request): a context born inside the mic promise can stay
-   suspended on iOS and would read flat silence even on a live
-   track. (5) An in-app-window warning line (ear2Env) rides the
-   command card before recording starts; it informs, the meter
-   enforces — level-based, never UA-based.
    ================================================================ */
 const EAR1_MAX_MS = 60000;
-const EAR2_SILENCE_MS = 3000;
 const I18N_EAR1 = {
   en: {
     ear1_listening: "Listening… tap ■ when done",
@@ -42911,8 +42886,6 @@ const I18N_EAR1 = {
     ear1_nokey: "The server ear needs your free Groq key — save it in Settings and this works.",
     ear1_toolong: "That note was too long for the ear — keep it under a minute.",
     ear1_failed: "EZ couldn't write that down — try once more.",
-    ear2_silence: "This window is giving me silence — your mic works, but this browser window blocks it. Open EZBot in Brave or Safari and tap the mic there.",
-    ear2_warn: "Heads-up: you are inside an app window — these can block the mic. If EZ hears only silence here, open EZBot in Brave or Safari.",
   },
   es: {
     ear1_listening: "Escuchando… toca ■ al terminar",
@@ -42929,8 +42902,6 @@ const I18N_EAR1 = {
     ear1_nokey: "El oído del servidor necesita tu clave gratuita de Groq — guárdala en Ajustes y esto funciona.",
     ear1_toolong: "Esa nota fue muy larga para el oído — que sea de menos de un minuto.",
     ear1_failed: "EZ no pudo escribir eso — inténtalo una vez más.",
-    ear2_silence: "Esta ventana me está dando silencio — tu micrófono funciona, pero esta ventana del navegador lo bloquea. Abre EZBot en Brave o Safari y toca el micrófono allí.",
-    ear2_warn: "Ojo: estás dentro de una ventana de app — estas pueden bloquear el micrófono. Si EZ escucha solo silencio aquí, abre EZBot en Brave o Safari.",
   },
   pt: {
     ear1_listening: "Ouvindo… toque ■ quando terminar",
@@ -42947,8 +42918,6 @@ const I18N_EAR1 = {
     ear1_nokey: "O ouvido do servidor precisa da sua chave gratuita do Groq — salve em Ajustes e isso funciona.",
     ear1_toolong: "Essa nota foi longa demais para o ouvido — mantenha abaixo de um minuto.",
     ear1_failed: "O EZ não conseguiu escrever isso — tente mais uma vez.",
-    ear2_silence: "Esta janela está me dando silêncio — seu microfone funciona, mas esta janela do navegador o bloqueia. Abra o EZBot no Brave ou no Safari e toque no microfone lá.",
-    ear2_warn: "Atenção: você está dentro de uma janela de app — elas podem bloquear o microfone. Se o EZ ouvir só silêncio aqui, abra o EZBot no Brave ou no Safari.",
   },
 };
 for (const L of Object.keys(I18N_EAR1)) { if (I18N[L]) Object.assign(I18N[L], I18N_EAR1[L]); }
@@ -42957,27 +42926,6 @@ for (const L of Object.keys(I18N_EAR1)) { if (I18N[L]) Object.assign(I18N[L], I1
 function ear1Lang2() {
   const l = String(LANG || "en").slice(0, 2).toLowerCase();
   return ["en", "es", "pt"].includes(l) ? l : "en";
-}
-
-/* ear2_: which window is EZ running in? An in-app browser view
-   (a web view inside another app) can hand the page a mic track
-   that carries only silence while the permission looks granted
-   — his 2026-12-18 case: iPhone Settings shows NO Safari mic
-   entry at all (Safari was never asked), Brave's mic is ON, and
-   the failing takes happened inside an app window. Detection:
-   "standalone" = the installed Home Screen app; "safari" = real
-   Safari (its UA carries the Safari token); "webview" = an iOS
-   web view (the UA drops that token); anything else is a plain
-   "browser". The warning line only informs — enforcement is
-   the level meter's verdict, never the UA's. */
-function ear2Env() {
-  try {
-    if (navigator.standalone === true) return "standalone";
-    if (window.matchMedia && matchMedia("(display-mode: standalone)").matches) return "standalone";
-    const ua = navigator.userAgent || "";
-    if (/iPhone|iPad|iPod/.test(ua)) return /Safari\//.test(ua) ? "safari" : "webview";
-    return "browser";
-  } catch { return "browser"; }
 }
 
 /* ONE call to the deployed ez-ear function. Mirrors callFn's
@@ -43008,16 +42956,12 @@ async function ear1CallEar(audioB64, mime) {
 const ear1State = {
   mode: "idle",            /* idle | recording | working */
   maxMs: EAR1_MAX_MS,      /* the auto-stop cap (tests may shrink it) */
-  silenceMs: EAR2_SILENCE_MS, /* ear2_: the no-sound verdict window (tests may shrink it) */
   stream: null, rec: null, chunks: [], mime: "",
   ac: null, an: null, raf: 0, tick: 0,
   startedAt: 0, lastLoudAt: 0, quietShown: false,
   capHit: false, cancelled: false, target: null,
-  /* ear2_ diagnostics + verdict state, readable via __ear1 */
-  silentAbort: false, peakRms: 0, gumCalls: 0,
-  trackMuted: null, acState: "", env: "",
 };
-window.__ear1 = { state: ear1State, env: ear2Env };
+window.__ear1 = { state: ear1State };
 
 function ear1Els() {
   const p = document.querySelector(".ear1-panel");
@@ -43051,18 +42995,6 @@ function ear1MountPanel(card) {
     <p class="ear1-priv">${esc(t("ear1_priv"))}</p>
     <button class="ear1-stop" type="button">${esc(t("ear1_stop"))}</button>`;
   card.appendChild(p);
-  /* ear2_: in an in-app window, warn BEFORE the first take —
-     these windows can hand over a silent mic track. The line
-     only informs; the meter's verdict enforces. */
-  try {
-    ear1State.env = ear2Env();
-    if (ear1State.env === "webview") {
-      const w = document.createElement("p");
-      w.className = "ear2-warn";
-      w.textContent = t("ear2_warn");
-      card.appendChild(w);
-    }
-  } catch { /* the warning is a courtesy, never a blocker */ }
   const stop = p.querySelector(".ear1-stop");
   if (stop) stop.addEventListener("click", () => ear1Stop(false));
 }
@@ -43102,7 +43034,6 @@ function ear1Draw() {
     let sum = 0;
     for (let i = 0; i < data.length; i += 16) { const v = (data[i] - 128) / 128; sum += v * v; }
     const rms = Math.sqrt(sum / Math.max(1, Math.floor(data.length / 16)));
-    if (rms > st.peakRms) st.peakRms = rms; /* ear2_: loudest moment of the take, for the record */
     const now = performance.now();
     if (rms > 0.02) {
       st.lastLoudAt = now;
@@ -43135,28 +43066,7 @@ function ear1Tick() {
   const el = performance.now() - st.startedAt;
   const els = ear1Els();
   if (els.timer) els.timer.textContent = ear1Fmt(el);
-  /* ear2_ diagnostics, sampled while the take runs */
-  if (st.stream) { const tr = st.stream.getAudioTracks()[0]; st.trackMuted = tr ? !!tr.muted : null; }
-  if (st.ac) st.acState = st.ac.state || "";
-  /* ear2_: THE METER IS THE JUDGE. A take that has heard
-     NOTHING above the floor inside the silence window is a
-     blocked window, not a quiet user — stop it, send nothing,
-     and say so plainly. A take that heard ANY sound, however
-     long the pause after, is never convicted. */
-  if (el >= st.silenceMs && st.lastLoudAt <= st.startedAt) { ear2SilenceStop(); return; }
   if (el >= st.maxMs) ear1Stop(true);
-}
-
-/* ear2_: auto-stop for a take the meter proves is silence.
-   The clip is discarded UNSENT (the cancelled path) and the
-   hint carries the verdict — not the closer-to-the-mic line,
-   because his mic was never the problem. */
-function ear2SilenceStop() {
-  const st = ear1State;
-  if (st.mode !== "recording") return;
-  st.silentAbort = true;
-  st.cancelled = true;
-  try { st.rec.stop(); } catch { ear1HandleStopped(); }
 }
 
 /* the recorder stopped (STOP tap, the cap, or a cancel): pack
@@ -43166,19 +43076,11 @@ function ear1HandleStopped() {
   const st = ear1State;
   const wasCancelled = st.cancelled;
   const wasCap = st.capHit;
-  const wasSilent = st.silentAbort;
-  const target0 = st.target;
   const blob = new Blob(st.chunks, { type: st.mime || "audio/webm" });
   const mime = blob.type || "audio/webm";
   st.chunks = [];
   ear1StopHardware();
-  if (wasCancelled) {
-    ear1Finish();
-    /* ear2_: a silence-aborted take explains itself — plainly,
-       naming the windows where his mic really works */
-    if (wasSilent && target0 && target0.hint) target0.hint.textContent = t("ear2_silence");
-    return;
-  }
+  if (wasCancelled) { ear1Finish(); return; }
   st.mode = "working";
   ear1SetStatus(t("ear1_working") + (wasCap ? " " + t("ear1_cap") : ""));
   ear1OnStopped(blob, mime);
@@ -43251,19 +43153,6 @@ function ear1Start(opts) {
     return;
   }
   st.target = target;
-  st.gumCalls++;
-  st.env = ear2Env();
-  /* ear2_: create + resume the analyser's hearing context
-     NOW, inside the tap gesture. Born inside the mic promise
-     (the old shape), it can stay suspended on iOS — and a
-     suspended context feeds the analyser flat silence even on
-     a live track, which looks exactly like a blocked mic. */
-  try {
-    const AC0 = window.AudioContext || window.webkitAudioContext;
-    if (AC0 && !st.ac) st.ac = new AC0();
-    if (st.ac && st.ac.resume) { const pr = st.ac.resume(); if (pr && pr.catch) pr.catch(() => {}); }
-    if (st.ac) st.acState = st.ac.state || "";
-  } catch { /* the stream-time setup below retries */ }
   navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => {
     if (st.mode !== "idle" || st.target !== target) { /* superseded while asking */
       try { stream.getTracks().forEach(tr => tr.stop()); } catch { /* nothing to clean */ }
@@ -43288,10 +43177,9 @@ function ear1Start(opts) {
     rec.addEventListener("stop", ear1HandleStopped);
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC && !st.ac) st.ac = new AC(); /* ear2_: reuse the context born in the tap gesture */
-      if (st.ac) {
-        if (st.ac.resume) { const pr2 = st.ac.resume(); if (pr2 && pr2.catch) pr2.catch(() => {}); }
-        st.acState = st.ac.state || "";
+      if (AC) {
+        st.ac = new AC();
+        if (st.ac.resume) st.ac.resume();
         const src = st.ac.createMediaStreamSource(stream);
         st.an = st.ac.createAnalyser();
         st.an.fftSize = 2048;
@@ -43301,8 +43189,6 @@ function ear1Start(opts) {
     st.mode = "recording";
     st.capHit = false;
     st.cancelled = false;
-    st.silentAbort = false;
-    st.peakRms = 0;
     st.quietShown = false;
     st.startedAt = performance.now();
     st.lastLoudAt = st.startedAt;
@@ -44596,3 +44482,528 @@ window.lf6RenderStatus = lf6RenderStatus;
 window.lf6CheckUpdate = lf6CheckUpdate;
 window.lf6RunningMarker = lf6RunningMarker;
 window.lf6Fix = lf6Fix;
+
+
+/* =====================================================================
+   sync1_ — THE REFRESH WIRE (One Login hunt §1.3 + §4.2, 2026-12-18)
+   ---------------------------------------------------------------------
+   The bug this fixes (CODE-VERIFIED by the hunt): sign-in stores the
+   FULL Supabase token response in ad_session — including the refresh
+   token, which never expires — but nothing ever spent it. The access
+   token dies after ~1 hour, sbSession() returns null, and Rodrigo was
+   thrown out of his own car in every browser, every hour.
+
+   This layer is a session-keeper over the EXISTING auth plumbing
+   (adSessionRead / adSessionWrite / sbSession — nothing renamed,
+   nothing re-shaped):
+   (a) On load, if the stored access token is expired or near expiry
+       (<5 min left) and a refresh token exists, it is exchanged ONCE
+       at the Supabase auth token endpoint (grant_type=refresh_token),
+       using the app's existing SB_URL / SB_ANON (CONFIG fallbacks) —
+       no new values hardcoded. The returned pair is stored back into
+       ad_session in the existing shape.
+   (b) A 401 from an edge-function call (callFn) triggers ONE refresh
+       + ONE retry of that call — never a loop.
+   (c) A REJECTED refresh token (revoked/expired: HTTP 400/401/403
+       from the token endpoint) clears the stored session — the honest
+       signed-out state — and the keeper stays dead for this page load:
+       no error storm, no retry until next load or a fresh sign-in.
+       A NETWORK failure (offline, 5xx) keeps the stored session and
+       backs off instead — a dead signal must never sign him out.
+   (d) A lightweight keeper ticks every 10 minutes (and on tab
+       return) so a long-open app never hits the expiry wall mid-use.
+
+   Test hooks: window.sync1RefreshNow / sync1EnsureSession /
+   sync1SecondsLeft / sync1State.
+   ===================================================================== */
+const SYNC1_MARGIN_S = 300;            /* refresh when <5 min remain */
+const SYNC1_TICK_MS = 10 * 60 * 1000;  /* keeper cadence: 10 minutes */
+let sync1Inflight = null;              /* dedupes concurrent refreshes */
+let sync1Dead = false;                 /* refresh token rejected — stay out */
+let sync1BackoffUntil = 0;             /* network-class failure backoff */
+
+function sync1Base() {
+  try { if (typeof SB_URL !== "undefined" && SB_URL) return { url: SB_URL, anon: SB_ANON }; } catch { /* fall through */ }
+  return { url: CONFIG.SUPABASE_URL, anon: CONFIG.SUPABASE_ANON_KEY };
+}
+/* Expiry of the stored access token, in epoch seconds: the stored
+   expires_at wins; otherwise decode the JWT's own exp claim. */
+function sync1AccessExp(sess) {
+  if (!sess) return 0;
+  if (sess.expires_at) return Number(sess.expires_at) || 0;
+  try {
+    const part = String(sess.access_token || "").split(".")[1];
+    if (!part) return 0;
+    const b64 = part.replace(/-/g, "+").replace(/_/g, "/");
+    const json = JSON.parse(decodeURIComponent(Array.prototype.map.call(atob(b64), (c) => "%" + ("00" + c.charCodeAt(0)).toString(16)).join("")));
+    return Number(json.exp) || 0;
+  } catch { return 0; }
+}
+function sync1SecondsLeft(sess) {
+  const e = sync1AccessExp(sess);
+  return e ? e - Date.now() / 1000 : -1;   /* -1 = unknown; treat as usable */
+}
+
+/* The one exchange: stored refresh token -> fresh token pair, stored
+   back into ad_session in the existing shape. Returns the fresh
+   session, or null (rejection clears the session; network failure
+   keeps it and backs off). Concurrent callers share one flight. */
+function sync1RefreshNow() {
+  if (sync1Inflight) return sync1Inflight;
+  const p = (async () => {
+    const stored = (typeof adSessionRead === "function") ? adSessionRead() : null;
+    if (!stored || !stored.refresh_token) return null;
+    const base = sync1Base();
+    let res;
+    try {
+      res = await fetch(`${base.url}/auth/v1/token?grant_type=refresh_token`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "apikey": base.anon },
+        body: JSON.stringify({ refresh_token: stored.refresh_token }),
+      });
+    } catch {
+      sync1BackoffUntil = Date.now() + SYNC1_TICK_MS;  /* offline: keep session, back off */
+      return null;
+    }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.access_token) {
+      if (res.status === 400 || res.status === 401 || res.status === 403) {
+        sync1Dead = true;                              /* revoked/expired refresh token */
+        try { adSessionWrite(null); } catch { /* honest signed-out state */ }
+        try { if (typeof renderBrainCard === "function") renderBrainCard(); } catch { /* decorative */ }
+      } else {
+        sync1BackoffUntil = Date.now() + SYNC1_TICK_MS;
+      }
+      return null;
+    }
+    const merged = Object.assign({}, stored, data);
+    if (!merged.refresh_token) merged.refresh_token = stored.refresh_token;
+    if (!merged.expires_at && merged.expires_in) merged.expires_at = Math.floor(Date.now() / 1000) + Number(merged.expires_in);
+    try { adSessionWrite(merged); } catch { /* private mode */ }
+    return merged;
+  })();
+  sync1Inflight = p;
+  const clear = () => { if (sync1Inflight === p) sync1Inflight = null; };
+  p.then(clear, clear);
+  return p;
+}
+
+/* The keeper's decision: a session with >=5 min left is used as-is;
+   an expired/near-expiry one is refreshed ONCE (deduped); a dead or
+   backed-off keeper never storms the endpoint. */
+async function sync1EnsureSession() {
+  let stored = null;
+  try { stored = adSessionRead(); } catch { /* no storage */ }
+  if (!stored || !stored.access_token) return null;
+  const left = sync1SecondsLeft(stored);
+  if (left >= SYNC1_MARGIN_S || left === -1) return stored;
+  if (!stored.refresh_token) return left > 0 ? stored : null;
+  if (sync1Dead || Date.now() < sync1BackoffUntil) return left > 0 ? stored : null;
+  const fresh = await sync1RefreshNow();
+  if (fresh) return fresh;
+  try { const now = adSessionRead(); return (now && sync1SecondsLeft(now) > 0) ? now : null; } catch { return null; }
+}
+
+async function sync1KeeperTick() {
+  try { await sync1EnsureSession(); } catch { /* the keeper never breaks the app */ }
+}
+setInterval(sync1KeeperTick, SYNC1_TICK_MS);
+window.addEventListener("load", () => setTimeout(sync1KeeperTick, 1500));
+document.addEventListener("visibilitychange", () => { if (!document.hidden) sync1KeeperTick(); });
+
+/* (b) one 401 -> one refresh -> one retry, wrapped around the app's
+   central edge-function caller (same wrap pattern as t31fix/sbSignIn). */
+const _sync1CallFn = callFn;
+callFn = async function (name, body) {
+  try {
+    return await _sync1CallFn(name, body);
+  } catch (e) {
+    const msg = String((e && e.message) || e || "");
+    if (!/(^|\D)401(\D|$)|invalid jwt|unauthorized/i.test(msg)) throw e;
+    const fresh = await sync1RefreshNow();
+    if (!fresh) throw e;
+    return await _sync1CallFn(name, body);   /* exactly one retry — a second failure propagates */
+  }
+};
+
+window.sync1RefreshNow = sync1RefreshNow;
+window.sync1EnsureSession = sync1EnsureSession;
+window.sync1SecondsLeft = sync1SecondsLeft;
+window.sync1State = () => ({ dead: sync1Dead, backoffUntil: sync1BackoffUntil, inflight: !!sync1Inflight });
+
+
+/* =====================================================================
+   sync2_ — PROFILE SYNC (One Login hunt §2, 2026-12-18)
+   ---------------------------------------------------------------------
+   Everything he owns follows the LOGIN, not the browser. A per-user
+   profile row (public.user_profiles, RLS: own row only — the SQL
+   ships beside this build in user_profiles.sql for Rodrigo's
+   supervised paste) carries the small pockets that used to live and
+   die per browser:
+
+     ad_wt1_tailnet  — the Watch (Mac screen) address
+     ad_lang         — app language        ad_lf1_lang — Live Face language
+     ad_lf1_expr     — Live Face expressiveness
+     ad_lf1_quiet    — Live Face stay-quiet
+     ad_lf2_cambox   — Live Face camera-box place/size/hidden
+
+   That allowlist IS the secrets fence (hunt §2.1): no API key, no
+   *_token, no ad18_*, no diary, no ICU reads can ever enter the
+   profile — refused by construction, not by discipline. Keys stay in
+   the server vault; the browser only ever sees name + last-4.
+
+   Merge law (per field): an EMPTY value never overwrites a non-empty
+   one, on either side. When both sides hold different non-empty
+   values, the newer timestamp wins (each field carries its own ts
+   inside the profile JSON). localStorage stays the working cache —
+   the app runs offline exactly as before; the server is the source
+   of truth across browsers.
+
+   The table may not exist yet (SQL not pasted): the PostgREST error
+   is detected, the lf6_ "Everything saved" area gains a "Profile
+   sync" row reading NOT SET UP YET, and the app keeps working
+   locally. Nothing crashes, nothing fakes a sync. Signed out = zero
+   profile calls. Offline = local only, row says so honestly.
+
+   Row placement: into the lf6_ card when that layer is present in
+   the build; on heads without lf6_, into sync2_'s own small card
+   right after the brain card in Settings. State is always readable
+   at window.sync2State() for the lf6_/car1_ layers to consume.
+
+   Test hooks: window.sync2 = { pull, push, syncNow, state, render }.
+   ===================================================================== */
+const SYNC2_I18N = {
+en: {
+  sync2_row: "Profile sync",
+  sync2_synced: "Synced ✓ — your settings follow your login",
+  sync2_notsetup: "Not set up yet — saved on this phone only for now",
+  sync2_offline: "Offline — saved on this phone only, will sync when back",
+  sync2_signedout: "Sign in to sync your settings to your account",
+  sync2_syncing: "Syncing…",
+},
+es: {
+  sync2_row: "Sincronización del perfil",
+  sync2_synced: "Sincronizado ✓ — tus ajustes siguen tu cuenta",
+  sync2_notsetup: "Aún no configurado — por ahora solo en este teléfono",
+  sync2_offline: "Sin conexión — solo en este teléfono, se sincroniza al volver",
+  sync2_signedout: "Inicia sesión para sincronizar tus ajustes con tu cuenta",
+  sync2_syncing: "Sincronizando…",
+},
+pt: {
+  sync2_row: "Sincronização do perfil",
+  sync2_synced: "Sincronizado ✓ — suas configurações seguem seu login",
+  sync2_notsetup: "Ainda não configurado — por enquanto só neste telefone",
+  sync2_offline: "Offline — só neste telefone, sincroniza quando voltar",
+  sync2_signedout: "Entre para sincronizar suas configurações com sua conta",
+  sync2_syncing: "Sincronizando…",
+},
+};
+for (const L of Object.keys(SYNC2_I18N)) { if (typeof I18N !== "undefined" && I18N[L]) Object.assign(I18N[L], SYNC2_I18N[L]); }
+
+const SYNC2_TABLE = "user_profiles";
+const SYNC2_FIELDS = ["ad_wt1_tailnet", "ad_lang", "ad_lf1_lang", "ad_lf1_expr", "ad_lf1_quiet", "ad_lf2_cambox"];
+const SYNC2_META_KEY = "ad_sync2_meta";
+let sync2Status = "signed_out";        /* signed_out | syncing | synced | not_setup | offline */
+let sync2ServerCache = null;           /* last server profile seen: { values:{}, ts:{} } */
+let sync2Snapshot = null;              /* last local values the watcher saw */
+let sync2PushTimer = null;
+let sync2Started = false;
+
+function sync2T(key) {
+  try {
+    const L = (typeof LANG !== "undefined" && LANG) || "en";
+    return (typeof I18N !== "undefined" && I18N[L] && I18N[L][key]) || (typeof I18N !== "undefined" && I18N.en && I18N.en[key]) || SYNC2_I18N.en[key] || key;
+  } catch { return SYNC2_I18N.en[key] || key; }
+}
+function sync2Base() {
+  try { if (typeof SB_URL !== "undefined" && SB_URL) return { url: SB_URL, anon: SB_ANON }; } catch { /* fall through */ }
+  return { url: CONFIG.SUPABASE_URL, anon: CONFIG.SUPABASE_ANON_KEY };
+}
+function sync2LocalValues() {
+  const v = {};
+  for (const k of SYNC2_FIELDS) { try { v[k] = localStorage.getItem(k); } catch { v[k] = null; } }
+  return v;
+}
+function sync2Meta() {
+  try { const m = JSON.parse(localStorage.getItem(SYNC2_META_KEY) || "{}"); if (m && typeof m === "object") { m.ts = m.ts || {}; return m; } } catch { /* fresh */ }
+  return { ts: {} };
+}
+function sync2MetaSave(m) { try { localStorage.setItem(SYNC2_META_KEY, JSON.stringify(m)); } catch { /* private mode */ } }
+function sync2NonEmpty(v) { return v !== null && v !== undefined && String(v) !== ""; }
+
+async function sync2Session() {
+  try { if (typeof sync1EnsureSession === "function") { const s = await sync1EnsureSession(); if (s) return s; } } catch { /* fall through */ }
+  try { return (typeof sbSession === "function") ? sbSession() : null; } catch { return null; }
+}
+function sync2Headers(s) {
+  const b = sync2Base();
+  return { "Content-Type": "application/json", "apikey": b.anon, "Authorization": `Bearer ${s.access_token}` };
+}
+function sync2IsMissingTable(status, bodyText) {
+  const t = String(bodyText || "");
+  if (/42P01|PGRST205/.test(t)) return true;
+  if (/user_profiles/.test(t) && /does not exist|not found|could not find/i.test(t)) return true;
+  return status === 404 && /user_profiles/i.test(t);
+}
+
+/* ---- status + the lf6_ "Everything saved" row ---------------------- */
+function sync2SetStatus(st) {
+  sync2Status = st;
+  try { sync2RenderRow(); } catch { /* decorative */ }
+}
+function sync2RenderRow() {
+  let row = document.getElementById("sync2-row");
+  if (!row) {
+    row = document.createElement("div");
+    row.id = "sync2-row";
+    row.className = "row gap sync2-row";
+    const lf6Card = document.querySelector("[data-lf6-card], #lf6-card, .lf6-card");
+    if (lf6Card) {
+      lf6Card.appendChild(row);
+    } else {
+      let card = document.getElementById("sync2-card");
+      if (!card) {
+        card = document.createElement("div");
+        card.className = "card";
+        card.id = "sync2-card";
+        const brain = document.getElementById("ez-brain-card");
+        const settings = document.getElementById("screen-settings");
+        if (brain && brain.parentNode) brain.parentNode.insertBefore(card, brain.nextSibling);
+        else if (settings) settings.appendChild(card);
+        else return;
+      }
+      card.appendChild(row);
+    }
+  }
+  const label = {
+    synced: sync2T("sync2_synced"),
+    not_setup: sync2T("sync2_notsetup"),
+    offline: sync2T("sync2_offline"),
+    signed_out: sync2T("sync2_signedout"),
+    syncing: sync2T("sync2_syncing"),
+  }[sync2Status] || sync2Status;
+  row.innerHTML = `<span class="badge ${sync2Status === "synced" ? "ok" : ""}">${label}</span><span class="meta">${sync2T("sync2_row")}</span>`;
+}
+
+/* ---- pull: server -> local (empty never clobbers; newer ts wins) -- */
+function sync2Merge(serverProfile) {
+  const sp = (serverProfile && serverProfile.values) || {};
+  const st = (serverProfile && serverProfile.ts) || {};
+  const local = sync2LocalValues();
+  const meta = sync2Meta();
+  let changed = false;
+  for (const k of SYNC2_FIELDS) {
+    const sv = (sp[k] === undefined ? null : sp[k]);
+    const lv = local[k];
+    if (!sync2NonEmpty(sv)) continue;                       /* empty server never overwrites local */
+    if (!sync2NonEmpty(lv)) {
+      try { localStorage.setItem(k, sv); } catch { /* private mode */ }
+      meta.ts[k] = Number(st[k] || 0) || Date.now();
+      changed = true;
+      continue;
+    }
+    if (sv !== lv) {
+      const sTs = Number(st[k] || 0), lTs = Number(meta.ts[k] || 0);
+      if (sTs > lTs) {
+        try { localStorage.setItem(k, sv); } catch { /* private mode */ }
+        meta.ts[k] = sTs;
+        changed = true;
+      }
+    } else if (Number(st[k] || 0) > Number(meta.ts[k] || 0)) {
+      meta.ts[k] = Number(st[k]);
+    }
+  }
+  sync2MetaSave(meta);
+  return changed;
+}
+
+async function sync2Pull() {
+  const s = await sync2Session();
+  if (!s || !s.user || !s.user.id) { sync2SetStatus("signed_out"); return null; }
+  if (sync2Status !== "not_setup") sync2SetStatus("syncing");
+  const b = sync2Base();
+  let res;
+  try {
+    res = await fetch(`${b.url}/rest/v1/${SYNC2_TABLE}?user_id=eq.${encodeURIComponent(s.user.id)}&select=profile,updated_at`, { headers: sync2Headers(s) });
+  } catch { sync2SetStatus("offline"); return null; }
+  if (!res.ok) {
+    const txt = await res.text().catch(() => "");
+    sync2SetStatus(sync2IsMissingTable(res.status, txt) ? "not_setup" : "offline");
+    return null;
+  }
+  const rows = await res.json().catch(() => []);
+  const row = Array.isArray(rows) ? rows[0] : null;
+  const prof = (row && row.profile && typeof row.profile === "object") ? row.profile : { values: {}, ts: {} };
+  sync2ServerCache = { values: prof.values || {}, ts: prof.ts || {} };
+  sync2Merge(sync2ServerCache);
+  sync2Snapshot = sync2LocalValues();
+  sync2SetStatus("synced");
+  return row;
+}
+
+/* ---- push: local -> server (payload = server's non-empty values
+        merged UNDER local's non-empty values, so an empty local field
+        can never erase a server value) ------------------------------ */
+async function sync2Push() {
+  const s = await sync2Session();
+  if (!s || !s.user || !s.user.id) { sync2SetStatus("signed_out"); return false; }
+  if (!sync2ServerCache) { const pulled = await sync2Pull(); if (pulled === null && sync2Status !== "synced") return false; }
+  const local = sync2LocalValues();
+  const meta = sync2Meta();
+  const values = {}, ts = {};
+  const sv = (sync2ServerCache && sync2ServerCache.values) || {};
+  const st = (sync2ServerCache && sync2ServerCache.ts) || {};
+  for (const k of SYNC2_FIELDS) if (sync2NonEmpty(sv[k])) { values[k] = sv[k]; ts[k] = Number(st[k] || 0); }
+  for (const k of SYNC2_FIELDS) {
+    if (sync2NonEmpty(local[k])) {
+      values[k] = local[k];
+      ts[k] = Number(meta.ts[k] || 0) || Date.now();
+      meta.ts[k] = ts[k];
+    }
+  }
+  const b = sync2Base();
+  let res;
+  try {
+    res = await fetch(`${b.url}/rest/v1/${SYNC2_TABLE}`, {
+      method: "POST",
+      headers: Object.assign(sync2Headers(s), { "Prefer": "resolution=merge-duplicates,return=minimal" }),
+      body: JSON.stringify({ user_id: s.user.id, profile: { values, ts }, updated_at: new Date().toISOString() }),
+    });
+  } catch { sync2SetStatus("offline"); return false; }
+  if (!res.ok) {
+    const txt = await res.text().catch(() => "");
+    sync2SetStatus(sync2IsMissingTable(res.status, txt) ? "not_setup" : "offline");
+    return false;
+  }
+  sync2ServerCache = { values, ts };
+  meta.lastPush = Date.now();
+  sync2MetaSave(meta);
+  sync2Snapshot = sync2LocalValues();
+  sync2SetStatus("synced");
+  return true;
+}
+
+/* Full pass: pull, then push only if local holds something the
+   server does not (or a newer version of it). */
+async function sync2SyncNow() {
+  const s = await sync2Session();
+  if (!s || !s.user || !s.user.id) { sync2SetStatus("signed_out"); return false; }
+  await sync2Pull();
+  if (sync2Status === "not_setup" || sync2Status === "offline") return false;
+  const local = sync2LocalValues();
+  const meta = sync2Meta();
+  const sv = (sync2ServerCache && sync2ServerCache.values) || {};
+  const st = (sync2ServerCache && sync2ServerCache.ts) || {};
+  let need = false;
+  for (const k of SYNC2_FIELDS) {
+    if (!sync2NonEmpty(local[k])) continue;
+    if (!sync2NonEmpty(sv[k]) || (sv[k] !== local[k] && Number(meta.ts[k] || 0) >= Number(st[k] || 0))) { need = true; break; }
+  }
+  if (need) return await sync2Push();
+  return true;
+}
+
+async function sync2OnSignIn() {
+  try { await sync2SyncNow(); } catch { /* sync never breaks sign-in */ }
+  sync2StartWatcher();
+  try { sync2RenderRow(); } catch { /* decorative */ }
+}
+
+/* Write-through: watch the allowlisted keys; a change stamps its ts
+   and schedules a debounced push. Local stays instant; the server
+   catches up in the background. */
+function sync2StartWatcher() {
+  if (sync2Started) return;
+  sync2Started = true;
+  if (!sync2Snapshot) sync2Snapshot = sync2LocalValues();
+  setInterval(() => {
+    try {
+      const now = sync2LocalValues();
+      const meta = sync2Meta();
+      let changed = false;
+      for (const k of SYNC2_FIELDS) {
+        if (now[k] !== sync2Snapshot[k]) { meta.ts[k] = Date.now(); changed = true; }
+      }
+      if (changed) {
+        sync2MetaSave(meta);
+        sync2Snapshot = now;
+        if (sync2Status !== "not_setup") {
+          if (sync2PushTimer) clearTimeout(sync2PushTimer);
+          sync2PushTimer = setTimeout(() => { sync2Push().catch(() => {}); }, 2000);
+        }
+      }
+    } catch { /* the watcher never breaks the app */ }
+  }, 5000);
+}
+
+/* Sign-in hooks: after either existing sign-in path lands a session,
+   pull the profile down. Sign-out flips the row honestly. */
+if (typeof sbSignIn === "function") {
+  const _sync2SbSignIn = sbSignIn;
+  sbSignIn = async function (email, password) { const d = await _sync2SbSignIn(email, password); setTimeout(() => { sync2OnSignIn(); }, 60); return d; };
+}
+if (typeof signIn === "function") {
+  const _sync2SignIn = signIn;
+  signIn = async function (email, password) { const d = await _sync2SignIn(email, password); setTimeout(() => { sync2OnSignIn(); }, 60); return d; };
+}
+if (typeof sbClearSession === "function") {
+  const _sync2Clear = sbClearSession;
+  sbClearSession = function () { const r = _sync2Clear(); sync2SetStatus("signed_out"); return r; };
+}
+
+/* lf6_ re-renders its card on navigation, on language passes and on
+   key-status refreshes — each wipe removes this row. Re-render the
+   row right AFTER those same triggers (these wraps chain after
+   lf6_'s own, because this layer loads later), and keep the 5-second
+   self-heal below as the net for any other re-render. */
+if (typeof go === "function") {
+  const _sync2Go = go;
+  go = function (screen) {
+    const r = _sync2Go(screen);
+    if (screen === "settings") { try { sync2RenderRow(); } catch { /* decorative */ } }
+    return r;
+  };
+}
+if (typeof refreshKeyStatus === "function") {
+  const _sync2RefreshKeys = refreshKeyStatus;
+  refreshKeyStatus = async function () {
+    const r = await _sync2RefreshKeys();
+    try { sync2RenderRow(); } catch { /* decorative */ }
+    return r;
+  };
+}
+
+/* Self-heal: lf6_ re-renders its card wholesale (innerHTML), which
+   would wipe this row — if the card is on screen but the row is gone,
+   put the row back. Runs on the same calm cadence as the watcher. */
+setInterval(() => {
+  try {
+    if (document.getElementById("lf6-card") && !document.getElementById("sync2-row")) sync2RenderRow();
+  } catch { /* decorative */ }
+}, 5000);
+
+/* Boot: a live session at load pulls the profile; the row renders
+   when Settings is opened (same capture-tap pattern as the brain
+   card) and on every language pass. */
+window.addEventListener("load", () => setTimeout(() => {
+  try {
+    const s = (typeof sbSession === "function") ? sbSession() : null;
+    if (s) sync2OnSignIn();
+    else { sync2SetStatus("signed_out"); }
+  } catch { /* sync never breaks boot */ }
+}, 900));
+document.addEventListener("click", (e) => {
+  const nav = e.target && e.target.closest ? e.target.closest('[data-nav="settings"]') : null;
+  if (nav) setTimeout(() => { try { sync2RenderRow(); } catch { /* decorative */ } }, 80);
+}, true);
+const _sync2ApplyLang = (typeof applyLang === "function") ? applyLang : null;
+if (_sync2ApplyLang) {
+  applyLang = function () {
+    const r = _sync2ApplyLang();
+    try { sync2RenderRow(); } catch { /* decorative */ }
+    return r;
+  };
+}
+
+window.sync2 = { pull: sync2Pull, push: sync2Push, syncNow: sync2SyncNow, state: () => sync2Status, render: sync2RenderRow };
+window.sync2State = () => sync2Status;
