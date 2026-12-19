@@ -39712,6 +39712,58 @@ function wt1Classify(step) {
   if ((step.action === "click_element" || step.action === "press_key") && WT1_ASK_RE.test(hay)) return "ask";
   return "low";
 }
+/* ================= plan1_ — OPEN-APP TARGET CLEANER =================
+   Rodrigo's live Safari test, 2026-12-18 21:04 EST: the ear heard
+   "Open WhatsApp now." perfectly and the plan still refused it —
+   "App not on the safe list: WhatsApp now." — because the parser
+   glued the trailing filler word (and the sentence period) onto the
+   app name. plan1_ cleans the open_app candidate BEFORE the
+   safe-list check: trailing punctuation off, trailing filler words
+   off (EN now / please / for me / today · ES ahora / por favor ·
+   PT agora / por favor — stripped repeatedly, case-insensitive),
+   then an exact safe-list match, else the LONGEST safe-app name
+   standing as whole words at the START of the cleaned candidate —
+   but ONLY when what follows the name is nothing, more filler, or
+   one generic noun ("app", "aplicativo"…): a chained command like
+   "open Notes and open Safari" must NOT collapse into a silent
+   single "Notes" (act1's chain splitter owns that sentence).
+   No match keeps the honest refusal, naming the CLEANED candidate.
+   The safe list itself is NOT widened — unknown apps still refuse.
+   Parser-only: mic / ear / speak code untouched. */
+const PLAN1_FILLER_TAIL = ["por favor", "for me", "please", "agora", "ahora", "today", "now"];
+function plan1CleanAppCandidate(rawCand) {
+  let cand = String(rawCand || "").trim().replace(/[.,!?;:]+$/, "").trim();
+  let changed = true;
+  while (changed && cand) {
+    changed = false;
+    const low = " " + cand.toLowerCase();
+    for (const f of PLAN1_FILLER_TAIL) {
+      if (low.endsWith(" " + f)) {
+        cand = cand.slice(0, cand.length - f.length).trim().replace(/[.,!?;:]+$/, "").trim();
+        changed = true;
+        break;
+      }
+    }
+  }
+  return cand;
+}
+const PLAN1_GENERIC_TAIL = ["app", "application", "aplicativo", "aplicacion", "aplicación", "programa", "program"];
+function plan1MatchApp(rawCand) {
+  const cand = plan1CleanAppCandidate(rawCand) || String(rawCand || "").trim();
+  if (!cand) return cand;
+  const low = cand.toLowerCase();
+  const exact = WT1_SAFE_APPS.find(a => a.toLowerCase() === low);
+  if (exact) return exact;
+  let best = null;
+  for (const a of WT1_SAFE_APPS) {
+    const al = a.toLowerCase();
+    if (low.startsWith(al + " ")) {
+      const rest = plan1CleanAppCandidate(cand.slice(a.length)).toLowerCase();
+      if (rest === "" || PLAN1_GENERIC_TAIL.includes(rest)) { if (!best || a.length > best.length) best = a; }
+    }
+  }
+  return best || cand;
+}
 /* one line -> one v2 step (the core's Step shape) + the core's own
    validate_batch() checks that apply to a single step */
 function wt1ParseLine(raw) {
@@ -39720,7 +39772,7 @@ function wt1ParseLine(raw) {
   const step = { action: null, app: null, element: null, text: null, key: null, url: null, intent: line };
   let m;
   if ((m = line.match(/^open\s+(https?:\/\/\S+)$/i))) { step.action = "open_url"; step.url = m[1]; }
-  else if ((m = line.match(/^open\s+(.+)$/i))) { step.action = "open_app"; step.app = m[1].trim(); }
+  else if ((m = line.match(/^(?:open|abrir|abre|abra)\s+(.+)$/i))) { step.action = "open_app"; step.app = plan1MatchApp(m[1]); }
   else if ((m = line.match(/^click\s+(.+)$/i))) { step.action = "click_element"; step.element = m[1].trim(); }
   else if ((m = line.match(/^type\s+(.+)$/i))) { step.action = "type_text"; step.text = m[1]; }
   else if ((m = line.match(/^key\s+(.+)$/i))) { step.action = "press_key"; step.key = m[1].trim(); }
@@ -39994,6 +40046,8 @@ window.wt1State = () => wt1S;
 window.wt1ParseLine = wt1ParseLine;
 window.wt1Classify = wt1Classify;
 window.wt1Plan = wt1Plan;
+window.plan1MatchApp = plan1MatchApp;
+window.plan1CleanAppCandidate = plan1CleanAppCandidate;
 window.wt1RenderSettings = wt1RenderSettings;
 window.wt1LoadAudit = wt1LoadAudit;
 window.WT1_STALE_MS = WT1_STALE_MS;
