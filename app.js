@@ -17334,7 +17334,11 @@ ezSpeak = function (text, after) {
      NOW instead of waiting out the historical safety. Outside
      the talk lane the safety stands exactly as it was. */
   const raceMs = (typeof window !== "undefined" && window.__cr2TtsRaceMs) || 0;
-  const safety = setTimeout(viaFallback, raceMs > 0 ? raceMs : 12000 + line.length * 60);
+  /* sc1_ F1 GLOBAL CAP: outside the talk lane the historical safety
+     (12 s + 60 ms/char, up to ~18 s of silence on a hang) is capped
+     at 6 s — a working Bella answers in ~1–2 s; a lane still silent
+     at 6 s is a hang, and the fallback speaks instead. */
+  const safety = setTimeout(viaFallback, raceMs > 0 ? raceMs : Math.min(12000 + line.length * 60, 6000));
   callFn(EL_TTS_FN, { text: line, voice_id: cfg.voiceId, model_id: cfg.model, lang: cfg.lang })
     .then(data => {
       const b64 = data && (data.audio_base64 || data.audio);
@@ -48803,7 +48807,10 @@ function vc2SpeakLine(text, after) {
      safety is generous — the free HeyGen lane took ~2 s on the
      proven proof line, and a slow success beats a fast fake. */
   const raceMs = (typeof window !== "undefined" && window.__cr2TtsRaceMs) || 0;
-  const safety = setTimeout(() => fallback("down"), raceMs > 0 ? raceMs : 15000 + text.length * 60);
+  /* sc1_ F1 GLOBAL CAP: the proven free proof line took ~2 s; the
+     historical 15 s + 60 ms/char safety becomes an 8 s cap — a slow
+     success still beats the cap, a hang no longer silences Rod. */
+  const safety = setTimeout(() => fallback("down"), raceMs > 0 ? raceMs : Math.min(15000 + text.length * 60, 8000));
   callFn(VC2_FN, { text, lang: vc2Lang(), lane })
     .then(data => {
       const b64 = data && (data.audio_b64 || data.audio_base64);
@@ -51776,3 +51783,473 @@ setInterval(() => {
 }, 200);
 
 rod6Build();
+/* =====================================================================
+   vc3_ — ROD SPEAKS WITH RODRIGO'S OWN VOICE FROM RODRIGO'S OWN MAC
+   ($0 FOREVER — the Chatterbox lane; Rodrigo's order 2026-12-18
+   19:07 EST: "I don't want to spend no credit. I don't want to
+   spend anything… rebuild it. Deep hunt and make me proud.")
+   ---------------------------------------------------------------------
+   The HeyGen ez-voice lane (vc2_) is DEMOTED to back door by that
+   order: it costs pennies a minute after the last free generation.
+   This block adds the lane that costs $0 per use, $0 monthly,
+   forever: a Chatterbox voice server on Rodrigo's own Mac
+   (~/workspace/ezbot-voice-server/ — MIT engine, zero-shot clone
+   of his own 27-second clip, bound to 127.0.0.1:8794, reached by
+   the phone through Tailscale Serve, token-gated exactly like the
+   Watch and Porteiro lanes).
+
+   LANE ORDER while the rod-local pick is on (this block appends
+   AFTER vc2_ and wraps ezSpeak outermost, so the Mac is tried
+   first and every lane below stays armed as the fallback chain):
+     1. rod-local — POST {addr}/speak {text, token, lang} → WAV
+        from his Mac. $0, his hardware, his voice never leaves home.
+     2. ez-voice (HeyGen, vc2_) — the back door, only if its own
+        pick is also set underneath; metered, his wallet, his tap.
+     3. HFC → ElevenLabs (Bella) → device voice — the standing
+        chain, untouched.
+   FALLBACK IS LAW (same as vc2_): any rod-local failure — Mac
+   asleep, server stopped, bad address, timeout, non-200 — hands
+   the line to the chain below with the house 60 s backoff, and
+   the voice line SAYS the Mac didn't answer. rod-local can never
+   silence Rod. With no address/token saved, the lane passes
+   through silently (no backoff, no complaint) — the Settings
+   card is where he fills them in, once.
+
+   SETTINGS: this block adds a small card inside the voice shelf
+   (the same mount vc2_ uses): Address + Token fields for the Mac
+   server (the Watch address box pattern — a plain text field he
+   pastes into once) and the pick row "My voice — Rod (this Mac,
+   free)". Storage: ad_vc3_addr · ad_vc3_token · ad_vc3_pick.
+
+   MERGE NOTE: this file is a PRESERVED PATCH, written while the
+   rod5m_ merge hold is in force. It was NOT applied to the shared
+   staging tree. Apply by appending at EOF of app.js (after vc2_),
+   bump the bust, run the vc2 + hf1 regressions. It depends only
+   on pre-existing globals (ezSpeak, renderElVoices, hf1SetPick,
+   elSetActive, vc2SetPick if present, ezOrb, t, esc, LANG, I18N).
+   ===================================================================== */
+const I18N_VC3 = {
+  en: { vc3_row_t: "My voice — Rod (this Mac, free)",
+    vc3_row_d: "Rodrigo's own voice, made on his own Mac · $0 forever · the Mac must be awake with the voice server running",
+    vc3_card_t: "Voice — Rod on this Mac",
+    vc3_card_d: "Rod's voice lives on your Mac now (Chatterbox, free forever). Start the voice server on the Mac, then paste what it shows you — once.",
+    vc3_addr_l: "Mac voice address (Tailscale)",
+    vc3_addr_ph: "https://rodrigos-laptop.tailfaa2a9.ts.net:8794",
+    vc3_token_l: "Voice token (from the Mac server)",
+    vc3_token_ph: "paste the token the server printed",
+    vc3_save: "Save",
+    vc3_saved: "Saved ✓",
+    vc3_test: "Test the Mac",
+    vc3_test_ok: "Mac voice is awake ✓",
+    vc3_test_no: "Mac voice is not answering — is the server running?",
+    vc3_chain_note: "My voice speaks first — from your Mac, free. The HeyGen voice is the back door, then HFC and ElevenLabs. If the Mac can't speak, they do, and the voice line says so.",
+    vc3_line_local: "Rod's voice: your own voice (this Mac — free)",
+    vc3_line_down: "My voice on the Mac is not answering — a backup voice spoke." },
+  es: { vc3_row_t: "Mi voz — Rod (esta Mac, gratis)",
+    vc3_row_d: "La propia voz de Rodrigo, hecha en su propia Mac · $0 para siempre · la Mac debe estar despierta con el servidor de voz activo",
+    vc3_card_t: "Voz — Rod en esta Mac",
+    vc3_card_d: "La voz de Rod vive ahora en tu Mac (Chatterbox, gratis para siempre). Inicia el servidor de voz en la Mac y pega lo que te muestra — una sola vez.",
+    vc3_addr_l: "Dirección de voz de la Mac (Tailscale)",
+    vc3_addr_ph: "https://rodrigos-laptop.tailfaa2a9.ts.net:8794",
+    vc3_token_l: "Token de voz (del servidor de la Mac)",
+    vc3_token_ph: "pega el token que mostró el servidor",
+    vc3_save: "Guardar",
+    vc3_saved: "Guardado ✓",
+    vc3_test: "Probar la Mac",
+    vc3_test_ok: "La voz de la Mac está despierta ✓",
+    vc3_test_no: "La voz de la Mac no responde — ¿está activo el servidor?",
+    vc3_chain_note: "Mi voz habla primero — desde tu Mac, gratis. La voz de HeyGen es la puerta trasera, luego HFC y ElevenLabs. Si la Mac no puede hablar, hablan ellos, y la línea de voz lo dice.",
+    vc3_line_local: "La voz de Rod: tu propia voz (esta Mac — gratis)",
+    vc3_line_down: "Mi voz en la Mac no responde — habló una voz de respaldo." },
+  pt: { vc3_row_t: "Minha voz — Rod (este Mac, grátis)",
+    vc3_row_d: "A própria voz do Rodrigo, feita no seu próprio Mac · $0 para sempre · o Mac precisa estar acordado com o servidor de voz rodando",
+    vc3_card_t: "Voz — Rod neste Mac",
+    vc3_card_d: "A voz do Rod mora agora no seu Mac (Chatterbox, grátis para sempre). Inicie o servidor de voz no Mac e cole o que ele mostrar — uma vez só.",
+    vc3_addr_l: "Endereço de voz do Mac (Tailscale)",
+    vc3_addr_ph: "https://rodrigos-laptop.tailfaa2a9.ts.net:8794",
+    vc3_token_l: "Token de voz (do servidor do Mac)",
+    vc3_token_ph: "cole o token que o servidor mostrou",
+    vc3_save: "Salvar",
+    vc3_saved: "Salvo ✓",
+    vc3_test: "Testar o Mac",
+    vc3_test_ok: "A voz do Mac está acordada ✓",
+    vc3_test_no: "A voz do Mac não responde — o servidor está rodando?",
+    vc3_chain_note: "Minha voz fala primeiro — do seu Mac, grátis. A voz do HeyGen é a porta dos fundos, depois HFC e ElevenLabs. Se o Mac não puder falar, eles falam, e a linha de voz avisa.",
+    vc3_line_local: "A voz do Rod: sua própria voz (este Mac — grátis)",
+    vc3_line_down: "Minha voz no Mac não responde — uma voz de reserva falou." },
+};
+for (const L of Object.keys(I18N_VC3)) { if (I18N[L]) Object.assign(I18N[L], I18N_VC3[L]); }
+
+const VC3_PICK_KEY = "ad_vc3_pick";   /* "rodlocal" while the Mac lane wears the crown */
+const VC3_ADDR_KEY = "ad_vc3_addr";   /* e.g. https://rodrigos-laptop.tailfaa2a9.ts.net:8794 */
+const VC3_TOKEN_KEY = "ad_vc3_token"; /* the Mac server's token, pasted once */
+let vc3DownUntil = 0;
+let vc3AudioEl = null;
+
+function vc3Store(key) { try { return localStorage.getItem(key) || ""; } catch { return ""; } }
+function vc3Put(key, val) { try { if (val) localStorage.setItem(key, val); else localStorage.removeItem(key); } catch { /* private mode */ } }
+function vc3GetPick() { return vc3Store(VC3_PICK_KEY) === "rodlocal" ? "rodlocal" : ""; }
+function vc3Addr() { return vc3Store(VC3_ADDR_KEY).replace(/\/+$/, ""); }
+function vc3Token() { return vc3Store(VC3_TOKEN_KEY); }
+function vc3Configured() { return !!vc3Addr() && vc3Token().length >= 32; }
+function vc3SetPick() { vc3Put(VC3_PICK_KEY, "rodlocal"); renderElVoices(); }
+function vc3ClearPick() { if (vc3Store(VC3_PICK_KEY)) vc3Put(VC3_PICK_KEY, ""); }
+function vc3Lang() {
+  const l = (typeof LANG === "string" ? LANG : "en").toLowerCase().slice(0, 2);
+  return ["es", "pt"].includes(l) ? l : "en";
+}
+/* Crown discipline, same as vc2_: picking HFC or an ElevenLabs
+   voice clears the Mac pick too (he chose another voice entirely);
+   picking the HeyGen Rod (vc2) stands the Mac down (explicit
+   choice); picking the Mac leaves the vc2 pick armed underneath
+   as the back door. */
+const _vc3Hf1SetPick = hf1SetPick;
+hf1SetPick = function (p) { vc3ClearPick(); _vc3Hf1SetPick(p); };
+const _vc3ElSetActive = elSetActive;
+elSetActive = function (voiceId) { vc3ClearPick(); _vc3ElSetActive(voiceId); };
+if (typeof vc2SetPick === "function") {
+  const _vc3Vc2SetPick = vc2SetPick;
+  vc2SetPick = function () { vc3ClearPick(); _vc3Vc2SetPick(); };
+}
+
+/* ----- the Settings shelf: pick row + the Mac card --------------- */
+const _vc3RenderElVoices = renderElVoices;
+renderElVoices = function () {
+  _vc3RenderElVoices();
+  try {
+    const m = document.getElementById("el-voices-mount");
+    if (!m) return;
+    const list = m.querySelector(".t40-el-list");
+    if (!list) return;
+    const pick = vc3GetPick();
+    if (!list.querySelector("[data-vc3row]")) {
+      const row = document.createElement("div");
+      row.className = "t40-el-row" + (pick === "rodlocal" ? " is-active" : "");
+      row.setAttribute("data-vc3row", "1");
+      row.innerHTML = `<div class="t40-el-main">
+          <strong>${esc(t("vc3_row_t"))}</strong>
+          <span class="meta">${esc(t("vc3_row_d"))}</span>
+          ${pick === "rodlocal" ? `<span class="badge ok">${t("el_active")}</span>` : `<span class="meta">${t("el_saved")}</span>`}
+        </div>
+        ${pick === "rodlocal" ? "" : `<button class="btn btn-ghost small" type="button" data-vc3use="1">${t("el_use")}</button>`}`;
+      /* The Mac lane sits at the very top of the shelf — it is the
+         first lane tried while it wears the crown. */
+      list.prepend(row);
+      const useBtn = row.querySelector("[data-vc3use]");
+      if (useBtn) useBtn.addEventListener("click", () => vc3SetPick());
+    }
+    if (pick === "rodlocal") {
+      list.querySelectorAll("[data-vc2row].is-active, [data-hf1row].is-active, [data-elrow].is-active").forEach(r => {
+        r.classList.remove("is-active");
+        const b = r.querySelector(".badge.ok"); if (b) b.remove();
+      });
+      const card = m.querySelector(".t40-el");
+      if (card && !card.querySelector("[data-vc3note]")) {
+        const n = document.createElement("p");
+        n.className = "hint";
+        n.setAttribute("data-vc3note", "1");
+        n.textContent = t("vc3_chain_note");
+        card.appendChild(n);
+      }
+    }
+    /* The Mac card: address + token, pasted once (Watch-box pattern). */
+    const card = m.querySelector(".t40-el");
+    if (card && !card.querySelector("[data-vc3card]")) {
+      const box = document.createElement("div");
+      box.setAttribute("data-vc3card", "1");
+      box.innerHTML = `<div class="t40-el-main" style="margin-top:10px">
+          <strong>${esc(t("vc3_card_t"))}</strong>
+          <span class="meta">${esc(t("vc3_card_d"))}</span>
+        </div>
+        <label class="meta">${esc(t("vc3_addr_l"))}</label>
+        <input type="text" data-vc3addr autocapitalize="off" autocomplete="off" spellcheck="false"
+               placeholder="${esc(t("vc3_addr_ph"))}" value="${esc(vc3Addr())}" style="width:100%">
+        <label class="meta">${esc(t("vc3_token_l"))}</label>
+        <input type="text" data-vc3token autocapitalize="off" autocomplete="off" spellcheck="false"
+               placeholder="${esc(t("vc3_token_ph"))}" value="${esc(vc3Token())}" style="width:100%">
+        <div style="display:flex;gap:8px;margin-top:6px">
+          <button class="btn btn-ghost small" type="button" data-vc3save="1">${t("vc3_save")}</button>
+          <button class="btn btn-ghost small" type="button" data-vc3test="1">${t("vc3_test")}</button>
+          <span class="meta" data-vc3status="1"></span>
+        </div>`;
+      card.appendChild(box);
+      const status = box.querySelector("[data-vc3status]");
+      box.querySelector("[data-vc3save]").addEventListener("click", () => {
+        vc3Put(VC3_ADDR_KEY, box.querySelector("[data-vc3addr]").value.trim());
+        vc3Put(VC3_TOKEN_KEY, box.querySelector("[data-vc3token]").value.trim());
+        if (status) status.textContent = t("vc3_saved");
+      });
+      box.querySelector("[data-vc3test]").addEventListener("click", async () => {
+        const a = box.querySelector("[data-vc3addr]").value.trim().replace(/\/+$/, "");
+        if (status) status.textContent = "…";
+        let ok = false;
+        try {
+          const ctl = new AbortController();
+          const to = setTimeout(() => ctl.abort(), 6000);
+          const r = await fetch(a + "/", { method: "GET", signal: ctl.signal });
+          clearTimeout(to);
+          const j = await r.json().catch(() => null);
+          ok = !!(j && j.ok && j.model_loaded);
+        } catch { ok = false; }
+        if (status) status.textContent = t(ok ? "vc3_test_ok" : "vc3_test_no");
+      });
+    }
+  } catch { /* the voice shelf stands on its own */ }
+};
+/* ----- the speak leg ------------------------------------------------ */
+function vc3Audio() {
+  if (!vc3AudioEl) { try { vc3AudioEl = new Audio(); vc3AudioEl.preload = "auto"; } catch { vc3AudioEl = null; } }
+  return vc3AudioEl;
+}
+function vc3SetLine(kind) {
+  window.__vc3LastLane = kind;
+  try {
+    const el = document.getElementById("ez-voice-line");
+    if (el) el.textContent = t(kind === "local" ? "vc3_line_local" : "vc3_line_down");
+  } catch { /* the line is a label, not load-bearing */ }
+}
+async function vc3SpeakLine(text, after) {
+  const fallback = () => {
+    /* FALLBACK IS LAW: the chain below (HeyGen back door if its
+       pick is armed, then HFC → ElevenLabs → device) speaks this
+       line, and the voice line says the Mac didn't answer. */
+    vc3DownUntil = Date.now() + 60000;
+    vc3SetLine("down");
+    _vc3PrevSpeak(text, after);
+  };
+  ezOrb("speaking");
+  try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch { /* no device speech here */ }
+  let blob = null;
+  try {
+    const ctl = new AbortController();
+    /* The Mac thinks on its own chip: a sentence can take real
+       seconds. The safety is generous and honest — a slow success
+       beats a fast fake — but never open-ended. */
+    const safety = setTimeout(() => ctl.abort(), 30000 + text.length * 60);
+    const r = await fetch(vc3Addr() + "/speak", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text, token: vc3Token(), lang: vc3Lang() }),
+      signal: ctl.signal,
+    });
+    clearTimeout(safety);
+    if (!r.ok) { fallback(); return; }
+    blob = await r.blob();
+    if (!blob || blob.size < 100) { fallback(); return; }
+  } catch { fallback(); return; }
+  const au = vc3Audio();
+  if (!au) { fallback(); return; }
+  let settled = false;
+  const url = URL.createObjectURL(blob);
+  au.onended = () => { if (settled) return; settled = true; URL.revokeObjectURL(url); vc3SetLine("local"); ezOrb("idle"); if (after) after(); };
+  au.onerror = () => { if (settled) return; settled = true; URL.revokeObjectURL(url); fallback(); };
+  au.src = url;
+  const pr = au.play();
+  if (pr && pr.catch) pr.catch(() => { if (!settled) { settled = true; URL.revokeObjectURL(url); fallback(); } });
+}
+const _vc3PrevSpeak = ezSpeak;
+ezSpeak = function (text, after) {
+  const line = String(text || "");
+  if (!line.trim() || vc3GetPick() !== "rodlocal") { _vc3PrevSpeak(text, after); return; }
+  /* Not configured or in backoff: pass through silently — the
+     chain below speaks, and the Settings card is the fix. */
+  if (!vc3Configured() || Date.now() <= vc3DownUntil) { _vc3PrevSpeak(text, after); return; }
+  vc3SpeakLine(line, after);
+};
+
+window.vc3GetPick = vc3GetPick;
+window.vc3SetPick = vc3SetPick;
+window.vc3Configured = vc3Configured;
+window.__vc3 = { getPick: vc3GetPick, setPick: vc3SetPick, clearPick: vc3ClearPick, configured: vc3Configured, addr: vc3Addr };
+
+/* =====================================================================
+   sc1_ — SUPERCHARGE BRAIN + MOTOR (Rodrigo's order, 2026-12-19
+   07:38 EST: "Rod's answers are too slow, not like a person — make
+   all the connections and skills to make EZBot better on
+   communication, behavior, knowledge and information; build the
+   super charge brain and motor and make it connect and work" +
+   "I want to listen to my voice in EZBot").
+   TEST COPY ONLY, on top of the rod6_ head (live MD5-verified
+   9b4e3540280782d8f494836512494d4d before this layer was added). $0.
+
+   WHAT THE AUDIT FOUND ALREADY LIVE in rod6 (verified in source,
+   NOT rebuilt — see ezbot-speed-chain-audit + cr2_ headers):
+   · F1 talk-lane race (1,200 ms, window.__cr2TtsRaceMs) in BOTH the
+     theater40 ez-tts leg and the vc2_ clone leg.
+   · F2 sentence-chunk streaming speak (cr2CutSentences → cr2Pump):
+     sentence 1 speaks while the brain still writes sentence 2.
+   · F3 HFC warmup at talk-session start (cr2Talk, cr2 listen wrap,
+     rod5StartSession, rod6Prewarm on Big Rod OPEN).
+   · F5 artificial delays DELETED (ezAnswer 450 ms → 0; Live Face
+     status delegate 500 ms → 0).
+   · THE BRAIN: ez-talk is ONE streaming model — Groq Llama 3.3 70B
+     → Groq 8B → DeepSeek fast failover, max_tokens 400, reasoning
+     never in the talk path; the two-model ez-chat chain serves
+     Board EDITS only, never a spoken answer. The Brain Pack
+     MICRO-pack (persona + laws + PhD-council shape, v0.2-micro) is
+     the byte-identical system prefix inside ez-talk — VAULT pack
+     rides ONLY the no-training lanes (Groq/DeepSeek API), never a
+     Google/free-training lane.
+   · Speculation (shadow drafts on stable interims), barge-in
+     (tap-to-interrupt), one-voice/one-language session lock (rod6_).
+
+   WHAT sc1_ ADDS (the gaps that were actually missing):
+   1. vc3_ APPLIED (the preserved patch directly above this block):
+      the rod-local lane — Rod's own voice from Rodrigo's own Mac
+      (Chatterbox, $0 forever) — is now IN the app: Settings card
+      (address + token, pasted once), the pick row "My voice — Rod
+      (this Mac, free)", and the outermost ezSpeak leg. Lane order
+      while its pick is on: rod-local → ez-voice (HeyGen Rod clone,
+      back door) → HFC → ElevenLabs → device. With no address/token
+      saved the lane passes through silently — $0-safe by default.
+      NOTE: the Mac voice server's model weights are NOT loaded by
+      this build and nothing here calls HeyGen TTS — the last free
+      HeyGen generation is NOT burned.
+   2. rod-local INSIDE the rod6_ session lock: while a Big Rod
+      session is live and the rod-local pick is on + configured,
+      the session's pinned lane resolves to "rodlocal" and lines
+      speak from the Mac directly (one deadline, degrade-to-device
+      on failure — the lock's own law). Rod's lane line paints
+      "Rod · your voice (Mac)".
+   3. LIVE FACE TALKS BACK: a Live Face line no local delegate can
+      answer (lf1Delegate → null, lf4_ didn't route it) now goes to
+      the SAME ez-talk streaming brain (cr2Talk) instead of the
+      canned "say status…" default — signed-in only; any talk
+      failure hands the line back to the original delegate, so Live
+      Face's worst case is yesterday's behavior. lf1S.speaking is
+      held for the turn so barge-in keeps its meaning.
+   4. F3 COMPLETED for Live Face: hf1Warmup() fires at
+      lf1StartSession (it previously warmed at boot / Settings /
+      orb / Watch / Big Rod — never at a Live Face start).
+   5. F1 GLOBAL CAPS (in-place, above): the ez-tts leg's hang
+      safety outside the talk lane: 12 s + 60 ms/char → capped 6 s;
+      the vc2_ clone leg: 15 s + 60 ms/char → capped 8 s. A working
+      lane answers in ~1–2 s; a hang no longer silences Rod for
+      12–18 s on ANY surface.
+   ===================================================================== */
+const I18N_SC1 = {
+  en: { rod6_lane_rodlocal: "Rod · your voice (Mac)" },
+  es: { rod6_lane_rodlocal: "Rod · tu voz (Mac)" },
+  pt: { rod6_lane_rodlocal: "Rod · sua voz (Mac)" },
+};
+for (const L of Object.keys(I18N_SC1)) { if (I18N[L]) Object.assign(I18N[L], I18N_SC1[L]); }
+
+/* ----- 2 · rod-local inside the rod6_ session lock ---------------- */
+const _sc1Rod6ResolveLane = (typeof rod6ResolveLane === "function") ? rod6ResolveLane : null;
+if (_sc1Rod6ResolveLane) {
+  rod6ResolveLane = function () {
+    const lane = _sc1Rod6ResolveLane();
+    try {
+      if (typeof vc3GetPick === "function" && vc3GetPick() === "rodlocal"
+        && typeof vc3Configured === "function" && vc3Configured()) {
+        rod6State.lane = "rodlocal";
+        rod6PaintLane();
+        return "rodlocal";
+      }
+    } catch { /* the resolved lane stands */ }
+    return lane;
+  };
+}
+function sc1SpeakLocal(text, after) {
+  /* mirror of rod6SpeakLocked's line discipline, Mac engine:
+     one line object, one deadline, settle exactly once through
+     rod6SettleLine; any failure degrades the SESSION to the
+     same-language device voice (rod6DegradeToDevice's law). */
+  let line = { text: String(text || ""), after: after || null, settled: false, deadline: 0, els: [] };
+  try {
+    if (rod6State.line) rod6CancelLine();
+    rod6State.line = line;
+    rod5State.speaking = true;
+    rod5State.speakUntil = Date.now() + Math.min(40000, 3000 + line.text.length * 110);
+    rod5State.lastSpoken = line.text;
+    const turn = rod6State.turn;
+    if (turn && !turn.firstSpeakAt) { turn.firstSpeakAt = performance.now(); rod6PaintDiag(); }
+  } catch { /* flags are a bonus; the speak stands */ }
+  const degrade = () => { if (!line.settled) { rod6State.lane = "device"; try { rod6PaintLane(); } catch { /* label */ } rod6DeviceSpeak(line.text, line); } };
+  let blob = null;
+  (async () => {
+    try {
+      const ctl = ("AbortController" in window) ? new AbortController() : null;
+      /* the Mac thinks on its own chip — whole-line synthesis can
+         take real seconds; the cap is generous but never open-ended */
+      const to = ctl ? setTimeout(() => { try { ctl.abort(); } catch { /* spent */ } }, 30000) : 0;
+      const r = await fetch(vc3Addr() + "/speak", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: line.text, token: vc3Token(), lang: vc3Lang() }),
+        signal: ctl ? ctl.signal : undefined,
+      });
+      if (to) clearTimeout(to);
+      if (!r.ok) { degrade(); return; }
+      blob = await r.blob();
+      if (!blob || blob.size < 100) { degrade(); return; }
+    } catch { degrade(); return; }
+    if (line.settled) return;
+    const au = (typeof vc3Audio === "function") ? vc3Audio() : null;
+    if (!au) { degrade(); return; }
+    const url = URL.createObjectURL(blob);
+    line.els = [au];
+    au.onended = () => { try { URL.revokeObjectURL(url); } catch { /* gone */ } rod6SettleLine(line, true); };
+    au.onerror = () => { try { URL.revokeObjectURL(url); } catch { /* gone */ } degrade(); };
+    au.onplaying = () => { line.producedBy = "rodlocal"; try { vc3SetLine("local"); } catch { /* label */ } };
+    try { au.src = url; } catch { degrade(); return; }
+    const pr = au.play();
+    if (pr && pr.catch) pr.catch(() => degrade());
+  })();
+}
+const _sc1Rod6SpeakLocked = (typeof rod6SpeakLocked === "function") ? rod6SpeakLocked : null;
+if (_sc1Rod6SpeakLocked) {
+  rod6SpeakLocked = function (text, after) {
+    let wantLocal = false;
+    try { wantLocal = (typeof vc3GetPick === "function" && vc3GetPick() === "rodlocal" && typeof vc3Configured === "function" && vc3Configured()); } catch { wantLocal = false; }
+    if (!wantLocal) return _sc1Rod6SpeakLocked(text, after);
+    rod6EnsureLane(() => {
+      if (rod6State.lane === "rodlocal") sc1SpeakLocal(text, after);
+      else _sc1Rod6SpeakLocked(text, after);
+    });
+    return undefined;
+  };
+}
+
+/* ----- 3 · Live Face talks back (the ez-talk seam) ---------------- */
+const _sc1Lf1RunDelegate = (typeof lf1RunDelegate === "function") ? lf1RunDelegate : null;
+if (_sc1Lf1RunDelegate) {
+  lf1RunDelegate = function (text, spoken) {
+    let job = null;
+    try { job = (typeof lf1Delegate === "function") ? lf1Delegate(text) : null; } catch { job = null; }
+    const rb1Line = (typeof rb1ClockAsk === "function") ? rb1ClockAsk(text) : null;
+    let signedIn = false;
+    try { const s = (typeof session === "function") ? session() : null; signedIn = !!(s && s.access_token); } catch { signedIn = false; }
+    if (!job && !rb1Line && signedIn && typeof cr2Talk === "function") {
+      try { lf1S.speaking = true; } catch { /* flag is a bonus */ }
+      try { lf1Line("ez", "…"); } catch { /* transcript is a bonus */ }
+      cr2Talk(String(text || ""), {
+        surface: "liveface",
+        onDone: () => { try { lf1S.speaking = false; if (lf1S.on) lf1SetFace("listening"); } catch { /* face is a bonus */ } },
+        onFail: () => {
+          try { lf1S.speaking = false; } catch { /* flag */ }
+          _sc1Lf1RunDelegate(text, spoken); /* yesterday's behavior is the floor */
+        },
+      });
+      return;
+    }
+    return _sc1Lf1RunDelegate(text, spoken);
+  };
+}
+
+/* ----- 4 · F3 completed: warm HFC at Live Face start -------------- */
+const _sc1Lf1StartSession = (typeof lf1StartSession === "function") ? lf1StartSession : null;
+if (_sc1Lf1StartSession) {
+  lf1StartSession = async function () {
+    try { if (typeof hf1Warmup === "function") hf1Warmup(); } catch { /* warm-up is a bonus */ }
+    return _sc1Lf1StartSession();
+  };
+  window.lf1StartSession = lf1StartSession;
+}
+
+window.__sc1 = {
+  tag: "sc1_",
+  laneOrder: ["rod-local (Mac, $0)", "ez-voice HeyGen Rod clone (back door)", "HFC", "ElevenLabs", "device"],
+  talkBrain: "ez-talk: Groq llama-3.3-70b-versatile streaming -> llama-3.1-8b-instant -> DeepSeek fast failover; Brain Pack micro-pack prefix; max_tokens 400",
+  caps: { ezTtsSafetyMs: 6000, vc2SafetyMs: 8000, talkRaceMs: (typeof CR2_TTS_RACE_MS !== "undefined" ? CR2_TTS_RACE_MS : 1200) },
+};
