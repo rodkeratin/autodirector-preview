@@ -52848,7 +52848,7 @@ window.__vp1JawActive = false;
 window.__vp1JawAmp = 0;
 function vp1Audio() {
   if (!vp1AudioEl) {
-    try { vp1AudioEl = new Audio(); vp1AudioEl.preload = "auto"; window.__vp1AudioEl = vp1AudioEl; }
+    try { vp1AudioEl = new Audio(); vp1AudioEl.preload = "auto"; vp1AudioEl.src = "assets/rod-lines/hello.mp3"; window.__vp1AudioEl = vp1AudioEl; }
     catch { vp1AudioEl = null; }
   }
   return vp1AudioEl;
@@ -52901,7 +52901,13 @@ function vp1SpeakPack(file, text, after) {
   const fallback = () => { window.__vp1JawActive = false; window.__vp1JawAmp = 0; _vp1PrevSpeak(text, after); };
   const au = vp1Audio();
   if (!au) { fallback(); return; }
-  vp1AmpAttach(au);
+  /* ux2_: route through the WebAudio amp ONLY when the context is
+     already running (it is built + resumed inside the unlock tap —
+     see vp1Unlock). Attaching to a suspended context would park the
+     element's output inside a muted graph on iOS: file "plays",
+     nothing is heard. No running context = play straight through
+     the element; the jaw uses the state rhythm for that line. */
+  if (vp1Ctx && vp1Ctx.state === "running") vp1AmpAttach(au);
   if (vp1Ctx && vp1Ctx.state === "suspended") { try { vp1Ctx.resume(); } catch { /* meter is a bonus */ } }
   try { ezOrb("speaking"); } catch { /* orb is a bonus */ }
   try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch { /* no device speech here */ }
@@ -52925,6 +52931,41 @@ ezSpeak = function (text, after) {
   if (!file) { _vp1PrevSpeak(text, after); return; }
   vp1SpeakPack(file, text, after);
 };
+
+/* ----- ux2_ — iOS UNLOCK (Rodrigo's phone verdict, 2026-12-19
+   16:44–16:50 EST: pack code live, all 12 clips live, but his
+   iPhone NEVER played one — the woman's voice every time, three
+   tests in a row). Root cause: the pack is the ONLY voice lane
+   that plays through a fresh HTMLAudioElement, and iOS refuses
+   play() on an element that was never blessed by a user gesture.
+   Every Rod line is spoken seconds after his tap — after the ear
+   transcribes, the brain routes — far outside the gesture window,
+   so play() rejected with NotAllowedError and vp1SpeakPack's own
+   fallback handed the line to the lane chain = the woman. Silent
+   by design, invisible on desktop (Chromium tests never enforce
+   the gesture rule). His phone is the judge and it ruled.
+   THE FIX = the standard iOS unlock: on the FIRST pointerdown
+   anywhere in the app, play + pause the pack element INSIDE the
+   gesture — that blesses this exact element for the whole page
+   session — and build + resume the WebAudio amp context inside
+   the same gesture, so the analyser route can never park a line
+   inside a suspended (muted) graph either. After that one tap,
+   every later pack line — tap, wake word, any surface — plays in
+   his own voice. ------------------------------------------------ */
+let vp1Unlocked = false;
+function vp1Unlock() {
+  if (vp1Unlocked) return;
+  const au = vp1Audio(); if (!au) return;
+  vp1Unlocked = true;
+  try {
+    const p = au.play();
+    if (p && p.catch) p.catch((e) => { if (e && e.name === "NotAllowedError") vp1Unlocked = false; });
+    au.pause();
+  } catch { vp1Unlocked = false; }
+  try { vp1AmpAttach(au); if (vp1Ctx && vp1Ctx.state === "suspended") { const r = vp1Ctx.resume(); if (r && r.catch) r.catch(() => { /* meter is a bonus */ }); } } catch { /* jaw meter is a bonus */ }
+}
+try { window.addEventListener("pointerdown", vp1Unlock, true); } catch { /* no event surface: the desktop path still plays */ }
+window.__vp1Unlock = vp1Unlock;
 
 /* ----- vp1_ BLINK — the human eye only (the robot eye is a lens;
    lenses don't blink). Same trick as the jaw layer, one band up:
