@@ -3091,3 +3091,23 @@ body.rod5-one #ez-menu{display:none!important}
 .muse1-x .ic{width:20px; height:20px}
 .muse1-overlay video{display:block; width:100%; aspect-ratio:9/16; max-height:76vh; background:#000}
 body.muse1-lock{overflow:hidden}
+
+/* eye1_ — Room Camera + Room Talk (2026-12-18): the two-eye
+   toggle under the Watch picture, the CAMERA LIVE badge, the
+   hold-to-talk button and the comfort-clips shelf. In flow,
+   phone-first, nothing fixed or absolute. */
+.eye1-panel{margin-top:10px}
+.eye1-seg{display:flex; gap:6px; background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:4px}
+.eye1-segbtn{flex:1; min-height:44px; border:0; border-radius:9px; background:transparent; color:var(--muted); font-size:15px; font-weight:600; cursor:pointer}
+.eye1-segbtn.on{background:var(--surface); color:var(--text); box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.eye1-badgerow{display:flex; align-items:center; gap:8px; margin-top:10px}
+.eye1-cambadge{background:#b00020; color:#fff; font-weight:700; font-size:13px; padding:5px 10px; border-radius:999px; letter-spacing:.02em}
+.eye1-cambadge.hidden{display:none}
+#eye1-roomui.hidden{display:none}
+.eye1-talkcard{margin-top:12px}
+.eye1-talkbtn{display:block; width:100%; margin-top:10px; min-height:58px; border-radius:14px; border:1px solid var(--border); background:var(--surface2); color:var(--text); font-size:17px; font-weight:700; cursor:pointer; touch-action:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none}
+.eye1-talkbtn.holding{background:#b00020; border-color:#b00020; color:#fff}
+.eye1-clipcard{margin-top:12px}
+.eye1-cliprow{display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid var(--border)}
+.eye1-cliprow:last-child{border-bottom:0}
+.eye1-clipname{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}

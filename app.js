@@ -49795,3 +49795,856 @@ window.__muse1 = {
   close: muse1ClosePlayer,
   isOpen: () => !!(muse1Overlay && !muse1Overlay.hidden),
 };
+
+/* ================================================================
+   eye1_ — THE ROOM CAMERA + ROOM TALK (Rodrigo's orders,
+   2026-12-18 21:08 + 21:25 EST). TEST COPY ONLY. $0.
+
+   The Watch screen grows a second eye and a voice:
+   - A two-eye toggle [🖥 Screen] [📷 Room Camera] under the
+     picture. The camera lane rides the SAME Watch session, the
+     SAME tailnet address, the SAME token — new agent endpoints
+     /camframe.jpg + /camstream.mjpeg (watch-1.7). The camera is
+     demand-driven on the Mac: it runs only while this screen
+     asks, and leaving Watch (or STOP) stops the asking, which
+     stops the camera. Nothing is recorded — the existing
+     "Recording: OFF" law covers the camera too.
+   - "🔴 CAMERA LIVE" shows only while camera frames really
+     advance (agent cam seq from /cursor.json, or local paints).
+     A stall > 5 s drops the badge and says the camera stopped
+     answering. An old agent (no cam keys in /cursor.json) or a
+     Mac with no camera tool gets a plain unavailable card —
+     never a fake or frozen picture.
+   - Snapshot: one tap saves the current camera frame into the
+     app Library (saveLibraryItem, kind "image"), labeled
+     "Room Camera — <date time>".
+   - Voice as tap-equivalent: "show me the room / screen" (+ ES/PT)
+     said or typed in the Watch command bar flips the eye,
+     Class-1 style (view-only, his own Mac) — intercepted in
+     act1OnText and in wt4RenderPlan before the Mac plan parser.
+   - ROOM TALK (WebRTC, per the 2026-12-18 deep hunt): one
+     RTCPeerConnection to the Mac agent (signaling = POST
+     /rtc/offer on the same pipe; no STUN/TURN inside the
+     tailnet). 🎙 Room sound toggle (DEFAULT OFF): his tap opens
+     the Mac's mic (POST /rtc/listen) — the mic device exists
+     only while listen is on. 🎤 Hold-to-talk: the mic request,
+     AudioContext and peer all start SYNCHRONOUSLY inside the
+     hold handler (the iOS gesture law); while held, the agent
+     ducks the room mic (POST /rtc/hold) — half-duplex by
+     design, stated in the UI. Release closes the gate.
+   - COMFORT CLIPS (built first in the agent, afplay): the shelf
+     lives on the Mac (~/.ezbot-watch/clips). He records a clip
+     from this phone (MediaRecorder), it uploads to the agent;
+     one tap plays it on the Mac's speakers; per-clip delete.
+     Clips never leave his machines. Max 4 slots.
+   - Phase 2 (cry watch -> ALERTS HQ) is NOT here — staged only.
+   ================================================================ */
+
+const I18N_EYE1 = {
+  en: {
+    eye1_screen: "Screen",
+    eye1_room: "Room Camera",
+    eye1_cam_live: "🔴 CAMERA LIVE",
+    eye1_snap: "📸 Save picture",
+    eye1_saved: "Saved to your Library",
+    eye1_nopic: "No picture yet — give it a second.",
+    eye1_need_agent: "Room Camera needs the new Mac agent (v1.7) — EBai has it ready to install.",
+    eye1_no_tool: "This Mac has no camera tool yet (ffmpeg or imagesnap missing) — EBai's agent note covers the install.",
+    eye1_stalled: "The camera stopped answering.",
+    eye1_sound: "🎙 Room sound",
+    eye1_hold: "🎤 Hold to talk",
+    eye1_talking: "🔴 TALKING — the room hears you",
+    eye1_duck: "Room sound is muted while you talk — so it doesn't howl.",
+    eye1_clips: "Comfort clips — your voice, from the Mac speakers",
+    eye1_record: "● Record a clip",
+    eye1_stoprec: "■ Stop recording",
+    eye1_recording: "🔴 Recording your clip…",
+    eye1_play: "▶ Play",
+    eye1_del: "Delete",
+    eye1_noclips: "No clips yet — record your voice once, then play it into the room any time.",
+    eye1_slots: "The shelf holds 4 clips — delete one to record another.",
+    eye1_uploading: "Sending the clip to your Mac…",
+    eye1_clip_saved: "Clip saved on your Mac",
+    eye1_mic_fail: "The microphone didn't answer — check this browser's mic permission.",
+    eye1_norec: "This browser can't record clips here.",
+    eye1_talk_fail: "Room Talk didn't connect — the Mac agent answers for itself below.",
+    eye1_room_on: "Showing the room",
+    eye1_screen_on: "Showing the screen",
+  },
+  es: {
+    eye1_screen: "Pantalla",
+    eye1_room: "Cámara del cuarto",
+    eye1_cam_live: "🔴 CÁMARA EN VIVO",
+    eye1_snap: "📸 Guardar foto",
+    eye1_saved: "Guardado en tu Biblioteca",
+    eye1_nopic: "Aún no hay foto — dame un segundo.",
+    eye1_need_agent: "La cámara del cuarto necesita el nuevo agente de Mac (v1.7) — EBai lo tiene listo para instalar.",
+    eye1_no_tool: "Esta Mac aún no tiene herramienta de cámara (falta ffmpeg o imagesnap) — la nota del agente de EBai cubre la instalación.",
+    eye1_stalled: "La cámara dejó de responder.",
+    eye1_sound: "🎙 Sonido del cuarto",
+    eye1_hold: "🎤 Mantén para hablar",
+    eye1_talking: "🔴 HABLANDO — el cuarto te escucha",
+    eye1_duck: "El sonido del cuarto se silencia mientras hablas — para que no acople.",
+    eye1_clips: "Clips de consuelo — tu voz, desde los altavoces de la Mac",
+    eye1_record: "● Grabar un clip",
+    eye1_stoprec: "■ Parar la grabación",
+    eye1_recording: "🔴 Grabando tu clip…",
+    eye1_play: "▶ Oír",
+    eye1_del: "Borrar",
+    eye1_noclips: "Aún no hay clips — graba tu voz una vez y reprodúcela en el cuarto cuando quieras.",
+    eye1_slots: "El estante guarda 4 clips — borra uno para grabar otro.",
+    eye1_uploading: "Enviando el clip a tu Mac…",
+    eye1_clip_saved: "Clip guardado en tu Mac",
+    eye1_mic_fail: "El micrófono no respondió — revisa el permiso de micrófono de este navegador.",
+    eye1_norec: "Este navegador no puede grabar clips aquí.",
+    eye1_talk_fail: "Room Talk no conectó — el agente de la Mac responde por sí mismo abajo.",
+    eye1_room_on: "Mostrando el cuarto",
+    eye1_screen_on: "Mostrando la pantalla",
+  },
+  pt: {
+    eye1_screen: "Tela",
+    eye1_room: "Câmera do quarto",
+    eye1_cam_live: "🔴 CÂMERA AO VIVO",
+    eye1_snap: "📸 Salvar foto",
+    eye1_saved: "Salvo na sua Biblioteca",
+    eye1_nopic: "Ainda sem foto — só um segundo.",
+    eye1_need_agent: "A câmera do quarto precisa do novo agente do Mac (v1.7) — o EBai tem ele pronto para instalar.",
+    eye1_no_tool: "Este Mac ainda não tem ferramenta de câmera (falta ffmpeg ou imagesnap) — a nota do agente do EBai cobre a instalação.",
+    eye1_stalled: "A câmera parou de responder.",
+    eye1_sound: "🎙 Som do quarto",
+    eye1_hold: "🎤 Segure para falar",
+    eye1_talking: "🔴 FALANDO — o quarto te ouve",
+    eye1_duck: "O som do quarto fica mudo enquanto você fala — para não apitar.",
+    eye1_clips: "Clipes de conforto — sua voz, dos alto-falantes do Mac",
+    eye1_record: "● Gravar um clipe",
+    eye1_stoprec: "■ Parar a gravação",
+    eye1_recording: "🔴 Gravando seu clipe…",
+    eye1_play: "▶ Ouvir",
+    eye1_del: "Apagar",
+    eye1_noclips: "Ainda sem clipes — grave sua voz uma vez e toque no quarto quando quiser.",
+    eye1_slots: "A prateleira guarda 4 clipes — apague um para gravar outro.",
+    eye1_uploading: "Enviando o clipe para o seu Mac…",
+    eye1_clip_saved: "Clipe salvo no seu Mac",
+    eye1_mic_fail: "O microfone não respondeu — veja a permissão de microfone deste navegador.",
+    eye1_norec: "Este navegador não grava clipes aqui.",
+    eye1_talk_fail: "O Room Talk não conectou — o agente do Mac responde por si mesmo abaixo.",
+    eye1_room_on: "Mostrando o quarto",
+    eye1_screen_on: "Mostrando a tela",
+  },
+};
+for (const L of Object.keys(I18N_EYE1)) { if (I18N[L]) Object.assign(I18N[L], I18N_EYE1[L]); }
+
+/* ---------------- state ---------------- */
+const eye1State = {
+  eye: "screen",            // 'screen' | 'room'
+  roomSince: 0,             // when the room eye was opened
+  clipsDirty: true,
+  caps: null,               // last /cursor.json capability payload
+  capsAt: 0,
+  capsTimer: null,
+  rx: null,                 // the camera receiver (below)
+  lastFrameAt: 0,           // last camera frame painted (local)
+  lastSeq: -1,              // last agent cam seq seen
+  seqAt: 0,                 // when the seq last advanced
+  lastBlob: null,           // latest camera frame (snapshot source)
+  pc: null,                 // RTCPeerConnection (Room Talk)
+  pcReady: false,           // negotiation finished
+  micStream: null,
+  micTrack: null,
+  actx: null,
+  listen: false,            // 🎙 toggle — DEFAULT OFF, always
+  talking: false,
+  clips: null,              // last clips list from the agent
+  rec: null,                // active clip recording
+};
+window.__eye1 = eye1State;
+
+function eye1Base() { return (typeof wt1Tailnet === "function") ? wt1Tailnet() : ""; }
+function eye1Tok() { return (wt1S && wt1S.token) || ""; }
+function eye1Live() {
+  const ov = document.getElementById("wt1-overlay");
+  return !!(wt1S && wt1S.active && ov && !ov.classList.contains("hidden"));
+}
+function eye1Url(path) {
+  return eye1Base() + path + "?token=" + encodeURIComponent(eye1Tok());
+}
+function eye1Line(msg) {
+  const el = document.getElementById("eye1-line");
+  if (el) el.textContent = msg || "";
+}
+function eye1TalkLine(msg) {
+  const el = document.getElementById("eye1-talkline");
+  if (el) el.textContent = msg || "";
+}
+function eye1ClipLine(msg) {
+  const el = document.getElementById("eye1-clipline");
+  if (el) el.textContent = msg || "";
+}
+
+/* capability truth: 'unknown' (never polled) | 'old' (agent too
+   old — no cam keys at all) | 'none' (v1.7, no camera tool) |
+   'ok' */
+function eye1CamState() {
+  const c = eye1State.caps;
+  if (!c) return "unknown";
+  if (!("cam_available" in c)) return "old";
+  return c.cam_available ? "ok" : "none";
+}
+function eye1TalkState() {
+  const c = eye1State.caps;
+  if (!c) return { ok: false, reason: "" };
+  if (!("talk_available" in c)) return { ok: false, reason: t("eye1_need_agent") };
+  return { ok: !!c.talk_available, reason: c.talk_reason || "" };
+}
+
+/* ---------------- capability poll ---------------- */
+async function eye1PollCaps() {
+  if (!eye1Live() || !eye1Base()) return;
+  try {
+    const res = await fetch(eye1Url("/cursor.json") + "&t=" + Date.now(), { cache: "no-store" });
+    if (!res.ok) return;
+    const c = await res.json();
+    if (!c) return;
+    const prevSeq = eye1State.caps && eye1State.caps.cam ? eye1State.caps.cam.seq : undefined;
+    eye1State.caps = c;
+    eye1State.capsAt = Date.now();
+    if (c.cam && typeof c.cam.seq === "number") {
+      if (c.cam.seq !== eye1State.lastSeq) {
+        eye1State.lastSeq = c.cam.seq;
+        eye1State.seqAt = Date.now();
+      }
+    }
+    void prevSeq;
+    eye1PaintRoomChrome();
+  } catch { /* no agent data = no capability claims, never faked */ }
+}
+function eye1CapsStart() {
+  if (eye1State.capsTimer) return;
+  eye1PollCaps();
+  eye1State.capsTimer = setInterval(eye1PollCaps, 2000);
+}
+function eye1CapsStop() {
+  if (eye1State.capsTimer) clearInterval(eye1State.capsTimer);
+  eye1State.capsTimer = null;
+}
+
+/* ---------------- the camera receiver ----------------
+   Stream-first (MJPEG <img> -> canvas, WatchV2's shape), still
+   polling as the automatic fallback. Frames painted here also
+   feed wt1S.lastOkAt — the Watch stale clock stays honest for
+   both eyes. */
+function eye1RxStart() {
+  eye1RxStop();
+  const base = eye1Base();
+  if (!base || !eye1Tok()) return;
+  const rx = {
+    mode: "stream", stopped: false, img: null, raf: 0,
+    pollTimer: null, startedAt: Date.now(), painted: 0,
+    thumb: document.createElement("canvas"),
+  };
+  rx.thumb.width = 16; rx.thumb.height = 9;
+  eye1State.rx = rx;
+
+  const img = document.createElement("img");
+  img.crossOrigin = "anonymous";
+  img.alt = "";
+  img.setAttribute("aria-hidden", "true");
+  img.style.cssText = "position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:0;top:0";
+  img.onerror = () => eye1RxFallback("stream error");
+  rx.img = img;
+  const cv0 = document.getElementById("wt1-canvas");
+  ((cv0 && cv0.parentNode) || document.body).appendChild(img);
+  img.src = eye1Url("/camstream.mjpeg");
+
+  const draw = () => {
+    if (rx.stopped || rx.mode !== "stream") return;
+    rx.raf = requestAnimationFrame(draw);
+    const cv = document.getElementById("wt1-canvas");
+    if (!cv || !img.naturalWidth) return;
+    if (!img.isConnected && cv.parentNode) cv.parentNode.appendChild(img);
+    if (cv.width !== img.naturalWidth || cv.height !== img.naturalHeight) {
+      cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+    }
+    const ctx = cv.getContext("2d");
+    if (!ctx) return;
+    ctx.drawImage(img, 0, 0);
+    /* a painted NEW frame = the thumbnail hash moved */
+    try {
+      const tctx = rx.thumb.getContext("2d");
+      tctx.drawImage(cv, 0, 0, 16, 9);
+      const d = tctx.getImageData(0, 0, 16, 9).data;
+      let h = 0;
+      for (let i = 0; i < d.length; i += 16) h = (h * 31 + d[i]) | 0;
+      if (h !== rx.lastHash) { rx.lastHash = h; eye1NoteFrame(); }
+    } catch { /* unreadable pixels still count as flow */
+      eye1NoteFrame();
+    }
+  };
+  draw();
+  /* stream that never paints within ~3.5 s -> still lane */
+  rx.watchdog = setTimeout(() => {
+    if (!rx.stopped && rx.mode === "stream" && rx.painted === 0) eye1RxFallback("stream silent");
+  }, 3500);
+}
+function eye1RxFallback(why) {
+  const rx = eye1State.rx;
+  if (!rx || rx.stopped || rx.mode !== "stream") return;
+  rx.mode = "polling";
+  if (rx.raf) cancelAnimationFrame(rx.raf);
+  if (rx.img) { rx.img.onerror = null; rx.img.removeAttribute("src"); if (rx.img.parentNode) rx.img.parentNode.removeChild(rx.img); rx.img = null; }
+  const step = async () => {
+    if (rx.stopped || rx.mode !== "polling") return;
+    await eye1FetchCamFrame();
+    if (!rx.stopped && rx.mode === "polling") rx.pollTimer = setTimeout(step, 250);
+  };
+  step();
+}
+async function eye1FetchCamFrame() {
+  if (!eye1Live() || eye1State.eye !== "room") return false;
+  try {
+    const res = await fetch(eye1Url("/camframe.jpg") + "&t=" + Date.now(), { cache: "no-store" });
+    if (!res.ok) return false;
+    const blob = await res.blob();
+    if (!blob || !blob.size) return false;
+    const bmp = await createImageBitmap(blob);
+    const cv = document.getElementById("wt1-canvas");
+    if (cv) {
+      if (cv.width !== bmp.width || cv.height !== bmp.height) { cv.width = bmp.width; cv.height = bmp.height; }
+      const ctx = cv.getContext("2d");
+      if (ctx) ctx.drawImage(bmp, 0, 0);
+    }
+    if (bmp.close) bmp.close();
+    eye1State.lastBlob = blob;
+    eye1NoteFrame();
+    return true;
+  } catch { return false; }
+}
+function eye1NoteFrame() {
+  const rx = eye1State.rx;
+  if (rx) rx.painted += 1;
+  eye1State.lastFrameAt = Date.now();
+  if (wt1S && wt1S.active) {
+    wt1S.lastOkAt = Date.now();
+    wt1S.frames += 1;
+    wt1S.frameTimes.push(Date.now());
+  }
+  eye1PaintRoomChrome();
+}
+function eye1RxStop() {
+  const rx = eye1State.rx;
+  if (!rx) return;
+  rx.stopped = true;
+  if (rx.raf) cancelAnimationFrame(rx.raf);
+  if (rx.pollTimer) clearTimeout(rx.pollTimer);
+  if (rx.watchdog) clearTimeout(rx.watchdog);
+  if (rx.img) { rx.img.onerror = null; rx.img.removeAttribute("src"); if (rx.img.parentNode) rx.img.parentNode.removeChild(rx.img); rx.img = null; }
+  eye1State.rx = null;
+}
+
+/* frames are really flowing = a local paint in the last 5 s OR
+   the agent's cam seq advanced in the last 5 s */
+function eye1FramesFlowing() {
+  const now = Date.now();
+  return (now - eye1State.lastFrameAt < 5000) || (eye1State.seqAt && now - eye1State.seqAt < 5000);
+}
+
+/* ---------------- the eye switch ---------------- */
+function eye1SetEye(eye) {
+  if (!eye1Live()) return;
+  if (eye === eye1State.eye) { eye1PaintRoomChrome(); return; }
+  eye1State.eye = eye;
+  eye1State.lastFrameAt = 0;
+  eye1State.roomSince = eye === "room" ? Date.now() : 0;
+  if (eye === "room") {
+    /* the screen receiver stands down; the camera takes the canvas */
+    if (wt1S && wt1S.wt2) wt1S.wt2.stop();
+    eye1ShowCard(null);
+    if (eye1CamState() === "ok") eye1RxStart();
+    eye1RefreshClips();
+  } else {
+    eye1RxStop();
+    eye1ShowCard(null);
+    /* hand the picture back to the screen receiver */
+    if (wt1S && wt1S.wt2) wt1S.wt2.start();
+  }
+  eye1PaintRoomChrome();
+}
+function eye1ShowCard(msg) {
+  const wrap = document.querySelector(".wt1-framewrap");
+  if (!wrap) return;
+  let card = document.getElementById("eye1-card");
+  if (!msg) { if (card) card.remove(); return; }
+  if (!card) {
+    card = document.createElement("div");
+    card.id = "eye1-card";
+    card.className = "wt1-frame-empty";
+    wrap.appendChild(card);
+  }
+  card.textContent = msg;
+}
+
+/* ---------------- the panel ---------------- */
+function eye1Mount() {
+  const ov = document.getElementById("wt1-overlay");
+  if (!ov || ov.classList.contains("hidden")) return;
+  const st = wt1View && wt1View.state;
+  if (st !== "waiting" && st !== "live") return;
+  if (document.getElementById("eye1-panel")) { eye1PaintRoomChrome(); return; }
+  const panel = document.createElement("div");
+  panel.className = "eye1-panel";
+  panel.id = "eye1-panel";
+  panel.innerHTML = `
+  <div class="eye1-seg" role="tablist" aria-label="Watch eye">
+    <button type="button" id="eye1-eye-screen" class="eye1-segbtn">🖥 ${esc(t("eye1_screen"))}</button>
+    <button type="button" id="eye1-eye-room" class="eye1-segbtn">📷 ${esc(t("eye1_room"))}</button>
+  </div>
+  <div id="eye1-roomui" class="hidden">
+    <div class="eye1-badgerow">
+      <span id="eye1-cambadge" class="eye1-cambadge hidden">${esc(t("eye1_cam_live"))}</span>
+      <button type="button" id="eye1-snap" class="btn btn-ghost small">${esc(t("eye1_snap"))}</button>
+    </div>
+    <p class="hint" id="eye1-line"></p>
+    <div class="card eye1-talkcard">
+      <button type="button" id="eye1-listen" class="btn btn-ghost small"></button>
+      <button type="button" id="eye1-talk" class="eye1-talkbtn">${esc(t("eye1_hold"))}</button>
+      <p class="hint" id="eye1-talkline"></p>
+      <audio id="eye1-audio" autoplay playsinline style="display:none"></audio>
+    </div>
+    <div class="card eye1-clipcard">
+      <h3>${esc(t("eye1_clips"))}</h3>
+      <div id="eye1-cliplist"></div>
+      <div class="row gap" style="margin-top:8px">
+        <button type="button" id="eye1-rec" class="btn btn-ghost small">${esc(t("eye1_record"))}</button>
+      </div>
+      <p class="hint" id="eye1-clipline"></p>
+    </div>
+  </div>`;
+  const anchor = ov.querySelector(".wt1-status") || ov.querySelector(".wt1-rec");
+  if (anchor && anchor.parentNode === ov) ov.insertBefore(panel, anchor.nextSibling);
+  else if (anchor) anchor.after(panel);
+  else ov.appendChild(panel);
+  document.getElementById("eye1-eye-screen").addEventListener("click", () => eye1SetEye("screen"));
+  document.getElementById("eye1-eye-room").addEventListener("click", () => eye1SetEye("room"));
+  document.getElementById("eye1-snap").addEventListener("click", eye1Snapshot);
+  document.getElementById("eye1-listen").addEventListener("click", eye1ListenTap);
+  const talk = document.getElementById("eye1-talk");
+  talk.addEventListener("pointerdown", eye1TalkDown);
+  talk.addEventListener("pointerup", eye1TalkUp);
+  talk.addEventListener("pointercancel", eye1TalkUp);
+  talk.addEventListener("pointerleave", eye1TalkUp);
+  talk.addEventListener("contextmenu", (e) => e.preventDefault());
+  document.getElementById("eye1-rec").addEventListener("click", eye1RecTap);
+  eye1CapsStart();
+  eye1PaintRoomChrome();
+}
+
+function eye1PaintRoomChrome() {
+  const panel = document.getElementById("eye1-panel");
+  if (!panel) return;
+  const room = eye1State.eye === "room";
+  const bs = document.getElementById("eye1-eye-screen");
+  const br = document.getElementById("eye1-eye-room");
+  if (bs) bs.classList.toggle("on", !room);
+  if (br) br.classList.toggle("on", room);
+  const ui = document.getElementById("eye1-roomui");
+  if (ui) ui.classList.toggle("hidden", !room);
+  if (!room) return;
+  /* the unavailable card + the LIVE badge are opposites */
+  const cs = eye1CamState();
+  const badge = document.getElementById("eye1-cambadge");
+  if (cs === "old") {
+    eye1ShowCard(t("eye1_need_agent"));
+    if (badge) badge.classList.add("hidden");
+  } else if (cs === "none") {
+    eye1ShowCard(t("eye1_no_tool"));
+    if (badge) badge.classList.add("hidden");
+  } else if (cs === "ok") {
+    const flowing = eye1FramesFlowing();
+    const roomFor = eye1State.roomSince ? Date.now() - eye1State.roomSince : 0;
+    /* caps may land after the tap — start the receiver then */
+    if (!eye1State.rx && roomFor > 800) eye1RxStart();
+    if (flowing) {
+      eye1ShowCard(null);
+      if (badge) { badge.classList.remove("hidden"); badge.textContent = t("eye1_cam_live"); }
+    } else {
+      if (badge) badge.classList.add("hidden");
+      if (roomFor > 6000) eye1ShowCard(t("eye1_stalled"));
+    }
+  }
+  /* listen button label + talk availability */
+  const lb = document.getElementById("eye1-listen");
+  if (lb) lb.textContent = t("eye1_sound") + ": " + (eye1State.listen ? "ON" : "OFF");
+  const tk = eye1TalkState();
+  if (!tk.ok && tk.reason) eye1TalkLine(tk.reason);
+  if (eye1State.clipsDirty) {
+    eye1PaintClips();
+    eye1State.clipsDirty = false;
+  }
+}
+
+/* ---------------- snapshot ---------------- */
+async function eye1Snapshot() {
+  let blob = eye1State.lastBlob;
+  if (!blob) {
+    const cv = document.getElementById("wt1-canvas");
+    if (cv) blob = await new Promise((res) => { try { cv.toBlob(res, "image/jpeg", 0.85); } catch { res(null); } });
+  }
+  if (!blob) { eye1Line(t("eye1_nopic")); return; }
+  const dataUrl = await new Promise((res) => {
+    const fr = new FileReader();
+    fr.onload = () => res(fr.result);
+    fr.onerror = () => res(null);
+    fr.readAsDataURL(blob);
+  });
+  if (!dataUrl) { eye1Line(t("eye1_nopic")); return; }
+  const lang = (function () { try { return localStorage.getItem("ad_lang") || "en"; } catch { return "en"; } })();
+  const loc = { en: "en-US", es: "es-ES", pt: "pt-BR" }[lang] || "en-US";
+  const stamp = new Date().toLocaleString(loc, { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  saveLibraryItem({
+    kind: "image",
+    id: hashId("eye1|" + Date.now()),
+    title: "Room Camera — " + stamp,
+    prompt: "Room Camera snapshot — EZBot Watch (eye1_)",
+    thumb: dataUrl,
+    route: "watch",
+    ts: Date.now(),
+  });
+  eye1Line(t("eye1_saved"));
+}
+
+/* ---------------- voice phrases (tap-equivalent) ---------------- */
+const EYE1_PHRASES_ROOM = [
+  "show me the room", "show the room", "show me the camera", "show the camera",
+  "muestrame el cuarto", "muestra el cuarto", "muestrame la camara",
+  "mostra o quarto", "mostra a camera", "mostre o quarto",
+];
+const EYE1_PHRASES_SCREEN = [
+  "show me the screen", "show the screen",
+  "muestrame la pantalla", "muestra la pantalla",
+  "mostra a tela", "mostre a tela",
+];
+function eye1MatchEye(text) {
+  const norm = (typeof lf4Norm === "function") ? lf4Norm(text) : String(text || "").toLowerCase().trim();
+  if (!norm) return null;
+  if (EYE1_PHRASES_ROOM.includes(norm)) return "room";
+  if (EYE1_PHRASES_SCREEN.includes(norm)) return "screen";
+  return null;
+}
+window.__eye1Match = eye1MatchEye;
+
+/* ---------------- Room Talk (WebRTC) ---------------- */
+function eye1Post(path, obj) {
+  return fetch(eye1Url(path), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(obj || {}),
+  }).then((r) => r.json().catch(() => ({}))).catch(() => ({}));
+}
+/* iOS LAW: this runs SYNCHRONOUSLY inside a tap/hold handler —
+   the AudioContext is created/resumed and the mic requested with
+   no await in between, or WebKit silently kills the stream. */
+function eye1GestureAudio() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) {
+      if (!eye1State.actx) eye1State.actx = new AC();
+      if (eye1State.actx.state === "suspended") eye1State.actx.resume();
+    }
+  } catch { /* audio context is a helper, not a gate */ }
+  let gum = null;
+  try { gum = navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch { gum = null; }
+  return gum;
+}
+async function eye1EnsurePc(gumPromise) {
+  if (eye1State.pc) return eye1State.pc;
+  if (typeof RTCPeerConnection === "undefined") return null;
+  const pc = new RTCPeerConnection();
+  eye1State.pc = pc;
+  pc.ontrack = (ev) => {
+    const a = document.getElementById("eye1-audio");
+    if (a && ev.streams && ev.streams[0]) {
+      a.srcObject = ev.streams[0];
+      const pr = a.play();
+      if (pr) pr.catch(() => { /* a later tap replays it */ });
+    }
+  };
+  let stream = null;
+  if (gumPromise) { try { stream = await gumPromise; } catch { stream = null; } }
+  if (stream) {
+    eye1State.micStream = stream;
+    const track = stream.getAudioTracks()[0];
+    if (track) {
+      track.enabled = false;   /* the gate: sound flows only while held */
+      eye1State.micTrack = track;
+      pc.addTrack(track, stream);
+    }
+  } else {
+    try { pc.addTransceiver("audio", { direction: "recvonly" }); } catch { /* listen can still fail honestly below */ }
+  }
+  try {
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    await new Promise((res) => {
+      if (pc.iceGatheringState === "complete") return res();
+      const to = setTimeout(res, 1500);
+      pc.onicegatheringstatechange = () => {
+        if (pc.iceGatheringState === "complete") { clearTimeout(to); res(); }
+      };
+    });
+    const ans = await eye1Post("/rtc/offer", pc.localDescription);
+    if (!ans || !ans.sdp) throw new Error((ans && ans.error) || "no answer");
+    await pc.setRemoteDescription(ans);
+    eye1State.pcReady = true;
+  } catch (e) {
+    eye1TalkLine(t("eye1_talk_fail"));
+    try { pc.close(); } catch { /* already dead */ }
+    if (eye1State.pc === pc) eye1State.pc = null;
+    eye1State.pcReady = false;
+    return null;
+  }
+  return pc;
+}
+async function eye1ListenTap() {
+  const tk = eye1TalkState();
+  if (!eye1State.listen && !tk.ok) { if (tk.reason) eye1TalkLine(tk.reason); return; }
+  if (eye1State.listen) {
+    eye1State.listen = false;
+    eye1Post("/rtc/listen", { on: false });
+    eye1PaintRoomChrome();
+    return;
+  }
+  /* turning ON — the tap IS the gesture: mic + context NOW */
+  const gum = eye1GestureAudio();
+  const pc = await eye1EnsurePc(gum);
+  if (!pc) { eye1TalkLine(t("eye1_talk_fail")); return; }
+  const r = await eye1Post("/rtc/listen", { on: true });
+  if (r && r.error) { eye1TalkLine(r.error); return; }
+  eye1State.listen = true;
+  eye1TalkLine("");
+  eye1PaintRoomChrome();
+}
+function eye1TalkDown(ev) {
+  if (ev) ev.preventDefault();
+  if (eye1State.talking || !eye1Live()) return;
+  eye1State.talking = true;
+  const btn = document.getElementById("eye1-talk");
+  if (btn) { btn.classList.add("holding"); btn.textContent = t("eye1_talking"); }
+  eye1TalkLine(t("eye1_duck"));
+  /* iOS law: mic + AudioContext synchronously inside the hold */
+  const gum = eye1State.micStream ? null : eye1GestureAudio();
+  (async () => {
+    const pc = await eye1EnsurePc(gum);
+    if (!pc) return;
+    if (eye1State.micTrack) {
+      eye1State.micTrack.enabled = true;
+      eye1Post("/rtc/hold", { on: true });
+    } else {
+      eye1TalkLine(t("eye1_mic_fail"));
+    }
+  })();
+}
+function eye1TalkUp() {
+  if (!eye1State.talking) return;
+  eye1State.talking = false;
+  const btn = document.getElementById("eye1-talk");
+  if (btn) { btn.classList.remove("holding"); btn.textContent = t("eye1_hold"); }
+  if (eye1State.micTrack) eye1State.micTrack.enabled = false;
+  eye1Post("/rtc/hold", { on: false });
+  if (!eye1State.listen) eye1TalkLine("");
+  else eye1TalkLine("");
+}
+function eye1PcClose() {
+  if (eye1State.pc) {
+    eye1Post("/rtc/close", {});
+    try { eye1State.pc.close(); } catch { /* already dead */ }
+    eye1State.pc = null;
+    eye1State.pcReady = false;
+  }
+  if (eye1State.micStream) {
+    eye1State.micStream.getTracks().forEach((tr) => { try { tr.stop(); } catch { /* done */ } });
+    eye1State.micStream = null;
+    eye1State.micTrack = null;
+  }
+  eye1State.listen = false;
+  eye1State.talking = false;
+}
+
+/* ---------------- comfort clips ---------------- */
+async function eye1RefreshClips() {
+  if (!eye1Base() || !eye1Tok()) return;
+  try {
+    const res = await fetch(eye1Url("/clips.json") + "&t=" + Date.now(), { cache: "no-store" });
+    if (!res.ok) return;
+    const data = await res.json();
+    eye1State.clips = (data && data.clips) || [];
+  } catch { eye1State.clips = eye1State.clips || []; }
+  eye1State.clipsDirty = true;
+  eye1PaintClips();
+  eye1State.clipsDirty = false;
+}
+function eye1PaintClips() {
+  const mount = document.getElementById("eye1-cliplist");
+  if (!mount) return;
+  const clips = eye1State.clips;
+  if (!clips) { mount.innerHTML = ""; return; }
+  if (!clips.length) {
+    mount.innerHTML = `<p class="hint">${esc(t("eye1_noclips"))}</p>`;
+    return;
+  }
+  mount.innerHTML = clips.map((c) => `
+    <div class="eye1-cliprow">
+      <span class="eye1-clipname">${esc(c.name)}${c.duration_s ? ` <span class="meta">${esc(String(c.duration_s))}s</span>` : ""}</span>
+      <button type="button" class="btn btn-gold small" data-eye1-play="${esc(c.name)}">${esc(t("eye1_play"))}</button>
+      <button type="button" class="btn btn-ghost small" data-eye1-del="${esc(c.name)}">${esc(t("eye1_del"))}</button>
+    </div>`).join("");
+  mount.querySelectorAll("[data-eye1-play]").forEach((b) =>
+    b.addEventListener("click", () => eye1ClipPlay(b.getAttribute("data-eye1-play"))));
+  mount.querySelectorAll("[data-eye1-del]").forEach((b) =>
+    b.addEventListener("click", () => eye1ClipDelete(b.getAttribute("data-eye1-del"))));
+}
+async function eye1ClipPlay(name) {
+  const r = await eye1Post("/clips/" + encodeURIComponent(name) + "/play", {});
+  if (r && r.error) eye1ClipLine(r.error);
+}
+async function eye1ClipDelete(name) {
+  const r = await eye1Post("/clips/" + encodeURIComponent(name) + "/delete", {});
+  if (r && r.error) { eye1ClipLine(r.error); return; }
+  eye1RefreshClips();
+}
+function eye1RecTap() {
+  if (eye1State.rec) { eye1RecStop(); return; }
+  const clips = eye1State.clips || [];
+  if (clips.length >= 4) { eye1ClipLine(t("eye1_slots")); return; }
+  if (typeof MediaRecorder === "undefined") { eye1ClipLine(t("eye1_norec")); return; }
+  /* iOS law again: the mic request fires inside this tap */
+  let gum = null;
+  try { gum = navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch { gum = null; }
+  if (!gum) { eye1ClipLine(t("eye1_mic_fail")); return; }
+  gum.then((stream) => {
+    const mr = new MediaRecorder(stream);
+    const chunks = [];
+    mr.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+    mr.onstop = () => {
+      stream.getTracks().forEach((tr) => { try { tr.stop(); } catch { /* done */ } });
+      const type = mr.mimeType || "audio/mp4";
+      const blob = new Blob(chunks, { type });
+      eye1RecUpload(blob, type);
+    };
+    eye1State.rec = { mr, startedAt: Date.now(), timer: null };
+    mr.start(250);
+    const btn = document.getElementById("eye1-rec");
+    if (btn) btn.textContent = t("eye1_stoprec");
+    eye1ClipLine(t("eye1_recording"));
+    eye1State.rec.timer = setTimeout(eye1RecStop, 30000);  /* the ~30 s cap */
+  }).catch(() => eye1ClipLine(t("eye1_mic_fail")));
+}
+function eye1RecStop() {
+  const rec = eye1State.rec;
+  if (!rec) return;
+  eye1State.rec = null;
+  if (rec.timer) clearTimeout(rec.timer);
+  const btn = document.getElementById("eye1-rec");
+  if (btn) btn.textContent = t("eye1_record");
+  try { rec.mr.stop(); } catch { /* onstop may not fire — the line below covers it */ }
+}
+async function eye1RecUpload(blob, type) {
+  const ext = /webm/.test(type) ? ".webm" : /ogg/.test(type) ? ".ogg" : ".m4a";
+  const used = (eye1State.clips || []).map((c) => c.name);
+  let n = 1;
+  while (used.includes("Comfort " + n + ext)) n += 1;
+  const name = "Comfort " + n + ext;
+  eye1ClipLine(t("eye1_uploading"));
+  try {
+    const res = await fetch(eye1Url("/clips/" + encodeURIComponent(name)), {
+      method: "POST",
+      headers: { "Content-Type": type },
+      body: blob,
+    });
+    const r = await res.json().catch(() => ({}));
+    if (!res.ok || (r && r.error)) throw new Error((r && r.error) || "upload failed");
+    eye1ClipLine(t("eye1_clip_saved"));
+    eye1RefreshClips();
+  } catch (e) {
+    eye1ClipLine(String(e && e.message || e));
+  }
+}
+
+/* ---------------- teardown: leaving Watch kills every lane ------- */
+function eye1Teardown() {
+  eye1RxStop();
+  eye1CapsStop();
+  eye1PcClose();
+  if (eye1State.rec) {
+    if (eye1State.rec.timer) clearTimeout(eye1State.rec.timer);
+    try { eye1State.rec.mr.stop(); } catch { /* done */ }
+    eye1State.rec = null;
+  }
+  eye1State.eye = "screen";
+  eye1State.roomSince = 0;
+  eye1State.clipsDirty = true;
+  eye1State.caps = null;
+  eye1State.lastBlob = null;
+  eye1State.lastSeq = -1;
+  eye1State.seqAt = 0;
+}
+
+/* ---------------- wraps (house pattern) ---------------- */
+const _eye1RenderWatch = wt1RenderWatch;
+wt1RenderWatch = function () {
+  _eye1RenderWatch();
+  try { eye1Mount(); } catch { /* the watch stands on its own */ }
+};
+const _eye1StopWatch = wt1StopWatch;
+wt1StopWatch = function (byUser) {
+  try { eye1Teardown(); } catch { /* stop stands */ }
+  _eye1StopWatch(byUser);
+};
+window.wt1StopWatch = wt1StopWatch;
+const _eye1EndWatch = wt1EndWatch;
+wt1EndWatch = function (reason) {
+  try { eye1Teardown(); } catch { /* end stands */ }
+  _eye1EndWatch(reason);
+};
+window.wt1EndWatch = wt1EndWatch;
+const _eye1CloseWatch = wt1CloseWatch;
+wt1CloseWatch = function () {
+  try { eye1Teardown(); } catch { /* close stands */ }
+  _eye1CloseWatch();
+};
+window.wt1CloseWatch = wt1CloseWatch;
+
+/* voice + typed phrases in the Watch command bar flip the eye
+   BEFORE the Mac plan parser ever sees them (Class-1, view-only) */
+const _eye1Act1OnText = act1OnText;
+act1OnText = function (text, opts, userOnText) {
+  if (eye1Live()) {
+    const eye = eye1MatchEye(text);
+    if (eye) {
+      if (userOnText) { try { userOnText(text); } catch { /* the bar's own sync */ } }
+      eye1SetEye(eye);
+      try { ezSpeak(t(eye === "room" ? "eye1_room_on" : "eye1_screen_on")); } catch { /* voice is a bonus */ }
+      return;
+    }
+  }
+  return _eye1Act1OnText(text, opts, userOnText);
+};
+const _eye1Wt4RenderPlan = wt4RenderPlan;
+wt4RenderPlan = function () {
+  if (eye1Live()) {
+    const inp = document.getElementById("wt4-input");
+    const eye = inp ? eye1MatchEye(inp.value) : null;
+    if (eye) {
+      eye1SetEye(eye);
+      const mount = document.getElementById("wt4-plan");
+      if (mount) mount.innerHTML = "";
+      const line = document.getElementById("wt4-line");
+      if (line) line.textContent = t(eye === "room" ? "eye1_room_on" : "eye1_screen_on");
+      wt1PlanNow = null;
+      return;
+    }
+  }
+  return _eye1Wt4RenderPlan();
+};
+window.wt4RenderPlan = wt4RenderPlan;
