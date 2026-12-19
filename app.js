@@ -50648,3 +50648,1131 @@ wt4RenderPlan = function () {
   return _eye1Wt4RenderPlan();
 };
 window.wt4RenderPlan = wt4RenderPlan;
+
+/* =====================================================================
+   rod6_ — VOICE COMMAND BULLETPROOFING + VOICE/LANGUAGE LOCK + LAG
+   CUTS, on Big Rod. TEST COPY ONLY, on top of the vc2 head (rb1_ +
+   sec1_ gate-through + vc1_ ear + vc2_ Rod voice pick + rod5m_ ONE
+   ROD). $0. Rodrigo's live verdicts on ?v=rod5m, 2026-12-18 19:24
+   EST, his iPhone: (1) "Too much lag." (2) "Still talking a woman's
+   voice and then they change to Spanish — two different person
+   talking." (3) "The voice command is not working — I can open the
+   screen but I cannot do voice command on my phone." This layer
+   fixes all three AT THE BIG ROD SURFACE ONLY. The ear internals
+   (vc1_), the brain (cr2_/ez-talk) and the voice lanes' engines
+   (vc2_/hf1_/tt1_) are NOT rewritten — rod6_ wraps, pins and
+   supervises them from outside, the house pattern.
+
+   DIAGNOSIS (source-proven in the vc2 head):
+   · MIC DEATH — vc1_'s ezEarTake DOES classify every take outcome
+     (onState: "denied" / "silence" / "norec" / "nowords" / "busy" /
+     "working"), but rod5_'s onState handler only stores the string
+     and never shows it: a DENIED mic and a NO-MIC window both
+     surface as the same wrong card ("My ear is being fixed") after
+     two wordless takes, with no fix steps. Worse, two silent-death
+     traps: (a) a take whose record chain never arms (getUserMedia
+     hanging in an in-app webview — the promise neither resolves nor
+     rejects) never finishes inside vc1_ (its poll only finishes an
+     ARMED take), so vc1State.take stays non-null forever and every
+     later take returns "busy" — Rod says "My ear is busy" forever;
+     (b) rod5_'s own dead-take net for a vc1 take is 65 s and only
+     fires while the ear reports NOT busy, so a hung take shows
+     "Listening…" for over a minute while taps do nothing (rod5Tap's
+     stop branch only matches rod5's OWN record takes — a vc1 record
+     take rides the chain with input:null, so the tap can't stop it
+     either). And the session auto-starts from a MutationObserver,
+     not from his tap, so the first getUserMedia may run with no
+     fresh gesture behind it. FIX 1 below: reason cards that name
+     the blocker + the one fix, a take watchdog that names a stuck
+     ear and offers the cure, a gesture-anchored mic probe on the
+     card's own button, tap-to-stop for vc1 record takes, and a
+     session that survives the lf6_ self-update reload (restore).
+   · TWO VOICES / SPANISH — ezSpeak is a CHAIN of per-sentence
+     deciders: vc2_ (Rod clone) races a 1,200 ms deadline during
+     talk (window.__cr2TtsRaceMs) and falls back PER SENTENCE to
+     hf1_ (HFC — a woman's voice, EN-only), whose own failure falls
+     to tt1_ (ElevenLabs), whose 60 s backoff (elTtsDownUntil) makes
+     the NEXT sentence take a different lane again. One conversation,
+     three people, chosen sentence by sentence by timers. Language:
+     the device voice keys its utterance language off the global
+     LANG at call time, and theater22's ezFollowSpeechLang REASSIGNS
+     LANG from any transcript it scores (and persists ad_ez_lang,
+     which ezEarLang then feeds the recognizer) — a Spanish-scored
+     sentence flips the whole app, the ear and the brain's lang
+     mid-conversation. (The brain's own Spanish default was fixed
+     server-side by the build chat 19:38 EST; this lock is the
+     second, client-side lock.) FIX 2 below: for the length of a
+     Big Rod session, ONE lane + ONE language, resolved once,
+     fallbacks only to the same-language device voice, transcripts
+     can never move the language, and the lane is painted on Rod
+     ("Rod · your voice · EN") so he can SEE whose voice it is.
+     The lock speaks through the lanes' ENGINES directly
+     (hf1Session.predict, callFn(VC2_FN), callFn(EL_TTS_FN)) because
+     the legs' own speak functions (hf1SpeakLine / vc2SpeakLine /
+     the tt1_ wrap) all carry built-in fallbacks INTO the chain —
+     calling them could not keep the lock. Their engines, counters
+     (vc2FreeDecrement) and shelf lines (vc2SetLine / hf1SetLine)
+     are used exactly as the legs use them.
+   · LAG — the pipeline's serial waits were: the 1,200 ms TTS race
+     deadline paid PER SENTENCE whenever a server lane was slow
+     (then the chain's SECOND race below it), vc2_'s 15 s safety
+     outside talk, HFC's 63 MB cold start paid on the first line
+     (rod5_ warms her at session start; the t32a speech primer
+     died with the little Rod — its pointerdown lived on #ez-fab),
+     and hung takes (above). cr2_ already streams sentence-by-
+     sentence (cr2CutSentences → cr2Pump) — rod6_ keeps that,
+     removes the races from session speech entirely (direct lane
+     call, one deadline, same-language device fallback), pre-warms
+     voice + voices list + speech primer when Big Rod OPENS (not
+     at first answer), and instruments the whole turn
+     (take → transcript → brain calls → first token → first sound)
+     on window.__rod6.diag + a small diag line under Rod's caption.
+     The ez-talk speculation double-call did NOT reproduce on the
+     shipped tree (build chat, 19:38 EST — closed); the counter
+     below simply proves one call per question in the harness.
+   ===================================================================== */
+const I18N_ROD6 = {
+  en: {
+    rod6_tap: "Tap Rod to talk",
+    rod6_listening: "Listening…",
+    rod6_thinking: "Thinking…",
+    rod6_speaking: "Speaking…",
+    rod6_busy: "My ear is busy — retrying…",
+    rod6_lane_rod: "Rod · your voice",
+    rod6_lane_hfc: "Rod · HFC",
+    rod6_lane_el: "Rod · ElevenLabs",
+    rod6_lane_device: "Rod · device voice",
+    rod6_denied_t: "The microphone is blocked",
+    rod6_denied_d: "Rod can't hear you until this browser can use the mic. On your iPhone: open Settings, find this browser (or this app), tap Microphone and turn it ON. Then tap Try again.",
+    rod6_noear_t: "This window has no microphone",
+    rod6_noear_d: "This browser window can't record sound, so Rod can't hear you here. Open EZBot in Safari and he will hear you — or type to him instead.",
+    rod6_stuck_t: "My ear got stuck",
+    rod6_stuck_d: "The ear froze and can't let go of the microphone. Restarting Rod fixes it — everything you saved stays saved.",
+    rod6_busy_t: "My ear is stuck busy",
+    rod6_busy_d: "Another part of the app is holding the microphone and won't let go. Try again — or restart Rod to clear it.",
+    rod6_silence_t: "I couldn't hear you",
+    rod6_silence_d: "No words reached me. Keep the phone close, speak clearly, and tap Try again.",
+    rod6_btn_retry: "Try again",
+    rod6_btn_type: "Type instead",
+    rod6_btn_restart: "Restart Rod",
+    rod6_copied: "Copied",
+    rod6_nocap_t: "The mic opened but caught nothing",
+    rod6_nocap_d: "Safari let Rod listen, but the recorder came back with no sound at all — zero pieces of audio. That is the recorder seam, not your voice and not the mic permission. Close any other app using the mic, then tap Try again. The small line under this card names the seam — send it to EBai if it repeats.",
+    rod6_laneerr_t: "The hearing lane hit an error",
+    rod6_laneerr_d: "Rod's ear started, then the lane failed before your words came back. Tap Try again. If it repeats, send EBai the small line under this card — it names the exact lane and error.",
+    rod6_heard_noanswer: "I heard you: “{x}”. The mic works — but nothing answered on the command side. Say it again, or type it instead.",
+    rod6_back: "I'm back — tap me to talk.",
+  },
+  es: {
+    rod6_tap: "Toca a Rod para hablar",
+    rod6_listening: "Escuchando…",
+    rod6_thinking: "Pensando…",
+    rod6_speaking: "Hablando…",
+    rod6_busy: "Mi oído está ocupado — reintentando…",
+    rod6_lane_rod: "Rod · tu voz",
+    rod6_lane_hfc: "Rod · HFC",
+    rod6_lane_el: "Rod · ElevenLabs",
+    rod6_lane_device: "Rod · voz del teléfono",
+    rod6_denied_t: "El micrófono está bloqueado",
+    rod6_denied_d: "Rod no puede escucharte hasta que este navegador pueda usar el micrófono. En tu iPhone: abre Ajustes, busca este navegador (o esta app), toca Micrófono y actívalo. Luego toca Reintentar.",
+    rod6_noear_t: "Esta ventana no tiene micrófono",
+    rod6_noear_d: "Esta ventana del navegador no puede grabar sonido, así que Rod no puede escucharte aquí. Abre EZBot en Safari y te escuchará — o escríbele.",
+    rod6_stuck_t: "Mi oído se quedó pegado",
+    rod6_stuck_d: "El oído se congeló y no suelta el micrófono. Reiniciar a Rod lo arregla — todo lo guardado se queda guardado.",
+    rod6_busy_t: "Mi oído está ocupado y pegado",
+    rod6_busy_d: "Otra parte de la app tiene el micrófono y no lo suelta. Reintenta — o reinicia a Rod para liberarlo.",
+    rod6_silence_t: "No pude escucharte",
+    rod6_silence_d: "No me llegó ninguna palabra. Acerca el teléfono, habla claro y toca Reintentar.",
+    rod6_btn_retry: "Reintentar",
+    rod6_btn_type: "Escribir",
+    rod6_btn_restart: "Reiniciar a Rod",
+    rod6_copied: "Copiado",
+    rod6_nocap_t: "El micrófono abrió pero no captó nada",
+    rod6_nocap_d: "Safari dejó escuchar a Rod, pero la grabadora volvió sin ningún sonido — cero piezas de audio. Es la parte de la grabadora, no tu voz ni el permiso del micrófono. Cierra cualquier otra app que use el micrófono y toca Reintentar. La línea pequeña bajo esta tarjeta nombra la parte exacta — envíasela a EBai si se repite.",
+    rod6_laneerr_t: "La vía de escucha falló",
+    rod6_laneerr_d: "El oído de Rod arrancó, pero la vía falló antes de que volvieran tus palabras. Toca Reintentar. Si se repite, envíale a EBai la línea pequeña bajo esta tarjeta — nombra la vía y el error exactos.",
+    rod6_heard_noanswer: "Te escuché: «{x}». El micrófono funciona — pero el lado de comandos no respondió. Dilo otra vez, o escríbelo.",
+    rod6_back: "Volví — tócame para hablar.",
+  },
+  pt: {
+    rod6_tap: "Toque no Rod para falar",
+    rod6_listening: "Ouvindo…",
+    rod6_thinking: "Pensando…",
+    rod6_speaking: "Falando…",
+    rod6_busy: "Meu ouvido está ocupado — tentando de novo…",
+    rod6_lane_rod: "Rod · sua voz",
+    rod6_lane_hfc: "Rod · HFC",
+    rod6_lane_el: "Rod · ElevenLabs",
+    rod6_lane_device: "Rod · voz do telefone",
+    rod6_denied_t: "O microfone está bloqueado",
+    rod6_denied_d: "O Rod não consegue te ouvir até este navegador poder usar o microfone. No seu iPhone: abra Ajustes, ache este navegador (ou este app), toque em Microfone e ative. Depois toque em Tentar de novo.",
+    rod6_noear_t: "Esta janela não tem microfone",
+    rod6_noear_d: "Esta janela do navegador não consegue gravar som, então o Rod não te ouve aqui. Abra o EZBot no Safari que ele te ouve — ou digite para ele.",
+    rod6_stuck_t: "Meu ouvido travou",
+    rod6_stuck_d: "O ouvido congelou e não solta o microfone. Reiniciar o Rod resolve — tudo que você salvou continua salvo.",
+    rod6_busy_t: "Meu ouvido está ocupado e travado",
+    rod6_busy_d: "Outra parte do app está segurando o microfone e não solta. Tente de novo — ou reinicie o Rod para liberar.",
+    rod6_silence_t: "Não consegui te ouvir",
+    rod6_silence_d: "Nenhuma palavra chegou. Chegue o telefone perto, fale claro e toque em Tentar de novo.",
+    rod6_btn_retry: "Tentar de novo",
+    rod6_btn_type: "Digitar",
+    rod6_btn_restart: "Reiniciar o Rod",
+    rod6_copied: "Copiado",
+    rod6_nocap_t: "O microfone abriu mas não captou nada",
+    rod6_nocap_d: "O Safari deixou o Rod ouvir, mas o gravador voltou sem som nenhum — zero pedaços de áudio. É a parte do gravador, não sua voz nem a permissão do microfone. Feche qualquer outro app usando o microfone e toque em Tentar de novo. A linha pequena sob este cartão nomeia a parte exata — envie ao EBai se repetir.",
+    rod6_laneerr_t: "A via de escuta falhou",
+    rod6_laneerr_d: "O ouvido do Rod começou, mas a via falhou antes das suas palavras voltarem. Toque em Tentar de novo. Se repetir, envie ao EBai a linha pequena sob este cartão — ela nomeia a via e o erro exatos.",
+    rod6_heard_noanswer: "Eu te ouvi: “{x}”. O microfone funciona — mas o lado de comandos não respondeu. Fale de novo, ou digite.",
+    rod6_back: "Voltei — toque em mim para falar.",
+  },
+};
+for (const L of Object.keys(I18N_ROD6)) { if (I18N[L]) Object.assign(I18N[L], I18N_ROD6[L]); }
+
+const rod6Cfg = {
+  watchdogMs: 12000,     /* a bigrod take older than this with no finish is suspect */
+  stuckMs: 18000,        /* …and this old, with the ear idle or cancel-proof, is stuck */
+  busyCardMs: 12000,     /* continuous busy returns longer than this earn the busy card */
+  rodDeadlineMs: 6000,   /* the clone lane's one deadline under the lock */
+  elDeadlineMs: 6000,    /* the ElevenLabs lane's one deadline under the lock */
+  hfcDeadlineMs: 9000,   /* HFC predict + play deadline under the lock */
+  warmWaitMs: 2500,      /* first line may wait this long for HFC to finish warming */
+};
+const rod6State = {
+  sessionSeen: false,    /* rod5State.session as last observed by the supervisor */
+  lang: "en",            /* PINNED session language (app switch only) */
+  langCode: "en-US",
+  lane: null,            /* PINNED session lane: rod | hfc | el | device */
+  laneResolved: false,
+  laneWaiters: [],       /* first-line callbacks held while the lane resolves */
+  line: null,            /* the in-flight locked line { settle, cancel } */
+  takeRec: null,         /* the live bigrod take record (watchdog) */
+  busySince: 0,          /* first consecutive busy return */
+  busyRetries: 0,
+  retryTimer: 0,
+  silenceTakes: 0,       /* consecutive wordless takes with a silence-class reason */
+  cardKind: null,
+  idleSince: 0,          /* the loop-kick's idle-continuity stamp */
+  lastKickAt: 0,
+  permState: "",         /* Permissions API microphone state, when the browser offers it */
+  probed: false,
+  turn: null,            /* the live turn's timing record */
+  pending: null,         /* talk-call bucket for the take in flight (spec carry) */
+  turns: [],             /* closed turns, capped */
+  spokeLog: [],          /* every locked line: { text, lane, by, at } — the lock's proof */
+  lastGestureAt: 0,
+  primed: false,
+  prewarmCount: 0,
+  restored: false,
+};
+window.__rod6 = { state: rod6State, cfg: rod6Cfg, restartHook: null };
+function rod6LangCode(l) { return l === "es" ? "es-US" : l === "pt" ? "pt-BR" : "en-US"; }
+function rod6AppLang() { const l = (typeof LANG === "string" ? LANG : "en").toLowerCase().slice(0, 2); return ["es", "pt"].includes(l) ? l : "en"; }
+
+/* ----- DOM: chip (state), lane line, diag line, reason card -------- */
+let rod6Els = null;
+function rod6Build() {
+  if (rod6Els) return rod6Els;
+  const els5 = (typeof rod5Build === "function") ? rod5Build() : null;
+  const big = els5 ? els5.big : rod1El();
+  if (!big) return null;
+  const chip = document.createElement("div");
+  chip.id = "rod6-chip"; chip.className = "rod6-chip hidden";
+  chip.innerHTML = '<span class="rod6-dot" aria-hidden="true"></span><span id="rod6-chip-text"></span>';
+  const lane = document.createElement("div");
+  lane.id = "rod6-lane"; lane.className = "rod6-lane hidden";
+  const diag = document.createElement("div");
+  diag.id = "rod6-diag"; diag.className = "rod6-diag hidden";
+  const card = document.createElement("div");
+  card.id = "rod6-card"; card.className = "rod6-card hidden";
+  card.innerHTML = '<h4 id="rod6-card-title"></h4><p id="rod6-card-text"></p><div class="rod6-card-btns"></div><div id="rod6-card-diag" class="rod6-card-diag"></div>';
+  const x = document.getElementById("rod1-big-x");
+  for (const el of [chip, lane, diag, card]) { if (x) big.insertBefore(el, x); else big.appendChild(el); }
+  rod6Els = {
+    big, chip, chipText: chip.querySelector("#rod6-chip-text"), lane, diag, card,
+    cardTitle: card.querySelector("#rod6-card-title"), cardText: card.querySelector("#rod6-card-text"),
+    cardBtns: card.querySelector(".rod6-card-btns"),
+    cardDiag: card.querySelector("#rod6-card-diag"),
+  };
+  /* the diagnostics line is tap-to-copy: he screenshots it or
+     sends it, and the next voice failure names its own seam */
+  if (rod6Els.cardDiag) {
+    rod6Els.cardDiag.addEventListener("pointerdown", (e) => {
+      e.stopPropagation();
+      const line = rod6DiagLine();
+      const flash = () => { rod6Els.cardDiag.textContent = "✓ " + t("rod6_copied"); setTimeout(() => { if (rod6State.cardKind) rod6Els.cardDiag.textContent = rod6DiagLine(); }, 1200); };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(line).then(flash, flash);
+        else {
+          const ta = document.createElement("textarea");
+          ta.value = line; document.body.appendChild(ta); ta.select();
+          try { document.execCommand("copy"); } catch { /* the screenshot still works */ }
+          ta.remove(); flash();
+        }
+      } catch { /* the line stays readable either way */ }
+    }, true);
+  }
+  return rod6Els;
+}
+/* ----- the diagnostics line (LIVE FAILURE DATA, 2026-12-18 20:48
+   EST: on the mv2 head the queue commands worked and the voice
+   died phone-side at the take, arriving as "it doesn't work") ----
+   One line, built from vc1_'s own state readout plus this layer's
+   take record: the lane tried, whether SR stands or is dead, the
+   record ear's mode, vc1_'s last take state, the classified
+   reason, and the mic permission when the browser will say. It
+   rides the blocker card (screenshot-able, tap-to-copy) and is
+   readable any time as window.__rod6.diagLine(). */
+function rod6DiagLine() {
+  let lane = "—", sr = "?", misses = 0, rec = "?", state = "—", err = "—";
+  let seam = "";
+  try {
+    const st = window.__vc1 && window.__vc1.state;
+    const tk = rod6State.takeRec;
+    if (tk && tk.lane) lane = tk.lane;
+    else if (st && st.take && st.take.lane) lane = st.take.lane;
+    if (st) { sr = st.srDead ? "dead" : "ok"; misses = st.srMisses || 0; }
+    rec = (typeof ear1State !== "undefined" && ear1State) ? ear1State.mode : "?";
+    state = (typeof rod5State !== "undefined" && rod5State.vc1State) || "—";
+    if (tk && tk.reason) err = tk.reason;
+    if (tk) {
+      const perm = tk.reason === "denied" ? "denied" : (rod6State.permState || "?");
+      const up = (tk.sawWorking || tk.states.some(s => s[0] === "working")) ? "sent" : "—";
+      seam = " · seam take=" + (tk.started === false ? "busy" : "ok")
+        + " perm=" + perm
+        + " rec=" + (tk.sawRecording ? "on" : "off")
+        + " chunks=" + tk.chunksMax
+        + " mime=" + (tk.mime ? tk.mime.split(";")[0].replace("audio/", "") : "—")
+        + " cr1=" + (tk.cr1Lane || "—") + "/" + (tk.cr1Open ? "open" : "shut") + (tk.gotFinal ? " fin=y" : "")
+        + " up=" + up
+        + " end=" + (tk.reason || (tk.text ? "heard" : "—"));
+    }
+  } catch { /* the line is a bonus */ }
+  return "ear: lane=" + lane + " sr=" + sr + " misses=" + misses + " rec=" + rec
+    + " state=" + state + " err=" + err + " mic=" + (rod6State.permState || "?")
+    + seam
+    + " · rod6 " + (rod6State.cardKind || "ok");
+}
+window.__rod6.diagLine = rod6DiagLine;
+/* card buttons: capture-phase pointerdown (the rod4_ law for
+   buttons inside #rod1-big) + a deduped click backstop */
+function rod6CardBtn(label, fn, primary) {
+  const b = document.createElement("button");
+  b.type = "button"; b.textContent = label; if (primary) b.className = "rod6-primary";
+  let last = 0;
+  const go = () => { const n = performance.now(); if (n - last < 900) return; last = n; fn(); };
+  b.addEventListener("pointerdown", (e) => { e.stopPropagation(); go(); }, true);
+  b.addEventListener("click", (e) => { e.stopPropagation(); go(); });
+  return b;
+}
+function rod6ShowCard(kind) {
+  const els = rod6Build(); if (!els) return;
+  rod6State.cardKind = kind;
+  /* rod5's own escalation is NOT touched: his null-take counter
+     keeps counting and his card keeps its own law (rod5m 8b owns
+     that contract). The supervisor below yields the SURFACE if
+     his card ever opens over this one — two cards never stack. */
+  els.cardTitle.textContent = t("rod6_" + kind + "_t");
+  els.cardText.textContent = t("rod6_" + kind + "_d");
+  if (els.cardDiag) els.cardDiag.textContent = rod6DiagLine();
+  els.cardBtns.innerHTML = "";
+  const retry = rod6CardBtn(t("rod6_btn_retry"), () => { rod6HideCard(); rod6RetryEar(); }, kind !== "noear" && kind !== "stuck");
+  const type = rod6CardBtn(t("rod6_btn_type"), () => { rod6HideCard(); try { cmdOpenPanel(); } catch { /* the panel stands on its own */ } }, kind === "noear");
+  els.cardBtns.appendChild(retry); els.cardBtns.appendChild(type);
+  if (kind === "stuck" || kind === "busy") {
+    els.cardBtns.appendChild(rod6CardBtn(t("rod6_btn_restart"), () => { rod6DoRestart(); }, kind === "stuck"));
+  }
+  els.card.classList.remove("hidden");
+}
+function rod6HideCard() {
+  rod6State.cardKind = null;
+  if (rod6Els) rod6Els.card.classList.add("hidden");
+}
+function rod6DoRestart() {
+  if (typeof window.__rod6.restartHook === "function") { window.__rod6.restartHook(); return; }
+  try { location.reload(); } catch { /* nowhere to go */ }
+}
+
+/* ----- FIX 1 · the ear supervisor -----------------------------------
+   window.ezEarTake is vc1_'s shared entry (a global function
+   declaration — reassigning the window property rebinds it for
+   every caller, the house wrap pattern). Only surface:"bigrod"
+   takes are supervised; every other surface passes through
+   untouched. The supervisor never rewrites vc1_: it observes
+   states rod5_ drops, runs the watchdog vc1_'s poll can't (an
+   unarmed take), and escalates to named-reason cards. */
+const _rod6EzEarTake = window.ezEarTake;
+window.ezEarTake = function (opts) {
+  if (!opts || opts.surface !== "bigrod" || typeof _rod6EzEarTake !== "function") {
+    return _rod6EzEarTake ? _rod6EzEarTake(opts) : false;
+  }
+  const rec = {
+    at: performance.now(), states: [], reason: null, done: false,
+    text: null, cancelTried: false, lane: null,
+    /* the Safari seam record (21:02 EST steer — his browser is
+       Safari, so the take path is getUserMedia + the record ear +
+       the cr1 Deepgram stream): sampled while the take runs, so a
+       dead take names its seam — started? permission? recorder
+       capturing (mode / chunk count / mime)? which lane (SR /
+       record / Deepgram, socket open, final heard)? upload seen? */
+    started: null, sawRecording: false, chunksMax: 0, mime: "",
+    cr1Lane: "", cr1Open: false, gotFinal: false, sampler: null,
+  };
+  rod6State.takeRec = rec;
+  const rod6SampleSeams = () => {
+    try {
+      if (typeof ear1State !== "undefined" && ear1State) {
+        if (ear1State.mode === "recording") rec.sawRecording = true;
+        if (ear1State.mode === "working") rec.sawWorking = true;
+        const n = (ear1State.chunks || []).length;
+        if (n > rec.chunksMax) rec.chunksMax = n;
+        if (ear1State.mime) rec.mime = String(ear1State.mime);
+      }
+      const cs = window.__cr1 && window.__cr1.state;
+      if (cs) {
+        if (cs.lane) rec.cr1Lane = String(cs.lane);
+        if (cs.open) rec.cr1Open = true;
+        if (cs.gotFinal) rec.gotFinal = true;
+      }
+    } catch { /* sampling is a bonus */ }
+  };
+  rec.sampleSeams = rod6SampleSeams;
+  rod6State.pending = { calls: 0, specCalls: 0, firstTokenAt: 0, doneAt: 0 };
+  const wrapped = Object.assign({}, opts, {
+    onState: (st) => {
+      rec.states.push([st, performance.now()]);
+      try { const lt = window.__vc1 && window.__vc1.state && window.__vc1.state.take; if (lt && lt.lane) rec.lane = lt.lane; } catch { /* the snapshot is a bonus */ }
+      if (st === "denied") { rec.reason = "denied"; rec.reasonExplicit = true; }
+      else if (st === "norec") { rec.reason = "noear"; rec.reasonExplicit = true; }
+      else if (st === "error") { rec.reason = "error"; rec.reasonExplicit = true; }
+      else if (st === "silence" || st === "nowords") { rec.reason = "silence"; rec.reasonExplicit = true; }
+      if (opts.onState) { try { opts.onState(st); } catch { /* caller's door */ } }
+    },
+    onText: (txt) => {
+      rec.done = true; rec.text = txt || null;
+      if (rec.sampler) { clearInterval(rec.sampler); rec.sampler = null; }
+      try { rec.sampleSeams(); } catch { /* the final sample is a bonus */ }
+      rod6State.busySince = 0; rod6State.busyRetries = 0;
+      /* a wordless take vc1_ gave no state for (SR's no-speech is
+         the common one) still counts as a silence-class take when
+         it genuinely ran — rod5_ alone would answer it with the
+         generic card at two */
+      if (!rec.text && !rec.reason && performance.now() - rec.at > 800) rec.reason = "silence";
+      if (opts.onText) { try { opts.onText(txt); } catch { /* caller's door */ } }
+      rod6OnTakeEnd(rec);
+    },
+  });
+  let started = false;
+  try { started = _rod6EzEarTake(wrapped) === true; } catch { started = false; }
+  rec.started = started;
+  if (!started) { rod6State.takeRec = null; rod6OnBusyReturn(); return false; }
+  rec.sampler = setInterval(rod6SampleSeams, 200);
+  return true;
+};
+function rod6OnTakeEnd(rec) {
+  if (rec.text) {
+    rod6State.silenceTakes = 0;
+    rod6HideCard();
+    return;
+  }
+  /* a wordless take WITH a named reason gets its named card —
+     rod5_'s generic "ear is being fixed" never has to guess.
+     The seam record outranks the coarse reason where it speaks:
+     a record-lane take that ends with ZERO audio chunks died at
+     the capture seam (recorder never delivered sound), whatever
+     verdict the chain stamped on it. */
+  if (rec.reason === "denied") { rod6ShowCard("denied"); return; }
+  if (rec.reason === "noear") { rod6ShowCard("noear"); return; }
+  if (rec.reason === "error") { rod6ShowCard("laneerr"); return; }
+  /* the unmapped-error signature (vc-note, found 2026-12-18):
+     vc1_'s hint proxy maps ear1's denied/norec/nowords hints —
+     but NOT its error hint (ear1_failed / ear1_signin /
+     ear1_nokey / ear1_toolong). A transcription failure (ez-ear
+     500, network throw) therefore finishes as a wordless take
+     with no verdict state at all: vc1_'s poll just closes it.
+     Its fingerprint from this layer: the recorder genuinely ran
+     (sawRecording) yet NO explicit verdict ever arrived. A
+     genuine no-speech take earns an explicit silence/nowords
+     verdict, and a genuine zero-capture take earns one too
+     (ear2_'s silence conviction or nowords after upload) — so
+     an unVerdicted wordless take is a lane failure, and it
+     outranks the chunk count. Name it. */
+  if (!rec.reasonExplicit && rec.sawRecording) { rec.reason = "laneerr"; rod6ShowCard("laneerr"); return; }
+  if (rec.lane === "record" && rec.chunksMax === 0 && rec.reason !== "stuck") { rod6ShowCard("nocap"); return; }
+  if (rec.reason === "stuck") { rod6ShowCard("stuck"); return; }
+  if (rec.reason === "silence") {
+    rod6State.silenceTakes++;
+    if (rod6State.silenceTakes >= 2) rod6ShowCard("silence");
+  }
+}
+function rod6OnBusyReturn() {
+  const now = performance.now();
+  if (!rod6State.busySince) rod6State.busySince = now;
+  /* rod5_'s loop retries on its own busy→idle watch; this is the
+     backstop with a longer fuse, plus the escalation he can see */
+  clearTimeout(rod6State.retryTimer);
+  rod6State.retryTimer = setTimeout(() => {
+    try {
+      if (!rod5State.session || rod5State.listening || rod5State.sleeping) return;
+      if (rod6AnySpeech()) return;
+      if (typeof cr2State !== "undefined" && cr2State.talking) return;
+      rod6State.busyRetries++;
+      if (performance.now() - (rod6State.busySince || performance.now()) > rod6Cfg.busyCardMs) { rod6ShowCard("busy"); return; }
+      rod5State.dormant = false;
+      rod5Listen();
+    } catch { /* the supervisor never breaks the session */ }
+  }, 4600);
+}
+/* the watchdog: a bigrod take that never finishes. vc1_'s own poll
+   finishes only ARMED record takes; a take whose getUserMedia hung
+   before arming is invisible to it — but not to this clock. First
+   remedy is the ear's own cancel (a rolling record take lets go);
+   a take still open after that is stuck, and the card says so. */
+setInterval(() => {
+  try {
+    const rec = rod6State.takeRec;
+    if (!rec || rec.done) return;
+    /* SR-lane takes are exempt: SpeechRecognition ends by its own
+       law (and a long unbroken sentence is a legitimate take) —
+       the hang this watchdog exists for is the record lane's */
+    const liveTake = window.__vc1 && window.__vc1.state && window.__vc1.state.take;
+    if (liveTake && liveTake.lane === "sr") return;
+    const age = performance.now() - rec.at;
+    const earMode = (typeof ear1State !== "undefined" && ear1State) ? ear1State.mode : "idle";
+    if (age > rod6Cfg.watchdogMs && !rec.cancelTried) {
+      rec.cancelTried = true;
+      if (earMode === "recording") { try { ear1Cancel(); } catch { /* cancel is a remedy, not a law */ } }
+      else if (earMode === "idle") rod6ShowCard("stuck");
+    }
+    if (age > rod6Cfg.stuckMs && !rec.done) rod6ShowCard("stuck");
+  } catch { /* the watchdog never breaks the app */ }
+}, 500);
+/* tap-to-stop for vc1 record takes: rod5Tap's own stop branch only
+   matches rod5's record takes (target.input === rod5's input); a
+   vc1 record take rides the chain with input:null, so his tap used
+   to land nowhere. Same tap math as rod5TapWire, one narrow job. */
+(function rod6TapStop() {
+  const els = rod6Build(); if (!els) return;
+  let press = null;
+  els.big.addEventListener("pointerdown", (e) => { press = { x: e.clientX, y: e.clientY, at: performance.now() }; });
+  els.big.addEventListener("pointerup", (e) => {
+    if (!press) return;
+    const moved = Math.hypot(e.clientX - press.x, e.clientY - press.y);
+    const dt = performance.now() - press.at; press = null;
+    if (moved > 10 || dt > 450) return;
+    if (e.target && e.target.closest && (e.target.closest("#rod1-big-x") || e.target.closest("#rod5-card") || e.target.closest("#rod6-card"))) return;
+    try {
+      const tk = window.__vc1 && window.__vc1.state && window.__vc1.state.take;
+      if (tk && tk.surface === "bigrod" && tk.lane === "record"
+        && typeof ear1State !== "undefined" && ear1State.mode === "recording") ear1Stop(false);
+    } catch { /* the tap stands on its own */ }
+  });
+  els.big.addEventListener("pointercancel", () => { press = null; });
+})();
+/* the gesture-anchored mic probe: the card's Try-again button IS a
+   fresh user gesture — the one context where getUserMedia must
+   answer honestly (prompt, grant, or a fast named denial) instead
+   of hanging in a webview. Only for the record lane: where SR
+   lives, vc1SrDead() is false and the probe is not the ear's law. */
+function rod6RetryEar() {
+  try { rod5State.nullTakes = 0; rod5State.dormant = false; } catch { /* state is a bonus */ }
+  let srDead = true;
+  try { srDead = (typeof vc1SrDead === "function") ? !!vc1SrDead() : true; } catch { srDead = true; }
+  if (!srDead) { try { rod5Listen(); } catch { /* the take stands */ } return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { rod6ShowCard("noear"); return; }
+  let settled = false;
+  const to = setTimeout(() => { if (!settled) { settled = true; rod6ShowCard("noear"); } }, 3500);
+  navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => {
+    if (settled) return; settled = true; clearTimeout(to);
+    try { stream.getTracks().forEach((tr) => tr.stop()); } catch { /* tracks are garnish */ }
+    try { rod5Listen(); } catch { /* the take stands */ }
+  }).catch((err) => {
+    if (settled) return; settled = true; clearTimeout(to);
+    rod6ShowCard(err && err.name === "NotAllowedError" ? "denied" : "noear");
+  });
+}
+/* a session the lf6_ self-update reload killed mid-talk restores
+   itself — and ONLY that reload: lf6_ sets sessionStorage
+   ad_lf6_reloaded=<new marker> immediately before it reloads, so
+   the gate is exact. A plain reload (or a fresh visit) never
+   auto-opens Rod: after any other reload, one tap on the center
+   button opens him — the rod2_ contract — and a restore that
+   fired there would eat that tap as a close. Both flags or
+   nothing: ad_rod6_was_live says a session was live; the lf6
+   guard says the reload was the self-update's. */
+try {
+  if (sessionStorage.getItem("ad_rod6_was_live") === "1" && sessionStorage.getItem("ad_lf6_reloaded")) {
+    sessionStorage.removeItem("ad_rod6_was_live");
+    rod6State.restored = true;
+    let tries = 0;
+    const iv = setInterval(() => {
+      tries++;
+      if (rod1El()) { clearInterval(iv); try { rod1ShowBig(); } catch { /* his door stands */ } }
+      if (tries > 20) clearInterval(iv);
+    }, 250);
+  }
+} catch { /* storage is a bonus */ }
+setInterval(() => {
+  try {
+    if (rod5State.session) sessionStorage.setItem("ad_rod6_was_live", "1");
+    else if (!rod1BigOpen() || rod5State.sleeping) sessionStorage.removeItem("ad_rod6_was_live");
+  } catch { /* the flag is a bonus */ }
+}, 1000);
+
+/* ----- FIX 3 (c) · pre-warm on OPEN ---------------------------------
+   Big Rod appearing warms everything his first line needs: the
+   HFC engine (63 MB — rod5_ warms her at session START; the open
+   beats the start), the device voices list (an unloaded list is
+   how a first line lands in the wrong voice), and — only inside
+   a fresh gesture's reach — the silent speech primer theater32
+   used to run on the little Rod's pointerdown (he is dead; the
+   primer's job moved here). */
+document.addEventListener("pointerdown", () => { rod6State.lastGestureAt = performance.now(); }, true);
+function rod6Prewarm() {
+  rod6State.prewarmCount++;
+  try { hf1Warmup(); } catch { /* warm-up is a bonus */ }
+  try {
+    if ("speechSynthesis" in window) {
+      speechSynthesis.getVoices();
+      if (!rod6State.primed && performance.now() - rod6State.lastGestureAt < 1500) {
+        rod6State.primed = true;
+        const w = new SpeechSynthesisUtterance(" "); w.volume = 0;
+        speechSynthesis.speak(w);
+      }
+    }
+  } catch { /* the primer is a bonus */ }
+}
+(function rod6WatchBig() {
+  const els = rod6Build(); if (!els) return;
+  let wasHidden = !rod1BigOpen();
+  if (!wasHidden) rod6Prewarm();
+  new MutationObserver(() => {
+    const hidden = !rod1BigOpen();
+    if (hidden === wasHidden) return;
+    wasHidden = hidden;
+    if (!hidden) rod6Prewarm();
+  }).observe(els.big, { attributes: true, attributeFilter: ["class"] });
+})();
+
+/* ----- FIX 2 · the session voice/language lock ----------------------
+   While rod5State.session is live, ezSpeak is intercepted BEFORE
+   the chain: the line is spoken by the session's ONE pinned lane,
+   in the session's ONE pinned language. The chain below (vc2_ →
+   fix1_ → hf1_ → ezm_ → kk1_ → cx1_ → tt1_ → device) is untouched
+   and still serves every non-session call exactly as before. */
+function rod6ServerReady() {
+  try { return typeof callFn === "function" && backendReady() && !!session(); } catch { return false; }
+}
+function rod6ResolveLane() {
+  const lang = rod6State.lang;
+  let lane = "device";
+  try {
+    const srv = rod6ServerReady();
+    if (typeof vc2GetPick === "function" && vc2GetPick() === "rod" && srv && Date.now() > vc2DownUntil) lane = "rod";
+    else if (typeof hf1GetPick === "function" && hf1GetPick() === "hfc" && lang === "en"
+      && typeof hf1State !== "undefined" && hf1State === "ready" && hf1Session) lane = "hfc";
+    else if (srv && Date.now() > elTtsDownUntil) lane = "el";
+  } catch { lane = "device"; }
+  rod6State.lane = lane;
+  rod6State.laneResolved = true;
+  rod6PaintLane();
+  return lane;
+}
+/* the first line may wait for HFC's warm-up to land — the chain
+   would have flipped lanes mid-conversation instead; the lock
+   waits ONCE, at the door, capped. */
+function rod6EnsureLane(cb) {
+  if (rod6State.laneResolved) { cb(rod6State.lane); return; }
+  rod6State.laneWaiters.push(cb);
+  if (rod6State.laneWaiters.length > 1) return;
+  const flush = () => {
+    if (rod6State.laneResolved) return;
+    rod6ResolveLane();
+    const ws = rod6State.laneWaiters.splice(0);
+    for (const w of ws) { try { w(rod6State.lane); } catch { /* a waiter never breaks the lock */ } }
+  };
+  let hfcWarming = false;
+  try {
+    hfcWarming = typeof hf1GetPick === "function" && hf1GetPick() === "hfc" && rod6State.lang === "en"
+      && typeof hf1State !== "undefined" && hf1State === "loading";
+    if (typeof vc2GetPick === "function" && vc2GetPick() === "rod" && rod6ServerReady()) hfcWarming = false;
+  } catch { hfcWarming = false; }
+  if (!hfcWarming) { flush(); return; }
+  let done = false;
+  const iv = setInterval(() => { if (done) return; if (typeof hf1State !== "undefined" && hf1State !== "loading") { done = true; clearInterval(iv); clearTimeout(to); flush(); } }, 120);
+  const to = setTimeout(() => { if (done) return; done = true; clearInterval(iv); flush(); }, rod6Cfg.warmWaitMs);
+}
+function rod6PaintLane() {
+  const els = rod6Build(); if (!els || !rod6State.lane) return;
+  els.lane.textContent = t("rod6_lane_" + rod6State.lane) + " · " + rod6State.lang.toUpperCase();
+}
+function rod6AnySpeech() {
+  try { if (typeof rod5AnySpeech === "function") return rod5AnySpeech(); } catch { /* fall through */ }
+  try { if (rod5State.speaking) return true; } catch { /* no rod5 state */ }
+  return false;
+}
+/* settle a locked line exactly once; a new line (or a cancel)
+   retires the old one first — the chain's own cancel discipline */
+function rod6SettleLine(line, fireAfter) {
+  if (!line || line.settled) return;
+  line.settled = true;
+  if (line.deadline) clearTimeout(line.deadline);
+  if (rod6State.line === line) rod6State.line = null;
+  rod6State.spokeLog.push({ text: line.text, lane: rod6State.lane, by: line.producedBy || rod6State.lane, at: performance.now() });
+  if (rod6State.spokeLog.length > 50) rod6State.spokeLog.shift();
+  /* the speaking flag drops with the settle, exactly as
+     rod5Speak's own after-callback drops it — rod5's loop can
+     miss the narrow busy pulse that leaves behind, and the
+     supervisor's level-triggered loop kick (below) is what
+     guarantees the re-open. Honest flag, guaranteed loop. */
+  try { rod5State.speaking = false; } catch { /* flag is a bonus */ }
+  if (fireAfter && line.after) { try { line.after(); } catch { /* the caller's door */ } }
+}
+function rod6CancelLine() {
+  const line = rod6State.line;
+  if (!line) return;
+  for (const au of line.els || []) { try { au.pause(); } catch { /* already still */ } }
+  try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch { /* no device lane */ }
+  rod6SettleLine(line, true);
+}
+const _rod6Cr2Cancel = (typeof cr2CancelSpeech === "function") ? cr2CancelSpeech : null;
+if (_rod6Cr2Cancel) {
+  cr2CancelSpeech = function () {
+    /* vc2_'s clone element is in NO cancel's list (cr2CancelSpeech
+       and rod5Interrupt pause ezElAudio + hf1Audio + synthesis) —
+       under the lock it can be the voice, so it joins the list */
+    try { const au = (typeof vc2Audio === "function") ? vc2Audio() : null; if (au) au.pause(); } catch { /* no clone element */ }
+    rod6CancelLine();
+    return _rod6Cr2Cancel.apply(this, arguments);
+  };
+}
+const _rod6Interrupt = (typeof rod5Interrupt === "function") ? rod5Interrupt : null;
+if (_rod6Interrupt) {
+  rod5Interrupt = function () {
+    try { const au = (typeof vc2Audio === "function") ? vc2Audio() : null; if (au) au.pause(); } catch { /* no clone element */ }
+    rod6CancelLine();
+    return _rod6Interrupt.apply(this, arguments);
+  };
+}
+/* the device voice, pinned: the session's language, the male
+   picker for THAT language, the base lane's own rate + safety —
+   and a voices-list wait, because an unloaded list is how the
+   first line of a session used to land in a default voice */
+let rod6VoicesWaited = false;
+function rod6DeviceSpeak(text, line) {
+  const go = () => {
+    try {
+      if (!("speechSynthesis" in window)) { rod6SettleLine(line, true); return; }
+      const speakNow = () => {
+        if (line.settled) return;
+        try {
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = rod6State.langCode;
+          const mv = (typeof pickMaleVoice === "function") ? pickMaleVoice(rod6State.langCode) : null;
+          /* the voice object is garnish — a picky engine (or a
+             voice that vanished mid-session) must never kill the
+             line over it; the pinned LANGUAGE is the law */
+          try { if (mv) u.voice = mv; } catch { /* language still pinned */ }
+          u.rate = 1.02;
+          u.onend = () => rod6SettleLine(line, true);
+          u.onerror = () => rod6SettleLine(line, true);
+          speechSynthesis.speak(u);
+          line.deadline = setTimeout(() => rod6SettleLine(line, true), 1800 + text.length * 110);
+        } catch { rod6SettleLine(line, true); }
+      };
+      if (speechSynthesis.speaking || speechSynthesis.pending) {
+        /* the t32a cancel-race mitigation, kept: cancel, breathe
+           60 ms, then speak on an empty queue */
+        try { speechSynthesis.cancel(); } catch { /* queue stands */ }
+        setTimeout(speakNow, 60);
+      } else speakNow();
+      line.producedBy = "device";
+    } catch { rod6SettleLine(line, true); }
+  };
+  if (!rod6VoicesWaited && "speechSynthesis" in window && speechSynthesis.getVoices) {
+    rod6VoicesWaited = true;
+    let vs = [];
+    try { vs = speechSynthesis.getVoices() || []; } catch { vs = []; }
+    if (vs.length) { go(); return; }
+    let done = false;
+    const iv = setInterval(() => { if (done) return; let n = []; try { n = speechSynthesis.getVoices() || []; } catch { /* keep waiting */ } if (n.length) { done = true; clearInterval(iv); clearTimeout(to); go(); } }, 60);
+    const to = setTimeout(() => { if (done) return; done = true; clearInterval(iv); go(); }, 350);
+    return;
+  }
+  go();
+}
+/* the three server/on-device engines, driven directly with ONE
+   deadline each and the lock's only fallback: the same-language
+   device voice. A lane that dies mid-session degrades the SESSION
+   to the device voice (frozen, painted) — never to another lane. */
+function rod6DegradeToDevice(line) {
+  if (rod6State.lane !== "device") { rod6State.lane = "device"; rod6PaintLane(); }
+  rod6DeviceSpeak(line.text, line);
+}
+function rod6PlayBlob(au, src, line, onPlaying) {
+  if (!au) { rod6DegradeToDevice(line); return; }
+  line.els = [au];
+  let playing = false;
+  au.onended = () => rod6SettleLine(line, true);
+  au.onerror = () => { if (!line.settled) rod6DegradeToDevice(line); };
+  au.onplaying = () => { playing = true; line.producedBy = line.legLane || line.producedBy; if (onPlaying) onPlaying(); };
+  try { au.src = src; } catch { rod6DegradeToDevice(line); return; }
+  const pr = au.play();
+  if (pr && pr.catch) pr.catch(() => { if (!playing && !line.settled) rod6DegradeToDevice(line); });
+}
+function rod6SpeakHfc(line) {
+  if (typeof hf1State === "undefined" || hf1State !== "ready" || !hf1Session) { rod6DegradeToDevice(line); return; }
+  line.deadline = setTimeout(() => { if (!line.settled) rod6DegradeToDevice(line); }, rod6Cfg.hfcDeadlineMs + line.text.length * 60);
+  try {
+    hf1Session.predict(line.text).then((blob) => {
+      if (line.settled) return;
+      if (!blob || !blob.size) { rod6DegradeToDevice(line); return; }
+      let url = null;
+      try { url = URL.createObjectURL(blob); } catch { url = null; }
+      if (!url) { rod6DegradeToDevice(line); return; }
+      try { hf1SetLine("hfc"); } catch { /* the shelf line is a label */ }
+      line.legLane = "hfc";
+      rod6PlayBlob(hf1Audio(), url, line, null);
+    }).catch(() => { if (!line.settled) rod6DegradeToDevice(line); });
+  } catch { rod6DegradeToDevice(line); }
+}
+function rod6SpeakRod(line) {
+  const laneParam = (typeof vc2FreeLeft === "function" && vc2FreeLeft() > 0) ? "free" : "turbo";
+  line.deadline = setTimeout(() => { if (!line.settled) rod6DegradeToDevice(line); }, rod6Cfg.rodDeadlineMs);
+  let promised;
+  try { promised = callFn(VC2_FN, { text: line.text, lang: rod6State.lang, lane: laneParam }); }
+  catch { rod6DegradeToDevice(line); return; }
+  Promise.resolve(promised).then((data) => {
+    if (line.settled) return;
+    const b64 = data && (data.audio_b64 || data.audio_base64);
+    if (!b64) { rod6DegradeToDevice(line); return; }
+    if (laneParam === "free") { try { vc2FreeDecrement(); } catch { /* the counter is the lane's own */ } }
+    try { vc2SetLine("rod"); } catch { /* the shelf line is a label */ }
+    line.legLane = "rod";
+    rod6PlayBlob(vc2Audio(), "data:" + ((data && data.mime) || "audio/wav") + ";base64," + b64, line, null);
+  }).catch(() => { if (!line.settled) rod6DegradeToDevice(line); });
+}
+function rod6SpeakEl(line) {
+  line.deadline = setTimeout(() => { if (!line.settled) rod6DegradeToDevice(line); }, rod6Cfg.elDeadlineMs);
+  let promised;
+  try { promised = callFn(EL_TTS_FN, { text: line.text, voice_id: elActiveId(), model_id: EL_TTS_MODEL, lang: rod6State.lang }); }
+  catch { rod6DegradeToDevice(line); return; }
+  Promise.resolve(promised).then((data) => {
+    if (line.settled) return;
+    const b64 = data && (data.audio_base64 || data.audio);
+    const url = data && (data.audio_url || data.url);
+    if (!b64 && !url) { rod6DegradeToDevice(line); return; }
+    line.legLane = "el";
+    rod6PlayBlob((typeof ezElAudio === "function") ? ezElAudio() : null, url || ("data:audio/mpeg;base64," + b64), line, null);
+  }).catch(() => { if (!line.settled) rod6DegradeToDevice(line); });
+}
+function rod6SpeakLocked(rawText, after) {
+  let text = String(rawText || "");
+  try { if (typeof cx1GuardText === "function") text = cx1GuardText(text); } catch { /* the guard is a bonus */ }
+  if (!text.trim()) { if (after) after(); return; }
+  /* if the supervisor's first tick hasn't run yet, pin from the
+     app switch NOW — the first line of an ES/PT session must not
+     inherit the layer's boot default */
+  if (!rod6State.sessionSeen) {
+    rod6State.lang = rod6AppLang();
+    rod6State.langCode = rod6LangCode(rod6State.lang);
+  }
+  /* fix1_'s net, kept: no mic hardware may linger while Rod talks */
+  try {
+    if (typeof ear1State !== "undefined" && ear1State && ear1State.mode === "idle" && (ear1State.stream || ear1State.ac)) ear1StopHardware();
+  } catch { /* the speak stands on its own */ }
+  if (rod6State.line) rod6CancelLine(); /* a new line retires the old — the chain's discipline */
+  const line = { text, after: after || null, settled: false, deadline: 0, els: [] };
+  rod6State.line = line;
+  try {
+    rod5State.speaking = true;
+    rod5State.speakUntil = Date.now() + Math.min(25000, 1500 + text.length * 110);
+    rod5State.lastSpoken = text;
+  } catch { /* the mouth flag is a bonus */ }
+  const turn = rod6State.turn;
+  if (turn && !turn.firstSpeakAt) {
+    turn.firstSpeakAt = performance.now();
+    rod6PaintDiag();
+  }
+  rod6EnsureLane((lane) => {
+    if (line.settled) return;
+    if (lane === "hfc") rod6SpeakHfc(line);
+    else if (lane === "rod") rod6SpeakRod(line);
+    else if (lane === "el") rod6SpeakEl(line);
+    else rod6DeviceSpeak(text, line);
+  });
+}
+ezSpeak = (function (orig) {
+  return function (text, after) {
+    let inSession = false;
+    try { inSession = !!(typeof rod5State !== "undefined" && rod5State.session); } catch { inSession = false; }
+    if (!inSession) return orig.call(this, text, after);
+    rod6SpeakLocked(text, after);
+    return undefined;
+  };
+})(ezSpeak);
+window.ezSpeak = ezSpeak;
+/* transcripts can never move the session's language (theater22's
+   follow-the-mouth law keeps the rest of the app; inside a Big Rod
+   session the pinned language is the law), and the recognizer
+   hears in the pinned language too */
+const _rod6FollowLang = (typeof ezFollowSpeechLang === "function") ? ezFollowSpeechLang : null;
+if (_rod6FollowLang) {
+  ezFollowSpeechLang = function (txt) {
+    try { if (typeof rod5State !== "undefined" && rod5State.session) return LANG; } catch { /* fall through */ }
+    return _rod6FollowLang(txt);
+  };
+}
+const _rod6EarLang = (typeof ezEarLang === "function") ? ezEarLang : null;
+if (_rod6EarLang) {
+  ezEarLang = function () {
+    /* the LIVE session flag, not the supervisor's cached one —
+       the pin must hold even inside the supervisor's tick gap */
+    try { if (typeof rod5State !== "undefined" && rod5State.session) return rod6State.langCode; } catch { /* fall through */ }
+    return _rod6EarLang();
+  };
+}
+/* a deliberate tap on the EN/ES/PT switch mid-session re-pins —
+   the switch is the only door that may move the language */
+const _rod6ApplyLang = applyLang;
+applyLang = function () {
+  _rod6ApplyLang();
+  try {
+    if (typeof rod5State !== "undefined" && rod5State.session) {
+      rod6State.lang = rod6AppLang();
+      rod6State.langCode = rod6LangCode(rod6State.lang);
+      if (rod6State.laneResolved) rod6PaintLane();
+    }
+    rod6PaintStatic();
+  } catch { /* labels are decorative */ }
+};
+function rod6PaintStatic() {
+  if (rod6State.cardKind) rod6ShowCard(rod6State.cardKind);
+}
+
+/* ----- FIX 3 · turn instrumentation ---------------------------------
+   take start (the ezEarTake wrap) opens the pending bucket;
+   rod5Deliver opens the turn and inherits it (a speculation draft
+   made during the take counts toward the question it served);
+   cr2FetchTalk is counted wherever it fires; the first locked
+   speak stamps firstSpeakAt. The diag line under Rod's caption
+   shows the two numbers he feels: time to first words, and how
+   many brain calls the question took. */
+const _rod6Deliver = (typeof rod5Deliver === "function") ? rod5Deliver : null;
+if (_rod6Deliver) {
+  rod5Deliver = function (text) {
+    const p = rod6State.pending || { calls: 0, specCalls: 0, firstTokenAt: 0, doneAt: 0 };
+    rod6State.turn = {
+      heard: String(text || ""), at: performance.now(),
+      calls: p.calls, specCalls: p.specCalls, firstTokenAt: p.firstTokenAt || 0,
+      firstSpeakAt: 0, doneAt: p.doneAt || 0,
+    };
+    rod6State.pending = null;
+    const r = _rod6Deliver(text);
+    try { rod6ArmDownstream(String(text || ""), rod6State.spokeLog.length); } catch { /* honesty is a bonus */ }
+    return r;
+  };
+}
+/* ----- downstream honesty (21:05 EST steer): Rodrigo WAS heard
+   in Safari — the transcript landed — and the plan parser refused
+   it downstream ("App not on the safe list: WhatsApp now"). On the
+   command bar that refusal is a printed line; on Big Rod it used
+   to be silence, and silence reads as a dead mic. So: if a
+   delivered sentence earns no speech and no visible answer within
+   a few seconds, Rod SAYS what happened — the refusal line itself
+   when the plan panel printed one (.wt1-errline), else the plain
+   truth: I heard you, the mic works, the command side didn't take
+   it. The caption always carries the line; the voice joins when
+   no take is live to hear it. plan1_ owns the parser fix; this is
+   only the surfacing. */
+let rod6DownstreamTimer = 0;
+function rod6ArmDownstream(heardText, spokeCountAtDeliver) {
+  clearTimeout(rod6DownstreamTimer);
+  let attempts = 0;
+  const fire = () => {
+    try {
+      if (!rod5State.session || rod5State.sleeping || !rod1BigOpen()) return;
+      if (rod6State.spokeLog.length !== spokeCountAtDeliver) return;
+      if (typeof cr2State !== "undefined" && cr2State.talking) return;
+      let refusal = "";
+      const errEl = document.querySelector(".wt1-errline");
+      if (errEl && errEl.textContent.trim()) refusal = errEl.textContent.trim();
+      if (!refusal && document.querySelector(".wt1-step, .wt1-plan")) return; /* a plan rendered — that IS the visible answer */
+      const line = refusal || t("rod6_heard_noanswer").replace("{x}", heardText);
+      rod5SetCap(line);
+      rod6State.downstream = { heard: heardText, line, at: performance.now() };
+      const speakNow = () => {
+        try {
+          if (!rod5State.session || rod5State.listening || rod6AnySpeech()) return false;
+          ezSpeak(line);
+          return true;
+        } catch { return false; }
+      };
+      if (!speakNow() && attempts < 2) { attempts++; rod6DownstreamTimer = setTimeout(fire, 3000); }
+    } catch { /* honesty is a bonus, never a breaker */ }
+  };
+  rod6DownstreamTimer = setTimeout(fire, 6500);
+}
+const _rod6FetchTalk = (typeof cr2FetchTalk === "function") ? cr2FetchTalk : null;
+if (_rod6FetchTalk) {
+  cr2FetchTalk = function (text, handlers, signal) {
+    const bucket = rod6State.turn || rod6State.pending;
+    let isSpec = false;
+    try { isSpec = !!(typeof cr2State !== "undefined" && cr2State.specInFlight); } catch { isSpec = false; }
+    if (bucket) { bucket.calls++; if (isSpec) bucket.specCalls++; }
+    const h = Object.assign({}, handlers || {}, {
+      onToken: (tok) => {
+        if (bucket && !bucket.firstTokenAt) bucket.firstTokenAt = performance.now();
+        if (handlers && handlers.onToken) handlers.onToken(tok);
+      },
+    });
+    const p = _rod6FetchTalk(text, h, signal);
+    if (bucket) Promise.resolve(p).then(() => { bucket.doneAt = performance.now(); }, () => { bucket.doneAt = performance.now(); });
+    return p;
+  };
+}
+function rod6PaintDiag() {
+  const els = rod6Build(); if (!els) return;
+  const turn = rod6State.turn;
+  if (!turn || !turn.firstSpeakAt) { els.diag.classList.add("hidden"); return; }
+  const secs = ((turn.firstSpeakAt - turn.at) / 1000).toFixed(1);
+  els.diag.textContent = "⏱ " + secs + "s · brain ×" + Math.max(1, turn.calls) + (turn.specCalls ? " · draft ×" + turn.specCalls : "");
+  els.diag.classList.remove("hidden");
+}
+window.__rod6.diag = () => rod6State.turns.slice();
+window.__rod6.diagText = () => {
+  const turn = rod6State.turn || rod6State.turns[rod6State.turns.length - 1];
+  if (!turn) return "no turns yet";
+  return "heard " + JSON.stringify(turn.heard) + " · brain calls " + turn.calls + " (drafts " + turn.specCalls + ")"
+    + " · first token " + (turn.firstTokenAt ? Math.round(turn.firstTokenAt - turn.at) + "ms" : "—")
+    + " · first words " + (turn.firstSpeakAt ? Math.round(turn.firstSpeakAt - turn.at) + "ms" : "—");
+};
+
+/* ----- the supervisor loop: session edges + the state chip ----------
+   The chip is the persistent affordance FIX 1 demands: while Big
+   Rod stands, his state is ALWAYS named — Tap Rod to talk /
+   Listening… / Thinking… / Speaking… / busy-retrying — never an
+   invisible state he has to guess at. */
+function rod6BeginSession() {
+  rod6State.lang = rod6AppLang();
+  rod6State.langCode = rod6LangCode(rod6State.lang);
+  /* a first line can beat the supervisor's first tick (the page
+     is busy at session start) and resolve the lane before this
+     runs — a resolution already made for THIS session is kept,
+     never reset under a conversation already speaking */
+  if (!rod6State.laneResolved && !rod6State.laneWaiters.length) {
+    rod6State.lane = null;
+    rod6State.laneResolved = false;
+    rod6State.laneWaiters = [];
+  }
+  rod6State.silenceTakes = 0;
+  rod6State.busySince = 0; rod6State.busyRetries = 0;
+  /* no card is hidden here: a fast first take can classify and
+     raise its card BEFORE this runs (the supervisor's first tick
+     can lag a busy page), and a card raised by THIS session's
+     takes is this session's truth. Stale cards from a previous
+     session are already down — rod6EndSession lowers them. */
+  /* the permission preflight: when the browser will say, a denied
+     mic is named BEFORE a take burns on it — record lane only
+     (SR's permission is SR's own, and vc1_ arbitrates it) */
+  try {
+    if (navigator.permissions && navigator.permissions.query) {
+      navigator.permissions.query({ name: "microphone" }).then((st) => {
+        rod6State.permState = st.state || "";
+        let srDead = true;
+        try { srDead = (typeof vc1SrDead === "function") ? !!vc1SrDead() : true; } catch { srDead = true; }
+        if (st.state === "denied" && srDead && rod5State.session) rod6ShowCard("denied");
+      }).catch(() => { /* the takes will tell */ });
+    }
+  } catch { /* the takes will tell */ }
+}
+function rod6EndSession() {
+  rod6HideCard();
+  clearTimeout(rod6State.retryTimer);
+  if (rod6State.turn) { rod6State.turns.push(rod6State.turn); if (rod6State.turns.length > 20) rod6State.turns.shift(); rod6State.turn = null; }
+}
+setInterval(() => {
+  try {
+    const els = rod6Build(); if (!els) return;
+    const live = !!(typeof rod5State !== "undefined" && rod5State.session);
+    if (live && !rod6State.sessionSeen) { rod6State.sessionSeen = true; rod6BeginSession(); }
+    if (!live && rod6State.sessionSeen) { rod6State.sessionSeen = false; rod6EndSession(); }
+    /* card coexistence: if rod5's own ear card opens (his two-take
+       escalation), the named rod6 card yields the surface */
+    if (rod6State.cardKind) {
+      const c5 = document.getElementById("rod5-card");
+      if (c5 && !c5.classList.contains("hidden")) rod6HideCard();
+      else if (els.cardDiag) els.cardDiag.textContent = rod6DiagLine();
+    }
+    /* the loop kick: rod5's conversation loop re-opens the ear on
+       a busy→idle EDGE (rod5PrevBusy, 300 ms ticks). rod5Speak's
+       own after-callback clears the speaking flag the instant a
+       line settles — the chain's slow settle used to stretch that
+       pulse past a tick, but a locked line can settle in ~30 ms,
+       the pulse falls between ticks, and the edge is missed
+       forever (rod5m 8a: calls stay 1 with everything idle). This
+       is the level-triggered twin of the same law: a session that
+       sits fully idle — not dormant (the dead-ear law stands),
+       not listening, not speaking, past rod5's own speakUntil
+       window, no card up, brain idle — for a sustained beat gets
+       the rod5Listen() the loop intended. When rod5's loop does
+       catch its edge (the normal case), listening flips true and
+       this never fires. */
+    {
+      const now = performance.now();
+      let idle = false;
+      if (live && rod1BigOpen() && !rod6State.cardKind) {
+        try {
+          const c5 = document.getElementById("rod5-card");
+          const cardUp = c5 && !c5.classList.contains("hidden");
+          idle = !cardUp
+            && !rod5State.dormant && !rod5State.listening && !rod5State.sleeping
+            && !rod6AnySpeech()
+            && Date.now() >= (rod5State.speakUntil || 0)
+            && !(typeof cr2State !== "undefined" && cr2State.talking)
+            && !rod5EarBusy();
+        } catch { idle = false; }
+      }
+      if (!idle) rod6State.idleSince = 0;
+      else {
+        if (!rod6State.idleSince) rod6State.idleSince = now;
+        if (now - rod6State.idleSince > 900 && now - rod6State.lastKickAt > 1500) {
+          rod6State.lastKickAt = now;
+          rod6State.idleSince = 0;
+          try { rod5Listen(); } catch { /* rod5's door, rod5's law */ }
+        }
+      }
+    }
+    /* close a finished turn into the log */
+    const turn = rod6State.turn;
+    if (turn && turn.firstSpeakAt && !rod6AnySpeech()
+      && !(typeof cr2State !== "undefined" && cr2State.talking)
+      && performance.now() - turn.firstSpeakAt > 700) {
+      rod6PaintDiag(); /* final counts, drafts included */
+      rod6State.turns.push(turn); if (rod6State.turns.length > 20) rod6State.turns.shift();
+      rod6State.turn = null;
+    }
+    if (!rod1BigOpen()) { els.chip.classList.add("hidden"); els.lane.classList.add("hidden"); els.diag.classList.add("hidden"); return; }
+    /* lane line: visible for the session, once resolved */
+    if (live && rod6State.laneResolved) { rod6PaintLane(); els.lane.classList.remove("hidden"); }
+    else els.lane.classList.add("hidden");
+    if (!live && !rod6State.turn) els.diag.classList.add("hidden");
+    /* the state chip */
+    let key = null, attn = false;
+    if (typeof rod5State !== "undefined" && rod5State.sleeping) key = "rod5_sleeping";
+    else if (!live) { key = "rod6_tap"; attn = true; }
+    else if (rod6AnySpeech()) key = "rod6_speaking";
+    else if (rod5State.listening) {
+      const rec = rod6State.takeRec;
+      const lastState = rec && rec.states.length ? rec.states[rec.states.length - 1][0] : "";
+      key = lastState === "working" ? "rod6_thinking" : "rod6_listening";
+    }
+    else if (typeof cr2State !== "undefined" && cr2State.talking) key = "rod6_thinking";
+    else if (rod6State.busySince && performance.now() - rod6State.busySince < 12000) key = "rod6_busy";
+    else { key = "rod6_tap"; attn = true; }
+    els.chipText.textContent = t(key);
+    els.chip.classList.toggle("rod6-attn", attn);
+    els.chip.classList.remove("hidden");
+  } catch { /* the supervisor never breaks the app */ }
+}, 200);
+
+rod6Build();
