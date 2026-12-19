@@ -49146,6 +49146,12 @@ function rod5AnySpeech() {
   try { if (window.speechSynthesis && speechSynthesis.speaking) return true; } catch { /* no device lane */ }
   try { const au = window.tt1AudioEl; if (au && !au.paused && !au.ended) return true; } catch { /* no ez-tts element */ }
   try { const hau = (typeof hf1Audio === "function") ? hf1Audio() : null; if (hau && !hau.paused && !hau.ended) return true; } catch { /* no HFC element */ }
+  /* vp1_: the clone lanes' own elements count as speech too — the
+     jaw stood still for vc2 (HeyGen) and vc3 (Mac) lines before,
+     because their elements were never checked here. */
+  try { const au2 = window.__vp1AudioEl; if (au2 && !au2.paused && !au2.ended) return true; } catch { /* no vp1 element */ }
+  try { const au3 = (typeof vc2Audio === "function") ? vc2Audio() : null; if (au3 && !au3.paused && !au3.ended) return true; } catch { /* no clone element */ }
+  try { const au4 = (typeof vc3Audio === "function") ? vc3Audio() : null; if (au4 && !au4.paused && !au4.ended) return true; } catch { /* no Mac element */ }
   return false;
 }
 /* ezSpeak wrap (house pattern): any sentence spoken while a rod5
@@ -49214,6 +49220,19 @@ function rod5MouthTick() {
       els.talk.classList.add("hidden");
       try { els.talk.pause(); } catch { /* already still */ }
     }
+    return;
+  }
+  /* vp1_ AMPLITUDE JAW: while a Rod-lines pack MP3 plays, the jaw
+     follows the REAL audio amplitude (WebAudio analyser on the
+     pack element, window.__vp1JawAmp) instead of the state rhythm
+     below. Silence in the file = jaw at rest. */
+  if (window.__vp1JawActive) {
+    const amp = Math.max(0, Math.min(1, Number(window.__vp1JawAmp) || 0));
+    const hh = (img && img.clientHeight) || 336;
+    const dAmp = amp * ROD5_MOUTH.drop * hh;
+    els.jaw.style.transform = "translateY(" + dAmp.toFixed(2) + "px)";
+    els.jaw.dataset.state = dAmp === 0 ? "closed" : (amp < 0.5 ? "mid" : "open");
+    rod5MouthWall = performance.now();
     return;
   }
   if (!speaking) {
@@ -52700,3 +52719,254 @@ go = function (screen) {
 window.go = go;
 
 window.__all1Coach = { tag: "all1_coach", angle: coachAngle, scoreRep: coachScoreRep, state: coachS };
+
+/* =====================================================================
+   vp1_ — ROD SPEAKS WITH RODRIGO'S OWN VOICE, TODAY, $0 (Rodrigo's
+   order, 2026-12-19 10:15 EST: "Why is EZBot not my voice? I want
+   to hear my voice of EZBot... keep building, make it happen").
+   TEST COPY ONLY, on top of the all1_ head (live MD5-verified
+   70876574f1b79e6d9e6573ec43b9080c before this layer was added). $0.
+   HeyGen TTS is NEVER called by this block — the last free HeyGen
+   generation stays Rodrigo's tap only.
+
+   THE WHY (full note: WHY-NOT.md in the vp1 staging folder):
+   neither clone lane is on by default. The rod-local Mac lane
+   (vc3_) needs its pick tapped ON *and* a Mac address + token
+   pasted in Settings — neither ever happened, and the Mac voice
+   server was never installed, so the lane passes every line
+   through silently. The HeyGen clone lane (vc2_) needs its own
+   pick (ad_vc2_pick = "rod") — off by default, on purpose: his
+   zero-spend order parked it as the back door. So a tap on Rod
+   resolves (rod6ResolveLane) to HFC (the free on-device Piper
+   woman, EN only, when warmed) → ElevenLabs Bella (ez-tts) →
+   the device voice. Never his clone.
+
+   WHAT vp1_ SHIPS — the pre-rendered lines pack the vc3 spec
+   always planned ("render the fixed lines once, ship them as
+   audio files, play the file — $0 by construction, instant, works
+   with the Mac off"): the 10 EN core lines, generated ONCE with
+   Chatterbox (MIT) from Rodrigo's own 27 s reference on this
+   machine, shipped as assets/rod-lines/en-01..10.mp3. This
+   outermost ezSpeak wrap plays the pack MP3 when the line Rod is
+   about to speak EXACTLY matches a pack line (after trim / case /
+   dash normalization). Every other line keeps the standing lane
+   order untouched (rod-local → HeyGen back door → HFC →
+   ElevenLabs → device). A pack file that fails to load or play
+   hands the line DOWN to that chain — Rod never goes silent
+   because a file is missing. ES/PT packs are vp2_ (not in vp1_).
+
+   THE FACE (same build): Big Rod's jaw layer (rod5m) already
+   moved on a state-synced sine rhythm. vp1_ adds REAL amplitude
+   sync for pack lines: a WebAudio analyser on the pack element
+   publishes window.__vp1JawAmp, and rod5MouthTick's jaw follows
+   the measured amplitude while a pack MP3 plays (patched in
+   place, above). For the other lanes the jaw stays state-synced —
+   labeled honestly, not upgraded silently. rod5AnySpeech now
+   also counts the vc2 / vc3 / vp1 elements as speech (in-place
+   patch), so the jaw at least moves for HeyGen and Mac lines.
+   BLINK: built as an eyelid patch (see the vp1_ BLINK section
+   below) — his own eyelid skin from the same still, masked over
+   the human eye only, no stretching or foreign pixels; verified
+   pixel-true on zoomed screenshots of BOTH stills before
+   shipping (diff centroid lands on the measured eye center, day
+   and night geometry measured separately — the two stills are
+   different canvases). Subtle at Rod's display size, the way a
+   real blink is; no smear, no double eye.
+   EXPRESSION STATES (his FULL order, 2026-12-19 10:29 EST):
+   shipped from existing assets = NEUTRAL (the still) + SPEAKING
+   (jaw + blink, driven by speech) + ALIVE (random blink while
+   open). Face-swap states (happy / thinking) are NOT clean from
+   the repo's assets: the only Rod stills are the day/night
+   colorways of ONE expression, in the app and in the avatar
+   folder alike (the ez-happy/thinking stills are the retired EZ
+   robot — a different character; swapping them in would break
+   the ONE ROD identity). Missing asset, precisely: same-pose,
+   same-lighting Rod stills with (1) a bigger smile, (2) a
+   thinking look, (3) closed eyes — made from the locked THE
+   SPLIT reference by a free image edit and approved by Rodrigo's
+   photo verdict BEFORE wiring (Precision Lock), or one real
+   performance talk-clip for the rod5 talk-clip slot that
+   already waits empty (rod5RegisterTalkClip). Face identity is
+   untouched; Rod body moves remain KILLED (jaw + blink only).
+   ===================================================================== */
+const VP1_LINES = {
+  "hi rodrigo, it's rod.": "assets/rod-lines/en-01.mp3",
+  "got it. working on it now.": "assets/rod-lines/en-02.mp3",
+  "done. anything else?": "assets/rod-lines/en-03.mp3",
+  "i can't do that one yet, but here's what i can do.": "assets/rod-lines/en-04.mp3",
+  "that needs your tap to confirm.": "assets/rod-lines/en-05.mp3",
+  "one second, checking.": "assets/rod-lines/en-06.mp3",
+  "everything is saved. nothing was charged.": "assets/rod-lines/en-07.mp3",
+  "say that again for me.": "assets/rod-lines/en-08.mp3",
+  "your mac is off right now - i can still answer questions.": "assets/rod-lines/en-09.mp3",
+  "test copy only. your real ezbot is untouched.": "assets/rod-lines/en-10.mp3",
+};
+function vp1Norm(s) {
+  return String(s || "")
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u2014\u2013]/g, "-")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+}
+let vp1AudioEl = null;
+let vp1Ctx = null, vp1Analyser = null, vp1AmpSrc = null, vp1AmpLive = false;
+window.__vp1JawActive = false;
+window.__vp1JawAmp = 0;
+function vp1Audio() {
+  if (!vp1AudioEl) {
+    try { vp1AudioEl = new Audio(); vp1AudioEl.preload = "auto"; window.__vp1AudioEl = vp1AudioEl; }
+    catch { vp1AudioEl = null; }
+  }
+  return vp1AudioEl;
+}
+/* Amplitude tap: route the pack element through an AnalyserNode
+   exactly once. If WebAudio is unavailable or refuses, the pack
+   still plays straight through the element (the element is only
+   re-routed when the whole chain builds cleanly) and the jaw
+   falls back to the state rhythm — playback is never risked for
+   the meter. */
+function vp1AmpAttach(au) {
+  if (vp1AmpSrc || !au) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    const ctx = new AC();
+    const src = ctx.createMediaElementSource(au);
+    const an = ctx.createAnalyser();
+    an.fftSize = 512;
+    src.connect(an);
+    an.connect(ctx.destination);
+    vp1Ctx = ctx; vp1AmpSrc = src; vp1Analyser = an; vp1AmpLive = true;
+  } catch { vp1AmpLive = false; }
+}
+const vp1Buf = (typeof Uint8Array !== "undefined") ? new Uint8Array(256) : null;
+function vp1AmpLoop() {
+  const au = vp1AudioEl;
+  if (!au || au.paused || au.ended) { window.__vp1JawActive = false; window.__vp1JawAmp = 0; return; }
+  if (vp1AmpLive && vp1Analyser && vp1Buf) {
+    vp1Analyser.getByteTimeDomainData(vp1Buf);
+    let sum = 0;
+    for (let i = 0; i < vp1Buf.length; i++) { const v = (vp1Buf[i] - 128) / 128; sum += v * v; }
+    const rms = Math.sqrt(sum / vp1Buf.length);
+    window.__vp1JawAmp = Math.min(1, rms * 3.2);
+    window.__vp1JawActive = true;
+  } else {
+    window.__vp1JawActive = false;
+    window.__vp1JawAmp = 0;
+  }
+  try { requestAnimationFrame(vp1AmpLoop); } catch { /* no rAF: the state rhythm stands */ }
+}
+function vp1SetLine() {
+  window.__vp1LastLane = "pack";
+  try {
+    const el = document.getElementById("ez-voice-line");
+    if (el) el.textContent = "Rod's voice: your own voice (Rod lines pack — free)";
+  } catch { /* the line is a label, not load-bearing */ }
+}
+function vp1SpeakPack(file, text, after) {
+  const fallback = () => { window.__vp1JawActive = false; window.__vp1JawAmp = 0; _vp1PrevSpeak(text, after); };
+  const au = vp1Audio();
+  if (!au) { fallback(); return; }
+  vp1AmpAttach(au);
+  if (vp1Ctx && vp1Ctx.state === "suspended") { try { vp1Ctx.resume(); } catch { /* meter is a bonus */ } }
+  try { ezOrb("speaking"); } catch { /* orb is a bonus */ }
+  try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch { /* no device speech here */ }
+  let settled = false;
+  au.onended = () => {
+    if (settled) return; settled = true;
+    window.__vp1JawActive = false; window.__vp1JawAmp = 0;
+    vp1SetLine();
+    try { ezOrb("idle"); } catch { /* orb is a bonus */ }
+    if (after) after();
+  };
+  au.onerror = () => { if (settled) return; settled = true; fallback(); };
+  au.src = file;
+  try { requestAnimationFrame(vp1AmpLoop); } catch { /* meter loop is a bonus */ }
+  const pr = au.play();
+  if (pr && pr.catch) pr.catch(() => { if (!settled) { settled = true; fallback(); } });
+}
+const _vp1PrevSpeak = ezSpeak;
+ezSpeak = function (text, after) {
+  const file = VP1_LINES[vp1Norm(text)];
+  if (!file) { _vp1PrevSpeak(text, after); return; }
+  vp1SpeakPack(file, text, after);
+};
+
+/* ----- vp1_ BLINK — the human eye only (the robot eye is a lens;
+   lenses don't blink). Same trick as the jaw layer, one band up:
+   a full-size layer carrying the SAME still, masked to a small
+   ellipse over Rod's human eye (measured on rod-day-full.png:
+   center 61.4% × 7.0%, eye ≈ 5.3% × 0.9% of frame), with the
+   background shifted DOWN by 1.15% of frame height so the patch
+   shows his own eyelid skin from just above the eye. Blink =
+   patch fades in ~70 ms, holds ~50 ms, fades out ~100 ms. No
+   stretching, no scaling, no foreign pixels — his own skin,
+   occluding his eye the way a lid does. Randomized 2.6–5.6 s
+   while Big Rod is open and awake, plus one blink as speech
+   starts. If the zoomed screenshot check had shown a smear, this
+   layer would not have shipped — see the vp1_ report. ------- */
+/* Per-still geometry — MEASURED on each asset (the day and night
+   stills are different canvases: 456×1200 vs 582×1200, head in a
+   different spot; one mask for both would land on his forehead). */
+const VP1_EYES = {
+  day:   { x: 61.4, y: 7.0, rx: 3.4, ry: 0.85, shift: 0.0115 },
+  night: { x: 49.7, y: 8.3, rx: 2.7, ry: 0.95, shift: 0.012 },
+};
+function vp1EyeFor(src) { return /rod-night/.test(src || "") ? VP1_EYES.night : VP1_EYES.day; }
+let vp1BlinkEl = null, vp1BlinkNext = 0, vp1BlinkWasSpeaking = false;
+function vp1BlinkMask(eye) {
+  return "radial-gradient(ellipse " + eye.rx + "% " + eye.ry + "% at " + eye.x + "% " + eye.y + "%,#000 55%,transparent 78%)";
+}
+function vp1BlinkLayer() {
+  if (vp1BlinkEl && document.body.contains(vp1BlinkEl)) return vp1BlinkEl;
+  try {
+    const els = (typeof rod5Build === "function") ? rod5Build() : null;
+    if (!els || !els.big) return null;
+    const d = document.createElement("div");
+    d.id = "vp1-blink";
+    d.setAttribute("aria-hidden", "true");
+    d.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;z-index:4;pointer-events:none;"
+      + "background-repeat:no-repeat;background-size:100% 100%;opacity:0;";
+    els.big.appendChild(d);
+    vp1BlinkEl = d;
+    return d;
+  } catch { return null; }
+}
+function vp1BlinkSync() {
+  const d = vp1BlinkLayer(); if (!d) return null;
+  try {
+    const img = document.getElementById("rod1-big-img");
+    const src = img ? (img.getAttribute("src") || "") : "";
+    const eye = vp1EyeFor(src);
+    if (src && d.dataset.src !== src) {
+      d.dataset.src = src;
+      d.style.backgroundImage = 'url("' + src + '")';
+      d.style.webkitMaskImage = vp1BlinkMask(eye);
+      d.style.maskImage = vp1BlinkMask(eye);
+    }
+    const h = (img && img.clientHeight) || 336;
+    d.style.backgroundPosition = "0 " + (h * eye.shift).toFixed(1) + "px";
+  } catch { /* sync is a bonus */ }
+  return d;
+}
+function vp1BlinkNow() {
+  const d = vp1BlinkSync(); if (!d) return false;
+  d.style.transition = "opacity 70ms ease-in";
+  d.style.opacity = "1";
+  setTimeout(() => { d.style.transition = "opacity 110ms ease-out"; d.style.opacity = "0"; }, 120);
+  return true;
+}
+setInterval(() => {
+  try {
+    if (typeof rod1BigOpen !== "function" || !rod1BigOpen()) return;
+    if (typeof rod5State !== "undefined" && rod5State.sleeping) return;
+    const now = Date.now();
+    if (!vp1BlinkNext) { vp1BlinkNext = now + 1200; return; }
+    const speaking = (typeof rod5AnySpeech === "function") ? rod5AnySpeech() : false;
+    if (speaking && !vp1BlinkWasSpeaking) { vp1BlinkNow(); vp1BlinkNext = now + 2600 + Math.random() * 3000; }
+    vp1BlinkWasSpeaking = speaking;
+    if (now >= vp1BlinkNext) { vp1BlinkNow(); vp1BlinkNext = now + 2600 + Math.random() * 3000; }
+  } catch { /* the blink never breaks the room */ }
+}, 400);
+window.__vp1 = { tag: "vp1_pack", lines: VP1_LINES, norm: vp1Norm, audio: vp1Audio, ampLive: () => vp1AmpLive, blinkNow: vp1BlinkNow, blinkLayer: vp1BlinkLayer, eyes: VP1_EYES };
