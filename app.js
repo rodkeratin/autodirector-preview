@@ -52789,17 +52789,50 @@ window.__all1Coach = { tag: "all1_coach", angle: coachAngle, scoreRep: coachScor
    already waits empty (rod5RegisterTalkClip). Face identity is
    untouched; Rod body moves remain KILLED (jaw + blink only).
    ===================================================================== */
+/* ux1_ POINT 6 (2026-12-19, Rodrigo's live test of vp1_ + EBai's
+   verified root cause): the original pack NEVER FIRED — its 10
+   lines were invented for the pack and exist nowhere else in this
+   file, so the app never speaks them and every line fell through
+   to the lane chain (the woman/device voice he kept hearing).
+   The pack is now keyed to the app's REAL fixed lines: the exact
+   strings the code itself passes to ezSpeak / rod5Speak, extracted
+   verbatim from the i18n tables above (never hand-typed), each
+   rendered once with the same Chatterbox pipeline + clone voice
+   ($0, this machine). VP1_LINE_SOURCES keeps the original strings
+   so the suite can prove every pack key corresponds to a string
+   literal that actually occurs elsewhere in this file — the
+   anti-miss check, so this cannot recur silently. The 10 invented
+   clips (en-01..en-10) were removed from the repo. Wrap semantics
+   unchanged: exact normalized match plays the clip, anything else
+   falls through the standing lane order, a clip failure hands the
+   line down — never silent. */
+const VP1_LINE_SOURCES = [
+  "Hi! I'm Rod — ask me anything.",
+  "I'm back.",
+  "Moving to the side — say 'come back' when you want me back.",
+  "Going to sleep — tap me when you need me.",
+  "Bye for now.",
+  "Hey Rod, what's up?",
+  "Good call. Say it in one line — what are we making, who's in it, and free or superpower money? Or tap 'Start a creation with Rod' and I'll ask you step by step.",
+  "Your free fuel is on the Settings board — Dreamina, PixVerse, Pollinations and the whole Free Team, counted by the app, refilled daily.",
+  "Done — your command is assembled below, in the Brief. Review it, then hit Generate.",
+  "Watch this!",
+  "Showing the screen",
+  "Showing the room",
+];
 const VP1_LINES = {
-  "hi rodrigo, it's rod.": "assets/rod-lines/en-01.mp3",
-  "got it. working on it now.": "assets/rod-lines/en-02.mp3",
-  "done. anything else?": "assets/rod-lines/en-03.mp3",
-  "i can't do that one yet, but here's what i can do.": "assets/rod-lines/en-04.mp3",
-  "that needs your tap to confirm.": "assets/rod-lines/en-05.mp3",
-  "one second, checking.": "assets/rod-lines/en-06.mp3",
-  "everything is saved. nothing was charged.": "assets/rod-lines/en-07.mp3",
-  "say that again for me.": "assets/rod-lines/en-08.mp3",
-  "your mac is off right now - i can still answer questions.": "assets/rod-lines/en-09.mp3",
-  "test copy only. your real ezbot is untouched.": "assets/rod-lines/en-10.mp3",
+  "hi! i'm rod - ask me anything.": "assets/rod-lines/hello.mp3",
+  "i'm back.": "assets/rod-lines/back.mp3",
+  "moving to the side - say 'come back' when you want me back.": "assets/rod-lines/park.mp3",
+  "going to sleep - tap me when you need me.": "assets/rod-lines/sleep.mp3",
+  "bye for now.": "assets/rod-lines/bye.mp3",
+  "hey rod, what's up?": "assets/rod-lines/name-hi.mp3",
+  "good call. say it in one line - what are we making, who's in it, and free or superpower money? or tap 'start a creation with rod' and i'll ask you step by step.": "assets/rod-lines/a-def.mp3",
+  "your free fuel is on the settings board - dreamina, pixverse, pollinations and the whole free team, counted by the app, refilled daily.": "assets/rod-lines/a-free.mp3",
+  "done - your command is assembled below, in the brief. review it, then hit generate.": "assets/rod-lines/done-brief.mp3",
+  "watch this!": "assets/rod-lines/act.mp3",
+  "showing the screen": "assets/rod-lines/eye-screen.mp3",
+  "showing the room": "assets/rod-lines/eye-room.mp3",
 };
 function vp1Norm(s) {
   return String(s || "")
@@ -52969,4 +53002,264 @@ setInterval(() => {
     if (now >= vp1BlinkNext) { vp1BlinkNow(); vp1BlinkNext = now + 2600 + Math.random() * 3000; }
   } catch { /* the blink never breaks the room */ }
 }, 400);
-window.__vp1 = { tag: "vp1_pack", lines: VP1_LINES, norm: vp1Norm, audio: vp1Audio, ampLive: () => vp1AmpLive, blinkNow: vp1BlinkNow, blinkLayer: vp1BlinkLayer, eyes: VP1_EYES };
+window.__vp1 = { tag: "vp1_pack", lines: VP1_LINES, sources: VP1_LINE_SOURCES, norm: vp1Norm, audio: vp1Audio, ampLive: () => vp1AmpLive, blinkNow: vp1BlinkNow, blinkLayer: vp1BlinkLayer, eyes: VP1_EYES };
+
+/* =====================================================================
+   ux1_ — ROD OVERLAY CLEANUP (Rodrigo's order, One Room, 2026-12-19
+   ~14:31 EST, from his screenshot of Rod standing over the page
+   wrapped in pills): "Remove all the text all around him — only
+   show a text box when I talk, and after, disappearing. If I click
+   on him he can talk. If I push him to the side he will stay —
+   only show the arm, hide the body, but the arm won't cover too
+   much the text."
+   TEST COPY ONLY, on top of the vp1_ head. $0. No new assets, no
+   face/expression changes. The five points:
+
+   1. NO FLOATING TEXT — the rod6_ lane pill ("Rod · <lane> · EN"),
+      the rod6_ state chip (the duplicated "Listening…" pill), the
+      rod6_ diag line ("⏱ 1.0s · brain ×1") and the ✕ close button
+      (#rod1-big-x) are hidden for good by the ux1_ rules at the end
+      of styles.css (display:none !important — the rod5-one kill
+      pattern). The elements, their painters and
+      window.__rod6.diagLine() all keep working underneath; nothing
+      is deleted, so no seam breaks and the data still exists for
+      EBai. When Rod is idle, NO text floats around him at all.
+      (The rod5_/rod6_ reason CARDS stay: they are not floating
+      text — they appear only on a named ear failure and carry the
+      fix buttons. Rod still closes via the center nav face button
+      and the voice "leave", exactly as before.)
+   2. ONE SPEECH BOX — the rod5_ caption pill is now the single
+      speech box. The supervisor below (120 ms) shows it ONLY
+      while (a) the user is being captured (rod5State.listening —
+      the box carries the live interim transcript the ear already
+      writes there) or (b) Rod is speaking (rod6AnySpeech — the
+      box carries his current line, rod5State.lastSpoken, which
+      both the rod5_ chain wrap and the rod6_ lock already
+      maintain for every lane, pack lines included). ~2 s after
+      speech ends the box fades (CSS opacity/visibility). Every
+      other caption the old code paints ("Tap Rod to talk",
+      "Parked…", "Sleeping…", "Thinking…") is never visible:
+      the box's visibility belongs to ux1_ alone.
+   3. TAP = TALK — rod5Tap and its wire are untouched (all three
+      removed pills were pointer-events:none, so nothing about
+      the tap changes). One exception, point 4's arm tap.
+   4. PUSH TO THE SIDE = DOCK, ARM ONLY — when a drag ends with
+      Rod pushed into an edge zone (≥30% of his width off-screen),
+      he docks: rod1Pos slides so only a 72 px sliver — the arm
+      side — stays on screen, at his low spot (bottom of the
+      screen, above the nav, so the arm stays out of the page's
+      main text). Side + pre-dock spot persist in localStorage
+      (ad_ux1_dock) and re-apply on open and on reload. Grabbing
+      the docked arm pulls him back out on pointerdown (rod1_'s
+      drag math runs after, off the new spot); a clean TAP on the
+      arm undocks WITHOUT firing rod5Tap — one swallowed tap,
+      via the rod5Tap wrap below — unless he is asleep, when the
+      tap undocks AND wakes him. Jaw and blink are children of
+      the same figure and ride along: they keep working docked.
+      (Reconciliation with rod2_'s whole-figure-inside law: that
+      clamp still governs every placement while NO dock is saved;
+      the ux1_ rod1Place wrap stamps the dock geometry over it
+      only while a dock exists, and the push intent is read off
+      the raw drag position because the clamp never lets rod1Pos
+      itself leave the screen.)
+   5. UNTOUCHED — the vp1_ voice pack + outermost ezSpeak wrap,
+      the lane order, the amplitude jaw, the blink, Live Face
+      routing, and the bottom-nav center face button.
+   ===================================================================== */
+const UX1_DOCK_KEY = "ad_ux1_dock";
+const UX1_SLIVER = 72;      /* px of Rod left on screen when docked */
+const UX1_FADE_MS = 2000;   /* the speech box lingers after talk ends */
+const ux1State = { dock: null, press: null, swallowTap: false, lastTalkAt: 0, boxOn: false };
+window.__ux1 = { state: ux1State, docked: () => (ux1State.dock ? ux1State.dock.side : null) };
+
+/* ----- point 4 · the dock ---------------------------------------- */
+function ux1DockLoad() {
+  try {
+    const d = JSON.parse(localStorage.getItem(UX1_DOCK_KEY) || "null");
+    if (d && (d.side === "l" || d.side === "r") && typeof d.x === "number" && typeof d.y === "number") { ux1State.dock = d; return d; }
+  } catch { /* storage is a bonus */ }
+  ux1State.dock = null;
+  return null;
+}
+function ux1DockSave() {
+  try {
+    if (ux1State.dock) localStorage.setItem(UX1_DOCK_KEY, JSON.stringify(ux1State.dock));
+    else localStorage.removeItem(UX1_DOCK_KEY);
+  } catch { /* storage is a bonus */ }
+}
+function ux1ApplyDockPos() {
+  const el = (typeof rod1El === "function") ? rod1El() : null;
+  if (!el || !ux1State.dock) return;
+  el.classList.add("ux1-slide");
+  rod1Place();   /* the ux1_ rod1Place wrap below stamps the dock geometry over rod2_'s inside clamp */
+  rod1SavePos();
+  el.classList.add("ux1-docked", ux1State.dock.side === "r" ? "ux1-docked-r" : "ux1-docked-l");
+  setTimeout(() => { try { el.classList.remove("ux1-slide"); } catch { /* slide is garnish */ } }, 320);
+}
+/* rod2_ (2026-12-18) clamps the WHOLE figure inside the viewport on
+   every rod1Place — right for carrying him around, wrong for the
+   dock Rodrigo ordered today: a docked Rod is DELIBERATELY mostly
+   off-screen. This wrap is the reconciliation, and it is narrow:
+   while (and only while) a dock is saved, every placement ends
+   with the dock geometry stamped over the clamp. The moment the
+   dock clears, rod2_'s law decides every placement again. */
+rod1Place = (function (orig) {
+  return function () {
+    orig();
+    try {
+      if (!ux1State.dock) return;
+      const el = rod1El(); if (!el) return;
+      const w = el.offsetWidth || 128, h = el.offsetHeight || 336;
+      const x = ux1State.dock.side === "r" ? window.innerWidth - UX1_SLIVER : UX1_SLIVER - w;
+      const y = Math.max(4, window.innerHeight - h - 104);   /* his low spot: bottom third, above the nav */
+      rod1Pos = { x, y };
+      el.style.left = x + "px";
+      el.style.top = y + "px";
+    } catch { /* placement stands on its own */ }
+  };
+})(rod1Place);
+try { window.rod1Place = rod1Place; } catch { /* handle is a bonus */ }
+function ux1Dock(side, preDock) {
+  const el = (typeof rod1El === "function") ? rod1El() : null;
+  if (!el) return;
+  const home = preDock || (rod1Pos ? { x: rod1Pos.x, y: rod1Pos.y } : { x: 0, y: 0 });
+  ux1State.dock = { side, x: home.x, y: home.y };
+  ux1DockSave();
+  ux1ApplyDockPos();
+}
+function ux1Undock() {
+  const el = (typeof rod1El === "function") ? rod1El() : null;
+  const d = ux1State.dock;
+  ux1State.dock = null;
+  ux1DockSave();
+  if (!el) return;
+  el.classList.remove("ux1-docked", "ux1-docked-l", "ux1-docked-r");
+  if (d) {
+    rod1Pos = { x: d.x, y: d.y };
+    el.classList.add("ux1-slide");
+    rod1Place();
+    rod1SavePos();
+    setTimeout(() => { try { el.classList.remove("ux1-slide"); } catch { /* slide is garnish */ } }, 320);
+  }
+}
+window.__ux1.dock = ux1Dock;
+window.__ux1.undock = ux1Undock;
+function ux1EdgeZone(rawX) {
+  const el = (typeof rod1El === "function") ? rod1El() : null;
+  if (!el) return null;
+  const w = el.offsetWidth || 128;
+  const x = (typeof rawX === "number") ? rawX : (rod1Pos ? rod1Pos.x : 0);
+  if (x <= -(w * 0.30)) return "l";
+  if (x + w >= window.innerWidth + w * 0.30) return "r";
+  return null;
+}
+/* drag-end + arm-tap wiring. The pointerdown half rides document
+   CAPTURE so a grab on the docked arm undocks BEFORE rod1_'s own
+   drag handler reads rod1Pos — his drag math then runs off the
+   restored spot, and no drag state can be stranded. */
+(function ux1DockWire() {
+  const el = (typeof rod1El === "function") ? rod1El() : null;
+  if (!el || el.dataset.ux1Dock) return;
+  el.dataset.ux1Dock = "1";
+  document.addEventListener("pointerdown", (e) => {
+    try {
+      if (!el.contains(e.target)) { ux1State.press = null; return; }
+      ux1State.press = { x: e.clientX, y: e.clientY, at: performance.now(), wasDocked: !!ux1State.dock, preDock: ux1State.dock ? { x: ux1State.dock.x, y: ux1State.dock.y } : null, posAtDown: rod1Pos ? { x: rod1Pos.x, y: rod1Pos.y } : null, dx: e.clientX - (rod1Pos ? rod1Pos.x : 0), rawX: rod1Pos ? rod1Pos.x : 0 };
+      if (ux1State.press.wasDocked) {
+        ux1State.swallowTap = true;
+        ux1Undock();
+        /* the grab offset re-anchors on the restored spot, so a
+           drag-out from the arm tracks from home, not from the dock */
+        ux1State.press.dx = e.clientX - (rod1Pos ? rod1Pos.x : 0);
+        ux1State.press.rawX = rod1Pos ? rod1Pos.x : 0;
+      }
+    } catch { /* the wire never breaks a press */ }
+  }, true);
+  /* rod2_'s clamp keeps rod1Pos fully inside at all times, so the
+     push-to-the-side intent can only be read off the RAW drag
+     position (finger position minus the grab offset) — tracked
+     here, judged at release */
+  el.addEventListener("pointermove", (e) => {
+    try { if (ux1State.press) ux1State.press.rawX = e.clientX - ux1State.press.dx; } catch { /* tracking is a bonus */ }
+  });
+  el.addEventListener("pointerup", (e) => {
+    try {
+      const p = ux1State.press;
+      if (!p) return;
+      /* a TAP never docks: the arm tap that undocked him at
+         pointerdown must not re-dock at release (the house tap
+         math — barely moved, lifted fast — decides) */
+      const moved = Math.hypot(e.clientX - p.x, e.clientY - p.y);
+      if (moved < 10 && performance.now() - p.at < 450) return;
+      /* a drag that ended in an edge zone docks (or re-docks);
+         a drag that pulled him out of the zone stays out */
+      const zone = ux1EdgeZone(p.rawX);
+      if (zone) ux1Dock(zone, p.wasDocked ? p.preDock : p.posAtDown);
+    } catch { /* the wire never breaks a release */ }
+  });
+  el.addEventListener("pointercancel", () => { ux1State.press = null; });
+  document.addEventListener("pointerup", () => { ux1State.press = null; ux1State.swallowTap = false; });
+  window.addEventListener("resize", () => { try { if (ux1State.dock && rod1BigOpen()) ux1ApplyDockPos(); } catch { /* resize is a bonus */ } });
+})();
+/* the arm tap: rod5Tap is wrapped so the ONE tap that undocked
+   him does not also start a talk session — unless he is asleep,
+   when the same tap undocks AND wakes him (rod5Tap's own wake
+   branch). Every other call passes through untouched. */
+rod5Tap = (function (orig) {
+  return function () {
+    try {
+      if (ux1State.swallowTap && !(typeof rod5State !== "undefined" && rod5State.sleeping)) return;
+    } catch { /* the tap stands on its own */ }
+    return orig.apply(this, arguments);
+  };
+})(rod5Tap);
+try { if (window.__rod5) window.__rod5.tap = rod5Tap; } catch { /* handle is a bonus */ }
+/* a saved dock re-applies every time Big Rod opens */
+rod1ShowBig = (function (orig) {
+  return function () {
+    const r = orig.apply(this, arguments);
+    try { if (ux1State.dock) ux1ApplyDockPos(); } catch { /* the open stands on its own */ }
+    return r;
+  };
+})(rod1ShowBig);
+try { window.rod1ShowBig = rod1ShowBig; } catch { /* handle is a bonus */ }
+ux1DockLoad();
+(function ux1BootDock() {
+  if (!ux1State.dock) return;
+  let tries = 0;
+  const iv = setInterval(() => {
+    tries++;
+    try { if (rod1El() && rod1BigOpen()) { ux1ApplyDockPos(); clearInterval(iv); } } catch { /* keep waiting */ }
+    if (tries > 40) clearInterval(iv);
+  }, 250);
+})();
+
+/* ----- point 2 · the one speech box -------------------------------
+   #rod5-cap is the box. It is visible ONLY while the user is
+   being captured or Rod is speaking, plus the ~2 s fade tail.
+   rod5_/rod6_ keep painting text into it exactly as before —
+   ux1_ owns only its visibility. */
+setInterval(() => {
+  try {
+    const els = (typeof rod5Build === "function") ? rod5Build() : null;
+    if (!els || !els.cap) return;
+    if (!rod1BigOpen()) {
+      if (ux1State.boxOn) { els.cap.classList.remove("ux1-show"); ux1State.boxOn = false; }
+      return;
+    }
+    const speaking = (typeof rod6AnySpeech === "function") ? rod6AnySpeech() : false;
+    const capturing = (typeof rod5State !== "undefined") && !!rod5State.listening;
+    if (speaking || capturing) {
+      ux1State.lastTalkAt = Date.now();
+      if (speaking && !capturing && els.capText) {
+        const line = (typeof rod5State !== "undefined" && rod5State.lastSpoken) || "";
+        if (line && els.capText.textContent !== line) rod5SetCap(line);
+      }
+      if (els.cap.classList.contains("hidden")) els.cap.classList.remove("hidden");
+      if (!ux1State.boxOn) { els.cap.classList.add("ux1-show"); ux1State.boxOn = true; }
+    } else if (ux1State.boxOn && Date.now() - ux1State.lastTalkAt >= UX1_FADE_MS) {
+      els.cap.classList.remove("ux1-show");
+      ux1State.boxOn = false;
+    }
+  } catch { /* the box never breaks the room */ }
+}, 120);
