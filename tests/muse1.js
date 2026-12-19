@@ -29,7 +29,7 @@ function realErrors(errors) {
     const js = fs.readFileSync(ROOT + 'app.js', 'utf8');
     const html = fs.readFileSync(ROOT + 'index.html', 'utf8');
     const css = fs.readFileSync(ROOT + 'styles.css', 'utf8');
-    check('index bust is muse1 (app + css)', html.includes('app.js?v=muse1') && html.includes('styles.css?v=muse1'));
+    check('index bust is mub1 (app + css)', html.includes('app.js?v=mub1') && html.includes('styles.css?v=mub1')); /* mub1_ bust update, 2026-12-18 (was ?v=muse1; the Muse brain-wire client rides this stamp; covered by tests/mub1.js) */
     const mountAt = html.indexOf('id="muse1-mount"');
     const screenAt = html.indexOf('id="screen-projects"');
     const shelvesAt = html.indexOf('id="library-shelves"');
