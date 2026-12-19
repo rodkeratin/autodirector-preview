@@ -3073,20 +3073,21 @@ body.rod5-one #ez-menu{display:none!important}
 .rod1-big.rod5-sleeping #rod1-big-img{filter:brightness(.68) saturate(.75)}
 .rod1-big.rod5-sleeping .rod5-jaw{visibility:hidden}
 .rod1-big.rod5-sleeping .rod5-glow{opacity:0;animation:none}
-
-/* ===== mv2_ — Muse Video 2 × HappyWan (test copy, $0 queue-only) ===== */
-.mv2-face{margin:2px 0 8px}
-.mv2-card h3,.mv2-vs h3,.mv2-m30 h3,.mv2-ext h3,.mv2-img2 h3{margin-top:0}
-.mv2-good{margin:6px 0;color:var(--ok,#37d99a)}
-.mv2-warn{margin:6px 0;padding:8px 10px;border:1px solid rgba(255,190,60,.45);border-radius:10px;background:rgba(255,190,60,.08);font-size:.92em}
-.mv2-rank{margin:10px 2px}
-.mv2-ta{width:100%;box-sizing:border-box;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.16);border-radius:10px;color:inherit;padding:10px;font:inherit;resize:vertical}
-.mv2-split{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
-@media (max-width:560px){.mv2-split{grid-template-columns:1fr}}
-.mv2-pane{border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px}
-.mv2-pane h4{margin:0 0 8px}
-.mv2-pane-box{min-height:74px;display:flex;align-items:center;justify-content:center;text-align:center;border:1px dashed rgba(255,255,255,.25);border-radius:10px;padding:10px;font-size:.9em;opacity:.85;margin-bottom:8px}
-.mv2-routes-h{margin:14px 0 4px}
-.mv2-pick-note{margin:8px 0;color:var(--ok,#37d99a)}
-.mv2-status{margin:8px 0}
-.mv2-img2-slot{margin-top:14px}
+/* ==================== muse1_ — SNOW GLOBE DANCE (Library card + player) ====================
+   Mirrors the t35_ overlay pattern, sized for the vertical 9:16 film. */
+.muse1-card{padding:0; overflow:hidden}
+.muse1-poster{position:relative; display:block; width:100%; border:0; padding:0; margin:0; background:#000; cursor:pointer}
+.muse1-poster img{display:block; width:100%; aspect-ratio:9/16; max-height:340px; object-fit:cover}
+.muse1-play{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:64px; height:64px; border-radius:50%; background:rgba(5,8,14,.72); border:1px solid rgba(255,255,255,.35); color:#fff; display:flex; align-items:center; justify-content:center; pointer-events:none}
+.muse1-play .ic{width:26px; height:26px}
+.muse1-meta{padding:12px 14px 14px}
+.muse1-meta h3{margin:0 0 4px}
+.muse1-overlay{position:fixed; inset:0; z-index:140; background:rgba(2,4,8,.94); display:flex; align-items:center; justify-content:center; padding:18px 14px calc(18px + env(safe-area-inset-bottom));}
+.muse1-overlay[hidden]{display:none}
+.muse1-pcard{width:100%; max-width:420px; background:#0b0d12; border:1px solid var(--line); border-radius:18px; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.muse1-head{display:flex; align-items:center; gap:10px; padding:12px 14px}
+.muse1-title{flex:1; font-size:11px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); line-height:1.5}
+.muse1-x{flex:none; width:44px; height:44px; border-radius:50%; border:1px solid var(--line); background:var(--surface2); color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0}
+.muse1-x .ic{width:20px; height:20px}
+.muse1-overlay video{display:block; width:100%; aspect-ratio:9/16; max-height:76vh; background:#000}
+body.muse1-lock{overflow:hidden}
