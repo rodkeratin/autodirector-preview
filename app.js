@@ -49553,3 +49553,454 @@ window.__rod5.gateSeam = function () {
     srDeadNow: (typeof vc1SrDead === "function") ? !!vc1SrDead() : null,
   };
 };
+
+
+/* =====================================================================
+   mv2_ — MUSE VIDEO 2 + HAPPYWAN (Rodrigo's order, 2026-12-18 19:41 EST:
+   "Do it whatever you have to do it but do it for free"). TEST COPY ONLY.
+   Source: the Muse Video 2 deep hunt (research_notes/muse-video-2-hunt-
+   20261218/report.md) — Meta Muse Video 2 vs Alibaba HappyWan, the
+   @daytrading carousel hunt. Built in the PERSONAL Face first, per his
+   locked rule (2026-12-18 13:34 EST): everything is built in Personal
+   first; the Store Face receives only the sellable subset later.
+
+   $0 ABSOLUTE — read this before touching the block:
+   - This layer WIRES cards, a VS TEST recipe, a MUSE 30 preset, an
+     EXTEND & FIX card and a Muse Image 2 backup card. It NEVER calls a
+     paid API, NEVER fires a generation, NEVER signs up or deposits.
+   - SEND on this screen QUEUES a request exactly like rfh1_: a local
+     record (localStorage ad_mv2_requests) AND, when signed in, one row
+     in the alerts table (payload.mv2_request) so EBai's side can work
+     it later — under a separate order, with the price shown first.
+   - Paid routes are LOCKED DOORS with exact price chips only. Free
+     routes are manual doors out to the Muse app / Meta AI and to
+     Higgsfield's free plan (labeled "adds watermark"). No fake
+     results, no fake balances, no fake sent state.
+   - Winner picks in the VS TEST are saved on THIS device only
+     (ad_mv2_picks) as a router note — the screen says so plainly.
+
+   Verified specs/prices (hunt, checked 2026-12-18):
+   - Muse Video 2 (Meta, 2026-12-16): 4–30s, 720p only, 24fps, native
+     audio always, multi-shot cuts in one pass, Edit + Extend, refs
+     20 images / 5 videos / 5 audio. #1 text-to-video + video editing
+     boards; #2 overall on Higgsfield Arena behind HappyWan. Known
+     weakness: action scenes, object handling, face/body drift —
+     Precision Lock warning rides the card.
+   - HappyWan (Alibaba, 2026-12-07): 2–45s, up to 1080p (4K Prime),
+     native audio, Edit + Extend, up to 70 refs (50/10/10). Wins
+     resolution, length and big creative effects.
+   - Prices: Muse via fal promo $0.04/s until Jan 1, 2027, then
+     $0.08/s list (Meta Model API $0.08/s; edits bill input + output
+     seconds). HappyWan via fal $0.10/s at 720p, $0.20/s at 1080p.
+     Muse Image 2 via fal $0.01/image. Higgsfield: promo 1 credit/s
+     until Dec 22, 2026, standard 2.75 credits/s — NOT the road.
+   - Legal: Muse Video 2 is EXCLUDED from zero-data-retention on the
+     Meta API — never send private / client / ICU footage into its
+     Edit mode. Meta API access is barred from Illinois and Texas.
+     Muse app / Meta AI outputs carry Content Seal (invisible
+     watermark). Higgsfield free plan bakes a visible watermark;
+     removing it is forbidden by Higgsfield's terms.
+   ===================================================================== */
+
+const I18N_MV2 = {
+en: { mv2_title: "MUSE VIDEO 2 × HAPPYWAN", mv2_face: "PERSONAL FACE — built here first",
+  mv2_sub: "Two new video engines from the Dec 18 hunt, wired at $0. Nothing here generates or spends: SEND queues a request for EBai's side, free doors open the free apps, and paid doors stay locked with their exact price showing.",
+  mv2_door_t: "Muse Video 2 × HappyWan", mv2_door_d: "New engines from the hunt — VS TEST, MUSE 30 preset, Extend & Fix. Wired at $0, queue-only.",
+  mv2_muse_name: "Meta Muse Video 2", mv2_muse_specs: "4–30s · 720p only · native audio always (dialogue + effects + music in one pass) · multi-shot cuts inside one generation · Edit + Extend · references: 20 images / 5 videos / 5 audio",
+  mv2_muse_good: "Strong: #1 text-to-video and #1 video editing in blind tests · dialogue acting · cheapest per second of the two",
+  mv2_muse_warn: "PRECISION LOCK WARNING: drifts on action scenes, object handling and hands — no hand or tool close-ups on this engine. 720p is the ceiling.",
+  mv2_happy_name: "Alibaba HappyWan", mv2_happy_specs: "2–45s single pass · up to 1080p (4K on Prime) · native audio · Edit + Extend · up to 70 references (50 images / 10 videos / 10 audio)",
+  mv2_happy_good: "Strong: #1 overall on Higgsfield Arena · native 1080p · longest single takes · big creative effects",
+  mv2_happy_warn: "Costs more per second than Muse, and 1080p doubles it again — finals lane, not a draft lane.",
+  mv2_rank_note: "Honest ranking: the post's headline ('Meta killed every Chinese lab') is hype — Muse wins text-to-video, editing and price; HappyWan still wins the overall board, resolution and length.",
+  mv2_vs_t: "VS TEST — one prompt, two engines", mv2_vs_d: "The post's own trick, stolen for EZBot: the same prompt on both engines, split-screen, you pick the winner and the router note is saved on this device for that scene type. Queueing is $0 and fires nothing.",
+  mv2_prompt_lbl: "One prompt for both engines", mv2_prompt_ph: "Describe the scene once — both engines get these exact words…",
+  mv2_scene_lbl: "Scene type", mv2_dur_lbl: "Length", mv2_res_lbl: "HappyWan resolution",
+  mv2_scene_commercial: "Commercial", mv2_scene_timelapse: "Timelapse", mv2_scene_dialogue: "Dialogue / acting", mv2_scene_action: "Action", mv2_scene_product: "Product", mv2_scene_city: "City / landscape",
+  mv2_free_t: "FREE route first — $0", mv2_free_muse: "Open Meta AI / Muse app — free with usage limits; outputs carry Content Seal (invisible watermark)",
+  mv2_free_higgs: "Open Higgsfield free plan — ADDS WATERMARK (visible, baked in; removing it breaks Higgsfield's terms)",
+  mv2_locked_t: "LOCKED DOORS — paid, your tap only, never from this screen",
+  mv2_price_muse_promo: "Muse via fal — launch promo $0.04/s until Jan 1, 2027", mv2_price_muse_list: "then $0.08/s list",
+  mv2_price_happy: "HappyWan via fal", mv2_per_clip: "this clip",
+  mv2_send: "SEND — queue this VS TEST ($0)", mv2_cancel: "Cancel queued request",
+  mv2_queued: "QUEUED", mv2_queued_d: "Waiting for EBai's side. Nothing was generated and nothing was charged — a paid run would need the price shown and your tap again, under a separate order.",
+  mv2_sent: "Request sent to EBai.", mv2_local_only: "Queued on this device only — sign in so the request reaches EBai.",
+  mv2_signin: "Sign in so the request reaches EBai — until then a request waits on this device.",
+  mv2_pick_muse: "Pick Muse", mv2_pick_happy: "Pick HappyWan", mv2_pick_saved: "Router note saved on this device: {engine} wins {scene} — local note only, nothing was sent or generated.",
+  mv2_pane_wait: "No clip yet — this pane fills only after a real run lands. Nothing is faked here.",
+  mv2_m30_t: "MUSE 30 — One-Take Director preset", mv2_m30_d: "A ready shot-list prompt for Muse's multi-shot power: one prompt, up to 30 seconds, cuts inside the generation, characters held by your reference photos. Fill the slots, then send it into the VS TEST or queue it as its own request.",
+  mv2_m30_refs: "Character reference slots: photo 1 = face front · photo 2 = face side · photo 3 = full body / outfit · photo 4 = location. Attach them in the free app or with the queued request — this screen stores words only, no photos leave the device from here.",
+  mv2_m30_use: "Use this prompt in the VS TEST", mv2_m30_send: "SEND — queue the MUSE 30 request ($0)",
+  mv2_ext_t: "EXTEND & FIX — Cut Room door", mv2_ext_d: "Extend a good clip or restyle it with a written instruction ('make the light warmer', 'continue 10 more seconds') instead of regenerating from zero — Muse Video 2 and HappyWan both offer Edit + Extend.",
+  mv2_ext_bill: "BILLING WARNING: edits charge input seconds + output seconds — extending a 10s clip by 10s bills 20 seconds. The price always shows before any SEND.",
+  mv2_ext_legal: "LEGAL: never send private, client or ICU footage into Muse Edit — this model has NO zero-data-retention on Meta's API. Invented scenes only.",
+  mv2_ext_send: "SEND — queue an Extend & Fix request ($0)",
+  mv2_img2_t: "Muse Image 2 — backup stills lane", mv2_img2_d: "Meta's image model: faithful edits, up to 2K. It sits BEHIND EZBot's free image lanes on purpose — a backup for when a free lane fails a still, never the first door.",
+  mv2_img2_price: "LOCKED DOOR: $0.01 per image via fal — paid, your tap only",
+  mv2_img2_send: "SEND — queue a Muse Image 2 request ($0)",
+  mv2_back: "Back to Home" },
+es: { mv2_title: "MUSE VIDEO 2 × HAPPYWAN", mv2_face: "CARA PERSONAL — construido aquí primero",
+  mv2_sub: "Dos motores de video nuevos de la búsqueda del 18 de diciembre, conectados a $0. Nada aquí genera ni gasta: ENVIAR pone un pedido en cola para el lado de EBai, las puertas gratis abren las apps gratis, y las puertas pagas quedan bloqueadas con su precio exacto a la vista.",
+  mv2_door_t: "Muse Video 2 × HappyWan", mv2_door_d: "Motores nuevos de la búsqueda — VS TEST, preset MUSE 30, Extender y Corregir. Conectado a $0, solo cola.",
+  mv2_muse_name: "Meta Muse Video 2", mv2_muse_specs: "4–30s · solo 720p · audio nativo siempre (diálogo + efectos + música en una pasada) · cortes de varios planos dentro de una generación · Editar + Extender · referencias: 20 imágenes / 5 videos / 5 audios",
+  mv2_muse_good: "Fuerte: #1 en texto-a-video y #1 en edición de video en pruebas ciegas · actuación de diálogos · el más barato por segundo de los dos",
+  mv2_muse_warn: "AVISO PRECISION LOCK: se desvía en escenas de acción, manejo de objetos y manos — nada de primeros planos de manos o herramientas en este motor. 720p es el techo.",
+  mv2_happy_name: "Alibaba HappyWan", mv2_happy_specs: "2–45s en una pasada · hasta 1080p (4K en Prime) · audio nativo · Editar + Extender · hasta 70 referencias (50 imágenes / 10 videos / 10 audios)",
+  mv2_happy_good: "Fuerte: #1 general en Higgsfield Arena · 1080p nativo · las tomas únicas más largas · grandes efectos creativos",
+  mv2_happy_warn: "Cuesta más por segundo que Muse, y 1080p lo duplica otra vez — carril de finales, no de borradores.",
+  mv2_rank_note: "Ranking honesto: el titular del post ('Meta mató a todos los laboratorios chinos') es exageración — Muse gana texto-a-video, edición y precio; HappyWan todavía gana el tablero general, la resolución y la duración.",
+  mv2_vs_t: "VS TEST — un prompt, dos motores", mv2_vs_d: "El truco del propio post, robado para EZBot: el mismo prompt en ambos motores, pantalla dividida, tú eliges el ganador y la nota del router se guarda en este dispositivo para ese tipo de escena. Poner en cola es $0 y no dispara nada.",
+  mv2_prompt_lbl: "Un prompt para ambos motores", mv2_prompt_ph: "Describe la escena una vez — ambos motores reciben estas palabras exactas…",
+  mv2_scene_lbl: "Tipo de escena", mv2_dur_lbl: "Duración", mv2_res_lbl: "Resolución de HappyWan",
+  mv2_scene_commercial: "Comercial", mv2_scene_timelapse: "Timelapse", mv2_scene_dialogue: "Diálogo / actuación", mv2_scene_action: "Acción", mv2_scene_product: "Producto", mv2_scene_city: "Ciudad / paisaje",
+  mv2_free_t: "Ruta GRATIS primero — $0", mv2_free_muse: "Abrir Meta AI / app Muse — gratis con límites de uso; las salidas llevan Content Seal (marca de agua invisible)",
+  mv2_free_higgs: "Abrir el plan gratis de Higgsfield — AÑADE MARCA DE AGUA (visible, incrustada; quitarla viola los términos de Higgsfield)",
+  mv2_locked_t: "PUERTAS BLOQUEADAS — pagas, solo con tu toque, nunca desde esta pantalla",
+  mv2_price_muse_promo: "Muse vía fal — promo de lanzamiento $0.04/s hasta el 1 de enero de 2027", mv2_price_muse_list: "luego $0.08/s de lista",
+  mv2_price_happy: "HappyWan vía fal", mv2_per_clip: "este clip",
+  mv2_send: "ENVIAR — poner este VS TEST en cola ($0)", mv2_cancel: "Cancelar el pedido en cola",
+  mv2_queued: "EN COLA", mv2_queued_d: "Esperando al lado de EBai. Nada se generó y nada se cobró — una corrida paga necesitaría el precio a la vista y tu toque otra vez, bajo una orden separada.",
+  mv2_sent: "Pedido enviado a EBai.", mv2_local_only: "En cola solo en este dispositivo — inicia sesión para que el pedido llegue a EBai.",
+  mv2_signin: "Inicia sesión para que el pedido llegue a EBai — hasta entonces el pedido espera en este dispositivo.",
+  mv2_pick_muse: "Elegir Muse", mv2_pick_happy: "Elegir HappyWan", mv2_pick_saved: "Nota del router guardada en este dispositivo: {engine} gana en {scene} — solo nota local, nada se envió ni se generó.",
+  mv2_pane_wait: "Sin clip todavía — este panel se llena solo cuando una corrida real aterrice. Nada se finge aquí.",
+  mv2_m30_t: "MUSE 30 — preset Director en Una Toma", mv2_m30_d: "Un prompt listo en formato lista de planos para el poder multi-plano de Muse: un prompt, hasta 30 segundos, cortes dentro de la generación, personajes sostenidos por tus fotos de referencia. Llena los espacios, luego mándalo al VS TEST o ponlo en cola como su propio pedido.",
+  mv2_m30_refs: "Espacios de referencia del personaje: foto 1 = cara de frente · foto 2 = cara de lado · foto 3 = cuerpo completo / vestuario · foto 4 = locación. Adjúntalas en la app gratis o con el pedido en cola — esta pantalla guarda solo palabras, ninguna foto sale del dispositivo desde aquí.",
+  mv2_m30_use: "Usar este prompt en el VS TEST", mv2_m30_send: "ENVIAR — poner el pedido MUSE 30 en cola ($0)",
+  mv2_ext_t: "EXTENDER Y CORREGIR — puerta del Cut Room", mv2_ext_d: "Extiende un clip bueno o cambia su estilo con una instrucción escrita ('haz la luz más cálida', 'continúa 10 segundos más') en vez de regenerar desde cero — Muse Video 2 y HappyWan ofrecen Editar + Extender.",
+  mv2_ext_bill: "AVISO DE COBRO: las ediciones cobran segundos de entrada + segundos de salida — extender un clip de 10s por 10s factura 20 segundos. El precio siempre se muestra antes de cualquier ENVIAR.",
+  mv2_ext_legal: "LEGAL: nunca envíes material privado, de clientes o de ICU a Muse Edit — este modelo NO tiene retención cero de datos en la API de Meta. Solo escenas inventadas.",
+  mv2_ext_send: "ENVIAR — poner un pedido Extender y Corregir en cola ($0)",
+  mv2_img2_t: "Muse Image 2 — carril de fotos de respaldo", mv2_img2_d: "El modelo de imagen de Meta: ediciones fieles, hasta 2K. Queda DETRÁS de los carriles de imagen gratis de EZBot a propósito — un respaldo para cuando un carril gratis falla una foto, nunca la primera puerta.",
+  mv2_img2_price: "PUERTA BLOQUEADA: $0.01 por imagen vía fal — pago, solo con tu toque",
+  mv2_img2_send: "ENVIAR — poner un pedido Muse Image 2 en cola ($0)",
+  mv2_back: "Volver a Inicio" },
+pt: { mv2_title: "MUSE VIDEO 2 × HAPPYWAN", mv2_face: "FACE PESSOAL — construído aqui primeiro",
+  mv2_sub: "Dois novos motores de vídeo da busca de 18 de dezembro, ligados a $0. Nada aqui gera ou gasta: ENVIAR coloca um pedido na fila para o lado do EBai, as portas grátis abrem os apps grátis, e as portas pagas ficam trancadas com o preço exato à vista.",
+  mv2_door_t: "Muse Video 2 × HappyWan", mv2_door_d: "Motores novos da busca — VS TEST, preset MUSE 30, Estender e Corrigir. Ligado a $0, só fila.",
+  mv2_muse_name: "Meta Muse Video 2", mv2_muse_specs: "4–30s · só 720p · áudio nativo sempre (diálogo + efeitos + música numa passada) · cortes de vários planos dentro de uma geração · Editar + Estender · referências: 20 imagens / 5 vídeos / 5 áudios",
+  mv2_muse_good: "Forte: #1 em texto-para-vídeo e #1 em edição de vídeo em testes cegos · atuação de diálogos · o mais barato por segundo dos dois",
+  mv2_muse_warn: "AVISO PRECISION LOCK: desvia em cenas de ação, manuseio de objetos e mãos — nada de closes de mãos ou ferramentas neste motor. 720p é o teto.",
+  mv2_happy_name: "Alibaba HappyWan", mv2_happy_specs: "2–45s numa passada · até 1080p (4K no Prime) · áudio nativo · Editar + Estender · até 70 referências (50 imagens / 10 vídeos / 10 áudios)",
+  mv2_happy_good: "Forte: #1 geral no Higgsfield Arena · 1080p nativo · as tomadas únicas mais longas · grandes efeitos criativos",
+  mv2_happy_warn: "Custa mais por segundo que o Muse, e 1080p dobra de novo — faixa de finais, não de rascunhos.",
+  mv2_rank_note: "Ranking honesto: a manchete do post ('a Meta matou todos os laboratórios chineses') é exagero — o Muse ganha texto-para-vídeo, edição e preço; o HappyWan ainda ganha o quadro geral, a resolução e a duração.",
+  mv2_vs_t: "VS TEST — um prompt, dois motores", mv2_vs_d: "O truque do próprio post, roubado para o EZBot: o mesmo prompt nos dois motores, tela dividida, você escolhe o vencedor e a nota do roteador fica salva neste aparelho para esse tipo de cena. Colocar na fila é $0 e não dispara nada.",
+  mv2_prompt_lbl: "Um prompt para os dois motores", mv2_prompt_ph: "Descreva a cena uma vez — os dois motores recebem estas palavras exatas…",
+  mv2_scene_lbl: "Tipo de cena", mv2_dur_lbl: "Duração", mv2_res_lbl: "Resolução do HappyWan",
+  mv2_scene_commercial: "Comercial", mv2_scene_timelapse: "Timelapse", mv2_scene_dialogue: "Diálogo / atuação", mv2_scene_action: "Ação", mv2_scene_product: "Produto", mv2_scene_city: "Cidade / paisagem",
+  mv2_free_t: "Rota GRÁTIS primeiro — $0", mv2_free_muse: "Abrir Meta AI / app Muse — grátis com limites de uso; as saídas levam Content Seal (marca d'água invisível)",
+  mv2_free_higgs: "Abrir o plano grátis do Higgsfield — ADICIONA MARCA D'ÁGUA (visível, embutida; remover viola os termos do Higgsfield)",
+  mv2_locked_t: "PORTAS TRANCADAS — pagas, só com o seu toque, nunca desta tela",
+  mv2_price_muse_promo: "Muse via fal — promo de lançamento $0.04/s até 1º de janeiro de 2027", mv2_price_muse_list: "depois $0.08/s de lista",
+  mv2_price_happy: "HappyWan via fal", mv2_per_clip: "este clipe",
+  mv2_send: "ENVIAR — colocar este VS TEST na fila ($0)", mv2_cancel: "Cancelar o pedido na fila",
+  mv2_queued: "NA FILA", mv2_queued_d: "Esperando o lado do EBai. Nada foi gerado e nada foi cobrado — uma rodada paga precisaria do preço à vista e do seu toque de novo, sob uma ordem separada.",
+  mv2_sent: "Pedido enviado ao EBai.", mv2_local_only: "Na fila só neste aparelho — entre na sua conta para o pedido chegar ao EBai.",
+  mv2_signin: "Entre na sua conta para o pedido chegar ao EBai — até lá o pedido espera neste aparelho.",
+  mv2_pick_muse: "Escolher Muse", mv2_pick_happy: "Escolher HappyWan", mv2_pick_saved: "Nota do roteador salva neste aparelho: {engine} ganha em {scene} — só nota local, nada foi enviado nem gerado.",
+  mv2_pane_wait: "Sem clipe ainda — este painel só preenche quando uma rodada real pousar. Nada é fingido aqui.",
+  mv2_m30_t: "MUSE 30 — preset Diretor em Uma Tomada", mv2_m30_d: "Um prompt pronto em formato lista de planos para o poder multi-plano do Muse: um prompt, até 30 segundos, cortes dentro da geração, personagens sustentados pelas suas fotos de referência. Preencha os espaços, depois mande para o VS TEST ou coloque na fila como pedido próprio.",
+  mv2_m30_refs: "Espaços de referência do personagem: foto 1 = rosto de frente · foto 2 = rosto de lado · foto 3 = corpo inteiro / roupa · foto 4 = locação. Anexe no app grátis ou junto com o pedido na fila — esta tela guarda só palavras, nenhuma foto sai do aparelho por aqui.",
+  mv2_m30_use: "Usar este prompt no VS TEST", mv2_m30_send: "ENVIAR — colocar o pedido MUSE 30 na fila ($0)",
+  mv2_ext_t: "ESTENDER E CORRIGIR — porta do Cut Room", mv2_ext_d: "Estenda um clipe bom ou mude o estilo dele com uma instrução escrita ('deixe a luz mais quente', 'continue mais 10 segundos') em vez de regenerar do zero — Muse Video 2 e HappyWan oferecem Editar + Estender.",
+  mv2_ext_bill: "AVISO DE COBRANÇA: edições cobram segundos de entrada + segundos de saída — estender um clipe de 10s por mais 10s fatura 20 segundos. O preço sempre aparece antes de qualquer ENVIAR.",
+  mv2_ext_legal: "LEGAL: nunca envie material privado, de clientes ou do ICU para o Muse Edit — este modelo NÃO tem retenção zero de dados na API da Meta. Só cenas inventadas.",
+  mv2_ext_send: "ENVIAR — colocar um pedido Estender e Corrigir na fila ($0)",
+  mv2_img2_t: "Muse Image 2 — faixa de fotos reserva", mv2_img2_d: "O modelo de imagem da Meta: edições fiéis, até 2K. Fica ATRÁS das faixas de imagem grátis do EZBot de propósito — uma reserva para quando uma faixa grátis falha numa foto, nunca a primeira porta.",
+  mv2_img2_price: "PORTA TRANCADA: $0.01 por imagem via fal — pago, só com o seu toque",
+  mv2_img2_send: "ENVIAR — colocar um pedido Muse Image 2 na fila ($0)",
+  mv2_back: "Voltar ao Início" },
+};
+for (const L of Object.keys(I18N_MV2)) { if (I18N[L]) Object.assign(I18N[L], I18N_MV2[L]); }
+
+const MV2_REQ_KEY = "ad_mv2_requests";
+const MV2_PICK_KEY = "ad_mv2_picks";
+const MV2_SCENES = ["commercial", "timelapse", "dialogue", "action", "product", "city"];
+const MV2_DURS = [5, 10, 15, 30];
+const MV2_MUSE_PROMO_PER_SEC = 0.04;  /* fal launch promo until Jan 1, 2027 */
+const MV2_MUSE_LIST_PER_SEC = 0.08;
+const MV2_HAPPY_PER_SEC = { "720": 0.10, "1080": 0.20 };
+let mv2Scene = "commercial";
+let mv2Dur = 5;
+let mv2HappyRes = "720";
+
+const MV2_M30_TEMPLATE = {
+en: `Shot 1: [wide shot — where are we? place, light, mood]
+Cut to Shot 2: [medium shot — who is here? describe the character exactly as in reference photos 1–3: face, hair, outfit]
+Cut to Shot 3: [close detail — the product / hands-free moment / sign / smile — no hand or tool close-ups]
+Cut to Shot 4: [final wide — the result, the feeling, the brand moment]
+Character: [name + the 3 traits that must never change]
+Sound: [dialogue line or music mood — native audio, made with the picture]
+Rules: same character in every shot, no text on screen, no watermark, calm camera.`,
+es: `Plano 1: [plano general — ¿dónde estamos? lugar, luz, ambiente]
+Corte al Plano 2: [plano medio — ¿quién está aquí? describe al personaje tal como en las fotos de referencia 1–3: cara, pelo, vestuario]
+Corte al Plano 3: [detalle cercano — el producto / momento sin manos / letrero / sonrisa — nada de primeros planos de manos o herramientas]
+Corte al Plano 4: [general final — el resultado, la sensación, el momento de marca]
+Personaje: [nombre + los 3 rasgos que nunca deben cambiar]
+Sonido: [línea de diálogo o ambiente musical — audio nativo, hecho con la imagen]
+Reglas: el mismo personaje en cada plano, sin texto en pantalla, sin marca de agua, cámara tranquila.`,
+pt: `Plano 1: [plano geral — onde estamos? lugar, luz, clima]
+Corte para o Plano 2: [plano médio — quem está aqui? descreva o personagem igual às fotos de referência 1–3: rosto, cabelo, roupa]
+Corte para o Plano 3: [detalhe próximo — o produto / momento sem mãos / placa / sorriso — nada de closes de mãos ou ferramentas]
+Corte para o Plano 4: [geral final — o resultado, a sensação, o momento da marca]
+Personagem: [nome + os 3 traços que nunca podem mudar]
+Som: [fala ou clima musical — áudio nativo, feito junto com a imagem]
+Regras: o mesmo personagem em todos os planos, sem texto na tela, sem marca d'água, câmera calma.`,
+};
+function mv2Lang() { try { return (typeof LANG !== "undefined" && LANG) || localStorage.getItem("ad_lang") || "en"; } catch { return "en"; } }
+function mv2Requests() { try { const r = JSON.parse(localStorage.getItem(MV2_REQ_KEY) || "[]"); return Array.isArray(r) ? r : []; } catch { return []; } }
+function mv2SaveRequests(r) { try { localStorage.setItem(MV2_REQ_KEY, JSON.stringify(r.slice(-20))); } catch { /* private mode */ } }
+function mv2Picks() { try { return JSON.parse(localStorage.getItem(MV2_PICK_KEY) || "{}"); } catch { return {}; } }
+function mv2SignedIn() { try { return !!(backendReady() && session()); } catch { return false; } }
+function mv2Money(n) { return "$" + n.toFixed(2); }
+function mv2MuseCost() { return mv2Dur * MV2_MUSE_PROMO_PER_SEC; }
+function mv2HappyCost() { return mv2Dur * MV2_HAPPY_PER_SEC[mv2HappyRes]; }
+
+function mv2QueueStatusHTML(kind) {
+  const req = mv2Requests().filter(r => r.kind === kind).pop();
+  if (!req) return mv2SignedIn() ? "" : `<p class="mv2-status"><span class="meta">${esc(t("mv2_signin"))}</span></p>`;
+  return `<p class="mv2-status"><span class="badge warn">${esc(t("mv2_queued"))}</span> ${esc(t("mv2_queued_d"))}<br><span class="meta">${req.sent ? esc(t("mv2_sent")) : esc(t("mv2_local_only"))} · ${new Date(req.requested_at).toLocaleString()}</span></p>
+    <div class="row gap" style="margin-top:6px"><button class="btn btn-ghost small" type="button" data-mv2-cancel="${esc(kind)}">${esc(t("mv2_cancel"))}</button></div>`;
+}
+/* The queue: local record first (instant truth), then one alerts row
+   when signed in — the exact rfh1_ pattern. A failed send NEVER
+   upgrades the local record to "sent". This function NEVER calls a
+   generation API: the only network it can touch is the app's own
+   alerts table, exactly like rfh1_. */
+async function mv2Queue(kind, detail) {
+  const rec = { kind, detail: String(detail || "").slice(0, 2000), scene: mv2Scene, dur: mv2Dur, requested_at: Date.now(), status: "queued", sent: false };
+  const all = mv2Requests(); all.push(rec); mv2SaveRequests(all);
+  mv2Render();
+  if (mv2SignedIn()) {
+    try {
+      const s = session();
+      const res = await fetch(`${CONFIG.SUPABASE_URL}/rest/v1/alerts`, {
+        method: "POST",
+        headers: { ...rfh1Headers(), "Prefer": "return=representation" },
+        body: JSON.stringify({
+          user_id: (s.user && s.user.id) || null,
+          kind: "system",
+          importance: "normal",
+          title: "MV2 request — " + kind,
+          body: "Queued from the EZBot test copy (mv2_ screen). Kind: " + kind + " · scene: " + rec.scene + " · length: " + rec.dur + "s. Detail: " + rec.detail + " — $0 queued only; any paid run needs the price shown and Rodrigo's tap under a separate order.",
+          dedupe_key: `mv2_req:${kind}:${rec.requested_at}`,
+          payload: { mv2_request: kind, scene: rec.scene, dur: rec.dur, requested_at: new Date(rec.requested_at).toISOString() },
+        }),
+      });
+      if (res && res.ok) {
+        const cur = mv2Requests();
+        const hit = cur.find(r => r.kind === kind && r.requested_at === rec.requested_at);
+        if (hit) { hit.sent = true; mv2SaveRequests(cur); }
+      }
+    } catch { /* stays queued on this device — the panel already says so */ }
+  }
+  mv2Render();
+}
+function mv2Cancel(kind) {
+  mv2SaveRequests(mv2Requests().filter(r => !(r.kind === kind && r.status === "queued")));
+  mv2Render();
+}
+function mv2EngineCard(which) {
+  if (which === "muse") return `<div class="card mv2-card">
+    <h3>${esc(t("mv2_muse_name"))} <span class="badge ai">Meta</span></h3>
+    <p style="margin:6px 0">${esc(t("mv2_muse_specs"))}</p>
+    <p class="mv2-good">${esc(t("mv2_muse_good"))}</p>
+    <p class="mv2-warn">${esc(t("mv2_muse_warn"))}</p>
+  </div>`;
+  return `<div class="card mv2-card">
+    <h3>${esc(t("mv2_happy_name"))} <span class="badge ai">Alibaba</span></h3>
+    <p style="margin:6px 0">${esc(t("mv2_happy_specs"))}</p>
+    <p class="mv2-good">${esc(t("mv2_happy_good"))}</p>
+    <p class="mv2-warn">${esc(t("mv2_happy_warn"))}</p>
+  </div>`;
+}
+function mv2VsHTML() {
+  const picks = mv2Picks();
+  const pick = picks[mv2Scene];
+  const sceneChips = MV2_SCENES.map(s => `<button type="button" class="brief-chip ${mv2Scene === s ? "sel" : ""}" data-mv2-scene="${s}">${esc(t("mv2_scene_" + s))}</button>`).join("");
+  const durChips = MV2_DURS.map(d => `<button type="button" class="brief-chip ${mv2Dur === d ? "sel" : ""}" data-mv2-dur="${d}">${d}s</button>`).join("");
+  const resChips = ["720", "1080"].map(r => `<button type="button" class="brief-chip ${mv2HappyRes === r ? "sel" : ""}" data-mv2-res="${r}">${r}p</button>`).join("");
+  return `<div class="card mv2-vs">
+    <h3>${esc(t("mv2_vs_t"))}</h3>
+    <p class="hint">${esc(t("mv2_vs_d"))}</p>
+    <p class="ba-lbl">${esc(t("mv2_prompt_lbl"))}</p>
+    <textarea id="mv2-prompt" class="mv2-ta" rows="4" placeholder="${esc(t("mv2_prompt_ph"))}"></textarea>
+    <p class="ba-lbl">${esc(t("mv2_scene_lbl"))}</p>
+    <div class="row gap wrap" style="margin:6px 0">${sceneChips}</div>
+    <p class="ba-lbl">${esc(t("mv2_dur_lbl"))}</p>
+    <div class="row gap wrap" style="margin:6px 0">${durChips}</div>
+    <p class="ba-lbl">${esc(t("mv2_res_lbl"))}</p>
+    <div class="row gap wrap" style="margin:6px 0">${resChips}</div>
+    <div class="mv2-split">
+      <div class="mv2-pane">
+        <h4>${esc(t("mv2_muse_name"))}</h4>
+        <div class="mv2-pane-box">${esc(t("mv2_pane_wait"))}</div>
+        <p class="meta">${esc(t("mv2_price_muse_promo"))} · ${esc(t("mv2_price_muse_list"))}<br><strong>${mv2Money(mv2MuseCost())}</strong> ${esc(t("mv2_per_clip"))} (${mv2Dur}s)</p>
+        <button class="btn btn-ghost small" type="button" data-mv2-pick="muse">${esc(t("mv2_pick_muse"))}</button>
+      </div>
+      <div class="mv2-pane">
+        <h4>${esc(t("mv2_happy_name"))}</h4>
+        <div class="mv2-pane-box">${esc(t("mv2_pane_wait"))}</div>
+        <p class="meta">${esc(t("mv2_price_happy"))} — ${mv2Money(MV2_HAPPY_PER_SEC[mv2HappyRes])}/s @ ${mv2HappyRes}p<br><strong>${mv2Money(mv2HappyCost())}</strong> ${esc(t("mv2_per_clip"))} (${mv2Dur}s)</p>
+        <button class="btn btn-ghost small" type="button" data-mv2-pick="happy">${esc(t("mv2_pick_happy"))}</button>
+      </div>
+    </div>
+    ${pick ? `<p class="mv2-pick-note">${esc(t("mv2_pick_saved").replace("{engine}", pick === "muse" ? t("mv2_muse_name") : t("mv2_happy_name")).replace("{scene}", t("mv2_scene_" + mv2Scene)))}</p>` : ""}
+    <h4 class="mv2-routes-h">${esc(t("mv2_free_t"))}</h4>
+    <div class="row gap wrap" style="margin:6px 0">
+      <a class="btn btn-gold small" href="https://www.meta.ai" target="_blank" rel="noopener">${esc(t("mv2_free_muse"))}</a>
+      <a class="btn btn-ghost small" href="https://higgsfield.ai" target="_blank" rel="noopener">${esc(t("mv2_free_higgs"))}</a>
+    </div>
+    <p class="meta">${esc(t("mv2_locked_t"))}</p>
+    ${mv2QueueStatusHTML("vstest")}
+    <div class="row gap" style="margin-top:8px">
+      <button class="btn btn-gold" type="button" id="mv2-send">${esc(t("mv2_send"))}</button>
+    </div>
+  </div>`;
+}
+function mv2M30HTML() {
+  return `<div class="card mv2-m30">
+    <h3>${esc(t("mv2_m30_t"))}</h3>
+    <p class="hint">${esc(t("mv2_m30_d"))}</p>
+    <textarea id="mv2-m30-text" class="mv2-ta" rows="10">${esc(MV2_M30_TEMPLATE[mv2Lang()] || MV2_M30_TEMPLATE.en)}</textarea>
+    <p class="meta" style="margin-top:6px">${esc(t("mv2_m30_refs"))}</p>
+    ${mv2QueueStatusHTML("muse30")}
+    <div class="row gap wrap" style="margin-top:8px">
+      <button class="btn btn-ghost small" type="button" id="mv2-m30-use">${esc(t("mv2_m30_use"))}</button>
+      <button class="btn btn-gold small" type="button" id="mv2-m30-send">${esc(t("mv2_m30_send"))}</button>
+    </div>
+  </div>`;
+}
+function mv2ExtHTML() {
+  return `<div class="card mv2-ext">
+    <h3>${esc(t("mv2_ext_t"))}</h3>
+    <p style="margin:6px 0">${esc(t("mv2_ext_d"))}</p>
+    <p class="mv2-warn">${esc(t("mv2_ext_bill"))}</p>
+    <p class="mv2-warn">${esc(t("mv2_ext_legal"))}</p>
+    ${mv2QueueStatusHTML("extend")}
+    <div class="row gap" style="margin-top:8px">
+      <button class="btn btn-gold small" type="button" data-mv2-ext-send="1">${esc(t("mv2_ext_send"))}</button>
+    </div>
+  </div>`;
+}
+function mv2Img2HTML() {
+  return `<div class="card mv2-img2">
+    <h3>${esc(t("mv2_img2_t"))}</h3>
+    <p style="margin:6px 0">${esc(t("mv2_img2_d"))}</p>
+    <p class="meta"><strong>${esc(t("mv2_img2_price"))}</strong></p>
+    ${mv2QueueStatusHTML("image2")}
+    <div class="row gap" style="margin-top:8px">
+      <button class="btn btn-gold small" type="button" data-mv2-img2-send="1">${esc(t("mv2_img2_send"))}</button>
+    </div>
+  </div>`;
+}
+function mv2Bind(root) {
+  if (!root) return;
+  root.querySelectorAll("[data-mv2-cancel]").forEach(b => b.addEventListener("click", () => mv2Cancel(b.dataset.mv2Cancel)));
+  root.querySelectorAll("[data-mv2-scene]").forEach(b => b.addEventListener("click", () => {
+    const keep = (document.getElementById("mv2-prompt") || {}).value || "";
+    mv2Scene = b.dataset.mv2Scene; mv2Render(); const p = document.getElementById("mv2-prompt"); if (p) p.value = keep;
+  }));
+  root.querySelectorAll("[data-mv2-dur]").forEach(b => b.addEventListener("click", () => {
+    const keep = (document.getElementById("mv2-prompt") || {}).value || "";
+    mv2Dur = Number(b.dataset.mv2Dur) || 5; mv2Render(); const p = document.getElementById("mv2-prompt"); if (p) p.value = keep;
+  }));
+  root.querySelectorAll("[data-mv2-res]").forEach(b => b.addEventListener("click", () => {
+    const keep = (document.getElementById("mv2-prompt") || {}).value || "";
+    mv2HappyRes = b.dataset.mv2Res; mv2Render(); const p = document.getElementById("mv2-prompt"); if (p) p.value = keep;
+  }));
+  root.querySelectorAll("[data-mv2-pick]").forEach(b => b.addEventListener("click", () => {
+    const picks = mv2Picks(); picks[mv2Scene] = b.dataset.mv2Pick;
+    try { localStorage.setItem(MV2_PICK_KEY, JSON.stringify(picks)); } catch { /* private mode */ }
+    const keep = (document.getElementById("mv2-prompt") || {}).value || "";
+    mv2Render(); const p = document.getElementById("mv2-prompt"); if (p) p.value = keep;
+  }));
+  const send = root.querySelector("#mv2-send");
+  if (send) send.addEventListener("click", () => {
+    const p = document.getElementById("mv2-prompt");
+    mv2Queue("vstest", p ? p.value : "");
+  });
+  const m30use = root.querySelector("#mv2-m30-use");
+  if (m30use) m30use.addEventListener("click", () => {
+    const src = document.getElementById("mv2-m30-text");
+    const dst = document.getElementById("mv2-prompt");
+    if (src && dst) { dst.value = src.value; dst.scrollIntoView({ behavior: "smooth", block: "center" }); dst.focus(); }
+  });
+  const m30send = root.querySelector("#mv2-m30-send");
+  if (m30send) m30send.addEventListener("click", () => {
+    const src = document.getElementById("mv2-m30-text");
+    mv2Queue("muse30", src ? src.value : "");
+  });
+  root.querySelectorAll("[data-mv2-ext-send]").forEach(b => b.addEventListener("click", () => mv2Queue("extend", "Extend & Fix request queued from the app — name the clip and the instruction on EBai's side before anything runs.")));
+  root.querySelectorAll("[data-mv2-img2-send]").forEach(b => b.addEventListener("click", () => mv2Queue("image2", "Muse Image 2 backup-stills request queued from the app.")));
+}
+function mv2Render() {
+  const el = document.getElementById("mv2-body");
+  if (!el) return;
+  const keepPrompt = (document.getElementById("mv2-prompt") || {}).value || "";
+  const keepM30 = (document.getElementById("mv2-m30-text") || {}).value || "";
+  el.innerHTML = `
+    <p class="mv2-face"><span class="badge warn">${esc(t("mv2_face"))}</span></p>
+    <p class="hero-sub">${esc(t("mv2_sub"))}</p>
+    ${mv2EngineCard("muse")}
+    ${mv2EngineCard("happy")}
+    <p class="hint mv2-rank">${esc(t("mv2_rank_note"))}</p>
+    ${mv2VsHTML()}
+    ${mv2M30HTML()}
+    <div id="mv2-ext-slot">${mv2ExtHTML()}</div>
+    ${mv2Img2HTML()}`;
+  const p = document.getElementById("mv2-prompt"); if (p && keepPrompt) p.value = keepPrompt;
+  const m = document.getElementById("mv2-m30-text"); if (m && keepM30) m.value = keepM30;
+  mv2Bind(el);
+}
+/* Cut Room mount: the EXTEND & FIX card rides under the Cut Room body,
+   in both its empty and loaded states. Two mount paths, because both
+   happen in the real app: renderCutRoom re-renders (wrap below), and
+   plain navigation — go("cutroom") does NOT re-render, and the boot
+   render ran before this layer existed, so the go-wrap mounts too. */
+function mv2MountExtCard() {
+  const body = document.getElementById("cut-body");
+  if (!body || body.querySelector(".mv2-ext")) return;
+  const slot = document.createElement("div");
+  slot.innerHTML = mv2ExtHTML();
+  body.appendChild(slot);
+  mv2Bind(slot);
+}
+const _mv2CutRender = (typeof renderCutRoom === "function") ? renderCutRoom : null;
+if (_mv2CutRender) {
+  renderCutRoom = function () {
+    const r = _mv2CutRender();
+    try { mv2MountExtCard(); } catch { /* the Cut Room stands on its own */ }
+    return r;
+  };
+}
+/* Image screen mount: the Muse Image 2 BACKUP card rides at the very
+   bottom of the image screen — behind the free image lanes, never
+   ahead of them. */
+function mv2MountImageCard() {
+  const scr = document.getElementById("screen-image");
+  if (!scr || scr.querySelector(".mv2-img2")) return;
+  const slot = document.createElement("div");
+  slot.className = "mv2-img2-slot";
+  slot.innerHTML = mv2Img2HTML();
+  scr.appendChild(slot);
+  mv2Bind(slot);
+}
+const _mv2Go = go;
+go = function (screen) {
+  const r = _mv2Go(screen);
+  if (screen === "mv2") { try { mv2Render(); } catch { /* the screen stands on its own */ } }
+  if (screen === "image") { try { mv2MountImageCard(); } catch { /* the image screen stands on its own */ } }
+  if (screen === "cutroom") { try { mv2MountExtCard(); } catch { /* the Cut Room stands on its own */ } }
+  return r;
+};
+/* Doors: Two Faces (Personal first) + Trial Vault. The buttons live in
+   index.html; wire them here so a stale head never shows a dead door. */
+[["mv2-door-tf1"], ["mv2-door-tv1"]].forEach(([id]) => {
+  const b = document.getElementById(id);
+  if (b) b.addEventListener("click", () => { mv2Render(); go("mv2"); });
+});
+window.mv2Render = mv2Render;
+window.mv2Queue = mv2Queue;
+window.__mv2 = { scenes: MV2_SCENES, durs: MV2_DURS, museCost: mv2MuseCost, happyCost: mv2HappyCost, requests: mv2Requests, picks: mv2Picks };

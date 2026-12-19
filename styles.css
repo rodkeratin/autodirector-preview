@@ -3073,3 +3073,20 @@ body.rod5-one #ez-menu{display:none!important}
 .rod1-big.rod5-sleeping #rod1-big-img{filter:brightness(.68) saturate(.75)}
 .rod1-big.rod5-sleeping .rod5-jaw{visibility:hidden}
 .rod1-big.rod5-sleeping .rod5-glow{opacity:0;animation:none}
+
+/* ===== mv2_ — Muse Video 2 × HappyWan (test copy, $0 queue-only) ===== */
+.mv2-face{margin:2px 0 8px}
+.mv2-card h3,.mv2-vs h3,.mv2-m30 h3,.mv2-ext h3,.mv2-img2 h3{margin-top:0}
+.mv2-good{margin:6px 0;color:var(--ok,#37d99a)}
+.mv2-warn{margin:6px 0;padding:8px 10px;border:1px solid rgba(255,190,60,.45);border-radius:10px;background:rgba(255,190,60,.08);font-size:.92em}
+.mv2-rank{margin:10px 2px}
+.mv2-ta{width:100%;box-sizing:border-box;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.16);border-radius:10px;color:inherit;padding:10px;font:inherit;resize:vertical}
+.mv2-split{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+@media (max-width:560px){.mv2-split{grid-template-columns:1fr}}
+.mv2-pane{border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px}
+.mv2-pane h4{margin:0 0 8px}
+.mv2-pane-box{min-height:74px;display:flex;align-items:center;justify-content:center;text-align:center;border:1px dashed rgba(255,255,255,.25);border-radius:10px;padding:10px;font-size:.9em;opacity:.85;margin-bottom:8px}
+.mv2-routes-h{margin:14px 0 4px}
+.mv2-pick-note{margin:8px 0;color:var(--ok,#37d99a)}
+.mv2-status{margin:8px 0}
+.mv2-img2-slot{margin-top:14px}

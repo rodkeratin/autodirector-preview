@@ -80,7 +80,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
 <script type="importmap">
 { "imports": { "onnxruntime-web/wasm": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/esm/ort.wasm.min.js" } }
 </script>
-<link rel="stylesheet" href="styles.css?v=vc2">
+<link rel="stylesheet" href="styles.css?v=mv2">
 </head>
 <body>
 
@@ -732,6 +732,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
   <section class="screen" id="screen-tf1">
     <h1 class="screen-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.3" y="10.4" width="13.4" height="9.8" rx="2"/><path d="M8.4 10.4V7.9a3.6 3.6 0 0 1 7.2 0v2.5"/><path d="M12 14.6v1.9"/></svg> <span data-i18n="tf1_title">Two Faces</span></h1>
     <div id="tf1-root"></div>
+    <button class="btn btn-ghost" id="mv2-door-tf1" type="button"><span data-i18n="mv2_door_t">Muse Video 2 × HappyWan</span> — <span data-i18n="mv2_door_d">New engines from the hunt — VS TEST, MUSE 30 preset, Extend & Fix. Wired at $0, queue-only.</span></button>
     <button class="btn btn-ghost" data-nav="home" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12H5"/><path d="m10.8 6.2L5 12l5.8 5.8"/></svg> <span data-i18n="back_home">Back to Home</span></button>
   </section>
 
@@ -819,6 +820,20 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
   <section class="screen" id="screen-tv1">
     <h1 class="screen-title"><span data-i18n="tv1_title">TRIAL VAULT</span></h1>
     <div id="tv1-body"></div>
+    <button class="btn btn-ghost" id="mv2-door-tv1" type="button"><span data-i18n="mv2_door_t">Muse Video 2 × HappyWan</span> — <span data-i18n="mv2_door_d">New engines from the hunt — VS TEST, MUSE 30 preset, Extend & Fix. Wired at $0, queue-only.</span></button>
+    <button class="btn btn-ghost" data-nav="home" type="button"><span data-i18n="back_home">Back to Home</span></button>
+  </section>
+
+  <!-- ================= MUSE VIDEO 2 × HAPPYWAN (mv2_) =================
+       Engine cards + VS TEST recipe + MUSE 30 preset + EXTEND & FIX +
+       Muse Image 2 backup lane, from the Dec 18 Muse Video 2 hunt.
+       Built in the PERSONAL Face first. $0 ABSOLUTE: SEND queues a
+       request (rfh1_ pattern) — this screen never calls a paid API,
+       never fires a generation, never signs up. Body built by
+       mv2Render() at the end of app.js. -->
+  <section class="screen" id="screen-mv2">
+    <h1 class="screen-title"><span data-i18n="mv2_title">MUSE VIDEO 2 × HAPPYWAN</span></h1>
+    <div id="mv2-body"></div>
     <button class="btn btn-ghost" data-nav="home" type="button"><span data-i18n="back_home">Back to Home</span></button>
   </section>
 
@@ -1052,7 +1067,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
 </nav>
 
 <script src="radar-feed.js?v=keys1"></script>
-<script src="app.js?v=vc2"></script>
+<script src="app.js?v=mv2"></script>
 <div id="ez-menu" class="hidden" role="menu">
   <button type="button" id="ez-menu-help" data-i18n="ez_menu_help">How to move Rod</button>
   <button type="button" id="ez-menu-type" data-i18n="ez_menu_type">Type instead</button>
