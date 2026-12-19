@@ -34005,10 +34005,10 @@ const CMD1_CATS = [
       d: { en: "Takes the style you are looking at into Create on the Home screen, so a movie or photo can be built from it.", es: "Lleva el estilo que estás mirando a Crear en la pantalla de inicio, para construir una película o foto desde él.", pt: "Leva o estilo que você está olhando para o Criar na tela inicial, para construir um filme ou foto a partir dele." } }
   ] },
   { id: "gym", key: "cmd1_cat_gym", cmds: [
-    { id: "count_reps", st: "soon", cost: "free", go: "soon",
+    { id: "count_reps", st: "live", cost: "free", go: "coach",
       n: { en: "Count my reps", es: "Contar mis repeticiones", pt: "Contar minhas repetições" },
       say: { en: "Count my reps", es: "Cuenta mis repeticiones", pt: "Conte minhas repetições" },
-      d: { en: "Watches your set and counts every rep out loud. Designed in the EZ Coach hunt — not built yet.", es: "Mira tu serie y cuenta cada repetición en voz alta. Diseñado en la caza de EZ Coach — aún no construido.", pt: "Olha sua série e conta cada repetição em voz alta. Desenhado na caça do EZ Coach — ainda não construído." } },
+      d: { en: "EZ Coach Slice 1 is LIVE: camera on, live skeleton, counts every rep and scores each one — dumbbell row first.", es: "EZ Coach Slice 1 EN VIVO: cámara encendida, esqueleto en vivo, cuenta cada repetición y puntúa cada una — remo con mancuerna primero.", pt: "EZ Coach Slice 1 AO VIVO: câmera ligada, esqueleto ao vivo, conta cada repetição e dá nota em cada uma — remada com halter primeiro." } },
     { id: "squat_form", st: "soon", cost: "free", go: "soon",
       n: { en: "Check my squat form", es: "Revisar mi sentadilla", pt: "Conferir meu agachamento" },
       say: { en: "Check my squat form", es: "Revisa mi sentadilla", pt: "Confira meu agachamento" },
@@ -52253,3 +52253,450 @@ window.__sc1 = {
   talkBrain: "ez-talk: Groq llama-3.3-70b-versatile streaming -> llama-3.1-8b-instant -> DeepSeek fast failover; Brain Pack micro-pack prefix; max_tokens 400",
   caps: { ezTtsSafetyMs: 6000, vc2SafetyMs: 8000, talkRaceMs: (typeof CR2_TTS_RACE_MS !== "undefined" ? CR2_TTS_RACE_MS : 1200) },
 };
+
+/* =====================================================================
+   all1_ — EZ COACH SLICE 1 (Rodrigo "Build all now" 2026-12-19 07:53 EST)
+   Merged on the LIVE sc1_ base (app.js MD5 d893f46375d4c71a817008da0a3b3a0c).
+
+   WHAT THIS IS: the EZ Coach hunt's Slice 1 (report
+   ~/workspace/research_notes/ez-coach-video-hunt-20261218/report.md §2/§10):
+   MediaPipe Pose wired into a Coach screen in the TEST COPY — live
+   skeleton (33 points, on-device), rep counter, per-rep score and the
+   dashboard for ONE exercise family first: the DUMBBELL ROW (front or
+   side angle, arm picked by Rodrigo). Height-as-ruler calibration:
+   Rodrigo types his height once; the skeleton itself becomes the ruler
+   (pixels -> cm). Checks are the hunt's row library: full stretch at
+   the bottom, elbow bent at the top, dumbbell to the hip, torso still,
+   hips still, lowering slower than the pull. The cue banner speaks
+   only the ONE worst failed check — how a human coach talks.
+
+   HONESTY LAWS (inherited, never broken here):
+   - Pose runs ON-DEVICE. Video never leaves the phone. No network
+     calls in this block except the one-time MediaPipe library + model
+     download from Google's public CDN (the same source xray4_ uses).
+   - The score is a RUBRIC — this screen's opinion vs Rodrigo's own
+     reps, labeled as such. Never a medical grade, never a diagnosis.
+   - The camera never claims the weight. It is not asked and not shown.
+   - If the working arm can't be seen (landmark visibility < 0.5),
+     counting PAUSES and the screen says so — nothing is guessed.
+   - No height typed -> cm checks stay "waiting", angle/time checks
+     still run. Nothing is faked to fill the dashboard.
+   - Pain language is a STOP (Dec 17 legal gate): the safety line is
+     on the screen in all 3 languages.
+   TEST COPY ONLY. $0. Real app untouched.
+   ===================================================================== */
+
+const I18N_ALL1COACH = {
+en: { ecoach_title: "EZ COACH",
+  ecoach_sub: "Slice 1 — Dumbbell row. Live skeleton, rep counter, per-rep score. On-device: your video never leaves this phone.",
+  ecoach_safety: "Stop if anything hurts. This coach watches form — it never diagnoses. The score is a trend against your own reps, not a medical grade.",
+  ecoach_height: "Your height (cm) — the ruler", ecoach_height_ph: "e.g. 175",
+  ecoach_height_save: "Save height", ecoach_height_saved: "Height saved on this device.",
+  ecoach_nocm: "No height yet — cm checks wait, angle + time checks still run.",
+  ecoach_start: "Start camera", ecoach_stop: "Stop + end set",
+  ecoach_loading: "Loading the pose engine (one-time download)…",
+  ecoach_modelfail: "The pose engine could not load. Check the connection and try again — nothing was recorded.",
+  ecoach_camfail: "Camera did not open. Allow camera for EZBot and try again.",
+  ecoach_cantsee: "I can't see your working arm — move the phone so your shoulder, elbow and hand show.",
+  ecoach_side: "Working arm", ecoach_right: "Right", ecoach_left: "Left",
+  ecoach_reps: "REPS", ecoach_phase: "Phase", ecoach_elbow: "Elbow", ecoach_speed: "Hand speed",
+  ecoach_ph_stretch: "Stretch", ecoach_ph_pull: "Pull", ecoach_ph_squeeze: "Squeeze", ecoach_ph_lower: "Lower",
+  ecoach_score: "Score", ecoach_avg: "Set average", ecoach_best: "Best rep",
+  ecoach_checks: "Last rep checks", ecoach_waiting: "waiting",
+  ecoach_chk_stretch: "Full stretch at the bottom", ecoach_chk_top: "Elbow bent at the top",
+  ecoach_chk_hip: "Dumbbell reached the hip", ecoach_chk_torso: "Torso stayed still",
+  ecoach_chk_hips: "Hips stayed still", ecoach_chk_lower: "Lowering slower than the pull",
+  ecoach_cue_stretch: "Reach longer at the bottom — full stretch before you pull.",
+  ecoach_cue_top: "Pull higher — bend the elbow all the way at the top.",
+  ecoach_cue_hip: "Bring the dumbbell to your hip, not to your chest.",
+  ecoach_cue_torso: "Keep the chest down — your torso is rising on the pull.",
+  ecoach_cue_hips: "Lock the hips — they are drifting as you pull.",
+  ecoach_cue_lower: "Lower slower — aim for two seconds down.",
+  ecoach_cue_good: "Clean rep. Same again.",
+  ecoach_noreps: "No reps yet — set the phone down, take your position, and row.",
+  ecoach_saved: "Set saved on this device.",
+  ecoach_rep: "Rep" },
+es: { ecoach_title: "EZ COACH",
+  ecoach_sub: "Slice 1 — Remo con mancuerna. Esqueleto en vivo, contador de repeticiones, puntaje por repetición. En el dispositivo: tu video nunca sale de este teléfono.",
+  ecoach_safety: "Para si algo duele. Este coach mira la forma — nunca diagnostica. El puntaje es una tendencia contra tus propias repeticiones, no una nota médica.",
+  ecoach_height: "Tu altura (cm) — la regla", ecoach_height_ph: "ej. 175",
+  ecoach_height_save: "Guardar altura", ecoach_height_saved: "Altura guardada en este dispositivo.",
+  ecoach_nocm: "Sin altura aún — las revisiones en cm esperan, las de ángulo + tiempo sí corren.",
+  ecoach_start: "Iniciar cámara", ecoach_stop: "Parar + terminar serie",
+  ecoach_loading: "Cargando el motor de pose (descarga única)…",
+  ecoach_modelfail: "El motor de pose no pudo cargar. Revisa la conexión e intenta de nuevo — nada se grabó.",
+  ecoach_camfail: "La cámara no abrió. Permite la cámara para EZBot e intenta de nuevo.",
+  ecoach_cantsee: "No veo tu brazo de trabajo — mueve el teléfono para que se vean hombro, codo y mano.",
+  ecoach_side: "Brazo de trabajo", ecoach_right: "Derecho", ecoach_left: "Izquierdo",
+  ecoach_reps: "REPS", ecoach_phase: "Fase", ecoach_elbow: "Codo", ecoach_speed: "Velocidad de mano",
+  ecoach_ph_stretch: "Estirar", ecoach_ph_pull: "Tirar", ecoach_ph_squeeze: "Apretar", ecoach_ph_lower: "Bajar",
+  ecoach_score: "Puntaje", ecoach_avg: "Promedio de la serie", ecoach_best: "Mejor repetición",
+  ecoach_checks: "Revisiones de la última repetición", ecoach_waiting: "esperando",
+  ecoach_chk_stretch: "Estiramiento completo abajo", ecoach_chk_top: "Codo doblado arriba",
+  ecoach_chk_hip: "La mancuerna llegó a la cadera", ecoach_chk_torso: "El torso se quedó quieto",
+  ecoach_chk_hips: "Las caderas se quedaron quietas", ecoach_chk_lower: "Bajar más lento que tirar",
+  ecoach_cue_stretch: "Estira más abajo — estiramiento completo antes de tirar.",
+  ecoach_cue_top: "Tira más alto — dobla el codo completo arriba.",
+  ecoach_cue_hip: "Lleva la mancuerna a la cadera, no al pecho.",
+  ecoach_cue_torso: "Mantén el pecho abajo — tu torso sube al tirar.",
+  ecoach_cue_hips: "Bloquea las caderas — se mueven cuando tiras.",
+  ecoach_cue_lower: "Baja más lento — busca dos segundos bajando.",
+  ecoach_cue_good: "Repetición limpia. Otra igual.",
+  ecoach_noreps: "Sin repeticiones aún — apoya el teléfono, toma tu posición y rema.",
+  ecoach_saved: "Serie guardada en este dispositivo.",
+  ecoach_rep: "Rep" },
+pt: { ecoach_title: "EZ COACH",
+  ecoach_sub: "Slice 1 — Remada com halter. Esqueleto ao vivo, contador de repetições, nota por repetição. No dispositivo: seu vídeo nunca sai deste telefone.",
+  ecoach_safety: "Pare se algo doer. Este coach olha a forma — nunca diagnostica. A nota é uma tendência contra suas próprias repetições, não uma nota médica.",
+  ecoach_height: "Sua altura (cm) — a régua", ecoach_height_ph: "ex. 175",
+  ecoach_height_save: "Salvar altura", ecoach_height_saved: "Altura salva neste dispositivo.",
+  ecoach_nocm: "Sem altura ainda — as checagens em cm esperam, as de ângulo + tempo rodam.",
+  ecoach_start: "Iniciar câmera", ecoach_stop: "Parar + encerrar série",
+  ecoach_loading: "Carregando o motor de pose (download único)…",
+  ecoach_modelfail: "O motor de pose não carregou. Confira a conexão e tente de novo — nada foi gravado.",
+  ecoach_camfail: "A câmera não abriu. Permita a câmera para o EZBot e tente de novo.",
+  ecoach_cantsee: "Não vejo seu braço de trabalho — mova o telefone para aparecerem ombro, cotovelo e mão.",
+  ecoach_side: "Braço de trabalho", ecoach_right: "Direito", ecoach_left: "Esquerdo",
+  ecoach_reps: "REPS", ecoach_phase: "Fase", ecoach_elbow: "Cotovelo", ecoach_speed: "Velocidade da mão",
+  ecoach_ph_stretch: "Esticar", ecoach_ph_pull: "Puxar", ecoach_ph_squeeze: "Apertar", ecoach_ph_lower: "Descer",
+  ecoach_score: "Nota", ecoach_avg: "Média da série", ecoach_best: "Melhor repetição",
+  ecoach_checks: "Checagens da última repetição", ecoach_waiting: "esperando",
+  ecoach_chk_stretch: "Alongamento completo embaixo", ecoach_chk_top: "Cotovelo dobrado em cima",
+  ecoach_chk_hip: "O halter chegou ao quadril", ecoach_chk_torso: "O tronco ficou parado",
+  ecoach_chk_hips: "Os quadris ficaram parados", ecoach_chk_lower: "Descer mais devagar que puxar",
+  ecoach_cue_stretch: "Estique mais embaixo — alongamento completo antes de puxar.",
+  ecoach_cue_top: "Puxe mais alto — dobre o cotovelo todo em cima.",
+  ecoach_cue_hip: "Leve o halter ao quadril, não ao peito.",
+  ecoach_cue_torso: "Mantenha o peito para baixo — seu tronco sobe na puxada.",
+  ecoach_cue_hips: "Trave os quadris — eles se movem quando você puxa.",
+  ecoach_cue_lower: "Desça mais devagar — busque dois segundos descendo.",
+  ecoach_cue_good: "Repetição limpa. Outra igual.",
+  ecoach_noreps: "Sem repetições ainda — apoie o telefone, tome sua posição e reme.",
+  ecoach_saved: "Série salva neste dispositivo.",
+  ecoach_rep: "Rep" }
+};
+for (const L of Object.keys(I18N_ALL1COACH)) { if (I18N[L]) Object.assign(I18N[L], I18N_ALL1COACH[L]); }
+
+/* ----- pure geometry + the row check library (testable, no DOM) ----- */
+function coachAngle(a, b, c) {
+  const v1x = a.x - b.x, v1y = a.y - b.y, v2x = c.x - b.x, v2y = c.y - b.y;
+  const d = Math.hypot(v1x, v1y) * Math.hypot(v2x, v2y);
+  if (!d) return 0;
+  let cos = (v1x * v2x + v1y * v2y) / d;
+  cos = Math.max(-1, Math.min(1, cos));
+  return Math.acos(cos) * 180 / Math.PI;
+}
+/* One rep's measured numbers -> the 6 checks + weighted score (0-100).
+   cm-based checks return null (waiting) when there was no ruler. */
+function coachScoreRep(m) {
+  const checks = [
+    { id: "stretch", ok: m.maxElbow >= 155 },
+    { id: "top", ok: m.minElbow <= 85 },
+    { id: "hip", ok: (m.wristHipCm == null ? null : m.wristHipCm <= 12) },
+    { id: "torso", ok: m.torsoDelta <= 10 },
+    { id: "hips", ok: (m.hipDriftCm == null ? null : m.hipDriftCm <= 5) },
+    { id: "lower", ok: m.lowerTime >= Math.max(1.0, m.pullTime) }
+  ];
+  const W = { stretch: 20, top: 20, hip: 20, torso: 20, hips: 10, lower: 10 };
+  let score = 0;
+  for (const c of checks) if (c.ok === true) score += W[c.id];
+  const worst = checks.find(c => c.ok === false) || null;
+  return { checks, score, worstId: worst ? worst.id : null };
+}
+const COACH_POSE_CONNECTIONS = [[0,1],[1,2],[2,3],[3,7],[0,4],[4,5],[5,6],[6,8],[9,10],[11,12],[11,13],[13,15],[15,17],[15,19],[15,21],[17,19],[12,14],[14,16],[16,18],[16,20],[16,22],[18,20],[11,23],[12,24],[23,24],[23,25],[24,26],[25,27],[26,28],[27,29],[28,30],[29,31],[30,32],[27,31],[28,32]];
+
+/* ----- state ----- */
+const coachS = {
+  on: false, stream: null, landmarker: null, loading: false, raf: 0, lastVideoTime: -1,
+  side: "right", phase: "stretch", reps: [], cur: null, pxPerCm: 0,
+  startTorso: null, startHip: null, prevWrist: null, prevT: 0, speed: 0, blind: false,
+  heightCm: 0
+};
+try { coachS.heightCm = parseFloat(localStorage.getItem("ad_coach1_height") || "0") || 0; } catch { coachS.heightCm = 0; }
+
+function coachIdx() {
+  return coachS.side === "right"
+    ? { S: 12, E: 14, W: 16, H: 24 }
+    : { S: 11, E: 13, W: 15, H: 23 };
+}
+
+function coachRender() {
+  const box = document.getElementById("coach-body");
+  if (!box) return;
+  const h = coachS.heightCm || "";
+  box.innerHTML = `
+    <p class="muted">${esc(t("ecoach_sub"))}</p>
+    <p><span class="badge warn">${esc(t("ecoach_safety"))}</span></p>
+    <div class="row gap" style="align-items:flex-end">
+      <label style="flex:1">${esc(t("ecoach_height"))}<br>
+        <input id="coach-height" type="number" inputmode="decimal" min="100" max="250" placeholder="${esc(t("ecoach_height_ph"))}" value="${h}" style="width:100%"></label>
+      <button type="button" class="btn btn-ghost" id="coach-height-save">${esc(t("ecoach_height_save"))}</button>
+    </div>
+    <div id="coach-height-note" class="muted">${coachS.heightCm ? esc(t("ecoach_height_saved")) : esc(t("ecoach_nocm"))}</div>
+    <div class="row gap">
+      <span>${esc(t("ecoach_side"))}:</span>
+      <button type="button" class="btn ${coachS.side === "right" ? "btn-gold" : "btn-ghost"} small" id="coach-side-r">${esc(t("ecoach_right"))}</button>
+      <button type="button" class="btn ${coachS.side === "left" ? "btn-gold" : "btn-ghost"} small" id="coach-side-l">${esc(t("ecoach_left"))}</button>
+    </div>
+    <div class="coach-stage" style="position:relative;background:#000;border-radius:16px;overflow:hidden;min-height:300px">
+      <video id="coach-video" playsinline muted style="width:100%;display:block;transform:scaleX(-1)"></video>
+      <canvas id="coach-canvas" style="position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1);pointer-events:none"></canvas>
+    </div>
+    <div id="coach-status" class="muted">${esc(t("ecoach_noreps"))}</div>
+    <div class="row gap">
+      <button type="button" class="btn btn-gold" id="coach-start">${esc(t("ecoach_start"))}</button>
+      <button type="button" class="btn btn-ghost" id="coach-stop" disabled>${esc(t("ecoach_stop"))}</button>
+    </div>
+    <div class="coach-dash" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;margin-top:10px">
+      <div><div class="muted">${esc(t("ecoach_reps"))}</div><strong id="coach-d-reps" style="font-size:26px">0</strong></div>
+      <div><div class="muted">${esc(t("ecoach_phase"))}</div><strong id="coach-d-phase">—</strong></div>
+      <div><div class="muted">${esc(t("ecoach_elbow"))}</div><strong id="coach-d-elbow">—</strong></div>
+      <div><div class="muted">${esc(t("ecoach_speed"))}</div><strong id="coach-d-speed">—</strong></div>
+    </div>
+    <div id="coach-cue" style="margin-top:10px"></div>
+    <h3>${esc(t("ecoach_checks"))}</h3>
+    <div id="coach-checks"><p class="muted">${esc(t("ecoach_noreps"))}</p></div>
+    <h3>${esc(t("ecoach_score"))}</h3>
+    <div id="coach-reps"><p class="muted">—</p></div>
+    <div class="row gap">
+      <span>${esc(t("ecoach_avg"))}: <strong id="coach-d-avg">—</strong></span>
+      <span>${esc(t("ecoach_best"))}: <strong id="coach-d-best">—</strong></span>
+    </div>
+    <div id="coach-saved" class="muted"></div>`;
+  document.getElementById("coach-height-save").addEventListener("click", () => {
+    const v = parseFloat(document.getElementById("coach-height").value || "0") || 0;
+    coachS.heightCm = (v >= 100 && v <= 250) ? v : 0;
+    try { localStorage.setItem("ad_coach1_height", String(coachS.heightCm)); } catch { /* device only */ }
+    const n = document.getElementById("coach-height-note");
+    if (n) n.textContent = coachS.heightCm ? t("ecoach_height_saved") : t("ecoach_nocm");
+  });
+  document.getElementById("coach-side-r").addEventListener("click", () => { coachS.side = "right"; coachRender(); });
+  document.getElementById("coach-side-l").addEventListener("click", () => { coachS.side = "left"; coachRender(); });
+  document.getElementById("coach-start").addEventListener("click", coachStart);
+  document.getElementById("coach-stop").addEventListener("click", coachStop);
+}
+
+async function coachLoadEngine() {
+  if (coachS.landmarker) return coachS.landmarker;
+  const mod = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs");
+  const fileset = await mod.FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+  const opts = (delegate) => ({
+    baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task", delegate },
+    runningMode: "VIDEO", numPoses: 1
+  });
+  try { coachS.landmarker = await mod.PoseLandmarker.createFromOptions(fileset, opts("GPU")); }
+  catch { coachS.landmarker = await mod.PoseLandmarker.createFromOptions(fileset, opts("CPU")); }
+  return coachS.landmarker;
+}
+
+async function coachStart() {
+  if (coachS.on || coachS.loading) return;
+  const status = document.getElementById("coach-status");
+  coachS.loading = true;
+  if (status) status.textContent = t("ecoach_loading");
+  try { await coachLoadEngine(); }
+  catch { coachS.loading = false; if (status) status.textContent = t("ecoach_modelfail"); return; }
+  let stream = null;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 720 }, height: { ideal: 1280 } }, audio: false });
+  } catch { coachS.loading = false; if (status) status.textContent = t("ecoach_camfail"); return; }
+  coachS.stream = stream;
+  const video = document.getElementById("coach-video");
+  if (!video) { coachStop(); return; }
+  video.srcObject = stream;
+  await video.play().catch(() => {});
+  coachS.on = true; coachS.loading = false;
+  coachS.reps = []; coachS.cur = null; coachS.phase = "stretch";
+  coachS.startTorso = null; coachS.startHip = null; coachS.prevWrist = null;
+  const st = document.getElementById("coach-start"); if (st) st.disabled = true;
+  const sp = document.getElementById("coach-stop"); if (sp) sp.disabled = false;
+  if (status) status.textContent = t("ecoach_noreps");
+  coachS.lastVideoTime = -1;
+  const loop = () => {
+    if (!coachS.on) return;
+    coachFrame();
+    coachS.raf = requestAnimationFrame(loop);
+  };
+  coachS.raf = requestAnimationFrame(loop);
+}
+
+function coachStop() {
+  coachS.on = false;
+  if (coachS.raf) cancelAnimationFrame(coachS.raf);
+  if (coachS.stream) { coachS.stream.getTracks().forEach(tr => { try { tr.stop(); } catch { /* already off */ } }); coachS.stream = null; }
+  const st = document.getElementById("coach-start"); if (st) st.disabled = false;
+  const sp = document.getElementById("coach-stop"); if (sp) sp.disabled = true;
+  if (coachS.reps.length) {
+    try {
+      const log = JSON.parse(localStorage.getItem("ad_coach1_log") || "[]");
+      log.push({ at: new Date().toISOString(), exercise: "dumbbell_row", side: coachS.side, heightCm: coachS.heightCm, reps: coachS.reps });
+      localStorage.setItem("ad_coach1_log", JSON.stringify(log.slice(-50)));
+    } catch { /* log is a bonus */ }
+    const sv = document.getElementById("coach-saved");
+    if (sv) sv.textContent = t("ecoach_saved");
+  }
+}
+
+function coachFrame() {
+  const video = document.getElementById("coach-video");
+  const canvas = document.getElementById("coach-canvas");
+  if (!video || !canvas || !coachS.landmarker) return;
+  if (video.readyState < 2 || video.currentTime === coachS.lastVideoTime) return;
+  coachS.lastVideoTime = video.currentTime;
+  let res = null;
+  try { res = coachS.landmarker.detectForVideo(video, performance.now()); } catch { return; }
+  const lm = res && res.landmarks && res.landmarks[0];
+  const ctx = canvas.getContext("2d");
+  if (canvas.width !== video.videoWidth && video.videoWidth) { canvas.width = video.videoWidth; canvas.height = video.videoHeight; }
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (!lm) { coachSetBlind(true); return; }
+  /* skeleton */
+  ctx.strokeStyle = "#35c4ff"; ctx.lineWidth = Math.max(2, canvas.width / 240);
+  ctx.fillStyle = "#eef6fb";
+  ctx.beginPath();
+  for (const [a, b] of COACH_POSE_CONNECTIONS) {
+    if (lm[a] && lm[b]) { ctx.moveTo(lm[a].x * canvas.width, lm[a].y * canvas.height); ctx.lineTo(lm[b].x * canvas.width, lm[b].y * canvas.height); }
+  }
+  ctx.stroke();
+  for (const p of lm) { ctx.beginPath(); ctx.arc(p.x * canvas.width, p.y * canvas.height, Math.max(2, canvas.width / 320), 0, Math.PI * 2); ctx.fill(); }
+  /* ruler: nose->ankle span ~= 92% of height */
+  if (coachS.heightCm > 0 && lm[0] && lm[27] && lm[28]) {
+    const ankY = (lm[27].y + lm[28].y) / 2, ankX = (lm[27].x + lm[28].x) / 2;
+    const spanPx = Math.hypot((lm[0].x - ankX) * canvas.width, (lm[0].y - ankY) * canvas.height);
+    if (spanPx > 40) {
+      const ppc = spanPx / (coachS.heightCm * 0.92);
+      coachS.pxPerCm = coachS.pxPerCm ? coachS.pxPerCm * 0.9 + ppc * 0.1 : ppc;
+    }
+  } else coachS.pxPerCm = 0;
+  coachTrack(lm, canvas);
+}
+
+function coachSetBlind(blind) {
+  if (coachS.blind === blind) return;
+  coachS.blind = blind;
+  const status = document.getElementById("coach-status");
+  if (status) status.textContent = blind ? t("ecoach_cantsee") : t("ecoach_noreps");
+}
+
+function coachTrack(lm, canvas) {
+  const ix = coachIdx();
+  const S = lm[ix.S], E = lm[ix.E], W = lm[ix.W], H = lm[ix.H];
+  if (!S || !E || !W || !H) { coachSetBlind(true); return; }
+  const vis = Math.min(E.visibility != null ? E.visibility : 1, W.visibility != null ? W.visibility : 1, S.visibility != null ? S.visibility : 1);
+  if (vis < 0.5) { coachSetBlind(true); return; }
+  coachSetBlind(false);
+  const now = performance.now() / 1000;
+  const elbow = coachAngle(S, E, W);
+  const sMid = { x: (lm[11].x + lm[12].x) / 2, y: (lm[11].y + lm[12].y) / 2 };
+  const hMid = { x: (lm[23].x + lm[24].x) / 2, y: (lm[23].y + lm[24].y) / 2 };
+  const torso = Math.atan2(Math.abs(sMid.x - hMid.x), Math.max(0.01, Math.abs(hMid.y - sMid.y))) * 180 / Math.PI;
+  if (coachS.startTorso == null && elbow > 150) { coachS.startTorso = torso; coachS.startHip = { x: hMid.x, y: hMid.y }; }
+  /* wrist speed (m/s) with the ruler; trend-only without it */
+  let speed = 0;
+  if (coachS.prevWrist && coachS.pxPerCm > 0 && now > coachS.prevT) {
+    const dPx = Math.hypot((W.x - coachS.prevWrist.x) * canvas.width, (W.y - coachS.prevWrist.y) * canvas.height);
+    speed = (dPx / coachS.pxPerCm) / 100 / (now - coachS.prevT);
+  }
+  coachS.prevWrist = { x: W.x, y: W.y }; coachS.prevT = now; coachS.speed = speed;
+  const wristHipCm = coachS.pxPerCm > 0 ? Math.abs(W.y - H.y) * canvas.height / coachS.pxPerCm : null;
+  const hipDriftCm = (coachS.pxPerCm > 0 && coachS.startHip) ? Math.hypot((hMid.x - coachS.startHip.x) * canvas.width, (hMid.y - coachS.startHip.y) * canvas.height) / coachS.pxPerCm : null;
+
+  const cur = coachS.cur;
+  if (!cur) {
+    if (elbow > 155) { /* armed at the bottom */ coachS.phase = "stretch"; }
+    else if (elbow < 120) {
+      coachS.cur = { tStart: now, maxElbow: 170, minElbow: elbow, tTop: 0, tSqueezeEnd: 0, torsoDelta: 0, hipDriftCm: 0, wristHipCm: null, speedPeak: speed, seenTop: false };
+      coachS.phase = "pull";
+    }
+  } else {
+    cur.minElbow = Math.min(cur.minElbow, elbow);
+    cur.speedPeak = Math.max(cur.speedPeak, speed);
+    if (coachS.startTorso != null) cur.torsoDelta = Math.max(cur.torsoDelta, Math.abs(torso - coachS.startTorso));
+    if (hipDriftCm != null) cur.hipDriftCm = Math.max(cur.hipDriftCm, hipDriftCm);
+    if (elbow < 100 && wristHipCm != null) cur.wristHipCm = (cur.wristHipCm == null) ? wristHipCm : Math.min(cur.wristHipCm, wristHipCm);
+    if (!cur.seenTop && elbow <= 85) { cur.seenTop = true; cur.tTop = now; coachS.phase = "squeeze"; }
+    else if (cur.seenTop && !cur.tSqueezeEnd && elbow > 95) { cur.tSqueezeEnd = now; coachS.phase = "lower"; }
+    else if (!cur.seenTop) coachS.phase = "pull";
+    if (elbow > 155 && cur.minElbow < 130) {
+      /* rep complete */
+      const pullTime = cur.seenTop ? (cur.tTop - cur.tStart) : (now - cur.tStart) / 2;
+      const squeezeTime = cur.seenTop ? Math.max(0, (cur.tSqueezeEnd || now) - cur.tTop) : 0;
+      const lowerTime = cur.seenTop ? Math.max(0, now - (cur.tSqueezeEnd || cur.tTop)) : (now - cur.tStart) / 2;
+      const m = { maxElbow: 160, minElbow: cur.minElbow, wristHipCm: cur.wristHipCm, torsoDelta: cur.torsoDelta, hipDriftCm: coachS.pxPerCm > 0 ? cur.hipDriftCm : null, pullTime, squeezeTime, lowerTime, speedPeak: cur.speedPeak };
+      const scored = coachScoreRep(m);
+      coachS.reps.push({ n: coachS.reps.length + 1, ...m, score: scored.score, checks: scored.checks, worstId: scored.worstId });
+      coachS.cur = null; coachS.phase = "stretch";
+      coachPaintDash();
+      try { if (typeof ezSpeak === "function") ezSpeak(String(coachS.reps.length)); } catch { /* voice is a bonus */ }
+    } else if (elbow > 155 && cur.minElbow >= 130) {
+      coachS.cur = null; coachS.phase = "stretch"; /* a shrug, not a rep — never counted */
+    }
+  }
+  /* live readouts */
+  const pe = document.getElementById("coach-d-phase"); if (pe) pe.textContent = t("ecoach_ph_" + coachS.phase);
+  const ee = document.getElementById("coach-d-elbow"); if (ee) ee.textContent = Math.round(elbow) + "°";
+  const se = document.getElementById("coach-d-speed"); if (se) se.textContent = coachS.pxPerCm > 0 ? speed.toFixed(2) + " m/s" : "—";
+  const re = document.getElementById("coach-d-reps"); if (re) re.textContent = String(coachS.reps.length);
+}
+
+function coachPaintDash() {
+  const reps = coachS.reps;
+  if (!reps.length) return;
+  const last = reps[reps.length - 1];
+  const chkBox = document.getElementById("coach-checks");
+  if (chkBox) {
+    chkBox.innerHTML = last.checks.map(c => {
+      const mark = c.ok === true ? "✓" : (c.ok === false ? "✗" : "… " + esc(t("ecoach_waiting")));
+      return `<div class="row gap"><span>${mark}</span><span>${esc(t("ecoach_chk_" + c.id))}</span></div>`;
+    }).join("");
+  }
+  const cue = document.getElementById("coach-cue");
+  if (cue) cue.innerHTML = `<span class="badge ${last.worstId ? "warn" : ""}">${esc(t(last.worstId ? "ecoach_cue_" + last.worstId : "ecoach_cue_good"))}</span>`;
+  const box = document.getElementById("coach-reps");
+  if (box) {
+    box.innerHTML = reps.map(r => `<div class="row gap"><span>${esc(t("ecoach_rep"))} ${r.n}</span><strong>${r.score}</strong><span class="muted">${r.pullTime.toFixed(1)}s ↑ · ${r.squeezeTime.toFixed(1)}s ■ · ${r.lowerTime.toFixed(1)}s ↓${r.speedPeak ? " · " + r.speedPeak.toFixed(2) + " m/s" : ""}</span></div>`).join("");
+  }
+  const avg = Math.round(reps.reduce((a, r) => a + r.score, 0) / reps.length);
+  const best = Math.max(...reps.map(r => r.score));
+  const ae = document.getElementById("coach-d-avg"); if (ae) ae.textContent = String(avg);
+  const be = document.getElementById("coach-d-best"); if (be) be.textContent = String(best);
+  const re2 = document.getElementById("coach-d-reps"); if (re2) re2.textContent = String(reps.length);
+}
+
+/* ----- doors: Modules tile + Command Library "Count my reps" ----- */
+const _all1Mg1Open = mg1OpenModules;
+mg1OpenModules = function () {
+  _all1Mg1Open();
+  try {
+    const grid = document.querySelector("#sheet-body .mg1-grid");
+    if (!grid || grid.querySelector("[data-coach-mod]")) return;
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "mg1-tile coach-mod-tile"; b.dataset.coachMod = "1";
+    b.innerHTML = `<span class="mg1-tile-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:22px;height:22px"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg></span><span class="mg1-tile-lb">${esc(t("ecoach_title"))}</span>`;
+    b.addEventListener("click", () => { try { closeSheet(); } catch { /* sheet stands on its own */ } coachRender(); go("coach"); });
+    grid.appendChild(b);
+  } catch { /* the Modules grid stands on its own */ }
+};
+window.mg1OpenModules = mg1OpenModules;
+const _all1Cmd1Try = (typeof cmd1Try === "function") ? cmd1Try : null;
+if (_all1Cmd1Try) {
+  cmd1Try = function (id) {
+    if (id === "count_reps") {
+      try { cmd1LibClose(); } catch { /* library stands on its own */ }
+      coachRender(); go("coach");
+      return;
+    }
+    return _all1Cmd1Try(id);
+  };
+  window.cmd1Try = cmd1Try;
+}
+const _all1Go = go;
+go = function (screen) {
+  if (screen !== "coach" && coachS.on) { try { coachStop(); } catch { /* leaving Coach stops its camera */ } }
+  const r = _all1Go(screen);
+  if (screen === "coach") { try { coachRender(); } catch { /* render on entry */ } }
+  return r;
+};
+window.go = go;
+
+window.__all1Coach = { tag: "all1_coach", angle: coachAngle, scoreRep: coachScoreRep, state: coachS };

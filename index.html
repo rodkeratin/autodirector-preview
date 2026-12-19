@@ -911,6 +911,18 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
     <button class="btn btn-ghost" data-nav="home" type="button"><span data-i18n="back_home">Back to Home</span></button>
   </section>
 
+
+  <!-- ================= EZ COACH SLICE 1 (all1_) =================
+       MediaPipe Pose on-device: live skeleton, rep counter, per-rep
+       score + dashboard for the dumbbell row, height-as-ruler
+       calibration. Built by coachRender() at the end of app.js.
+       TEST COPY ONLY. Video never leaves the phone. -->
+  <section class="screen" id="screen-coach">
+    <h1 class="screen-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg> <span data-i18n="ecoach_title">EZ COACH</span></h1>
+    <div id="coach-body"></div>
+    <button class="btn btn-ghost" data-nav="home" type="button"><span data-i18n="back_home">Back to Home</span></button>
+  </section>
+
   <!-- ============ SCREEN: SETTINGS ============ -->
   <section class="screen" id="screen-settings">
     <h1 class="screen-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 19.5 7.5v9L12 20.8 4.5 16.5v-9L12 3.2Z"/><circle cx="12" cy="12" r="3.1"/></svg> <span data-i18n="nav_settings">Settings</span></h1>
@@ -1056,7 +1068,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
 </nav>
 
 <script src="radar-feed.js?v=keys1"></script>
-<script src="app.js?v=sc1"></script>
+<script src="app.js?v=all1"></script>
 <div id="ez-menu" class="hidden" role="menu">
   <button type="button" id="ez-menu-help" data-i18n="ez_menu_help">How to move Rod</button>
   <button type="button" id="ez-menu-type" data-i18n="ez_menu_type">Type instead</button>
