@@ -47902,10 +47902,26 @@ function sec1AutoF0(buf, sr) {
     if (cn > best) { best = cn; bestLag = lag; }
   }
   if (bestLag < 0 || best < 0.3) return 0;
-  for (let lag = minLag; lag <= maxLag; lag++) {
-    if (corrs[lag - minLag] >= best * 0.92) return sr / lag;
+  /* subharmonic guard: a pure tone correlates almost as well
+     at twice its period — if half the winning lag scores
+     nearly the same, the half is the true period */
+  while (bestLag / 2 >= minLag) {
+    const half = Math.round(bestLag / 2);
+    if (corrs[half - minLag] >= 0.96 * best) bestLag = half; else break;
   }
-  return sr / bestLag;
+  /* parabolic refinement around the peak — a raw whole-sample
+     lag reads several percent sharp */
+  let lagF = bestLag;
+  const bi = bestLag - minLag;
+  if (bi > 0 && bi < corrs.length - 1) {
+    const a = corrs[bi - 1], b = corrs[bi], c = corrs[bi + 1];
+    const d = a - 2 * b + c;
+    if (d !== 0) {
+      const shift = 0.5 * (a - c) / d;
+      if (Math.abs(shift) <= 1) lagF = bestLag + shift;
+    }
+  }
+  return sr / lagF;
 }
 /* one frame's verdict material: an F0 in the human voice band,
    or null when the frame is quiet or unpitched */
@@ -48513,9 +48529,10 @@ window.__rb1 = { ask: rb1ClockAsk, norm: rb1Norm, time: RB1_TIME_ASKS, date: RB1
    - Speak order while Rod is picked (this block wraps ezSpeak last,
      so Rod is the outermost — first-tried — leg):
        1. ez-voice (HeyGen) — lane "free" while the local counter
-          ad_vc2_free_left > 0 (starts at 2: the workspace had 3
-          free API generations, 1 spent on the 2026-12-18 proof),
-          then lane "turbo" (wallet-billed, ≈$0.0135/min).
+          ad_vc2_free_left > 0 (starts at 1: the workspace had 3
+          free API generations — 1 spent on the 2026-12-18 hunt
+          test, 1 on the vc2_ live proof the same evening), then
+          lane "turbo" (wallet-billed, ≈$0.0135/min).
        2. The existing chain, untouched (HFC → ElevenLabs → device).
    - COUNTER LAW: the counter decrements EXACTLY ONCE per successful
      FREE synthesis, at the moment HeyGen's audio arrives (the
@@ -48558,7 +48575,7 @@ for (const L of Object.keys(I18N_VC2)) { if (I18N[L]) Object.assign(I18N[L], I18
 
 const VC2_FN = "ez-voice";
 const VC2_PICK_KEY = "ad_vc2_pick";       /* "rod" while his voice is the pick */
-const VC2_FREE_KEY = "ad_vc2_free_left";  /* HeyGen free generations left — starts at 2 */
+const VC2_FREE_KEY = "ad_vc2_free_left";  /* HeyGen free generations left — starts at 1 (see header) */
 let vc2DownUntil = 0;
 let vc2AudioEl = null;
 
@@ -48575,8 +48592,8 @@ function vc2ClearPick() {
 function vc2FreeLeft() {
   try {
     const n = parseInt(localStorage.getItem(VC2_FREE_KEY), 10);
-    return Number.isFinite(n) && n >= 0 ? n : 2;
-  } catch { return 2; }
+    return Number.isFinite(n) && n >= 0 ? n : 1;
+  } catch { return 1; }
 }
 function vc2FreeSet(n) {
   try { localStorage.setItem(VC2_FREE_KEY, String(Math.max(0, n | 0))); } catch { /* private mode */ }
@@ -48595,7 +48612,7 @@ hf1SetPick = function (p) { vc2ClearPick(); _vc2Hf1SetPick(p); };
 const _vc2ElSetActive = elSetActive;
 elSetActive = function (voiceId) { vc2ClearPick(); _vc2ElSetActive(voiceId); };
 
-/* ----- the Settings shelf: the Rod row leads the voice list ------- */
+/* ----- the Settings shelf: the Rod row, beside HFC's row ---------- */
 const _vc2RenderElVoices = renderElVoices;
 renderElVoices = function () {
   _vc2RenderElVoices();
@@ -48616,7 +48633,12 @@ renderElVoices = function () {
         ${pick === "rod" ? `<span class="badge ok">${t("el_active")}</span>` : `<span class="meta">${t("el_saved")}</span>`}
       </div>
       ${pick === "rod" ? "" : `<button class="btn btn-ghost small" type="button" data-vc2use="1">${t("el_use")}</button>`}`;
-    list.prepend(row);
+    /* Rod sits at the top of the shelf, directly under HFC's row —
+       the new pick beside the standing one, never burying her */
+    const hfRow = list.querySelector("[data-hf1row]");
+    if (hfRow && hfRow.nextSibling) list.insertBefore(row, hfRow.nextSibling);
+    else if (hfRow) list.appendChild(row);
+    else list.prepend(row);
     const useBtn = row.querySelector("[data-vc2use]");
     if (useBtn) useBtn.addEventListener("click", () => vc2SetPick());
     if (pick === "rod") {
