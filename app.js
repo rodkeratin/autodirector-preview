@@ -21706,6 +21706,65 @@ for (const p of [
   { id: "higgsfield", name: "Higgsfield", role: "Video lane — API key", wired: false },
 ]) { if (typeof PROVIDERS !== "undefined" && !PROVIDERS.some(x => x.id === p.id)) PROVIDERS.push(p); }
 
+/* mus1_ — the Muse room's what-it-powers line, x3 (the room itself is
+   a PROVIDERS entry pushed below, da1_ style, so the main PROVIDERS
+   array is never edited; buildKeysList renders roleKey through t()
+   when present — same pattern as dg1_ Deepgram)
+   BUILDER NOTE (mub1_, 2026-12-18): the staged snippet named this
+   const I18N_MUS1, but that identifier already belongs to the Music
+   Eye build below (its own I18N_MUS1) — a verbatim paste is a
+   SyntaxError. The const is renamed I18N_MUS1_META; every string,
+   the mus1_role key, the provider entry, mus1KeySaved and mus1Judge
+   are exactly as staged. */
+const I18N_MUS1_META = {
+  en: {
+    mus1_role: "Muse Wonder — the top brain. Hard jobs only; everyday commands stay on the free lanes",
+  },
+  es: {
+    mus1_role: "Muse Wonder — el cerebro mayor. Solo trabajos duros; lo diario sigue en los carriles gratis",
+  },
+  pt: {
+    mus1_role: "Muse Wonder — o cérebro maior. Só trabalhos duros; o dia a dia fica nas faixas grátis",
+  },
+};
+for (const L of Object.keys(I18N_MUS1_META)) { if (I18N[L]) Object.assign(I18N[L], I18N_MUS1_META[L]); }
+
+/* The Muse key card — the app's own secure save-key flow (server-side
+   vault), added to the existing list. buildKeysList re-runs so the
+   card exists from first paint. wired:false is honest: the key can be
+   saved the day this lands; calls switch on when the server lane
+   (Part B) is deployed — the app's normal Pass-2 pattern. */
+for (const p of [
+  { id: "meta", name: "Muse (Meta)", roleKey: "mus1_role", wired: false },
+]) { if (typeof PROVIDERS !== "undefined" && !PROVIDERS.some(x => x.id === p.id)) PROVIDERS.push(p); }
+if (typeof buildKeysList === "function" && document.getElementById("keys-list")) buildKeysList();
+
+/* Is a Muse key saved? Display state only (last4) — the key itself
+   never reaches this browser, same as every other room. */
+function mus1KeySaved() {
+  try { return !!localStorage.getItem("ad_last4_meta"); } catch { return false; }
+}
+
+/* mus1Judge — the Smart Router escalation door for hard jobs.
+   Muse answers ONLY when a key is saved; no key, a Muse failure, or
+   a backend hiccup all fall back to the caller's normal chain, so a
+   job never dies because the top lane did. The caller passes its
+   existing chain call as `fallback`:
+     const fin = await mus1Judge("direct_package", { idea, draft: d.text, angles: g.text },
+                                 () => runBrain("anthropic", "direct_package", { idea, draft: d.text, angles: g.text }));
+   Server side, runBrain("meta", …) rides the brain edge function,
+   which reads the vault key, prepends the MASTER LOCK PROMPT, and
+   logs the estimated cost to spend_log — identical treatment to the
+   other brains. */
+async function mus1Judge(task, input, fallback) {
+  if (!mus1KeySaved()) return fallback();
+  try {
+    const r = await runBrain("meta", task, input);
+    if (r && r.text) return r;
+    return fallback();
+  } catch { return fallback(); }
+}
+
 function da1State() { try { return JSON.parse(localStorage.getItem("ad_da1_state") || "{}"); } catch { return {}; } }
 function da1SaveState(s) { try { localStorage.setItem("ad_da1_state", JSON.stringify(s)); } catch { /* private mode */ } }
 function da1IsActive(id) { const s = da1State(); return !!(s[id] && s[id].active); }
