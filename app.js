@@ -52199,7 +52199,139 @@ function vc3SetLine(kind) {
     if (el) el.textContent = t(kind === "local" ? "vc3_line_local" : "vc3_line_down");
   } catch { /* the line is a label, not load-bearing */ }
 }
+/* ----- ux15_ — SENTENCE PIPELINE FOR THE MAC VOICE ------------------
+   Rodrigo's verdict (2026-12-20 ~09:04 EST): the Mac clone lane
+   works, but a full answer meant ~10 seconds of dead air before Rod
+   spoke — the whole line was POSTed to /speak and nothing played
+   until the complete WAV came back. The brain's answer time + the
+   full-line synthesis + the transfer all stacked in a row.
+
+   THE FIX, inside this lane only: split a long line into sentences,
+   fire the first sentence's request at once, and let the Mac make
+   sentence N+1 while sentence N is playing (one ahead — the Mac
+   generates serially on one chip, so a deeper queue buys nothing).
+   The first sound lands after ONE sentence of synthesis, not one
+   answer. The server is untouched: its per-line library cache now
+   caches per sentence, so repeats get faster for free.
+
+   THE LAW AROUND IT DID NOT MOVE: chunk 1 failing is the old
+   whole-line failure (the standing fallback below, exactly once);
+   a later chunk failing is skipped, never silenced over; a newer
+   speak cancels this line's pending chunks and its `after` never
+   fires (the generation counter — this lane had no cancel path of
+   its own before ux15_); short lines (one sentence, or ≤140 chars)
+   take the old single-shot road byte-for-byte. */
+/* Words that end with a period but never end a sentence. Matched
+   lower-cased, dots kept, so "e.g." and "i.e." read as one word. */
+const VC3_NO_SPLIT = new Set(["mr.", "mrs.", "ms.", "dr.", "st.", "vs.", "jr.", "sr.", "prof.", "hon.", "e.g.", "i.e.", "etc.", "approx.", "dept.", "est.", "fig.", "no."]);
+let vc3SpeakGen = 0;   /* ux15_: bumped by every new vc3SpeakLine —
+                          a pipeline whose generation went stale drops
+                          its pending chunks and never fires `after`. */
+function vc3SplitChunks(text) {
+  const s = String(text || "").replace(/\s+/g, " ").trim();
+  if (!s) return [];
+  const sentences = [];
+  let start = 0;
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (ch !== "." && ch !== "!" && ch !== "?" && ch !== "…") continue;
+    if (ch === ".") {
+      /* a decimal point (3.5) is not a full stop */
+      if (/\d/.test(s[i - 1] || "") && /\d/.test(s[i + 1] || "")) continue;
+      /* the word the dot hangs on: letters and its own inner dots */
+      const m = s.slice(0, i + 1).match(/([A-Za-zÀ-ÿ]+(?:\.[A-Za-zÀ-ÿ]+)*\.)$/);
+      const word = m ? m[1].toLowerCase() : "";
+      if (VC3_NO_SPLIT.has(word)) continue;
+      /* a single capital initial (J. R. R. Tolkien) is not a stop */
+      if (/^[A-ZÀ-Þ]\.$/.test(word)) continue;
+    }
+    /* the boundary only counts once closing quotes/brackets pass
+       and the line either ends or a new sentence visibly begins */
+    let j = i + 1;
+    while (j < s.length && /["'”’»)\]]/.test(s[j])) j++;
+    if (j < s.length && !/\s/.test(s[j])) continue;
+    const sent = s.slice(start, j).trim();
+    if (sent) sentences.push(sent);
+    start = j;
+    i = j - 1;
+  }
+  const tail = s.slice(start).trim();
+  if (tail) sentences.push(tail);
+  if (sentences.length <= 1) return sentences;
+  const chunks = [];
+  /* first chunk: the first sentence — unless it runs past ~22 words,
+     when it splits at the clause boundary nearest its middle, so
+     the first sound still comes sooner */
+  let first = sentences[0];
+  const fw = first.split(" ").length;
+  if (fw > 22) {
+    const marks = [];
+    for (let i = 0; i < first.length; i++) if (",;:".includes(first[i])) marks.push(i);
+    if (marks.length) {
+      let best = marks[0], bestDist = Infinity;
+      for (const p of marks) {
+        const before = first.slice(0, p).split(" ").length;
+        const d = Math.abs(before - fw / 2);
+        if (d < bestDist) { bestDist = d; best = p; }
+      }
+      const headWords = first.slice(0, best).split(" ").length;
+      if (headWords >= 4 && fw - headWords >= 4) {
+        chunks.push(first.slice(0, best + 1).trim());
+        first = first.slice(best + 1).trim();
+      }
+    }
+  }
+  chunks.push(first);
+  /* later chunks: one sentence each — a very short one (<4 words)
+     rides with the next instead of paying a request for a breath */
+  for (let i = 1; i < sentences.length; i++) {
+    let cur = sentences[i];
+    while (cur.split(" ").length < 4 && i + 1 < sentences.length) { i++; cur = cur + " " + sentences[i]; }
+    chunks.push(cur);
+  }
+  return chunks;
+}
+/* One chunk's request — the same POST the whole line used to make,
+   the same generous-but-never-open-ended safety, per chunk. */
+async function vc3FetchChunk(chunkText, ctl) {
+  const safety = setTimeout(() => { try { ctl.abort(); } catch { /* spent */ } }, 30000 + chunkText.length * 60);
+  try {
+    const r = await fetch(vc3Addr() + "/speak", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: chunkText, token: vc3Token(), lang: vc3Lang() }),
+      signal: ctl.signal,
+    });
+    if (!r.ok) return null;
+    const blob = await r.blob();
+    return (blob && blob.size >= 100) ? blob : null;
+  } catch { return null; }
+  finally { clearTimeout(safety); }
+}
+/* Play one chunk on the lane's own element; resolves true only when
+   the chunk truly finished. A stale generation resolves false at
+   once — the element belongs to the newer line by then. */
+function vc3PlayChunk(au, blob, alive) {
+  return new Promise((resolve) => {
+    let done = false;
+    const url = URL.createObjectURL(blob);
+    const fin = (ok) => {
+      if (done) return; done = true;
+      clearInterval(watch);
+      try { URL.revokeObjectURL(url); } catch { /* gone */ }
+      resolve(ok);
+    };
+    const watch = setInterval(() => { if (!alive()) fin(false); }, 120);
+    au.onended = () => fin(true);
+    au.onerror = () => fin(false);
+    try { au.src = url; } catch { fin(false); return; }
+    const pr = au.play();
+    if (pr && pr.catch) pr.catch(() => fin(false));
+  });
+}
 async function vc3SpeakLine(text, after) {
+  const gen = ++vc3SpeakGen;   /* ux15_: this line is the lane's now */
+  const alive = () => gen === vc3SpeakGen;
   const fallback = () => {
     /* FALLBACK IS LAW: the chain below (HeyGen back door if its
        pick is armed, then HFC → ElevenLabs → device) speaks this
@@ -52216,6 +52348,45 @@ async function vc3SpeakLine(text, after) {
   };
   ezOrb("speaking");
   try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch { /* no device speech here */ }
+  /* ux15_ pipeline: a line longer than one short sentence is spoken
+     sentence by sentence (see the block above). Short lines fall
+     through to the single-shot road below, untouched. */
+  const ux15Chunks = (String(text || "").length > 140) ? vc3SplitChunks(text) : [String(text || "")];
+  if (ux15Chunks.length > 1) {
+    const au = vc3Audio();
+    if (!au) { fallback(); return; }
+    const startFetch = (i) => {
+      const ctl = new AbortController();
+      return { ctl, p: vc3FetchChunk(ux15Chunks[i], ctl) };
+    };
+    let next = startFetch(0);   /* chunk 1's request fires NOW */
+    let anyPlayed = false;
+    for (let i = 0; i < ux15Chunks.length; i++) {
+      const cur = next; next = null;
+      const blob = await cur.p;
+      if (!alive()) { try { cur.ctl.abort(); } catch { /* spent */ } return; }
+      if (!blob) {
+        /* chunk 1 failing is the old whole-line failure; a later
+           chunk failing is skipped, never silenced over */
+        if (i === 0) { fallback(); return; }
+        if (i + 1 < ux15Chunks.length) { next = startFetch(i + 1); continue; }
+        break;
+      }
+      /* the Mac makes chunk N+1 while chunk N plays */
+      if (i + 1 < ux15Chunks.length) next = startFetch(i + 1);
+      const played = await vc3PlayChunk(au, blob, alive);
+      if (!alive()) { if (next) { try { next.ctl.abort(); } catch { /* spent */ } } return; }
+      if (!played) {
+        if (i === 0) { if (next) { try { next.ctl.abort(); } catch { /* spent */ } } fallback(); return; }
+        /* a later chunk that would not play is skipped too */
+      } else anyPlayed = true;
+    }
+    if (!alive()) return;
+    if (!anyPlayed) { fallback(); return; }
+    vc3SetLine("local"); ezOrb("idle");
+    if (after) after();
+    return;
+  }
   let blob = null;
   try {
     const ctl = new AbortController();
@@ -52258,6 +52429,7 @@ window.vc3GetPick = vc3GetPick;
 window.vc3SetPick = vc3SetPick;
 window.vc3Configured = vc3Configured;
 window.__vc3 = { getPick: vc3GetPick, setPick: vc3SetPick, clearPick: vc3ClearPick, configured: vc3Configured, addr: vc3Addr };
+window.__ux15 = { split: vc3SplitChunks, gen: () => vc3SpeakGen };   /* ux15_ test hooks */
 
 /* =====================================================================
    sc1_ — SUPERCHARGE BRAIN + MOTOR (Rodrigo's order, 2026-12-19
