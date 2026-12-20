@@ -56885,3 +56885,838 @@ Object.assign(window.__tm1, {
   runChampionRound: tm1RunChampionRound,
   runColdBracket: tm1RunColdBracket,
 });
+
+/* =====================================================================
+   ux19_ — THE EASYBEAUTYAI PURPLE REDESIGN (Rodrigo's locked order,
+   2026-12-20; Rod-button correction 2026-12-20 15:43 EST).
+   Test copy only. $0. Cosmetic layer + layout; every wired function
+   of ux1–ux18 keeps its own machinery — this block MOVES doors and
+   re-skins chrome, it deletes nothing.
+
+   1) PURPLE EVERYWHERE. The palette lives in styles.css variables
+      (night = deep dark purple, sharp; day = really light purple +
+      white, dark-purple accents). Gold is out — the legacy variable
+      NAMES (--gold, --cta-bg…) kept their names, changed values.
+      Day/night FOLLOWS THE PHONE'S SYSTEM until the header toggle
+      saves an explicit choice (the index.html boot marks the
+      follow-system case on window.__ux19SysTheme; the boot-time
+      applyTheme() save is undone here so the system stays in charge,
+      and a system flip repaints live. A toggle tap ends following.)
+
+   2) TOP BAR ON EVERY SCREEN: PERSONAL / PUBLIC switch (wired to
+      the standing Two Faces state: tf1PersonalOpen / tf1Lock /
+      tf1SetFace — Personal still opens ONLY through the tf1 gate:
+      Face ID / PIN on the Two Faces screen), EN ES PT (the standing
+      .lang-switcher), the sun/moon toggle (standing #theme-toggle),
+      and the 18+ badge — shown only while Personal is open.
+
+   3) HOME = CAMERA FIRST. A camera stack tops the Home screen:
+      Me (front) / Back camera / Computer Screen / Computer Camera.
+      Tap a view = it becomes the big one; a second view can ride as
+      a small dual window inside it (tap the small window to swap).
+      Sizes Full / Half / Small. The phone views are plain
+      getUserMedia viewers (video only, the cam2_ pattern — the ICU
+      analysis camera keeps its own house on the ICU screen). The
+      Computer views MIRROR the standing Watch framewrap (wt1 canvas
+      / eye1 img) — no new plumbing; when the Watch session is off,
+      the card says so and opens the Computer door (pc1OpenPanel).
+      In Personal, the "Only my voice" pill shows (sec1 law).
+
+   4) ONE MODULES GRID. The center tab button is now the Modules
+      button; it opens a home-hosted panel (the screen stays) with
+      the live News strip (the standing RADAR_FEED + reader) and the
+      nine named tiles — News · Camera · Videos · Photos · Music ·
+      Medical · Sports · Beauty · Settings — each opening a module
+      view whose rows are the app's REAL doors (same entry calls the
+      app itself uses). An ALL DOORS tile opens the standing Modules
+      sheet (hm1OpenModules with every wrap-added row), so no door
+      that existed before ux19 can become unreachable.
+
+   5) ROD BUTTON (correction of 2026-12-20 15:43, supersedes the
+      brief's first gesture draft): THE SPLIT face (rod-day-face.webp)
+      FILLS a bigger thin-rimmed circle over the Modules button.
+      ONE CLICK = the full body appears — SMALL: height
+      min(23.8vh,200px), which is 60% of the standing Big Rod
+      (min(39.6vh,336px) since rod2_) — never giant. The assets are
+      the CANONICAL Rod set (Rodrigo, 2026-12-20 15:57 EST, built
+      from his real photos): face pair rod-face-day/night.webp
+      (theme swap, ROD COLOR LAW below) + the full-body night
+      figure rod-body-night.webp in both modes (DAY body owed).
+      The body drags anywhere and stays; drag it back onto the face
+      circle (or tap it) and it shrinks back into the button.
+      DOUBLE-CLICK = talk: Big Rod + the rod5 session (mic on, the
+      standing speech chain — Voice Law v2 untouched).
+      PRESS & HOLD = the chat box (cmdOpenPanel: talk + type).
+      The face button itself drags to either side and stays where
+      left (own persistence ad_ux19_rod; the ux1 dock of Big Rod is
+      a different surface and is untouched).
+   ===================================================================== */
+const I18N_UX19 = {
+en: { ux19_modules: "Modules", ux19_personal: "PERSONAL", ux19_public: "PUBLIC",
+  ux19_only_my_voice: "Only my voice.",
+  ux19_me: "Me", ux19_back_cam: "Back camera", ux19_screen: "Computer Screen", ux19_room: "Computer Camera",
+  ux19_full: "Full", ux19_half: "Half", ux19_small: "Small", ux19_dual: "Dual window",
+  ux19_cam_open: "Open camera", ux19_cam_open_d: "Tap to open this camera — the picture stays on your phone.",
+  ux19_cam_fail: "This camera did not open here. Your other views keep working.",
+  ux19_door_t: "The Computer door is closed", ux19_door_d: "Start the Watch session and this view mirrors your Mac — screen or room camera, whichever eye is showing.",
+  ux19_door_btn: "Open the Computer door",
+  ux19_eye_screen: "The Watch eye is on the SCREEN right now.", ux19_eye_room: "The Watch eye is on the ROOM CAMERA right now.",
+  ux19_eye_flip: "Open the Computer door to flip the eye.",
+  ux19_live: "LIVE", ux19_news: "News", ux19_live_now: "LIVE now",
+  ux19_m_news: "News", ux19_m_camera: "Camera", ux19_m_videos: "Videos", ux19_m_photos: "Photos",
+  ux19_m_music: "Music", ux19_m_medical: "Medical", ux19_m_sports: "Sports", ux19_m_beauty: "Beauty", ux19_m_settings: "Settings",
+  ux19_all_doors: "All doors", ux19_back: "Back",
+  ux19_d_cam_home: "Camera home", ux19_d_cam_home_s: "The camera stack on Home — Me, Back, Computer Screen, Computer Camera.",
+  ux19_d_icu: "ICU — I See You", ux19_d_icu_s: "The phone camera that watches the scene and narrates, with confidence shown.",
+  ux19_d_computer: "Computer — Watch", ux19_d_computer_s: "See your Mac screen and the room camera; command the Mac by voice.",
+  ux19_d_remote: "Remote", ux19_d_remote_s: "The standing remote surface.",
+  ux19_d_feed: "The feed on Home", ux19_d_feed_s: "The live Radar feed, right on the Home screen.",
+  ux19_d_radar: "Radar", ux19_d_radar_s: "The full EZBot Radar screen.",
+  ux19_d_alerts: "Alerts HQ", ux19_d_alerts_s: "Alerts and the ALERT tab.",
+  ux19_d_pv: "Video from a Photo", ux19_d_pv_s: "Turn a still into a moving scene.",
+  ux19_d_produce: "Produce board", ux19_d_produce_s: "Cast, scenes and the Preview Board — tournaments run here.",
+  ux19_d_studio: "Studio", ux19_d_studio_s: "The console — watch the build, run the job.",
+  ux19_d_cutroom: "Cut Room", ux19_d_cutroom_s: "Adjust the cut.",
+  ux19_d_create: "Create — the journey", ux19_d_create_s: "Prompt → Script → Free/Paid → Cast → Produce → Watch.",
+  ux19_d_design: "Design studio", ux19_d_design_s: "Decks and designs.",
+  ux19_d_image: "Image studio", ux19_d_image_s: "Make and fix images.",
+  ux19_d_library: "Library", ux19_d_library_s: "Projects, scripts and prompts you saved.",
+  ux19_d_music_studio: "Music studio", ux19_d_music_studio_s: "Songs and SFX for your films.",
+  ux19_d_music_eye: "Music Eye", ux19_d_music_eye_s: "Learn music by ear.",
+  ux19_d_coach: "EZ Coach", ux19_d_coach_s: "Health and training — form checked by the camera.",
+  ux19_d_coach_train: "EZ Coach — training", ux19_d_avatar: "Avatar lab", ux19_d_avatar_s: "Faces and avatars.",
+  ux19_d_voice: "Voice room", ux19_d_voice_s: "Voices for your characters.",
+  ux19_d_salon: "Salon ad — Create", ux19_d_salon_s: "The Create doors, where the Salon Ad template lives.",
+  ux19_d_blend: "EasyBeautyAI blend", ux19_d_blend_s: "The blend switch lives on Home, above the idea box.",
+  ux19_d_settings_page: "Settings — one page", ux19_d_settings_page_s: "Keys, voices, the Mac, gauges — the whole page.",
+  ux19_rod_label: "Rod — one click: body · double-click: talk · hold: chat" },
+es: { ux19_modules: "Módulos", ux19_personal: "PERSONAL", ux19_public: "PÚBLICO",
+  ux19_only_my_voice: "Solo mi voz.",
+  ux19_me: "Yo", ux19_back_cam: "Cámara trasera", ux19_screen: "Pantalla de la computadora", ux19_room: "Cámara de la computadora",
+  ux19_full: "Completa", ux19_half: "Mitad", ux19_small: "Pequeña", ux19_dual: "Ventana doble",
+  ux19_cam_open: "Abrir cámara", ux19_cam_open_d: "Toca para abrir esta cámara — la imagen se queda en tu teléfono.",
+  ux19_cam_fail: "Esta cámara no abrió aquí. Tus otras vistas siguen funcionando.",
+  ux19_door_t: "La puerta de la computadora está cerrada", ux19_door_d: "Inicia la sesión Watch y esta vista refleja tu Mac — pantalla o cámara del cuarto, el ojo que esté mostrando.",
+  ux19_door_btn: "Abrir la puerta de la computadora",
+  ux19_eye_screen: "El ojo de Watch está en la PANTALLA ahora.", ux19_eye_room: "El ojo de Watch está en la CÁMARA DEL CUARTO ahora.",
+  ux19_eye_flip: "Abre la puerta de la computadora para cambiar el ojo.",
+  ux19_live: "EN VIVO", ux19_news: "Noticias", ux19_live_now: "EN VIVO ahora",
+  ux19_m_news: "Noticias", ux19_m_camera: "Cámara", ux19_m_videos: "Videos", ux19_m_photos: "Fotos",
+  ux19_m_music: "Música", ux19_m_medical: "Salud", ux19_m_sports: "Deportes", ux19_m_beauty: "Belleza", ux19_m_settings: "Ajustes",
+  ux19_all_doors: "Todas las puertas", ux19_back: "Atrás",
+  ux19_d_cam_home: "Inicio de cámara", ux19_d_cam_home_s: "Las cámaras en Inicio — Yo, Trasera, Pantalla y Cámara de la computadora.",
+  ux19_d_icu: "ICU — I See You", ux19_d_icu_s: "La cámara del teléfono que mira la escena y la narra, con la confianza a la vista.",
+  ux19_d_computer: "Computadora — Watch", ux19_d_computer_s: "Mira la pantalla de tu Mac y la cámara del cuarto; comanda la Mac por voz.",
+  ux19_d_remote: "Remoto", ux19_d_remote_s: "La superficie remota de siempre.",
+  ux19_d_feed: "El feed en Inicio", ux19_d_feed_s: "El feed Radar en vivo, en la pantalla de Inicio.",
+  ux19_d_radar: "Radar", ux19_d_radar_s: "La pantalla completa del Radar de EZBot.",
+  ux19_d_alerts: "Central de alertas", ux19_d_alerts_s: "Alertas y la pestaña ALERT.",
+  ux19_d_pv: "Video desde una Foto", ux19_d_pv_s: "Convierte una foto en una escena con movimiento.",
+  ux19_d_produce: "Tablero de producción", ux19_d_produce_s: "Reparto, escenas y el Tablero de Vista Previa — aquí corren los torneos.",
+  ux19_d_studio: "Estudio", ux19_d_studio_s: "La consola — mira la construcción, corre el trabajo.",
+  ux19_d_cutroom: "Sala de corte", ux19_d_cutroom_s: "Ajusta el corte.",
+  ux19_d_create: "Crear — el viaje", ux19_d_create_s: "Idea → Guion → Gratis/Pago → Reparto → Producir → Ver.",
+  ux19_d_design: "Estudio de diseño", ux19_d_design_s: "Presentaciones y diseños.",
+  ux19_d_image: "Estudio de imagen", ux19_d_image_s: "Crea y arregla imágenes.",
+  ux19_d_library: "Biblioteca", ux19_d_library_s: "Proyectos, guiones e ideas que guardaste.",
+  ux19_d_music_studio: "Estudio de música", ux19_d_music_studio_s: "Canciones y efectos para tus películas.",
+  ux19_d_music_eye: "Ojo musical", ux19_d_music_eye_s: "Aprende música de oído.",
+  ux19_d_coach: "EZ Coach", ux19_d_coach_s: "Salud y entrenamiento — la cámara revisa tu forma.",
+  ux19_d_coach_train: "EZ Coach — entrenamiento", ux19_d_avatar: "Laboratorio de avatares", ux19_d_avatar_s: "Rostros y avatares.",
+  ux19_d_voice: "Sala de voces", ux19_d_voice_s: "Voces para tus personajes.",
+  ux19_d_salon: "Anuncio de salón — Crear", ux19_d_salon_s: "Las puertas de Crear, donde vive la plantilla de Anuncio de Salón.",
+  ux19_d_blend: "Mezcla EasyBeautyAI", ux19_d_blend_s: "El interruptor de mezcla vive en Inicio, sobre la caja de ideas.",
+  ux19_d_settings_page: "Ajustes — una página", ux19_d_settings_page_s: "Claves, voces, la Mac, medidores — la página completa.",
+  ux19_rod_label: "Rod — un clic: cuerpo · doble clic: hablar · mantener: chat" },
+pt: { ux19_modules: "Módulos", ux19_personal: "PESSOAL", ux19_public: "PÚBLICO",
+  ux19_only_my_voice: "Só a minha voz.",
+  ux19_me: "Eu", ux19_back_cam: "Câmera traseira", ux19_screen: "Tela do computador", ux19_room: "Câmera do computador",
+  ux19_full: "Cheia", ux19_half: "Metade", ux19_small: "Pequena", ux19_dual: "Janela dupla",
+  ux19_cam_open: "Abrir câmera", ux19_cam_open_d: "Toque para abrir esta câmera — a imagem fica no seu telefone.",
+  ux19_cam_fail: "Esta câmera não abriu aqui. Suas outras vistas continuam funcionando.",
+  ux19_door_t: "A porta do computador está fechada", ux19_door_d: "Inicie a sessão Watch e esta vista espelha o seu Mac — tela ou câmera do quarto, o olho que estiver mostrando.",
+  ux19_door_btn: "Abrir a porta do computador",
+  ux19_eye_screen: "O olho do Watch está na TELA agora.", ux19_eye_room: "O olho do Watch está na CÂMERA DO QUARTO agora.",
+  ux19_eye_flip: "Abra a porta do computador para trocar o olho.",
+  ux19_live: "AO VIVO", ux19_news: "Notícias", ux19_live_now: "AO VIVO agora",
+  ux19_m_news: "Notícias", ux19_m_camera: "Câmera", ux19_m_videos: "Vídeos", ux19_m_photos: "Fotos",
+  ux19_m_music: "Música", ux19_m_medical: "Saúde", ux19_m_sports: "Esportes", ux19_m_beauty: "Beleza", ux19_m_settings: "Ajustes",
+  ux19_all_doors: "Todas as portas", ux19_back: "Voltar",
+  ux19_d_cam_home: "Início da câmera", ux19_d_cam_home_s: "As câmeras no Início — Eu, Traseira, Tela e Câmera do computador.",
+  ux19_d_icu: "ICU — I See You", ux19_d_icu_s: "A câmera do telefone que olha a cena e narra, com a confiança à mostra.",
+  ux19_d_computer: "Computador — Watch", ux19_d_computer_s: "Veja a tela do seu Mac e a câmera do quarto; comande o Mac por voz.",
+  ux19_d_remote: "Remoto", ux19_d_remote_s: "A superfície remota de sempre.",
+  ux19_d_feed: "O feed no Início", ux19_d_feed_s: "O feed Radar ao vivo, na tela inicial.",
+  ux19_d_radar: "Radar", ux19_d_radar_s: "A tela completa do Radar do EZBot.",
+  ux19_d_alerts: "Central de alertas", ux19_d_alerts_s: "Alertas e a aba ALERT.",
+  ux19_d_pv: "Vídeo de uma Foto", ux19_d_pv_s: "Transforme uma foto numa cena com movimento.",
+  ux19_d_produce: "Quadro de produção", ux19_d_produce_s: "Elenco, cenas e o Quadro de Prévia — os torneios rodam aqui.",
+  ux19_d_studio: "Estúdio", ux19_d_studio_s: "O console — veja a construção, rode o trabalho.",
+  ux19_d_cutroom: "Sala de corte", ux19_d_cutroom_s: "Ajuste o corte.",
+  ux19_d_create: "Criar — a jornada", ux19_d_create_s: "Ideia → Roteiro → Grátis/Pago → Elenco → Produzir → Assistir.",
+  ux19_d_design: "Estúdio de design", ux19_d_design_s: "Apresentações e designs.",
+  ux19_d_image: "Estúdio de imagem", ux19_d_image_s: "Crie e corrija imagens.",
+  ux19_d_library: "Biblioteca", ux19_d_library_s: "Projetos, roteiros e ideias que você salvou.",
+  ux19_d_music_studio: "Estúdio de música", ux19_d_music_studio_s: "Músicas e efeitos para os seus filmes.",
+  ux19_d_music_eye: "Olho musical", ux19_d_music_eye_s: "Aprenda música de ouvido.",
+  ux19_d_coach: "EZ Coach", ux19_d_coach_s: "Saúde e treino — a câmera confere a sua forma.",
+  ux19_d_coach_train: "EZ Coach — treino", ux19_d_avatar: "Laboratório de avatares", ux19_d_avatar_s: "Rostos e avatares.",
+  ux19_d_voice: "Sala de vozes", ux19_d_voice_s: "Vozes para os seus personagens.",
+  ux19_d_salon: "Anúncio de salão — Criar", ux19_d_salon_s: "As portas de Criar, onde mora o modelo de Anúncio de Salão.",
+  ux19_d_blend: "Mistura EasyBeautyAI", ux19_d_blend_s: "O interruptor da mistura mora no Início, sobre a caixa de ideias.",
+  ux19_d_settings_page: "Ajustes — uma página", ux19_d_settings_page_s: "Chaves, vozes, o Mac, medidores — a página inteira.",
+  ux19_rod_label: "Rod — um clique: corpo · dois cliques: falar · segurar: chat" },
+};
+for (const L of Object.keys(I18N_UX19)) { if (I18N[L]) Object.assign(I18N[L], I18N_UX19[L]); }
+Object.assign(ICONS, {
+  grid: '<rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/>',
+  news: '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H18v13.5a2 2 0 0 0 2 2H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M18 16.5H20.5a1 1 0 0 0 1-1V7"/><path d="M7.5 8h6M7.5 11.5h6M7.5 15h4"/>',
+  video: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10.5 5-2.8v8.6l-5-2.8"/>',
+  heart: '<path d="M12 20s-7.2-4.6-9.3-9A5.2 5.2 0 0 1 12 6.4 5.2 5.2 0 0 1 21.3 11c-.6 1.7-1.9 3.4-3.4 4.9"/><path d="M3.5 12h4l1.8-3 3 5.5 1.8-2.5h6.4"/>',
+  ball: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5c2.4 2.3 3.6 5.2 3.6 8.5 0 3.3-1.2 6.2-3.6 8.5M12 3.5C9.6 5.8 8.4 8.7 8.4 12c0 3.3 1.2 6.2 3.6 8.5M4 9.5h16M4 14.5h16"/>',
+  pip: '<rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12.5" y="11.5" width="6" height="4.8" rx="1"/>',
+  flip: '<path d="M4 8.5h13M13.5 4.5 17.5 8.5l-4 4"/><path d="M20 15.5H7M10.5 11.5 6.5 15.5l4 4"/>',
+});
+
+/* ================= 2 · THE TOP BAR SWITCH ================= */
+const UX19_FACE_KEY = "ad_ux19_face_hint"; /* paint hint only; tf1 owns the truth */
+function ux19PersonalOpen() { try { return tf1PersonalOpen(); } catch { return false; } }
+function ux19BuildTopbar() {
+  const right = document.querySelector(".topbar .top-right");
+  if (!right || document.getElementById("ux19-face-switch")) return;
+  const sw = document.createElement("div");
+  sw.id = "ux19-face-switch";
+  sw.setAttribute("role", "group");
+  sw.innerHTML = `<button type="button" data-ux19-face="personal"></button><button type="button" data-ux19-face="public"></button>`;
+  right.insertBefore(sw, right.firstChild);
+  const badge = document.createElement("span");
+  badge.id = "ux19-a18";
+  badge.className = "hidden";
+  badge.textContent = "18+";
+  const themeBtn = document.getElementById("theme-toggle");
+  right.insertBefore(badge, themeBtn || null);
+  sw.querySelectorAll("[data-ux19-face]").forEach(b => b.addEventListener("click", () => ux19FaceTap(b.dataset.ux19Face)));
+  ux19RenderTopbar();
+}
+function ux19RenderTopbar() {
+  const open = ux19PersonalOpen();
+  document.querySelectorAll("#ux19-face-switch [data-ux19-face]").forEach(b => {
+    b.textContent = t(b.dataset.ux19Face === "personal" ? "ux19_personal" : "ux19_public");
+    b.classList.toggle("on", (b.dataset.ux19Face === "personal") === open);
+    b.setAttribute("aria-pressed", String(b.classList.contains("on")));
+  });
+  const badge = document.getElementById("ux19-a18");
+  if (badge) badge.classList.toggle("hidden", !open);
+  document.body.classList.toggle("ux19-personal", open);
+  const pill = document.getElementById("ux19-voice-pill");
+  if (pill) pill.classList.toggle("show", open);
+}
+function ux19FaceTap(which) {
+  if (which === "personal") {
+    /* The gate itself lives on the Two Faces screen (Face ID / PIN) —
+       the switch never unlocks anything by itself. */
+    try { go("tf1"); } catch { /* nav stands */ }
+  } else {
+    try {
+      if (ux19PersonalOpen() || tf1FaceStored() === "personal") {
+        tf1Lock(); tf1SetFace("store");
+        if (currentScreen === "adult") go("home");
+      }
+    } catch { /* tf1 stands */ }
+  }
+  ux19RenderTopbar();
+}
+
+/* ================= 1b · DAY/NIGHT FOLLOWS THE PHONE ================= */
+(function ux19ThemeFollow() {
+  if (!window.__ux19SysTheme) return;
+  try { localStorage.removeItem("ad_theme"); } catch { /* private mode */ }
+  const mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null;
+  if (!mq) return;
+  const applySys = () => {
+    if (!window.__ux19SysTheme) return;
+    const name = mq.matches ? "day" : "dark";
+    document.documentElement.dataset.theme = name;
+    const btn = document.getElementById("theme-toggle");
+    if (btn) btn.innerHTML = name === "day" ? ic("moon") : ic("sun");
+  };
+  applySys();
+  if (mq.addEventListener) mq.addEventListener("change", applySys);
+  else if (mq.addListener) mq.addListener(applySys);
+  const tb = document.getElementById("theme-toggle");
+  if (tb) tb.addEventListener("click", () => { window.__ux19SysTheme = false; }, true);
+})();
+
+/* ================= 3 · HOME CAMERA STACK ================= */
+const UX19_VIEWS = ["me", "back", "screen", "room"];
+const UX19_VIEW_KEY = { me: "ux19_me", back: "ux19_back_cam", screen: "ux19_screen", room: "ux19_room" };
+const UX19_VIEW_ICON = { me: "user", back: "flip", screen: "globe", room: "camera" };
+const ux19Cam = {
+  main: "me", pip: null, size: "full", dualPick: false,
+  streams: { user: null, environment: null }, everStarted: false, failed: {},
+};
+function ux19Facing(view) { return view === "me" ? "user" : view === "back" ? "environment" : null; }
+function ux19SlotEls(slot) {
+  const root = document.getElementById(slot === "pip" ? "ux19-pip" : "ux19-stage");
+  if (!root) return null;
+  return { root, vid: root.querySelector("video"), cv: root.querySelector("canvas.ux19-mirror"), im: root.querySelector("img.ux19-mirror"),
+    msg: root.querySelector(".ux19-stage-msg"), label: root.querySelector(".ux19-view-label,.ux19-pip-label"), live: root.querySelector(".ux19-live") };
+}
+function ux19BuildCamstack() {
+  const home = document.getElementById("screen-home");
+  if (!home || document.getElementById("ux19-camstack")) return;
+  const wrap = document.createElement("div");
+  wrap.id = "ux19-camstack";
+  wrap.innerHTML = `
+  <div class="ux19-cam-top">
+    <div class="ux19-sizes" role="group" aria-label="Size">
+      ${["full", "half", "small"].map(s => `<button type="button" data-ux19-size="${s}" class="${s === "full" ? "on" : ""}">${esc(t("ux19_" + s))}</button>`).join("")}
+    </div>
+    <span class="ux19-voice-pill" id="ux19-voice-pill">${ic("mic")} <span>${esc(t("ux19_only_my_voice"))}</span></span>
+  </div>
+  <div class="ux19-stage sz-full" id="ux19-stage">
+    <video playsinline autoplay muted></video>
+    <canvas class="ux19-mirror hidden" width="640" height="480"></canvas>
+    <img class="ux19-mirror hidden" alt="">
+    <div class="ux19-stage-msg" data-ux19-msg></div>
+    <span class="ux19-view-label">${ic("user")} <span data-ux19-vlabel></span></span>
+    <span class="ux19-live"><i></i><span data-ux19-livetxt></span></span>
+    <span class="ux19-face-chip" id="ux19-face-chip">${ic("lock")} <span>Private</span></span>
+    <div class="ux19-pip hidden" id="ux19-pip">
+      <video playsinline autoplay muted></video>
+      <canvas class="ux19-mirror hidden" width="320" height="426"></canvas>
+      <img class="ux19-mirror hidden" alt="">
+      <span class="ux19-pip-label" data-ux19-vlabel></span>
+      <div class="ux19-pip-note hidden" data-ux19-pipnote></div>
+    </div>
+  </div>
+  <div class="ux19-rail" id="ux19-rail">
+    ${UX19_VIEWS.map(v => `<button type="button" data-ux19-view="${v}" class="${v === "me" ? "on" : ""}">${ic(UX19_VIEW_ICON[v])}<span>${esc(t(UX19_VIEW_KEY[v]))}</span></button>`).join("")}
+  </div>
+  <div class="ux19-dual-row">
+    <button type="button" class="ux19-dual-btn" id="ux19-dual-btn">${ic("pip")} <span>${esc(t("ux19_dual"))}</span></button>
+    <p class="ux19-cam-note" id="ux19-cam-note"></p>
+  </div>`;
+  const first = home.querySelector(":scope > *");
+  if (first) home.insertBefore(wrap, first); else home.appendChild(wrap);
+  wrap.querySelectorAll("[data-ux19-size]").forEach(b => b.addEventListener("click", () => ux19SetSize(b.dataset.ux19Size)));
+  wrap.querySelectorAll("[data-ux19-view]").forEach(b => b.addEventListener("click", () => ux19RailTap(b.dataset.ux19View)));
+  const dual = document.getElementById("ux19-dual-btn");
+  if (dual) dual.addEventListener("click", () => ux19DualTap());
+  const pip = document.getElementById("ux19-pip");
+  if (pip) pip.addEventListener("click", () => ux19Swap());
+  const stage = document.getElementById("ux19-stage");
+  if (stage) stage.addEventListener("click", (e) => {
+    const act = e.target.closest && e.target.closest("[data-ux19-act]");
+    if (!act) return;
+    const a = act.dataset.ux19Act;
+    if (a === "open-cam") ux19StartCam(ux19Facing(ux19Cam.main));
+    else if (a === "open-door" || a === "flip-eye") { try { pc1OpenPanel(); } catch { /* door stands */ } }
+  });
+  ux19PaintCam();
+}
+function ux19SetSize(s) {
+  ux19Cam.size = s;
+  const stage = document.getElementById("ux19-stage");
+  if (stage) stage.className = "ux19-stage sz-" + s;
+  document.querySelectorAll("[data-ux19-size]").forEach(b => b.classList.toggle("on", b.dataset.ux19Size === s));
+}
+function ux19RailTap(view) {
+  if (ux19Cam.dualPick && view !== ux19Cam.main) { ux19Cam.pip = view; ux19Cam.dualPick = false; }
+  else if (view === ux19Cam.pip) { ux19Swap(); return; }
+  else { ux19Cam.main = view; }
+  ux19PaintCam();
+}
+function ux19DualTap() {
+  if (ux19Cam.pip) { ux19Cam.pip = null; ux19Cam.dualPick = false; }
+  else ux19Cam.dualPick = !ux19Cam.dualPick;
+  ux19PaintCam();
+}
+function ux19Swap() {
+  if (!ux19Cam.pip) return;
+  const m = ux19Cam.main; ux19Cam.main = ux19Cam.pip; ux19Cam.pip = m;
+  ux19PaintCam();
+}
+async function ux19StartCam(facing) {
+  if (!facing) return null;
+  if (ux19Cam.streams[facing]) return ux19Cam.streams[facing];
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("no-gum");
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing }, audio: false });
+    ux19Cam.streams[facing] = stream; ux19Cam.everStarted = true; delete ux19Cam.failed[facing];
+    ux19PaintCam();
+    return stream;
+  } catch { ux19Cam.failed[facing] = true; ux19PaintCam(); return null; }
+}
+function ux19StopCams() {
+  for (const f of Object.keys(ux19Cam.streams)) {
+    const s = ux19Cam.streams[f];
+    if (s) { try { s.getTracks().forEach(tr => tr.stop()); } catch { /* already dead */ } ux19Cam.streams[f] = null; }
+  }
+  document.querySelectorAll("#ux19-camstack video").forEach(v => { try { v.srcObject = null; } catch { /* noop */ } });
+}
+function ux19SlotMsg(slot, view) {
+  /* returns {html} for the message layer, or null when the slot shows a picture */
+  const facing = ux19Facing(view);
+  if (facing) {
+    if (ux19Cam.streams[facing]) return null;
+    if (ux19Cam.failed[facing]) return { html: `<p>${esc(t("ux19_cam_fail"))}</p>` };
+    return { html: `<p>${esc(t("ux19_cam_open_d"))}</p><button type="button" class="btn btn-gold" data-ux19-act="open-cam">${ic("camera")} ${esc(t("ux19_cam_open"))}</button>` };
+  }
+  const active = (typeof wt1S !== "undefined" && wt1S && wt1S.active);
+  if (!active) return { html: `<p><strong>${esc(t("ux19_door_t"))}</strong></p><p>${esc(t("ux19_door_d"))}</p><button type="button" class="btn btn-gold" data-ux19-act="open-door">${esc(t("ux19_door_btn"))}</button>` };
+  const eye = (typeof eye1State !== "undefined" && eye1State) ? eye1State.eye : "screen";
+  const want = view === "room" ? "room" : "screen";
+  if (eye !== want) return { html: `<p>${esc(t(view === "room" ? "ux19_eye_screen" : "ux19_eye_room"))}</p><p>${esc(t("ux19_eye_flip"))}</p><button type="button" class="btn btn-ghost" data-ux19-act="flip-eye">${esc(t("ux19_door_btn"))}</button>` };
+  return null;
+}
+function ux19PaintSlot(slot, view) {
+  const els = ux19SlotEls(slot);
+  if (!els) return;
+  const facing = ux19Facing(view);
+  const labelEl = els.root.querySelector("[data-ux19-vlabel]");
+  if (labelEl) labelEl.textContent = t(UX19_VIEW_KEY[view]);
+  const showVid = !!facing;
+  if (els.vid) {
+    els.vid.classList.toggle("hidden", !showVid);
+    if (showVid) {
+      const stream = ux19Cam.streams[facing];
+      if (stream && els.vid.srcObject !== stream) { try { els.vid.srcObject = stream; } catch { /* noop */ } }
+      if (!stream && !ux19Cam.failed[facing] && ux19Cam.everStarted) ux19StartCam(facing);
+    } else { try { els.vid.srcObject = null; } catch { /* noop */ } }
+  }
+  if (!showVid) { if (els.cv) els.cv.classList.remove("hidden"); }
+  const m = ux19SlotMsg(slot, view);
+  if (els.msg) {
+    if (slot === "main") { els.msg.innerHTML = m ? m.html : ""; els.msg.classList.toggle("hidden", !m); }
+  }
+  if (slot === "pip") {
+    const note = els.root.querySelector("[data-ux19-pipnote]");
+    if (note) { note.textContent = m ? (m.html.replace(/<[^>]+>/g, " ").trim()) : ""; note.classList.toggle("hidden", !m); }
+    if (els.cv) els.cv.classList.toggle("hidden", !!facing || !!m);
+    if (els.im) els.im.classList.toggle("hidden", true);
+  }
+  if (els.live) {
+    const liveNow = facing ? !!ux19Cam.streams[facing] : !!((typeof wt1S !== "undefined" && wt1S && wt1S.active) && !m);
+    els.live.classList.toggle("show", liveNow);
+    const lt = els.live.querySelector("[data-ux19-livetxt]"); if (lt) lt.textContent = t("ux19_live");
+  }
+}
+function ux19PaintCam() {
+  const stage = document.getElementById("ux19-stage");
+  if (!stage) return;
+  ux19PaintSlot("main", ux19Cam.main);
+  const pipEl = document.getElementById("ux19-pip");
+  if (pipEl) {
+    pipEl.classList.toggle("hidden", !ux19Cam.pip);
+    if (ux19Cam.pip) ux19PaintSlot("pip", ux19Cam.pip);
+  }
+  document.querySelectorAll("[data-ux19-view]").forEach(b => {
+    b.classList.toggle("on", b.dataset.ux19View === ux19Cam.main);
+    b.classList.toggle("inpip", b.dataset.ux19View === ux19Cam.pip);
+  });
+  const dual = document.getElementById("ux19-dual-btn");
+  if (dual) dual.classList.toggle("on", ux19Cam.dualPick || !!ux19Cam.pip);
+  const chip = document.getElementById("ux19-face-chip");
+  if (chip) chip.classList.toggle("show", ux19PersonalOpen());
+  ux19RenderTopbar();
+}
+/* mirror the standing Watch framewrap into whichever slot shows a
+   Computer view — canvas draws across, an <img> lane copies its src */
+function ux19MirrorTick() {
+  if (currentScreen !== "home") return;
+  const wrapEl = document.querySelector(".wt1-framewrap");
+  for (const slot of ["main", "pip"]) {
+    const view = slot === "main" ? ux19Cam.main : ux19Cam.pip;
+    if (!view || ux19Facing(view)) continue;
+    const els = ux19SlotEls(slot);
+    if (!els) continue;
+    ux19PaintSlot(slot, view);
+    if (!wrapEl) continue;
+    const srcCv = wrapEl.querySelector("canvas");
+    const srcIm = wrapEl.querySelector("img");
+    if (srcCv && els.cv) {
+      try { const ctx = els.cv.getContext("2d"); ctx.drawImage(srcCv, 0, 0, els.cv.width, els.cv.height); els.cv.classList.remove("hidden"); if (els.im) els.im.classList.add("hidden"); } catch { /* lane paints on its own */ }
+    } else if (srcIm && els.im) {
+      if (srcIm.src && els.im.src !== srcIm.src) els.im.src = srcIm.src;
+      els.im.classList.remove("hidden"); if (els.cv) els.cv.classList.add("hidden");
+    }
+  }
+}
+setInterval(() => { try { ux19MirrorTick(); } catch { /* mirror is decorative */ } }, 700);
+
+/* ================= 4 · THE ONE MODULES GRID ================= */
+const ux19Panel = { open: false, view: null };
+function ux19Doors() {
+  const go2 = (render, screen) => () => { ux19ClosePanel(); try { if (render) render(); } catch { /* render stands */ } try { go(screen); } catch { /* nav stands */ } };
+  const panel2 = (fn) => () => { ux19ClosePanel(); try { fn(); } catch { /* door stands */ } };
+  return {
+    news: [
+      { icon: "news", l: "ux19_d_feed", s: "ux19_d_feed_s", fn: () => { ux19ClosePanel(); try { go("home"); } catch { /* nav */ } setTimeout(() => { const n = document.getElementById("home-news"); if (n) n.scrollIntoView({ behavior: "smooth" }); }, 80); } },
+      { icon: "gauge", l: "ux19_d_radar", s: "ux19_d_radar_s", fn: go2(null, "radar") },
+      { icon: "warn", l: "ux19_d_alerts", s: "ux19_d_alerts_s", fn: go2(null, "ah1") },
+    ],
+    camera: [
+      { icon: "camera", l: "ux19_d_cam_home", s: "ux19_d_cam_home_s", fn: () => { ux19ClosePanel(); try { go("home"); } catch { /* nav */ } window.scrollTo({ top: 0, behavior: "smooth" }); } },
+      { icon: "camera", l: "ux19_d_icu", s: "ux19_d_icu_s", fn: panel2(() => icu2Open()) },
+      { icon: "globe", l: "ux19_d_computer", s: "ux19_d_computer_s", fn: panel2(() => pc1OpenPanel()) },
+      { icon: "globe", l: "ux19_d_remote", s: "ux19_d_remote_s", fn: go2(() => rm1Render(), "remote") },
+    ],
+    videos: [
+      { icon: "video", l: "ux19_d_pv", s: "ux19_d_pv_s", fn: go2(() => renderPhotoVid(), "photovid") },
+      { icon: "clapper", l: "ux19_d_produce", s: "ux19_d_produce_s", fn: go2(null, "prep") },
+      { icon: "sliders", l: "ux19_d_studio", s: "ux19_d_studio_s", fn: go2(null, "console") },
+      { icon: "film", l: "ux19_d_cutroom", s: "ux19_d_cutroom_s", fn: go2(null, "cutroom") },
+      { icon: "spark", l: "ux19_d_create", s: "ux19_d_create_s", fn: panel2(() => t31OpenModules("create")) },
+      { icon: "image", l: "ux19_d_design", s: "ux19_d_design_s", fn: go2(null, "dsn1") },
+    ],
+    photos: [
+      { icon: "image", l: "ux19_d_image", s: "ux19_d_image_s", fn: go2(null, "image") },
+      { icon: "video", l: "ux19_d_pv", s: "ux19_d_pv_s", fn: go2(() => renderPhotoVid(), "photovid") },
+      { icon: "archive", l: "ux19_d_library", s: "ux19_d_library_s", fn: go2(null, "projects") },
+    ],
+    music: [
+      { icon: "music", l: "ux19_d_music_studio", s: "ux19_d_music_studio_s", fn: go2(() => renderMusicRoad(), "music") },
+      { icon: "music", l: "ux19_d_music_eye", s: "ux19_d_music_eye_s", fn: go2(null, "mus1") },
+    ],
+    medical: [
+      { icon: "heart", l: "ux19_d_coach", s: "ux19_d_coach_s", fn: go2(() => coachRender(), "coach") },
+    ],
+    sports: [
+      { icon: "ball", l: "ux19_d_coach_train", s: "ux19_d_coach_s", fn: go2(() => coachRender(), "coach") },
+      { icon: "gauge", l: "ux19_d_radar", s: "ux19_d_radar_s", fn: go2(null, "radar") },
+    ],
+    beauty: [
+      { icon: "user", l: "ux19_d_avatar", s: "ux19_d_avatar_s", fn: go2(() => renderAvatarRoad(), "avatar") },
+      { icon: "mic", l: "ux19_d_voice", s: "ux19_d_voice_s", fn: go2(() => renderVoiceRoad(), "voice") },
+      { icon: "spark", l: "ux19_d_salon", s: "ux19_d_salon_s", fn: panel2(() => t31OpenModules("create")) },
+      { icon: "chat", l: "ux19_d_blend", s: "ux19_d_blend_s", fn: go2(null, "home") },
+    ],
+  };
+}
+const UX19_TILES = [
+  { id: "news", icon: "news", l: "ux19_m_news" }, { id: "camera", icon: "camera", l: "ux19_m_camera" },
+  { id: "videos", icon: "video", l: "ux19_m_videos" }, { id: "photos", icon: "image", l: "ux19_m_photos" },
+  { id: "music", icon: "music", l: "ux19_m_music" }, { id: "medical", icon: "heart", l: "ux19_m_medical" },
+  { id: "sports", icon: "ball", l: "ux19_m_sports" }, { id: "beauty", icon: "spark", l: "ux19_m_beauty" },
+  { id: "settings", icon: "gear", l: "ux19_m_settings" },
+];
+function ux19BuildPanel() {
+  if (document.getElementById("ux19-panel")) return;
+  const p = document.createElement("div");
+  p.id = "ux19-panel";
+  p.className = "hidden";
+  document.body.appendChild(p);
+}
+function ux19RenderPanel() {
+  const p = document.getElementById("ux19-panel");
+  if (!p) return;
+  if (!ux19Panel.view) {
+    const feed = (typeof RADAR_FEED !== "undefined" && Array.isArray(RADAR_FEED)) ? RADAR_FEED : [];
+    p.innerHTML = `
+    <div class="ux19-p-head"><strong>${esc(t("ux19_modules"))}</strong>
+      <button type="button" class="ux19-p-x" data-ux19-close aria-label="Close">${ic("x")}</button></div>
+    <div class="ux19-news-card">
+      <div class="ux19-news-head"><strong>${ic("news")} ${esc(t("ux19_news"))}</strong><span class="ux19-live-now"><i></i>${esc(t("ux19_live_now"))}</span></div>
+      <div class="ux19-strip">${feed.map((f, i) => `
+        <button type="button" data-ux19-news="${i}">
+          <span class="ux19-thumb">${f.img ? `<img src="${esc(f.img)}" alt="">` : ""}<span class="ux19-play">${ic("play")}</span><span class="ux19-co">${esc(f.co || "")}</span></span>
+          <span class="ux19-ntitle">${esc(t(f.tk))}</span>
+        </button>`).join("")}</div>
+    </div>
+    <div class="ux19-grid">
+      ${UX19_TILES.map(tl => `<button type="button" class="ux19-tile" data-ux19-tile="${tl.id}"><span class="ux19-tile-ic">${ic(tl.icon)}</span><span>${esc(t(tl.l))}</span></button>`).join("")}
+      <button type="button" class="ux19-tile" data-ux19-tile="alldoors"><span class="ux19-tile-ic">${ic("grid")}</span><span>${esc(t("ux19_all_doors"))}</span></button>
+    </div>`;
+    p.querySelectorAll("[data-ux19-tile]").forEach(b => b.addEventListener("click", () => ux19TileTap(b.dataset.ux19Tile)));
+    p.querySelectorAll("[data-ux19-news]").forEach(b => b.addEventListener("click", () => {
+      const i = Number(b.dataset.ux19News); ux19ClosePanel();
+      try { openRadarReader(i); } catch { /* reader stands */ }
+    }));
+  } else {
+    const doors = ux19Doors()[ux19Panel.view] || [];
+    const tile = UX19_TILES.find(x => x.id === ux19Panel.view);
+    p.innerHTML = `
+    <div class="ux19-p-head">
+      <button type="button" class="ux19-p-back" data-ux19-back>${ic("back")} ${esc(t("ux19_back"))}</button>
+      <strong>${esc(tile ? t(tile.l) : "")}</strong>
+      <button type="button" class="ux19-p-x" data-ux19-close aria-label="Close">${ic("x")}</button></div>
+    <div class="ux19-rows">${doors.map((d, i) => `
+      <button type="button" class="ux19-row" data-ux19-door="${i}">
+        <span class="ux19-tile-ic">${ic(d.icon)}</span>
+        <span class="ux19-row-tx"><strong>${esc(t(d.l))}</strong>${d.s ? `<small>${esc(t(d.s))}</small>` : ""}</span>
+        ${ic("chevR")}
+      </button>`).join("")}</div>`;
+    p.querySelectorAll("[data-ux19-door]").forEach(b => b.addEventListener("click", () => {
+      const d = doors[Number(b.dataset.ux19Door)]; if (d) d.fn();
+    }));
+    const back = p.querySelector("[data-ux19-back]");
+    if (back) back.addEventListener("click", () => { ux19Panel.view = null; ux19RenderPanel(); });
+  }
+  const x = p.querySelector("[data-ux19-close]");
+  if (x) x.addEventListener("click", () => ux19ClosePanel());
+}
+function ux19TileTap(id) {
+  if (id === "settings") { ux19ClosePanel(); try { go("settings"); } catch { /* nav stands */ } return; }
+  if (id === "alldoors") { ux19ClosePanel(); try { hm1OpenModules(); } catch { /* sheet stands */ } return; }
+  ux19Panel.view = id; ux19RenderPanel();
+  const p = document.getElementById("ux19-panel"); if (p) p.scrollTop = 0;
+}
+function ux19OpenPanel() {
+  ux19BuildPanel();
+  ux19Panel.open = true; ux19Panel.view = null;
+  ux19RenderPanel();
+  const p = document.getElementById("ux19-panel");
+  if (p) { p.classList.remove("hidden"); p.scrollTop = 0; }
+  const mic = document.getElementById("hm1-mic"); if (mic) mic.classList.add("ux19-open");
+}
+function ux19ClosePanel() {
+  ux19Panel.open = false; ux19Panel.view = null;
+  const p = document.getElementById("ux19-panel");
+  if (p) p.classList.add("hidden");
+  const mic = document.getElementById("hm1-mic"); if (mic) mic.classList.remove("ux19-open");
+}
+function ux19TogglePanel() { if (ux19Panel.open) ux19ClosePanel(); else ux19OpenPanel(); }
+/* The Modules button (and More) open THIS grid now — capture phase,
+   so the standing sheet wiring stays untouched underneath and the
+   legacy sheet remains one tap away on the All doors tile. */
+document.addEventListener("click", (e) => {
+  const trg = e.target;
+  if (!trg || !trg.closest) return;
+  if (trg.closest("#hm1-mic") || trg.closest("#hm1-more")) {
+    e.preventDefault(); e.stopPropagation();
+    ux19TogglePanel();
+  }
+}, true);
+
+/* ================= 5 · ROD — FACE BUTTON + SMALL BODY ================= */
+const UX19_ROD_KEY = "ad_ux19_rod";
+const UX19_BODY_KEY = "ad_ux19_body";
+const ux19Rod = { x: null, y: null, lastTap: 0, tapTimer: null, bodyOpen: false, bodyX: null, bodyY: null };
+function ux19RodLoad() {
+  try { const p = JSON.parse(localStorage.getItem(UX19_ROD_KEY) || "null"); if (p && typeof p.x === "number") { ux19Rod.x = p.x; ux19Rod.y = p.y; } } catch { /* fresh */ }
+  try { const b = JSON.parse(localStorage.getItem(UX19_BODY_KEY) || "null"); if (b && typeof b.x === "number") { ux19Rod.bodyX = b.x; ux19Rod.bodyY = b.y; } } catch { /* fresh */ }
+}
+function ux19RodSave() { try { localStorage.setItem(UX19_ROD_KEY, JSON.stringify({ x: ux19Rod.x, y: ux19Rod.y })); } catch { /* private */ } }
+function ux19BodySave() { try { localStorage.setItem(UX19_BODY_KEY, JSON.stringify({ x: ux19Rod.bodyX, y: ux19Rod.bodyY })); } catch { /* private */ } }
+function ux19RodPlace() {
+  const rod = document.getElementById("ux19-rod");
+  if (!rod) return;
+  const w = rod.offsetWidth || 84;
+  if (ux19Rod.x === null) { ux19Rod.x = Math.round((window.innerWidth - w) / 2); ux19Rod.y = window.innerHeight - w - 74; }
+  ux19Rod.x = Math.max(-w * 0.35, Math.min(window.innerWidth - w * 0.65, ux19Rod.x));
+  ux19Rod.y = Math.max(6, Math.min(window.innerHeight - w - 6, ux19Rod.y));
+  rod.style.left = ux19Rod.x + "px"; rod.style.top = ux19Rod.y + "px";
+}
+/* ROD COLOR LAW (Rodrigo, 2026-12-20 15:53 EST): Rod's ROBOT side
+   is DARK PURPLE metal and NEVER changes — identical in day and
+   night. Only the human/suit side changes with the mode: DAY =
+   gray suit + purple shirt; NIGHT = black suit + dark purple shirt.
+   The split line glows purple in both. The wired pair is the two
+   canonical face pair built from Rodrigo's real photos
+   (rod-face-day.webp / rod-face-night.webp, set 2026-12-20 15:57
+   EST — they supersede the earlier AI portraits for this law);
+   the face swap follows data-theme live (MutationObserver — every
+   theme path funnels through that attribute: toggle, system
+   follow, boot). The one-click figure follows the same law via
+   the canonical body (see UX19_ROD_BODY). */
+const UX19_ROD_DAY = "rod-face-day.webp";
+const UX19_ROD_NIGHT = "rod-face-night.webp";
+function ux19RodAsset() { return document.documentElement.dataset.theme === "dark" ? UX19_ROD_NIGHT : UX19_ROD_DAY; }
+/* CANONICAL BODY (Rodrigo, 2026-12-20 15:57 EST): the one-click
+   figure is the full-body split Rod built from his real photos
+   (arms crossed, his pose). Only the NIGHT body exists so far —
+   it serves BOTH modes; a DAY body is an OWED asset (never
+   generated here). The earlier AI portraits are superseded by
+   the canonical face pair above. */
+const UX19_ROD_BODY = "rod-body-night.webp";
+function ux19RodTheme() {
+  const src = ux19RodAsset();
+  const rodImg = document.querySelector("#ux19-rod img");
+  if (rodImg && !rodImg.src.endsWith(src)) rodImg.src = src;
+  const bodyImg = document.querySelector("#ux19-body img");
+  if (bodyImg && !bodyImg.src.endsWith(UX19_ROD_BODY)) bodyImg.src = UX19_ROD_BODY;
+}
+new MutationObserver(() => { try { ux19RodTheme(); } catch { /* portrait swap is decorative */ } })
+  .observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+function ux19BuildRod() {
+  if (document.getElementById("ux19-rod")) return;
+  ux19RodLoad();
+  const rod = document.createElement("button");
+  rod.id = "ux19-rod";
+  rod.type = "button";
+  rod.setAttribute("aria-label", t("ux19_rod_label"));
+  rod.innerHTML = `<img src="${ux19RodAsset()}" alt="" draggable="false">`;
+  document.body.appendChild(rod);
+  const body = document.createElement("button");
+  body.id = "ux19-body";
+  body.type = "button";
+  body.className = "hidden";
+  body.setAttribute("aria-label", "Rod");
+  body.innerHTML = `<img src="${UX19_ROD_BODY}" alt="" draggable="false">`;
+  document.body.appendChild(body);
+  ux19RodPlace();
+  window.addEventListener("resize", () => ux19RodPlace());
+  /* ---- face gestures: drag · click = body · double-click = talk · hold = chat ---- */
+  let drag = null, lpTimer = null, lpFired = false;
+  rod.addEventListener("contextmenu", (e) => e.preventDefault());
+  rod.addEventListener("pointerdown", (e) => {
+    drag = { sx: e.clientX, sy: e.clientY, ox: ux19Rod.x, oy: ux19Rod.y, moved: false };
+    lpFired = false;
+    clearTimeout(lpTimer);
+    lpTimer = setTimeout(() => {
+      if (drag && !drag.moved) { lpFired = true; try { cmdOpenPanel(); } catch { /* panel stands */ } }
+    }, 550);
+    try { rod.setPointerCapture(e.pointerId); } catch { /* mouse fine without */ }
+  });
+  rod.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+    if (!drag.moved && Math.hypot(dx, dy) < 9) return;
+    if (!drag.moved) { drag.moved = true; clearTimeout(lpTimer); rod.classList.add("ux19-drag"); }
+    ux19Rod.x = drag.ox + dx; ux19Rod.y = drag.oy + dy;
+    ux19RodPlace();
+  });
+  rod.addEventListener("pointerup", () => {
+    clearTimeout(lpTimer);
+    if (!drag) return;
+    const wasDrag = drag.moved; drag = null;
+    rod.classList.remove("ux19-drag");
+    if (lpFired) { lpFired = false; return; }
+    if (wasDrag) { ux19RodSave(); return; }
+    const now = Date.now();
+    if (now - ux19Rod.lastTap < 350) {
+      ux19Rod.lastTap = 0;
+      clearTimeout(ux19Rod.tapTimer);
+      ux19RodTalk();
+      return;
+    }
+    ux19Rod.lastTap = now;
+    clearTimeout(ux19Rod.tapTimer);
+    ux19Rod.tapTimer = setTimeout(() => { ux19RodBodyToggle(); }, 330);
+  });
+  rod.addEventListener("pointercancel", () => { clearTimeout(lpTimer); drag = null; rod.classList.remove("ux19-drag"); ux19RodPlace(); });
+  /* ---- body gestures: drag anywhere · drop on the circle (or tap) = shrink back ---- */
+  let bDrag = null;
+  body.addEventListener("contextmenu", (e) => e.preventDefault());
+  body.addEventListener("pointerdown", (e) => {
+    const r = body.getBoundingClientRect();
+    bDrag = { sx: e.clientX, sy: e.clientY, ox: r.left, oy: r.top, moved: false };
+    try { body.setPointerCapture(e.pointerId); } catch { /* mouse fine without */ }
+  });
+  body.addEventListener("pointermove", (e) => {
+    if (!bDrag) return;
+    const dx = e.clientX - bDrag.sx, dy = e.clientY - bDrag.sy;
+    if (!bDrag.moved && Math.hypot(dx, dy) < 9) return;
+    bDrag.moved = true;
+    body.style.left = (bDrag.ox + dx) + "px"; body.style.top = (bDrag.oy + dy) + "px";
+  });
+  body.addEventListener("pointerup", () => {
+    if (!bDrag) return;
+    const wasDrag = bDrag.moved; bDrag = null;
+    if (!wasDrag) { ux19HideBody(); return; }
+    const r = body.getBoundingClientRect();
+    ux19Rod.bodyX = r.left; ux19Rod.bodyY = r.top;
+    const rod = document.getElementById("ux19-rod");
+    if (rod) {
+      const rr = rod.getBoundingClientRect();
+      const d = Math.hypot((r.left + r.width / 2) - (rr.left + rr.width / 2), (r.top + r.height / 2) - (rr.top + rr.height / 2));
+      if (d < 78) { ux19HideBody(); return; }
+    }
+    ux19BodySave();
+  });
+  body.addEventListener("pointercancel", () => { bDrag = null; });
+}
+function ux19RodTalk() {
+  const rod = document.getElementById("ux19-rod");
+  if (rod) { rod.classList.add("ux19-wake"); setTimeout(() => rod.classList.remove("ux19-wake"), 950); }
+  try { rod1ShowBig(); } catch { /* big rod stands */ }
+  try { if (window.__rod5 && typeof window.__rod5.tap === "function") window.__rod5.tap(); } catch { /* session stands */ }
+}
+function ux19RodBodyToggle() { if (ux19Rod.bodyOpen) ux19HideBody(); else ux19ShowBody(); }
+function ux19ShowBody() {
+  const body = document.getElementById("ux19-body");
+  const rod = document.getElementById("ux19-rod");
+  if (!body || !rod) return;
+  ux19RodTheme();
+  body.classList.remove("hidden", "ux19-shrink");
+  const bw = body.offsetWidth || 76, bh = body.offsetHeight || 200;
+  let x, y;
+  if (ux19Rod.bodyX !== null) { x = ux19Rod.bodyX; y = ux19Rod.bodyY; }
+  else {
+    const rr = rod.getBoundingClientRect();
+    x = rr.left + rr.width / 2 - bw / 2;
+    y = rr.top - bh - 8;
+  }
+  x = Math.max(-bw * 0.3, Math.min(window.innerWidth - bw * 0.7, x));
+  y = Math.max(4, Math.min(window.innerHeight - bh - 4, y));
+  body.style.left = x + "px"; body.style.top = y + "px";
+  ux19Rod.bodyOpen = true;
+}
+function ux19HideBody() {
+  const body = document.getElementById("ux19-body");
+  if (!body) return;
+  body.classList.add("ux19-shrink");
+  setTimeout(() => { body.classList.add("hidden"); body.classList.remove("ux19-shrink"); }, 240);
+  ux19Rod.bodyOpen = false;
+}
+
+/* ================= wraps: navigation + language ================= */
+const _ux19Go = go;
+go = function (screen) {
+  const r = _ux19Go(screen);
+  try {
+    ux19RenderTopbar();
+    if (screen !== "home") { ux19ClosePanel(); if (ux19Cam.everStarted) ux19StopCams(); }
+    else if (ux19Cam.everStarted) ux19PaintCam();
+  } catch { /* redesign is decorative over navigation */ }
+  return r;
+};
+const _ux19ApplyLang = applyLang;
+applyLang = function () {
+  const r = _ux19ApplyLang();
+  try {
+    ux19RenderTopbar();
+    ux19PaintCam();
+    if (ux19Panel.open) ux19RenderPanel();
+    const rod = document.getElementById("ux19-rod");
+    if (rod) rod.setAttribute("aria-label", t("ux19_rod_label"));
+    const micSpan = document.querySelector('#hm1-mic [data-i18n="ux19_modules"]');
+    if (micSpan) micSpan.textContent = t("ux19_modules");
+  } catch { /* language stands */ }
+  return r;
+};
+
+/* ================= init ================= */
+try { ux19BuildTopbar(); } catch { /* topbar switch is additive */ }
+try { ux19BuildCamstack(); } catch { /* camera stack is additive */ }
+try { ux19BuildPanel(); } catch { /* modules panel is additive */ }
+try { ux19BuildRod(); } catch { /* rod button is additive */ }
+try { ux19RenderTopbar(); ux19PaintCam(); } catch { /* first paint stands */ }
+try {
+  const micSpan = document.querySelector('#hm1-mic [data-i18n="ux19_modules"]');
+  if (micSpan) micSpan.textContent = t("ux19_modules");
+} catch { /* label stands */ }
+
+window.__ux19 = {
+  version: "ux19",
+  personalOpen: ux19PersonalOpen,
+  faceTap: ux19FaceTap,
+  cam: ux19Cam,
+  setView: (v) => { ux19Cam.main = v; ux19PaintCam(); },
+  setPip: (v) => { ux19Cam.pip = v; ux19PaintCam(); },
+  setSize: ux19SetSize,
+  swap: ux19Swap,
+  panel: ux19Panel,
+  openPanel: ux19OpenPanel,
+  closePanel: ux19ClosePanel,
+  tileTap: ux19TileTap,
+  rod: ux19Rod,
+  rodAsset: ux19RodAsset,
+  rodTheme: ux19RodTheme,
+  rodTalk: ux19RodTalk,
+  showBody: ux19ShowBody,
+  hideBody: ux19HideBody,
+  renderTopbar: ux19RenderTopbar,
+};

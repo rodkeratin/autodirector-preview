@@ -9,10 +9,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="EZBot">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#12042b">
 <title>EZBot — Turn any idea into a cinematic trailer</title>
-<script>/* Chrome Orb theme: restore the saved choice before first paint. Dark (the logo's home — black chrome, cyan glow) is the default. */
-try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<script>/* ux19_ theme boot: a saved choice (header toggle) wins; with NO
+   saved choice the app follows the phone's system day/night setting.
+   window.__ux19SysTheme marks the follow-system case so app.js does
+   not freeze the system value into a saved override. */
+try{var ux19Saved=localStorage.getItem("ad_theme");window.__ux19SysTheme=!ux19Saved;document.documentElement.dataset.theme=ux19Saved||(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches?"day":"dark")}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <style>
 /* Critical theater skeleton — inline on purpose. The theater's inner
    layers (.pf-art / .th-poster) are absolutely positioned to fill their
@@ -80,7 +83,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
 <script type="importmap">
 { "imports": { "onnxruntime-web/wasm": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/esm/ort.wasm.min.js" } }
 </script>
-<link rel="stylesheet" href="styles.css?v=ux18">
+<link rel="stylesheet" href="styles.css?v=ux19">
 </head>
 <body>
 
@@ -1061,14 +1064,14 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
 <nav class="tabbar hm1-bar">
   <button data-nav="home" class="tab active" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.2 12 4l8 7.2"/><path d="M6.2 9.3V20h11.6V9.3"/><path d="M10 20v-4.8h4V20"/></svg><span data-i18n="nav_home">Home</span></button>
   <button data-t31mod="create" class="tab" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="t31_create">Create</span></button>
-  <button id="hm1-mic" class="hm1-mic" type="button" aria-label="Rod — modules"><img id="hm1-mic-face" src="hm1-mic-face.png?v=face3" alt="" draggable="false"></button>
+  <button id="hm1-mic" class="hm1-mic ux19-modules-btn" type="button" aria-label="Modules"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/></svg><span data-i18n="ux19_modules">Modules</span></button>
   <button data-t31mod="library" class="tab" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="4.2" rx="1"/><path d="M5 8.2V18a1.8 1.8 0 0 0 1.8 1.8h10.4A1.8 1.8 0 0 19 18V8.2"/><path d="M10 12.6h4"/></svg><span data-i18n="nav_library">Library</span></button>
   <button data-nav="icu2" class="tab" id="icu2-tab" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3.1"/></svg><span data-i18n="icu2_tab">ICU</span></button>
   <button id="hm1-more" class="tab" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.7" fill="currentColor" stroke="none"/></svg><span data-i18n="hm1_more">More</span></button>
 </nav>
 
 <script src="radar-feed.js?v=keys1"></script>
-<script src="app.js?v=ux18"></script>
+<script src="app.js?v=ux19"></script>
 <div id="ez-menu" class="hidden" role="menu">
   <button type="button" id="ez-menu-help" data-i18n="ez_menu_help">How to move Rod</button>
   <button type="button" id="ez-menu-type" data-i18n="ez_menu_type">Type instead</button>
