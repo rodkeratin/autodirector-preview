@@ -46004,13 +46004,13 @@ function act1OnText(text, opts, userOnText) {
     return;
   }
   if (c.cls === 2) {
-    act1ShowPlan(c, opts);
     const plan = c.kind === "chain"
       ? { items: c.parts.flatMap(p => p.plan ? p.plan.items : []), steps: c.parts.flatMap(p => p.plan ? p.plan.steps : []) }
       : c.plan;
-    const say = t("act1_plan_say") + " " + plan.items.map((it, i) => (i + 1) + ". " + it.step.intent).join(" ") + " " + t("act1_plan_ask");
-    try { ezSpeak(say); } catch { /* the window arms regardless */ }
-    act1ArmConfirm({ cls: 2, text: full, plan, parts: c.kind === "chain" ? c.parts : null });
+    /* ux4_ NO-PRESS: the spoken-confirm sequence (show + speak +
+       arm + re-listen) lives in act1VoiceConfirm — the window now
+       arms when the speech ENDS and the ear re-opens by itself. */
+    act1VoiceConfirm({ cls: 2, text: full, plan, parts: c.kind === "chain" ? c.parts : null }, c, opts);
     return;
   }
   if (c.cls === 3) {
@@ -46025,6 +46025,17 @@ function act1OnText(text, opts, userOnText) {
      If the talk lane declines (a parsed step exists, ambiguous,
      no session, wrong surface), today's flow + one line stands. */
   if (typeof cr2TalkHook === "function" && cr2TalkHook(full, c, opts)) { act1Audit("talk", c.cls, full, ""); return; }
+  /* ux4_ NO-PRESS: an unclassified take that still parses to a
+     CLEAN plan (every item good, no problems, no ask/never gates)
+     gets the same spoken-confirm flow as Class 2 — before ux4_ it
+     only painted the plan and left two presses (Show the plan,
+     SEND) between his voice and the Mac obeying. Gated plans keep
+     the finger flow exactly as locked. */
+  if (ux4CleanPlan(c.plan)) {
+    act1VoiceConfirm({ cls: 2, text: full, plan: c.plan, parts: null }, c, opts);
+    act1Audit("voice-confirm", c.cls, full, "");
+    return;
+  }
   if (c.plan && c.plan.items.length) act1ShowPlan(c, opts);
   if (hint) hint.textContent = t("act1_unsure");
   act1Audit("unsure", c.cls, full, "");
@@ -53331,3 +53342,87 @@ setInterval(() => {
     }
   } catch { /* the box never breaks the room */ }
 }, 120);
+
+/* =====================================================================
+   ux4_ — NO PRESSES FOR VOICE COMMANDS + ONE VOICE PER FLOW
+   (Rodrigo's orders, 2026-12-19 23:53 EST, after the spoken
+   "Open WhatsApp now" test WORKED end to end — the Mac opened
+   WhatsApp — but cost him two presses: SEND after speaking, and
+   "Show the plan" before it ran. His words: "All the commands
+   that I do, I don't have to press send. I just have to tell
+   them to do." And in that same flow TWO different women's
+   voices spoke — the lane chain switched voices mid-flow.)
+   TEST COPY ONLY. $0.
+
+   ORDER 1 — NO PRESS. The spoken-confirm machinery already
+   existed (act1_: Class 2 → plan spoken → spoken yes → fire),
+   but two defects forced the finger back in:
+   (a) the confirm window (10 s) armed the moment ezSpeak was
+       CALLED — it burned while Rod was still speaking the plan,
+       and the ear never re-opened, so the yes needed a mic tap
+       that usually landed after the window died;
+   (b) a take the classifier left unknown/ambiguous — but which
+       still parsed to a clean plan — only PAINTED the plan; the
+       run then needed "Show the plan" + SEND pressed by hand.
+   ux4_ fixes both: act1VoiceConfirm shows the plan, speaks it,
+   and arms the window (now 20 s) in the speech's END callback,
+   re-opening the ear in the same breath — speak → hear the plan
+   → say "yes" → it runs, zero finger. The clean-plan fallthrough
+   in act1OnText routes through the same door. Class 3 stays
+   tap-to-execute, ask/never-gated items keep the finger flow,
+   and every spend/destructive gate is exactly as locked — this
+   block changes WHO presses, never WHAT is gated.
+
+   ORDER 2 — ONE VOICE PER FLOW. While a voice-command flow is
+   live, every spoken line tries the HFC lane (the girl voice he
+   accepted, the free floor) FIRST — and if she is cold for one
+   breath, the line WAITS for her warmup and tries her once more
+   before any other lane may speak. One flow, one voice. His
+   clone lanes (rod-local / HeyGen picks) are untouched: they are
+   already a single voice by construction.
+   ===================================================================== */
+const ux4VoiceFlow = { until: 0, armedFor: "" };
+function ux4CleanPlan(plan) {
+  return !!(plan && plan.items && plan.items.length && !plan.problems
+    && plan.items.every(it => it && !it.bad && it.risk !== "ask" && it.risk !== "never"));
+}
+function act1VoiceConfirm(rec, c, opts) {
+  ux4VoiceFlow.until = Date.now() + 90000;
+  try { hf1Warmup(); } catch { /* warm her for the flow's lines */ }
+  act1ShowPlan(c, opts);
+  const plan = rec && rec.plan;
+  if (!plan || !plan.items || !plan.items.length) return;
+  const say = t("act1_plan_say") + " " + plan.items.map((it, i) => (i + 1) + ". " + it.step.intent).join(" ") + " " + t("act1_plan_ask");
+  let armed = false;
+  const arm = () => {
+    if (armed) return; armed = true;
+    try { act1State.confirmMs = 20000; } catch { /* the window, widened for the re-listen */ }
+    if (act1ArmConfirm(rec)) {
+      ux4VoiceFlow.armedFor = rec.text || "";
+      ux4VoiceFlow.until = Date.now() + 90000;
+      try { ezListen(opts); } catch { /* the window is armed regardless */ }
+    }
+  };
+  try { ezSpeak(say, arm); } catch { arm(); }
+  setTimeout(arm, 12000); /* a lost speak callback can never eat the window */
+}
+/* ----- Order 2: the flow voice pin (outermost ezSpeak wrap) ----- */
+const _ux4PrevSpeak = ezSpeak;
+ezSpeak = function (text, after) {
+  if (ux4VoiceFlow.until > Date.now()
+      && typeof hf1SpeakLine === "function"
+      && typeof hf1GetPick === "function" && hf1GetPick() === "hfc") {
+    let took = false;
+    try { took = hf1SpeakLine(String(text || ""), after); } catch { took = false; }
+    if (took) return;
+    try { hf1Warmup(); } catch { /* one breath for her to warm */ }
+    setTimeout(() => {
+      let took2 = false;
+      try { took2 = hf1SpeakLine(String(text || ""), after); } catch { took2 = false; }
+      if (!took2) _ux4PrevSpeak(text, after);
+    }, 900);
+    return;
+  }
+  _ux4PrevSpeak(text, after);
+};
+window.__ux4 = { flow: ux4VoiceFlow, cleanPlan: ux4CleanPlan, voiceConfirm: act1VoiceConfirm };
