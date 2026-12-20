@@ -39435,10 +39435,11 @@ function wt1RenderWatch() {
   const ov = document.getElementById("wt1-overlay");
   if (!ov || ov.classList.contains("hidden")) return;
   const st = wt1View.state;
-  const live = st === "waiting" || st === "live";
+  const live = st === "waiting" || st === "live" || st === "reconnecting";   /* ux16_: reconnecting is a live state, not an ending */
   const frameText = st === "notconn" ? t("wt1_notconn_d")
     : st === "opening" ? t("wt1_opening")
     : st === "waiting" ? t("wt1_waiting")
+    : st === "reconnecting" ? t("ux16_reconnecting")
     : st === "ended" ? wt1View.msg
     : t("wt1_ready_d");
   ov.innerHTML = `
@@ -39474,7 +39475,7 @@ function wt1RenderWatch() {
   ${wt1View.msg && st !== "ended" ? `<p class="wt1-msg ${wt1View.msgKind}">${esc(wt1View.msg)}</p>` : ""}
   ${st === "ready" ? `<button class="btn btn-gold" type="button" data-wt1-start style="width:100%;margin-top:10px">${esc(t("wt1_start"))}</button>` : ""}
   ${st === "opening" || st === "waiting" ? `<button class="btn btn-ghost" type="button" data-wt1-cancel style="width:100%;margin-top:10px">${esc(t("wt1_cancel"))}</button>` : ""}
-  ${st === "live" ? `<button class="wt1-stop" type="button" data-wt1-stop>${esc(t("wt1_stop"))}</button>` : ""}
+  ${st === "live" || st === "reconnecting" ? `<button class="wt1-stop" type="button" data-wt1-stop>${esc(t("wt1_stop"))}</button>` : ""}
   ${st === "ended" ? `<div class="row gap" style="margin-top:10px"><button class="btn btn-gold" type="button" data-wt1-start>${esc(t("wt1_again"))}</button><button class="btn btn-ghost" type="button" data-wt1-close>${esc(t("wt1_close"))}</button></div>` : ""}
   <div class="card wt1-point" style="margin-top:14px">
     <h3>${ic("lock")} ${esc(t("wt1_point_t"))} <span class="badge">${esc(t("da1_dormant"))}</span></h3>
@@ -50474,7 +50475,7 @@ function eye1PaintRoomChrome() {
       if (badge) { badge.classList.remove("hidden"); badge.textContent = t("eye1_cam_live"); }
     } else {
       if (badge) badge.classList.add("hidden");
-      if (roomFor > 6000) eye1ShowCard(t("eye1_stalled"));
+      if (roomFor > 6000) eye1ShowCard(t("ux16_cam_reconnecting"));   /* ux16_: the still lane never stops asking — a stall is a reconnect, not a death */
     }
   }
   /* listen button label + talk availability */
@@ -52040,7 +52041,7 @@ const I18N_VC3 = {
     vc3_saved: "Saved ✓",
     vc3_test: "Test the Mac",
     vc3_test_ok: "Mac voice is awake ✓",
-    vc3_test_no: "Mac voice is not answering — is the server running?",
+    vc3_test_no: "Can't reach the Mac — check Tailscale is Connected on this phone, and that the Mac is awake.",
     vc3_chain_note: "My voice speaks first — from your Mac, free. The HeyGen voice is the back door, then HFC and ElevenLabs. If the Mac can't speak, they do, and the voice line says so.",
     vc3_line_local: "Rod's voice: your own voice (this Mac — free)",
     vc3_line_down: "My voice on the Mac is not answering — a backup voice spoke." },
@@ -52056,7 +52057,7 @@ const I18N_VC3 = {
     vc3_saved: "Guardado ✓",
     vc3_test: "Probar la Mac",
     vc3_test_ok: "La voz de la Mac está despierta ✓",
-    vc3_test_no: "La voz de la Mac no responde — ¿está activo el servidor?",
+    vc3_test_no: "No se puede llegar a la Mac — revisa que Tailscale esté Conectado en este teléfono y que la Mac esté despierta.",
     vc3_chain_note: "Mi voz habla primero — desde tu Mac, gratis. La voz de HeyGen es la puerta trasera, luego HFC y ElevenLabs. Si la Mac no puede hablar, hablan ellos, y la línea de voz lo dice.",
     vc3_line_local: "La voz de Rod: tu propia voz (esta Mac — gratis)",
     vc3_line_down: "Mi voz en la Mac no responde — habló una voz de respaldo." },
@@ -52072,7 +52073,7 @@ const I18N_VC3 = {
     vc3_saved: "Salvo ✓",
     vc3_test: "Testar o Mac",
     vc3_test_ok: "A voz do Mac está acordada ✓",
-    vc3_test_no: "A voz do Mac não responde — o servidor está rodando?",
+    vc3_test_no: "Não dá para chegar ao Mac — confira se o Tailscale está Conectado neste telefone e se o Mac está acordado.",
     vc3_chain_note: "Minha voz fala primeiro — do seu Mac, grátis. A voz do HeyGen é a porta dos fundos, depois HFC e ElevenLabs. Se o Mac não puder falar, eles falam, e a linha de voz avisa.",
     vc3_line_local: "A voz do Rod: sua própria voz (este Mac — grátis)",
     vc3_line_down: "Minha voz no Mac não responde — uma voz de reserva falou." },
@@ -53645,7 +53646,8 @@ setInterval(() => {
     }
     const speaking = (typeof rod6AnySpeech === "function") ? rod6AnySpeech() : false;
     const capturing = (typeof rod5State !== "undefined") && !!rod5State.listening;
-    if (speaking || capturing) {
+    const thinking = (typeof ux16ThinkOn === "function") && ux16ThinkOn();   /* ux16_: the thinking state holds the box too */
+    if (speaking || capturing || thinking) {
       ux1State.lastTalkAt = Date.now();
       if (speaking && !capturing && els.capText) {
         const line = (typeof rod5State !== "undefined" && rod5State.lastSpoken) || "";
@@ -55522,4 +55524,348 @@ window.__ux14 = {
   probe: vc3ProbeMac,
   inject: ux14InjectVoiceCard,
   syncShelf: ux14SyncShelfFields,
+};
+
+/* =====================================================================
+   ux16_ — SESSION RESILIENCE PACK + INSTANT ACK (Deep-Hunt builds
+   #1 + #2, one release; Rodrigo's orders, One Room, 2026-12-20:
+   the Watch session DIED mid-sitting — "Mac stopped answering —
+   watch ended" — when his phone dropped off the tailnet for a
+   moment, and Rod took ~10 s of dead air to answer even with ux15's
+   pipeline. The hunt's verdict: smooth is not just fast, smooth is
+   NEVER DEAD. TEST COPY ONLY. $0. App side only — the watch agent
+   and the voice server are untouched.)
+
+   PART A — SESSIONS REFUSE TO DIE.
+   The Watch lane's state machine had exactly two states: alive and
+   over. Now answer-loss (the wt1 stale clock, ~15 s without a frame
+   answer) enters RECONNECTING instead of the terminal end: the
+   session stays active, the picture lane stands down, and a probe
+   (the shared wt1FetchFrame receiver) retries with backoff +
+   jitter — ~1 s, 2 s, 4 s, 8 s, capped ~10 s. A probe that paints
+   RESYNCS the session: the receiver restarts on the same session
+   token, the view returns to live, and the session clock CONTINUES
+   from the original start (the 30-min cap is a hard wall from the
+   session's birth, reconnect or not — stated here so nobody has to
+   guess). visibilitychange (back to visible) and the online event
+   fire an immediate retry with the backoff reset. A manual STOP /
+   Cancel / close still ends the session instantly and finally —
+   reconnect applies ONLY to unintentional loss, and the cap still
+   ends on time.
+   Honest problem-naming: the app cannot know WHY the Mac went
+   quiet, so it says what it knows — "Can't reach the Mac — check
+   Tailscale is Connected on this phone, and that the Mac is
+   awake." — once the first reconnect probe has also failed. The
+   same guidance replaces the vc3 card's old test-failure line
+   ("is the server running?") in both doors (I18N_VC3 edited in
+   place); the vc3 lane's in-conversation fallback behavior is
+   untouched (ux11/ux12 laws stand). The Room Camera still lane
+   gets the same treatment: its stall card now reads "Camera
+   reconnecting…" (the ux3 poll never stopped asking — the copy
+   finally admits it), and a ux16 watcher shows the same line from
+   ~3 s of stall instead of waiting for a frozen frame to confess.
+
+   PART B — INSTANT ACK + THINKING STATE.
+   At submit (the ezAnswer funnel and the rod5Route funnel — the
+   two talk doors, wrapped outermost exactly as ux9 wrapped them),
+   Rod's ONE speech box (#rod5-cap, ux1's law) appears at once
+   carrying the live transcript + a thinking mark, and the ux1
+   supervisor holds the box while thinking (one in-place condition
+   added there). The brain's answer replaces it as today: when
+   speech starts, the supervisor paints the spoken line over it;
+   when a surface paints its own text into the box, the janitor
+   below hands the box back. A 30 s safety clears a thought the
+   brain never answered. On the orb surface the same submit also
+   paints the orb's existing heard-bubble (t38EzHeard) — reuse,
+   not a second box.
+   The spoken ack: UX16_ACK_CLIPS names repo-relative MP3s of the
+   owner's own clone (lawful lane 1/2 family — a local file in his
+   voice, never a device voice). For command-shaped submits only
+   (ux9Detect shapes — open/run/send-type), the first clip plays
+   instantly at submit; plain questions stay visual-only, no fake
+   chatter. A missing/404 clip fails SILENT forever (visual state
+   only) — the hook works the day the file lands. The ack yields
+   the moment real speech starts: the outermost ezSpeak wrap below
+   stops it before delegating, so one voice per flow is never
+   broken — the ack IS his voice, in the same flow.
+   ===================================================================== */
+const I18N_UX16 = {
+  en: {
+    ux16_reconnecting: "Reconnecting to your Mac…",
+    ux16_cant_reach: "Can't reach the Mac — check Tailscale is Connected on this phone, and that the Mac is awake.",
+    ux16_cam_reconnecting: "Camera reconnecting…",
+  },
+  es: {
+    ux16_reconnecting: "Reconectando con tu Mac…",
+    ux16_cant_reach: "No se puede llegar a la Mac — revisa que Tailscale esté Conectado en este teléfono y que la Mac esté despierta.",
+    ux16_cam_reconnecting: "La cámara está reconectando…",
+  },
+  pt: {
+    ux16_reconnecting: "Reconectando ao seu Mac…",
+    ux16_cant_reach: "Não dá para chegar ao Mac — confira se o Tailscale está Conectado neste telefone e se o Mac está acordado.",
+    ux16_cam_reconnecting: "A câmera está reconectando…",
+  },
+};
+for (const L of Object.keys(I18N_UX16)) { if (I18N[L]) Object.assign(I18N[L], I18N_UX16[L]); }
+
+const ux16State = { think: null, thinkTimer: 0, ackDead: false };
+
+/* ================= PART A · the Watch reconnect machine ============ */
+/* backoff ladder: 1s, 2s, 4s, 8s, then capped at ~10s, ±20% jitter */
+const UX16_RC_DELAYS = [1000, 2000, 4000, 8000, 10000];
+function ux16Wt1Delay(fails) {
+  const base = UX16_RC_DELAYS[Math.min(Math.max(0, fails - 1), UX16_RC_DELAYS.length - 1)];
+  return Math.round(base * (0.8 + Math.random() * 0.4));
+}
+
+function ux16Wt1Enter(sess) {
+  if (!sess || !sess.active || sess.ux16rc) return;
+  sess.ux16rc = { since: Date.now(), fails: 0, nextAt: Date.now(), probing: false };
+  /* the picture lane stands down while reconnecting — the probe
+     below is the only retry engine, so nothing double-drives the
+     Mac. The session row + token stay exactly as they are. */
+  try { if (sess.wt2) sess.wt2.stop(); } catch { /* the probe lane stands on its own */ }
+  wt1View = { state: "reconnecting", msg: "", msgKind: "" };
+  wt1RenderWatch();
+}
+
+function ux16Wt1Resync(sess) {
+  if (!sess || !sess.active) return;
+  sess.ux16rc = null;
+  wt1View = { state: "live", msg: "", msgKind: "" };
+  wt1RenderWatch();
+  /* the receiver restarts on the SAME session (same token, same
+     clock) — stream first, the poll lane behind it, as at start */
+  try { if (sess.wt2) sess.wt2.start(); } catch { /* the next probe round is the backstop */ }
+}
+
+function ux16Wt1Step() {
+  if (!wt1S || !wt1S.active) return;
+  const sess = wt1S;
+  const rc = sess.ux16rc;
+  if (!rc) return;
+  /* paint the clocks; the heartbeat line is ours while reconnecting */
+  try {
+    wt1TickPaint();
+    const hb = document.getElementById("wt1-hb");
+    if (hb) hb.textContent = t("ux16_reconnecting");
+  } catch { /* paint is a courtesy */ }
+  if (rc.probing || Date.now() < rc.nextAt) return;
+  rc.probing = true;
+  const before = sess.lastOkAt;
+  const done = () => {
+    if (wt1S !== sess || !sess.active || !sess.ux16rc) return;   /* ended or replaced mid-probe */
+    rc.probing = false;
+    if (sess.lastOkAt > before) { ux16Wt1Resync(sess); return; }
+    rc.fails += 1;
+    rc.nextAt = Date.now() + ux16Wt1Delay(rc.fails);
+    if (rc.fails === 1) {
+      /* the first probe failed too — name the likely cause, in
+         plain words, as guidance (never as a certainty) */
+      wt1View = { state: "reconnecting", msg: t("ux16_cant_reach"), msgKind: "err" };
+      wt1RenderWatch();
+    }
+  };
+  try {
+    const p = wt1FetchFrame();
+    if (p && typeof p.then === "function") p.then(done, done);
+    else done();
+  } catch { done(); }
+}
+
+/* eager reconnect: the moment the app is visible again or the
+   phone says it is back online, retry NOW and reset the ladder */
+function ux16Wt1Eager() {
+  try {
+    if (!wt1S || !wt1S.active || !wt1S.ux16rc) return;
+    wt1S.ux16rc.fails = 0;
+    wt1S.ux16rc.nextAt = 0;
+    ux16Wt1Step();
+  } catch { /* eagerness is a bonus, never a blocker */ }
+}
+try {
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) ux16Wt1Eager(); });
+  window.addEventListener("online", ux16Wt1Eager);
+} catch { /* the backoff ladder still runs without them */ }
+
+/* the tick wrap: the stale clock no longer ends the watch — it
+   starts the reconnect machine. The cap still ends, on time,
+   through the original tick. Manual ends clear the machine. */
+const _ux16Wt1Tick = wt1Tick;
+wt1Tick = function () {
+  try {
+    if (wt1S && wt1S.active) {
+      const now = Date.now();
+      if (now >= wt1S.capAt) { _ux16Wt1Tick(); return; }
+      if (wt1S.ux16rc) { ux16Wt1Step(); return; }
+      if (now - wt1S.lastOkAt > WT1_STALE_MS) { ux16Wt1Enter(wt1S); ux16Wt1Step(); return; }
+    }
+  } catch { /* the original tick is the backstop */ }
+  _ux16Wt1Tick();
+};
+window.wt1Tick = wt1Tick;
+
+const _ux16Wt1Stop = wt1StopWatch;
+wt1StopWatch = function (byUser) {
+  if (wt1S) wt1S.ux16rc = null;   /* a manual end is final — no reconnect */
+  return _ux16Wt1Stop(byUser);
+};
+window.wt1StopWatch = wt1StopWatch;
+
+const _ux16Wt1End = wt1EndWatch;
+wt1EndWatch = function (reason) {
+  if (wt1S) wt1S.ux16rc = null;
+  return _ux16Wt1End(reason);
+};
+
+/* ================= PART A · the Room Camera stall watcher ==========
+   The ux3 still lane already retries forever (a fetch every
+   ~300 ms, success or not) — what was missing was the honest
+   label while it does. From ~3 s without a flowing frame, the
+   card over the picture says the camera is reconnecting; when
+   frames flow again, eye1PaintRoomChrome clears the card on the
+   next frame note, exactly as it always has. */
+setInterval(() => {
+  try {
+    if (typeof eye1State === "undefined" || !eye1State) return;
+    if (eye1State.eye !== "room") return;
+    if (typeof eye1Live === "function" && !eye1Live()) return;
+    if (typeof eye1CamState === "function" && eye1CamState() !== "ok") return;
+    const roomFor = eye1State.roomSince ? Date.now() - eye1State.roomSince : 0;
+    if (roomFor <= 3000) return;
+    const flowing = (typeof eye1FramesFlowing === "function") ? eye1FramesFlowing() : true;
+    if (!flowing) eye1ShowCard(t("ux16_cam_reconnecting"));
+  } catch { /* the watcher never breaks the room */ }
+}, 1000);
+
+/* ================= PART B · the thinking state ===================== */
+function ux16ThinkOn() { return !!ux16State.think; }
+function ux16ThinkClear() {
+  ux16State.think = null;
+  if (ux16State.thinkTimer) { clearTimeout(ux16State.thinkTimer); ux16State.thinkTimer = 0; }
+}
+function ux16ThinkShow(text) {
+  const txt = String(text || "").trim();
+  if (!txt) return;
+  const paint = "💭 “" + txt + "”";
+  ux16State.think = { text: txt, paint, at: Date.now() };
+  try {
+    const els = (typeof rod5Build === "function") ? rod5Build() : null;
+    if (els && els.cap) {
+      rod5SetCap(paint);
+      els.cap.classList.remove("hidden");
+      els.cap.classList.add("ux1-show");
+    }
+  } catch { /* the box is a bonus, never a blocker */ }
+  if (ux16State.thinkTimer) clearTimeout(ux16State.thinkTimer);
+  ux16State.thinkTimer = setTimeout(() => { ux16State.think = null; }, 30000);   /* a thought the brain never answered cannot pin the box forever */
+}
+/* the janitor: hand the box back the moment the answer takes it —
+   speech starting (the supervisor paints the spoken line itself)
+   or the surface painting its own text into the box */
+setInterval(() => {
+  try {
+    if (!ux16State.think) return;
+    const speaking = (typeof rod6AnySpeech === "function") ? rod6AnySpeech() : false;
+    if (speaking) { ux16ThinkClear(); return; }
+    const els = (typeof rod5Build === "function") ? rod5Build() : null;
+    if (els && els.capText && els.capText.textContent && els.capText.textContent !== ux16State.think.paint) ux16ThinkClear();
+  } catch { /* the janitor never breaks the room */ }
+}, 250);
+
+/* ================= PART B · the ack clip =========================== */
+const UX16_ACK_CLIPS = ["ack/ack-ok.mp3"];
+let ux16AckEl = null;
+function ux16AckAudio() {
+  if (!ux16AckEl) {
+    try { ux16AckEl = new Audio(); ux16AckEl.preload = "auto"; } catch { ux16AckEl = null; }
+    if (ux16AckEl) ux16AckEl.addEventListener("error", () => { ux16State.ackDead = true; }, true);
+  }
+  return ux16AckEl;
+}
+function ux16AckPlay() {
+  if (ux16State.ackDead) return;
+  const el = ux16AckAudio();
+  if (!el) return;
+  try {
+    el.src = UX16_ACK_CLIPS[0];
+    const p = el.play();
+    if (p && typeof p.catch === "function") p.catch(() => { /* a missing clip is silence, not an error */ });
+  } catch { /* silence, never an error */ }
+}
+function ux16AckStop() {
+  try {
+    if (ux16AckEl && !ux16AckEl.paused) { ux16AckEl.pause(); try { ux16AckEl.currentTime = 0; } catch { /* rewind is a courtesy */ } }
+  } catch { /* stopping a sound that is not playing is nothing */ }
+}
+/* warm the clip on the first touch, so the first ack is instant —
+   the vp1 unlock pattern: browsers only trust audio a gesture met */
+try {
+  window.addEventListener("pointerdown", function ux16AckWarm() {
+    window.removeEventListener("pointerdown", ux16AckWarm);
+    try { const el = ux16AckAudio(); if (el && !ux16State.ackDead) { el.src = UX16_ACK_CLIPS[0]; el.load(); } } catch { /* warming is a bonus */ }
+  });
+} catch { /* the ack still plays cold if it can */ }
+
+/* the ack yields to real speech: ANY ezSpeak — the answer, a plan
+   line, a report — stops the ack first. This wrap is transparent:
+   same arguments, same return, one stop added. */
+const _ux16EzSpeak = ezSpeak;
+ezSpeak = function (text, after) {
+  ux16AckStop();
+  return _ux16EzSpeak(text, after);
+};
+window.ezSpeak = ezSpeak;
+
+/* ================= PART B · the submit hook ======================== */
+function ux16OnSubmit(text, surface) {
+  const txt = String(text || "").trim();
+  if (!txt) return;
+  ux16ThinkShow(txt);
+  if (surface === "orb") {
+    try { if (typeof t38EzHeard === "function") t38EzHeard(txt, true); } catch { /* the orb bubble is a bonus */ }
+  }
+  try {
+    if (typeof ux9Detect === "function" && ux9Detect(txt)) ux16AckPlay();
+  } catch { /* a command that misdetects still gets its thinking state */ }
+}
+
+/* submit BEFORE the funnel runs (the ack + the first paint are
+   instant), then paint AGAIN after it returns: some routes paint
+   their own thinking line into the box synchronously (rod5Route's
+   cr2_thinking), and the transcript is the paint that must win
+   the submit moment. The brain's answer still replaces it after. */
+const _ux16EzAnswer = ezAnswer;
+ezAnswer = function (text) {
+  try { ux16OnSubmit(text, "orb"); } catch { /* the answer stands on its own */ }
+  const r = _ux16EzAnswer(text);
+  try { ux16ThinkShow(text); } catch { /* the box is a bonus */ }
+  return r;
+};
+window.ezAnswer = ezAnswer;
+
+const _ux16Rod5Route = rod5Route;
+rod5Route = function (txt) {
+  try { ux16OnSubmit(txt, "rod5"); } catch { /* the route stands on its own */ }
+  const r = _ux16Rod5Route(txt);
+  try { ux16ThinkShow(txt); } catch { /* the box is a bonus */ }
+  return r;
+};
+try { if (window.__rod5) window.__rod5.route = rod5Route; } catch { /* handle is a bonus */ }
+
+window.__ux16 = {
+  state: ux16State,
+  ackClips: UX16_ACK_CLIPS,
+  ackPlay: ux16AckPlay,
+  ackStop: ux16AckStop,
+  ackAudio: ux16AckAudio,
+  thinkOn: ux16ThinkOn,
+  thinkShow: ux16ThinkShow,
+  thinkClear: ux16ThinkClear,
+  submit: ux16OnSubmit,
+  wt1Delay: ux16Wt1Delay,
+  wt1Enter: ux16Wt1Enter,
+  wt1Step: ux16Wt1Step,
+  wt1Resync: ux16Wt1Resync,
+  wt1Eager: ux16Wt1Eager,
 };
