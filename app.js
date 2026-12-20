@@ -55047,3 +55047,177 @@ window.__ux12 = {
   setJoeyId: (v) => { UX12_JOEY_VOICE_ID = String(v || ""); },
   missingWhy: ux12JoeyMissingWhy,
 };
+
+/* =====================================================================
+   ux13_ — ONE HOME: EVERYTHING SAVES ITSELF
+   ---------------------------------------------------------------------
+   The owner's order, verbatim intent: every key, token, address and
+   pick he enters anywhere in EZBot must SAVE AUTOMATICALLY and stay
+   saved — he must never re-enter the four or five things again. The
+   ONLY code he accepts typing is the app's numeric entry PIN (the
+   +18 gate — untouched by this build, byte for byte). Every future
+   build lands on the same link; the ?v= bust is plumbing, and no
+   setting may live under a version-scoped key.
+
+   THE AUDIT (what this build found, surface by surface):
+   - vc3 card (Settings voice shelf): Address + Voice token saved
+     ONLY on the Save button. Fields pre-filled on render. FIXED:
+     auto-save on input.
+   - Provider key boxes (Settings keys vault): saved ONLY on the
+     Save button (server vault via save-key). FIXED: auto-save on
+     change + on paste. (The full key never lives on the device —
+     the vault holds it; the device keeps the last-4 badge, which
+     buildKeysList already renders on open. Deliberate, pre-existing.)
+   - Watch tailnet address (Settings card + wt2 inline card): saved
+     ONLY on their Save buttons. Pre-filled on render. FIXED:
+     auto-save on input (same validation as the buttons).
+   - dl1 direct-lane card (Computer door): Address + Token saved
+     ONLY on the Save button. Pre-filled on render. FIXED:
+     auto-save on input, each field under its own validation.
+   - Ear lane pick (ux10 chip): already persisted the moment it
+     changes (ux10SetPick). KEPT; gains the Saved ✓ mark.
+   - Voice picks (vc3/hf1/el/vc2): already persisted at pick time
+     by their setPick functions. KEPT, untouched.
+   - Rod dock (ux1): already persisted on drag. KEPT.
+   - Storage keys: every settings key is a stable ad_* name. Two
+     carry historical build tokens in their NAMES (ad_ux1_dock,
+     ad_ux10_pick) but are singletons — the same key every build
+     since they were born, so nothing is orphaned by an update.
+     The real orphan risk is a per-version COPY (ad_ux12_vc3_addr,
+     ad_vc3_token_ux99, ...): ux13Migrate() copies any such variant
+     into the stable key on load (copy, never delete).
+
+   THE SHARED HELPER: ux13MarkSaved(anchor) — one "Saved ✓" mark
+   (ux13_saved, EN/ES/PT) shown beside the field that just persisted.
+   Save buttons all stay, harmless; nothing depends on them anymore.
+   ===================================================================== */
+
+const I18N_UX13 = {
+  en: { ux13_saved: "Saved ✓" },
+  es: { ux13_saved: "Guardado ✓" },
+  pt: { ux13_saved: "Salvo ✓" },
+};
+for (const L of Object.keys(I18N_UX13)) { if (I18N[L]) Object.assign(I18N[L], I18N_UX13[L]); }
+
+/* ----- the one Saved ✓ mark -------------------------------------- */
+function ux13MarkSaved(anchor) {
+  try {
+    if (!anchor || !anchor.parentElement) return;
+    let s = anchor.parentElement.querySelector("[data-ux13saved]");
+    if (!s) {
+      s = document.createElement("span");
+      s.className = "ux13-saved";
+      s.setAttribute("data-ux13saved", "1");
+      s.style.cssText = "display:inline-block;margin-left:8px;font-size:12px;opacity:0;transition:opacity .4s";
+      anchor.insertAdjacentElement("afterend", s);
+    }
+    s.textContent = t("ux13_saved");
+    s.style.opacity = "1";
+    if (s.__ux13Timer) clearTimeout(s.__ux13Timer);
+    s.__ux13Timer = setTimeout(() => { try { s.style.opacity = "0"; } catch { /* fade is cosmetic */ } }, 2600);
+  } catch { /* the mark is proof for his eyes, never load-bearing */ }
+}
+
+/* ----- version-proof storage: migrate per-version copies --------- */
+const UX13_STABLE_KEYS = [
+  "ad_lang", "ad_vc3_addr", "ad_vc3_token", "ad_vc3_pick",
+  "ad_wt1_tailnet", "ad_dl1_addr", "ad_dl1_token",
+  "ad_hf1_pick", "ad_vc2_pick", "ad_ux10_pick", "ad_ux1_dock",
+];
+const UX13_CANONICAL = new Set(UX13_STABLE_KEYS);
+function ux13Migrate() {
+  const copied = [];
+  try {
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k) keys.push(k); }
+    for (const lk of keys) {
+      if (UX13_CANONICAL.has(lk)) continue;
+      let stable = null, m = null;
+      if ((m = lk.match(/^ad_ux\d+_(.+)$/))) stable = "ad_" + m[1];
+      else if ((m = lk.match(/^(.+)_ux\d+$/))) stable = m[1];
+      else if ((m = lk.match(/^ux\d+_(ad_.+)$/))) stable = m[1];
+      if (!stable || !UX13_CANONICAL.has(stable)) continue;
+      const val = localStorage.getItem(lk);
+      if (val === null || val === "") continue;
+      if (localStorage.getItem(stable) === null) {
+        localStorage.setItem(stable, val);   /* copy — the old key stays */
+        copied.push([lk, stable]);
+      }
+    }
+  } catch { /* private mode: nothing to migrate */ }
+  return copied;
+}
+const ux13Migrated = ux13Migrate();
+
+/* ----- auto-save: text / token / address fields ------------------- */
+const UX13_URL_RE = /^https?:\/\/\S+$/i;
+function ux13PersistUrl(key, raw, anchor) {
+  const v = String(raw || "").trim().replace(/\/+$/, "");
+  try {
+    if (!v) { localStorage.removeItem(key); ux13MarkSaved(anchor); return true; }
+    if (!UX13_URL_RE.test(v)) return false;   /* half-typed: keep the old saved value */
+    localStorage.setItem(key, v);
+  } catch { return false; }
+  ux13MarkSaved(anchor);
+  return true;
+}
+function ux13PersistToken(key, raw, anchor, minLen) {
+  const v = String(raw || "").trim();
+  try {
+    if (!v) { localStorage.removeItem(key); ux13MarkSaved(anchor); return true; }
+    if (v.length < (minLen || 1)) return false;
+    localStorage.setItem(key, v);
+  } catch { return false; }
+  ux13MarkSaved(anchor);
+  return true;
+}
+document.addEventListener("input", (ev) => {
+  const el = ev.target;
+  if (!el || !el.matches) return;
+  try {
+    if (el.matches("[data-vc3addr]")) { vc3Put(VC3_ADDR_KEY, el.value.trim()); ux13MarkSaved(el); }
+    else if (el.matches("[data-vc3token]")) { vc3Put(VC3_TOKEN_KEY, el.value.trim()); ux13MarkSaved(el); }
+    else if (el.matches("#wt1-tailnet")) ux13PersistUrl(WT1_TAILNET_KEY, el.value, el);
+    else if (el.matches("#wt2-addr")) ux13PersistUrl(WT1_TAILNET_KEY, el.value, el);
+    else if (el.matches("#dl1-addr")) ux13PersistUrl(DL1_ADDR_KEY, el.value, el);
+    else if (el.matches("#dl1-token")) ux13PersistToken(DL1_TOKEN_KEY, el.value, el, 32);
+  } catch { /* auto-save must never break typing */ }
+}, true);
+
+/* ----- auto-save: provider key boxes (change + paste) -------------
+   A key is written to the vault when it is COMPLETE — the change
+   event (field committed) or a paste — never per keystroke, so a
+   half-typed key can never overwrite a good one in the vault.
+   saveKey() itself remains the only writer; this just calls it. */
+function ux13AutoSaveKey(input) {
+  try {
+    const provider = input && input.dataset ? input.dataset.keyInput : "";
+    if (!provider || !(input.value || "").trim()) return;
+    if (typeof saveKey === "function") saveKey(provider);
+  } catch { /* the Save button still stands if this ever fails */ }
+}
+document.addEventListener("change", (ev) => {
+  const el = ev.target;
+  if (el && el.matches && el.matches("[data-key-input]")) ux13AutoSaveKey(el);
+}, true);
+document.addEventListener("paste", (ev) => {
+  const el = ev.target;
+  if (el && el.matches && el.matches("[data-key-input]")) setTimeout(() => ux13AutoSaveKey(el), 80);
+}, true);
+
+/* ----- the ear pick already persists on change (ux10SetPick);
+   it gains the same Saved ✓ proof beside its chip. ---------------- */
+if (typeof ux10SetPick === "function") {
+  const _ux13Ux10SetPick = ux10SetPick;
+  ux10SetPick = function (p) {
+    _ux13Ux10SetPick(p);
+    try { ux13MarkSaved(document.getElementById("cr1-chip")); } catch { /* chip may not be mounted */ }
+  };
+}
+
+window.__ux13 = {
+  migrate: ux13Migrate,
+  migrated: ux13Migrated,
+  markSaved: ux13MarkSaved,
+  stableKeys: UX13_STABLE_KEYS.slice(),
+};
