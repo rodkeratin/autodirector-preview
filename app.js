@@ -52181,15 +52181,7 @@ renderElVoices = function () {
       box.querySelector("[data-vc3test]").addEventListener("click", async () => {
         const a = box.querySelector("[data-vc3addr]").value.trim().replace(/\/+$/, "");
         if (status) status.textContent = "…";
-        let ok = false;
-        try {
-          const ctl = new AbortController();
-          const to = setTimeout(() => ctl.abort(), 6000);
-          const r = await fetch(a + "/", { method: "GET", signal: ctl.signal });
-          clearTimeout(to);
-          const j = await r.json().catch(() => null);
-          ok = !!(j && j.ok && j.model_loaded);
-        } catch { ok = false; }
+        const ok = await vc3ProbeMac(a);
         if (status) status.textContent = t(ok ? "vc3_test_ok" : "vc3_test_no");
       });
     }
@@ -55220,4 +55212,142 @@ window.__ux13 = {
   migrated: ux13Migrated,
   markSaved: ux13MarkSaved,
   stableKeys: UX13_STABLE_KEYS.slice(),
+};
+
+
+/* =====================================================================
+   ux14_ — THE VOICE CARD WHERE HE LOOKS
+
+   The owner's order (2026-12-20, on his phone): the vc3 card —
+   "Voice — Rod on this Mac" (Mac voice Address + Voice token +
+   Test the Mac) — lived only inside the ElevenLabs voices shelf
+   (#el-voices-mount). He looked for it in "Connect your keys",
+   among the provider cards (#keys-list), could not find it, and
+   ordered it built where he looks.
+
+   THE FIX — a second door, not a move:
+   - A FIRST-CLASS copy of the card renders at the TOP of
+     #keys-list, above the first provider card (Claude), in the
+     provider cards' own style (card key-row, gold Save, ghost
+     Test). buildKeysList() is wrapped: every rebuild re-creates
+     the card fresh from storage, as its first child.
+   - SAME storage, no fork: the keys door's fields carry the same
+     data-vc3addr / data-vc3token attributes and read/write the
+     same ad_vc3_addr / ad_vc3_token keys via vc3Addr()/vc3Token()/
+     vc3Put() — so ux13's delegated auto-save + "Saved ✓" mark
+     cover them with zero new wiring.
+   - SAME probe: the shelf card's Test handler used to carry the
+     probe inline; the probe body moved VERBATIM into
+     vc3ProbeMac(addr) below and the shelf handler now calls it.
+     The keys door's Test calls the same function. One probe,
+     two doors; the shelf's behavior is unchanged.
+   - Doors stay in sync: both render their values from storage,
+     and whenever either list re-renders (buildKeysList /
+     renderElVoices), the shelf card's fields are refreshed from
+     storage (unless he is typing in them) — an edit in one door
+     shows in the other on next render.
+   - The voices-shelf card itself is untouched: same markup, same
+     pick row, same lanes. This build adds a door; it moves none.
+   ===================================================================== */
+
+/* ----- the ONE Mac-voice probe -------------------------------------
+   GET addr + "/" with a 6s abort; the Mac is awake iff the JSON
+   answers { ok: true, model_loaded: true }. Extracted verbatim
+   from the shelf card's Test handler (vc3 block) in ux14 so both
+   doors share exactly one probe implementation. */
+async function vc3ProbeMac(addr) {
+  try {
+    const ctl = new AbortController();
+    const to = setTimeout(() => ctl.abort(), 6000);
+    const r = await fetch(addr + "/", { method: "GET", signal: ctl.signal });
+    clearTimeout(to);
+    const j = await r.json().catch(() => null);
+    return !!(j && j.ok && j.model_loaded);
+  } catch { return false; }
+}
+
+/* ----- the keys-door copy of the vc3 card ------------------------- */
+function ux14InjectVoiceCard() {
+  try {
+    const wrap = document.getElementById("keys-list");
+    if (!wrap || wrap.querySelector("[data-vc3keys]")) return;
+    const box = document.createElement("div");
+    box.className = "card key-row";
+    box.setAttribute("data-vc3keys", "1");
+    box.innerHTML = `
+      <div class="row gap" style="justify-content:space-between;margin-top:0">
+        <h3>${esc(t("vc3_card_t"))}</h3>
+      </div>
+      <p class="meta">${esc(t("vc3_card_d"))}</p>
+      <div>
+        <label class="meta">${esc(t("vc3_addr_l"))}</label>
+        <input type="text" data-vc3addr autocapitalize="off" autocomplete="off" spellcheck="false"
+               placeholder="${esc(t("vc3_addr_ph"))}" value="${esc(vc3Addr())}" style="width:100%">
+      </div>
+      <div>
+        <label class="meta">${esc(t("vc3_token_l"))}</label>
+        <input type="text" data-vc3token autocapitalize="off" autocomplete="off" spellcheck="false"
+               placeholder="${esc(t("vc3_token_ph"))}" value="${esc(vc3Token())}" style="width:100%">
+      </div>
+      <div class="row gap" style="margin-top:6px">
+        <button class="btn btn-gold small" type="button" data-vc3save="1">${t("vc3_save")}</button>
+        <button class="btn btn-ghost small" type="button" data-vc3test="1">${t("vc3_test")}</button>
+        <span class="meta" data-vc3status="1"></span>
+      </div>`;
+    wrap.prepend(box);
+    const status = box.querySelector("[data-vc3status]");
+    box.querySelector("[data-vc3save]").addEventListener("click", () => {
+      vc3Put(VC3_ADDR_KEY, box.querySelector("[data-vc3addr]").value.trim());
+      vc3Put(VC3_TOKEN_KEY, box.querySelector("[data-vc3token]").value.trim());
+      if (status) status.textContent = t("vc3_saved");
+    });
+    box.querySelector("[data-vc3test]").addEventListener("click", async () => {
+      const a = box.querySelector("[data-vc3addr]").value.trim().replace(/\/+$/, "");
+      if (status) status.textContent = "…";
+      const ok = await vc3ProbeMac(a);
+      if (status) status.textContent = t(ok ? "vc3_test_ok" : "vc3_test_no");
+    });
+  } catch { /* the keys list stands on its own */ }
+}
+
+/* ----- keep the shelf door showing the same values -----------------
+   The shelf card is built once and guarded, so a keys-door edit
+   would otherwise sit invisible there until a rebuild. On any
+   render of either list, refresh the shelf fields from storage —
+   never while he is typing in them. */
+function ux14SyncShelfFields() {
+  try {
+    const shelf = document.querySelector("#el-voices-mount [data-vc3card]");
+    if (!shelf) return;
+    const sa = shelf.querySelector("[data-vc3addr]");
+    const st = shelf.querySelector("[data-vc3token]");
+    if (sa && document.activeElement !== sa) sa.value = vc3Addr();
+    if (st && document.activeElement !== st) st.value = vc3Token();
+  } catch { /* sync is a courtesy, never load-bearing */ }
+}
+
+/* ----- wraps: inject on every keys build, sync on every render ---- */
+if (typeof buildKeysList === "function") {
+  const _ux14BuildKeysList = buildKeysList;
+  buildKeysList = function () {
+    _ux14BuildKeysList();
+    ux14InjectVoiceCard();
+    ux14SyncShelfFields();
+  };
+}
+if (typeof renderElVoices === "function") {
+  const _ux14RenderElVoices = renderElVoices;
+  renderElVoices = function () {
+    _ux14RenderElVoices();
+    ux14SyncShelfFields();
+  };
+}
+/* The keys list was already built once during load (before this
+   block ran) — give it its first card now; later builds re-add it. */
+ux14InjectVoiceCard();
+
+window.__ux14 = {
+  probe: vc3ProbeMac,
+  inject: ux14InjectVoiceCard,
+  syncShelf: ux14SyncShelfFields,
 };
