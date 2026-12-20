@@ -57969,3 +57969,15 @@ window.__ux20 = {
   allViews: () => ux20SetMode("cards"),
   paint: ux20PaintCards,
 };
+
+/* =====================================================================
+   ux23_ — MOBILE-FIT PASS (Rodrigo's order, 2026-12-20 ~17:07 EST,
+   from his phone on the Watch page: "the X is too far up to close
+   the page — move a little bit down — make the whole app mobile
+   friendly... fit in the phone perfectly"). CSS-led pass in
+   styles.css (the ux23_ block at the end): overlay heads clear the
+   Dynamic Island (safe-area + 20px), every close X is 44x44, the
+   ICU AAC grid fits, and the page can never scroll sideways. This
+   marker is the only app.js change — no behavior changes.
+   ===================================================================== */
+window.__ux23 = { version: "ux23" };

@@ -3350,3 +3350,51 @@ body.rod3-bigopen #ux19-rod,body.rod3-bigopen #ux19-body{opacity:0;pointer-event
    screen is active (the player is reached from Library/Modules). */
 body:has(#screen-home.active) #theater,
 body:has(#screen-home.active) #roadbar{display:none!important}
+
+/* ================= ux23_ — MOBILE-FIT PASS =================
+   Rodrigo's order (2026-12-20 ~17:07 EST, from his phone on the
+   Watch page): "the X is too far up to close the page — move a
+   little bit down — make the whole app mobile friendly, mobile
+   version, fit in the phone perfectly." A fit/spacing layer ONLY:
+   no colors, no layout structure, no Rod assets, no functions.
+   1. Every full-screen overlay head clears the status bar /
+      Dynamic Island: top padding = the safe area + 20px below it;
+      side padding harmonised to 16px.
+   2. Every page/panel close X is a 44x44px tap target.
+   3. The focus stage's way back (All views) is 44px tall; the
+      camera cards' expand button is a 44px target.
+   4. ICU AAC grid: tracks may shrink below a long word's
+      min-content (minmax(0,1fr)) — removes the horizontal
+      overflow measured in the audit (25px at 390w, 55px at 360w).
+   5. Safety net: the page itself can never scroll sideways
+      (overflow-x:clip, which keeps position:sticky working). */
+
+/* 1 — overlay heads clear the island / notch zone */
+.wt1-overlay{padding:calc(20px + env(safe-area-inset-top,0px)) 16px calc(20px + env(safe-area-inset-bottom,0px))}
+.tf-overlay{padding-top:calc(20px + env(safe-area-inset-top,0px))}
+.cam1-window{padding:calc(20px + env(safe-area-inset-top,0px)) 16px calc(20px + env(safe-area-inset-bottom,0px))}
+.cmd1-sheet{padding:calc(20px + env(safe-area-inset-top,0px)) 16px calc(20px + env(safe-area-inset-bottom,0px))}
+.t35-overlay,.muse1-overlay{padding-top:calc(18px + env(safe-area-inset-top,0px))}
+#ux19-panel{padding-top:calc(78px + env(safe-area-inset-top,0px))}
+.wt1-head strong{min-width:0}
+.tf-head strong{min-width:0}
+
+/* 2 — close buttons: 44x44 tap targets everywhere */
+.sheet-x{width:44px;height:44px;font-size:15px}
+.tf-close{width:44px;height:44px}
+.ux19-p-x{width:44px;height:44px}
+.ux19-p-x .ic{width:18px;height:18px}
+
+/* 3 — focus-stage exit + card expand targets */
+#ux20-allviews{min-height:44px;padding:10px 14px}
+.ux20-expand{width:44px;height:44px}
+.ux20-expand .ic{width:17px;height:17px}
+
+/* 4 — ICU AAC grid fits the phone */
+.icu5-aac-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.icu5-aac-tile{min-width:0;padding-left:6px;padding-right:6px;overflow-wrap:break-word}
+
+/* 5 — the page never scrolls sideways */
+html{overflow-x:clip}
+body{overflow-x:clip}
+@supports not (overflow:clip){html,body{overflow-x:hidden}}
