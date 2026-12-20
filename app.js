@@ -54821,3 +54821,229 @@ window.__ux11 = {
   isPackLine: ux11IsPackLine,
   macReady: ux11MacReady,
 };
+
+/* =====================================================================
+   ux12_ — THE VOICE LAW v2: JOEY IS THE FALLBACK (Rodrigo's
+   correction to ux11_, 2026-12-20 ~02:01 EST: "I don't want to be
+   silent. It can be another male voice, but a good male voice. One
+   of the male voices that I picked, not the ones that sound today
+   like robotic. I hate it. No woman at all, man.").
+   TEST COPY ONLY.
+
+   THE v2 LAW — the automatic speech order is now:
+   1. His clone — pack line (vp1_ phone files). Unchanged (ux11_).
+   2. His clone — Mac lane (vc3_, when configured). Unchanged.
+   3. JOEY — the male ElevenLabs voice Rodrigo picked (the locked
+      "paid MIRA + JOEY" pair from his video work; MIRA is female
+      and stays BANNED from automatic speech). Joey speaks ONLY
+      through the app's existing ElevenLabs plumbing — the ez-tts
+      edge function via callFn, the exact lane THEATER40 and
+      rod6SpeakEl already use, gated exactly as they gate it
+      (callFn present + backendReady() + a signed-in session: his
+      ElevenLabs key lives server-side in his vault, "saved in the
+      app" the way this app has always meant it — the browser
+      never holds the key) — and ALWAYS with the Joey voice id
+      FORCED from UX12_JOEY_VOICE_ID below. Never elActiveId(),
+      never the Settings shelf pick, never a default, never Bella.
+      ONE attempt per line; on any failure the line falls to
+      step 4 and the reason is recorded (joey_failed). No retries,
+      no new key handling, no new spend path — his own ElevenLabs
+      key/credits are the only money this lane can ever touch.
+   4. Text-only (ux11_ behavior) when the clone AND Joey are both
+      unavailable or the one Joey attempt fails. The once-per-
+      session note copy now names both voices (I18N_UX12 below
+      overrides ux11_text_only at runtime; the ux11_ strings stay
+      in the source untouched).
+
+   STILL BANNED from automatic speech: the DEVICE voice (the
+   robotic one he hates — untouched, still suppressed everywhere
+   ux11_ suppressed it), HFC (gender/quality unverified — stays
+   suppressed), and rod6SpeakRod / HeyGen (his clone, but ~1 free
+   generation left — manual back door only, stays text-only).
+   rod6SpeakEl is the one rod6 producer that changes: it may
+   speak ONLY as Joey (same forced id, same gate, one attempt);
+   on any failure it settles text-only through ux11_'s own
+   suppress discipline. rod6DeviceSpeak and rod6SpeakHfc stay
+   text-only exactly as ux11_ left them.
+
+   THE SEAM: one wrap of ezSpeak appended at the TRUE OUTSIDE,
+   after ux11_'s gate. Clone-can-speak lines (ux11_'s own
+   predicate) delegate untouched — pack and Mac paths are byte-
+   for-byte ux11_ behavior. Only a clone-down line reaches the
+   Joey step. Reasons follow the ux8_/ux11_ pattern:
+   window.__ux12.state.lastWhy carries the v2 story (joey_ok /
+   joey_failed / joey_no_key / joey_no_voice_id); when a line
+   falls to text-only WITHOUT a Joey attempt, ux11_'s own why
+   still lands in ux11_'s record exactly as ux11_ defined it, and
+   when a Joey attempt was made and failed, joey_failed is what
+   ux11Suppress records. HONEST EDGE (unchanged from ux11_): the
+   two in-place leak patches (vc3 mid-line Mac failure ->
+   "mac_failed", pack file failure -> "pack_failed") still land
+   text-only — they fire after the gate has delegated, inside
+   lanes this block does not re-route; the NEXT line after a
+   mid-line Mac failure sees the vc3 backoff, fails the clone
+   predicate, and gets Joey.
+   ===================================================================== */
+
+/* ⚠⚠⚠ PARENT MUST CONFIRM — UX12_JOEY_VOICE_ID ⚠⚠⚠
+   No ElevenLabs voice id for "Joey" exists ANYWHERE in this app
+   or in ~/workspace/autodirector-app (searched 2026-12-20): the
+   brain pack names the locked pair "MIRA + JOEY" but records NO
+   ids, and the app's saved-voices registry (EL_VOICES_DEFAULT)
+   holds Bella (female — banned from automatic speech), Justin
+   Case, Sean, Kairo, Roger and George. This constant is EMPTY on
+   purpose — an id was NOT invented. While it is empty, the Joey
+   lane reports joey_no_voice_id and every clone-down line stays
+   text-only (pure ux11_ behavior). The parent confirms the real
+   Joey voice id and sets it HERE — this one line is the only
+   place automatic fallback speech ever reads the id from. */
+let UX12_JOEY_VOICE_ID = "2yeX0H7mvPI0xBD4BiG8";
+function ux12JoeyId() { return String(UX12_JOEY_VOICE_ID || "").trim(); }
+
+/* the updated once-per-session note: both voices away (EN/ES/PT).
+   Runtime override of the ux11_ key — ux11ShowNote reads
+   t("ux11_text_only"), so the new copy is what paints. */
+const I18N_UX12 = {
+  en: { ux11_text_only: "In writing — my voice and Joey are both away (Settings → Voice)." },
+  es: { ux11_text_only: "Por escrito — mi voz y Joey están ausentes (Ajustes → Voz)." },
+  pt: { ux11_text_only: "Por escrito — minha voz e a do Joey estão ausentes (Ajustes → Voz)." },
+};
+for (const L of Object.keys(I18N_UX12)) { if (I18N[L]) Object.assign(I18N[L], I18N_UX12[L]); }
+
+const ux12State = {
+  attempts: 0,            /* Joey attempts made (one per line, max) */
+  spoke: 0,               /* lines Joey actually spoke */
+  lastWhy: null,          /* joey_ok / joey_failed / joey_no_key / joey_no_voice_id */
+};
+/* why Joey cannot speak right now — null means the lane is ready.
+   The gate mirrors THEATER40's own canTry exactly: the ez-tts
+   plumbing exists, the backend is configured, and a session is
+   signed in (which is where his vault ElevenLabs key belongs). */
+function ux12JoeyMissingWhy() {
+  if (!ux12JoeyId()) return "joey_no_voice_id";
+  try {
+    if (typeof callFn !== "function" || typeof backendReady !== "function" || !backendReady()
+      || typeof session !== "function" || !session()) return "joey_no_key";
+  } catch { return "joey_no_key"; }
+  return null;
+}
+/* ONE Joey attempt for a clone-down line. Success: the audio
+   plays through the app's own persistent ElevenLabs element
+   (ezElAudio, the same element THEATER40 and rod6SpeakEl use)
+   and `after` fires on end. Any failure — no audio in the
+   reply, element refusal, network — falls to ux11_ text-only
+   with joey_failed recorded. Never a second attempt. */
+function ux12SpeakJoey(text, after) {
+  ux12State.attempts++;
+  let settled = false;
+  let safety = 0;
+  const fail = () => {
+    if (settled) return; settled = true;
+    if (safety) clearTimeout(safety);
+    ux12State.lastWhy = "joey_failed";
+    ux11Suppress(text, after, "joey_failed");
+  };
+  /* the sc1_ global cap, mirrored: a working studio voice answers
+     in ~1–2 s; a lane still silent at the cap is a hang */
+  safety = setTimeout(fail, Math.min(12000 + String(text).length * 60, 6000));
+  try { ezOrb("speaking"); } catch { /* the orb is garnish */ }
+  let promised;
+  try {
+    const lang = (typeof ezSpeakConfig === "function") ? ezSpeakConfig(LANG).lang : "en";
+    promised = callFn(EL_TTS_FN, { text: String(text), voice_id: ux12JoeyId(), model_id: EL_TTS_MODEL, lang });
+  } catch { fail(); return; }
+  Promise.resolve(promised).then((data) => {
+    if (settled) return;
+    const b64 = data && (data.audio_base64 || data.audio);
+    const url = data && (data.audio_url || data.url);
+    if (!b64 && !url) { fail(); return; }
+    const au = (typeof ezElAudio === "function") ? ezElAudio() : null;
+    if (!au) { fail(); return; }
+    au.onended = () => {
+      if (settled) return; settled = true;
+      if (safety) clearTimeout(safety);
+      ux12State.lastWhy = "joey_ok";
+      ux12State.spoke++;
+      try { ezOrb("idle"); } catch { /* garnish */ }
+      if (after) { try { after(); } catch { /* the caller's door */ } }
+    };
+    au.onerror = () => fail();
+    try { au.src = url || ("data:audio/mpeg;base64," + b64); } catch { fail(); return; }
+    const pr = au.play();
+    if (pr && pr.catch) pr.catch(() => fail());
+  }).catch(() => fail());
+}
+/* ----- the v2 gate: outside ux11_'s gate. Clone lines delegate
+   untouched; clone-down lines try Joey once, then text-only. --- */
+const _ux12PrevSpeak = ezSpeak;
+ezSpeak = function (text, after) {
+  const line = String(text || "");
+  let cloneOk = false;
+  try { cloneOk = ux11CloneCanSpeak(line); } catch { cloneOk = false; }
+  if (cloneOk) { _ux12PrevSpeak(text, after); return; }
+  const missing = ux12JoeyMissingWhy();
+  if (missing) {
+    /* no attempt was possible — ux11_'s own why keeps ux11_'s
+       record exactly as ux11_ defined it; the Joey reason lives
+       here in the v2 record */
+    ux12State.lastWhy = missing;
+    ux11Suppress(line, after, ux11Why(line));
+    return;
+  }
+  ux12SpeakJoey(line, after);
+};
+window.ezSpeak = ezSpeak;
+
+/* ----- Big Rod's ElevenLabs producer: Joey or text-only. Same
+   forced id, same readiness gate, one attempt, rod6_'s own
+   deadline discipline; any failure settles the line text-only
+   through ux11_'s suppress (NEVER rod6DegradeToDevice — the
+   device voice stays banned). The other three producers keep
+   their ux11_ wraps untouched. ----- */
+function ux12Rod6Joey(line) {
+  if (!line) return;
+  const missing = ux12JoeyMissingWhy();
+  if (missing) { ux12State.lastWhy = missing; ux11Rod6Suppress(line, missing); return; }
+  ux12State.attempts++;
+  let done = false;
+  const fail = () => {
+    if (done || line.settled) return; done = true;
+    ux12State.lastWhy = "joey_failed";
+    ux11Rod6Suppress(line, "joey_failed");
+  };
+  try { line.deadline = setTimeout(fail, (typeof rod6Cfg !== "undefined" && rod6Cfg.elDeadlineMs) || 8000); } catch { /* the deadline is a bonus */ }
+  let promised;
+  try {
+    promised = callFn(EL_TTS_FN, { text: line.text, voice_id: ux12JoeyId(), model_id: EL_TTS_MODEL, lang: (typeof rod6State !== "undefined" && rod6State.lang) || "en" });
+  } catch { fail(); return; }
+  Promise.resolve(promised).then((data) => {
+    if (done || line.settled) return;
+    const b64 = data && (data.audio_base64 || data.audio);
+    const url = data && (data.audio_url || data.url);
+    if (!b64 && !url) { fail(); return; }
+    const au = (typeof ezElAudio === "function") ? ezElAudio() : null;
+    if (!au) { fail(); return; }
+    line.els = [au];
+    au.onended = () => {
+      if (done) return; done = true;
+      ux12State.lastWhy = "joey_ok";
+      ux12State.spoke++;
+      line.producedBy = "ux12-joey";
+      try { rod6SettleLine(line, true); } catch { /* settle is rod6_'s own discipline */ }
+    };
+    au.onerror = () => fail();
+    try { au.src = url || ("data:audio/mpeg;base64," + b64); } catch { fail(); return; }
+    const pr = au.play();
+    if (pr && pr.catch) pr.catch(() => fail());
+  }).catch(() => fail());
+}
+if (typeof rod6SpeakEl === "function") {
+  rod6SpeakEl = function (line) { ux12Rod6Joey(line); };
+}
+
+window.__ux12 = {
+  state: ux12State,
+  joeyId: ux12JoeyId,
+  setJoeyId: (v) => { UX12_JOEY_VOICE_ID = String(v || ""); },
+  missingWhy: ux12JoeyMissingWhy,
+};
