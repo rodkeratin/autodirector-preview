@@ -42315,18 +42315,12 @@ function lf1Speak(text, after) {
   const line = String(text || "").trim(); if (!line) { if (after) after(); return; }
   lf1S.speaking = true; lf1SetFace("speaking");
   const done = () => { lf1S.speaking = false; if (lf1S.on) lf1SetFace("listening"); if (after) after(); };
-  if (lf1Lang() === "en") {
-    try { ezSpeak(line, done); return; } catch { /* fall through to device voice */ }
-  }
-  try {
-    const u = new SpeechSynthesisUtterance(line);
-    u.lang = lf1Lang() === "pt" ? "pt-BR" : lf1Lang() === "es" ? "es-US" : "en-US";
-    const mv = (typeof pickMaleVoice === "function") ? pickMaleVoice(u.lang) : null;
-    if (mv) u.voice = mv;
-    u.onend = done; u.onerror = done;
-    speechSynthesis.cancel(); speechSynthesis.speak(u);
-    setTimeout(() => { if (lf1S.speaking) done(); }, 1800 + line.length * 110);
-  } catch { done(); }
+  /* ux11_ ONE VOICE LAW: Live Face rides the gated ezSpeak chain
+     in EVERY language — the old ES/PT side door spoke with the
+     raw device voice, bypassing the clone lanes entirely. Under
+     the law a non-clone line is text-only (the gate fires `done`
+     itself), never a stranger's voice. */
+  try { ezSpeak(line, done); return; } catch { done(); }
 }
 
 /* ----- transcript ----- */
@@ -52220,6 +52214,12 @@ async function vc3SpeakLine(text, after) {
        line, and the voice line says the Mac didn't answer. */
     vc3DownUntil = Date.now() + 60000;
     vc3SetLine("down");
+    /* ux11_ ONE VOICE LAW: the Mac clone failed mid-line — the
+       chain below is NOT Rodrigo's voice, so the line goes
+       text-only through the ux11 gate instead of falling to a
+       stranger's voice. (Hook resolved at runtime; the pre-ux11
+       chain stands if the gate is somehow absent.) */
+    if (typeof ux11Suppress === "function") { ux11Suppress(text, after, "mac_failed"); return; }
     _vc3PrevSpeak(text, after);
   };
   ezOrb("speaking");
@@ -53084,7 +53084,12 @@ function vp1SetLine() {
   } catch { /* the line is a label, not load-bearing */ }
 }
 function vp1SpeakPack(file, text, after) {
-  const fallback = () => { window.__vp1JawActive = false; window.__vp1JawAmp = 0; _vp1PrevSpeak(text, after); };
+  const fallback = () => { window.__vp1JawActive = false; window.__vp1JawAmp = 0;
+    /* ux11_ ONE VOICE LAW: the pack file IS his voice; if it
+       cannot play, the line goes text-only through the ux11
+       gate — never down the chain to a stranger's voice. */
+    if (typeof ux11Suppress === "function") { ux11Suppress(text, after, "pack_failed"); return; }
+    _vp1PrevSpeak(text, after); };
   const au = vp1Audio();
   if (!au) { fallback(); return; }
   /* ux2_: route through the WebAudio amp ONLY when the context is
@@ -54680,4 +54685,139 @@ window.__ux10 = {
   loadTf: ux10LoadTf, webTake: ux10WebTake, webStop: ux10WebStop,
   groqKeySaved: ux10GroqKeySaved, openGroqCard: ux10OpenGroqCard,
   groqPaint: ux10GroqPaint, chipPaint: ux10ChipPaint,
+};
+
+/* =====================================================================
+   ux11_ — THE ONE VOICE LAW (Rodrigo's Christmas order, 2026-12-20
+   ~01:54 EST: "I don't want to listen to any woman's voice... just
+   leave my voice. Can you give me that for Christmas?").
+   TEST COPY ONLY. $0.
+
+   THE LAW: inside EZBot, Rod speaks ONLY in Rodrigo's clone.
+   - Pack lines (vp1_): his voice, phone files — unchanged.
+   - Mac lane (vc3_, when configured): his voice, any line —
+     unchanged.
+   - EVERYTHING ELSE: no synthesized speech at all. A line that
+     would have fallen to the HeyGen back door, HFC, ElevenLabs or
+     the device voice is TEXT-ONLY: the line still paints exactly
+     as today (callers own the painting, as they always did),
+     `after` still fires, the reason is recorded (the ux8_
+     pattern), and ONE small honest note per session per surface
+     says why. The lanes and their Settings stay in the code as
+     manual back doors — they simply leave the AUTOMATIC chain,
+     and the law holds for automatic speech even if a Settings
+     pick names another lane (interaction noted in
+     DEPLOY-NOTES-ux11.md).
+
+   THE SEAM: this block wraps ezSpeak at the TRUE OUTSIDE — it is
+   appended after ux10_, over the ux7_ wrap — so every ezSpeak
+   caller passes the gate: the talk surface, the ux6_ Watch
+   after-report speaker, Live Face, ICU, everywhere. Three leak
+   points an outer wrap cannot see are patched in place, each
+   deferring to ux11Suppress at runtime:
+   - vc3SpeakLine's own fallback (the Mac fetch failed mid-line)
+     used to call its captured inner chain directly;
+   - vp1SpeakPack's fallback (a pack file that cannot play) did
+     the same;
+   - lf1Speak's ES/PT side door spoke with the raw device voice,
+     bypassing ezSpeak entirely — it now rides ezSpeak in every
+     language.
+   Big Rod's session engine (rod6_) diverts around ezSpeak's
+   lanes, so its four non-clone producers (device, HFC, HeyGen
+   "rod", ElevenLabs) are wrapped below and settle their line
+   text-only; its one clone producer (sc1_ Mac lane) is
+   untouched, and its degrade path lands in the wrapped device
+   producer. NOT speech, left alone: the Listen / table-read
+   read-aloud features (Rodrigo taps to hear his own script; male
+   picker), the Settings voice-test button, silent warm-up
+   primers, beeps, UI sounds and media playback. The ear
+   (dictation) is input, untouched.
+   ===================================================================== */
+const I18N_UX11 = {
+  en: { ux11_text_only: "In writing — my voice lives on your Mac (Settings → Voice)." },
+  es: { ux11_text_only: "Por escrito — mi voz vive en tu Mac (Ajustes → Voz)." },
+  pt: { ux11_text_only: "Por escrito — minha voz mora no seu Mac (Ajustes → Voz)." },
+};
+for (const L of Object.keys(I18N_UX11)) { if (I18N[L]) Object.assign(I18N[L], I18N_UX11[L]); }
+
+const ux11State = {
+  suppressed: 0,          /* lines held back by the law */
+  lastWhy: null,          /* the ux8-pattern reason record */
+  notes: {},              /* surface -> true once the note has shown */
+};
+function ux11IsPackLine(line) {
+  try { return typeof VP1_LINES !== "undefined" && !!VP1_LINES[vp1Norm(line)]; } catch { return false; }
+}
+function ux11MacReady() {
+  try {
+    return typeof vc3Configured === "function" && vc3Configured()
+      && !(typeof vc3DownUntil !== "undefined" && Date.now() <= vc3DownUntil);
+  } catch { return false; }
+}
+/* may the clone itself speak this line right now? An empty line is
+   the chain's own no-op — it delegates untouched. */
+function ux11CloneCanSpeak(line) {
+  if (!String(line || "").trim()) return true;
+  return ux11IsPackLine(line) || ux11MacReady();
+}
+function ux11Why(line) {
+  try { if (typeof vc3Configured === "function" && vc3Configured()) return "mac_down"; } catch { /* fall through */ }
+  return "no_mac_voice";
+}
+function ux11ShowNote(surface) {
+  const key = surface || "talk";
+  if (ux11State.notes[key]) return;
+  ux11State.notes[key] = true;
+  try {
+    const el = document.getElementById("ez-voice-line");
+    if (el) el.textContent = t("ux11_text_only");
+  } catch { /* the note is a courtesy, never load-bearing */ }
+}
+/* the law's one act: no audio; the text stands (callers paint it
+   themselves, exactly as today); the continuation still fires. */
+function ux11Suppress(text, after, why) {
+  ux11State.suppressed++;
+  ux11State.lastWhy = why || ux11Why(text);
+  ux11ShowNote("talk");
+  if (after) { try { after(); } catch { /* the caller's door */ } }
+}
+const _ux11PrevSpeak = ezSpeak;
+ezSpeak = function (text, after) {
+  const line = String(text || "");
+  if (ux11CloneCanSpeak(line)) { _ux11PrevSpeak(text, after); return; }
+  ux11Suppress(line, after, ux11Why(line));
+};
+window.ezSpeak = ezSpeak;
+
+/* ----- Big Rod's session engine: its non-clone producers settle
+   text-only. The clone producer (sc1_ Mac lane) is untouched, and
+   rod6DegradeToDevice lands in the wrapped device producer. ----- */
+function ux11Rod6Suppress(line, why) {
+  ux11State.suppressed++;
+  ux11State.lastWhy = why || "rod6_nonclone";
+  ux11ShowNote("rod6");
+  if (!line) return;
+  try { line.producedBy = "ux11-textonly"; } catch { /* the log line is garnish */ }
+  try { rod6SettleLine(line, true); }
+  catch { if (line.after) { try { line.after(); } catch { /* the caller's door */ } } }
+}
+if (typeof rod6DeviceSpeak === "function") {
+  rod6DeviceSpeak = function (text, line) { ux11Rod6Suppress(line, "rod6_device"); };
+}
+if (typeof rod6SpeakHfc === "function") {
+  rod6SpeakHfc = function (line) { ux11Rod6Suppress(line, "rod6_hfc"); };
+}
+if (typeof rod6SpeakRod === "function") {
+  rod6SpeakRod = function (line) { ux11Rod6Suppress(line, "rod6_heygen"); };
+}
+if (typeof rod6SpeakEl === "function") {
+  rod6SpeakEl = function (line) { ux11Rod6Suppress(line, "rod6_elevenlabs"); };
+}
+
+window.__ux11 = {
+  state: ux11State,
+  cloneCanSpeak: ux11CloneCanSpeak,
+  suppress: ux11Suppress,
+  isPackLine: ux11IsPackLine,
+  macReady: ux11MacReady,
 };
