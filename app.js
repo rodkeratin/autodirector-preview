@@ -42920,12 +42920,16 @@ function wt4RenderPlan() {
         ${!it.bad && it.problem === "host" ? `<p class="wt1-errline">${esc(t("wt1_prob_host").replace("{x}", (it.step.url || "").replace(/^https?:\/\//, "").split("/")[0]))}</p>` : ""}
       </div></div>`).join("")}
     <p class="meta" style="margin-top:8px">${esc(t("wt1_cost"))}</p>
-    ${plan.problems ? `<p class="wt1-errline">${esc(t("wt1_fix_first"))}</p>` : `
-    <button class="btn btn-gold" type="button" id="wt4-send" style="width:100%;margin-top:8px">${esc(t("wt1_send"))}</button>`}
+    ${plan.problems ? `<p class="wt1-errline">${esc(t("wt1_fix_first"))}</p>` : ""}
   </div>`;
-  const send = document.getElementById("wt4-send");
-  if (send) send.addEventListener("click", wt1SendBatch);
-  try { ex1InjectExec(mount); } catch { /* the plan stands on its own */ }
+  /* ux5_: NO SEND BUTTON and NO injected EXECUTE on this surface
+     (Rodrigo, 2026-12-19 23:56 EST: "Remove the lure. No more
+     lure. No more pressing."). The Watch command bar is the voice
+     surface: a spoken command runs through the spoken confirm
+     (ux4_) or fires instantly by its class — nothing here invites
+     or requires a press. The Computer door's own composer keeps
+     its plan + EXECUTE + SEND for deliberate typed work, exactly
+     as locked; ex1InjectExec still serves that surface. */
 }
 
 /* mount the command card into the Watch overlay (waiting/live
@@ -42945,7 +42949,7 @@ function wt4MountCmd() {
     <div class="wt4-row">
       <input type="text" id="wt4-input" placeholder="${esc(t("wt4_ph"))}" autocomplete="off">
       <button class="wt4-micbtn" type="button" id="wt4-mic" aria-label="${esc(t("wt4_mic_l"))}">${ic("mic")}</button>
-      <button class="btn btn-gold small" type="button" id="wt4-plan-btn">${esc(t("wt4_plan"))}</button>
+      <!-- ux5_: the "Show the plan" button is GONE (Rodrigo, 2026-12-19 23:56 EST: "Remove the lure. No more lure. No more pressing.") — the plan shows and speaks itself when a command is heard; nothing on this card invites a press. -->
     </div>
     <p class="hint" id="wt4-hint">${esc(t("wt4_kbd"))}</p>
     <div id="wt4-plan"></div>
@@ -45900,6 +45904,21 @@ function act1DoUndo(opts) {
   if (rec.kind === "door" && rec.from) {
     act1Speak("act1_undone");
     try { go(rec.from); } catch { /* navigation stands */ }
+  } else if (rec.kind === "mac") {
+    /* ux6_: undo for a Mac command — while its batch is still
+       running, undo IS the stop; once it has run, Rod says so
+       honestly (a sent message cannot be pulled back) instead of
+       the old "can't close that". */
+    let running = false;
+    try { running = !!(typeof wt1Batch !== "undefined" && wt1Batch && wt1Batch.pollTimer); } catch { /* no batch */ }
+    if (running) {
+      try { wt1StopBatch(); } catch { /* the batch expires on its own */ }
+      if (opts && opts.hint) opts.hint.textContent = t("act1_stopped");
+      act1Speak("act1_stopped");
+    } else {
+      if (opts && opts.hint) opts.hint.textContent = t("ux6_undo_late");
+      act1Speak("ux6_undo_late");
+    }
   } else {
     if (opts && opts.hint) opts.hint.textContent = t("act1_noclose");
     act1Speak("act1_noclose");
@@ -45993,13 +46012,13 @@ function act1OnText(text, opts, userOnText) {
     return;
   }
   if (c.cls === 0 || c.cls === 1) {
-    if (act1BrakeHot()) {
-      if (act1ArmBrake(c)) {
-        if (hint) hint.textContent = t("act1_brake");
-        act1Speak("act1_brake");
-      }
-      return;
-    }
+    /* ux6_ ZERO CONFIRMATION (Rodrigo, 2026-12-20 00:00 EST —
+       "I don't have to say okay, I don't have to say yes, I just
+       tell it 'open WhatsApp'"): even the rapid-fire brake no
+       longer asks. It is written to the audit and the command
+       runs; the after-report and the spoken stop/undo are the
+       safety now. */
+    if (act1BrakeHot()) act1Audit("brake-report", c.cls, full, "");
     act1FireInstant(c, full);
     return;
   }
@@ -46007,10 +46026,13 @@ function act1OnText(text, opts, userOnText) {
     const plan = c.kind === "chain"
       ? { items: c.parts.flatMap(p => p.plan ? p.plan.items : []), steps: c.parts.flatMap(p => p.plan ? p.plan.steps : []) }
       : c.plan;
-    /* ux4_ NO-PRESS: the spoken-confirm sequence (show + speak +
-       arm + re-listen) lives in act1VoiceConfirm — the window now
-       arms when the speech ENDS and the ear re-opens by itself. */
-    act1VoiceConfirm({ cls: 2, text: full, plan, parts: c.kind === "chain" ? c.parts : null }, c, opts);
+    /* ux6_ ZERO CONFIRMATION: a Class 2 plan FIRES on the word,
+       exactly like Class 0/1 — no plan gate, no spoken yes. The
+       plan still PAINTS (he can watch it), the batch report
+       narrates what ran when it lands, and "stop" / "undo that"
+       stay live the whole time. */
+    act1ShowPlan(c, opts);
+    ux6FireNow({ cls: 2, text: full, plan, parts: c.kind === "chain" ? c.parts : null }, opts);
     return;
   }
   if (c.cls === 3) {
@@ -46025,15 +46047,16 @@ function act1OnText(text, opts, userOnText) {
      If the talk lane declines (a parsed step exists, ambiguous,
      no session, wrong surface), today's flow + one line stands. */
   if (typeof cr2TalkHook === "function" && cr2TalkHook(full, c, opts)) { act1Audit("talk", c.cls, full, ""); return; }
-  /* ux4_ NO-PRESS: an unclassified take that still parses to a
-     CLEAN plan (every item good, no problems, no ask/never gates)
-     gets the same spoken-confirm flow as Class 2 — before ux4_ it
-     only painted the plan and left two presses (Show the plan,
-     SEND) between his voice and the Mac obeying. Gated plans keep
-     the finger flow exactly as locked. */
+  /* ux6_ ZERO CONFIRMATION: an unclassified take that still
+     parses to a CLEAN plan (every item good, no problems, no
+     ask/never gates) is a plain command by the parser's own
+     standard — it FIRES, and the after-report names exactly
+     what ran. Gated plans (ask/never/bad) never reach this
+     branch — ux4CleanPlan refuses them all. */
   if (ux4CleanPlan(c.plan)) {
-    act1VoiceConfirm({ cls: 2, text: full, plan: c.plan, parts: null }, c, opts);
-    act1Audit("voice-confirm", c.cls, full, "");
+    act1ShowPlan(c, opts);
+    ux6FireNow({ cls: 2, text: full, plan: c.plan, parts: null }, opts);
+    act1Audit("fire-now", c.cls, full, "");
     return;
   }
   if (c.plan && c.plan.items.length) act1ShowPlan(c, opts);
@@ -53426,3 +53449,127 @@ ezSpeak = function (text, after) {
   _ux4PrevSpeak(text, after);
 };
 window.__ux4 = { flow: ux4VoiceFlow, cleanPlan: ux4CleanPlan, voiceConfirm: act1VoiceConfirm };
+
+/* =====================================================================
+   ux6_ — HIS VOICE IS THE FINGER (ZERO CONFIRMATION)
+   (Rodrigo's REVISED Order 1, 2026-12-20 00:00 EST, replacing the
+   ux4_ speak→plan→spoken-yes flow the same night: "I don't have
+   to say okay, I don't have to say yes, I just tell it 'open
+   WhatsApp.'")
+   TEST COPY ONLY. $0.
+
+   THE MODEL:
+   1. A plain command executes on the word — Class 0/1 as before,
+      Class 2 (multi-step) and clean-plan takes NOW TOO. No plan
+      gate, no spoken yes, no okay. The rapid-fire brake no longer
+      asks either (audit note only). The plan still PAINTS so he
+      can watch it; it just never waits for him.
+   2. A send he DICTATES inside the command ("…text Marco 'where
+      are you?' — press send") is authorized by his voice: a plan
+      whose only "ask" steps are send-clicks is no longer Class 3.
+      Pay / buy / delete / publish / sign / checkout / transfer
+      steps keep Class 3 and their approval cards, exactly as
+      locked. "Never" steps never move.
+   3. Confirmation moved AFTER the action: when the Mac batch
+      lands, Rod narrates what ran — "Done: open WhatsApp ·
+      open Marco's conversation · type 'where are you?' · click
+      Send" — naming the exact steps, so a near-match name is
+      reported with the name that actually got the message. A
+      failed batch is narrated the same way, without ever asking
+      permission. Spoken "undo that": while the batch runs, undo
+      IS the stop; after it ran, Rod says honestly that a sent
+      message cannot be pulled back.
+   The ux4_ one-voice pin stays: the fire echo and the after-
+   report ride the same pinned lane.
+   ===================================================================== */
+const I18N_UX6 = {
+  en: {
+    ux6_done: "Done:",
+    ux6_stopped: "That one stopped —",
+    ux6_undo_late: "That one already ran — I can't pull it back. Say stop while something is running and I will stop it.",
+  },
+  es: {
+    ux6_done: "Listo:",
+    ux6_stopped: "Esa se detuvo —",
+    ux6_undo_late: "Esa ya corrió — no la puedo retirar. Di alto mientras algo corre y lo detengo.",
+  },
+  pt: {
+    ux6_done: "Feito:",
+    ux6_stopped: "Essa parou —",
+    ux6_undo_late: "Essa já rodou — não consigo puxar de volta. Diga pare enquanto algo estiver rodando que eu paro.",
+  },
+};
+for (const L of Object.keys(I18N_UX6)) { if (I18N[L]) Object.assign(I18N[L], I18N_UX6[L]); }
+
+let ux6LastReport = null;
+function ux6RegisterReport(plan) {
+  if (!plan || !plan.items || !plan.items.length) return;
+  ux6LastReport = {
+    text: plan.items.map(i => (i.step && i.step.intent) || "").filter(Boolean).join(" · "),
+    at: Date.now(),
+    spokenFor: null,
+  };
+  /* the after-report rides the same pinned voice as the flow */
+  try { ux4VoiceFlow.until = Date.now() + 120000; } catch { /* the pin is a nicety */ }
+}
+function ux6FireNow(rec, opts) {
+  if (rec.parts) { /* a chain: doors fire, the Mac parts run as one plan */
+    const steps = [], items = [];
+    for (const part of rec.parts) {
+      if (part.cls === 0) act1OpenDoor(part.entry);
+      else if (part.plan) { steps.push(...part.plan.steps); items.push(...part.plan.items); }
+    }
+    if (items.length) act1FireMac({ items, steps, problems: 0 }, rec.text);
+  } else if (rec.plan) {
+    act1FireMac(rec.plan, rec.text);
+  }
+  act1Audit("fire-now", rec.cls, rec.text, "");
+}
+/* every Mac fire registers its after-report + an undo record */
+const _ux6FireMac = act1FireMac;
+act1FireMac = function (plan, text) {
+  ux6RegisterReport(plan);
+  try { act1State.undoStack.push({ kind: "mac", ts: Date.now(), label: (plan && plan.items && plan.items[0] && plan.items[0].step.intent) || "" }); } catch { /* the report stands */ }
+  return _ux6FireMac(plan, text);
+};
+/* a dictated send is authorized by his voice: a plan whose ONLY
+   ask-steps are send-clicks is not Class 3. Every other ask word
+   (pay, buy, delete, publish, sign, checkout, transfer, submit)
+   keeps the gate. */
+const _ux6PlanClass = act1PlanClass;
+act1PlanClass = function (plan) {
+  const r = _ux6PlanClass(plan);
+  if (r !== 3 || !plan || !plan.items) return r;
+  const SEND_WORD = /\b(send|enviar|envia)\b/i;
+  const HARD_WORD = /\b(pay|pagar|paga|buy|comprar|compra|delete|apagar|borrar|eliminar|publish|publicar|sign|assinar|firmar|checkout|transfer|transferir|submit|confirmar pagamento)\b/i;
+  const asks = plan.items.filter(i => i.risk === "ask");
+  if (!asks.length) return r;
+  const allDictatedSend = asks.every(i => {
+    const hay = [i.step && i.step.element, i.step && i.step.intent].filter(Boolean).join(" ");
+    return SEND_WORD.test(hay) && !HARD_WORD.test(hay);
+  });
+  if (!allDictatedSend) return r;
+  return plan.items.length === 1 ? 1 : 2;
+};
+/* the after-report: when the batch reaches a terminal state,
+   Rod SAYS what happened — done, or stopped, with the reason.
+   Report, never a gate. */
+const _ux6PollBatch = wt1PollBatch;
+wt1PollBatch = async function () {
+  const batchId = (typeof wt1Batch !== "undefined" && wt1Batch && wt1Batch.id) || null;
+  await _ux6PollBatch();
+  try {
+    if (!batchId || !ux6LastReport || ux6LastReport.spokenFor === batchId) return;
+    if (Date.now() - ux6LastReport.at > 300000) return;
+    const line = wt1LineEl();
+    const txt = line ? String(line.textContent || "") : "";
+    if (txt.indexOf("✅") === 0) {
+      ux6LastReport.spokenFor = batchId;
+      ezSpeak(t("ux6_done") + " " + ux6LastReport.text);
+    } else if (/^(⚠️|🛑|⛔|⏰)/.test(txt)) {
+      ux6LastReport.spokenFor = batchId;
+      ezSpeak(t("ux6_stopped") + " " + txt.replace(/^(⚠️|🛑|⛔|⏰)\s*/, ""));
+    }
+  } catch { /* the written line still stands */ }
+};
+window.__ux6 = { fireNow: ux6FireNow, registerReport: ux6RegisterReport, lastReport: () => ux6LastReport };
