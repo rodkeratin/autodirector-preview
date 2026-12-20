@@ -3264,3 +3264,89 @@ body.rod3-bigopen #ux19-rod,body.rod3-bigopen #ux19-body{opacity:0;pointer-event
 #ux19-body.hidden{display:none}
 #ux19-body img{height:min(23.8vh,200px);width:auto;display:block;pointer-events:none;border-radius:20px;box-shadow:0 16px 34px rgba(4,0,12,.5)}
 #ux19-body.ux19-shrink{transform:scale(.12);opacity:.25}
+
+/* ================= ux20_ — THE MOCKUP REBUILD =================
+   Rodrigo's verdict on ux19 (2026-12-20 16:10 EST): the old Home
+   repainted purple is NOT the design. The mockups are: Home = ONLY
+   the camera screens (Public: Me / Computer Screen / Room Camera
+   as stacked cards; Personal: ONE full camera), NO bottom tab bar
+   (Modules is the only door, Rod's circle face rides on it), and
+   Rod's body is a transparent CUT-OUT — no rectangle behind him. */
+
+/* ----- Home purity: nothing renders on Home but the camera stack ----- */
+#screen-home > *:not(#ux19-camstack){display:none!important}
+#screen-home{padding-bottom:118px}
+#ez-fab{display:none!important}
+
+/* ----- the bottom tab bar is REMOVED from the layout ----- */
+.tabbar.hm1-bar{display:none!important}
+
+/* ----- the one door: Modules pill in its dock, Rod's face on it ----- */
+#ux20-dock{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:80;display:flex;justify-content:center;pointer-events:none}
+#ux20-dock #hm1-mic{pointer-events:auto}
+#ux20-dock #hm1-mic.ux19-modules-btn{
+  flex:none;flex-direction:row;align-items:center;justify-content:center;gap:9px;
+  min-width:238px;min-height:56px;padding:13px 28px;margin:0;border-radius:999px;
+  font-size:16.5px;font-weight:800;letter-spacing:.02em;
+}
+#ux20-dock #hm1-mic.ux19-modules-btn .ic{width:23px;height:23px}
+
+/* ----- Rod's button: the locked circle face carries its own rim ----- */
+#ux19-rod{border:2px solid transparent;background:transparent;box-shadow:0 10px 26px rgba(4,0,12,.5),0 0 22px var(--accent-glow)}
+
+/* ----- Rod's body: a cut-out — no card, no radius, shadow follows alpha ----- */
+#ux19-body img{border-radius:0;box-shadow:none;filter:drop-shadow(0 14px 20px rgba(4,0,12,.45))}
+
+/* ----- HOME CARDS (Public): the 3 camera screens, stacked ----- */
+#ux20-cards{display:none;flex-direction:column;gap:10px}
+#ux19-camstack.ux20-cards-on #ux20-cards{display:flex}
+#ux19-camstack.ux20-cards-on .ux19-stage,
+#ux19-camstack.ux20-cards-on .ux19-rail,
+#ux19-camstack.ux20-cards-on .ux19-dual-row{display:none}
+.ux20-card{position:relative;border-radius:22px;overflow:hidden;background:linear-gradient(160deg,#2a1150,#12042a 70%);border:1px solid var(--border);box-shadow:var(--card-shadow);cursor:pointer;flex:none}
+#ux19-camstack.ux20-sz-full .ux20-card{height:24.5vh}
+#ux19-camstack.ux20-sz-half .ux20-card{height:18vh}
+#ux19-camstack.ux20-sz-small .ux20-card{height:12.5vh}
+.ux20-card video,.ux20-card canvas.ux20-mirror,.ux20-card img.ux20-mirror{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ux20-card .hidden{display:none!important}
+.ux20-card-msg{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:14px;color:#e9e1ff;background:radial-gradient(90% 90% at 50% 30%,rgba(124,58,237,.32),rgba(10,1,26,.5))}
+.ux20-card-msg.hidden{display:none}
+.ux20-card-msg p{margin:0;font-size:12.5px;line-height:1.4;max-width:290px}
+.ux20-card-msg .btn{flex:none}
+.ux20-expand{position:absolute;right:10px;bottom:10px;z-index:5;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.92);color:#2a0a54;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(10,1,26,.35)}
+.ux20-expand .ic{width:15px;height:15px}
+
+/* ----- focus mode: the ux19 stage, plus the way back to the cards ----- */
+#ux20-allviews{display:none;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--border);color:var(--accent-text);border-radius:999px;padding:7px 12px;font-size:11.5px;font-weight:700;cursor:pointer;box-shadow:var(--card-shadow);min-height:32px}
+#ux20-allviews .ic{width:15px;height:15px}
+#ux19-camstack.ux20-focus #ux20-allviews{display:flex}
+#ux19-camstack.ux20-personal #ux20-allviews{display:none!important}
+
+/* ----- PERSONAL home: ONE full camera ----- */
+#ux19-camstack.ux20-personal #ux20-cards,
+#ux19-camstack.ux20-personal .ux19-rail,
+#ux19-camstack.ux20-personal .ux19-dual-row{display:none!important}
+#ux19-camstack.ux20-personal .ux19-stage{display:block}
+#ux19-camstack.ux20-personal .ux19-stage.sz-full{height:64vh}
+#ux19-camstack.ux20-personal .ux19-stage.sz-half{height:44vh}
+#ux19-camstack.ux20-personal .ux19-stage.sz-small{height:26vh}
+
+/* ----- Modules panel: closer to the mockup (soft tiles, big radii) ----- */
+#ux19-panel{padding-top:78px}
+.ux19-tile{border-radius:24px;min-height:108px}
+.ux19-grid .ux19-tile:nth-child(3n+2) .ux19-tile-ic{background:linear-gradient(150deg,#ddd0ff,#a78bfa 60%,#7c3aed)}
+.ux19-grid .ux19-tile:nth-child(3n) .ux19-tile-ic{background:linear-gradient(150deg,#e9d5ff,#c084fc 55%,#8b5cf6)}
+
+/* ux20 vs ez1 Easy Mode: while .ez1-on is set, the old ez1 rule hides
+   every Home child but its own mount. The ux20 law wins for the
+   camera stack — Home is the cameras in every mode (the ez1 simple
+   face stays reachable from its Modules row; its Home mount is one
+   of the legacy surfaces the redesign retires). */
+#screen-home.ez1-on>*#ux19-camstack{display:block!important}
+
+/* The theater bar (#theater: the LAST ROSE player) and the road
+   stepper (#roadbar) are global chrome that float over Home. The
+   fix list bans both from Home — they return the moment any other
+   screen is active (the player is reached from Library/Modules). */
+body:has(#screen-home.active) #theater,
+body:has(#screen-home.active) #roadbar{display:none!important}

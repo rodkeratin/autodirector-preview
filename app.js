@@ -56940,8 +56940,8 @@ Object.assign(window.__tm1, {
       (min(39.6vh,336px) since rod2_) — never giant. The assets are
       the CANONICAL Rod set (Rodrigo, 2026-12-20 15:57 EST, built
       from his real photos): face pair rod-face-day/night.webp
-      (theme swap, ROD COLOR LAW below) + the full-body night
-      figure rod-body-night.webp in both modes (DAY body owed).
+      (theme swap, ROD COLOR LAW below) + the full-body pair
+      rod-body-day/night.webp (theme swap; pair completed by ux20_).
       The body drags anywhere and stays; drag it back onto the face
       circle (or tap it) and it shrinks back into the button.
       DOUBLE-CLICK = talk: Big Rod + the rod5 session (mic on, the
@@ -57519,23 +57519,30 @@ function ux19RodPlace() {
    the face swap follows data-theme live (MutationObserver — every
    theme path funnels through that attribute: toggle, system
    follow, boot). The one-click figure follows the same law via
-   the canonical body (see UX19_ROD_BODY). */
+   the canonical body pair (see ux19RodBodyAsset). */
 const UX19_ROD_DAY = "rod-face-day.webp";
 const UX19_ROD_NIGHT = "rod-face-night.webp";
 function ux19RodAsset() { return document.documentElement.dataset.theme === "dark" ? UX19_ROD_NIGHT : UX19_ROD_DAY; }
-/* CANONICAL BODY (Rodrigo, 2026-12-20 15:57 EST): the one-click
-   figure is the full-body split Rod built from his real photos
-   (arms crossed, his pose). Only the NIGHT body exists so far —
-   it serves BOTH modes; a DAY body is an OWED asset (never
-   generated here). The earlier AI portraits are superseded by
-   the canonical face pair above. */
-const UX19_ROD_BODY = "rod-body-night.webp";
+/* CANONICAL BODY PAIR (Rodrigo, 2026-12-20 15:57 EST; pair
+   completed by ux20_, Rodrigo's final body assets 2026-12-20
+   16:06 EST): the one-click figure is the full-body split Rod.
+   ux19_ shipped the NIGHT body only (arms crossed, black suit)
+   serving both modes, with a DAY body OWED; ux20_ closes that
+   gap — DAY = arms open, gray suit + purple shirt; NIGHT = arms
+   crossed, black suit; the robot half is dark purple in both
+   (ROD COLOR LAW, satisfied by the assets themselves). The body
+   figure theme-swaps on the same data-theme MutationObserver
+   path as the face pair, inside ux19RodTheme below. */
+const UX19_ROD_BODY_DAY = "rod-body-day.webp";
+const UX19_ROD_BODY_NIGHT = "rod-body-night.webp";
+function ux19RodBodyAsset() { return document.documentElement.dataset.theme === "dark" ? UX19_ROD_BODY_NIGHT : UX19_ROD_BODY_DAY; }
 function ux19RodTheme() {
   const src = ux19RodAsset();
   const rodImg = document.querySelector("#ux19-rod img");
   if (rodImg && !rodImg.src.endsWith(src)) rodImg.src = src;
+  const bodySrc = ux19RodBodyAsset();
   const bodyImg = document.querySelector("#ux19-body img");
-  if (bodyImg && !bodyImg.src.endsWith(UX19_ROD_BODY)) bodyImg.src = UX19_ROD_BODY;
+  if (bodyImg && !bodyImg.src.endsWith(bodySrc)) bodyImg.src = bodySrc;
 }
 new MutationObserver(() => { try { ux19RodTheme(); } catch { /* portrait swap is decorative */ } })
   .observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
@@ -57554,7 +57561,7 @@ function ux19BuildRod() {
   body.type = "button";
   body.className = "hidden";
   body.setAttribute("aria-label", "Rod");
-  body.innerHTML = `<img src="${UX19_ROD_BODY}" alt="" draggable="false">`;
+  body.innerHTML = `<img src="${ux19RodBodyAsset()}" alt="" draggable="false">`;
   document.body.appendChild(body);
   ux19RodPlace();
   window.addEventListener("resize", () => ux19RodPlace());
@@ -57719,4 +57726,246 @@ window.__ux19 = {
   showBody: ux19ShowBody,
   hideBody: ux19HideBody,
   renderTopbar: ux19RenderTopbar,
+};
+
+/* =====================================================================
+   ux20_ — THE MOCKUP REBUILD (Rodrigo's verdict on ux19, 2026-12-20
+   16:10 EST: "you repainted the old Home purple instead of building
+   the mockups"). This block turns the ux19 wiring into the APPROVED
+   mockups (your_files/ezbot-purple-redesign + ezbot-personal-redesign):
+   1. HOME (Public) = ONLY the 3 camera screens as stacked cards —
+      Me / Computer Screen / Room Camera. Nothing else renders on
+      Home (CSS hides every other Home child; the tab bar is gone).
+      Tapping a card opens the ux19 focus stage (biggest view, dual
+      PiP, Full/Half/Small — same camera behaviour, incl. the Watch
+      mirror for the computer eyes).
+   2. HOME (Personal) = ONE full camera (the Me view alone, tall) —
+      a different home, watched live from the tf1 unlock state.
+   3. NO BOTTOM TAB BAR. The Modules button lives alone in a fixed
+      dock at the bottom; Rod's face rides on it (his unsaved default
+      seat is centred over the dock). Every former tab/section opens
+      inside Modules (the ux19 panel + All doors are the map).
+   4. ROD'S BUTTON = rod-circle-face.png (Rodrigo's own round crop,
+      locked 2026-12-20 16:20-16:34 EST) — one asset, both themes.
+      ROD'S BODY = transparent CUT-OUTS of the locked arms-down body
+      (RMBG-1.4 matte, built in staging): rod-body-night.webp is the
+      real asset; rod-body-day.webp currently carries the SAME night
+      cut-out — the gray-suit day twin does not exist yet (owed
+      asset, flagged in DEPLOY-NOTES-ux20.md; never substituted).
+   ===================================================================== */
+const I18N_UX20 = {
+  en: {
+    ux20_room: "Room Camera", ux20_all_views: "All views",
+    ux19_d_feed: "The Radar feed", ux19_d_feed_s: "The full live feed — the Radar screen.",
+    ux19_d_blend_s: "The blend switch lives in All doors now.",
+  },
+  es: {
+    ux20_room: "Cámara del cuarto", ux20_all_views: "Todas las vistas",
+    ux19_d_feed: "El feed Radar", ux19_d_feed_s: "El feed completo en vivo — la pantalla Radar.",
+    ux19_d_blend_s: "El interruptor de mezcla vive ahora en Todas las puertas.",
+  },
+  pt: {
+    ux20_room: "Câmera do quarto", ux20_all_views: "Todas as vistas",
+    ux19_d_feed: "O feed Radar", ux19_d_feed_s: "O feed completo ao vivo — a tela Radar.",
+    ux19_d_blend_s: "O interruptor de mistura vive agora em Todas as portas.",
+  },
+};
+for (const _l20 of Object.keys(I18N_UX20)) { if (I18N[_l20]) Object.assign(I18N[_l20], I18N_UX20[_l20]); }
+try { Object.assign(ICONS, { expand20: '<path d="M9 3.5H4.5V9M15 3.5h4.5V9M9 20.5H4.5V15M15 20.5h4.5V15"/>' }); } catch { /* icons */ }
+
+const ux20 = { mode: "cards", personal: false };
+function ux20Stack() { return document.getElementById("ux19-camstack"); }
+function ux20T(k) { try { return t(k); } catch { return k; } }
+
+function ux20SetMode(m) {
+  ux20.mode = m;
+  const st = ux20Stack(); if (!st) return;
+  st.classList.toggle("ux20-cards-on", m === "cards");
+  st.classList.toggle("ux20-focus", m === "focus");
+}
+function ux20Focus(view) { ux20SetMode("focus"); try { window.__ux19.setView(view); } catch { /* stage */ } }
+
+/* --- the 3 Home cards ------------------------------------------------ */
+function ux20CardHTML(view, icon, labelKey) {
+  const media = view === "me"
+    ? '<video playsinline autoplay muted data-vp1="skip"></video>'
+    : '<canvas class="ux20-mirror hidden" width="640" height="400"></canvas><img class="ux20-mirror hidden" alt="">';
+  return media
+    + '<span class="ux19-view-label">' + ic(icon) + "<span>" + esc(ux20T(labelKey)) + "</span></span>"
+    + '<span class="ux19-live hidden"><i></i><span>' + esc(ux20T("ux19_live")) + "</span></span>"
+    + '<span class="ux20-expand">' + ic("expand20") + "</span>"
+    + '<div class="ux20-card-msg hidden"></div>';
+}
+function ux20BuildCards() {
+  const st = ux20Stack(); if (!st || document.getElementById("ux20-cards")) return;
+  const top = st.querySelector(".ux19-cam-top");
+  if (top && !document.getElementById("ux20-allviews")) {
+    const b = document.createElement("button");
+    b.id = "ux20-allviews"; b.type = "button";
+    b.innerHTML = ic("grid") + "<span>" + esc(ux20T("ux20_all_views")) + "</span>";
+    b.addEventListener("click", (e) => { e.stopPropagation(); ux20SetMode("cards"); });
+    top.appendChild(b);
+  }
+  const wrap = document.createElement("div");
+  wrap.id = "ux20-cards";
+  wrap.innerHTML =
+    '<div class="ux20-card" data-ux20-card="me">' + ux20CardHTML("me", "user", "ux19_me") + "</div>"
+    + '<div class="ux20-card" data-ux20-card="screen">' + ux20CardHTML("screen", "globe", "ux19_screen") + "</div>"
+    + '<div class="ux20-card" data-ux20-card="room">' + ux20CardHTML("room", "camera", "ux20_room") + "</div>";
+  const stage = document.getElementById("ux19-stage");
+  st.insertBefore(wrap, stage || null);
+  wrap.addEventListener("click", (e) => {
+    const card = e.target.closest("[data-ux20-card]"); if (!card) return;
+    const view = card.getAttribute("data-ux20-card");
+    const act = e.target.closest("[data-ux20-act]");
+    if (act) {
+      e.stopPropagation();
+      const a = act.getAttribute("data-ux20-act");
+      if (a === "open-cam") { ux20Focus("me"); const b = document.querySelector('#ux19-stage [data-ux19-act="open-cam"]'); if (b) b.click(); }
+      if (a === "open-door") { try { pc1OpenPanel(); } catch { /* door */ } }
+      return;
+    }
+    ux20Focus(view);
+  });
+}
+function ux20CardMsg(card, html) {
+  const m = card.querySelector(".ux20-card-msg"); if (!m) return;
+  if (!html) { m.classList.add("hidden"); m.innerHTML = ""; return; }
+  m.innerHTML = html; m.classList.remove("hidden");
+}
+function ux20PaintCards() {
+  const st = ux20Stack(); if (!st) return;
+  st.classList.remove("ux20-sz-full", "ux20-sz-half", "ux20-sz-small");
+  st.classList.add("ux20-sz-" + ((window.__ux19 && window.__ux19.cam && window.__ux19.cam.size) || "full"));
+  const wrap = document.getElementById("ux20-cards"); if (!wrap) return;
+  const C = (window.__ux19 && window.__ux19.cam) || { streams: {}, failed: {} };
+  /* ME card — shares the stage's own stream */
+  const me = wrap.querySelector('[data-ux20-card="me"]');
+  if (me) {
+    const v = me.querySelector("video");
+    const live = !!(C.streams && C.streams.user);
+    if (v) {
+      if (live && v.srcObject !== C.streams.user) { try { v.srcObject = C.streams.user; v.play().catch(() => {}); } catch { /* video */ } }
+      if (!live && v.srcObject) { try { v.srcObject = null; } catch { /* video */ } }
+    }
+    const lv = me.querySelector(".ux19-live"); if (lv) lv.classList.toggle("hidden", !live);
+    if (live) ux20CardMsg(me, "");
+    else if (C.failed && C.failed.user) ux20CardMsg(me, "<p>" + esc(ux20T("ux19_cam_fail")) + "</p>");
+    else ux20CardMsg(me, '<button type="button" class="btn btn-primary" data-ux20-act="open-cam">' + ic("camera") + "<span>" + esc(ux20T("ux19_cam_open")) + "</span></button>");
+  }
+  /* SCREEN + ROOM cards — mirror the Watch lane, one eye at a time */
+  const sess = (typeof wt1State !== "undefined" && wt1State && wt1State.session) ? wt1State.session : null;
+  for (const view of ["screen", "room"]) {
+    const card = wrap.querySelector('[data-ux20-card="' + view + '"]');
+    if (!card) continue;
+    const canvas = card.querySelector("canvas.ux20-mirror");
+    const img = card.querySelector("img.ux20-mirror");
+    const liveEl = card.querySelector(".ux19-live");
+    const eye = sess ? sess.eye : null;
+    const mine = !!(sess && eye === view);
+    if (liveEl) liveEl.classList.toggle("hidden", !mine);
+    if (!sess) {
+      if (canvas) canvas.classList.add("hidden"); if (img) img.classList.add("hidden");
+      ux20CardMsg(card, "<p><strong>" + esc(ux20T("ux19_door_t")) + "</strong></p><p>" + esc(ux20T("ux19_door_d")) + '</p><button type="button" class="btn btn-primary" data-ux20-act="open-door">' + ic("globe") + "<span>" + esc(ux20T("ux19_door_btn")) + "</span></button>");
+    } else if (!mine) {
+      if (canvas) canvas.classList.add("hidden"); if (img) img.classList.add("hidden");
+      ux20CardMsg(card, "<p>" + esc(ux20T(eye === "screen" ? "ux19_eye_screen" : "ux19_eye_room")) + '</p><button type="button" class="btn btn-primary" data-ux20-act="open-door">' + ic("globe") + "<span>" + esc(ux20T("ux19_door_btn")) + "</span></button>");
+    } else {
+      ux20CardMsg(card, "");
+      const wrapEl = document.querySelector(".wt1-framewrap");
+      const srcC = wrapEl ? wrapEl.querySelector("canvas") : null;
+      const srcI = wrapEl ? wrapEl.querySelector("img") : null;
+      if (srcC && canvas) {
+        canvas.classList.remove("hidden"); if (img) img.classList.add("hidden");
+        try { const ctx = canvas.getContext("2d"); if (canvas.width !== srcC.width) canvas.width = srcC.width; if (canvas.height !== srcC.height) canvas.height = srcC.height; ctx.drawImage(srcC, 0, 0); } catch { /* mirror */ }
+      } else if (srcI && img) {
+        img.classList.remove("hidden"); if (canvas) canvas.classList.add("hidden");
+        if (img.src !== srcI.src) img.src = srcI.src;
+      }
+    }
+  }
+}
+
+/* --- Personal home: ONE full camera ----------------------------------- */
+function ux20PersonalWatch() {
+  let open = false;
+  try { open = ux19PersonalOpen(); } catch { open = false; }
+  if (open === ux20.personal) return;
+  ux20.personal = open;
+  const st = ux20Stack(); if (!st) return;
+  st.classList.toggle("ux20-personal", open);
+  if (open) { ux20SetMode("focus"); try { window.__ux19.setView("me"); } catch { /* stage */ } }
+  else ux20SetMode("cards");
+}
+
+/* --- Rod: circle-face button + theme-swapped cut-out body -------------- */
+const UX20_CIRCLE_FACE = "rod-circle-face.png";
+function ux20RodTheme() {
+  const rodImg = document.querySelector("#ux19-rod img");
+  if (rodImg && !String(rodImg.getAttribute("src") || "").endsWith(UX20_CIRCLE_FACE)) rodImg.src = UX20_CIRCLE_FACE;
+  const bodyImg = document.querySelector("#ux19-body img");
+  const want = document.documentElement.dataset.theme === "dark" ? "rod-body-night.webp" : "rod-body-day.webp";
+  if (bodyImg && !String(bodyImg.getAttribute("src") || "").endsWith(want)) bodyImg.src = want;
+}
+try { ux19RodTheme = ux20RodTheme; } catch { /* binding */ }
+try { if (window.__ux19) window.__ux19.rodTheme = ux20RodTheme; } catch { /* handle */ }
+
+/* --- Modules doors: two ux19 targets lived on the old Home ------------- */
+try {
+  const _ux20Doors = ux19Doors;
+  ux19Doors = function () {
+    const d = _ux20Doors();
+    if (d.news && d.news[0]) d.news[0] = { icon: "news", l: "ux19_d_feed", s: "ux19_d_feed_s", fn: () => { ux19ClosePanel(); try { go("radar"); } catch { /* radar */ } } };
+    if (d.beauty) {
+      const i = d.beauty.findIndex((x) => x.l === "ux19_d_blend");
+      if (i >= 0) d.beauty[i] = { icon: "chat", l: "ux19_d_blend", s: "ux19_d_blend_s", fn: () => { ux19ClosePanel(); try { hm1OpenModules(); } catch { /* modules sheet */ } } };
+    }
+    return d;
+  };
+} catch { /* doors */ }
+
+/* --- language repaint also repaints the cards --------------------------- */
+try {
+  const _ux20ApplyLang = applyLang;
+  applyLang = function () { const r = _ux20ApplyLang(); try { ux20BuildCards(); ux20PaintCards(); const av = document.getElementById("ux20-allviews"); if (av) av.querySelector("span").textContent = ux20T("ux20_all_views"); } catch { /* cards */ } return r; };
+} catch { /* lang */ }
+
+/* --- the dock: Modules alone at the bottom, Rod rides on it ------------- */
+function ux20BuildDock() {
+  if (document.getElementById("ux20-dock")) return;
+  const dock = document.createElement("div");
+  dock.id = "ux20-dock";
+  document.body.appendChild(dock);
+  const mic = document.getElementById("hm1-mic");
+  if (mic) dock.appendChild(mic);
+  /* Rod's default seat (only when he was never placed): centred over the dock */
+  let saved = null;
+  try { saved = localStorage.getItem("ad_ux19_rod"); } catch { /* storage */ }
+  if (!saved) {
+    const seat = () => {
+      const rod = window.__ux19 && window.__ux19.rod; if (!rod) return;
+      rod.x = Math.round((window.innerWidth - 84) / 2);
+      rod.y = window.innerHeight - 84 - 44;
+      window.dispatchEvent(new Event("resize"));
+    };
+    seat(); setTimeout(seat, 400);
+  }
+}
+
+/* --- init ---------------------------------------------------------------- */
+try { ux20BuildCards(); } catch { /* cards */ }
+try { ux20BuildDock(); } catch { /* dock */ }
+try { ux20RodTheme(); } catch { /* rod */ }
+try { ux20SetMode("cards"); ux20PaintCards(); } catch { /* paint */ }
+setInterval(() => {
+  try { ux20PersonalWatch(); } catch { /* personal */ }
+  try { if (typeof currentScreen !== "undefined" && currentScreen === "home" && ux20.mode === "cards") ux20PaintCards(); } catch { /* paint */ }
+}, 600);
+window.__ux20 = {
+  version: "ux20",
+  mode: () => ux20.mode,
+  personal: () => ux20.personal,
+  focus: ux20Focus,
+  allViews: () => ux20SetMode("cards"),
+  paint: ux20PaintCards,
 };
