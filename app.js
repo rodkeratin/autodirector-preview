@@ -54067,3 +54067,617 @@ rod5Route = function (txt) {
 };
 
 window.__ux9 = { state: ux9State, detect: ux9Detect, macLive: ux9MacLive, handle: ux9Handle, openDoor: ux9OpenDoor };
+
+/* =====================================================================
+   ux10_ — FREE DICTATION LANES (Rodrigo's order from the Crazy
+   Ideas room, 2026-12-20: "do it all"). TEST COPY ONLY. $0.
+
+   The ears stop being a two-lane road (Deepgram streaming, then
+   the Groq record ear) and become a shelf of FREE lanes, in this
+   Auto order:
+
+     Deepgram streaming (cr1_, unchanged — wt4 + signed in only)
+       -> Mac whisper.cpp (NEW: the record take's clip is POSTed
+          to the Watch agent's /transcribe — watch-1.7.4 — and
+          the Mac itself turns it into text; engine absence is a
+          normal fallthrough, never a dead end)
+       -> Web Speech (NEW: SpeechRecognition where it genuinely
+          exists — interims paint live into the input, the final
+          lands through the same onText door as a record take.
+          HONEST LABEL: this lane sends audio to Google; the
+          privacy line says so)
+       -> Groq record ear (ear1_ via ez-ear, unchanged — it
+          already rides the owner's OWN free Groq key from the
+          provider_keys vault; the key card already exists in
+          Settings, so ux10_ adds NO card — it surfaces that
+          card's state on the ear card and names the lane)
+       -> Transformers.js Whisper (NEW, last resort: the library
+          loads from CDN only when this lane is first picked,
+          the model runs IN the phone's browser; a Groq failure
+          in Auto also lands here. Labelled honestly: private,
+          on this phone, Portuguese weaker)
+
+   THE SEAMS (no machinery forked):
+   - Routing lives in ONE wrap of ear1Start — the choke point
+     every non-streaming options-object take passes through
+     (cr1_'s fallback, signed-out takes, non-wt4 takes, vc1_'s
+     record takes). Deepgram stays upstream in cr1_ untouched.
+   - The Mac and on-phone lanes are RECORD takes (the ear1_
+     panel, meter, ux8_ auto-stop and act1a endpointing all
+     keep working): only the transcription call is swapped,
+     in ONE wrap of ear1CallEar. A lane failure there falls
+     through to the next engine that can eat a recorded clip
+     (Mac -> Groq -> on-phone; on-phone -> Groq) and records
+     its reason in ux10State.lastWhy + the hint (ux8_'s reason
+     law). Web Speech cannot eat a clip — it is chosen BEFORE
+     recording, or not at all.
+   - The chip (#cr1-chip) becomes the picker: tap cycles
+     Auto -> Deepgram -> Mac -> Web Speech -> Groq -> On-phone.
+     The chip names the ACTIVE lane during a take and the pick
+     when idle. The pick persists in ad_ux10_pick.
+   Excluded by the owner's order: VoiceInk/FluidVoice code
+   (GPL), Moonshine (no PT), Wispr Flow's API (sunsetted),
+   ElevenLabs free STT (non-commercial). No key value ever
+   appears here — the Groq lane rides the vault through the
+   existing server path, like it always has.
+   ===================================================================== */
+const I18N_UX10 = {
+  en: {
+    ux10_pick_auto: "Ear: Auto — best free lane first",
+    ux10_lane_deepgram: "Ear: Deepgram — live words",
+    ux10_lane_mac: "Ear: your Mac (whisper.cpp)",
+    ux10_lane_web: "Ear: Web Speech (Google)",
+    ux10_lane_groq: "Ear: Groq — your free key",
+    ux10_lane_local: "Ear: on this phone — private",
+    ux10_priv_mac: "Your voice goes to your Mac and becomes text there (whisper.cpp). It never leaves your tailnet.",
+    ux10_priv_web: "Your voice goes to Google to become text (Web Speech). Nothing is kept after that.",
+    ux10_priv_local: "Your voice becomes text on this phone — nothing is sent anywhere. Portuguese is weaker on this ear.",
+    ux10_why_mac_missing: "Reason: the Mac ear isn't installed on the Mac yet — the next ear heard that.",
+    ux10_why_mac_down: "Reason: the Mac ear didn't answer — the next ear heard that.",
+    ux10_why_web: "Reason: Web Speech couldn't run here — the backup ear is listening instead.",
+    ux10_why_local: "Reason: the on-phone ear couldn't run — the Groq ear heard that.",
+    ux10_why_groq_local: "Note: the Groq ear missed that one — the on-phone ear wrote it instead.",
+    ux10_groq_saved: "Groq key saved (…{last4}) — the Groq ear rides your own free key.",
+    ux10_groq_missing: "No Groq key saved yet — the Groq ear needs your own free key (the Groq card in Settings).",
+    ux10_groq_open: "Open the Groq key card",
+  },
+  es: {
+    ux10_pick_auto: "Oído: Auto — el mejor carril gratis primero",
+    ux10_lane_deepgram: "Oído: Deepgram — palabras en vivo",
+    ux10_lane_mac: "Oído: tu Mac (whisper.cpp)",
+    ux10_lane_web: "Oído: Web Speech (Google)",
+    ux10_lane_groq: "Oído: Groq — tu clave gratis",
+    ux10_lane_local: "Oído: en este teléfono — privado",
+    ux10_priv_mac: "Tu voz va a tu Mac y se vuelve texto ahí (whisper.cpp). Nunca sale de tu tailnet.",
+    ux10_priv_web: "Tu voz va a Google para volverse texto (Web Speech). Nada se guarda después.",
+    ux10_priv_local: "Tu voz se vuelve texto en este teléfono — nada se envía a ningún lado. El portugués es más débil en este oído.",
+    ux10_why_mac_missing: "Motivo: el oído de la Mac aún no está instalado en la Mac — el siguiente oído escuchó eso.",
+    ux10_why_mac_down: "Motivo: el oído de la Mac no respondió — el siguiente oído escuchó eso.",
+    ux10_why_web: "Motivo: Web Speech no pudo funcionar aquí — el oído de respaldo está escuchando.",
+    ux10_why_local: "Motivo: el oído del teléfono no pudo funcionar — el oído de Groq escuchó eso.",
+    ux10_why_groq_local: "Nota: el oído de Groq no captó eso — el oído del teléfono lo escribió.",
+    ux10_groq_saved: "Clave de Groq guardada (…{last4}) — el oído de Groq usa tu propia clave gratis.",
+    ux10_groq_missing: "Aún no hay clave de Groq guardada — el oído de Groq necesita tu propia clave gratis (la tarjeta de Groq en Ajustes).",
+    ux10_groq_open: "Abrir la tarjeta de la clave Groq",
+  },
+  pt: {
+    ux10_pick_auto: "Ouvido: Auto — a melhor faixa grátis primeiro",
+    ux10_lane_deepgram: "Ouvido: Deepgram — palavras ao vivo",
+    ux10_lane_mac: "Ouvido: seu Mac (whisper.cpp)",
+    ux10_lane_web: "Ouvido: Web Speech (Google)",
+    ux10_lane_groq: "Ouvido: Groq — sua chave grátis",
+    ux10_lane_local: "Ouvido: neste telefone — privado",
+    ux10_priv_mac: "Sua voz vai para o seu Mac e vira texto lá (whisper.cpp). Nunca sai da sua tailnet.",
+    ux10_priv_web: "Sua voz vai ao Google para virar texto (Web Speech). Nada fica guardado depois.",
+    ux10_priv_local: "Sua voz vira texto neste telefone — nada é enviado para lugar nenhum. O português é mais fraco neste ouvido.",
+    ux10_why_mac_missing: "Motivo: o ouvido do Mac ainda não está instalado no Mac — o próximo ouvido ouviu isso.",
+    ux10_why_mac_down: "Motivo: o ouvido do Mac não respondeu — o próximo ouvido ouviu isso.",
+    ux10_why_web: "Motivo: o Web Speech não funcionou aqui — o ouvido de reserva está ouvindo.",
+    ux10_why_local: "Motivo: o ouvido do telefone não funcionou — o ouvido do Groq ouviu isso.",
+    ux10_why_groq_local: "Nota: o ouvido do Groq perdeu essa — o ouvido do telefone escreveu no lugar.",
+    ux10_groq_saved: "Chave do Groq salva (…{last4}) — o ouvido do Groq usa sua própria chave grátis.",
+    ux10_groq_missing: "Nenhuma chave do Groq salva ainda — o ouvido do Groq precisa da sua própria chave grátis (o cartão do Groq em Ajustes).",
+    ux10_groq_open: "Abrir o cartão da chave Groq",
+  },
+};
+for (const L of Object.keys(I18N_UX10)) { if (I18N[L]) Object.assign(I18N[L], I18N_UX10[L]); }
+
+const UX10_PICK_KEY = "ad_ux10_pick";
+const UX10_LANES = ["auto", "deepgram", "mac", "web", "groq", "local"];
+const UX10_TF_CDN = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2";
+const UX10_TF_MODEL = "onnx-community/whisper-base"; /* base, not small: the load-time pick; multilingual (EN/ES/PT), PT honestly weaker */
+const ux10State = {
+  pick: null,          /* the stored pick, loaded lazily */
+  activeLane: null,    /* the lane serving the live take, or null */
+  takeLane: null,      /* the resolved engine for the in-flight record take: mac | local | groq | auto-groq */
+  lastWhy: null,       /* {lane, why, at} — the last fallthrough, ux8_ reason law */
+  web: null,           /* the live Web Speech take, or null */
+  tfPipe: null,        /* the loaded Transformers.js pipeline */
+  tfLoading: null,     /* the in-flight library+model load promise */
+  macPost: null,       /* tests may stub: async (blob, mime, lang2) -> {text} */
+  tfTranscribe: null,  /* tests may stub: async (blob, lang2) -> {text} */
+};
+function ux10GetPick() {
+  if (ux10State.pick) return ux10State.pick;
+  let p = "auto";
+  try { p = localStorage.getItem(UX10_PICK_KEY) || "auto"; } catch { /* private mode */ }
+  ux10State.pick = UX10_LANES.includes(p) ? p : "auto";
+  return ux10State.pick;
+}
+function ux10SetPick(p) {
+  if (!UX10_LANES.includes(p)) return;
+  ux10State.pick = p;
+  try { localStorage.setItem(UX10_PICK_KEY, p); } catch { /* private mode */ }
+  ux10ChipPaint();
+  ux10PrivPaintLane(p === "auto" ? null : p);
+}
+function ux10CyclePick() {
+  const cur = UX10_LANES.indexOf(ux10GetPick());
+  ux10SetPick(UX10_LANES[(cur + 1) % UX10_LANES.length]);
+}
+
+/* ----- the doors' availability ----- */
+function ux10MacConfigured() {
+  try {
+    const base = (typeof wt1Tailnet === "function") ? wt1Tailnet() : "";
+    const token = (typeof eye1Tok === "function") ? eye1Tok() : "";
+    if (!base || !token) return false;
+    if (typeof ux9MacLive === "function" && !ux9MacLive()) return false;
+    return true;
+  } catch { return false; }
+}
+function ux10SrCtor() { return window.SpeechRecognition || window.webkitSpeechRecognition || null; }
+function ux10SrAvailable() {
+  /* vc1_ owns the session's SR verdict (two dead takes retire
+     it); ux10_ never resurrects a retired lane */
+  if (typeof vc1SrDead === "function") { try { return !vc1SrDead(); } catch { /* fall through */ } }
+  return !!ux10SrCtor();
+}
+function ux10GroqKeySaved() {
+  try { return !!localStorage.getItem("ad_last4_groq"); } catch { return false; }
+}
+
+/* ----- the fallthrough record (ux8_'s reason law, extended):
+   the cause is kept on the state, painted on the chip's data,
+   and appended to the take's hint line once the ear settles -- */
+const UX10_WHY_KEYS = {
+  mac_missing: "ux10_why_mac_missing", mac_down: "ux10_why_mac_down",
+  web: "ux10_why_web", local: "ux10_why_local",
+  groq_local: "ux10_why_groq_local",
+};
+function ux10NoteFall(lane, why) {
+  ux10State.lastWhy = { lane, why, at: Date.now() };
+  const key = UX10_WHY_KEYS[why];
+  if (!key) return;
+  let tgt = null;
+  try { tgt = (typeof ear1State !== "undefined" && ear1State.target) || null; } catch { /* no take */ }
+  const hint = tgt && tgt.hint;
+  if (!hint) return;
+  setTimeout(() => {
+    try {
+      const line = t(key);
+      if (hint.textContent && !hint.textContent.includes(line)) hint.textContent += " " + line;
+    } catch { /* the note is a nicety */ }
+  }, 600);
+}
+
+/* ----- the chip: lane indicator + picker ----- */
+function ux10ChipPaint() {
+  const chip = document.getElementById("cr1-chip");
+  if (!chip) return;
+  const pick = ux10GetPick();
+  const key = ux10State.activeLane ? "ux10_lane_" + ux10State.activeLane
+    : pick === "auto" ? "ux10_pick_auto" : "ux10_lane_" + pick;
+  chip.textContent = t(key);
+  chip.dataset.pick = pick;
+  if (ux10State.activeLane) chip.dataset.lane = ux10State.activeLane;
+  else delete chip.dataset.lane;
+  if (ux10State.lastWhy) chip.dataset.why = ux10State.lastWhy.why;
+}
+function ux10PrivPaintLane(lane) {
+  const p = document.querySelector(".ear1-panel .ear1-priv");
+  if (!p) return;
+  const key = lane === "mac" ? "ux10_priv_mac"
+    : lane === "web" ? "ux10_priv_web"
+    : lane === "local" ? "ux10_priv_local"
+    : lane === "groq" ? "ear1_priv" : "cr1_priv";
+  p.textContent = t(key);
+}
+/* cr1_ still names the lane in its own words first; ux10_
+   re-paints the chip with the picker's truth (a cr1 "backup"
+   is named by the record take's own routing, below) */
+const _ux10Cr1SetLane = cr1SetLane;
+cr1SetLane = function (lane) {
+  _ux10Cr1SetLane(lane);
+  try {
+    if (lane === "stream") ux10State.activeLane = "deepgram";
+    else if (lane === "auto" && !ux10State.takeLane) ux10State.activeLane = null;
+    ux10ChipPaint();
+  } catch { /* the chip stands on its own */ }
+};
+
+/* ----- the Groq key line: the key card ALREADY exists in
+   Settings (PROVIDERS "groq" + the save-key vault; ez-ear
+   reads it server-side). ux10_ creates no second card — it
+   surfaces that card's state here, on the ear card, with the
+   da1_ door to it when the key is missing. ----- */
+function ux10GroqPaint() {
+  const line = document.getElementById("ux10-groq-line");
+  if (!line) return;
+  const saved = ux10GroqKeySaved();
+  let last4 = "";
+  try { last4 = localStorage.getItem("ad_last4_groq") || ""; } catch { /* display only */ }
+  line.innerHTML = "";
+  const span = document.createElement("span");
+  span.textContent = saved ? t("ux10_groq_saved").replace("{last4}", last4) : t("ux10_groq_missing");
+  line.appendChild(span);
+  if (!saved) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn btn-ghost small";
+    btn.textContent = t("ux10_groq_open");
+    btn.addEventListener("click", () => ux10OpenGroqCard());
+    line.appendChild(document.createTextNode(" "));
+    line.appendChild(btn);
+  }
+}
+function ux10OpenGroqCard() {
+  try { go("settings"); } catch { /* the Settings door stands on its own */ }
+  setTimeout(() => {
+    const input = document.querySelector('[data-key-input="groq"]');
+    const row = input ? input.closest(".key-row") : null;
+    if (row) { row.scrollIntoView({ behavior: "smooth", block: "center" }); row.style.outline = "2px solid var(--cyan)"; setTimeout(() => { row.style.outline = ""; }, 2600); }
+    if (input) { try { input.focus({ preventScroll: true }); } catch { /* focus is a bonus */ } }
+  }, 350);
+}
+/* the picker mounts with the command card (house wrap pattern;
+   cr1_'s own wrap inside mounts the chip first) */
+const _ux10MountCmd = wt4MountCmd;
+wt4MountCmd = function () {
+  _ux10MountCmd();
+  try {
+    const chip = document.getElementById("cr1-chip");
+    const card = document.getElementById("wt4-cmd");
+    if (chip && !chip.dataset.ux10wired) {
+      chip.dataset.ux10wired = "1";
+      chip.style.cursor = "pointer";
+      chip.addEventListener("click", () => ux10CyclePick());
+    }
+    if (card && chip && !card.querySelector("#ux10-groq-line")) {
+      const line = document.createElement("p");
+      line.className = "hint ux10-groq-line";
+      line.id = "ux10-groq-line";
+      chip.parentNode.insertBefore(line, chip.nextSibling);
+    }
+    ux10ChipPaint();
+    ux10GroqPaint();
+  } catch { /* the bar stands on its own */ }
+};
+window.wt4MountCmd = wt4MountCmd;
+
+/* ----- lane: Mac whisper.cpp — the recorded clip rides to
+   the Watch agent's /transcribe (watch-1.7.4) on the session
+   token, exactly like a frame ask; the Mac answers {text}.
+   Engine absence arrives as code "not_installed" and is a
+   fallthrough, never a verdict. ----- */
+async function ux10MacTranscribe(audioB64, mime) {
+  const bytes = Uint8Array.from(atob(String(audioB64 || "")), c => c.charCodeAt(0));
+  const blob = new Blob([bytes], { type: mime || "audio/webm" });
+  if (typeof ux10State.macPost === "function") return ux10State.macPost(blob, mime, ear1Lang2());
+  const base = (typeof wt1Tailnet === "function") ? wt1Tailnet() : "";
+  const token = (typeof eye1Tok === "function") ? eye1Tok() : "";
+  if (!base || !token) { const e = new Error("the Mac door isn't configured"); e.code = "mac_down"; throw e; }
+  const res = await fetch(`${base}/transcribe?token=${encodeURIComponent(token)}&lang=${ear1Lang2()}`, {
+    method: "POST",
+    headers: { "Content-Type": mime || "audio/webm" },
+    body: blob,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const e = new Error(data.error || ("HTTP " + res.status));
+    e.code = data.code || (res.status === 501 ? "not_installed" : "http_" + res.status);
+    e.status = res.status;
+    throw e;
+  }
+  return { text: String(data.text || "") };
+}
+
+/* ----- lane: Transformers.js Whisper, in this browser. The
+   library is imported ONLY when this lane first runs — never
+   in the startup path — and the model is whisper-base
+   (multilingual; the load-time pick over small). Any failure
+   throws and the caller falls through. ----- */
+async function ux10LoadTf() {
+  if (ux10State.tfPipe) return ux10State.tfPipe;
+  if (!ux10State.tfLoading) {
+    const load = (async () => {
+      const mod = await import(UX10_TF_CDN);
+      if (mod.env) mod.env.allowLocalModels = false;
+      const pipe = await mod.pipeline("automatic-speech-recognition", UX10_TF_MODEL, { dtype: "q8" });
+      ux10State.tfPipe = pipe;
+      return pipe;
+    })();
+    load.catch(() => { if (ux10State.tfLoading === load) ux10State.tfLoading = null; });
+    ux10State.tfLoading = load;
+  }
+  return ux10State.tfLoading;
+}
+async function ux10Decode16k(blob) {
+  const buf = await blob.arrayBuffer();
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) { const e = new Error("no audio context in this browser"); e.code = "local_failed"; throw e; }
+  const ac = new AC();
+  let decoded;
+  try { decoded = await ac.decodeAudioData(buf); }
+  finally { try { ac.close(); } catch { /* already closed */ } }
+  if (decoded.sampleRate === 16000 && decoded.numberOfChannels === 1) return decoded.getChannelData(0);
+  const off = new OfflineAudioContext(1, Math.max(1, Math.ceil(decoded.duration * 16000)), 16000);
+  const src = off.createBufferSource();
+  src.buffer = decoded;
+  src.connect(off.destination);
+  src.start();
+  const rendered = await off.startRendering();
+  return rendered.getChannelData(0);
+}
+async function ux10LocalTranscribe(audioB64, mime) {
+  const bytes = Uint8Array.from(atob(String(audioB64 || "")), c => c.charCodeAt(0));
+  const blob = new Blob([bytes], { type: mime || "audio/webm" });
+  if (typeof ux10State.tfTranscribe === "function") return ux10State.tfTranscribe(blob, ear1Lang2());
+  try {
+    const pipe = await ux10LoadTf();
+    const audio = await ux10Decode16k(blob);
+    const langName = { en: "english", es: "spanish", pt: "portuguese" }[ear1Lang2()] || "english";
+    const out = await pipe(audio, { language: langName, task: "transcribe" });
+    return { text: String((out && out.text) || "") };
+  } catch (e) {
+    if (e && !e.code) { try { e.code = "local_failed"; } catch { /* frozen error */ } }
+    throw e;
+  }
+}
+
+/* ----- the transcription swap: ONE wrap of ear1CallEar. The
+   record take already happened (panel, meter, auto-stop all
+   ear1_'s); only the engine that eats the clip changes, and a
+   failure falls through to the next engine that can eat one:
+     mac -> Groq -> on-phone (on-phone only in Auto)
+     on-phone -> Groq
+     Groq (Auto's step) -> on-phone, Groq's own error kept if
+     the on-phone ear also fails ----- */
+async function ux10GroqThenLocal(audioB64, mime, allowLocal) {
+  let gerr = null;
+  try { return await _ux10CallEar(audioB64, mime); }
+  catch (e) { gerr = e; }
+  if (!allowLocal) throw gerr;
+  const out = await ux10LocalTranscribe(audioB64, mime);
+  ux10State.activeLane = "local";
+  ux10ChipPaint();
+  return out;
+}
+const _ux10CallEar = ear1CallEar;
+ear1CallEar = async function (audioB64, mime) {
+  const lane = ux10State.takeLane;
+  if (lane === "mac") {
+    try { return await ux10MacTranscribe(audioB64, mime); }
+    catch (e) {
+      ux10NoteFall("mac", (e && e.code === "not_installed") ? "mac_missing" : "mac_down");
+      return ux10GroqThenLocal(audioB64, mime, ux10GetPick() === "auto");
+    }
+  }
+  if (lane === "local") {
+    try { return await ux10LocalTranscribe(audioB64, mime); }
+    catch (e) {
+      ux10NoteFall("local", "local");
+      return _ux10CallEar(audioB64, mime);
+    }
+  }
+  if (lane === "auto-groq") {
+    let gerr = null;
+    try { return await _ux10CallEar(audioB64, mime); }
+    catch (e) { gerr = e; }
+    try {
+      const out = await ux10LocalTranscribe(audioB64, mime);
+      ux10NoteFall("groq", "groq_local");
+      ux10State.activeLane = "local";
+      ux10ChipPaint();
+      return out;
+    } catch { throw gerr; }
+  }
+  return _ux10CallEar(audioB64, mime);
+};
+window.ear1CallEar = ear1CallEar;
+
+/* ----- lane: Web Speech — live recognition, chosen BEFORE
+   recording (it cannot eat a clip). Interims paint into the
+   input; the final lands through the take's own onText door,
+   exactly the way ear1OnStopped delivers. The restart law is
+   the owner's: onend with no final yet restarts while the
+   take is active; a final, a stop, or the ear's own cap ends
+   it cleanly. An engine error (not a permission, not silence)
+   hands the take to the record ear — the user speaks again
+   into the backup, with the reason standing in the hint. --- */
+function ux10WebTake(opts) {
+  const Ctor = ux10SrCtor();
+  if (!Ctor) return false;
+  if (ux10State.web) return true; /* a take is live; the stop tap is the ezListen guard's business */
+  const target = {
+    input: opts.input || null,
+    hint: opts.hint || null,
+    onText: typeof opts.onText === "function" ? opts.onText : null,
+  };
+  const tk = { done: false, final: "", restarts: 0, startedAt: performance.now(), rec: null, noSpeech: false, target };
+  ux10State.web = tk;
+  ux10State.activeLane = "web";
+  ux10ChipPaint();
+  ux10PrivPaintLane("web");
+  if (target.hint) target.hint.textContent = t("ear1_listening");
+  const paint = (v) => {
+    if (!target.input) return;
+    target.input.value = v;
+    try { target.input.dispatchEvent(new Event("input", { bubbles: true })); } catch { /* sync covers it */ }
+  };
+  const start = () => {
+    if (tk.done) return;
+    let rec = null;
+    try { rec = new Ctor(); } catch { ux10WebFail(tk, opts); return; }
+    tk.rec = rec;
+    try { rec.lang = (typeof ezEarLang === "function") ? ezEarLang() : "en-US"; } catch { /* default lang */ }
+    rec.interimResults = true;
+    rec.continuous = false;
+    rec.onresult = (e) => {
+      let interim = "", fin = "";
+      for (let i = 0; i < e.results.length; i++) {
+        const r = e.results[i];
+        const tr = (r[0] && r[0].transcript) || "";
+        if (r.isFinal) fin += tr; else interim += tr;
+      }
+      if (fin) { tk.final = (tk.final ? tk.final + " " : "") + fin.trim(); paint(tk.final); }
+      else if (interim) paint((tk.final ? tk.final + " " : "") + interim);
+    };
+    rec.onerror = (e) => {
+      const err = (e && e.error) || "";
+      if (err === "not-allowed" || err === "service-not-allowed") {
+        tk.done = true;
+        ux10WebClose(tk);
+        if (target.hint) target.hint.textContent = t("ear1_denied");
+      } else if (err === "no-speech" || err === "aborted") {
+        tk.noSpeech = true; /* onend decides */
+      } else {
+        ux10WebFail(tk, opts);
+      }
+    };
+    rec.onend = () => {
+      if (tk.done) return;
+      if (tk.final) { ux10WebDeliver(tk); return; }
+      if (tk.noSpeech || performance.now() - tk.startedAt >= EAR1_MAX_MS) {
+        tk.done = true;
+        ux10WebClose(tk);
+        if (target.hint) target.hint.textContent = t("ear1_nowords");
+        return;
+      }
+      tk.restarts++;
+      start();
+    };
+    try { rec.start(); } catch { ux10WebFail(tk, opts); }
+  };
+  start();
+  return true;
+}
+function ux10WebClose(tk) {
+  if (ux10State.web === tk) ux10State.web = null;
+  if (ux10State.activeLane === "web") ux10State.activeLane = null;
+  ux10ChipPaint();
+}
+function ux10WebDeliver(tk) {
+  tk.done = true;
+  const target = tk.target;
+  const text = (tk.final || "").trim();
+  try { if (tk.rec) tk.rec.stop(); } catch { /* already ended */ }
+  ux10WebClose(tk);
+  if (!text) { if (target.hint) target.hint.textContent = t("ear1_nowords"); return; }
+  if (target.input) {
+    target.input.value = text;
+    try { target.input.dispatchEvent(new Event("input", { bubbles: true })); } catch { /* sync covers it */ }
+  }
+  if (target.hint) target.hint.textContent = t("ear1_heard") + " " + text;
+  if (target.onText) { try { target.onText(text); } catch { /* the words are painted either way */ } }
+}
+function ux10WebFail(tk, opts) {
+  if (tk.done) return;
+  tk.done = true;
+  try { if (tk.rec) tk.rec.stop(); } catch { /* already ended */ }
+  const target = tk.target;
+  ux10WebClose(tk);
+  ux10NoteFall("web", "web");
+  if (target.hint) target.hint.textContent = t("ux10_why_web");
+  ux10RecordTake(opts, ux10GetPick() === "auto" ? "auto-groq" : "groq");
+}
+function ux10WebStop(deliver) {
+  const tk = ux10State.web;
+  if (!tk) return;
+  if (deliver && tk.final) { ux10WebDeliver(tk); return; }
+  tk.done = true;
+  try { if (tk.rec) tk.rec.stop(); } catch { /* already ended */ }
+  ux10WebClose(tk);
+  if (deliver && tk.target && tk.target.hint) tk.target.hint.textContent = t("ear1_nowords");
+}
+/* a fresh take request while a Web take is live is its stop
+   tap (the record ear's takes behave the same way through
+   ear1State.mode; the Web lane keeps its own books) */
+const _ux10Listen = ezListen;
+ezListen = function (opts) {
+  if (ux10State.web && opts && typeof opts === "object") { ux10WebStop(true); return; }
+  return _ux10Listen(opts);
+};
+window.ezListen = ezListen;
+/* closing the Watch cancels a live Web take, unsent (the
+   ear1Cancel law, mirrored for this lane) */
+const _ux10CloseWatch = wt1CloseWatch;
+wt1CloseWatch = function () {
+  try { if (ux10State.web) ux10WebStop(false); } catch { /* the close stands on its own */ }
+  _ux10CloseWatch();
+};
+window.wt1CloseWatch = wt1CloseWatch;
+
+/* ----- the router: ONE wrap of ear1Start, the choke point
+   every non-streaming options take passes through. Deepgram
+   already had its turn upstream (cr1_); what reaches here is
+   routed by the pick, in the Auto order Mac -> Web -> Groq
+   (the on-phone engine rides the record takes' fallthrough,
+   above). A busy ear delegates untouched — the original
+   no-ops, exactly as before. ----- */
+function ux10RecordTake(opts, lane) {
+  ux10State.takeLane = lane;
+  ux10State.activeLane = lane === "auto-groq" ? "groq" : lane;
+  ux10ChipPaint();
+  ux10PrivPaintLane(ux10State.activeLane);
+  _ux10Ear1Start(opts);
+}
+function ux10RouteTake(opts) {
+  if (!opts || typeof opts !== "object") { _ux10Ear1Start(opts); return; }
+  if (typeof ear1State !== "undefined" && ear1State.mode !== "idle") { _ux10Ear1Start(opts); return; }
+  const pick = ux10GetPick();
+  if (pick === "web") {
+    if (ux10SrAvailable() && ux10WebTake(opts)) return;
+    ux10NoteFall("web", "web");
+    if (opts.hint) opts.hint.textContent = t("ux10_why_web");
+    ux10RecordTake(opts, "groq");
+    return;
+  }
+  if (pick === "mac") {
+    if (ux10MacConfigured()) { ux10RecordTake(opts, "mac"); return; }
+    ux10NoteFall("mac", "mac_down");
+    ux10RecordTake(opts, "groq");
+    return;
+  }
+  if (pick === "local") { ux10RecordTake(opts, "local"); return; }
+  if (pick === "groq" || pick === "deepgram") { ux10RecordTake(opts, "groq"); return; }
+  /* auto: Deepgram had its turn upstream; Mac, then Web, then Groq */
+  if (ux10MacConfigured()) { ux10RecordTake(opts, "mac"); return; }
+  if (ux10SrAvailable() && ux10WebTake(opts)) return;
+  if (ux10SrAvailable()) ux10NoteFall("web", "web"); /* the ctor existed but the take wouldn't start */
+  ux10RecordTake(opts, "auto-groq");
+}
+const _ux10Ear1Start = ear1Start;
+ear1Start = function (opts) { ux10RouteTake(opts); };
+window.ear1Start = ear1Start;
+/* every take's end passes ear1Finish (record takes, streaming
+   takes, cancels): the picker's active-lane truth resets there */
+const _ux10Ear1Finish = ear1Finish;
+ear1Finish = function () {
+  _ux10Ear1Finish();
+  try {
+    if (!ux10State.web) { ux10State.activeLane = null; ux10State.takeLane = null; }
+    ux10ChipPaint();
+  } catch { /* the finish stands on its own */ }
+};
+window.ear1Finish = ear1Finish;
+
+window.__ux10 = {
+  state: ux10State,
+  getPick: ux10GetPick, setPick: ux10SetPick, cyclePick: ux10CyclePick,
+  macConfigured: ux10MacConfigured, srAvailable: ux10SrAvailable,
+  macTranscribe: ux10MacTranscribe, localTranscribe: ux10LocalTranscribe,
+  loadTf: ux10LoadTf, webTake: ux10WebTake, webStop: ux10WebStop,
+  groqKeySaved: ux10GroqKeySaved, openGroqCard: ux10OpenGroqCard,
+  groqPaint: ux10GroqPaint, chipPaint: ux10ChipPaint,
+};
