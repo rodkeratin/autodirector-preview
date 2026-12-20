@@ -53820,3 +53820,250 @@ setInterval(() => {
   } catch { /* the watcher never breaks the ear */ }
 }, 100);
 window.__ux8 = { state: ux8State, repairVoicePlan: ux8RepairVoicePlan, appForUrl: ux8AppForUrl, appForHost: ux8AppForHost };
+
+/* =====================================================================
+   ux9_ — ONE VOICE, EVERY DOOR ROUTES (the talk surface learns
+   the Mac). Rodrigo's live test, 2026-12-20 ~01:00 EST: he
+   tapped Rod and said "Open WhatsApp". The words rode the talk
+   lane to the ez-talk brain, which answered honestly that it
+   has no hands or eyes inside the Mac. The hands exist — they
+   live behind the Watch door — and he should never have to
+   pick the right door: one voice, the system routes. ux9_ puts
+   a gate in front of BOTH talk funnels that can reach the
+   brain (the orb's ezAnswer and Big Rod's rod5Route):
+
+   1. DETECT — an utterance that is unambiguously a Mac action:
+      "open <app>" / "abre <app>" / "abrir <app>" / "abra <app>"
+      (EN/ES/PT, accent-folded) whose app resolves through ux8_'s
+      OWN dictionary (UX8_APP_BY_LABEL — reused, never forked),
+      including the URL costume ("open https://WhatsApp.") via
+      ux8AppForUrl / ux8AppForHost, and the explicit-Mac forms:
+      "open WhatsApp on my Mac" / "abre WhatsApp en mi Mac" —
+      the Mac phrase is stripped before matching (today that
+      sentence classifies "unknown", the app named "WhatsApp on
+      my Mac", and dead-ends). Only apps the Mac path can
+      actually open (WT1_SAFE_APPS) route; a dictionary app
+      outside the safe list keeps today's answers, untouched.
+   2. ROUTE — when a Watch/Mac session is live (wt1S.active) or
+      was active recently (frames answered within
+      UX9_RECENT_MS — wt1S is the session state the app already
+      tracks, read through its own wt1State() getter), the
+      canonical "open <App>" enters the SAME act1OnText the
+      command bar uses: it fires under the ux6_ zero-
+      confirmation law, and the ux6_ after-report speaks what
+      ran — here, on the talk surface, through ezSpeak.
+   3. HAND OFF — with no live session the brain never sees the
+      words. Rod says ONE line (the Mac door is closed) and ONE
+      chip renders in Rod's card: tapping it opens Watch
+      (wt1OpenWatch) with the command pre-loaded in #wt4-input —
+      filled the moment the command bar mounts (a wt4MountCmd
+      wrap, plus a short retry loop) — ready for the mic/fire
+      once the session connects. Never a dead-end refusal.
+   Everything else — normal questions, chat, ambiguous lines —
+   flows to the brain exactly as before: the gate returns false
+   and the original funnel proceeds untouched.
+   ===================================================================== */
+const I18N_UX9 = {
+  en: {
+    ux9_mac_closed: "The Mac door is closed right now. Tap below and I'll open Watch with that ready.",
+    ux9_chip: "Open Watch — “{cmd}” ready",
+  },
+  es: {
+    ux9_mac_closed: "La puerta de la Mac está cerrada ahora. Toca abajo y abro Watch con eso listo.",
+    ux9_chip: "Abrir Watch — «{cmd}» listo",
+  },
+  pt: {
+    ux9_mac_closed: "A porta do Mac está fechada agora. Toque abaixo e eu abro o Watch com isso pronto.",
+    ux9_chip: "Abrir Watch — “{cmd}” pronto",
+  },
+};
+for (const L of Object.keys(I18N_UX9)) { if (I18N[L]) Object.assign(I18N[L], I18N_UX9[L]); }
+
+const UX9_RECENT_MS = 5 * 60 * 1000; /* a session that answered frames this recently still counts as the Mac door being warm */
+const ux9State = { lastRoute: null, lastOffer: null, pendingCmd: "", el: null, btn: null, btnAt: 0 };
+
+/* the explicit-Mac phrases, folded like the text they are
+   stripped from (ux8Fold output: lower-case, accents off) */
+const UX9_MAC_PHRASES = [
+  "on my mac", "on the mac", "on my computer", "on the computer", "on this mac", "on this computer",
+  "en mi mac", "en la mac", "en mi computadora", "en la computadora", "en mi ordenador", "en el ordenador",
+  "no meu mac", "no meu computador", "na minha mac", "no computador", "em meu computador", "em meu mac",
+];
+function ux9StripMacPhrase(s) {
+  let out = s, hit = false;
+  for (const p of UX9_MAC_PHRASES) {
+    if (out === p) return { text: "", hit: true };
+    if (out.startsWith(p + " ") || out.startsWith(p + ",")) { out = out.slice(p.length).replace(/^[\s,]+/, ""); hit = true; }
+    if (out.endsWith(" " + p)) { out = out.slice(0, out.length - p.length).trim(); hit = true; }
+    const mid = " " + p + " ";
+    const i = out.indexOf(mid);
+    if (i > 0) { out = (out.slice(0, i) + " " + out.slice(i + mid.length)).replace(/\s+/g, " ").trim(); hit = true; }
+  }
+  return { text: out, hit };
+}
+
+/* the detector: an unambiguous Mac app-open, or null. Reuses
+   ux8_'s dictionary + URL/host resolvers verbatim; the safe
+   list itself decides what may route (an app the Mac path
+   cannot open keeps today's behavior, by design). */
+function ux9Detect(text) {
+  try {
+    let s = ux8Fold(text).replace(/[.!?¡¿…,]+$/g, "").replace(/\s+/g, " ").trim();
+    if (!s) return null;
+    const stripped = ux9StripMacPhrase(s);
+    s = stripped.text.replace(/,+$/g, "").trim();
+    const m = s.match(/^(open|abrir|abre|abra)\s+(.+)$/);
+    if (!m) return null;
+    const rest = m[2].trim().replace(/[.!?,…]+$/g, "").replace(/^(the|la|el|o|a|mi|my|meu|minha|um|una|un)\s+/, "");
+    let app = null;
+    if (/^(https?:\/\/|www\.)/.test(rest) || /^[\w-]+(\.[\w-]+)+/.test(rest)) {
+      app = ux8AppForUrl(rest) || ux8AppForHost(rest.replace(/^https?:\/\//, "").split("/")[0]);
+    }
+    if (!app) app = UX8_APP_BY_LABEL.get(rest) || null;
+    if (!app) {
+      const words = rest.split(" ");
+      for (let n = Math.min(3, words.length - 1); n >= 1 && !app; n--) {
+        app = UX8_APP_BY_LABEL.get(words.slice(0, n).join(" ")) || null;
+      }
+    }
+    if (!app) return null;
+    if (typeof WT1_SAFE_APPS !== "undefined" && !WT1_SAFE_APPS.includes(app)) return null;
+    return { app, canon: "open " + app, macPhrase: stripped.hit };
+  } catch { return null; }
+}
+
+/* the session truth the app already tracks: wt1S (through its
+   own getter). Live = the session is active; warm = it answered
+   frames within UX9_RECENT_MS, even if the overlay has closed. */
+function ux9MacLive() {
+  try {
+    const s = (typeof wt1State === "function") ? wt1State() : null;
+    if (!s) return false;
+    if (s.active) return true;
+    return !!(s.lastOkAt && (Date.now() - s.lastOkAt) <= UX9_RECENT_MS);
+  } catch { return false; }
+}
+
+/* ----- the hand-off chip: ONE card, Rod's own card look ----- */
+function ux9Chip() {
+  if (ux9State.el) return ux9State.el;
+  const card = document.createElement("div");
+  card.id = "ux9-chip";
+  card.className = "rod5-card ux9-card hidden";
+  card.innerHTML = `<p id="ux9-chip-text"></p><button type="button" id="ux9-chip-btn"></button>`;
+  const big = document.getElementById("rod1-big");
+  const x = document.getElementById("rod1-big-x");
+  if (big) { if (x) big.insertBefore(card, x); else big.appendChild(card); }
+  else document.body.appendChild(card);
+  const btn = card.querySelector("#ux9-chip-btn");
+  /* the rod4_ law for buttons inside #rod1-big: wire the tap on
+     capture-phase pointerdown (the figure's drag machinery can
+     retarget a plain click), the click stays as a backstop, and
+     a timestamp dedupes the pair */
+  const go = () => {
+    if (performance.now() - ux9State.btnAt < 900) return;
+    ux9State.btnAt = performance.now();
+    ux9OpenDoor();
+  };
+  btn.addEventListener("pointerdown", (e) => { e.stopPropagation(); go(); }, true);
+  btn.addEventListener("click", (e) => { e.stopPropagation(); go(); });
+  ux9State.el = card;
+  ux9State.btn = btn;
+  return card;
+}
+function ux9ShowChip(det) {
+  const card = ux9Chip();
+  const p = card.querySelector("#ux9-chip-text");
+  if (p) p.textContent = t("ux9_mac_closed");
+  if (ux9State.btn) ux9State.btn.textContent = t("ux9_chip").replace("{cmd}", det.canon);
+  card.classList.remove("hidden");
+}
+function ux9HideChip() { if (ux9State.el) ux9State.el.classList.add("hidden"); }
+
+/* fill the command bar with the pending command — now if the
+   bar is mounted, or the moment it mounts (the wt4MountCmd
+   wrap below re-calls this). Fills only an EMPTY bar, exactly
+   once: the pending command clears on a successful fill. */
+function ux9Preload(cmd) {
+  let tries = 0;
+  const iv = setInterval(() => {
+    tries++;
+    let done = false;
+    try {
+      const inp = document.getElementById("wt4-input");
+      if (inp) {
+        if (!inp.value) {
+          inp.value = cmd;
+          try { inp.dispatchEvent(new Event("input", { bubbles: true })); } catch { /* wt4State sync is a nicety */ }
+        }
+        try { wt4RenderPlan(); } catch { /* the plan paints when the bar settles */ }
+        done = true;
+      }
+    } catch { /* the retry window is the backstop */ }
+    if (done) { if (ux9State.pendingCmd === cmd) ux9State.pendingCmd = ""; clearInterval(iv); }
+    else if (tries >= 20) clearInterval(iv);
+  }, 150);
+}
+function ux9OpenDoor() {
+  const cmd = ux9State.pendingCmd;
+  ux9HideChip();
+  try { wt1OpenWatch(); } catch { /* the Watch door stands on its own */ }
+  if (cmd) ux9Preload(cmd);
+}
+const _ux9MountCmd = wt4MountCmd;
+wt4MountCmd = function () {
+  _ux9MountCmd();
+  try { if (ux9State.pendingCmd) ux9Preload(ux9State.pendingCmd); } catch { /* the bar stands on its own */ }
+};
+window.wt4MountCmd = wt4MountCmd;
+
+/* ----- the offer: one spoken line + the chip ----- */
+function ux9OfferDoor(det, surface) {
+  ux9State.pendingCmd = det.canon;
+  ux9State.lastOffer = { text: det.canon, app: det.app, surface: surface || "", at: Date.now() };
+  try { act1Audit("ux9-door", 1, det.canon, det.app); } catch { /* the audit is a nicety */ }
+  const line = t("ux9_mac_closed");
+  try {
+    if (surface === "rod5" && typeof rod5Speak === "function") rod5Speak(line);
+    else ezSpeak(line);
+  } catch { /* the chip still offers the door */ }
+  try { ux9ShowChip(det); } catch { /* the spoken line already offered the door */ }
+}
+
+/* ----- the gate: both talk funnels ask here first ----- */
+function ux9Handle(text, surface, opts) {
+  const det = ux9Detect(text);
+  if (!det) return false;
+  if (ux9MacLive()) {
+    ux9HideChip();
+    ux9State.lastRoute = { text: det.canon, app: det.app, surface: surface || "", at: Date.now() };
+    try { act1Audit("ux9-route", 1, det.canon, det.app); } catch { /* the audit is a nicety */ }
+    try { act1OnText(det.canon, opts || { input: null, hint: null }, null); }
+    catch { /* a Mac action never falls through to the brain — the words were handled */ }
+    return true;
+  }
+  ux9OfferDoor(det, surface);
+  return true;
+}
+
+/* the orb funnel (ezHeard → ezAnswer): the gate is the
+   OUTERMOST wrap — a Mac action never reaches the canned lanes
+   or the talk lane behind them */
+const _ux9EzAnswer = ezAnswer;
+ezAnswer = function (text) {
+  if (ux9Handle(text, "orb", { input: null, hint: null })) return;
+  return _ux9EzAnswer(text);
+};
+window.ezAnswer = ezAnswer;
+
+/* the Big Rod funnel: rod5Route's own life/greeting/clock words
+   never match the Mac-action pattern, so the gate can stand in
+   front without stealing a single one of them; everything the
+   gate declines runs rod5Route exactly as before */
+const _ux9Rod5Route = rod5Route;
+rod5Route = function (txt) {
+  if (ux9Handle(txt, "rod5", (typeof rod5Opts !== "undefined" && rod5Opts) || { input: null, hint: null })) return;
+  return _ux9Rod5Route(txt);
+};
+
+window.__ux9 = { state: ux9State, detect: ux9Detect, macLive: ux9MacLive, handle: ux9Handle, openDoor: ux9OpenDoor };
