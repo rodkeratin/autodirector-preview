@@ -11418,7 +11418,8 @@ en: {
   brain_on: "Full brain AWAKE — signed in as {email}. Talk to Rod in the draft board's change bar.",
   brain_hint: "Sign in to wake my full brain — Settings → Rod's full brain. Until then I answer with my local ears.",
   brain_thinking: "Rod is thinking…",
-  brain_err: "My brain didn't answer ({e}). Nothing was changed.",
+  brain_err: "My brain is blinking — give me a few seconds and say it again.",
+  ux26_brain_local: "My cloud brain is blinking — answering with what I know on this device:",
   brain_session_over: "Session expired — signed out. That change used my local ears instead.",
   brain_signing: "Signing in…", brain_bad: "Sign-in failed: {e}",
   brain_cost: "brain ${c}",
@@ -11431,7 +11432,8 @@ es: {
   brain_on: "Cerebro completo DESPIERTO — sesión de {email}. Habla con Rod en la barra de cambios del tablero.",
   brain_hint: "Inicia sesión para despertar mi cerebro completo — Ajustes → El cerebro completo de Rod. Hasta entonces respondo con mis oídos locales.",
   brain_thinking: "Rod está pensando…",
-  brain_err: "Mi cerebro no respondió ({e}). No se cambió nada.",
+  brain_err: "Mi cerebro está parpadeando — dame unos segundos y dilo otra vez.",
+  ux26_brain_local: "Mi cerebro en la nube está parpadeando — respondo con lo que sé en este equipo:",
   brain_session_over: "Sesión vencida — cerrada. Ese cambio usó mis oídos locales.",
   brain_signing: "Iniciando sesión…", brain_bad: "Inicio fallido: {e}",
   brain_cost: "cerebro ${c}",
@@ -11444,7 +11446,8 @@ pt: {
   brain_on: "Cérebro completo ACORDADO — você entrou como {email}. Fale com o Rod na barra de mudanças do quadro.",
   brain_hint: "Entre para acordar meu cérebro completo — Ajustes → O cérebro completo do Rod. Até lá eu respondo com meus ouvidos locais.",
   brain_thinking: "Rod está pensando…",
-  brain_err: "Meu cérebro não respondeu ({e}). Nada foi mudado.",
+  brain_err: "Meu cérebro está piscando — me dá uns segundos e fala de novo.",
+  ux26_brain_local: "Meu cérebro na nuvem está piscando — respondo com o que sei neste aparelho:",
   brain_session_over: "Sessão expirada — você saiu. Essa mudança usou meus ouvidos locais.",
   brain_signing: "Entrando…", brain_bad: "Falha ao entrar: {e}",
   brain_cost: "cérebro ${c}",
@@ -11583,16 +11586,30 @@ async function boardSendBrain(root, text) {
   while (brainHistory.length > 12) brainHistory.shift();
   const s = sbSession();
   try {
-    const res = await fetch(`${SB_URL}/functions/v1/ez-chat`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "apikey": SB_ANON,
-        "Authorization": `Bearer ${s.access_token}`,
-      },
-      body: JSON.stringify({ messages: brainHistory, projectContext: brainProjectContext(), lang: LANG }),
-    });
-    const data = await res.json().catch(() => ({}));
+    /* ux26_ (J3): ONE automatic retry on an upstream hiccup (network
+       error or 5xx) before anything reaches the screen — a provider's
+       bad second is retried, never displayed. */
+    let res = null, data = {};
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        res = await fetch(`${SB_URL}/functions/v1/ez-chat`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SB_ANON,
+            "Authorization": `Bearer ${s.access_token}`,
+          },
+          body: JSON.stringify({ messages: brainHistory, projectContext: brainProjectContext(), lang: LANG }),
+        });
+      } catch (netErr) {
+        if (attempt === 0) continue;
+        throw new Error("brain_down");
+      }
+      data = await res.json().catch(() => ({}));
+      if (res.ok) break;
+      if (res.status >= 500 && attempt === 0) continue;
+      break;
+    }
     if (!res.ok) {
       if (res.status === 401 || res.status === 403 || /session|token/i.test(String(data.error || ""))) {
         /* Session died mid-flight: sign out honestly and let the local
@@ -11611,7 +11628,7 @@ async function boardSendBrain(root, text) {
         }
         return;
       }
-      throw new Error(data.error || ("HTTP " + res.status));
+      throw new Error("brain_down");   /* ux26_ (J3): sanitized — a raw HTTP code never reaches the screen */
     }
     const reply = String(data.reply || "");
     brainHistory.push({ role: "assistant", content: reply });
@@ -11625,7 +11642,19 @@ async function boardSendBrain(root, text) {
     }
   } catch (e) {
     brainHistory.pop();
-    if (replyHere) replyHere.textContent = "Rod: " + t("brain_err").replace("{e}", String((e && e.message) || e));
+    /* ux26_ (J3): lane failover — the LOCAL board brain takes the
+       words before Rod gives up (the same honest local lane the
+       session-death path uses); if it cannot answer either, the
+       plain blinking line stands. No error text, no codes. */
+    let local = null;
+    try { local = boardApplyChange(text); } catch { local = null; }
+    if (local && local.ok) {
+      refreshDraftUI();
+      const fresh = section ? section.querySelector("[data-board-reply]") : replyHere;
+      if (fresh) fresh.textContent = "Rod: " + t("ux26_brain_local") + " " + local.reply;
+    } else if (replyHere) {
+      replyHere.textContent = "Rod: " + t("brain_err");
+    }
   }
 }
 
@@ -13755,7 +13784,7 @@ for (const L of Object.keys(I18N_T32)) { if (I18N[L]) Object.assign(I18N[L], I18
 /* ----- FIX3 prefs (localStorage) ----- */
 function lGet(key) { try { return localStorage.getItem(key); } catch { return null; } }
 function lSetPref(key, val) { try { localStorage.setItem(key, String(val)); } catch { /* private mode */ } }
-function lGender() { return lGet("ad_listen_gender") === "female" ? "female" : "male"; }
+function lGender() { return "male"; }   /* ux26_ (J5): Voice Law v2 — there is NO female reading voice for Rod; a saved female pref is inert, every reader lands on male. */
 function lRate() { const r = parseFloat(lGet("ad_listen_rate") || "1"); return [1, 1.5, 2].includes(r) ? r : 1; }
 function lGenderOf(id) {
   if (id === "clone") return "male";
@@ -14128,11 +14157,10 @@ function l3PanelHTML(compact) {
       : `<h3>${ic("speaker")} ${t("t33_title")}</h3>`}
     <div class="l3-body">
       <p class="ba-lbl">${t("t33_gender")}</p>
-      <div class="brief-chips">${chip("gender", "male", t("t33_male"), g === "male")}${chip("gender", "female", t("t33_female"), g === "female")}</div>
+      <div class="brief-chips">${chip("gender", "male", t("t33_male"), true)}</div>
       <p class="ba-lbl">${t("t33_speed")}</p>
       <div class="brief-chips">${chip("rate", "1", "1×", r === 1)}${chip("rate", "1.5", "1.5×", r === 1.5)}${chip("rate", "2", "2×", r === 2)}</div>
       ${voiceRow("male", "t33_male_voice")}
-      ${voiceRow("female", "t33_female_voice")}
       <p class="hint">${t("t33_note")}</p>
     </div>
   </div>`;
@@ -47191,16 +47219,29 @@ function cr2CancelSpeech() {
    throws with the function's own CODE (no_brain_key / …). */
 async function cr2FetchTalk(text, handlers, signal) {
   const s = (typeof session === "function") ? session() : null;
-  const res = await fetch(`${CONFIG.SUPABASE_URL}/functions/v1/ez-talk`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "apikey": CONFIG.SUPABASE_ANON_KEY,
-      ...(s ? { "Authorization": `Bearer ${s.access_token}` } : {}),
-    },
-    body: JSON.stringify({ text, lang: (typeof LANG !== "undefined" ? LANG : "en") }),
-    signal,
-  });
+  /* ux26_ (J3): ONE automatic retry when the first attempt dies on
+     the network or an upstream 5xx — before a single token has
+     streamed, a retry is invisible; aborts are never retried. */
+  let res = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      res = await fetch(`${CONFIG.SUPABASE_URL}/functions/v1/ez-talk`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": CONFIG.SUPABASE_ANON_KEY,
+          ...(s ? { "Authorization": `Bearer ${s.access_token}` } : {}),
+        },
+        body: JSON.stringify({ text, lang: (typeof LANG !== "undefined" ? LANG : "en") }),
+        signal,
+      });
+    } catch (netErr) {
+      if (attempt === 0 && !(netErr && netErr.name === "AbortError")) continue;
+      throw netErr;
+    }
+    if (res.ok || res.status < 500 || attempt === 1) break;
+    try { if (res.body && res.body.cancel) res.body.cancel(); } catch { /* drained */ }
+  }
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
     const err = new Error(data.error || ("HTTP " + res.status));
@@ -56566,6 +56607,134 @@ window.__ux25 = {
   tokenNoteShown: () => ux25TokenNoteShown,
   watchMin: { apply: ux25WatchMinApply, state: ux25WMin, live: ux25WatchLive },
   fs: { open: ux25FsOpen, close: ux25FsClose },
+};
+
+/* =====================================================================
+   ux26_ — THE VIDEO AUDIT FIXES (Amendment J, Rodrigo 2026-12-20
+   ~18:27 EST; he filmed ~5 min of the app and ordered every defect
+   fixed). J2 (the locked Rod bodies) is an ASSET swap —
+   rod-body-night.webp / rod-body-day.webp rebuilt from the locked
+   2026-12-20 16:20 files; J3 (brain retry/failover/plain line) and
+   J5 (the female reading-voice picker removal) are in-place edits
+   at their own sites; J6 (desktop sanity) is CSS. This block
+   carries J1 (Personal landing), J4 (ear bubble + body clamp) and
+   the J7 reconciliation hooks. $0, no new network lanes.
+   ===================================================================== */
+
+/* ---------- J1 · PERSONAL = ONE HUGE CAMERA, NOTHING ELSE ------------
+   The PERSONAL pill opens the gate (Two Faces / PIN) — that stays.
+   But the moment the gate OPENS while he is standing on the gate
+   screen, he lands HOME, where ux20 has already flipped the stack
+   to the Personal shape: ONE full-screen camera + the top bar +
+   Rod. The management pages (Two Faces, Personal Security,
+   Personal Lab, PIN) are never the landing: they stay one pill
+   tap away (tapping PERSONAL while already open goes to them and
+   is NOT redirected — the watcher fires only on the closed→open
+   transition). */
+let ux26WasPersonal = false;
+function ux26PersonalLanding() {
+  let open = false;
+  try { open = ux19PersonalOpen(); } catch { open = false; }
+  if (open && !ux26WasPersonal && typeof currentScreen !== "undefined" && currentScreen === "tf1") {
+    try { go("home"); } catch { /* the nav stands */ }
+  }
+  ux26WasPersonal = open;
+}
+setInterval(() => { try { ux26PersonalLanding(); } catch { /* landing */ } }, 800);
+
+/* ---------- J4a · THE EAR BUBBLE SHOWS ONCE ---------------------------
+   The "My ear is being fixed — type to me here" card re-appeared
+   on every surface, every failed take, forever. Now: ONCE per
+   session (sessionStorage), with a dismiss ×; later shows are
+   suppressed (Rod's caption still carries the state). The card
+   lives inside Big Rod, so it can never cover the camera cards'
+   buttons on Home. */
+let ux26EarCardShown = false;
+try { ux26EarCardShown = !!sessionStorage.getItem("ad_ux26_earcard"); } catch { /* private mode */ }
+function ux26EarCardDismissWire() {
+  const card = document.querySelector(".rod5-card");
+  if (!card || card.querySelector(".ux26-card-x")) return;
+  const x = document.createElement("button");
+  x.type = "button";
+  x.className = "ux26-card-x";
+  x.setAttribute("aria-label", "Close");
+  x.textContent = "✕";
+  x.addEventListener("click", (e) => { e.stopPropagation(); card.classList.add("hidden"); });
+  card.appendChild(x);
+}
+try {
+  const _ux26Rod5ShowEarCard = rod5ShowEarCard;
+  rod5ShowEarCard = function () {
+    if (ux26EarCardShown) return;
+    ux26EarCardShown = true;
+    try { sessionStorage.setItem("ad_ux26_earcard", "1"); } catch { /* private mode */ }
+    _ux26Rod5ShowEarCard();
+    const card = document.querySelector(".rod5-card");
+    if (!card || card.classList.contains("hidden")) {
+      /* the card could not render (Big Rod not built) — the one
+         show is not spent on a card nobody saw */
+      ux26EarCardShown = false;
+      try { sessionStorage.removeItem("ad_ux26_earcard"); } catch { /* private mode */ }
+      return;
+    }
+    ux26EarCardDismissWire();
+  };
+} catch { /* the card stands on its own */ }
+
+/* ---------- J4b · THE BODY STAYS ON SCREEN -----------------------------
+   Both bodies (the ux19 cut-out and Big Rod) could be dragged
+   half off-screen and the spot SAVED, so Rod stood over cards or
+   hung off the edge on every screen. Now both clamp FULLY inside
+   the viewport — on show, on resize, on navigation, and on a
+   slow guardian tick (the ux25 face guardian's sibling). And the
+   body starts DOCKED: a fresh load never opens with the body
+   standing over content (Big Rod starts hidden by construction;
+   the ux19 body is closed at boot if anything left it open). */
+function ux26ClampBodies() {
+  const body = document.getElementById("ux19-body");
+  if (body && !body.classList.contains("hidden")) {
+    const r = body.getBoundingClientRect();
+    if (r.width > 0) {
+      const nx = Math.min(Math.max(4, r.left), Math.max(4, window.innerWidth - r.width - 4));
+      const ny = Math.min(Math.max(4, r.top), Math.max(4, window.innerHeight - r.height - 4));
+      if (Math.abs(nx - r.left) > 0.5 || Math.abs(ny - r.top) > 0.5) {
+        body.style.left = nx + "px";
+        body.style.top = ny + "px";
+        try { ux19Rod.bodyX = nx; ux19Rod.bodyY = ny; if (typeof ux19BodySave === "function") ux19BodySave(); } catch { /* the place stands */ }
+      }
+    }
+  }
+  const big = document.getElementById("rod1-big");
+  if (big && !big.classList.contains("hidden") && typeof rod1Pos !== "undefined" && rod1Pos) {
+    const w = big.offsetWidth || 180, h = big.offsetHeight || 470;
+    const nx = Math.min(Math.max(4, rod1Pos.x), Math.max(4, window.innerWidth - w - 4));
+    const ny = Math.min(Math.max(4, rod1Pos.y), Math.max(4, window.innerHeight - h - 4));
+    if (nx !== rod1Pos.x || ny !== rod1Pos.y) {
+      rod1Pos.x = nx; rod1Pos.y = ny;
+      try { rod1Place(); rod1SavePos(); } catch { /* the place stands */ }
+    }
+  }
+}
+setInterval(() => { try { ux26ClampBodies(); } catch { /* clamp */ } }, 2000);
+window.addEventListener("resize", () => { try { ux26ClampBodies(); } catch { /* clamp */ } });
+try {
+  const _ux26Go = go;
+  go = function (screen) {
+    const r = _ux26Go(screen);
+    setTimeout(() => { try { ux26ClampBodies(); } catch { /* clamp */ } }, 60);
+    return r;
+  };
+} catch { /* the nav stands */ }
+setTimeout(() => {
+  try { if (typeof ux19Rod !== "undefined" && ux19Rod.bodyOpen && typeof ux19HideBody === "function") ux19HideBody(); } catch { /* docked start */ }
+  try { ux26ClampBodies(); } catch { /* clamp */ }
+}, 1500);
+
+window.__ux26 = {
+  version: "ux26",
+  personalLanding: ux26PersonalLanding,
+  clampBodies: ux26ClampBodies,
+  earCardShown: () => ux26EarCardShown,
 };
 
 /* =====================================================================
