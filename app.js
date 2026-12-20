@@ -50107,10 +50107,40 @@ function eye1RxStart() {
     }
   };
   draw();
-  /* stream that never paints within ~3.5 s -> still lane */
+  /* ux3_: the still-ask lane starts NOW, in parallel — the ask
+     can no longer wait on the stream attaching. */
+  eye1RxPollStart(rx);
+  /* stream that never paints within ~3.5 s -> retire the stream
+     side (the still lane is already running) */
   rx.watchdog = setTimeout(() => {
     if (!rx.stopped && rx.mode === "stream" && rx.painted === 0) eye1RxFallback("stream silent");
   }, 3500);
+}
+/* ux3_ — THE ASK CANNOT BE EATEN (Rodrigo's phone verdict,
+   2026-12-19 23:35 EST: agent v1.7.2 live, screen lane served
+   333 frames, camera hardware proven — and the camera lane still
+   showed captures=0 with NO error, because no camera ask ever
+   registered on the agent. Every ask path rode the MJPEG <img>
+   stream or the fallback chain behind it: if the stream attach
+   was eaten anywhere between the phone and the agent, the camera
+   was never asked for, and nothing anywhere said so.)
+   ux3_ makes the room eye ask the way the PROVEN lanes ask:
+   plain /camframe.jpg fetches — the same ask shape as
+   /frame.webp and /cursor.json, both verified on his phone that
+   same night — starting the FIRST second the room eye opens, in
+   parallel with the stream, not 3.5 s later behind a watchdog.
+   The fetch IS the ask (the agent counts it before it can even
+   answer), so a 404 while the camera warms up still starts the
+   camera. The stream stays as the smooth lane when it paints;
+   the stills are the floor that cannot silently not happen. */
+function eye1RxPollStart(rx) {
+  if (rx.pollTimer) return;
+  const step = async () => {
+    if (rx.stopped) return;
+    await eye1FetchCamFrame();
+    if (!rx.stopped) rx.pollTimer = setTimeout(step, 300);
+  };
+  step();
 }
 function eye1RxFallback(why) {
   const rx = eye1State.rx;
@@ -50118,12 +50148,9 @@ function eye1RxFallback(why) {
   rx.mode = "polling";
   if (rx.raf) cancelAnimationFrame(rx.raf);
   if (rx.img) { rx.img.onerror = null; rx.img.removeAttribute("src"); if (rx.img.parentNode) rx.img.parentNode.removeChild(rx.img); rx.img = null; }
-  const step = async () => {
-    if (rx.stopped || rx.mode !== "polling") return;
-    await eye1FetchCamFrame();
-    if (!rx.stopped && rx.mode === "polling") rx.pollTimer = setTimeout(step, 250);
-  };
-  step();
+  /* ux3_: the still lane already runs from the first second —
+     the fallback only retires the stream side now. */
+  eye1RxPollStart(rx);
 }
 async function eye1FetchCamFrame() {
   if (!eye1Live() || eye1State.eye !== "room") return false;
