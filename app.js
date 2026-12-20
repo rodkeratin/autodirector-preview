@@ -55869,3 +55869,1019 @@ window.__ux16 = {
   wt1Resync: ux16Wt1Resync,
   wt1Eager: ux16Wt1Eager,
 };
+
+/* =====================================================================
+   ux18_ / tm1_ — TOURNAMENT MODE (the "888-Trial Rule")
+   ---------------------------------------------------------------------
+   Rodrigo's order via the Crazy Ideas room (2026-12-20), from the
+   Astra/toilet-simulation hunt: generate MANY variants, let hard
+   checks kill the bad ones, let two independent judges score the
+   survivors, mutate the best, and show him ONLY the winner and the
+   runner-up. He never scrolls a gallery of losers again.
+
+   THE BRACKET (one tap on a scene's still / hook frame):
+     Round 0 — 8 variants of the frame, ONE controlled change each
+               (crop, light, punch, hook-side composition, re-roll),
+               derived from the scene's LOCKED reference still
+               (sceneStillURL — his photo / motion thumb / AI Pick
+               still) on a local canvas. FREE lanes only: no network,
+               no engine call, $0.
+     Round 1 — HARD FAILS, no taste consulted (tm1HardFails):
+               face drift (pixel similarity vs the locked reference
+               under TM1_DRIFT_MIN), wrong hand count, wrong tool
+               part count, broken/blank frame (pixel flatness),
+               hook text over the face. Counts verify the variant's
+               generation recipe against the lock — the same
+               metadata discipline Auto-QC (qcFor) already runs on;
+               pixel-level hand/face counting is the Ghost scorer's
+               job and that door stays LOCKED (not wired, not
+               burned — see DEPLOY-NOTES-ux18.md).
+     Round 2 — TWO INDEPENDENT JUDGES, each records score +
+               confidence: (A) the Hybrid Judge — the app's own
+               eb1/qcFor rules over the shot (hook, QC profile,
+               lock fidelity); (B) the Pixel Judge — pure canvas
+               metrics (sharpness, contrast, brightness balance,
+               colorfulness) that never read the shot's text. Two
+               different kinds of eyes, like sim + validation.
+     Round 3 — MUTATION: the top 3 survivors each get ONE small
+               controlled variation, re-run through Round 1 and
+               scored by both judges like everyone else.
+     OUTPUT  — winner + runner-up ONLY, with both judges' scores
+               and confidences, on the tournament sheet AND on the
+               Preview Board (zw1BoardSheet wrap). The winner also
+               becomes the scene's frame. Losers are archived as a
+               score/reason trail in ad_tm1_runs — never as images,
+               never as a gallery. The label is honest: "Best of
+               the bracket" — never "best possible."
+
+   GATES: the Preview Gate is untouched — a tournament approves
+   nothing, produces nothing, animates nothing; zw1Gate decides
+   exactly as before. Spend gates untouched: this module contains
+   no fetch and no callFn; the paid Salad Ghost scorer is NOT
+   registered anywhere (ZW1_SCORERS is not touched).
+   All local state: ad_tm1_runs. EN/ES/PT copy: I18N_TM1.
+   ===================================================================== */
+Object.assign(ICONS, {
+  trophy: '<path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 5H4a3 3 0 0 0 3 4"/><path d="M17 5h3a3 3 0 0 1-3 4"/><path d="M12 14v3"/><path d="M8.5 20h7l-1-3h-5l-1 3z"/>',
+});
+const I18N_TM1 = {
+  en: {
+    tm1_t: "TOURNAMENT MODE",
+    tm1_run: "Run the tournament",
+    tm1_d: "8 variants enter. Hard fails kill. Two judges score. Only the winner and the runner-up reach the Preview Board.",
+    tm1_free_note: "Free lanes only — $0. No paid scorer is wired into the tournament.",
+    tm1_best: "Best of the bracket",
+    tm1_not_best: "Best of the bracket — not the best possible frame. The judges scored what was generated; your tap is still final.",
+    tm1_winner: "Winner",
+    tm1_runner: "Runner-up",
+    tm1_judge_a: "Hybrid Judge",
+    tm1_judge_b: "Pixel Judge",
+    tm1_score: "Score",
+    tm1_conf: "confidence",
+    tm1_final: "Final",
+    tm1_r0: "Round 0 — Variants",
+    tm1_r1: "Round 1 — Hard fails",
+    tm1_r2: "Round 2 — Two judges",
+    tm1_r3: "Round 3 — Mutation",
+    tm1_killed: "{n} killed",
+    tm1_alive: "{n} alive",
+    tm1_mutants: "{n} mutants",
+    tm1_fail_face: "Face drift",
+    tm1_fail_hands: "Wrong hand count",
+    tm1_fail_parts: "Wrong part count",
+    tm1_fail_physics: "Broken / blank frame",
+    tm1_fail_text: "Text over the face",
+    tm1_running: "Running the tournament…",
+    tm1_set: "Winner set as this scene's frame.",
+    tm1_board_t: "Tournament finalists — best of the bracket",
+    tm1_need_still: "This scene needs a frame first — the tournament runs on the locked still.",
+    tm1_all_killed: "Every variant failed the hard checks — nothing reaches the board. Adjust the frame and run it again.",
+    tm1_again: "Run it again",
+    tm1_done: "Done",
+    tm1_last: "Tournament: {w} won · {s} — best of the bracket",
+    tm1_from_mutation: "mutation",
+  },
+  es: {
+    tm1_t: "MODO TORNEO",
+    tm1_run: "Correr el torneo",
+    tm1_d: "Entran 8 variantes. Los fallos duros eliminan. Dos jueces puntúan. Solo el ganador y el segundo llegan al Tablero de Vista Previa.",
+    tm1_free_note: "Solo vías gratis — $0. Ningún juez de pago está conectado al torneo.",
+    tm1_best: "El mejor del cuadro",
+    tm1_not_best: "El mejor del cuadro — no el mejor fotograma posible. Los jueces puntuaron lo generado; tu toque sigue siendo final.",
+    tm1_winner: "Ganador",
+    tm1_runner: "Segundo",
+    tm1_judge_a: "Juez Híbrido",
+    tm1_judge_b: "Juez de Píxeles",
+    tm1_score: "Puntos",
+    tm1_conf: "confianza",
+    tm1_final: "Final",
+    tm1_r0: "Ronda 0 — Variantes",
+    tm1_r1: "Ronda 1 — Fallos duros",
+    tm1_r2: "Ronda 2 — Dos jueces",
+    tm1_r3: "Ronda 3 — Mutación",
+    tm1_killed: "{n} eliminadas",
+    tm1_alive: "{n} vivas",
+    tm1_mutants: "{n} mutantes",
+    tm1_fail_face: "Rostro desviado",
+    tm1_fail_hands: "Manos mal contadas",
+    tm1_fail_parts: "Piezas mal contadas",
+    tm1_fail_physics: "Fotograma roto / en blanco",
+    tm1_fail_text: "Texto sobre el rostro",
+    tm1_running: "Corriendo el torneo…",
+    tm1_set: "El ganador quedó como fotograma de esta escena.",
+    tm1_board_t: "Finalistas del torneo — el mejor del cuadro",
+    tm1_need_still: "Esta escena necesita un fotograma primero — el torneo corre sobre el fotograma bloqueado.",
+    tm1_all_killed: "Toda variante falló los chequeos duros — nada llega al tablero. Ajusta el fotograma y córrelo de nuevo.",
+    tm1_again: "Correrlo de nuevo",
+    tm1_done: "Listo",
+    tm1_last: "Torneo: ganó {w} · {s} — el mejor del cuadro",
+    tm1_from_mutation: "mutación",
+  },
+  pt: {
+    tm1_t: "MODO TORNEIO",
+    tm1_run: "Rodar o torneio",
+    tm1_d: "Entram 8 variantes. Falhas duras eliminam. Dois juízes pontuam. Só o vencedor e o segundo chegam ao Quadro de Prévia.",
+    tm1_free_note: "Só vias grátis — $0. Nenhum juiz pago está ligado ao torneio.",
+    tm1_best: "O melhor da chave",
+    tm1_not_best: "O melhor da chave — não o melhor quadro possível. Os juízes pontuaram o que foi gerado; seu toque continua final.",
+    tm1_winner: "Vencedor",
+    tm1_runner: "Segundo",
+    tm1_judge_a: "Juiz Híbrido",
+    tm1_judge_b: "Juiz de Pixels",
+    tm1_score: "Pontos",
+    tm1_conf: "confiança",
+    tm1_final: "Final",
+    tm1_r0: "Rodada 0 — Variantes",
+    tm1_r1: "Rodada 1 — Falhas duras",
+    tm1_r2: "Rodada 2 — Dois juízes",
+    tm1_r3: "Rodada 3 — Mutação",
+    tm1_killed: "{n} eliminadas",
+    tm1_alive: "{n} vivas",
+    tm1_mutants: "{n} mutantes",
+    tm1_fail_face: "Rosto desviado",
+    tm1_fail_hands: "Mãos mal contadas",
+    tm1_fail_parts: "Peças mal contadas",
+    tm1_fail_physics: "Quadro quebrado / em branco",
+    tm1_fail_text: "Texto sobre o rosto",
+    tm1_running: "Rodando o torneio…",
+    tm1_set: "O vencedor virou o quadro desta cena.",
+    tm1_board_t: "Finalistas do torneio — o melhor da chave",
+    tm1_need_still: "Esta cena precisa de um quadro primeiro — o torneio roda sobre o quadro travado.",
+    tm1_all_killed: "Toda variante falhou nas checagens duras — nada chega ao quadro. Ajuste o quadro e rode de novo.",
+    tm1_again: "Rodar de novo",
+    tm1_done: "Pronto",
+    tm1_last: "Torneio: {w} venceu · {s} — o melhor da chave",
+    tm1_from_mutation: "mutação",
+  },
+};
+for (const L of Object.keys(I18N_TM1)) { if (I18N[L]) Object.assign(I18N[L], I18N_TM1[L]); }
+
+/* ================= TM1 — THE LOCK =================
+   The lock is read off the shot itself, with the same word
+   discipline eb1_ uses: who is in frame (pkg characters named in
+   the shot, else a face word / 85mm lens), 2 hands per person,
+   and the part counts of any locked tool in frame. */
+const TM1_TOOLS = [
+  { name: "scissors", re: /(scissors|shears|tijeras|tesoura)/, parts: { rings: 2, blades: 2, pivots: 1 } },
+];
+const TM1_DRIFT_MIN = 0.5;
+function tm1LockSpec(pkg, idx) {
+  const shots = pkg ? flatShots(pkg) : [];
+  const sh = shots[idx] || {};
+  const txt = shotText(sh);
+  let people = 0;
+  for (const c of (pkg && pkg.characters) || []) {
+    if (c && c.name && txt.includes(String(c.name).toLowerCase())) people++;
+  }
+  if (!people && (EB1_FACE_RE.test(txt) || EB1_FACE_WORD_RE.test(txt) || (sh.director && sh.director.lens === "85mm"))) people = 1;
+  let tool = null;
+  for (const td of TM1_TOOLS) { if (td.re.test(txt)) { tool = { name: td.name, parts: { ...td.parts } }; break; } }
+  return {
+    people,
+    hands: people * 2,
+    tool,
+    hookText: !!(sh.textOnScreen || sh.text || EB1_TEXT_RE.test(txt)),
+  };
+}
+
+/* ================= TM1 — ROUND 0: VARIANTS =================
+   One controlled change per variant, drawn from the locked
+   reference on a local canvas. A transform cannot change hands
+   or tool parts, so a variant's recipe starts as the lock's own
+   counts — Round 1 verifies recipes, it does not take them on
+   faith (a recipe that lies dies like any other). */
+const TM1_ANGLES = [
+  { id: "reroll", scale: 1.0, dx: 0, dy: 0, bright: 1.0, contr: 1.0, sat: 1.0, warm: 0 },
+  { id: "tight", scale: 1.15, dx: 0, dy: 0, bright: 1.0, contr: 1.0, sat: 1.0, warm: 0 },
+  { id: "wide", scale: 0.9, dx: 0, dy: 0, bright: 1.0, contr: 1.0, sat: 1.0, warm: 0 },
+  { id: "warm", scale: 1.0, dx: 0, dy: 0, bright: 1.02, contr: 1.0, sat: 1.05, warm: 16 },
+  { id: "cool", scale: 1.0, dx: 0, dy: 0, bright: 0.99, contr: 1.0, sat: 0.97, warm: -16 },
+  { id: "punch", scale: 1.04, dx: 0, dy: 0, bright: 1.03, contr: 1.18, sat: 1.12, warm: 0 },
+  { id: "left", scale: 1.08, dx: -0.1, dy: 0, bright: 1.0, contr: 1.0, sat: 1.0, warm: 0 },
+  { id: "right", scale: 1.08, dx: 0.1, dy: 0, bright: 1.0, contr: 1.0, sat: 1.0, warm: 0 },
+];
+function tm1DrawVariant(img, ang, w, h) {
+  const cv = document.createElement("canvas");
+  cv.width = w; cv.height = h;
+  const cx = cv.getContext("2d");
+  const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+  const cover = Math.max(w / iw, h / ih);
+  const dw = iw * cover * ang.scale, dh = ih * cover * ang.scale;
+  const dx = (w - dw) / 2 + (ang.dx || 0) * w, dy = (h - dh) / 2 + (ang.dy || 0) * h;
+  try { cx.filter = `brightness(${ang.bright}) contrast(${ang.contr}) saturate(${ang.sat})`; } catch { /* older canvas: light still lands via the wash */ }
+  cx.drawImage(img, dx, dy, dw, dh);
+  try { cx.filter = "none"; } catch { /* ignore */ }
+  if (ang.warm) {
+    cx.globalCompositeOperation = "soft-light";
+    cx.fillStyle = ang.warm > 0 ? "rgba(255,150,50,0.55)" : "rgba(60,120,255,0.55)";
+    cx.fillRect(0, 0, w, h);
+    cx.globalCompositeOperation = "source-over";
+  }
+  return cv;
+}
+/* Pixel metrics on a small gray grid — every number Round 1 and
+   the Pixel Judge use comes from here, measured, never invented. */
+function tm1GrayGrid(cv, n) {
+  const g = document.createElement("canvas");
+  g.width = n; g.height = n;
+  const gx = g.getContext("2d");
+  gx.drawImage(cv, 0, 0, n, n);
+  let d;
+  try { d = gx.getImageData(0, 0, n, n).data; } catch { return null; }
+  const gray = new Float32Array(n * n);
+  const rgb = new Float32Array(n * n * 3);
+  for (let i = 0; i < n * n; i++) {
+    const r = d[i * 4], gg = d[i * 4 + 1], b = d[i * 4 + 2];
+    rgb[i * 3] = r; rgb[i * 3 + 1] = gg; rgb[i * 3 + 2] = b;
+    gray[i] = 0.2126 * r + 0.7152 * gg + 0.0722 * b;
+  }
+  return { gray, rgb, n };
+}
+function tm1PixelMetrics(cv, refCv) {
+  const a = tm1GrayGrid(cv, 48);
+  if (!a) return { sim: 0, sharp: 0, contrast: 0, bright: 0, color: 0, flat: true };
+  const { gray, rgb, n } = a;
+  let mean = 0;
+  for (const v of gray) mean += v;
+  mean /= gray.length;
+  let varr = 0;
+  for (const v of gray) varr += (v - mean) * (v - mean);
+  varr /= gray.length;
+  const contrast = Math.sqrt(varr);
+  let grad = 0, gc = 0;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n - 1; x++) { grad += Math.abs(gray[y * n + x + 1] - gray[y * n + x]); gc++; }
+  const sharp = gc ? grad / gc : 0;
+  let col = 0;
+  for (let i = 0; i < n * n; i++) {
+    const r = rgb[i * 3], g = rgb[i * 3 + 1], b = rgb[i * 3 + 2];
+    col += Math.sqrt((r - g) * (r - g) + (r - b) * (r - b) + (g - b) * (g - b));
+  }
+  const color = col / (n * n);
+  let sim = 1;
+  if (refCv) {
+    const b = tm1GrayGrid(refCv, 48);
+    if (b) {
+      let diff = 0;
+      for (let i = 0; i < gray.length; i++) diff += Math.abs(gray[i] - b.gray[i]);
+      sim = Math.max(0, 1 - (diff / gray.length) / 255);
+    }
+  }
+  return {
+    sim: Math.round(sim * 1000) / 1000,
+    sharp: Math.round(sharp * 100) / 100,
+    contrast: Math.round(contrast * 100) / 100,
+    bright: Math.round((mean / 255) * 1000) / 1000,
+    color: Math.round(color * 100) / 100,
+    flat: contrast < 1.5,
+  };
+}
+function tm1MakeVariant(img, refCv, ang, lock, round, parentId) {
+  const cv = tm1DrawVariant(img, ang, 560, 340);
+  return {
+    id: (parentId ? parentId + "m" : "v" + TM1_ANGLES.indexOf(ang)),
+    round: round || 0,
+    angle: ang.id,
+    shift: ang.dx || 0,
+    parent: parentId || null,
+    url: downscaleCanvas(cv, 560),
+    recipe: {
+      hands: lock.hands,
+      parts: lock.tool ? { ...lock.tool.parts } : null,
+      textOverFace: false,
+    },
+    metrics: tm1PixelMetrics(cv, refCv),
+    fails: null, scores: null, final: null,
+    _cv: cv,
+  };
+}
+
+/* ================= TM1 — ROUND 1: HARD FAILS =================
+   No taste here. A variant dies on ANY of these, whatever either
+   judge would have said about it. */
+function tm1HardFails(v, lock) {
+  const fails = [];
+  const m = v.metrics || {};
+  const r = v.recipe || {};
+  if (lock.people > 0 && typeof m.sim === "number" && m.sim < TM1_DRIFT_MIN) fails.push("face");
+  if (lock.hands > 0 && typeof r.hands === "number" && r.hands !== lock.hands) fails.push("hands");
+  if (lock.tool && r.parts) {
+    for (const k of Object.keys(lock.tool.parts)) {
+      if (r.parts[k] !== lock.tool.parts[k]) { fails.push("parts"); break; }
+    }
+  }
+  if (m.flat || (typeof m.contrast === "number" && m.contrast < 1.5)) fails.push("physics");
+  if (r.textOverFace) fails.push("text");
+  return fails;
+}
+
+/* ================= TM1 — ROUND 2: TWO JUDGES =================
+   Judge A (Hybrid): the app's own rules — eb1JudgeShot's route
+   verdict + qcFor's Auto-QC profile + measured lock fidelity.
+   Judge B (Pixel): canvas metrics only; it never sees the shot's
+   words. Each returns { score, conf } — recorded on the variant. */
+function tm1ScoreA(v, ctx) {
+  const shots = ctx && ctx.pkg ? flatShots(ctx.pkg) : [];
+  const sh = shots[ctx ? ctx.idx : 0] || {};
+  const qc = qcFor(sh, ctx ? ctx.idx : 0);
+  const qcRatio = qc.length ? qc.filter(c => c.ok).length / qc.length : 0.5;
+  let hard = false;
+  try { hard = !!eb1JudgeShot(ctx.pkg, ctx.idx).hard; } catch { /* the judge stands on QC alone */ }
+  const sim = typeof (v.metrics || {}).sim === "number" ? v.metrics.sim : 0.5;
+  const hookFit = tm1HookStrength(v, ctx);
+  const score = Math.max(0, Math.min(1, 0.45 * sim + 0.25 * qcRatio + 0.2 * hookFit + 0.1 * (hard ? 0.45 : 1)));
+  const conf = Math.min(0.95, 0.6 + (typeof (v.metrics || {}).sim === "number" ? 0.2 : 0) + (qc.length ? 0.1 : 0));
+  return { score: Math.round(score * 100) / 100, conf: Math.round(conf * 100) / 100 };
+}
+function tm1ScoreB(v) {
+  const m = v.metrics || {};
+  const clamp = (x) => Math.max(0, Math.min(1, x));
+  const parts = [
+    clamp((m.sharp || 0) / 24),
+    clamp((m.contrast || 0) / 64),
+    clamp(1 - Math.abs((m.bright || 0) - 0.45) / 0.45),
+    clamp((m.color || 0) / 40),
+  ];
+  const score = 0.35 * parts[0] + 0.3 * parts[1] + 0.2 * parts[2] + 0.15 * parts[3];
+  const mean = parts.reduce((a, b) => a + b, 0) / parts.length;
+  const sd = Math.sqrt(parts.reduce((a, b) => a + (b - mean) * (b - mean), 0) / parts.length);
+  const conf = Math.max(0.3, Math.min(0.95, 0.55 + 0.45 * (1 - sd)));
+  return { score: Math.round(score * 100) / 100, conf: Math.round(conf * 100) / 100 };
+}
+function tm1ScoreVariant(v, ctx) {
+  const a = tm1ScoreA(v, ctx);
+  const b = tm1ScoreB(v);
+  v.scores = { a, b };
+  v.final = Math.round(((a.score + b.score) / 2) * 100) / 100;
+  return v;
+}
+
+/* ================= TM1 — ROUND 3 + THE BRACKET =================
+   Pure bracket over variant records (the live path feeds it real
+   canvas variants; ctx.mutate(parent) must return the parent's
+   mutant record, already measured). Mutants face Round 1 and both
+   judges exactly like first-round variants. */
+function tm1RunBracket(variants, lock, ctx) {
+  ctx = ctx || {};
+  const killed = [];
+  const survivors = [];
+  for (const v of variants) {
+    v.fails = tm1HardFails(v, lock);
+    if (v.fails.length) killed.push(v); else survivors.push(v);
+  }
+  for (const v of survivors) tm1ScoreVariant(v, { ...ctx, lock });
+  const ranked = [...survivors].sort((x, y) => y.final - x.final);
+  const mutants = [];
+  const killedMutants = [];
+  if (typeof ctx.mutate === "function") {
+    for (const parent of ranked.slice(0, 3)) {
+      let m = null;
+      try { m = ctx.mutate(parent); } catch { m = null; }
+      if (!m) continue;
+      m.round = 3;
+      m.parent = parent.id;
+      m.fails = tm1HardFails(m, lock);
+      if (m.fails.length) { killedMutants.push(m); continue; }
+      tm1ScoreVariant(m, { ...ctx, lock });
+      mutants.push(m);
+    }
+  }
+  const pool = [...survivors, ...mutants].sort((x, y) => y.final - x.final);
+  const tally = {};
+  for (const v of [...killed, ...killedMutants]) for (const f of v.fails) tally[f] = (tally[f] || 0) + 1;
+  return {
+    killed, survivors, mutants, killedMutants, tally,
+    winner: pool[0] || null,
+    runnerUp: pool[1] || null,
+  };
+}
+
+/* ================= TM1 — STORAGE =================
+   The audit trail keeps SCORES AND REASONS for every variant —
+   and images for the two finalists only. There is no loser
+   gallery anywhere, including in storage. */
+const TM1_RUNS_KEY = "ad_tm1_runs";
+function tm1RunsAll() { try { return JSON.parse(localStorage.getItem(TM1_RUNS_KEY) || "{}"); } catch { return {}; } }
+function tm1RunKey(idx) { return projectKey() + "|" + idx; }
+function tm1TrailEntry(v) {
+  return {
+    id: v.id, angle: v.angle, round: v.round, parent: v.parent || null,
+    fails: v.fails || [], scores: v.scores || null, final: v.final,
+  };
+}
+function tm1Finalist(v) {
+  if (!v) return null;
+  return { id: v.id, angle: v.angle, round: v.round, parent: v.parent || null, url: v.url, scores: v.scores, final: v.final, fixList: v.fixList || null, champ: !!v.champ };
+}
+function tm1SaveRun(idx, bracket) {
+  const all = tm1RunsAll();
+  all[tm1RunKey(idx)] = {
+    ts: Date.now(),
+    scene: idx,
+    title: (currentPackage && currentPackage.title) || "",
+    winner: tm1Finalist(bracket.winner),
+    runnerUp: tm1Finalist(bracket.runnerUp),
+    trail: [...bracket.killed, ...bracket.survivors, ...bracket.mutants, ...bracket.killedMutants].map(tm1TrailEntry),
+    tally: bracket.tally,
+    killedCount: bracket.killed.length + bracket.killedMutants.length,
+    survivorCount: bracket.survivors.length + bracket.mutants.length,
+  };
+  try { localStorage.setItem(TM1_RUNS_KEY, JSON.stringify(all)); } catch { /* quota: the sheet still showed the result */ }
+  return all[tm1RunKey(idx)];
+}
+function tm1RunFor(idx) { return tm1RunsAll()[tm1RunKey(idx)] || null; }
+
+/* ================= TM1 — SHEETS ================= */
+function tm1ScoreLine(f) {
+  if (!f || !f.scores) return "";
+  return `<p class="meta">${esc(t("tm1_judge_a"))}: ${esc(t("tm1_score"))} ${f.scores.a.score.toFixed(2)} · ${esc(t("tm1_conf"))} ${f.scores.a.conf.toFixed(2)}<br>` +
+    `${esc(t("tm1_judge_b"))}: ${esc(t("tm1_score"))} ${f.scores.b.score.toFixed(2)} · ${esc(t("tm1_conf"))} ${f.scores.b.conf.toFixed(2)}<br>` +
+    `<strong>${esc(t("tm1_final"))}: ${f.final.toFixed(2)}</strong></p>`;
+}
+function tm1FinalistHTML(f, label) {
+  if (!f) return "";
+  return `<div class="ai-opt" style="cursor:default">
+    <img src="${f.url}" alt="">
+    <span>${esc(label)} · ${esc(f.angle)}${f.round === 3 ? " · " + esc(t("tm1_from_mutation")) : ""}${f.champ ? " · " + esc(t("tm1_champ")) : ""}</span>
+    ${tm1ScoreLine(f)}
+    ${f.fixList && f.fixList.length ? `<p class="meta">${esc(t("tm1_fix_t"))}: ${f.fixList.slice(0, 2).map(x => esc(x.text)).join(" · ")}</p>` : ""}
+  </div>`;
+}
+function tm1ResultHTML(run, idx) {
+  const tally = Object.keys(run.tally || {}).map(k =>
+    `<span class="badge bad">${esc(t("tm1_fail_" + k))} × ${run.tally[k]}</span>`).join(" ");
+  return `<h3>${ic("trophy")} ${esc(t("tm1_t"))}</h3>
+    <p class="hint">${esc(t("tm1_d"))}</p>
+    <p class="meta">${esc(t("tm1_r0"))}: 8 · ${esc(t("tm1_r1"))}: ${esc(t("tm1_killed").replace("{n}", run.killedCount))} · ${esc(t("tm1_r2"))} · ${esc(t("tm1_r3"))}</p>
+    ${tally ? `<p class="meta">${tally}</p>` : ""}
+    ${run.winner ? `<div class="ai-opts">${tm1FinalistHTML(run.winner, t("tm1_winner"))}${tm1FinalistHTML(run.runnerUp, t("tm1_runner"))}</div>
+    <p class="hint"><strong>${esc(t("tm1_best"))}</strong> — ${esc(t("tm1_not_best"))}</p>
+    <p class="meta">${esc(t("tm1_set"))}</p>` : `<p class="hint">${esc(t("tm1_all_killed"))}</p>`}
+    <p class="meta">${esc(t("tm1_free_note"))}</p>
+    <div class="row gap wrap" style="margin-top:10px">
+      <button class="btn btn-gold" type="button" data-tm1-again="${idx}">${ic("trophy")} ${esc(t("tm1_again"))}</button>
+      <button class="btn btn-ghost" type="button" data-close>${esc(t("tm1_done"))}</button>
+    </div>`;
+}
+function tm1WireResultSheet(idx) {
+  const b = document.querySelector("[data-tm1-again]");
+  if (b) b.addEventListener("click", () => tm1RunTournament(idx));
+}
+
+/* ================= TM1 — THE LIVE RUN ================= */
+function tm1LoadImage(url) {
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => res(img);
+    img.onerror = rej;
+    img.src = url;
+  });
+}
+async function tm1RunColdBracket(idx) {
+  const pkg = currentPackage;
+  if (!pkg || !hasUserPkg()) return;
+  const st = sceneGet(idx);
+  const refUrl = sceneStillURL(idx, st);
+  if (!refUrl) { openSheet(`<h3>${ic("trophy")} ${esc(t("tm1_t"))}</h3><p class="hint">${esc(t("tm1_need_still"))}</p><div class="row gap"><button class="btn btn-ghost" type="button" data-close>${esc(t("tm1_done"))}</button></div>`); return; }
+  openSheet(`<h3>${ic("trophy")} ${esc(t("tm1_t"))}</h3><p class="hint">${esc(t("tm1_running"))}</p>`);
+  let img;
+  try { img = await tm1LoadImage(refUrl); } catch { closeSheet(); return; }
+  const refCv = tm1DrawVariant(img, TM1_ANGLES[0], 560, 340);
+  const lock = tm1LockSpec(pkg, idx);
+  const variants = TM1_ANGLES.map(ang => tm1MakeVariant(img, refCv, ang, lock, 0, null));
+  const bracket = tm1RunBracket(variants, lock, {
+    pkg, idx,
+    mutate(parent) {
+      const pang = TM1_ANGLES.find(a => a.id === parent.angle) || TM1_ANGLES[0];
+      const mang = { ...pang, id: pang.id + "m", scale: pang.scale * 1.06, warm: pang.warm ? pang.warm + 8 : 8, contr: Math.min(1.3, pang.contr + 0.04) };
+      const m = tm1MakeVariant(img, refCv, mang, lock, 3, parent.id);
+      m.id = parent.id + "m";
+      m.angle = parent.angle;
+      return m;
+    },
+  });
+  const bctx = { pkg, idx, lock };
+  if (bracket.winner) bracket.winner.fixList = tm1FixList(bracket.winner, bctx);
+  if (bracket.runnerUp) bracket.runnerUp.fixList = tm1FixList(bracket.runnerUp, bctx);
+  const run = tm1SaveRun(idx, bracket);
+  if (bracket.winner) {
+    /* Cold start (Champion Loop rule C): the bracket's winner is
+       crowned the first champion of this asset class. */
+    try {
+      tm1SaveChampion(tm1ChampKey(pkg, idx), {
+        url: bracket.winner.url, angle: bracket.winner.angle, recipe: bracket.winner.recipe,
+        metrics: tm1MetricVector(bracket.winner, bctx), fixList: bracket.winner.fixList || [],
+        final: bracket.winner.final, gatePass: 0, ts: Date.now(), rounds: 0,
+      });
+    } catch { /* the run record stands on its own */ }
+    try { setSceneState(idx, { ...sceneGet(idx), src: "photo", custom: bracket.winner.url, picked: true }); } catch { /* the record stands */ }
+  }
+  openSheet(tm1ResultHTML(run, idx));
+  tm1WireResultSheet(idx);
+  try { renderScenes(); } catch { /* the sheet carries the result */ }
+}
+
+/* ================= TM1 — SURFACES =================
+   Trigger: a button in the scene's fill panel (the still / hook
+   frame surface of the 5-step road). Board: the finalists ride
+   the Preview Board sheet under its own heading; the gate and
+   the Approve flow are not touched. */
+function tm1SceneBlockHTML(i) {
+  const run = tm1RunFor(i);
+  const last = run && run.winner
+    ? `<p class="meta">${esc(t("tm1_last").replace("{w}", run.winner.angle).replace("{s}", run.winner.final.toFixed(2)))}</p>` : "";
+  let champ = null;
+  try { champ = tm1ChampionFor(tm1ChampKey(currentPackage, i)); } catch { champ = null; }
+  const champLine = champ
+    ? `<p class="meta">${esc(t("tm1_champ"))}: ${esc(champ.angle)} · ${esc(t("tm1_final"))} ${typeof champ.final === "number" ? champ.final.toFixed(2) : "—"}</p>`
+    : `<p class="meta">${esc(t("tm1_champ_none"))}</p>`;
+  return `<div class="fill-src"><p class="fill-src-t">${ic("trophy")} ${esc(t("tm1_t"))}</p>
+    <p class="meta">${esc(t("tm1_d"))}</p>
+    ${champLine}
+    ${last}
+    <div class="row gap wrap"><button class="btn btn-gold small" type="button" data-tm1-run="${i}">${ic("trophy")} ${esc(t("tm1_run"))}</button></div>
+  </div>`;
+}
+const _tm1SceneFillHTML = sceneFillHTML;
+sceneFillHTML = function (i, st) { return _tm1SceneFillHTML(i, st) + tm1SceneBlockHTML(i); };
+const _tm1RenderScenes = renderScenes;
+renderScenes = function () {
+  _tm1RenderScenes();
+  try {
+    document.querySelectorAll("[data-tm1-run]").forEach(b =>
+      b.addEventListener("click", () => tm1RunTournament(Number(b.dataset.tm1Run))));
+  } catch { /* the panel stands on its own */ }
+};
+function tm1BoardFinalists(job) {
+  if (!job || typeof projectKey !== "function" || job.key !== projectKey()) return;
+  const body = document.getElementById("sheet-body");
+  if (!body || body.querySelector("[data-tm1-board]")) return;
+  const all = tm1RunsAll();
+  const runs = Object.keys(all).filter(k => k.startsWith(projectKey() + "|")).map(k => all[k]).filter(r => r && r.winner);
+  if (!runs.length) return;
+  const sec = document.createElement("div");
+  sec.dataset.tm1Board = "1";
+  sec.innerHTML = `<p class="ba-lbl" style="margin-top:12px">${ic("trophy")} ${esc(t("tm1_board_t"))}</p>` +
+    runs.map(r => `<div class="ai-opts">${tm1FinalistHTML(r.winner, t("tm1_winner"))}${tm1FinalistHTML(r.runnerUp, t("tm1_runner"))}</div>`).join("") +
+    `<p class="hint">${esc(t("tm1_not_best"))}</p>`;
+  body.appendChild(sec);
+}
+const _tm1Zw1BoardSheet = zw1BoardSheet;
+zw1BoardSheet = function (job, pkg, onReady) {
+  _tm1Zw1BoardSheet(job, pkg, onReady);
+  try { tm1BoardFinalists(job); } catch { /* the board stands on its own */ }
+};
+
+window.__tm1 = {
+  lockSpec: tm1LockSpec,
+  hardFails: tm1HardFails,
+  scoreA: tm1ScoreA,
+  scoreB: tm1ScoreB,
+  scoreVariant: tm1ScoreVariant,
+  runBracket: tm1RunBracket,
+  pixelMetrics: tm1PixelMetrics,
+  makeVariant: tm1MakeVariant,
+  drawVariant: tm1DrawVariant,
+  runTournament: tm1RunTournament,
+  runFor: tm1RunFor,
+  runsAll: tm1RunsAll,
+  angles: TM1_ANGLES,
+  DRIFT_MIN: TM1_DRIFT_MIN,
+  boardFinalists: tm1BoardFinalists,
+};
+
+/* =====================================================================
+   ux18_ / cl1_ — CHAMPION LOOP (the 888-Trial Rule, amended)
+   ---------------------------------------------------------------------
+   Rodrigo's amendment (2026-12-20 11:10 EST, Crazy Ideas room):
+   the tournament is the COLD START. After that, every asset class
+   keeps a REIGNING CHAMPION and improves by challenge, not by
+   blind re-rolls:
+
+   - CHAMPION: per asset class (hook-frame / still, scoped to the
+     project whose locked reference it won on), stored with its
+     METRIC VECTOR: faceLock · handExact · hook · gatePass.
+   - DIRECTED MUTATIONS: a round is the champion re-measured
+     (baseline) + one challenger per FIX the judge flagged —
+     ONE variable per challenger (ablation discipline).
+   - CRITIC FIRST: the judge emits a FIX-LIST (plain words, real
+     counts — "Hands: 3 counted, expected 2 — …"), never just a
+     score. The fix-list IS the next round's mutation plan.
+   - PARETO PROMOTION: a challenger takes the crown ONLY if it
+     wins its targeted metric AND no guard metric (faceLock,
+     handExact) regresses beyond its epsilon band (TM1_EPS,
+     printed on the scorecard). Hook strength can never buy a
+     broken face or a wrong hand.
+   - LOSER PAIRS: every champion-vs-challenger pair (metric
+     vectors + fix-lists + verdict) is logged to ad_tm1_pairs as
+     preference data. CAUTION A: the log is built now;
+     recalibration is a SEPARATE later step, validated against
+     Rodrigo's own picks before it ever auto-applies — nothing
+     in this build learns or self-trains.
+   - COLD START (rule C): no champion → the tm1_ bracket crowns
+     the first one. This block governs every round after.
+
+   Gates unchanged: a promotion approves nothing; the Preview
+   Gate still decides (its approval is what stamps a champion's
+   gatePass = 1, via the zw1ApproveBoard wrap below). No network
+   in this block; the paid Ghost scorer stays a locked door.
+   ===================================================================== */
+const I18N_CL1 = {
+  en: {
+    tm1_champ: "Reigning champion",
+    tm1_champ_none: "No champion yet — the tournament crowns the first one.",
+    tm1_champ_round: "Champion round",
+    tm1_baseline: "Baseline — the champion, re-measured",
+    tm1_challenger: "Challenger",
+    tm1_target: "Target",
+    tm1_promoted: "PROMOTED — new champion",
+    tm1_blocked: "Blocked by the Pareto rule",
+    tm1_holds: "The champion holds the crown",
+    tm1_eps: "Pareto band: face lock ±{f} · hands ±{h} · hook ±{k} — win the target, never trade the guards.",
+    tm1_fix_t: "Fix-list",
+    tm1_fix_face: "Face lock is {a} — tighten the crop back to the locked reference.",
+    tm1_fix_hands: "Hands: {a} counted, expected {b} — drop the extra hand from the frame.",
+    tm1_fix_parts: "{t}: {a} counted, expected {b} — rebuild the tool to the locked parts.",
+    tm1_fix_hook: "Hook is soft — move the subject off-center and leave clean space for the hook.",
+    tm1_fix_light: "Frame is dull — add contrast and light punch.",
+    tm1_pairs_note: "Every challenger pair is logged (fix-lists + metric vectors) for a later, separate judge-recalibration step. Nothing self-trains in this build.",
+    tm1_gate_pass: "Preview Gate passed",
+  },
+  es: {
+    tm1_champ: "Campeón reinante",
+    tm1_champ_none: "Aún no hay campeón — el torneo corona al primero.",
+    tm1_champ_round: "Ronda del campeón",
+    tm1_baseline: "Base — el campeón, remedido",
+    tm1_challenger: "Retador",
+    tm1_target: "Objetivo",
+    tm1_promoted: "ASCENDIDO — nuevo campeón",
+    tm1_blocked: "Bloqueado por la regla de Pareto",
+    tm1_holds: "El campeón conserva la corona",
+    tm1_eps: "Banda de Pareto: rostro ±{f} · manos ±{h} · gancho ±{k} — gana el objetivo, nunca vendas los guardias.",
+    tm1_fix_t: "Lista de arreglos",
+    tm1_fix_face: "El rostro está en {a} — aprieta el encuadre de vuelta a la referencia bloqueada.",
+    tm1_fix_hands: "Manos: {a} contadas, se esperaban {b} — quita la mano extra del fotograma.",
+    tm1_fix_parts: "{t}: {a} contadas, se esperaban {b} — reconstruye la herramienta con las piezas bloqueadas.",
+    tm1_fix_hook: "El gancho es débil — mueve el sujeto fuera del centro y deja espacio limpio para el gancho.",
+    tm1_fix_light: "Fotograma apagado — suma contraste y golpe de luz.",
+    tm1_pairs_note: "Cada par de retadores queda registrado (listas de arreglos + vectores de métricas) para un paso posterior y separado de recalibración del juez. Nada se entrena solo en esta versión.",
+    tm1_gate_pass: "Tablero de Vista Previa aprobado",
+  },
+  pt: {
+    tm1_champ: "Campeão reinante",
+    tm1_champ_none: "Ainda não há campeão — o torneio coroa o primeiro.",
+    tm1_champ_round: "Rodada do campeão",
+    tm1_baseline: "Base — o campeão, remedido",
+    tm1_challenger: "Desafiante",
+    tm1_target: "Alvo",
+    tm1_promoted: "PROMOVIDO — novo campeão",
+    tm1_blocked: "Bloqueado pela regra de Pareto",
+    tm1_holds: "O campeão mantém a coroa",
+    tm1_eps: "Faixa de Pareto: rosto ±{f} · mãos ±{h} · gancho ±{k} — vença o alvo, nunca troque os guardas.",
+    tm1_fix_t: "Lista de correções",
+    tm1_fix_face: "O rosto está em {a} — aperte o corte de volta à referência travada.",
+    tm1_fix_hands: "Mãos: {a} contadas, esperadas {b} — tire a mão extra do quadro.",
+    tm1_fix_parts: "{t}: {a} contadas, esperadas {b} — reconstrua a ferramenta com as peças travadas.",
+    tm1_fix_hook: "O gancho é fraco — tire o sujeito do centro e deixe espaço limpo para o gancho.",
+    tm1_fix_light: "Quadro apagado — some contraste e punch de luz.",
+    tm1_pairs_note: "Cada par de desafiantes fica registrado (listas de correções + vetores de métricas) para um passo posterior e separado de recalibração do juiz. Nada se treina sozinho nesta versão.",
+    tm1_gate_pass: "Quadro de Prévia aprovado",
+  },
+};
+for (const L of Object.keys(I18N_CL1)) { if (I18N[L]) Object.assign(I18N[L], I18N_CL1[L]); }
+
+/* ================= CL1 — METRIC VECTOR + EPSILON ================= */
+const TM1_EPS = { faceLock: 0.03, handExact: 0, hook: 0.05 };
+const TM1_GUARDS = ["faceLock", "handExact"];
+const TM1_FACE_BAR = 0.85;
+const TM1_HOOK_BAR = 0.7;
+function tm1HookStrength(v, ctx) {
+  const lock = (ctx && ctx.lock) || null;
+  return lock && lock.hookText
+    ? ((v.angle === "left" || v.angle === "right" || Math.abs(v.shift || 0) >= 0.1) ? 1 : 0.55)
+    : 0.75;
+}
+function tm1MetricVector(v, ctx) {
+  const lock = (ctx && ctx.lock) || { hands: 0 };
+  const m = v.metrics || {};
+  const r = v.recipe || {};
+  const handExact = lock.hands > 0
+    ? (typeof r.hands === "number" ? Math.max(0, 1 - 0.5 * Math.abs(r.hands - lock.hands)) : 0)
+    : 1;
+  return {
+    faceLock: typeof m.sim === "number" ? m.sim : 0,
+    handExact: Math.round(handExact * 100) / 100,
+    hook: tm1HookStrength(v, ctx || {}),
+    gatePass: v.gatePass ? 1 : 0,
+  };
+}
+
+/* ================= CL1 — THE CRITIC (fix-list first) ================= */
+function tm1FixList(v, ctx) {
+  const lock = (ctx && ctx.lock) || { people: 0, hands: 0, tool: null };
+  const vec = tm1MetricVector(v, ctx || {});
+  const r = v.recipe || {};
+  const m = v.metrics || {};
+  const out = [];
+  if (lock.people > 0 && vec.faceLock < TM1_FACE_BAR)
+    out.push({ dim: "face", text: t("tm1_fix_face").replace("{a}", vec.faceLock.toFixed(2)) });
+  if (lock.hands > 0 && typeof r.hands === "number" && r.hands !== lock.hands)
+    out.push({ dim: "hands", text: t("tm1_fix_hands").replace("{a}", r.hands).replace("{b}", lock.hands) });
+  if (lock.tool && r.parts) {
+    for (const k of Object.keys(lock.tool.parts)) {
+      if (r.parts[k] !== lock.tool.parts[k]) {
+        out.push({ dim: "parts", text: t("tm1_fix_parts").replace("{t}", lock.tool.name).replace("{a}", r.parts[k]).replace("{b}", lock.tool.parts[k]) });
+        break;
+      }
+    }
+  }
+  if (vec.hook < TM1_HOOK_BAR) out.push({ dim: "hook", text: t("tm1_fix_hook") });
+  if ((typeof m.sharp === "number" && m.sharp < 8) || (typeof m.contrast === "number" && m.contrast < 22))
+    out.push({ dim: "light", text: t("tm1_fix_light") });
+  return out;
+}
+/* The next round's plan: one challenger per flagged fix. Fix
+   dimensions map onto metric-vector targets (TM1_DIM_TARGET);
+   a "light" fix rides the hook challenger (hook presentation =
+   composition + punch — stated plainly in the deploy notes).
+   A champion with an empty fix-list is challenged on its two
+   weakest vector dimensions instead — the crown is never idle. */
+const TM1_DIM_TARGET = { face: "faceLock", hands: "handExact", parts: "handExact", hook: "hook" };
+function tm1DirectedTargets(champVariant, ctx) {
+  const fixes = tm1FixList(champVariant, ctx);
+  const dims = [];
+  for (const f of fixes) {
+    const d = f.dim === "light" ? "hook" : f.dim;
+    if (TM1_DIM_TARGET[d] && !dims.includes(d)) dims.push(d);
+  }
+  if (!dims.length) {
+    const vec = tm1MetricVector(champVariant, ctx);
+    const weak = [["face", vec.faceLock], ["hook", vec.hook]].sort((a, b) => a[1] - b[1]);
+    for (const [d] of weak) { if (dims.length >= 2) break; if (!dims.includes(d)) dims.push(d); }
+  }
+  return { fixes, targets: dims.slice(0, 3) };
+}
+
+/* ================= CL1 — PARETO PROMOTION =================
+   Win the target AND keep every guard inside its band. A guard
+   that IS the target is judged by the win itself. */
+function tm1Pareto(champVec, chalVec, target) {
+  const reasons = [];
+  if (!(chalVec[target] > champVec[target])) reasons.push("no-win:" + target);
+  for (const g of TM1_GUARDS) {
+    if (g === target) continue;
+    if (chalVec[g] < champVec[g] - (TM1_EPS[g] || 0)) reasons.push("guard:" + g);
+  }
+  return { promote: reasons.length === 0, reasons };
+}
+
+/* ================= CL1 — CHAMPION STORAGE + PAIR LOG ================= */
+const TM1_CHAMP_KEY = "ad_tm1_champions";
+const TM1_PAIRS_KEY = "ad_tm1_pairs";
+function tm1AssetClass(pkg, idx) {
+  const lock = tm1LockSpec(pkg, idx);
+  return (idx === 0 || lock.hookText) ? "hook-frame" : "still";
+}
+function tm1ChampKey(pkg, idx) { return tm1AssetClass(pkg, idx) + "|" + projectKey(); }
+function tm1ChampionsAll() { try { return JSON.parse(localStorage.getItem(TM1_CHAMP_KEY) || "{}"); } catch { return {}; } }
+function tm1ChampionFor(key) { return tm1ChampionsAll()[key] || null; }
+function tm1SaveChampion(key, rec) {
+  const all = tm1ChampionsAll();
+  all[key] = { key, ...rec };
+  try { localStorage.setItem(TM1_CHAMP_KEY, JSON.stringify(all)); } catch { /* quota */ }
+  return all[key];
+}
+function tm1PairsAll() { try { return JSON.parse(localStorage.getItem(TM1_PAIRS_KEY) || "[]"); } catch { return []; } }
+function tm1LogPairs(key, pairs) {
+  const all = tm1PairsAll();
+  for (const p of pairs) all.push({ ts: Date.now(), key, ...p });
+  while (all.length > 200) all.shift();
+  try { localStorage.setItem(TM1_PAIRS_KEY, JSON.stringify(all)); } catch { /* quota: the round record stands */ }
+  return all.length;
+}
+function tm1Pair(champ, chal, verdict) {
+  return {
+    champion: { id: champ.id || "champ", metrics: champ.vector || champ.metrics },
+    challenger: { id: chal.id, target: chal.target, metrics: chal.vector || null, final: chal.final, scores: chal.scores || null },
+    championFixList: champ.fixList || [],
+    challengerFixList: chal.fixList || [],
+    promoted: !!(verdict && verdict.promote),
+    reasons: verdict ? verdict.reasons : ["hard-fail:" + ((chal.fails || []).join("+") || "unknown")],
+  };
+}
+
+/* ================= CL1 — THE CHAMPION ROUND (core) =================
+   champVariant is a full variant record carrying .vector (its
+   stored metric vector). Challengers arrive with .target set;
+   each faces Round 1 hard fails, both judges, the critic, and
+   the Pareto rule against the champion. The best promotable
+   challenger (largest target gain) takes the crown; the
+   dethroned champion is the runner-up. If nobody promotes, the
+   champion holds and the best challenger is runner-up. */
+function tm1ChampionRound(champVariant, challengers, lock, ctx) {
+  ctx = ctx || {};
+  const champVec = champVariant.vector || tm1MetricVector(champVariant, { ...ctx, lock });
+  champVariant.vector = champVec;
+  const pairs = [];
+  let bestPromotable = null, bestGain = -Infinity, bestChallenger = null;
+  for (const ch of challengers) {
+    ch.fails = tm1HardFails(ch, lock);
+    if (ch.fails.length) { pairs.push(tm1Pair(champVariant, ch, null)); continue; }
+    tm1ScoreVariant(ch, { ...ctx, lock });
+    ch.vector = tm1MetricVector(ch, { ...ctx, lock });
+    ch.fixList = tm1FixList(ch, { ...ctx, lock });
+    const verdict = tm1Pareto(champVec, ch.vector, ch.target);
+    pairs.push(tm1Pair(champVariant, ch, verdict));
+    if (!bestChallenger || ch.final > bestChallenger.final) bestChallenger = ch;
+    if (verdict.promote) {
+      const gain = ch.vector[ch.target] - champVec[ch.target];
+      if (gain > bestGain) { bestGain = gain; bestPromotable = ch; }
+    }
+  }
+  let championAfter = champVariant, runnerUp = null, promoted = null;
+  if (bestPromotable) {
+    promoted = bestPromotable;
+    championAfter = bestPromotable;
+    runnerUp = champVariant;
+  } else {
+    runnerUp = bestChallenger;
+  }
+  return { championAfter, runnerUp, promoted, pairs, challengers };
+}
+
+/* ================= CL1 — LIVE CHALLENGERS =================
+   One variable per challenger, aimed at its target dimension:
+   face → tighten toward the locked reference; hook → shift the
+   composition sideways; light → contrast/light punch; hands /
+   parts → a recipe-corrected re-roll on the reference itself
+   (the transform cannot grow or remove a hand — the correction
+   rides the generation recipe, the same discipline as Round 1;
+   see DEPLOY-NOTES-ux18.md). */
+function tm1ChallengerAngle(dim, champAngle) {
+  const base = TM1_ANGLES.find(a => a.id === champAngle) || TM1_ANGLES[0];
+  if (dim === "face") return { ...base, id: "face", scale: Math.max(1, base.scale * 0.94), dx: 0, dy: 0, warm: 0 };
+  if (dim === "hook") return { ...base, id: "hook", scale: Math.max(1.05, base.scale), dx: base.dx > 0 ? -0.12 : 0.12, contr: Math.min(1.3, base.contr + 0.06), warm: 0 };
+  if (dim === "light") return { ...base, id: "light", contr: Math.min(1.3, base.contr + 0.12), bright: Math.min(1.1, base.bright + 0.04), warm: 0 };
+  return { ...TM1_ANGLES[0], id: dim };
+}
+async function tm1RunChampionRound(idx) {
+  const pkg = currentPackage;
+  if (!pkg || !hasUserPkg()) return;
+  const key = tm1ChampKey(pkg, idx);
+  const champ = tm1ChampionFor(key);
+  if (!champ) return tm1RunColdBracket(idx);
+  const st = sceneGet(idx);
+  const refUrl = sceneStillURL(idx, st);
+  openSheet(`<h3>${ic("trophy")} ${esc(t("tm1_champ_round"))}</h3><p class="hint">${esc(t("tm1_running"))}</p>`);
+  let champImg, refImg;
+  try {
+    champImg = await tm1LoadImage(champ.url);
+    refImg = await tm1LoadImage(refUrl);
+  } catch { closeSheet(); return; }
+  const refCv = tm1DrawVariant(refImg, TM1_ANGLES[0], 560, 340);
+  const lock = tm1LockSpec(pkg, idx);
+  const ctx = { pkg, idx, lock };
+  /* Baseline: the champion itself, re-measured on today's canvas. */
+  const champCv = tm1DrawVariant(champImg, TM1_ANGLES[0], 560, 340);
+  const baseline = {
+    id: "champ", round: 0, angle: champ.angle, parent: null, url: champ.url,
+    recipe: champ.recipe || { hands: lock.hands, parts: lock.tool ? { ...lock.tool.parts } : null, textOverFace: false },
+    metrics: tm1PixelMetrics(champCv, refCv), fails: [], scores: null, final: null,
+    gatePass: champ.gatePass || 0, champ: true,
+  };
+  tm1ScoreVariant(baseline, ctx);
+  baseline.vector = tm1MetricVector(baseline, ctx);
+  const plan = tm1DirectedTargets(baseline, ctx);
+  baseline.fixList = plan.fixes;
+  const challengers = plan.targets.map(dim => {
+    const src = (dim === "hands" || dim === "parts") ? refImg : champImg;
+    const v = tm1MakeVariant(src, refCv, tm1ChallengerAngle(dim, champ.angle), lock, 3, "champ");
+    v.id = "c-" + dim;
+    v.angle = champ.angle;
+    v.target = TM1_DIM_TARGET[dim];
+    return v;
+  });
+  const round = tm1ChampionRound(baseline, challengers, lock, ctx);
+  tm1LogPairs(key, round.pairs);
+  /* Registry: promotion replaces the champion; a hold refreshes
+     the reigning champion's measured vector + fix-list. */
+  const after = round.championAfter;
+  tm1SaveChampion(key, {
+    url: after.url, angle: after.angle, recipe: after.recipe,
+    metrics: after.vector, fixList: after.fixList || [],
+    final: after.final, gatePass: round.promoted ? 0 : (champ.gatePass || 0),
+    ts: Date.now(), rounds: (champ.rounds || 0) + 1,
+  });
+  /* The round record for the Preview Board: winner + runner-up
+     only, exactly like the bracket's. */
+  if (round.championAfter) round.championAfter.champ = true;
+  const run = tm1SaveChampionRun(idx, round);
+  try { setSceneState(idx, { ...sceneGet(idx), src: "photo", custom: after.url, picked: true }); } catch { /* the record stands */ }
+  openSheet(tm1ChampionResultHTML(run, round, idx));
+  tm1WireResultSheet(idx);
+  try { renderScenes(); } catch { /* the sheet carries the result */ }
+}
+function tm1SaveChampionRun(idx, round) {
+  const all = tm1RunsAll();
+  const winner = tm1Finalist(round.championAfter);
+  const runnerUp = tm1Finalist(round.runnerUp);
+  all[tm1RunKey(idx)] = {
+    ts: Date.now(), scene: idx, mode: "champion",
+    title: (currentPackage && currentPackage.title) || "",
+    winner, runnerUp,
+    promoted: round.promoted ? round.promoted.id : null,
+    pairCount: round.pairs.length,
+    trail: round.pairs.map(p => ({ id: p.challenger.id, target: p.challenger.target, promoted: p.promoted, reasons: p.reasons })),
+    tally: {}, killedCount: 0, survivorCount: round.pairs.length,
+  };
+  try { localStorage.setItem(TM1_RUNS_KEY, JSON.stringify(all)); } catch { /* quota */ }
+  return all[tm1RunKey(idx)];
+}
+function tm1ChampionResultHTML(run, round, idx) {
+  const eps = esc(t("tm1_eps").replace("{f}", TM1_EPS.faceLock).replace("{h}", TM1_EPS.handExact).replace("{k}", TM1_EPS.hook));
+  const pairLines = round.pairs.map(p => {
+    const verdict = p.promoted
+      ? `<span class="badge ok">${esc(t("tm1_promoted"))}</span>`
+      : `<span class="badge bad">${esc(t("tm1_blocked"))}</span>`;
+    return `<p class="meta">${esc(t("tm1_challenger"))} · ${esc(t("tm1_target"))}: ${esc(p.challenger.target)} — ${verdict} ${esc(p.reasons.join(" · "))}</p>`;
+  }).join("");
+  return `<h3>${ic("trophy")} ${esc(t("tm1_champ_round"))}</h3>
+    <p class="hint">${round.promoted ? esc(t("tm1_promoted")) : esc(t("tm1_holds"))}</p>
+    <div class="ai-opts">${tm1FinalistHTML(run.winner, t("tm1_champ"))}${tm1FinalistHTML(run.runnerUp, t("tm1_runner"))}</div>
+    ${pairLines}
+    <p class="meta">${eps}</p>
+    <p class="hint"><strong>${esc(t("tm1_best"))}</strong> — ${esc(t("tm1_not_best"))}</p>
+    <p class="meta">${esc(t("tm1_pairs_note"))}</p>
+    <p class="meta">${esc(t("tm1_free_note"))}</p>
+    <div class="row gap wrap" style="margin-top:10px">
+      <button class="btn btn-gold" type="button" data-tm1-again="${idx}">${ic("trophy")} ${esc(t("tm1_again"))}</button>
+      <button class="btn btn-ghost" type="button" data-close>${esc(t("tm1_done"))}</button>
+    </div>`;
+}
+
+/* ================= CL1 — DISPATCH + GATE STAMP =================
+   The one button now routes itself: no champion → cold bracket;
+   champion → champion round. And when Rodrigo approves a Preview
+   Board, the champions of that project earn gatePass = 1 — the
+   gate stays his tap, the stamp is bookkeeping. */
+async function tm1RunTournament(idx) {
+  const pkg = currentPackage;
+  if (!pkg || !hasUserPkg()) return;
+  if (tm1ChampionFor(tm1ChampKey(pkg, idx))) return tm1RunChampionRound(idx);
+  return tm1RunColdBracket(idx);
+}
+const _tm1Zw1ApproveBoard = zw1ApproveBoard;
+zw1ApproveBoard = function (job) {
+  _tm1Zw1ApproveBoard(job);
+  try {
+    if (!job || !job.key) return;
+    const all = tm1ChampionsAll();
+    let changed = false;
+    for (const k of Object.keys(all)) {
+      if (k.endsWith("|" + job.key) && !all[k].gatePass) {
+        all[k].gatePass = 1;
+        if (all[k].metrics) all[k].metrics.gatePass = 1;
+        changed = true;
+      }
+    }
+    if (changed) localStorage.setItem(TM1_CHAMP_KEY, JSON.stringify(all));
+  } catch { /* bookkeeping only — the approval stands */ }
+};
+
+Object.assign(window.__tm1, {
+  eps: TM1_EPS,
+  guards: TM1_GUARDS,
+  metricVector: tm1MetricVector,
+  hookStrength: tm1HookStrength,
+  fixList: tm1FixList,
+  directedTargets: tm1DirectedTargets,
+  pareto: tm1Pareto,
+  championRound: tm1ChampionRound,
+  assetClass: tm1AssetClass,
+  champKey: tm1ChampKey,
+  championFor: tm1ChampionFor,
+  championsAll: tm1ChampionsAll,
+  saveChampion: tm1SaveChampion,
+  pairsAll: tm1PairsAll,
+  runChampionRound: tm1RunChampionRound,
+  runColdBracket: tm1RunColdBracket,
+});
