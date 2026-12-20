@@ -39768,6 +39768,70 @@ function plan1MatchApp(rawCand) {
   }
   return best || cand;
 }
+/* ================= ux8_ — APP-NAME INTENT WINS =================
+   Rodrigo's live test, 2026-12-20 ~00:51 EST: he SAID "Open
+   WhatsApp" and the backup ear wrote "open https://WhatsApp." —
+   the planner built an open_url step and the safe-host list
+   refused it ("Host not on the safe list: WhatsApp."), painting
+   a dry-run card that asked HIM to fix the lines. Under the
+   zero-press law a voice command must never end that way for a
+   known app. The fix lives HERE, in the one parser every door
+   shares (wt4 command bar, Computer door, act1 voice route):
+   a URL whose host NAMES a known app is that app wearing a URL
+   costume — the step becomes open_app, never open_url. The
+   dictionary maps EN names + ES/PT spellings (folded, accents
+   off) to the canonical app name. Genuine website commands are
+   untouched: a host on WT1_SAFE_HOSTS is never an app, and a
+   host that names no app keeps the exact open_url path (and
+   the exact host refusal) it has today. The safe-APP list is
+   NOT widened: a dictionary app that is not on WT1_SAFE_APPS
+   still refuses — honestly, by its app name, not as a fake
+   host. */
+function ux8Fold(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+const UX8_APP_ALIASES = {
+  "WhatsApp": ["whatsapp"],
+  "Notes": ["notes", "notas"],
+  "Safari": ["safari"],
+  "Mail": ["mail", "correo", "correio"],
+  "Messages": ["messages", "mensajes", "mensagens"],
+  "Photos": ["photos", "fotos"],
+  "Camera": ["camera", "camara"],
+  "Settings": ["settings", "ajustes", "configuracion", "configuracoes", "preferencias"],
+  "Spotify": ["spotify"],
+  "YouTube": ["youtube"],
+  "Chrome": ["chrome", "googlechrome"],
+  "Finder": ["finder"],
+  "Terminal": ["terminal"],
+  "Zoom": ["zoom"],
+  "Maps": ["maps", "mapas"],
+  "Clock": ["clock", "reloj", "relogio"],
+  "Calendar": ["calendar", "calendario"],
+  "Reminders": ["reminders", "recordatorios", "lembretes"],
+};
+const UX8_APP_BY_LABEL = (() => {
+  const map = new Map();
+  for (const app of Object.keys(UX8_APP_ALIASES)) {
+    for (const a of UX8_APP_ALIASES[app]) map.set(ux8Fold(a), app);
+    map.set(ux8Fold(app), app);
+  }
+  return map;
+})();
+/* a bare host (no scheme, no path) -> the known app it names,
+   or null. "whatsapp." / "whatsapp.com" / "www.youtube.com"
+   all name their app by the first label; a safe host never
+   reaches here (ux8AppForUrl short-circuits it). */
+function ux8AppForHost(host) {
+  let h = ux8Fold(host).replace(/:\d+$/, "").replace(/^www\./, "");
+  if (!h) return null;
+  return UX8_APP_BY_LABEL.get(h) || UX8_APP_BY_LABEL.get(h.split(".")[0]) || null;
+}
+function ux8AppForUrl(url) {
+  const host = String(url || "").replace(/^https?:\/\//i, "").split("/")[0];
+  if (!host) return null;
+  if (typeof WT1_SAFE_HOSTS !== "undefined" && WT1_SAFE_HOSTS.includes(host)) return null; /* a real safe host is a website, never an app */
+  return ux8AppForHost(host);
+}
+
 /* one line -> one v2 step (the core's Step shape) + the core's own
    validate_batch() checks that apply to a single step */
 function wt1ParseLine(raw) {
@@ -39775,7 +39839,14 @@ function wt1ParseLine(raw) {
   if (!line) return null;
   const step = { action: null, app: null, element: null, text: null, key: null, url: null, intent: line };
   let m;
-  if ((m = line.match(/^open\s+(https?:\/\/\S+)$/i))) { step.action = "open_url"; step.url = m[1]; }
+  if ((m = line.match(/^open\s+(https?:\/\/\S+)$/i))) {
+    /* ux8_: a known app wearing a URL costume is an APP — the
+       step (and the words the plan/report speak) become the
+       plain open-app command; anything else stays a URL */
+    const ux8App = ux8AppForUrl(m[1]);
+    if (ux8App) { step.action = "open_app"; step.app = ux8App; step.intent = "open " + ux8App; }
+    else { step.action = "open_url"; step.url = m[1]; }
+  }
   else if ((m = line.match(/^(?:open|abrir|abre|abra)\s+(.+)$/i))) { step.action = "open_app"; step.app = plan1MatchApp(m[1]); }
   else if ((m = line.match(/^click\s+(.+)$/i))) { step.action = "click_element"; step.element = m[1].trim(); }
   else if ((m = line.match(/^type\s+(.+)$/i))) { step.action = "type_text"; step.text = m[1]; }
@@ -45695,6 +45766,11 @@ function act1ClassifySegment(text) {
   const recipe = (typeof lf4MatchRecipe === "function") ? lf4MatchRecipe(norm) : null;
   const canonText = act1CanonLine(raw);
   const plan = (typeof wt1Plan === "function") ? wt1Plan(canonText) : { items: [], steps: [] };
+  /* ux8_: the voice route's safety net — a plan whose ONLY
+     problem is a host refusal for a known app is rewritten to
+     the open-app step BEFORE classing, so it can fire (the
+     function lives in the ux8_ block at the end of this file) */
+  try { ux8RepairVoicePlan(plan); } catch { /* the plan stands as parsed */ }
   const planCls = act1PlanClass(plan);
   const macValid = planCls !== "unknown";
 
@@ -46412,6 +46488,13 @@ const I18N_CR1 = {
     cr1_fallback: "The streaming ear couldn't start — the backup ear (Groq) is listening instead.",
     cr1_nokey: "No Deepgram key saved yet — the backup ear (Groq) is listening. Save the Deepgram key in Settings to get the streaming ear.",
     cr1_dropped: "The streaming ear dropped mid-sentence — tap the mic to talk again.",
+    cr1_why_timeout: "Reason: the key door took too long to answer.",
+    cr1_why_notoken: "Reason: the key door answered without a key.",
+    cr1_why_auth: "Reason: the key door didn't accept the sign-in.",
+    cr1_why_server: "Reason: the key door hit a server error.",
+    cr1_why_socket: "Reason: the live connection to the ear couldn't open.",
+    cr1_why_media: "Reason: this browser couldn't start the live recorder.",
+    cr1_why_unsupported: "Reason: this browser has no live ear — no socket or recorder.",
   },
   es: {
     cr1_chip_auto: "Oído: Deepgram primero · Groq de respaldo",
@@ -46421,6 +46504,13 @@ const I18N_CR1 = {
     cr1_fallback: "El oído en vivo no pudo arrancar — el oído de respaldo (Groq) está escuchando.",
     cr1_nokey: "Todavía no hay clave de Deepgram guardada — el oído de respaldo (Groq) está escuchando. Guarda la clave de Deepgram en Ajustes para tener el oído en vivo.",
     cr1_dropped: "El oído en vivo se cortó a mitad de frase — toca el micrófono para hablar otra vez.",
+    cr1_why_timeout: "Motivo: la puerta de la clave tardó demasiado en responder.",
+    cr1_why_notoken: "Motivo: la puerta de la clave respondió sin clave.",
+    cr1_why_auth: "Motivo: la puerta de la clave no aceptó el inicio de sesión.",
+    cr1_why_server: "Motivo: la puerta de la clave tuvo un error de servidor.",
+    cr1_why_socket: "Motivo: la conexión en vivo con el oído no pudo abrirse.",
+    cr1_why_media: "Motivo: este navegador no pudo iniciar la grabadora en vivo.",
+    cr1_why_unsupported: "Motivo: este navegador no tiene oído en vivo — sin conexión ni grabadora.",
   },
   pt: {
     cr1_chip_auto: "Ouvido: Deepgram primeiro · Groq de reserva",
@@ -46430,6 +46520,13 @@ const I18N_CR1 = {
     cr1_fallback: "O ouvido ao vivo não conseguiu começar — o ouvido de reserva (Groq) está ouvindo.",
     cr1_nokey: "Ainda não há chave do Deepgram salva — o ouvido de reserva (Groq) está ouvindo. Salve a chave do Deepgram em Ajustes para ter o ouvido ao vivo.",
     cr1_dropped: "O ouvido ao vivo caiu no meio da frase — toque no microfone para falar de novo.",
+    cr1_why_timeout: "Motivo: a porta da chave demorou demais para responder.",
+    cr1_why_notoken: "Motivo: a porta da chave respondeu sem chave.",
+    cr1_why_auth: "Motivo: a porta da chave não aceitou o login.",
+    cr1_why_server: "Motivo: a porta da chave teve um erro de servidor.",
+    cr1_why_socket: "Motivo: a conexão ao vivo com o ouvido não conseguiu abrir.",
+    cr1_why_media: "Motivo: este navegador não conseguiu iniciar o gravador ao vivo.",
+    cr1_why_unsupported: "Motivo: este navegador não tem ouvido ao vivo — sem conexão nem gravador.",
   },
 };
 for (const L of Object.keys(I18N_CR1)) { if (I18N[L]) Object.assign(I18N[L], I18N_CR1[L]); }
@@ -46448,8 +46545,9 @@ const cr1State = {
   interim: "",               /* the live interim segment */
   deliveredLen: 0,           /* chars of finalText already handed to act1 */
   gotFinal: false,           /* any is_final heard this take */
+  lastWhy: null,             /* ux8_: the last fallback's cause code */
 };
-window.__cr1 = { state: cr1State };
+window.__cr1 = { state: cr1State, fallbackLine: (...a) => cr1FallbackLine(...a), whyKey: (...a) => cr1WhyKey(...a) };
 
 /* ----- the lane chip ----- */
 function cr1SetLane(lane) {
@@ -46520,11 +46618,38 @@ async function cr1FetchToken() {
 
 /* ----- the fallback: the record ear takes the take, with the
    honest line already standing in the hint ----- */
-function cr1Fallback(opts, lineKey) {
+/* ux8_: the line NAMES its cause. cr1_ always knew why the
+   streaming lane died (the token door keeps its error code;
+   the socket/media doors know their own failure) but showed
+   the same generic line for all of them — so a dead key door,
+   a refused sign-in and a browser with no live ear all looked
+   identical from the owner's side of the glass. The cause now
+   rides to the hint in plain words; the generic line stays
+   the default when no cause is known, and the no-key line
+   (already causal) never grows a second reason. */
+function cr1WhyKey(cause) {
+  const c = String(cause || "");
+  if (c === "token_timeout") return "cr1_why_timeout";
+  if (c === "no_token") return "cr1_why_notoken";
+  if (c === "unauthorized" || c === "http_401" || c === "http_403") return "cr1_why_auth";
+  if (c === "socket") return "cr1_why_socket";
+  if (c === "media") return "cr1_why_media";
+  if (c === "unsupported") return "cr1_why_unsupported";
+  if (/^http_/.test(c)) return "cr1_why_server";
+  return null;
+}
+function cr1FallbackLine(lineKey, cause) {
+  const base = t(lineKey);
+  if (lineKey !== "cr1_fallback") return base;
+  const why = cr1WhyKey(cause);
+  return why ? base + " " + t(why) : base;
+}
+function cr1Fallback(opts, lineKey, cause) {
   cr1State.pending = false;
+  cr1State.lastWhy = cause || null; /* ux8_ */
   cr1SetLane("backup");
   cr1SetPriv(false);
-  if (opts && opts.hint) opts.hint.textContent = t(lineKey);
+  if (opts && opts.hint) opts.hint.textContent = cr1FallbackLine(lineKey, cause);
   return __cr1Listen(opts);
 }
 
@@ -46643,7 +46768,7 @@ function cr1SocketFail() {
       return;
     }
   }
-  cr1Fallback(cr1State.rawOpts, "cr1_fallback");
+  cr1Fallback(cr1State.rawOpts, "cr1_fallback", "socket"); /* ux8_ */
 }
 
 /* ----- engage: the socket is open — the take puts on ear1's
@@ -46663,7 +46788,7 @@ function cr1Engage(target, stream, ws) {
     try { ws.close(); } catch { /* nothing to close cleanly */ }
     ear1StopHardware();
     ear1Finish();
-    cr1Fallback(cr1State.rawOpts, "cr1_fallback");
+    cr1Fallback(cr1State.rawOpts, "cr1_fallback", "media"); /* ux8_ */
     return;
   }
   cr1State.rec = rec;
@@ -46721,7 +46846,7 @@ function cr1OpenStream(opts, token) {
     onText: cr1ActOnText(opts),
   };
   if (typeof WebSocket === "undefined" || typeof MediaRecorder === "undefined" || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    cr1Fallback(opts, "cr1_fallback");
+    cr1Fallback(opts, "cr1_fallback", "unsupported"); /* ux8_ */
     return;
   }
   ear1State.gumCalls++;
@@ -46744,7 +46869,7 @@ function cr1OpenStream(opts, token) {
     catch {
       try { stream.getTracks().forEach(tr => tr.stop()); } catch { /* nothing to clean */ }
       cr1State.stream = null;
-      cr1Fallback(opts, "cr1_fallback");
+      cr1Fallback(opts, "cr1_fallback", "socket"); /* ux8_ */
       return;
     }
     cr1State.ws = ws;
@@ -46779,7 +46904,7 @@ async function cr1TryStream(opts) {
   try {
     token = await cr1FetchToken();
   } catch (e) {
-    cr1Fallback(opts, (e && e.code === "no_dg_key") ? "cr1_nokey" : "cr1_fallback");
+    cr1Fallback(opts, (e && e.code === "no_dg_key") ? "cr1_nokey" : "cr1_fallback", e && e.code); /* ux8_: the cause rides along */
     return;
   }
   cr1OpenStream(opts, token);
@@ -53617,3 +53742,81 @@ ezSpeak = function (text, after) {
   _ux7PrevSpeak(text, after);
 };
 window.__ux7 = { rodLocalFirst: true };
+
+/* =====================================================================
+   ux8_ — THE EAR HEARD AN APP, NOT A WEBSITE (+ THE BACKUP EAR
+   STOPS ITSELF). Rodrigo's live test, 2026-12-20 ~00:51 EST.
+   TEST COPY ONLY. $0.
+
+   1. APP-NAME INTENT WINS lives at the parser (see the ux8_
+      section beside plan1_, before wt1ParseLine): a URL whose
+      host names a known app parses as open_app there, for every
+      door at once.
+   2. PLAIN-WORDS AUTO-REPAIR (below): the voice route's net.
+      act1ClassifySegment runs every plan it builds through
+      ux8RepairVoicePlan BEFORE classing. A plan whose ONLY
+      problem is a host refusal — and whose host names a known
+      app — has that step rewritten to the open-app step and
+      fires like any clean plan; ux6_'s after-report then names
+      the app it opened, because the step's own words became
+      "open <App>". Blocked for any other reason (or for two
+      reasons), the plan keeps today's behavior untouched. A
+      rewritten app that is NOT on the Mac safe list trades the
+      host refusal for the honest app refusal — the safe list
+      is not widened by a repair.
+   3. THE EAR SAYS WHY (in cr1_ above): the streaming ear's
+      fallback line now carries its cause in plain words.
+   4. THE BACKUP EAR STOPS ITSELF (below): the record ear's
+      takes used to end only at the Stop button (or the 60 s
+      cap) whenever act1a's wt4-only endpoint watcher did not
+      own the take. A watcher on the ear's own level meter —
+      the analyser ear1Draw already feeds on the same stream —
+      now stops a RECORD take through ear1Stop(false), the
+      exact call the Stop button makes, once speech has been
+      heard and ~1.2 s of quiet follows it. A take that heard
+      nothing is never stopped here (ear2_'s silence verdict
+      owns total silence), a take younger than the minimum
+      listen window is never stopped, and the Stop button
+      stays. Streaming takes are not this watcher's business:
+      their rec is the cr1_ adapter (no .state), and act1a
+      already endpoints them.
+   ===================================================================== */
+function ux8RepairVoicePlan(plan) {
+  if (!plan || !Array.isArray(plan.items) || !plan.items.length) return false;
+  const badItems = plan.items.filter(i => i.bad || i.problem || i.risk === "never");
+  if (badItems.length !== 1) return false;
+  const item = badItems[0];
+  if (item.bad || item.problem !== "host" || !item.step || item.step.action !== "open_url") return false;
+  const app = ux8AppForUrl(item.step.url);
+  if (!app) return false;
+  item.step.action = "open_app";
+  item.step.app = app;
+  item.step.url = null;
+  item.step.intent = "open " + app;
+  item.step.risk = (typeof wt1Classify === "function") ? wt1Classify(item.step) : item.step.risk;
+  item.risk = item.step.risk;
+  /* the repair buys the true refusal, not a free pass: an app
+     the Mac list doesn't carry still refuses — by its name */
+  item.problem = (typeof WT1_SAFE_APPS !== "undefined" && !WT1_SAFE_APPS.includes(app)) ? "app" : null;
+  plan.steps = plan.items.map(i => i.step);
+  plan.problems = plan.items.filter(i => i.bad || i.problem || i.risk === "never").length;
+  return plan.problems === 0;
+}
+
+const UX8_AUTO_SILENCE_MS = 1200;  /* quiet after speech that ends a record take */
+const UX8_AUTO_MIN_LISTEN_MS = 2000; /* a take younger than this is never auto-stopped */
+const ux8State = { silenceMs: UX8_AUTO_SILENCE_MS, minListenMs: UX8_AUTO_MIN_LISTEN_MS, stoppedFor: 0 };
+setInterval(() => {
+  try {
+    if (typeof ear1State === "undefined" || ear1State.mode !== "recording") return;
+    const st = ear1State;
+    if (!st.rec || typeof st.rec.state !== "string") return; /* record takes only — the cr1_ adapter has no .state */
+    if (st.cancelled || st.silentAbort) return;
+    if (ux8State.stoppedFor === st.startedAt) return; /* once per take */
+    if (st.lastLoudAt <= st.startedAt) return; /* nothing heard — never auto-stop */
+    const now = performance.now();
+    if (now - st.startedAt < ux8State.minListenMs) return; /* the sane minimum listen window */
+    if (now - st.lastLoudAt >= ux8State.silenceMs) { ux8State.stoppedFor = st.startedAt; ear1Stop(false); }
+  } catch { /* the watcher never breaks the ear */ }
+}, 100);
+window.__ux8 = { state: ux8State, repairVoicePlan: ux8RepairVoicePlan, appForUrl: ux8AppForUrl, appForHost: ux8AppForHost };
