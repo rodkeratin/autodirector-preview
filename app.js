@@ -53573,3 +53573,47 @@ wt1PollBatch = async function () {
   } catch { /* the written line still stands */ }
 };
 window.__ux6 = { fireNow: ux6FireNow, registerReport: ux6RegisterReport, lastReport: () => ux6LastReport };
+
+/* =====================================================================
+   ux7_ — HIS VOICE FIRST, FOR EVERY LINE (ALL-LINES CLONE)
+   (Rodrigo's order, 2026-12-20 00:00 EST: "How can I get my
+   voice clone to have EZBot speak like me — ALL the comments,
+   not just the greeting?")
+   TEST COPY ONLY. $0.
+
+   The Mac Chatterbox lane (vc3 rod-local) used to be a crown he
+   had to tap on (the Settings USE pick) and even then it sat
+   behind the pack. ux7_ makes it the FIRST lane for ALL speech
+   whenever it is CONFIGURED (address + token saved in Settings):
+   - a line that is one of the 12 recorded pack lines still plays
+     the phone's own file instantly (a recording beats a server
+     round-trip — and it is the same voice);
+   - every other line goes to the Mac FIRST: vc3SpeakLine POSTs
+     the line, the Mac clones his voice for it, the phone plays
+     it. The talk brain already feeds Rod sentence by sentence,
+     so the first sentence starts while the rest is still being
+     made — no more 10-second full-answer wait;
+   - the Mac server (voice-1.1) SAVES every line it speaks to a
+     growing library on disk: a repeated line is served from the
+     file instantly, $0 — the second-ask rule, for his voice.
+     The voice gets faster the more Rod talks;
+   - if the Mac is asleep/off or the lane fails, vc3SpeakLine's
+     own fallback hands the line to the standing chain (HFC girl
+     → ElevenLabs → device) — a voice always speaks, never
+     silence. HeyGen stays the paid back door, untouched.
+   One voice per flow is now HIS voice per flow, everywhere.
+   ===================================================================== */
+const _ux7PrevSpeak = ezSpeak;
+ezSpeak = function (text, after) {
+  const line = String(text || "");
+  if (line.trim()
+      && typeof VP1_LINES !== "undefined" && !VP1_LINES[vp1Norm(line)]
+      && typeof vc3Configured === "function" && vc3Configured()
+      && typeof vc3SpeakLine === "function"
+      && !(typeof vc3DownUntil !== "undefined" && Date.now() <= vc3DownUntil)) {
+    vc3SpeakLine(line, after);
+    return;
+  }
+  _ux7PrevSpeak(text, after);
+};
+window.__ux7 = { rodLocalFirst: true };
