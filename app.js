@@ -2887,6 +2887,7 @@ function playListen() {
   if (announce && "speechSynthesis" in window) {
     try {
       const u = new SpeechSynthesisUtterance(announce);
+      if (window.__ux25BlessU) __ux25BlessU(u);   /* ux25_: theater Listen is a non-Rod device-voice feature — blessed at the seal */
       u.lang = LISTEN_LANG[LANG] || "en-US";
       const mv = listenVoice();
       if (mv) u.voice = mv;
@@ -2929,6 +2930,7 @@ function listenStep() {
   const holdMs = Math.max((Number(sh.duration) || 3) * 1000, 1200);
   if (dlg && "speechSynthesis" in window) {
     const u = new SpeechSynthesisUtterance(dlg);
+    if (window.__ux25BlessU) __ux25BlessU(u);   /* ux25_: theater Listen step — blessed at the seal */
     u.lang = LISTEN_LANG[LANG] || "en-US";
     const v = listenVoice();
     if (v) u.voice = v;
@@ -9673,6 +9675,7 @@ function treadStep() {
   const holdMs = Math.max((Number(sh.duration) || 3) * 1000, 1200);
   if (dlg && "speechSynthesis" in window) {
     const u = new SpeechSynthesisUtterance(dlg);
+    if (window.__ux25BlessU) __ux25BlessU(u);   /* ux25_: table-read step — blessed at the seal */
     u.lang = LISTEN_LANG[LANG] || "en-US";
     const v = listenVoice();
     if (v) u.voice = v;
@@ -13127,6 +13130,7 @@ function t31TestSpeak(text) {
   const langCode = LANG === "es" ? "es-US" : LANG === "pt" ? "pt-BR" : "en-US";
   try {
     const u = new SpeechSynthesisUtterance(text);
+    if (window.__ux25BlessU) __ux25BlessU(u);   /* ux25_: the Settings voice-picker TEST button is user-tapped preview — blessed at the seal */
     u.lang = langCode;
     let voice = null;
     if (!v || def === "clone" || v.gender === "male") voice = pickMaleVoice(langCode);
@@ -13883,6 +13887,7 @@ function l2Speak(btn, getText, mode, force) {
     if (L2.token !== token) return;
     if (i >= chunks.length) { finish(); return; }
     const u = new SpeechSynthesisUtterance(chunks[i]);
+    if (window.__ux25BlessU) __ux25BlessU(u);   /* ux25_: generic text Listen button — blessed at the seal */
     u.lang = langCode;
     if (voice) u.voice = voice;
     u.rate = rate;
@@ -39553,7 +39558,7 @@ async function wt1StartWatch() {
        elements are replaced under us — the module resolves the live
        element on every use, and re-homes its stream <img> if a
        re-render orphaned it. */
-    canvas:   () => document.getElementById("wt1-canvas"),
+    canvas:   () => wt1ScreenTarget(),   /* ux25_: the screen lane's OWN target (offscreen while the room eye owns the overlay) */
     badgeEl:  () => document.getElementById("wt2-badge"),
     cursorEl: () => document.getElementById("wt1-cursor"),
     /* the fallback lane is the app's own fetcher, driven by the
@@ -39696,7 +39701,7 @@ async function wt1FetchCursorFor(base, sess, cursorEl) {
 async function wt1FetchFrame() {
   const base = wt1Tailnet();
   if (!base || !wt1S || !wt1S.active) return;
-  await wt1FetchFrameFor(base, wt1S, { canvas: () => document.getElementById("wt1-canvas") }, () => {
+  await wt1FetchFrameFor(base, wt1S, { canvas: () => wt1ScreenTarget() }, () => {   /* ux25_: screen lane target */
     if (wt1View.state === "waiting") { wt1View.state = "live"; wt1RenderWatch(); }
     wt1S.lastOkAt = Date.now();
     wt1S.frames += 1;
@@ -50179,7 +50184,9 @@ function eye1TalkState() {
 
 /* ---------------- capability poll ---------------- */
 async function eye1PollCaps() {
-  if (!eye1Live() || !eye1Base()) return;
+  /* ux25_: caps also poll while a session runs with the overlay
+     closed (Home cards up) — Home needs the cam truth too. */
+  if ((!eye1Live() && !eye1SessionActive()) || !eye1Base()) return;
   try {
     const res = await fetch(eye1Url("/cursor.json") + "&t=" + Date.now(), { cache: "no-store" });
     if (!res.ok) return;
@@ -50239,15 +50246,19 @@ function eye1RxStart() {
   const draw = () => {
     if (rx.stopped || rx.mode !== "stream") return;
     rx.raf = requestAnimationFrame(draw);
-    const cv = document.getElementById("wt1-canvas");
-    if (!cv || !img.naturalWidth) return;
-    if (!img.isConnected && cv.parentNode) cv.parentNode.appendChild(img);
+    /* ux25_: the room lane paints its OWN canvas (eye1State.roomCv);
+       the visible overlay canvas is only a copy, made while the
+       room eye owns it. The screen lane never sees these frames. */
+    const cv = eye1RoomCanvas();
+    if (!img.naturalWidth) return;
+    if (!img.isConnected) document.body.appendChild(img);
     if (cv.width !== img.naturalWidth || cv.height !== img.naturalHeight) {
       cv.width = img.naturalWidth; cv.height = img.naturalHeight;
     }
     const ctx = cv.getContext("2d");
     if (!ctx) return;
     ctx.drawImage(img, 0, 0);
+    eye1PaintOverlayFromRoom();   /* ux25_: copy to the overlay while the room eye owns it */
     /* a painted NEW frame = the thumbnail hash moved */
     try {
       const tctx = rx.thumb.getContext("2d");
@@ -50307,19 +50318,22 @@ function eye1RxFallback(why) {
   eye1RxPollStart(rx);
 }
 async function eye1FetchCamFrame() {
-  if (!eye1Live() || eye1State.eye !== "room") return false;
+  /* ux25_: the ask runs whenever a session is live and the room
+     lane is WANTED (the overlay eye or any Home/stage room view) —
+     not only while the room eye owns the shared canvas. Frames
+     land on the room lane's own canvas; the overlay is a copy. */
+  if (!eye1SessionActive() || !eye1RoomWanted()) return false;
   try {
     const res = await fetch(eye1Url("/camframe.jpg") + "&t=" + Date.now(), { cache: "no-store" });
     if (!res.ok) return false;
     const blob = await res.blob();
     if (!blob || !blob.size) return false;
     const bmp = await createImageBitmap(blob);
-    const cv = document.getElementById("wt1-canvas");
-    if (cv) {
-      if (cv.width !== bmp.width || cv.height !== bmp.height) { cv.width = bmp.width; cv.height = bmp.height; }
-      const ctx = cv.getContext("2d");
-      if (ctx) ctx.drawImage(bmp, 0, 0);
-    }
+    const cv = eye1RoomCanvas();
+    if (cv.width !== bmp.width || cv.height !== bmp.height) { cv.width = bmp.width; cv.height = bmp.height; }
+    const ctx = cv.getContext("2d");
+    if (ctx) ctx.drawImage(bmp, 0, 0);
+    eye1PaintOverlayFromRoom();
     if (bmp.close) bmp.close();
     eye1State.lastBlob = blob;
     eye1NoteFrame();
@@ -50363,16 +50377,17 @@ function eye1SetEye(eye) {
   eye1State.lastFrameAt = 0;
   eye1State.roomSince = eye === "room" ? Date.now() : 0;
   if (eye === "room") {
-    /* the screen receiver stands down; the camera takes the canvas */
-    if (wt1S && wt1S.wt2) wt1S.wt2.stop();
+    /* ux25_: the screen receiver KEEPS RUNNING — it paints its own
+       lane canvas now (wt1ScreenTarget); the camera takes the
+       visible overlay canvas. The eyes no longer take turns. */
     eye1ShowCard(null);
     if (eye1CamState() === "ok") eye1RxStart();
     eye1RefreshClips();
   } else {
-    eye1RxStop();
+    /* ux25_: the room lane KEEPS RUNNING too — it paints its own
+       lane canvas (eye1State.roomCv); the overlay simply shows the
+       screen lane again, whose canvas getter retargets itself. */
     eye1ShowCard(null);
-    /* hand the picture back to the screen receiver */
-    if (wt1S && wt1S.wt2) wt1S.wt2.start();
   }
   eye1PaintRoomChrome();
 }
@@ -55871,6 +55886,689 @@ window.__ux16 = {
 };
 
 /* =====================================================================
+   ux25_ — THE FIX PACK (Rodrigo's live verdict on ux24, 2026-12-20
+   ~17:53 EST — right after the graduation tests T1 Watch screen
+   PASS and T3 "Open WhatsApp" PASS — plus AMENDMENT G, his order
+   ~17:59 EST: HIS VOICE IS THE DEFAULT PRESET OF THE WHOLE APP).
+   TEST COPY ONLY. $0. No new network lanes beyond the standing
+   Supabase REST shape.
+
+   A. CAMERA STACK — all three eyes at once. Root causes found:
+      (i) ONE shared frame target: the screen receiver (WatchV2)
+      and the room receiver (eye1_) both painted #wt1-canvas, and
+      eye1SetEye STOPPED the other lane on every flip — the eyes
+      took turns by design. (ii) ux20PaintCards read
+      wt1State.session off the wt1State GETTER function (always
+      undefined), so the Home Screen/Room cards claimed "door
+      closed" through every live session. (iii) the room lane only
+      asked for frames while it owned the overlay canvas.
+      (iv) the phone cameras: a second getUserMedia could kill the
+      first on iOS, and main/PiP auto-starts could thrash facings.
+      Fix: one canvas PER LANE (screen -> wt1ScreenTarget(), room
+      -> eye1State.roomCv; the overlay canvas is only a copy of
+      whichever lane owns it), no lane ever stops another, the
+      room ask runs whenever a session is live and a room view is
+      wanted, cards/mirrors read their own lane, phone cams run
+      ONE facing at a time with the main view owning it.
+   B. VOICE IDENTITY — THE SEAL. ux11/ux12 gated the ezSpeak
+      chain, but the chain's floor (base ezSpeak, rod6 degrade)
+      still ends at speechSynthesis, and on a copy where the gate
+      delegated, a line could still fall through to the phone's
+      robot voice; Watch after-reports rode the same chain.
+      Fix: speechSynthesis.speak itself is sealed — an utterance
+      reaches the device voice ONLY when a named non-Rod feature
+      blessed it at creation (theater Listen announce/steps,
+      table-read steps, the Settings voice-picker TEST button,
+      the generic Listen button). Every other utterance is
+      swallowed (its onend still fires, so steppers advance) and
+      logged on window.__ux25.sealed. Rod's lines can now only
+      ever be: clone pack -> Mac clone lane -> Joey -> text.
+   C. ROD SUMMON — tap = hello + instant ear; the face can never
+      be lost. ux19RodTalk gains: the vp1 hello pack line once per
+      summon + the session/ear started synchronously (no dead
+      air). The face: ux19RodLoad validates BOTH coordinates (a
+      corrupt pair used to load y=undefined -> top:NaNpx -> face
+      gone); a drag past an edge DOCKS the face as the visible
+      72px arm (ux1 law); a tap on the arm calls it back; a
+      guardian re-seats the face if it is ever missing, invisible,
+      or off-screen (incl. the stuck body.rod3-bigopen fade).
+   D. SETTINGS FOLLOW THE ACCOUNT — user_settings sync. New
+      Supabase table user_settings (user_id, key, value,
+      updated_at; RLS owner-only — the SQL ships beside this build
+      in user_settings.sql and must be pasted before sync can
+      activate). On sign-in the app pulls the in-scope keys down
+      into the local ad_* keys, then pushes up any local winner;
+      a watcher pushes any later in-scope save (debounced).
+      Scope: ad_vc3_addr, ad_vc3_token, ad_wt1_tailnet,
+      ad_dl1_addr, ad_dl1_token, and the Groq last-4 BADGE state
+      (ad_last4_groq — a badge, never the key; provider keys stay
+      vault-side). FAIL-SAFE: table missing / offline / signed
+      out = local-only behavior, identical to today.
+   E. PLAN-LANE 'batch' REFUSAL — the dry-run plan sender wrapped
+      every plan in action:"batch", which the Mac agent's
+      allowlist refuses, while the direct lane (PC1 buttons /
+      voice fire) posts single actions (open_app...) and works.
+      Fix: a dry-run plan with ONE step in a direct-fire shape is
+      sent through the SAME direct envelope; the batch watcher
+      still tracks the row, so the status line + after-report
+      work as before. Multi-step plans keep the batch envelope
+      (the agent-side allowlist line is the remaining half —
+      EBai's, on the Mac; not touched here).
+   G. HIS VOICE IS THE DEFAULT PRESET: (1) the Mac voice ADDRESS
+      ships pre-filled with his known address on any copy where
+      it was never set — the token is NEVER in code; (2) the
+      default route is clone-first with zero toggles (ux7 routes
+      a configured lane first; the seal keeps every fallback
+      lawful); (3) if the address is set but the TOKEN is
+      missing, the voice line asks ONCE per session in plain
+      words instead of silently falling back.
+   ===================================================================== */
+
+/* ---------- A · per-lane helpers ----------------------------------
+   Hoisted function declarations: the in-place edits above (WatchV2
+   attach, wt1FetchFrame, eye1 receivers, mirrors, cards) call
+   these at runtime. */
+function eye1RoomCanvas() {
+  if (!eye1State.roomCv) eye1State.roomCv = document.createElement("canvas");
+  return eye1State.roomCv;
+}
+function eye1PaintOverlayFromRoom() {
+  try {
+    if (!eye1State || eye1State.eye !== "room") return;
+    const src = eye1State.roomCv;
+    const cv = document.getElementById("wt1-canvas");
+    if (!src || !src.width || !cv) return;
+    if (cv.width !== src.width || cv.height !== src.height) { cv.width = src.width; cv.height = src.height; }
+    const ctx = cv.getContext("2d");
+    if (ctx) ctx.drawImage(src, 0, 0);
+  } catch { /* the overlay copy is a courtesy */ }
+}
+let ux25ScreenCv = null;
+function wt1ScreenTarget() {
+  if (typeof eye1State !== "undefined" && eye1State && eye1State.eye === "room") {
+    if (!ux25ScreenCv) ux25ScreenCv = document.createElement("canvas");
+    return ux25ScreenCv;
+  }
+  return document.getElementById("wt1-canvas");
+}
+function eye1SessionActive() {
+  try {
+    if (typeof wt1S !== "undefined" && wt1S && wt1S.active) return true;
+    if (typeof wt1State === "function") { const s = wt1State(); if (s && s.active) return true; }
+  } catch { /* no session */ }
+  return false;
+}
+function eye1RoomWanted() {
+  try {
+    if (typeof eye1State === "undefined" || !eye1State) return false;
+    return eye1State.eye === "room" || !!eye1State.homeRoom;
+  } catch { return false; }
+}
+function eye1EnsureRoomLane() {
+  if (!eye1SessionActive()) return;
+  if (typeof eye1CamState !== "function" || eye1CamState() !== "ok") return;
+  if (!eye1State.rx) eye1RxStart();
+}
+/* session end clears the Home room want (the lane itself is
+   stopped by the standing eye1Teardown body) */
+const _ux25Eye1Teardown = eye1Teardown;
+eye1Teardown = function () {
+  try { if (typeof eye1State !== "undefined" && eye1State) eye1State.homeRoom = false; } catch { /* flag only */ }
+  return _ux25Eye1Teardown();
+};
+
+/* ---------- B · THE SEAL ------------------------------------------
+   speechSynthesis.speak is wrapped ONCE, here. An utterance
+   passes only with __ux25DeviceOk set by ux25BlessU at its
+   creation site (the five non-Rod features, blessed in place).
+   Everything else is swallowed + logged; onend/onerror still
+   fire so no stepper, waiter, or after-callback can hang. */
+const ux25Speech = { sealed: [], allowed: [] };
+function ux25BlessU(u) { if (u) { try { u.__ux25DeviceOk = true; } catch { /* frozen utterance */ } } return u; }
+window.__ux25BlessU = ux25BlessU;
+(function ux25SealInstall() {
+  try {
+    if (!("speechSynthesis" in window) || !window.speechSynthesis || typeof window.speechSynthesis.speak !== "function") return;
+    if (window.speechSynthesis.__ux25Sealed) return;
+    const real = window.speechSynthesis.speak.bind(window.speechSynthesis);
+    const sealedSpeak = function (u) {
+      if (u && u.__ux25DeviceOk) { ux25Speech.allowed.push(String(u.text || "")); return real(u); }
+      ux25Speech.sealed.push(String((u && u.text) || ""));
+      if (u) setTimeout(() => {
+        try { if (typeof u.onend === "function") u.onend(new Event("end")); } catch { /* handler's own guard */ }
+        try { if (typeof u.onerror === "function") u.onerror(new Event("error")); } catch { /* handler's own guard */ }
+      }, 30);
+    };
+    sealedSpeak.__ux25Seal = true;
+    window.speechSynthesis.speak = sealedSpeak;
+    window.speechSynthesis.__ux25Sealed = true;
+  } catch { /* no speechSynthesis = nothing to seal */ }
+})();
+
+/* ---------- C · ROD SUMMON ---------------------------------------- */
+const UX25_HELLO_LINE = "Hi! I'm Rod — ask me anything.";
+let ux25LastHelloAt = 0;
+const _ux25RodTalk = ux19RodTalk;
+ux19RodTalk = function () {
+  _ux25RodTalk();
+  /* the ear opens NOW, synchronously — if the Big Rod observer
+     has not started the session yet, start it here (no dead air) */
+  try {
+    if (typeof rod5State !== "undefined" && !rod5State.session && typeof rod5StartSession === "function") rod5StartSession();
+  } catch { /* session stands */ }
+  /* the hello, in his own recorded voice, once per summon */
+  const now = Date.now();
+  if (now - ux25LastHelloAt > 5000) {
+    ux25LastHelloAt = now;
+    try {
+      ezSpeak(UX25_HELLO_LINE, () => {
+        /* hello done -> if the ear is not already open, open it */
+        try {
+          if (typeof rod5State !== "undefined" && rod5State.session && !rod5State.listening && !rod5State.speaking && typeof rod5Listen === "function") rod5Listen();
+        } catch { /* ear stands */ }
+      });
+    } catch { /* speech stands */ }
+  }
+};
+try { if (window.__ux19) window.__ux19.rodTalk = ux19RodTalk; } catch { /* handle */ }
+
+/* drag past an edge -> the face DOCKS as the visible 72px arm
+   (ux1 law); it is parked, never lost */
+function ux25FaceDockSnap() {
+  const rod = document.getElementById("ux19-rod");
+  if (!rod || typeof ux19Rod === "undefined" || ux19Rod.x === null) return;
+  const w = rod.offsetWidth || 84;
+  const cx = ux19Rod.x + w / 2;
+  if (cx < w * 0.5) { ux19Rod.docked = "left"; ux19Rod.x = -(w - 72); }
+  else if (cx > window.innerWidth - w * 0.5) { ux19Rod.docked = "right"; ux19Rod.x = window.innerWidth - 72; }
+  else ux19Rod.docked = null;
+  rod.classList.toggle("ux25-docked", !!ux19Rod.docked);
+  ux19RodPlace();
+}
+function ux25FaceUndock() {
+  const rod = document.getElementById("ux19-rod");
+  if (!rod || typeof ux19Rod === "undefined" || !ux19Rod.docked) return;
+  const w = rod.offsetWidth || 84;
+  ux19Rod.x = ux19Rod.docked === "left" ? 8 : window.innerWidth - w - 8;
+  ux19Rod.docked = null;
+  rod.classList.remove("ux25-docked");
+  ux19RodPlace();
+  ux19RodSave();
+}
+/* the guardian: the face can NEVER be lost — missing element,
+   stuck Big Rod fade, NaN/off-screen seat, or a display trap all
+   end with the face back at its default seat over the dock */
+function ux25FaceGuardian() {
+  try {
+    let rod = document.getElementById("ux19-rod");
+    if (!rod) { try { ux19BuildRod(); } catch { /* build stands */ } rod = document.getElementById("ux19-rod"); if (!rod) return; }
+    if (document.body.classList.contains("rod3-bigopen")) {
+      const big = document.getElementById("rod1-big");
+      if (!big || big.classList.contains("hidden")) document.body.classList.remove("rod3-bigopen");
+    }
+    const cs = getComputedStyle(rod);
+    const r = rod.getBoundingClientRect();
+    const visW = Math.max(0, Math.min(r.right, window.innerWidth) - Math.max(r.left, 0));
+    const visH = Math.max(0, Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0));
+    const lost = !isFinite(r.left) || !isFinite(r.top) || (visW * visH) < 576 || cs.display === "none" || cs.visibility === "hidden";
+    if (lost) {
+      try { localStorage.removeItem("ad_ux19_rod"); } catch { /* storage */ }
+      if (typeof ux19Rod !== "undefined") { ux19Rod.x = null; ux19Rod.y = null; ux19Rod.docked = null; }
+      rod.classList.remove("ux25-docked");
+      ux19RodPlace();
+    } else if (typeof ux19Rod !== "undefined" && ux19Rod.docked) {
+      rod.classList.add("ux25-docked");
+    }
+  } catch { /* the guardian never breaks the app */ }
+}
+setInterval(ux25FaceGuardian, 2500);
+window.addEventListener("resize", () => { try { ux25FaceGuardian(); } catch { /* resize stands */ } });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { try { ux25FaceGuardian(); } catch { /* visibility stands */ } } });
+
+/* ---------- D · SETTINGS FOLLOW THE ACCOUNT ------------------------
+   user_settings (user_id, key, value, updated_at) — row per key,
+   RLS owner-only (user_settings.sql ships beside this build).
+   Pull on sign-in, push on save (watcher + debounce). Any failure
+   — no table, offline, signed out — leaves local behavior exactly
+   as today. */
+const UX25_SYNC_TABLE = "user_settings";
+const UX25_SYNC_KEYS = ["ad_vc3_addr", "ad_vc3_token", "ad_wt1_tailnet", "ad_dl1_addr", "ad_dl1_token", "ad_last4_groq"];
+const UX25_SYNC_META = "ad_ux25_sync_meta";
+const ux25Sync = { status: "idle", pushTimer: null, snap: null };
+function ux25SyncMeta() {
+  try { const m = JSON.parse(localStorage.getItem(UX25_SYNC_META) || "{}"); if (m && typeof m === "object") { m.ts = m.ts || {}; return m; } } catch { /* fresh */ }
+  return { ts: {} };
+}
+function ux25SyncMetaSave(m) { try { localStorage.setItem(UX25_SYNC_META, JSON.stringify(m)); } catch { /* private mode */ } }
+function ux25SyncIsMissing(status, txt) {
+  const s = String(txt || "");
+  if (/42P01|PGRST205/.test(s)) return true;
+  if (/user_settings/.test(s) && /does not exist|not found|could not find/i.test(s)) return true;
+  return status === 404 && /user_settings/i.test(s);
+}
+async function ux25SyncSession() { try { return await sync2Session(); } catch { return null; } }
+async function ux25SyncPull() {
+  const s = await ux25SyncSession();
+  if (!s || !s.user || !s.user.id) { ux25Sync.status = "signed_out"; return false; }
+  const b = sync2Base();
+  let res;
+  try {
+    res = await fetch(`${b.url}/rest/v1/${UX25_SYNC_TABLE}?user_id=eq.${encodeURIComponent(s.user.id)}&select=key,value,updated_at`, { headers: sync2Headers(s) });
+  } catch { ux25Sync.status = "offline"; return false; }
+  if (!res.ok) {
+    const txt = await res.text().catch(() => "");
+    ux25Sync.status = ux25SyncIsMissing(res.status, txt) ? "not_setup" : "offline";
+    return false;
+  }
+  const rows = await res.json().catch(() => []);
+  if (!Array.isArray(rows)) { ux25Sync.status = "offline"; return false; }
+  const server = {};
+  for (const r of rows) { if (r && UX25_SYNC_KEYS.includes(r.key)) server[r.key] = { value: r.value == null ? "" : String(r.value), at: Date.parse(r.updated_at || "") || 0 }; }
+  const meta = ux25SyncMeta();
+  for (const k of UX25_SYNC_KEYS) {
+    const sv = server[k];
+    if (!sv || !sv.value) continue;                       /* empty server never clobbers local */
+    let lv = null; try { lv = localStorage.getItem(k); } catch { /* private */ }
+    if (lv === sv.value) { if (sv.at > (meta.ts[k] || 0)) meta.ts[k] = sv.at; continue; }
+    if (!lv || sv.at >= (meta.ts[k] || 0)) {
+      try { localStorage.setItem(k, sv.value); } catch { /* private */ }
+      meta.ts[k] = sv.at || Date.now();
+    }
+  }
+  ux25SyncMetaSave(meta);
+  ux25Sync.status = "synced";
+  return true;
+}
+async function ux25SyncPushKey(key) {
+  if (!UX25_SYNC_KEYS.includes(key)) return false;
+  const s = await ux25SyncSession();
+  if (!s || !s.user || !s.user.id) { ux25Sync.status = "signed_out"; return false; }
+  let v = null; try { v = localStorage.getItem(key); } catch { /* private */ }
+  const b = sync2Base();
+  let res;
+  try {
+    res = await fetch(`${b.url}/rest/v1/${UX25_SYNC_TABLE}`, {
+      method: "POST",
+      headers: Object.assign(sync2Headers(s), { "Prefer": "resolution=merge-duplicates,return=minimal" }),
+      body: JSON.stringify({ user_id: s.user.id, key, value: v == null ? "" : String(v), updated_at: new Date().toISOString() }),
+    });
+  } catch { ux25Sync.status = "offline"; return false; }
+  if (!res.ok) {
+    const txt = await res.text().catch(() => "");
+    ux25Sync.status = ux25SyncIsMissing(res.status, txt) ? "not_setup" : "offline";
+    return false;
+  }
+  const meta = ux25SyncMeta(); meta.ts[key] = Date.now(); ux25SyncMetaSave(meta);
+  ux25Sync.status = "synced";
+  return true;
+}
+/* full pass: pull the winners down, then push up any local value
+   the server does not hold yet (post-pull, local IS the winner
+   per key, so pushing it back can only fill gaps) */
+async function ux25SyncNow() {
+  const ok = await ux25SyncPull();
+  if (!ok) return false;
+  for (const k of UX25_SYNC_KEYS) {
+    let lv = null; try { lv = localStorage.getItem(k); } catch { /* private */ }
+    if (lv) await ux25SyncPushKey(k);
+  }
+  return true;
+}
+function ux25SyncNoteSave(key) {
+  if (!UX25_SYNC_KEYS.includes(key)) return;
+  const meta = ux25SyncMeta(); meta.ts[key] = Date.now(); ux25SyncMetaSave(meta);
+  if (ux25Sync.pushTimer) clearTimeout(ux25Sync.pushTimer);
+  ux25Sync.pushTimer = setTimeout(() => { ux25SyncPushKey(key).catch(() => {}); }, 1500);
+}
+/* write-through watcher: ANY save path (ux13 auto-save, the Save
+   buttons, vc3Put) lands in localStorage first; the watcher sees
+   the change and pushes it up, debounced */
+function ux25SyncStartWatcher() {
+  if (ux25Sync.snap) return;
+  const snap = {};
+  for (const k of UX25_SYNC_KEYS) { try { snap[k] = localStorage.getItem(k); } catch { snap[k] = null; } }
+  ux25Sync.snap = snap;
+  setInterval(() => {
+    try {
+      for (const k of UX25_SYNC_KEYS) {
+        let v = null; try { v = localStorage.getItem(k); } catch { /* private */ }
+        if (v !== ux25Sync.snap[k]) { ux25Sync.snap[k] = v; ux25SyncNoteSave(k); }
+      }
+    } catch { /* the watcher never breaks the app */ }
+  }, 4000);
+}
+if (typeof sbSignIn === "function") {
+  const _ux25SbSignIn = sbSignIn;
+  sbSignIn = async function (email, password) { const d = await _ux25SbSignIn(email, password); setTimeout(() => { ux25SyncNow().catch(() => {}); }, 80); return d; };
+}
+if (typeof signIn === "function") {
+  const _ux25SignIn = signIn;
+  signIn = async function (email, password) { const d = await _ux25SignIn(email, password); setTimeout(() => { ux25SyncNow().catch(() => {}); }, 80); return d; };
+}
+ux25SyncStartWatcher();
+setTimeout(() => { ux25SyncNow().catch(() => {}); }, 2500);   /* a restored session pulls once at boot */
+
+/* ---------- E · PLAN-LANE DIRECT ENVELOPE --------------------------
+   A single-step dry-run plan in a direct-fire shape rides the
+   SAME envelope as the working direct lane (action + params on
+   mac_commands). The row is tracked by the standing batch
+   watcher, so the status line and the ux6 after-report behave
+   exactly as for a batch. Multi-step plans keep the batch
+   envelope — untouched. */
+const UX25_DIRECT_ACTIONS = { open_app: ["app"], open_url: ["url"], press_key: ["key"], type_text: ["text"], click_element: ["element"], wait_for: ["text"], read_screen: [] };
+function ux25DirectBody(step) {
+  if (!step || !(step.action in UX25_DIRECT_ACTIONS)) return null;
+  const params = {};
+  for (const f of UX25_DIRECT_ACTIONS[step.action]) { if (step[f] != null && step[f] !== "") params[f] = step[f]; }
+  if (step.action === "open_app" && !params.app) return null;
+  if (step.action === "open_url" && !params.url) return null;
+  return { action: step.action, params };
+}
+async function ux25SendDirectSingle(plan, body) {
+  const line = wt1LineEl();
+  if (!backendReady() || !session()) { if (line) line.textContent = t("wt1_signin"); return; }
+  if (line) line.textContent = "…";
+  const s = session();
+  try {
+    const res = await fetch(`${CONFIG.SUPABASE_URL}/rest/v1/mac_commands`, {
+      method: "POST",
+      headers: { ...pc1Headers(), "Prefer": "return=representation" },
+      body: JSON.stringify({ created_by: (s.user && s.user.id) || null, action: body.action, params: body.params }),
+    });
+    const rows = await res.json().catch(() => []);
+    if (!res.ok || !Array.isArray(rows) || !rows.length) throw new Error("direct");
+    wt1Batch = { id: rows[0].id, createdAt: new Date(rows[0].created_at || Date.now()).getTime(), pollTimer: null, tickTimer: null };
+    if (line) line.textContent = t("wt1_sent");
+    const stopBtn = wt1StopEl();
+    if (stopBtn) stopBtn.style.display = "";
+    wt1BatchStartWatch();
+  } catch {
+    if (line) line.textContent = t("wt1_batch_fail");
+  }
+}
+const _ux25Wt1SendBatch = wt1SendBatch;
+wt1SendBatch = async function () {
+  try {
+    const plan = (typeof wt1PlanNow !== "undefined") ? wt1PlanNow : null;
+    if (plan && !plan.problems && plan.items && plan.items.length === 1 && plan.steps && plan.steps.length === 1) {
+      const body = ux25DirectBody(plan.steps[0]);
+      if (body) { await ux25SendDirectSingle(plan, body); return; }
+    }
+  } catch { /* fall through to the standing sender */ }
+  return _ux25Wt1SendBatch();
+};
+
+/* ---------- G · HIS VOICE IS THE DEFAULT PRESET --------------------
+   (1) the Mac voice address ships pre-filled — his known address,
+   not a secret; the TOKEN is never in code. (3) token missing ->
+   one plain-words ask per session on the voice line. */
+const UX25_VC3_DEFAULT_ADDR = "https://rodrigos-laptop.tailfaa2a9.ts.net:8794";
+try {
+  if (!localStorage.getItem("ad_vc3_addr")) vc3Put(VC3_ADDR_KEY, UX25_VC3_DEFAULT_ADDR);
+} catch { /* private mode: the card opens blank, as today */ }
+const I18N_UX25 = {
+  en: { ux25_token_once: "Rod needs the Mac voice token once — Settings → Voice. Paste it there and Rod speaks in your voice." },
+  es: { ux25_token_once: "Rod necesita el token de voz de la Mac una sola vez — Ajustes → Voz. Pégalo ahí y Rod habla con tu voz." },
+  pt: { ux25_token_once: "O Rod precisa do token de voz do Mac uma única vez — Ajustes → Voz. Cole lá e o Rod fala com a sua voz." },
+};
+for (const L of Object.keys(I18N_UX25)) { if (I18N[L]) Object.assign(I18N[L], I18N_UX25[L]); }
+let ux25TokenNoteShown = false;
+function ux25TokenMissing() {
+  try {
+    return typeof vc3Addr === "function" && !!vc3Addr()
+      && typeof vc3Token === "function" && vc3Token().length < 32;
+  } catch { return false; }
+}
+function ux25PaintTokenNote() {
+  try {
+    const el = document.getElementById("ez-voice-line");
+    if (el) el.textContent = t("ux25_token_once");
+  } catch { /* the note is a courtesy */ }
+}
+const _ux25EzSpeakTop = ezSpeak;
+ezSpeak = function (text, after) {
+  const r = _ux25EzSpeakTop(text, after);
+  try {
+    if (!ux25TokenNoteShown && String(text || "").trim() && ux25TokenMissing()) {
+      ux25TokenNoteShown = true;
+      /* painted AFTER the chain: the gate's own text-only note
+         lands during delegation, and this ask must be the one
+         that stands — re-asserted once, in case an async lane
+         failure note lands after it */
+      ux25PaintTokenNote();
+      setTimeout(() => { if (ux25TokenMissing()) ux25PaintTokenNote(); }, 1200);
+    }
+  } catch { /* the note is a courtesy, never load-bearing */ }
+  return r;
+};
+window.ezSpeak = ezSpeak;
+
+/* ---------- I · WATCH MINIMAL MODE + FULLSCREEN MIRROR -------------
+   Amendment I (Rodrigo, 2026-12-20 ~18:23 EST, on his Watch-page
+   screenshot): "I don't want nothing there, just the command
+   button with my face that can talk and the computer move — it's
+   too much information there." While a session is LIVE the
+   overlay carries .ux25-min and styles.css reduces the page to:
+   the mirror (flex-grown, as large as possible), the eye tabs,
+   and the .ux25-wmin bar — one slim status line (LIVE · fps ·
+   watching time), Rod's face (tap = the command bar's own mic
+   button, the standing behavior), STOP (the standing stop path),
+   and ONE More toggle that brings every card back (the ear chip,
+   the key warnings, the typed field, the hints, the clips, the
+   Room Talk card, the point card — nothing is deleted, it is
+   one tap away; the not-connected states keep the full setup
+   cards exactly as before). The fullscreen stage is a fixed
+   black stage over everything: it mirrors the overlay canvas
+   (whichever eye owns it), opens from a mirror tap or its
+   expand control, uses the Fullscreen API where available,
+   exits on a backdrop tap / clean canvas tap / ✕ / Esc, and
+   zooms by pinch (transform on the canvas; double-tap resets). */
+const ux25WMin = { more: false, fsTimer: null, fsOpen: false, zoom: { s: 1, x: 0, y: 0 } };
+const I18N_UX25I = {
+  en: { ux25_more: "More", ux25_less: "Less", ux25_stop: "STOP", ux25_live: "LIVE" },
+  es: { ux25_more: "Más", ux25_less: "Menos", ux25_stop: "PARAR", ux25_live: "EN VIVO" },
+  pt: { ux25_more: "Mais", ux25_less: "Menos", ux25_stop: "PARAR", ux25_live: "AO VIVO" },
+};
+for (const L of Object.keys(I18N_UX25I)) { if (I18N[L]) Object.assign(I18N[L], I18N_UX25I[L]); }
+function ux25WatchLive() {
+  try {
+    if (typeof wt1S !== "undefined" && wt1S && wt1S.active) return true;
+    const st = (typeof wt1View !== "undefined" && wt1View) ? wt1View.state : "";
+    return st === "live" || st === "waiting" || st === "reconnecting";
+  } catch { return false; }
+}
+function ux25WatchMinMount() {
+  const ov = document.getElementById("wt1-overlay");
+  if (!ov || ov.classList.contains("hidden")) return;
+  if (!document.getElementById("ux25-wmin")) {
+    const bar = document.createElement("div");
+    bar.className = "ux25-wmin";
+    bar.id = "ux25-wmin";
+    bar.innerHTML = `<span class="ux25-wstat" id="ux25-wstat"></span>
+      <button type="button" class="ux25-wtalk" id="ux25-wtalk" aria-label="Rod — talk"><img src="rod-circle-face.png" alt="" draggable="false"></button>
+      <button type="button" class="ux25-wstop" id="ux25-wstop"></button>
+      <button type="button" class="ux25-wmore" id="ux25-wmore"></button>`;
+    ov.appendChild(bar);
+    const stopB = bar.querySelector("#ux25-wstop");
+    if (stopB) stopB.textContent = t("ux25_stop");
+    const more = bar.querySelector("#ux25-wmore");
+    if (more) {
+      more.textContent = t(ux25WMin.more ? "ux25_less" : "ux25_more");
+      more.addEventListener("click", () => {
+        ux25WMin.more = !ux25WMin.more;
+        ov.classList.toggle("ux25-more", ux25WMin.more);
+        more.textContent = t(ux25WMin.more ? "ux25_less" : "ux25_more");
+      });
+    }
+    if (stopB) stopB.addEventListener("click", () => {
+      const real = ov.querySelector("[data-wt1-stop]");
+      if (real) { real.click(); return; }
+      try { wt1StopWatch(true); } catch { /* the stop stands */ }
+    });
+    const talk = bar.querySelector("#ux25-wtalk");
+    if (talk) talk.addEventListener("click", () => {
+      const mic = document.getElementById("wt4-mic");
+      if (mic) { mic.click(); return; }
+      try { if (window.__ux19 && window.__ux19.rodTalk) window.__ux19.rodTalk(); } catch { /* talk stands */ }
+    });
+  }
+  const wrap = ov.querySelector(".wt1-framewrap");
+  if (wrap && !wrap.querySelector(".ux25-wfs")) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "ux25-wfs";
+    b.setAttribute("aria-label", "Fullscreen");
+    b.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg>`;
+    b.addEventListener("click", (e) => { e.stopPropagation(); ux25FsOpen(); });
+    wrap.appendChild(b);
+  }
+  if (wrap && !wrap.dataset.ux25Fs) {
+    wrap.dataset.ux25Fs = "1";
+    wrap.addEventListener("click", () => { if (ux25WatchLive()) ux25FsOpen(); });
+  }
+}
+function ux25WatchStatTick() {
+  const el = document.getElementById("ux25-wstat");
+  if (!el) return;
+  let fps = 0, since = "";
+  try {
+    if (typeof wt1S !== "undefined" && wt1S && wt1S.active) {
+      const now = Date.now();
+      const recent = (wt1S.frameTimes || []).filter((ts) => now - ts < 3000).length;
+      fps = Math.round(recent / 3);
+      since = (typeof wt1MMSS === "function") ? wt1MMSS(Math.max(0, now - (wt1S.startedAt || now))) : "";
+    }
+  } catch { /* the status line is a courtesy */ }
+  el.textContent = "● " + t("ux25_live") + " · " + fps + " fps" + (since ? " · " + since : "");
+}
+function ux25WatchMinApply() {
+  const ov = document.getElementById("wt1-overlay");
+  if (!ov) return;
+  const live = ux25WatchLive() && !ov.classList.contains("hidden");
+  ov.classList.toggle("ux25-min", live);
+  if (!live && ov.classList.contains("ux25-more")) {
+    ov.classList.remove("ux25-more");
+    ux25WMin.more = false;
+  }
+  if (live) { ux25WatchMinMount(); ux25WatchStatTick(); }
+}
+const _ux25RenderWatch = wt1RenderWatch;
+wt1RenderWatch = function () {
+  const r = _ux25RenderWatch();
+  try { ux25WatchMinApply(); } catch { /* minimal mode is a courtesy layer */ }
+  return r;
+};
+setInterval(() => { try { ux25WatchMinApply(); } catch { /* apply */ } }, 1500);
+setInterval(() => { try { ux25WatchStatTick(); } catch { /* tick */ } }, 1000);
+/* the fullscreen mirror stage */
+function ux25FsStage() {
+  let st = document.getElementById("ux25-fs");
+  if (st) return st;
+  st = document.createElement("div");
+  st.id = "ux25-fs";
+  st.className = "hidden";
+  st.innerHTML = `<canvas id="ux25-fs-cv"></canvas><button type="button" id="ux25-fs-x" aria-label="Close">✕</button>`;
+  document.body.appendChild(st);
+  st.querySelector("#ux25-fs-x").addEventListener("click", (e) => { e.stopPropagation(); ux25FsClose(); });
+  st.addEventListener("click", (e) => { if (e.target === st) ux25FsClose(); });
+  const cv = st.querySelector("#ux25-fs-cv");
+  const ptrs = new Map();
+  let pinch0 = 0, scale0 = 1, pan0 = null, moved = 0, downAt = 0;
+  const apply = () => { cv.style.transform = `translate(${ux25WMin.zoom.x}px, ${ux25WMin.zoom.y}px) scale(${ux25WMin.zoom.s})`; };
+  st.__ux25ApplyZoom = apply;
+  cv.addEventListener("pointerdown", (e) => {
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    try { cv.setPointerCapture(e.pointerId); } catch { /* synthetic pointers */ }
+    if (ptrs.size === 1) { pan0 = { x: e.clientX, y: e.clientY, zx: ux25WMin.zoom.x, zy: ux25WMin.zoom.y }; moved = 0; downAt = Date.now(); }
+    if (ptrs.size === 2) { const v = [...ptrs.values()]; pinch0 = Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y) || 1; scale0 = ux25WMin.zoom.s; }
+  });
+  cv.addEventListener("pointermove", (e) => {
+    if (!ptrs.has(e.pointerId)) return;
+    const prev = ptrs.get(e.pointerId);
+    moved += Math.abs(e.clientX - prev.x) + Math.abs(e.clientY - prev.y);
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ptrs.size === 2 && pinch0 > 0) {
+      const v = [...ptrs.values()];
+      const d = Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y);
+      ux25WMin.zoom.s = Math.min(4, Math.max(1, scale0 * (d / pinch0)));
+      if (ux25WMin.zoom.s === 1) { ux25WMin.zoom.x = 0; ux25WMin.zoom.y = 0; }
+      apply();
+    } else if (ptrs.size === 1 && pan0 && ux25WMin.zoom.s > 1) {
+      ux25WMin.zoom.x = pan0.zx + (e.clientX - pan0.x);
+      ux25WMin.zoom.y = pan0.zy + (e.clientY - pan0.y);
+      apply();
+    }
+  });
+  const release = (e) => {
+    const wasTap = ptrs.size === 1 && moved < 8 && (Date.now() - downAt) < 350;
+    ptrs.delete(e.pointerId);
+    if (ptrs.size === 0) {
+      pinch0 = 0; pan0 = null;
+      if (wasTap && ux25WMin.zoom.s === 1) ux25FsClose();
+    }
+  };
+  cv.addEventListener("pointerup", release);
+  cv.addEventListener("pointercancel", release);
+  cv.addEventListener("dblclick", () => { ux25WMin.zoom = { s: 1, x: 0, y: 0 }; apply(); });
+  return st;
+}
+function ux25FsCopy() {
+  const src = document.getElementById("wt1-canvas");
+  const cv = document.getElementById("ux25-fs-cv");
+  if (!src || !cv) return;
+  if (cv.width !== src.width || cv.height !== src.height) { cv.width = src.width; cv.height = src.height; }
+  const ctx = cv.getContext("2d");
+  if (ctx) { try { ctx.drawImage(src, 0, 0); } catch { /* the lane paints on its own */ } }
+}
+function ux25FsOpen() {
+  const st = ux25FsStage();
+  if (ux25WMin.fsOpen) return;
+  ux25WMin.fsOpen = true;
+  ux25WMin.zoom = { s: 1, x: 0, y: 0 };
+  if (st.__ux25ApplyZoom) st.__ux25ApplyZoom();
+  st.classList.remove("hidden");
+  ux25FsCopy();
+  if (ux25WMin.fsTimer) clearInterval(ux25WMin.fsTimer);
+  ux25WMin.fsTimer = setInterval(ux25FsCopy, 250);
+  try {
+    if (st.requestFullscreen) { const p = st.requestFullscreen(); if (p && p.catch) p.catch(() => {}); }
+  } catch { /* the fixed stage stands on its own */ }
+}
+function ux25FsClose() {
+  const st = document.getElementById("ux25-fs");
+  ux25WMin.fsOpen = false;
+  if (ux25WMin.fsTimer) { clearInterval(ux25WMin.fsTimer); ux25WMin.fsTimer = null; }
+  if (st) st.classList.add("hidden");
+  try {
+    if (document.fullscreenElement && document.exitFullscreen) {
+      const p = document.exitFullscreen();
+      if (p && p.catch) p.catch(() => {});
+    }
+  } catch { /* the fixed stage is already closed */ }
+}
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && ux25WMin.fsOpen) ux25FsClose(); });
+
+/* ---------- init + test hooks -------------------------------------- */
+try { ux25FaceGuardian(); } catch { /* boot stands */ }
+window.__ux25 = {
+  version: "ux25",
+  sealed: ux25Speech.sealed,
+  allowed: ux25Speech.allowed,
+  bless: ux25BlessU,
+  screenTarget: wt1ScreenTarget,
+  roomCanvas: () => (typeof eye1State !== "undefined" && eye1State) ? eye1State.roomCv : null,
+  faceGuardian: ux25FaceGuardian,
+  dockSnap: ux25FaceDockSnap,
+  undock: ux25FaceUndock,
+  sync: { pull: ux25SyncPull, pushKey: ux25SyncPushKey, now: ux25SyncNow, status: () => ux25Sync.status, keys: UX25_SYNC_KEYS.slice(), table: UX25_SYNC_TABLE },
+  directBody: ux25DirectBody,
+  defaultAddr: UX25_VC3_DEFAULT_ADDR,
+  tokenNoteShown: () => ux25TokenNoteShown,
+  watchMin: { apply: ux25WatchMinApply, state: ux25WMin, live: ux25WatchLive },
+  fs: { open: ux25FsOpen, close: ux25FsClose },
+};
+
+/* =====================================================================
    ux18_ / tm1_ — TOURNAMENT MODE (the "888-Trial Rule")
    ---------------------------------------------------------------------
    Rodrigo's order via the Crazy Ideas room (2026-12-20), from the
@@ -57239,7 +57937,18 @@ function ux19Swap() {
 }
 async function ux19StartCam(facing) {
   if (!facing) return null;
-  if (ux19Cam.streams[facing]) return ux19Cam.streams[facing];
+  if (ux19Cam.streams[facing]) { ux19Cam.activeFacing = facing; return ux19Cam.streams[facing]; }
+  /* ux25_: ONE phone camera at a time — on iOS a second
+     getUserMedia can kill the first stream, and the two facings
+     then take turns dying. The sibling stops FIRST; switching
+     front<->back is a clean hand-off, and the Mac lanes (screen +
+     room) are never touched by it. */
+  const sib = facing === "user" ? "environment" : "user";
+  if (ux19Cam.streams[sib]) {
+    try { ux19Cam.streams[sib].getTracks().forEach(tr => tr.stop()); } catch { /* already dead */ }
+    ux19Cam.streams[sib] = null;
+  }
+  ux19Cam.activeFacing = facing;
   try {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("no-gum");
     const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing }, audio: false });
@@ -57265,9 +57974,19 @@ function ux19SlotMsg(slot, view) {
   }
   const active = (typeof wt1S !== "undefined" && wt1S && wt1S.active);
   if (!active) return { html: `<p><strong>${esc(t("ux19_door_t"))}</strong></p><p>${esc(t("ux19_door_d"))}</p><button type="button" class="btn btn-gold" data-ux19-act="open-door">${esc(t("ux19_door_btn"))}</button>` };
-  const eye = (typeof eye1State !== "undefined" && eye1State) ? eye1State.eye : "screen";
-  const want = view === "room" ? "room" : "screen";
-  if (eye !== want) return { html: `<p>${esc(t(view === "room" ? "ux19_eye_screen" : "ux19_eye_room"))}</p><p>${esc(t("ux19_eye_flip"))}</p><button type="button" class="btn btn-ghost" data-ux19-act="flip-eye">${esc(t("ux19_door_btn"))}</button>` };
+  /* ux25_: per-lane truth — the screen lane always has its own
+     picture during a session, and so does the room lane. The only
+     message left: the room view while the overlay eye sits on the
+     screen AND no camera picture exists yet (the flip still helps
+     there — it opens the Watch room panel where the cam truth
+     lives). */
+  if (view === "room") {
+    const camOk = (typeof eye1CamState === "function") && eye1CamState() === "ok";
+    const flowing = (typeof eye1FramesFlowing === "function") && eye1FramesFlowing();
+    if (camOk || flowing) return null;
+    const eye = (typeof eye1State !== "undefined" && eye1State) ? eye1State.eye : "screen";
+    if (eye !== "room") return { html: `<p>${esc(t("ux19_eye_screen"))}</p><p>${esc(t("ux19_eye_flip"))}</p><button type="button" class="btn btn-ghost" data-ux19-act="flip-eye">${esc(t("ux19_door_btn"))}</button>` };
+  }
   return null;
 }
 function ux19PaintSlot(slot, view) {
@@ -57282,7 +58001,13 @@ function ux19PaintSlot(slot, view) {
     if (showVid) {
       const stream = ux19Cam.streams[facing];
       if (stream && els.vid.srcObject !== stream) { try { els.vid.srcObject = stream; } catch { /* noop */ } }
-      if (!stream && !ux19Cam.failed[facing] && ux19Cam.everStarted) ux19StartCam(facing);
+      if (!stream && !ux19Cam.failed[facing] && ux19Cam.everStarted) {
+        /* ux25_: never steal the camera from the sibling facing —
+           only the active facing (or a free camera) auto-starts,
+           so main + PiP can't start-thrash each other. */
+        const sib = facing === "user" ? "environment" : "user";
+        if (!ux19Cam.streams[sib] || ux19Cam.activeFacing === facing) ux19StartCam(facing);
+      }
     } else { try { els.vid.srcObject = null; } catch { /* noop */ } }
   }
   if (!showVid) { if (els.cv) els.cv.classList.remove("hidden"); }
@@ -57305,6 +58030,10 @@ function ux19PaintSlot(slot, view) {
 function ux19PaintCam() {
   const stage = document.getElementById("ux19-stage");
   if (!stage) return;
+  /* ux25_: the MAIN view owns the phone camera — its facing is
+     the active one; the PiP never steals it. */
+  const mf = ux19Facing(ux19Cam.main);
+  if (mf) ux19Cam.activeFacing = mf;
   ux19PaintSlot("main", ux19Cam.main);
   const pipEl = document.getElementById("ux19-pip");
   if (pipEl) {
@@ -57332,14 +58061,31 @@ function ux19MirrorTick() {
     const els = ux19SlotEls(slot);
     if (!els) continue;
     ux19PaintSlot(slot, view);
-    if (!wrapEl) continue;
-    const srcCv = wrapEl.querySelector("canvas");
-    const srcIm = wrapEl.querySelector("img");
+    /* ux25_: each eye copies from ITS OWN lane canvas — the room
+       lane paints eye1State.roomCv, the screen lane paints
+       wt1ScreenTarget(). The two never share a frame target, so
+       all three eyes can be live at once. */
+    if (view === "room") {
+      if (typeof eye1State !== "undefined" && eye1State && typeof wt1S !== "undefined" && wt1S && wt1S.active) {
+        eye1State.homeRoom = true;
+        try { eye1CapsStart(); } catch { /* caps stand */ }
+        try { eye1EnsureRoomLane(); } catch { /* lane stands */ }
+      }
+      const src = (typeof eye1State !== "undefined" && eye1State) ? eye1State.roomCv : null;
+      if (src && src.width && els.cv) {
+        try { const ctx = els.cv.getContext("2d"); ctx.drawImage(src, 0, 0, els.cv.width, els.cv.height); els.cv.classList.remove("hidden"); if (els.im) els.im.classList.add("hidden"); } catch { /* lane paints on its own */ }
+      }
+      continue;
+    }
+    const srcCv = (typeof wt1ScreenTarget === "function") ? wt1ScreenTarget() : (wrapEl ? wrapEl.querySelector("canvas") : null);
     if (srcCv && els.cv) {
       try { const ctx = els.cv.getContext("2d"); ctx.drawImage(srcCv, 0, 0, els.cv.width, els.cv.height); els.cv.classList.remove("hidden"); if (els.im) els.im.classList.add("hidden"); } catch { /* lane paints on its own */ }
-    } else if (srcIm && els.im) {
-      if (srcIm.src && els.im.src !== srcIm.src) els.im.src = srcIm.src;
-      els.im.classList.remove("hidden"); if (els.cv) els.cv.classList.add("hidden");
+    } else if (wrapEl) {
+      const srcIm = wrapEl.querySelector("img");
+      if (srcIm && els.im) {
+        if (srcIm.src && els.im.src !== srcIm.src) els.im.src = srcIm.src;
+        els.im.classList.remove("hidden"); if (els.cv) els.cv.classList.add("hidden");
+      }
     }
   }
 }
@@ -57492,12 +58238,16 @@ document.addEventListener("click", (e) => {
 /* ================= 5 · ROD — FACE BUTTON + SMALL BODY ================= */
 const UX19_ROD_KEY = "ad_ux19_rod";
 const UX19_BODY_KEY = "ad_ux19_body";
-const ux19Rod = { x: null, y: null, lastTap: 0, tapTimer: null, bodyOpen: false, bodyX: null, bodyY: null };
+const ux19Rod = { x: null, y: null, lastTap: 0, tapTimer: null, bodyOpen: false, bodyX: null, bodyY: null, docked: null };
 function ux19RodLoad() {
-  try { const p = JSON.parse(localStorage.getItem(UX19_ROD_KEY) || "null"); if (p && typeof p.x === "number") { ux19Rod.x = p.x; ux19Rod.y = p.y; } } catch { /* fresh */ }
+  /* ux25_: BOTH coordinates must be finite numbers — a half-saved
+     or corrupt pair used to load y=undefined, ux19RodPlace turned
+     it into top:NaNpx, and the face vanished for good. A bad pair
+     now loads as NO pair: the face takes its default seat. */
+  try { const p = JSON.parse(localStorage.getItem(UX19_ROD_KEY) || "null"); if (p && typeof p.x === "number" && isFinite(p.x) && typeof p.y === "number" && isFinite(p.y)) { ux19Rod.x = p.x; ux19Rod.y = p.y; if (p.docked === "left" || p.docked === "right") ux19Rod.docked = p.docked; } } catch { /* fresh */ }
   try { const b = JSON.parse(localStorage.getItem(UX19_BODY_KEY) || "null"); if (b && typeof b.x === "number") { ux19Rod.bodyX = b.x; ux19Rod.bodyY = b.y; } } catch { /* fresh */ }
 }
-function ux19RodSave() { try { localStorage.setItem(UX19_ROD_KEY, JSON.stringify({ x: ux19Rod.x, y: ux19Rod.y })); } catch { /* private */ } }
+function ux19RodSave() { try { localStorage.setItem(UX19_ROD_KEY, JSON.stringify({ x: ux19Rod.x, y: ux19Rod.y, docked: ux19Rod.docked || null })); } catch { /* private */ } }
 function ux19BodySave() { try { localStorage.setItem(UX19_BODY_KEY, JSON.stringify({ x: ux19Rod.bodyX, y: ux19Rod.bodyY })); } catch { /* private */ } }
 function ux19RodPlace() {
   const rod = document.getElementById("ux19-rod");
@@ -57591,7 +58341,8 @@ function ux19BuildRod() {
     const wasDrag = drag.moved; drag = null;
     rod.classList.remove("ux19-drag");
     if (lpFired) { lpFired = false; return; }
-    if (wasDrag) { ux19RodSave(); return; }
+    if (wasDrag) { if (typeof ux25FaceDockSnap === "function") ux25FaceDockSnap(); ux19RodSave(); return; }
+    if (ux19Rod.docked) { if (typeof ux25FaceUndock === "function") ux25FaceUndock(); return; }   /* ux25_: a tap on the docked arm calls the face back in */
     const now = Date.now();
     if (now - ux19Rod.lastTap < 350) {
       ux19Rod.lastTap = 0;
@@ -57853,32 +58604,68 @@ function ux20PaintCards() {
     else if (C.failed && C.failed.user) ux20CardMsg(me, "<p>" + esc(ux20T("ux19_cam_fail")) + "</p>");
     else ux20CardMsg(me, '<button type="button" class="btn btn-primary" data-ux20-act="open-cam">' + ic("camera") + "<span>" + esc(ux20T("ux19_cam_open")) + "</span></button>");
   }
-  /* SCREEN + ROOM cards — mirror the Watch lane, one eye at a time */
-  const sess = (typeof wt1State !== "undefined" && wt1State && wt1State.session) ? wt1State.session : null;
+  /* SCREEN + ROOM cards — ux25_: ONE PIPE PER EYE. The screen
+     lane paints wt1ScreenTarget(), the room lane paints its own
+     canvas (eye1State.roomCv); during a session BOTH run at once
+     and each card mirrors its own lane. (ux20 read
+     wt1State.session off the wt1State GETTER function — always
+     undefined — so these cards showed "Computer door is closed"
+     through every live session, and the one shared canvas meant
+     the eyes could never show together.) */
+  const sess = (typeof wt1State === "function") ? wt1State() : null;
+  const sActive = !!(sess && sess.active);
+  if (typeof eye1State !== "undefined" && eye1State) {
+    eye1State.homeRoom = sActive;
+    if (sActive) {
+      try { eye1CapsStart(); } catch { /* caps stand */ }
+      try { eye1EnsureRoomLane(); } catch { /* lane stands */ }
+    }
+  }
   for (const view of ["screen", "room"]) {
     const card = wrap.querySelector('[data-ux20-card="' + view + '"]');
     if (!card) continue;
     const canvas = card.querySelector("canvas.ux20-mirror");
     const img = card.querySelector("img.ux20-mirror");
     const liveEl = card.querySelector(".ux19-live");
-    const eye = sess ? sess.eye : null;
-    const mine = !!(sess && eye === view);
-    if (liveEl) liveEl.classList.toggle("hidden", !mine);
-    if (!sess) {
+    if (!sActive) {
+      if (liveEl) liveEl.classList.add("hidden");
       if (canvas) canvas.classList.add("hidden"); if (img) img.classList.add("hidden");
       ux20CardMsg(card, "<p><strong>" + esc(ux20T("ux19_door_t")) + "</strong></p><p>" + esc(ux20T("ux19_door_d")) + '</p><button type="button" class="btn btn-primary" data-ux20-act="open-door">' + ic("globe") + "<span>" + esc(ux20T("ux19_door_btn")) + "</span></button>");
-    } else if (!mine) {
-      if (canvas) canvas.classList.add("hidden"); if (img) img.classList.add("hidden");
-      ux20CardMsg(card, "<p>" + esc(ux20T(eye === "screen" ? "ux19_eye_screen" : "ux19_eye_room")) + '</p><button type="button" class="btn btn-primary" data-ux20-act="open-door">' + ic("globe") + "<span>" + esc(ux20T("ux19_door_btn")) + "</span></button>");
-    } else {
-      ux20CardMsg(card, "");
-      const wrapEl = document.querySelector(".wt1-framewrap");
-      const srcC = wrapEl ? wrapEl.querySelector("canvas") : null;
-      const srcI = wrapEl ? wrapEl.querySelector("img") : null;
-      if (srcC && canvas) {
+      continue;
+    }
+    if (view === "room") {
+      const flowing = (typeof eye1FramesFlowing === "function") && eye1FramesFlowing();
+      const camOk = (typeof eye1CamState === "function") && eye1CamState() === "ok";
+      if (liveEl) liveEl.classList.toggle("hidden", !flowing);
+      const src = (typeof eye1State !== "undefined" && eye1State) ? eye1State.roomCv : null;
+      if (src && src.width && canvas) {
+        ux20CardMsg(card, "");
         canvas.classList.remove("hidden"); if (img) img.classList.add("hidden");
-        try { const ctx = canvas.getContext("2d"); if (canvas.width !== srcC.width) canvas.width = srcC.width; if (canvas.height !== srcC.height) canvas.height = srcC.height; ctx.drawImage(srcC, 0, 0); } catch { /* mirror */ }
-      } else if (srcI && img) {
+        try { const ctx = canvas.getContext("2d"); if (canvas.width !== src.width) canvas.width = src.width; if (canvas.height !== src.height) canvas.height = src.height; ctx.drawImage(src, 0, 0); } catch { /* mirror */ }
+      } else if (camOk) {
+        ux20CardMsg(card, "");
+        if (canvas) canvas.classList.add("hidden"); if (img) img.classList.add("hidden");
+      } else {
+        if (canvas) canvas.classList.add("hidden"); if (img) img.classList.add("hidden");
+        ux20CardMsg(card, "<p>" + esc(ux20T("ux19_eye_room")) + '</p><button type="button" class="btn btn-primary" data-ux20-act="open-door">' + ic("globe") + "<span>" + esc(ux20T("ux19_door_btn")) + "</span></button>");
+      }
+      continue;
+    }
+    /* screen card: the screen lane's own canvas, whichever target
+       it paints today (overlay canvas, or its offscreen twin while
+       the room eye owns the overlay) */
+    const sFlowing = (sess.frames || 0) > 0 && (Date.now() - (sess.lastOkAt || 0) < 9000);
+    if (liveEl) liveEl.classList.toggle("hidden", !sFlowing);
+    ux20CardMsg(card, "");
+    const srcC = (typeof wt1ScreenTarget === "function") ? wt1ScreenTarget() : null;
+    const eyeNow = (typeof eye1State !== "undefined" && eye1State) ? eye1State.eye : "screen";
+    if (srcC && canvas) {
+      canvas.classList.remove("hidden"); if (img) img.classList.add("hidden");
+      try { const ctx = canvas.getContext("2d"); if (canvas.width !== srcC.width) canvas.width = srcC.width; if (canvas.height !== srcC.height) canvas.height = srcC.height; ctx.drawImage(srcC, 0, 0); } catch { /* mirror */ }
+    } else if (eyeNow !== "room") {
+      const wrapEl = document.querySelector(".wt1-framewrap");
+      const srcI = wrapEl ? wrapEl.querySelector("img") : null;
+      if (srcI && img) {
         img.classList.remove("hidden"); if (canvas) canvas.classList.add("hidden");
         if (img.src !== srcI.src) img.src = srcI.src;
       }
@@ -57981,3 +58768,4 @@ window.__ux20 = {
    marker is the only app.js change — no behavior changes.
    ===================================================================== */
 window.__ux23 = { version: "ux23" };
+

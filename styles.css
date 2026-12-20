@@ -3398,3 +3398,42 @@ body:has(#screen-home.active) #roadbar{display:none!important}
 html{overflow-x:clip}
 body{overflow-x:clip}
 @supports not (overflow:clip){html,body{overflow-x:hidden}}
+
+/* ux25_: Rod's face docked as the 72px arm — a soft pulse ring so
+   the parked face is findable at a glance; tap it to call it back. */
+#ux19-rod.ux25-docked{box-shadow:0 0 0 3px rgba(124,58,237,.6),0 0 20px var(--accent-glow)}
+
+/* ux25_ (Amendment H, Rodrigo 2026-12-20 ~18:11 EST): the Theater
+   Top bar is GONE from the top of every screen — "Remove this
+   screen play thing on top." The player itself stays reachable
+   inside its own doors (Studio / the full-screen theater); only
+   the pinned filmstrip bar never renders again. */
+#theater{display:none!important}
+/* ux25_ (Amendment H): the top-left brand mark is Rodrigo's face —
+   the same rod-circle-face.png as the Modules command button;
+   the EZBOT wordmark beside it stays. */
+.topbar .brand-logo{border-radius:50%;object-fit:cover;background:#1a0b33;background-image:none;border:2px solid rgba(196,181,253,.95)}
+
+/* ux25_ (Amendment I): WATCH MINIMAL MODE — while a session is
+   live the Watch page is only the mirror (flex-grown, as large
+   as possible), the eye tabs, the slim status line, Rod's face
+   (talk), STOP, and one More toggle; every other card waits
+   behind More (.ux25-more lifts the reduction). */
+#wt1-overlay.ux25-min:not(.ux25-more){display:flex;flex-direction:column}
+#wt1-overlay.ux25-min:not(.ux25-more)>*:not(.wt1-framewrap):not(.ux25-wmin):not(#eye1-panel){display:none!important}
+#wt1-overlay.ux25-min:not(.ux25-more) .wt1-framewrap{flex:1 1 auto;min-height:0;aspect-ratio:auto}
+#wt1-overlay.ux25-min:not(.ux25-more) #eye1-panel{margin-top:8px}
+#wt1-overlay.ux25-min:not(.ux25-more) #eye1-panel>*:not(.eye1-seg){display:none!important}
+.ux25-wmin{display:none}
+#wt1-overlay.ux25-min .ux25-wmin{display:flex;align-items:center;gap:10px;margin-top:10px}
+.ux25-wstat{flex:1 1 auto;font-size:13px;font-weight:700;letter-spacing:.02em;white-space:nowrap;overflow:hidden;color:var(--text)}
+.ux25-wtalk{width:52px;height:52px;border-radius:50%;padding:0;overflow:hidden;border:2px solid rgba(196,181,253,.95);background:#1a0b33;flex:none;cursor:pointer}
+.ux25-wtalk img{width:100%;height:100%;object-fit:cover;display:block}
+.ux25-wstop{min-height:44px;padding:10px 16px;border-radius:12px;border:1px solid rgba(255,120,120,.7);background:rgba(120,10,10,.35);color:#ffd7d7;font-weight:700;cursor:pointer;flex:none}
+.ux25-wmore{min-height:44px;padding:10px 14px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;flex:none}
+.ux25-wfs{position:absolute;right:8px;top:8px;width:40px;height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(10,4,24,.55);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:3;padding:0}
+/* ux25_ (Amendment I): the true fullscreen mirror stage */
+#ux25-fs{position:fixed;inset:0;z-index:500;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#ux25-fs.hidden{display:none}
+#ux25-fs-cv{max-width:100%;max-height:100%;object-fit:contain;touch-action:none;background:#000}
+#ux25-fs-x{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:10px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(20,10,40,.7);color:#fff;font-size:18px;cursor:pointer;z-index:2;padding:0}
