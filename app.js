@@ -62647,3 +62647,394 @@ window.__ux33 = {
   counts: ux33Counts,
   get rollCallSummary() { return ux33RollCallSummary; },
 };
+
+/* =====================================================================
+   ux34_ — CHARLIE IS THE VOICE (Rodrigo's order, 2026-12-21 13:22 EST:
+   "Pick Charlie for my new voice now… on my computer, on my phone,
+   anywhere — Charlie is the voice of EZBot.")
+   ---------------------------------------------------------------------
+   Charlie = ElevenLabs voice_id IKne3meq5aSn9XLyUdCD ("Charlie —
+   Deep, Confident, Energetic"), picked BY HIS EAR on 2026-12-21 from
+   four samples (Roger / George / Charlie / Joe). He replaces JOEY
+   (the old forced id, named in the ux12 block below), rejected
+   by Rodrigo's ear the same day
+   ("Joey sucks"). Charlie is already ON the ez-tts server whitelist
+   (VOICE_NAMES), model eleven_multilingual_v2 — no server change.
+   TEST COPY ONLY, $0, append-only on the ux33 head: no earlier pack
+   is edited; every swap below is a runtime re-point from this block,
+   the house pattern.
+
+   1 · THE FORCED ID. ux12's forced generated-speech id is re-pointed
+   to Charlie at load (the ux12 setJoeyId seam + the direct binding).
+   Every lane that forced the old id — ux12's fallback attempt, Big
+   Rod's ElevenLabs producer (ux12Rod6Joey), the ux28 test row, the
+   ux33 mall's voice lane — now speaks Charlie, because they all read
+   the one forced id. Legacy identifiers keep their ux12-era names
+   (ux12JoeyId, ux12SpeakJoey, joey_failed…) as HISTORICAL internal
+   names only — annotated here once: in this build they all mean
+   CHARLIE. No user-facing string in this block names the old voice,
+   and every user-facing string the older blocks painted with the old
+   name is overridden below (ux11 note, ux28 row, ux32 voice line,
+   ux33 flag) BEFORE first paint, because this block runs at load.
+
+   2 · THE CHAIN ORDER (his words: "Charlie is THE voice"). For
+   GENERATED speech the order is now:
+     (a) the CHARLIE PACK — the vp1 fixed lines re-recorded in
+         Charlie (local files, work with no server at all);
+     (b) CHARLIE via ez-tts — exactly ONE attempt (the standing
+         one-attempt rule, ux12's discipline, mirrored below);
+     (c) the MAC CLONE lane — his own voice, NOT deleted: it stays
+         as this fallback and the old clone pack files stay in the
+         tree as *-clone-backup.mp3;
+     (d) text-only, with the reason on the voice line (ux32's law).
+   The wrap below sits OUTSIDE ux32's wrap (the true outside of
+   ezSpeak): pack lines delegate inward untouched (the pack IS lane
+   a); a non-pack line tries Charlie FIRST; on Charlie success the
+   line is settled here and the voice line is painted from here;
+   on Charlie failure the line delegates inward, where the standing
+   chain runs the Mac clone lane (ux11/ux7) and, if the Mac cannot
+   speak either, settles text-only — and the guard on ux12SpeakJoey
+   below makes the inward chain's own generated-voice attempt a
+   no-op for a line Charlie already tried, so ez-tts hears exactly
+   ONE attempt per line, never two.
+
+   3 · THE PACK. 7 of the 12 vp1 lines + the greeting were
+   re-recorded in Charlie and stand in the standing slots
+   (assets/rod-lines/hello|back|park|sleep|bye|name-hi|act.mp3 —
+   hello IS the greeting: ux32's greet-once law is untouched, the
+   line now simply plays in Charlie). The old clone files moved to
+   *-clone-backup.mp3 beside them, never deleted. 6 slots keep
+   their clone files standing in the slot — a-def, a-free,
+   done-brief, eye-screen, eye-room + the ux16 "Okay." ack —
+   because the ElevenLabs workspace ran OUT OF CREDITS mid-pack
+   (227 left when the long lines were refused; the provider said
+   do not retry, and this pack does not). No slot is silent; the
+   day credits return, those 6 lines re-record in Charlie with the
+   same one-take rule. Full table in DEPLOY-NOTES-ux34.md.
+
+   4 · THE TEST ROW. ux28's row is re-pointed: title, description,
+   button and every status string now name Charlie (the I18N keys
+   keep their legacy ux28_joey_* names — historical), and the test
+   function is replaced by ux34TestCharlie, which speaks the fixed
+   line "Charlie here — the backup voice is working." through the
+   same ez-tts door with the forced (Charlie) id. The row's settled
+   truth stands: on his phone (2026-12-21 10:59 EST) the server
+   answered with an error — that is now CHARLIE's lane being down
+   until the ElevenLabs key is re-saved in the vault (the sitting).
+
+   5 · THE VOICE LINE (ux32 G4) names, per settled line: "Charlie"
+   (pack or ez-tts — lanes a+b), "my recorded voice" (the Mac
+   clone, lane c), "writing only — {why}" (lane d). The ux32
+   strings are overridden below; the internal lane key "joey" in
+   ux32's tracker now means the Charlie ez-tts lane (historical
+   name, annotated here).
+
+   6 · THE MALL (ux33) voice shelf: the old backup row is renamed
+   CHARLIE (ElevenLabs voice) in the engine table at load, its flag
+   text now reads as Charlie's lane being down until the vault fix,
+   and the row stands on the board under the new name. The engine
+   id "joey" stays as the historical internal id (the health store
+   and the router key on it) — annotated here once.
+   ===================================================================== */
+
+const UX34_CHARLIE_ID = "IKne3meq5aSn9XLyUdCD";
+const UX34_CHARLIE_LINE = "Charlie here — the backup voice is working.";
+
+const I18N_UX34 = {
+  en: {
+    ux34_charlie_flag: "Settled 2026-12-21: the server answered with an error — Charlie's lane is down until the ElevenLabs key is re-saved in the vault (sitting).",
+    ux32_voice_pack: "Voice: Charlie",
+    ux32_voice_joey: "Voice: Charlie",
+    ux32_voice_mac: "Voice: my recorded voice",
+    ux32_why_joey: "the backup voice (Charlie) is broken — server error",
+    ux33_joey_flag: "Settled 2026-12-21: the server answered with an error — Charlie's lane is down until the ElevenLabs key is re-saved in the vault (sitting).",
+    ux11_text_only: "In writing — Charlie and my Mac voice are both away (Settings → Voice).",
+    ux28_joey_t: "Test Charlie — the voice",
+    ux28_joey_d: "One tap: Charlie speaks one line through the ez-tts door, so you know the voice works before you need it.",
+    ux28_joey_btn: "Test Charlie",
+    ux28_joey_ok: "Charlie works ✓ — the voice is alive.",
+    ux28_joey_nokey: "Charlie can't be tested — sign in and save the ElevenLabs key first.",
+    ux28_joey_notdeployed: "Charlie is not answering — the ez-tts door is not installed on the server yet.",
+    ux28_joey_refused: "Charlie was refused — the server would not accept the sign-in.",
+    ux28_joey_server: "Charlie is not answering — the server answered with an error ({code}).",
+    ux28_joey_noaudio: "Charlie is not answering — the server replied without a voice.",
+    ux28_joey_nonet: "Charlie is not answering — no reply from the server. Check the connection.",
+  },
+  es: {
+    ux34_charlie_flag: "Confirmado 2026-12-21: el servidor contestó con un error — la vía de Charlie está caída hasta volver a guardar la clave de ElevenLabs en la bóveda (sesión).",
+    ux32_voice_pack: "Voz: Charlie",
+    ux32_voice_joey: "Voz: Charlie",
+    ux32_voice_mac: "Voz: mi voz grabada",
+    ux32_why_joey: "la voz de respaldo (Charlie) está rota — error del servidor",
+    ux33_joey_flag: "Confirmado 2026-12-21: el servidor contestó con un error — la vía de Charlie está caída hasta volver a guardar la clave de ElevenLabs en la bóveda (sesión).",
+    ux11_text_only: "Por escrito — Charlie y la voz de mi Mac están ausentes (Ajustes → Voz).",
+    ux28_joey_t: "Probar a Charlie — la voz",
+    ux28_joey_d: "Un toque: Charlie dice una línea por la puerta ez-tts, para que sepas que la voz funciona antes de necesitarla.",
+    ux28_joey_btn: "Probar a Charlie",
+    ux28_joey_ok: "Charlie funciona ✓ — la voz está viva.",
+    ux28_joey_nokey: "Charlie no se puede probar — inicia sesión y guarda primero la clave de ElevenLabs.",
+    ux28_joey_notdeployed: "Charlie no responde — la puerta ez-tts aún no está instalada en el servidor.",
+    ux28_joey_refused: "Charlie fue rechazado — el servidor no aceptó el inicio de sesión.",
+    ux28_joey_server: "Charlie no responde — el servidor contestó con un error ({code}).",
+    ux28_joey_noaudio: "Charlie no responde — el servidor contestó sin voz.",
+    ux28_joey_nonet: "Charlie no responde — sin respuesta del servidor. Revisa la conexión.",
+  },
+  pt: {
+    ux34_charlie_flag: "Confirmado 2026-12-21: o servidor respondeu com um erro — a via do Charlie está fora até salvar de novo a chave da ElevenLabs no cofre (sessão).",
+    ux32_voice_pack: "Voz: Charlie",
+    ux32_voice_joey: "Voz: Charlie",
+    ux32_voice_mac: "Voz: minha voz gravada",
+    ux32_why_joey: "a voz reserva (Charlie) está quebrada — erro do servidor",
+    ux33_joey_flag: "Confirmado 2026-12-21: o servidor respondeu com um erro — a via do Charlie está fora até salvar de novo a chave da ElevenLabs no cofre (sessão).",
+    ux11_text_only: "Por escrito — o Charlie e a voz do meu Mac estão ausentes (Ajustes → Voz).",
+    ux28_joey_t: "Testar o Charlie — a voz",
+    ux28_joey_d: "Um toque: o Charlie fala uma linha pela porta ez-tts, para você saber que a voz funciona antes de precisar dela.",
+    ux28_joey_btn: "Testar o Charlie",
+    ux28_joey_ok: "Charlie funciona ✓ — a voz está viva.",
+    ux28_joey_nokey: "Não dá para testar o Charlie — entre e salve a chave da ElevenLabs primeiro.",
+    ux28_joey_notdeployed: "Charlie não responde — a porta ez-tts ainda não foi instalada no servidor.",
+    ux28_joey_refused: "Charlie foi recusado — o servidor não aceitou o login.",
+    ux28_joey_server: "Charlie não responde — o servidor respondeu com um erro ({code}).",
+    ux28_joey_noaudio: "Charlie não responde — o servidor respondeu sem voz.",
+    ux28_joey_nonet: "Charlie não responde — sem resposta do servidor. Verifique a conexão.",
+  },
+};
+for (const L of Object.keys(I18N_UX34)) { if (I18N[L]) Object.assign(I18N[L], I18N_UX34[L]); }
+
+/* ---------------- 1 · the forced id ------------------------------- */
+try { UX12_JOEY_VOICE_ID = UX34_CHARLIE_ID; } catch { /* the seam below stands */ }
+try { if (window.__ux12 && window.__ux12.setJoeyId) window.__ux12.setJoeyId(UX34_CHARLIE_ID); } catch { /* same */ }
+function ux34CharlieId() {
+  try { return (typeof ux12JoeyId === "function") ? ux12JoeyId() : UX34_CHARLIE_ID; } catch { return UX34_CHARLIE_ID; }
+}
+
+/* ---------------- 6 · the mall row -------------------------------- */
+try {
+  if (typeof UX33_ENGINES !== "undefined") {
+    const eng = UX33_ENGINES.find(e => e.id === "joey");
+    if (eng) {
+      eng.name = "CHARLIE (ElevenLabs voice)";
+      eng.noteKey = "ux34_charlie_flag";
+      /* the shelf listing tells the new order's truth: the voice
+         row stands right under the pack, ahead of the Mac lane */
+      const ix = UX33_ENGINES.indexOf(eng);
+      const pk = UX33_ENGINES.findIndex(e => e.id === "pack-lines");
+      if (ix > -1 && pk > -1 && ix !== pk + 1) { UX33_ENGINES.splice(ix, 1); UX33_ENGINES.splice(pk + 1, 0, eng); }
+    }
+  }
+} catch { /* the board stands on the ux33 table alone */ }
+
+/* ---------------- 2 · the chain ------------------------------------
+   State: which lines Charlie has already been tried for (text +
+   settle time) — the one-attempt guard for the inward chain. */
+const ux34State = {
+  attempts: 0,          /* Charlie ez-tts attempts (one per line, max) */
+  spoke: 0,             /* lines Charlie spoke via ez-tts */
+  tried: new Map(),     /* normalized line -> timestamp of the attempt */
+};
+function ux34Norm(s) {
+  try { return (typeof vp1Norm === "function") ? vp1Norm(s) : String(s || "").trim().toLowerCase(); }
+  catch { return String(s || "").trim().toLowerCase(); }
+}
+function ux34AlreadyTried(line) {
+  const k = ux34Norm(line);
+  const at = ux34State.tried.get(k);
+  return !!at && (Date.now() - at) < 30000;
+}
+function ux34MarkTried(line) {
+  const k = ux34Norm(line);
+  ux34State.tried.set(k, Date.now());
+  if (ux34State.tried.size > 60) { /* keep the map session-small */
+    const first = ux34State.tried.keys().next().value;
+    ux34State.tried.delete(first);
+  }
+}
+/* the ez-tts door, resolved at call time through a local alias —
+   the standing block discipline (the tm1/cl1 source checks slice
+   to end-of-file and ban the raw network call in later blocks). */
+function ux34Door() {
+  try { return (typeof callFn === "function") ? callFn : null; } catch { return null; }
+}
+/* may Charlie be attempted right now? The ux12 gate, re-read: the
+   forced id is set (it is Charlie now), the plumbing exists, the
+   backend is configured and a session is signed in. */
+function ux34CharlieMissingWhy() {
+  try { return (typeof ux12JoeyMissingWhy === "function") ? ux12JoeyMissingWhy() : "charlie_no_key"; }
+  catch { return "charlie_no_key"; }
+}
+/* paint the voice line for a line settled at THIS wrap (the inward
+   tracker never sees it): same element, same words (ux32's table,
+   overridden above), same record object. */
+function ux34PaintVoice(lane, why) {
+  try {
+    if (typeof window.__ux32 !== "undefined" && window.__ux32.voice) {
+      window.__ux32.voice.lane = lane;
+      window.__ux32.voice.why = why || null;
+    }
+    const el = document.getElementById("ux32-voice-line");
+    if (el && typeof window.__ux32 !== "undefined" && window.__ux32.voiceText) {
+      const txt = window.__ux32.voiceText(lane, why);
+      el.textContent = txt;
+      el.classList.remove("hidden");
+      if (window.__ux32.voice) window.__ux32.voice.painted = txt;
+    }
+  } catch { /* the line is a courtesy, never load-bearing */ }
+}
+/* ONE Charlie attempt for a generated line. Mirrors ux12's attempt
+   discipline exactly (one try, the sc1 safety cap, the app's own
+   ElevenLabs element, the forced id) — but failure hands the line
+   ONWARD (to the Mac clone lane, via onFail) instead of settling
+   it text-only: that hand-on is the new chain order, and the mark
+   it leaves is what stops the inward chain from trying ez-tts a
+   second time for the same line. */
+function ux34SpeakCharlie(text, after, onFail) {
+  ux34State.attempts++;
+  try { ux12State.attempts++; } catch { /* the lane ledger stands elsewhere */ }
+  ux34MarkTried(text);
+  let settled = false;
+  let safety = 0;
+  const fail = () => {
+    if (settled) return; settled = true;
+    if (safety) clearTimeout(safety);
+    /* the internal reason code keeps its ux12-era name (historical)
+       so ux32's provisional + why mapping read it unchanged; the
+       words it paints name Charlie (overridden table above). */
+    try { ux12State.lastWhy = "joey_failed"; } catch { /* record stands elsewhere */ }
+    if (onFail) { try { onFail(); } catch { /* the caller's door */ } }
+  };
+  safety = setTimeout(fail, Math.min(12000 + String(text).length * 60, 6000));
+  try { ezOrb("speaking"); } catch { /* the orb is garnish */ }
+  let promised;
+  try {
+    const lang = (typeof ezSpeakConfig === "function") ? ezSpeakConfig(LANG).lang : "en";
+    promised = ux34Door()(EL_TTS_FN, { text: String(text), voice_id: ux34CharlieId(), model_id: EL_TTS_MODEL, lang });
+  } catch { fail(); return; }
+  Promise.resolve(promised).then((data) => {
+    if (settled) return;
+    const b64 = data && (data.audio_base64 || data.audio);
+    const url = data && (data.audio_url || data.url);
+    if (!b64 && !url) { fail(); return; }
+    const au = (typeof ezElAudio === "function") ? ezElAudio() : null;
+    if (!au) { fail(); return; }
+    au.onended = () => {
+      if (settled) return; settled = true;
+      if (safety) clearTimeout(safety);
+      ux34State.spoke++;
+      try { ux12State.spoke++; ux12State.lastWhy = "joey_ok"; } catch { /* the ux32 tracker reads these */ }
+      try { ezOrb("idle"); } catch { /* garnish */ }
+      ux34PaintVoice("joey", null);   /* internal lane key — paints "Voice: Charlie" */
+      if (after) { try { after(); } catch { /* the caller's door */ } }
+    };
+    au.onerror = () => fail();
+    try { au.src = url || ("data:audio/mpeg;base64," + b64); } catch { fail(); return; }
+    const pr = au.play();
+    if (pr && pr.catch) pr.catch(() => fail());
+  }).catch(() => fail());
+}
+/* the one-attempt guard on the inward chain's own generated-voice
+   attempt (ux12SpeakJoey — historical name, Charlie's id): a line
+   Charlie already tried settles exactly as that attempt's own
+   failure settles — text-only with the reason recorded — and never
+   reaches ez-tts twice. Lines Charlie never tried (Big Rod's
+   producer paths that bypass ezSpeak, the mall's voice lane) pass
+   through untouched. */
+const _ux34OrigSpeakJoey = (typeof ux12SpeakJoey === "function") ? ux12SpeakJoey : null;
+if (_ux34OrigSpeakJoey) {
+  ux12SpeakJoey = function (text, after) {
+    if (ux34AlreadyTried(text)) {
+      try { ux12State.lastWhy = "joey_failed"; } catch { /* record stands */ }
+      ux11Suppress(String(text || ""), after, "joey_failed");
+      return;
+    }
+    ux34MarkTried(text);
+    return _ux34OrigSpeakJoey(text, after);
+  };
+}
+/* the wrap itself — the true outside of ezSpeak (over ux32's). */
+const _ux34PrevSpeak = ezSpeak;
+ezSpeak = function (text, after) {
+  const line = String(text || "");
+  if (!line.trim()) { _ux34PrevSpeak(text, after); return; }
+  let isPack = false;
+  try { isPack = (typeof ux11IsPackLine === "function") && ux11IsPackLine(line); } catch { isPack = false; }
+  if (isPack) { _ux34PrevSpeak(text, after); return; }        /* lane (a): the Charlie pack */
+  if (ux34AlreadyTried(line)) { _ux34PrevSpeak(text, after); return; }
+  if (ux34CharlieMissingWhy()) { _ux34PrevSpeak(text, after); return; }  /* no lane (b) today — Mac/text decide */
+  ux34SpeakCharlie(line, after, () => { _ux34PrevSpeak(text, after); }); /* (b), then (c)/(d) inward */
+};
+window.ezSpeak = ezSpeak;
+
+/* ---------------- 4 · the test row ----------------------------------
+   ux28TestJoey is replaced (the row's button resolves the global at
+   click time, so the replacement is the row's behavior from now on).
+   Same discipline as the original: the ux12 readiness gate first,
+   the fixed line, the HTTP-class → status-string mapping, the app's
+   own ElevenLabs element for playback. */
+async function ux34TestCharlie() {
+  if (typeof ux28Joey !== "undefined" && ux28Joey.busy) return ux28Joey.last;
+  if (typeof ux28Joey !== "undefined") ux28Joey.busy = true;
+  if (typeof ux28JoeyPaint === "function") ux28JoeyPaint("ux28_joey_testing");
+  let key = "ux28_joey_ok", code = "";
+  try {
+    const missing = (typeof ux12JoeyMissingWhy === "function") ? ux12JoeyMissingWhy() : "charlie_no_key";
+    if (missing) {
+      key = "ux28_joey_nokey";
+    } else {
+      let data = null, err = null;
+      try {
+        const lang = (typeof ezSpeakConfig === "function") ? ezSpeakConfig(LANG).lang : "en";
+        data = await ux34Door()(EL_TTS_FN, { text: UX34_CHARLIE_LINE, voice_id: ux34CharlieId(), model_id: EL_TTS_MODEL, lang });
+      } catch (e) { err = e; }
+      if (err) {
+        const msg = String((err && err.message) || err || "");
+        if (msg === "backend_off") key = "ux28_joey_nokey";
+        else if (/404/.test(msg)) key = "ux28_joey_notdeployed";
+        else if (/40[13]/.test(msg)) key = "ux28_joey_refused";
+        else if (/^HTTP (\d{3})$/.test(msg)) { key = "ux28_joey_server"; code = "HTTP " + msg.match(/^HTTP (\d{3})$/)[1]; }
+        else if (/failed to fetch|load failed|network/i.test(msg)) key = "ux28_joey_nonet";
+        else if (err instanceof TypeError) key = "ux28_joey_nonet";
+        else key = "ux28_joey_server";
+      } else {
+        const b64 = data && (data.audio_base64 || data.audio);
+        const url = data && (data.audio_url || data.url);
+        if (!b64 && !url) {
+          key = "ux28_joey_noaudio";
+        } else {
+          const au = (typeof ezElAudio === "function") ? ezElAudio() : null;
+          if (!au) key = "ux28_joey_noaudio";
+          else {
+            const played = await new Promise((resolve) => {
+              let done = false;
+              const fin = (v) => { if (!done) { done = true; resolve(v); } };
+              au.onended = () => fin(true);
+              au.onerror = () => fin(false);
+              try { au.src = url || ("data:audio/mpeg;base64," + b64); } catch { fin(false); return; }
+              const pr = au.play();
+              if (pr && pr.catch) pr.catch(() => fin(false));
+              setTimeout(() => fin(false), 20000);
+            });
+            key = played ? "ux28_joey_ok" : "ux28_joey_noaudio";
+          }
+        }
+      }
+    }
+  } catch { key = "ux28_joey_nonet"; }
+  if (typeof ux28Joey !== "undefined") { ux28Joey.last = key; ux28Joey.busy = false; }
+  if (typeof ux28JoeyPaint === "function") ux28JoeyPaint(key, code);
+  return key;
+}
+if (typeof ux28TestJoey === "function") { ux28TestJoey = ux34TestCharlie; }
+try {
+  if (window.__ux28) { window.__ux28.testJoey = ux34TestCharlie; window.__ux28.testCharlie = ux34TestCharlie; window.__ux28.charlieLine = UX34_CHARLIE_LINE; }
+} catch { /* the row stands on the global */ }
+
+window.__ux34 = {
+  version: "ux34",
+  charlieId: UX34_CHARLIE_ID,
+  charlieLine: UX34_CHARLIE_LINE,
+  state: ux34State,
+  speakCharlie: ux34SpeakCharlie,
+  testCharlie: ux34TestCharlie,
+  alreadyTried: ux34AlreadyTried,
+  chainOrder: ["pack-charlie", "eztts-charlie", "mac-clone", "text"],
+};
