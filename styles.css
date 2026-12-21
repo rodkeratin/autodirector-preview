@@ -3725,3 +3725,88 @@ body.ux29-chat-open #ux19-body{opacity:0!important;pointer-events:none!important
 .ux33-dot{flex:0 0 auto;font-size:12px;min-width:118px;color:var(--muted)}
 .ux33-name{flex:1 1 auto;font-size:13.5px;line-height:1.4}
 .ux33-name .badge{margin-left:6px}
+
+/* =====================================================================
+   ux35_ — HOME MOBILE-FIT (Rodrigo's order 2026-12-21 17:07 EST, from
+   his iPhone screenshot of Home A in DAY mode: the stage floated in
+   the top half, the five jobs + strip ended mid-screen, a dead band
+   sat under them, the floating Rod face hung in that band, and the
+   top bar collided with the phone's clock / battery).
+
+   HIS THREE ORDERS:
+   1. "Make the screen in the entire page" — the stage FILLS the page.
+   2. "Push all down to the bottom of the screen" — the five jobs and
+      the strip PIN to the bottom.
+   3. "All this need to fit on the screen like mobile" — everything
+      visible at once, no scroll, no overlap, no dead gap.
+
+   THE SHAPE (Home A only — body.ux29-on-home.ux29-m-home): the page
+   becomes ONE flex column of exactly 100dvh —
+     top bar (flex none) / main (flex 1) / #screen-home (flex 1) /
+     #ux29-home (flex 1, itself a column) / stage (flex 1) /
+     jobs (flex none) / strip (flex none, at the bottom edge).
+   The standing body/main/screen bottom paddings (118px dock room,
+   ux20) are zeroed INSIDE this scope only — every other screen keeps
+   its standing layout and scroll. SEE mode (ux29-m-see) is untouched:
+   the camera stack keeps its own law.
+
+   DEFECT A — TOP BAR: the t31 safe-area rule
+   (.topbar{padding-top:calc(12px + env(safe-area-inset-top))}) was
+   killed by the ux31 ≤560px pack's `.topbar{padding:10px}` shorthand,
+   which sits LATER in this file — so on his phone the bar painted
+   UNDER the Dynamic Island and the clock/battery drew over the brand
+   and the language pills. The padding-top is re-asserted below, after
+   every pack, and a ≤430px pack tightens the row so Public AND
+   Personal (18+ badge in the bar) fit one row at 360/390 with no
+   overlap and no clipped text. The wordmark stays (M8b law at 440).
+
+   DEFECT B — TWO FACES: on Home A the floating overlay face
+   (#ux19-rod) and the small body (#ux19-body) hide — the stage's
+   docked face is the ONE face of Home A (Mockup A). Hidden the ux29
+   chat way (opacity/visibility/pointer-events, never display:none)
+   so layout geometry — and the face-never-lost guardian, which reads
+   rects — keeps standing; both return the moment any other screen
+   or SEE mode is active.
+
+   WIDTH LAW (found by the suite, V6): a flex item with auto margins
+   sizes to fit-content, and the stage row's min-content (the 78px
+   face indent + Listening chip + STOP/EDIT, ~355px with a project
+   loaded) would stretch the whole column past the viewport. The
+   chain therefore carries width:100% + min-width:0 — widths are the
+   viewport's, and the row clips inside the stage (overflow:hidden)
+   exactly as it did under the old block layout.
+
+   DEFECT C — THE DEAD GAP dies with the column: the stage grows
+   into every free pixel; the strip's bottom edge is the viewport's.
+   ===================================================================== */
+
+/* ---- the column ---- */
+body.ux29-on-home.ux29-m-home{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;padding-bottom:0}
+body.ux29-on-home.ux29-m-home .top-stack{flex:0 0 auto}
+body.ux29-on-home.ux29-m-home main#app{flex:1 1 auto;min-height:0;min-width:0;width:100%;display:flex;flex-direction:column;padding-bottom:0}
+body.ux29-on-home.ux29-m-home #screen-home{flex:1 1 auto;min-height:0;min-width:0;width:100%;display:flex;flex-direction:column;padding-bottom:0}
+body.ux29-on-home.ux29-m-home #screen-home > #ux29-home{display:flex!important;flex-direction:column;flex:1 1 auto;min-height:0;min-width:0;width:100%;padding-bottom:0}
+body.ux29-on-home.ux29-m-home .ux29-stage{flex:1 1 auto;min-height:0}
+body.ux29-on-home.ux29-m-home .ux29-jobs{flex:0 0 auto}
+body.ux29-on-home.ux29-m-home .ux29-strip{flex:0 0 auto}
+
+/* ---- B: ONE face on Home A — the stage's docked face ---- */
+body.ux29-on-home.ux29-m-home #ux19-rod,
+body.ux29-on-home.ux29-m-home #ux19-body{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+
+/* ---- A: the bar clears the island again (after every pack) ---- */
+.topbar{padding-top:calc(10px + env(safe-area-inset-top,0px))}
+/* ---- A: one row at phone widths, Public AND Personal ---- */
+@media (max-width:430px){
+  .topbar{padding-left:8px;padding-right:8px;padding-bottom:10px}
+  .brand{gap:5px}
+  .top-right{gap:5px}
+  #ux30-home-btn{width:32px;min-height:40px;padding:6px 0}
+  #ux19-face-switch{padding:2px}
+  #ux19-face-switch button{padding:5px 5px;font-size:9.5px;letter-spacing:.02em;min-height:28px}
+  #ux19-a18{padding:6px 7px;font-size:10px}
+  .theme-btn{width:28px;height:28px}
+  .theme-btn .ic{width:15px;height:15px}
+  .lang-switcher{padding:2px;gap:2px}
+  .lang-btn{padding:4px 5px;font-size:10.5px;min-height:26px}
+}

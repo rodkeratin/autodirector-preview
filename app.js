@@ -63038,3 +63038,61 @@ window.__ux34 = {
   alreadyTried: ux34AlreadyTried,
   chainOrder: ["pack-charlie", "eztts-charlie", "mac-clone", "text"],
 };
+
+/* =====================================================================
+   ux35_ — HOME MOBILE-FIT (Rodrigo's order 2026-12-21 17:07 EST, from
+   his iPhone screenshot of Home A in DAY mode). The build is CSS —
+   the whole pack lives at the end of styles.css:
+   1. Home A becomes ONE flex column of exactly 100dvh (top bar /
+      stage flex:1 / five jobs / strip pinned at the bottom) — the
+      stage fills the entire page, no page scroll, no dead gap.
+   2. ONE face on Home A: the floating overlay face + small body hide
+      while Home A is the active screen; the stage's docked face is
+      the face of Home A. Both return on every other screen / SEE.
+   3. Top bar: the safe-area top padding the ux31 shrink pack's
+      shorthand had silently killed is re-asserted (the bar clears
+      the Dynamic Island again), and a ≤430px pack fits the whole
+      row — brand, Home, PERSONAL/PUBLIC, 18+, theme, EN ES PT — at
+      360/390 in Public AND Personal with no overlap, no clipping.
+   This block is the read-only fit probe the suite (and EBai's proof
+   gate) measures with: rects of the bar's children, the home column
+   and every Rod face, plus the visible-face count. It changes no
+   behavior. Test copy only. $0.
+   ===================================================================== */
+function ux35Fit() {
+  const R = (el) => {
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    const cs = getComputedStyle(el);
+    return { x: r.x, y: r.y, w: r.width, h: r.height, right: r.right, bottom: r.bottom,
+      display: cs.display, visibility: cs.visibility, opacity: parseFloat(cs.opacity) };
+  };
+  const vis = (el) => {
+    const r = R(el);
+    return !!r && r.display !== "none" && r.visibility !== "hidden" && r.opacity > 0 && r.w > 0 && r.h > 0;
+  };
+  const barKids = [];
+  const brand = document.querySelector(".topbar .brand");
+  const right = document.querySelector(".topbar .top-right");
+  if (brand) for (const c of brand.children) barKids.push({ id: c.id || c.className, rect: R(c) });
+  if (right) for (const c of right.children) barKids.push({ id: c.id || c.className, rect: R(c) });
+  const faces = {
+    overlay: R(document.getElementById("ux19-rod")),
+    body: R(document.getElementById("ux19-body")),
+    stage: R(document.getElementById("ux29-stage-face")),
+  };
+  const visibleFaces = ["overlay", "body", "stage"].filter(k => vis(document.getElementById(k === "overlay" ? "ux19-rod" : k === "body" ? "ux19-body" : "ux29-stage-face")));
+  return {
+    version: "ux35",
+    inner: { w: window.innerWidth, h: window.innerHeight },
+    docScrollH: document.documentElement.scrollHeight,
+    bar: R(document.querySelector(".topbar")),
+    barKids,
+    home: R(document.getElementById("ux29-home")),
+    stage: R(document.getElementById("ux29-stage")),
+    jobs: R(document.querySelector(".ux29-jobs")),
+    strip: R(document.querySelector(".ux29-strip")),
+    faces, visibleFaces,
+  };
+}
+window.__ux35 = { version: "ux35", fit: ux35Fit };
