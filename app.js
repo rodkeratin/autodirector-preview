@@ -8258,13 +8258,13 @@ function ezEarLang() {
    end of this file and on every theme flip). The old EZ robot
    stills are never a display path again. */
 const EZ_FACES = {
-  idle: "rod-day-full.png?v=wfix1",
-  listening: "rod-day-full.png?v=wfix1",
-  thinking: "rod-day-full.png?v=wfix1",
-  speaking: "rod-day-full.png?v=wfix1",
-  happy: "rod-day-full.png?v=wfix1",
-  pointing: "rod-day-full.png?v=wfix1"
-};
+  idle: "rod-body-day.webp",
+  listening: "rod-body-day.webp",
+  thinking: "rod-body-day.webp",
+  speaking: "rod-body-day.webp",
+  happy: "rod-body-day.webp",
+  pointing: "rod-body-day.webp"
+}; /* ux30_ ROD-2: locked body pair (restamped per theme by wfix1RefreshFaces) */
 for (const f of new Set(Object.values(EZ_FACES))) { const im = new Image(); im.src = f; }
 function ezOrb(state) {
   const s = state || "idle";
@@ -15491,7 +15491,7 @@ function cmdOpenPanel() {
   openSheet(`
     <div class="cmd-wrap">
       <div class="sheet-head"><strong>${esc(t("cmd_title"))}</strong><button class="sheet-x" data-close type="button" aria-label="${esc(t("cmd_title"))}">${ic("x")}</button></div>
-      <img class="cmd-face" src="${document.documentElement.dataset.theme === "dark" ? "rod-night-full.png?v=wfix1" : "rod-day-full.png?v=wfix1"}" alt="" aria-hidden="true">
+      <img class="cmd-face" src="${document.documentElement.dataset.theme === "dark" ? "rod-body-night.webp" : "rod-body-day.webp"}" alt="" aria-hidden="true">
       <p class="cmd-sub">${esc(t("cmd_sub"))}</p>
       <button type="button" id="cmd-mic" class="cmd-mic" aria-label="${esc(t("cmd_tap_mic"))}">${ic("mic")}</button>
       <p class="cmd-state" id="cmd-state">${esc(t("cmd_tap_mic"))}</p>
@@ -15879,7 +15879,7 @@ function qkRenderBuildSkeleton(body) {
   const stages = [["spark", "t33q_stage_idea"], ["edit", "t33q_stage_script"], ["film", "t33q_stage_board"], ["play", "t33q_stage_preview"]];
   body.innerHTML = `
    <div class="qk-build">
-     <img class="qk-ez" id="qk-ez" src="rod-day-full.png?v=wfix1" alt="Rod">
+     <img class="qk-ez" id="qk-ez" src="rod-body-day.webp" alt="Rod">
      <h2 class="qk-build-t" id="qk-build-t">${t("t33q_building")}</h2>
      <p class="meta" id="qk-build-sub"></p>
      <ol class="qk-stages">${stages.map((s, i) => `
@@ -15906,7 +15906,7 @@ function qkStage(i, state, tagText) {
   }
   if (i === 3 && state === "active") {
     const ez = document.getElementById("qk-ez");
-    if (ez) ez.src = document.documentElement.dataset.theme === "dark" ? "rod-night-full.png?v=wfix1" : "rod-day-full.png?v=wfix1";
+    if (ez) ez.src = document.documentElement.dataset.theme === "dark" ? "rod-body-night.webp" : "rod-body-day.webp"; /* ux30_ ROD-2 */
   }
 }
 function qkShowIdea(srcKind, text) {
@@ -16032,7 +16032,7 @@ async function qkRevealPreview(pkg, seq) {
 }
 function qkFinishScreen() {
   const ez = document.getElementById("qk-ez");
-  if (ez) ez.src = document.documentElement.dataset.theme === "dark" ? "rod-night-full.png?v=wfix1" : "rod-day-full.png?v=wfix1";
+  if (ez) ez.src = document.documentElement.dataset.theme === "dark" ? "rod-body-night.webp" : "rod-body-day.webp"; /* ux30_ ROD-2 */
   const tt = document.getElementById("qk-build-t");
   if (tt) tt.textContent = t("t33q_done_t");
   const sub = document.getElementById("qk-build-sub");
@@ -42326,7 +42326,7 @@ function lf1LoadMemory() {
 }
 
 /* ----- face ----- */
-const LF1_FACES = { idle: "rod-day-full.png?v=wfix1", listening: "rod-day-full.png?v=wfix1", thinking: "rod-day-full.png?v=wfix1", speaking: "rod-day-full.png?v=wfix1", happy: "rod-day-full.png?v=wfix1", sleepy: "rod-day-full.png?v=wfix1" }; /* wfix1_: Rod cut-outs only (theme-stamped at EOF) */
+const LF1_FACES = { idle: "rod-body-day.webp", listening: "rod-body-day.webp", thinking: "rod-body-day.webp", speaking: "rod-body-day.webp", happy: "rod-body-day.webp", sleepy: "rod-body-day.webp" }; /* ux30_ ROD-2: locked body pair (theme-stamped by wfix1RefreshFaces) */
 function lf1SetFace(state) {
   lf1S.face = state;
   const img = document.getElementById("lf1-face");
@@ -45461,7 +45461,7 @@ const I18N_ROD1 = {
 for (const L of Object.keys(I18N_ROD1)) { if (I18N[L]) Object.assign(I18N[L], I18N_ROD1[L]); }
 
 const ROD1_FACE = "rod-day-face.webp?v=rod1";
-const ROD1_FULL = "rod-day-full.png?v=rod1";
+const ROD1_FULL = "rod-body-day.webp"; /* ux30_ ROD-2: was rod-day-full.png (the retired silver robot) — Big Rod wears the LOCKED body; wfix1RefreshFaces restamps it per theme */
 const ROD1_POS_KEY = "ad_rod1_pos";
 
 /* ----- 2 · THE FACE IN THE ROUND BUTTON ---------------------------- */
@@ -46320,9 +46320,10 @@ window.rod1Place = rod1Place;
       that same presence), LF1_FACES (the Live Face standing figure —
       the big robot in his photo), the Command panel face, the Quick
       Create build figure and the Research thinking still. Every one
-      of those now wears the ROD CUT-OUTS: rod-day-full.png in the
-      Day theme, rod-night-full.png in the Night theme (a true
-      transparent cut-out, staged with this build). The maps are
+      of those now wears the ROD CUT-OUTS (ux30_ ROD-2: the LOCKED
+      pair — rod-body-day.webp in the Day theme, rod-body-night.webp
+      in the Night theme; the retired rod-day-full / rod-night-full
+      silver cut-outs are named here only as history). The maps are
       (re)stamped here at boot and on EVERY theme flip (applyTheme
       wrap below), and the live elements are repainted in place —
       Big Rod's image follows the theme too. Big Rod's behavior is
@@ -46360,11 +46361,15 @@ const I18N_WFIX1 = {
 for (const L of Object.keys(I18N_WFIX1)) { if (I18N[L]) Object.assign(I18N[L], I18N_WFIX1[L]); }
 
 function wfix1RodFull() {
+  /* ux30_ ROD-2: the ONE body source for every Rod figure is the
+     LOCKED pair (ux26-verified cut-outs of Rodrigo's approved
+     bodies) — the old silver/steel rod-day-full.png / rod-night-
+     full.png cut-outs are retired from every display path. */
   return document.documentElement.dataset.theme === "dark"
-    ? "rod-night-full.png?v=wfix1" : "rod-day-full.png?v=wfix1";
+    ? "rod-body-night.webp" : "rod-body-day.webp";
 }
 /* preload both so a theme flip never flashes an empty figure */
-for (const f of ["rod-day-full.png?v=wfix1", "rod-night-full.png?v=wfix1"]) { const im = new Image(); im.src = f; }
+for (const f of ["rod-body-day.webp", "rod-body-night.webp"]) { const im = new Image(); im.src = f; }
 
 function wfix1RefreshFaces() {
   const full = wfix1RodFull();
@@ -47217,7 +47222,7 @@ function cr2CancelSpeech() {
    Mirrors cr1FetchToken's endpoint + headers. Events: meta
    (brain stamp), token (answer text), done. A non-OK response
    throws with the function's own CODE (no_brain_key / …). */
-async function cr2FetchTalk(text, handlers, signal) {
+async function cr2FetchTalk(text, handlers, signal, history) {
   const s = (typeof session === "function") ? session() : null;
   /* ux26_ (J3): ONE automatic retry when the first attempt dies on
      the network or an upstream 5xx — before a single token has
@@ -47232,7 +47237,11 @@ async function cr2FetchTalk(text, handlers, signal) {
           "apikey": CONFIG.SUPABASE_ANON_KEY,
           ...(s ? { "Authorization": `Bearer ${s.access_token}` } : {}),
         },
-        body: JSON.stringify({ text, lang: (typeof LANG !== "undefined" ? LANG : "en") }),
+        body: JSON.stringify({ text, lang: (typeof LANG !== "undefined" ? LANG : "en"),
+          /* ux30_ TALK-3: the active Chat B thread rides along as
+             messages[] (last ~10 turns) so the brain can follow
+             the conversation; absent = the old single-shot body */
+          ...((Array.isArray(history) && history.length) ? { messages: history } : {}) }),
         signal,
       });
     } catch (netErr) {
@@ -47331,7 +47340,7 @@ function cr2Talk(text, opts) {
       buf = cut.rest;
       for (const s of cut.sentences) cr2Enqueue(gen, s);
     },
-  }, ac ? ac.signal : undefined).then(() => {
+  }, ac ? ac.signal : undefined, (typeof ux30TalkHistory === "function") ? ux30TalkHistory(opts) : null).then(() => {
     if (gen !== cr2State.gen) return;
     const cut = cr2CutSentences(buf, true);
     for (const s of cut.sentences) cr2Enqueue(gen, s);
@@ -49630,6 +49639,7 @@ function rod5Listen() {
           else {
             rod5State.listening = false;
             rod5State.nullTakes++;
+            try { ux30OnNullTake(); } catch { /* ux30_ TALK-2: the didn't-catch line is a courtesy */ }
             /* the ear exists but cannot hear in this browser at
                all (silence / denied / norec twice in a row) — the
                typed door opens, per the never-a-dead-tap law */
@@ -49649,6 +49659,7 @@ function rod5Listen() {
     rod5State.vc1BusyUntil = performance.now() + 4000;
     els.big.classList.remove("rod5-listening");
     rod5SetCap(t("rod5_busy"));
+    try { ux30BusyRetry(); } catch { /* ux30_ TALK-4: a busy ear retries with backoff instead of sitting on a stale 4 s clock */ }
     return;
   }
   /* (b) ezEarTake absent: the record-ear stack via ezListen */
@@ -49717,6 +49728,10 @@ function rod5Route(txt) {
     if (rb1Line) { rod5Speak(rb1Line); return; }
   } catch { /* the talk brain stands */ }
   /* a greeting gets a greeting, then he keeps listening */
+  /* ux30_ TALK-5: the greeting is an ACK, never the whole answer —
+     hello, then the ear re-opens; a real ask riding in the same
+     breath (greeting prefix + question) still gets answered */
+  try { if (ux30GreetingRoute(txt)) return; } catch { /* the old hello stands */ }
   if (rod5IsGreeting(txt)) { rod5Speak(t("rod5_hello")); return; }
   /* commands to the command stack; pure conversation to ez-talk */
   let cls = null;
@@ -49818,6 +49833,10 @@ setInterval(() => {
     press = null;
     if (moved > 10 || dt > 450) return;                    /* that was a drag */
     if (e.target && e.target.closest && (e.target.closest("#rod1-big-x") || e.target.closest("#rod5-card"))) return;
+    if (rod5AnySpeech()) { rod5Tap(); return; }            /* tap while he talks = barge-in (rod5Tap's own branch) */
+    if (rod5State.session && !rod5State.sleeping && !rod5State.parked) {
+      try { ux30DismissRod(); return; } catch { /* ux30_ ROD-1: one tap on the open body = he goes away */ }
+    }
     rod5Tap();
   });
   els.big.addEventListener("pointercancel", () => { press = null; });
@@ -59115,7 +59134,7 @@ function ux19BuildRod() {
     lpFired = false;
     clearTimeout(lpTimer);
     lpTimer = setTimeout(() => {
-      if (drag && !drag.moved) { lpFired = true; try { cmdOpenPanel(); } catch { /* panel stands */ } }
+      if (drag && !drag.moved) { lpFired = true; try { ux29ChatOpen(); } catch { try { cmdOpenPanel(); } catch { /* panel stands */ } } } /* ux30_ ROD-1: press & hold opens Chat B (typed mode) — the Command panel keeps its own doors */
     }, 550);
     try { rod.setPointerCapture(e.pointerId); } catch { /* mouse fine without */ }
   });
@@ -59144,7 +59163,7 @@ function ux19BuildRod() {
     }
     ux19Rod.lastTap = now;
     clearTimeout(ux19Rod.tapTimer);
-    ux19Rod.tapTimer = setTimeout(() => { ux19RodBodyToggle(); }, 330);
+    ux19Rod.tapTimer = setTimeout(() => { try { ux30FaceTap(); } catch { ux19RodBodyToggle(); } }, 330); /* ux30_ ROD-1: one tap = greet + listen (or dismiss when Rod is out) — never the small body */
   });
   rod.addEventListener("pointercancel", () => { clearTimeout(lpTimer); drag = null; rod.classList.remove("ux19-drag"); ux19RodPlace(); });
   /* ---- body gestures: drag anywhere · drop on the circle (or tap) = shrink back ---- */
@@ -60469,4 +60488,598 @@ window.__ux29 = {
     personal: ux29Personal,
   },
   speakTapCount: () => ux29.speaking,
+};
+
+/* =====================================================================
+   ux30_ — LIVE ROD (the connection pack)
+   Built on the ux29 head per the LIVE ROD deep hunt
+   (~/workspace/research_notes/live-rod-deep-hunt-20261221/report.md §5).
+   Twelve app-side items:
+     NAV-1  a Home button that is ALWAYS there (top bar + Chat B head)
+     NAV-2  Back means "the screen I came from" (+ Settings parity row
+            in index.html — SET-1's layout half)
+     ROD-1  the gesture law, exactly as ordered: double-tap = body +
+            LIVE TALK · one tap (Rod out) = he goes away · one tap
+            (face alone) = greeting in his voice + the ear opens ·
+            press & hold = Chat B, typed
+     ROD-2  Big Rod (and every Rod figure) wears the LOCKED body pair
+            rod-body-day/night.webp — surgical swaps at wfix1RodFull,
+            ROD1_FULL, EZ_FACES, LF1_FACES and the hardcoded templates
+     TALK-1 ONE conversation surface: live talk happens INSIDE Chat B
+     TALK-2 interims paint as his live bubble; Rod's answer streams
+            into its bubble; an unheard take leaves a plain line
+     TALK-3 the talk lane receives the thread (messages[], last ~10)
+     TALK-4 the ear re-arms after Rod speaks; a busy ear retries with
+            backoff; sleep takes TWO unheard takes + shows its state
+     TALK-5 the greeting is an ACK, never the whole answer
+     VOICE-1 ack-first in live talk (his own "Okay." pack clip +
+            thinking state before the brain answers)
+     WIRE-1 Mac after-reports + undo offers land as Chat B bubbles
+     WIRE-2 the Chat B mic rides ezEarTake (the unified ear)
+   Standing laws preserved: Voice Law v2 seal (clone -> Joey forced
+   id, one attempt -> text; the robot voice never), no-press
+   zero-confirmation with Class-3 cards, one voice per flow,
+   EN/ES/PT for every new string. $0. Test copy only.
+   ===================================================================== */
+const I18N_UX30 = {
+  en: {
+    ux30_home: "Home",
+    ux30_back: "Back",
+    ux30_nohear: "I didn't catch that — say it again.",
+    ux30_tap_talk: "Tap me to talk",
+  },
+  es: {
+    ux30_home: "Inicio",
+    ux30_back: "Atrás",
+    ux30_nohear: "No te escuché — dilo otra vez.",
+    ux30_tap_talk: "Tócame para hablar",
+  },
+  pt: {
+    ux30_home: "Início",
+    ux30_back: "Voltar",
+    ux30_nohear: "Não te ouvi — fala de novo.",
+    ux30_tap_talk: "Toque para falar",
+  },
+};
+for (const L of Object.keys(I18N_UX30)) { if (I18N[L]) Object.assign(I18N[L], I18N_UX30[L]); }
+
+const ux30 = {
+  live: false,          /* Chat B is in live-talk mode */
+  earTake: false,       /* a WIRE-2 ezEarTake is in flight for the chat mic */
+  earStopWanted: false, /* his stop tap landed mid-take: discard its text */
+  prevScreen: "",       /* NAV-2: the screen he came from */
+  lastRest: "",         /* TALK-5 test hook: the remainder of a greeting+ask */
+  paintTimer: 0,
+};
+
+/* ================= NAV-1 · the way home is always there ============ */
+function ux30GoHome() {
+  try { if (ux29.chatOpen) ux29ChatClose(); } catch { /* chat stands */ }
+  try { if (typeof ux19ClosePanel === "function") ux19ClosePanel(); } catch { /* panel stands */ }
+  try { if (typeof closeSheet === "function") closeSheet(); } catch { /* sheet stands */ }
+  try { go("home"); } catch { /* nav stands */ }
+  try { if (typeof ux29SetMode === "function") ux29SetMode("home"); } catch { /* mode stands */ }
+  try { ux30PaintNav(); } catch { /* paint is a courtesy */ }
+}
+function ux30PaintNav() {
+  const home = document.getElementById("ux30-home-btn");
+  if (home) {
+    const atHome = (typeof currentScreen !== "undefined" && currentScreen === "home") && !ux29.chatOpen;
+    home.classList.toggle("ux30-at-home", !!atHome);
+    const lab = home.querySelector("[data-ux30-home-label]");
+    if (lab) lab.textContent = t("ux30_home");
+  }
+  const back = document.getElementById("ux30-back-btn");
+  if (back) back.setAttribute("aria-label", t("ux30_back"));
+  const chip = document.getElementById("ux30-talk-chip");
+  if (chip) { const s = chip.querySelector("span"); if (s) s.textContent = t("ux30_tap_talk"); }
+}
+function ux30BuildNav() {
+  const bar = document.querySelector(".topbar .top-right") || document.querySelector(".topbar");
+  if (bar && !document.getElementById("ux30-home-btn")) {
+    const mk = (id, cls, inner, label) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.id = id; b.className = cls; b.innerHTML = inner;
+      b.setAttribute("aria-label", label);
+      return b;
+    };
+    const homeSvg = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/></svg>';
+    /* ONE button only, icon-wide: the standing fit law (ux23 sweep)
+       leaves room for exactly one 40px control in this bar — the
+       Home door is the non-negotiable one (NAV-1). The way BACK is
+       carried by goBack() + the converted Back-to-Home buttons on
+       every screen (NAV-2), not by a second bar button. */
+    const home = mk("ux30-home-btn", "ux30-nav-btn", homeSvg + '<span class="ux30-sr" data-ux30-home-label>Home</span>', "Home");
+    home.addEventListener("click", () => { try { ux30GoHome(); } catch { /* nav stands */ } });
+    const sw = document.getElementById("ux19-face-switch");
+    if (sw && sw.parentNode === bar) { bar.insertBefore(home, sw); }
+    else { bar.appendChild(home); }
+  }
+  /* Chat B's own head gains the same door, next to its back chevron */
+  try {
+    try { ux29BuildChat(); } catch { /* the chat builds on first open too */ }
+    const E = ux29ChatEls();
+    if (E.root && !document.getElementById("ux30-chat-home")) {
+      const head = E.root.querySelector(".ux29-chat-head") || E.root.firstElementChild;
+      const b = document.createElement("button");
+      b.type = "button"; b.id = "ux30-chat-home"; b.className = "ux30-chat-home";
+      b.setAttribute("aria-label", "Home");
+      b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/></svg>';
+      b.addEventListener("click", () => { try { ux30GoHome(); } catch { /* nav stands */ } });
+      const backBtn = document.getElementById("ux29-chat-back");
+      if (head && backBtn && backBtn.parentNode === head) head.insertBefore(b, backBtn.nextSibling);
+      else if (head) head.appendChild(b);
+    }
+    /* the dormancy chip (TALK-4): sleep is a visible, tappable state */
+    if (E.root && !document.getElementById("ux30-talk-chip")) {
+      const chip = document.createElement("button");
+      chip.type = "button"; chip.id = "ux30-talk-chip"; chip.className = "ux30-talk-chip hidden";
+      chip.innerHTML = "<span>Tap me to talk</span>";
+      chip.addEventListener("click", () => { try { ux30LiveResume(); } catch { /* resume stands */ } });
+      E.root.appendChild(chip);
+    }
+  } catch { /* the chat head stands */ }
+  ux30PaintNav();
+}
+
+/* ================= NAV-2 · Back = where he came from =============== */
+const _ux30Go = go;
+go = function (name) {
+  try { if (name && typeof currentScreen !== "undefined" && name !== currentScreen) ux30.prevScreen = currentScreen; } catch { /* tracking is a courtesy */ }
+  const r = _ux30Go(name);
+  try { ux30PaintNav(); } catch { /* paint is a courtesy */ }
+  return r;
+};
+window.go = go;
+function goBack() {
+  const cur = (typeof currentScreen !== "undefined") ? currentScreen : "home";
+  const target = (ux30.prevScreen && ux30.prevScreen !== cur) ? ux30.prevScreen : "home";
+  ux30.prevScreen = cur;
+  go(target);
+}
+window.goBack = goBack;
+/* every standing "Back to Home" button becomes a true Back: a
+   capture-phase interceptor runs BEFORE the buttons' own data-nav
+   listener, and only for buttons whose label is the back_home key
+   (the tab bar's Home tab and step-backs keep their own meaning) */
+try {
+  document.addEventListener("click", (e) => {
+    const btn = (e.target && e.target.closest) ? e.target.closest('button[data-nav="home"]') : null;
+    if (!btn || !btn.querySelector('[data-i18n="back_home"]')) return;
+    e.stopPropagation(); e.preventDefault();
+    try { goBack(); } catch { /* nav stands */ }
+  }, true);
+} catch { /* the interceptor is an upgrade, never a gate */ }
+
+/* ================= TALK-1 · live talk lives in Chat B ============== */
+const _ux30ChatOpen = ux29ChatOpen;
+ux29ChatOpen = function (opts) {
+  const r = _ux30ChatOpen();
+  if (opts && opts.live) { try { ux30LiveStart(); } catch { /* live is a layer, the chat stands */ } }
+  try { ux30PaintNav(); } catch { /* paint is a courtesy */ }
+  return r;
+};
+const _ux30ChatClose = ux29ChatClose;
+ux29ChatClose = function () {
+  const r = _ux30ChatClose();
+  if (ux30.live) {
+    ux30.live = false;
+    try { rod5EndSession(true); } catch { /* session stands */ }
+    ux30SetChatLiveUI(false);
+  }
+  try { ux30PaintNav(); } catch { /* paint is a courtesy */ }
+  return r;
+};
+function ux30SetChatLiveUI(on) {
+  try {
+    const E = ux29ChatEls();
+    if (E.root) E.root.classList.toggle("ux30-live", !!on);
+    if (!on) ux30ShowTalkChip(false);
+  } catch { /* chrome is a courtesy */ }
+}
+function ux30LiveStart() {
+  if (!ux29.chatOpen) return;
+  ux30.live = true;
+  ux30SetChatLiveUI(true);
+  /* greet FIRST, in his own voice, then the ear opens — the exact
+     order he ordered ("press on my face it should talk to me").
+     The pack hello's after-callback starts the session; a timer
+     backstops any lane that never calls back. */
+  let began = false;
+  const begin = () => {
+    if (began) return; began = true;
+    if (ux30.live && ux29.chatOpen) { try { rod5StartSession(); } catch { /* session stands */ } }
+  };
+  try { ezSpeak(UX25_HELLO_LINE, begin); }
+  catch { begin(); }
+  setTimeout(begin, 1600);
+}
+function ux30LiveResume() {
+  ux30ShowTalkChip(false);
+  try {
+    rod5State.dormant = false;
+    if (rod5State.session) rod5Listen();
+    else rod5StartSession();
+  } catch { /* the ear stands */ }
+}
+function ux30ShowTalkChip(show) {
+  const chip = document.getElementById("ux30-talk-chip");
+  if (chip) chip.classList.toggle("hidden", !show);
+}
+
+/* ============ ROD-1 · the gesture law, exactly as ordered ========== */
+/* double-tap / stage-face summon: body appears AND live talk starts.
+   This wrap REPLACES the ux25 wrap's behavior (documented in the
+   deploy notes): the session no longer starts cold — the greeting
+   leads, inside Chat B, per TALK-1. */
+ux19RodTalk = function () {
+  try {
+    const rod = document.getElementById("ux19-rod");
+    if (rod) { rod.classList.remove("ux25-wake"); void rod.offsetWidth; rod.classList.add("ux25-wake"); }
+  } catch { /* the wake is decorative */ }
+  try { rod1ShowBig(); } catch { /* the body stands */ }
+  try { ux29ChatOpen({ live: true }); } catch { /* the chat stands */ }
+};
+try { if (window.__ux19) window.__ux19.rodTalk = ux19RodTalk; } catch { /* handle stands */ }
+/* one tap on the face: Rod out (body or chat) -> he goes away;
+   face alone -> greeting in his voice + the ear opens (live Chat B) */
+function ux30FaceTap() {
+  const big = document.getElementById("rod1-big");
+  const bigOpen = !!(big && !big.classList.contains("hidden"));
+  const smallOpen = !!(window.__ux19 && window.__ux19.rod && window.__ux19.rod.bodyOpen);
+  if (bigOpen || smallOpen || ux29.chatOpen) { ux30DismissRod(); return; }
+  try { ux29ChatOpen({ live: true }); } catch { /* the chat stands */ }
+}
+/* the one-tap dismiss: speech cut (barge-in), session ended politely,
+   body in, chat closed if it was the live one */
+function ux30DismissRod() {
+  try { if (typeof cr2CancelSpeech === "function") cr2CancelSpeech(); } catch { /* lane stands */ }
+  try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch { /* no device lane */ }
+  try { const au = window.tt1AudioEl; if (au) au.pause(); } catch { /* no element */ }
+  try { const hau = (typeof hf1Audio === "function") ? hf1Audio() : null; if (hau) hau.pause(); } catch { /* no element */ }
+  try { if (ux29.chatOpen && ux30.live) ux29ChatClose(); } catch { /* chat stands */ }
+  try { if (typeof rod5State !== "undefined" && rod5State.session) rod5EndSession(true); } catch { /* session stands */ }
+  try { rod1HideBig(); } catch { /* body stands */ }
+  try { ux19HideBody(); } catch { /* body stands */ }
+  ux30.live = false;
+  ux30SetChatLiveUI(false);
+}
+
+/* ================= TALK-5 · the greeting is an ack ================= */
+function ux30GreetingRest(txt) {
+  let s = " " + String(txt || "").toLowerCase().replace(/[.,!?…;:]+/g, " ").replace(/\s+/g, " ") + " ";
+  s = s.replace(/\b(hi|hello|hey|hola|buenas|buen día|buenos días|olá|oi|bom dia)\b/g, " ");
+  s = s.replace(/\b(rod|ezbot)\b/g, " ");
+  s = s.replace(/\s+/g, " ").trim();
+  s = s.replace(/^(and|y|e|entonces|so|please|por favor|porfavor)\s+/, "").trim();
+  if (s.length < 4) return "";
+  const shaped = /\?/.test(String(txt))
+    || /\b(what|how|when|where|who|why|tell|open|show|say|qué|cómo|cuándo|dónde|quién|por qué|decime|contame|abre|mostrame|o que|como|quando|onde|quem|por que|me conta|abra|mostre)\b/.test(s);
+  return shaped ? s : "";
+}
+function ux30HasGreetingPrefix(txt) {
+  return /^\s*(hi|hello|hey|hola|buenas|buen día|buenos días|olá|oi|bom dia)\b/i.test(String(txt || ""));
+}
+function ux30GreetingRoute(txt) {
+  if (!rod5IsGreeting(txt) && !ux30HasGreetingPrefix(txt)) return false;
+  const rest = ux30GreetingRest(txt);
+  ux30.lastRest = rest;
+  rod5Speak(t("rod5_hello"));
+  if (rest) {
+    /* a real ask rode in with the hello — it still gets answered */
+    setTimeout(() => { try { rod5Route(rest); } catch { /* the route stands */ } }, 60);
+    return true;
+  }
+  /* pure greeting: hello, then the ear opens again — the talk
+     continues; the hello was never the whole conversation */
+  if (rod5State.session && !rod5State.sleeping && !rod5State.parked) {
+    setTimeout(() => {
+      try { if (rod5State.session && !rod5State.speaking && !rod5State.listening) rod5Listen(); } catch { /* the ear stands */ }
+    }, 450);
+  }
+  return true;
+}
+
+/* ================= TALK-3 · the thread rides along ================= */
+function ux30TalkHistory(opts) {
+  if (opts && opts.ux30NoHistory) return null;
+  if (typeof ux29Personal !== "function" || !ux29Personal()) return null;   /* Public sends nothing stored, ever */
+  const conv = (typeof ux29ConvActive === "function") ? ux29ConvActive() : null;
+  if (!conv || !Array.isArray(conv.messages) || !conv.messages.length) return null;
+  const msgs = conv.messages.slice(-10)
+    .map(m => ({ role: m.who === "me" ? "user" : "assistant", content: String(m.text || "") }))
+    .filter(m => m.content.trim());
+  return msgs.length ? msgs : null;
+}
+
+/* ============ TALK-2 + VOICE-1 · the live turn, in bubbles ========= */
+function ux30PaintInterim(txt) {
+  const E = ux29ChatEls();
+  if (!E.msgs || !txt) return;
+  let el = E.msgs.querySelector(".ux30-interim");
+  if (!el) {
+    el = ux29MsgEl({ who: "me", text: txt, ts: Date.now() });
+    el.classList.add("ux30-interim");
+    E.msgs.appendChild(el);
+  } else {
+    const p = el.querySelector("p");
+    if (p) p.textContent = txt;
+  }
+  E.msgs.scrollTop = E.msgs.scrollHeight;
+}
+function ux30ClearInterim() {
+  const E = ux29ChatEls();
+  const el = E.msgs ? E.msgs.querySelector(".ux30-interim") : null;
+  if (el) el.remove();
+}
+/* an unheard take in live mode leaves a plain-words line in the
+   thread where his words would have been */
+function ux30OnNullTake() {
+  if (!ux30.live || !ux29.chatOpen) return;
+  const E = ux29ChatEls();
+  if (!E.msgs) return;
+  const interim = E.msgs.querySelector(".ux30-interim");
+  if (interim) {
+    interim.classList.remove("ux30-interim");
+    interim.classList.add("ux30-note");
+    const p = interim.querySelector("p");
+    if (p) p.textContent = t("ux30_nohear");
+  } else {
+    const el = ux29MsgEl({ who: "rod", text: t("ux30_nohear"), ts: Date.now() });
+    el.classList.add("ux30-note");
+    E.msgs.appendChild(el);
+  }
+  E.msgs.scrollTop = E.msgs.scrollHeight;
+}
+/* Rod's streamed answer paints into its bubble as it arrives —
+   the ux29 capture still owns the finalize; this only mirrors the
+   cr2 box into the pending bubble while the lane streams */
+function ux30LivePaintStart() {
+  if (ux30.paintTimer) return;
+  ux30.paintTimer = setInterval(() => {
+    const p = ux29.pending;
+    if (!p || p.done) { clearInterval(ux30.paintTimer); ux30.paintTimer = 0; return; }
+    try {
+      const box = document.getElementById("cr2-answer");
+      if (box && box.textContent && box.textContent.trim()) {
+        const pEl = p.el.querySelector("p");
+        if (pEl && pEl.textContent !== box.textContent.trim()) pEl.textContent = box.textContent.trim();
+      }
+    } catch { /* paint is a courtesy */ }
+  }, 200);
+}
+/* a live spoken turn becomes a Chat B turn: his bubble + the stored
+   message + Rod's pending bubble + the ack — then the ORIGINAL
+   rod5Deliver runs the standing route untouched */
+const _ux30Deliver = rod5Deliver;
+rod5Deliver = function (text) {
+  try { rod5State.ux30NullStreak = 0; rod5State.ux30BusyN = 0; } catch { /* counters are a courtesy */ }
+  const txt = String(text || "").trim();
+  if (ux30.live && ux29.chatOpen && txt) {
+    try {
+      const E = ux29ChatEls();
+      if (E.msgs) {
+        ux30ClearInterim();
+        const personal = ux29Personal();
+        const conv = personal ? (ux29ConvActive() || ux29ConvNew()) : null;
+        const meMsg = { who: "me", text: txt, ts: Date.now() };
+        if (conv) ux29ConvPush(conv.id, meMsg);
+        E.msgs.appendChild(ux29MsgEl(meMsg));
+        const rodEl = ux29MsgEl({ who: "rod", text: "…", ts: Date.now() });
+        rodEl.classList.add("ux29-pending");
+        E.msgs.appendChild(rodEl);
+        E.msgs.scrollTop = E.msgs.scrollHeight;
+        if (E.think) E.think.classList.remove("hidden");
+        ux29.pending = { convId: conv ? conv.id : null, el: rodEl, lines: [], at: Date.now(), lastLineAt: 0, done: false, baseSpeak: ux29.speaking };
+        try { if (!document.getElementById("cr2-answer") && typeof cr2MountTalk === "function") cr2MountTalk(); } catch { /* the mount stands */ }
+        /* VOICE-1: the ack fires at end-of-speech, before the brain
+           answers — his own pack clip. Command-shaped turns are
+           already acked by the ux16 submit hook on the route, so
+           those are not double-acked here. */
+        try { if (!(typeof ux9Detect === "function" && ux9Detect(txt))) ux16AckPlay(); } catch { /* the ack is a bonus */ }
+        ux29CaptureTick();
+        ux30LivePaintStart();
+      }
+    } catch { /* the bubble layer never breaks the route */ }
+  }
+  return _ux30Deliver(text);
+};
+/* his words appear AS he speaks them: rod5's caption seam carries
+   the interims — in live mode they also paint the provisional bubble */
+const _ux30SetCap = rod5SetCap;
+rod5SetCap = function (txt) {
+  const r = _ux30SetCap(txt);
+  try {
+    if (ux30.live && ux29.chatOpen && typeof rod5State !== "undefined"
+      && rod5State.session && rod5State.listening && txt) {
+      const s = String(txt);
+      const status = [t("rod5_listening"), t("rod5_busy"), t("rod5_tap_talk")];
+      if (status.includes(s)) ux30ClearInterim();
+      else ux30PaintInterim(s);
+    }
+  } catch { /* the bubble is a courtesy */ }
+  return r;
+};
+
+/* ============ TALK-4 · re-arm, backoff, honest sleep =============== */
+/* dormancy takes TWO consecutive unheard takes; the first one just
+   re-listens (the rod5 loop re-arms on the busy->idle edge while
+   dormant stays false). Real sleep in live mode shows the chip. */
+const _ux30GoDormant = rod5GoDormant;
+rod5GoDormant = function () {
+  let streak = 1;
+  try { streak = (rod5State.ux30NullStreak = (rod5State.ux30NullStreak || 0) + 1); } catch { /* counter is a courtesy */ }
+  if (streak < 2 && typeof rod5State !== "undefined" && rod5State.session) return;
+  const r = _ux30GoDormant();
+  if (ux30.live && ux29.chatOpen) ux30ShowTalkChip(true);
+  return r;
+};
+/* a busy ear retries with backoff (1s / 2s / 3s, three tries) —
+   called from rod5Listen's busy tail */
+function ux30BusyRetry() {
+  if (typeof rod5State === "undefined" || !rod5State.session) return;
+  const n = (rod5State.ux30BusyN = (rod5State.ux30BusyN || 0) + 1);
+  if (n > 3) return;
+  setTimeout(() => {
+    try {
+      if (rod5State.listening) { rod5State.ux30BusyN = 0; return; }
+      if (rod5State.session && !rod5State.speaking && !rod5State.dormant
+        && !rod5State.sleeping && !rod5State.parked) rod5Listen();
+    } catch { /* the retry is a bonus */ }
+  }, 850 * n);
+}
+/* barge-in lite, live edition: after STOP, a live conversation
+   re-opens the ear — Rod was interrupted, not dismissed */
+const _ux30StopAll = ux29StopAll;
+ux29StopAll = function () {
+  const r = _ux30StopAll();
+  if (ux30.live && ux29.chatOpen) {
+    setTimeout(() => {
+      try {
+        if (ux30.live && ux29.chatOpen && typeof rod5State !== "undefined"
+          && rod5State.session && !ux29.pending && !rod5State.speaking && !rod5State.listening) {
+          ux30ShowTalkChip(false);
+          rod5Listen();
+        }
+      } catch { /* the re-arm is a bonus */ }
+    }, 600);
+  }
+  return r;
+};
+
+/* ================= WIRE-2 · the chat mic, unified ear ============== */
+const _ux30EarStart = ux29EarStart;
+ux29EarStart = function (fromFace) {
+  if (ux29.earOn) return;
+  if (typeof ezEarTake !== "function") return _ux30EarStart(fromFace);
+  const E = ux29ChatEls();
+  ux29.earOn = true;
+  ux29.earAt = Date.now();
+  ux30.earTake = true;
+  ux30.earStopWanted = false;
+  if (E.mic) E.mic.classList.add("on");
+  ux29SetStatus("listening");
+  if (fromFace) ux29.earTapMode = true;
+  let started = false;
+  try {
+    started = ezEarTake({
+      surface: "chat",
+      onInterim: (txt) => { if (txt) ux30PaintInterim(String(txt)); },
+      onStatus: () => { /* the chat paints its own status */ },
+      onText: (txt) => {
+        ux30.earTake = false;
+        ux29.earOn = false;
+        if (E.mic) E.mic.classList.remove("on");
+        const discard = ux30.earStopWanted;
+        ux30.earStopWanted = false;
+        if (!discard && txt && String(txt).trim()) {
+          ux30ClearInterim();
+          ux29SetStatus("ready");
+          ux29ChatSend(String(txt).trim());
+        } else {
+          if (ux30.live) ux30OnNullTake(); else ux30ClearInterim();
+          ux29SetStatus("ready");
+        }
+      },
+    }) === true;
+  } catch { started = false; }
+  if (!started) {
+    /* busy or refused: the standing record ear takes the turn —
+       the mic is never a dead tap */
+    ux30.earTake = false;
+    ux29.earOn = false;
+    if (E.mic) E.mic.classList.remove("on");
+    return _ux30EarStart(fromFace);
+  }
+  /* chrome safety: if the take never lands, the mic light clears
+     (the take itself ends by the ear's own law, like rod5's vc1) */
+  setTimeout(() => {
+    if (ux30.earTake && ux29.earOn) {
+      ux29.earOn = false;
+      if (E.mic) E.mic.classList.remove("on");
+      ux29SetStatus("ready");
+    }
+  }, 20000);
+};
+const _ux30EarStop = ux29EarStop;
+ux29EarStop = function () {
+  if (ux30.earTake) {
+    /* a vc1 take ends by its own law — his stop is honored by
+       clearing the chrome now and discarding the take's text */
+    ux30.earStopWanted = true;
+    ux29.earOn = false;
+    const E = ux29ChatEls();
+    if (E.mic) E.mic.classList.remove("on");
+    ux29SetStatus("ready");
+    return;
+  }
+  return _ux30EarStop();
+};
+
+/* ================= WIRE-1 · reports become bubbles ================= */
+const _ux30RegisterReport = ux6RegisterReport;
+ux6RegisterReport = function (rec) {
+  const r = _ux30RegisterReport(rec);
+  try {
+    if (rec && rec.text && ux29.chatOpen && ux29Personal() && !ux29.pending) {
+      const line = t("ux6_done") + " " + rec.text;   /* the same words Rod speaks */
+      const conv = ux29ConvActive() || ux29ConvNew();
+      if (conv) ux29ConvPush(conv.id, { who: "rod", text: line, ts: Date.now() });
+      const E = ux29ChatEls();
+      if (E.msgs) {
+        const el = ux29MsgEl({ who: "rod", text: line, ts: Date.now() });
+        el.classList.add("report");
+        E.msgs.appendChild(el);
+        E.msgs.scrollTop = E.msgs.scrollHeight;
+      }
+    }
+  } catch { /* the bubble never breaks the report */ }
+  return r;
+};
+
+/* labels follow the language switch */
+const _ux30ApplyLang = applyLang;
+applyLang = function () {
+  const r = _ux30ApplyLang();
+  try { ux30PaintNav(); } catch { /* labels are a courtesy */ }
+  return r;
+};
+
+try { ux30BuildNav(); } catch { /* nav builds defensively */ }
+try { if (typeof rod1SetBigTheme === "function") rod1SetBigTheme(); } catch { /* theme stands */ }
+
+/* the __ux29 handle captured the ORIGINAL open/close/stop values
+   before these wraps existed — repoint it at the wrapped ones, and
+   run a slow reconciler for any other captured close path: if the
+   chat is closed while live mode is on, live mode ends (session
+   down, chrome off) no matter which door closed it */
+try {
+  if (window.__ux29 && window.__ux29.chat) {
+    window.__ux29.chat.open = ux29ChatOpen;
+    window.__ux29.chat.close = ux29ChatClose;
+    window.__ux29.chat.stop = ux29StopAll;
+  }
+} catch { /* the handle stands */ }
+setInterval(() => {
+  try {
+    if (ux30.live && !ux29.chatOpen) {
+      ux30.live = false;
+      try { rod5EndSession(true); } catch { /* session stands */ }
+      ux30SetChatLiveUI(false);
+    }
+  } catch { /* the reconciler never breaks the room */ }
+}, 400);
+
+window.__ux30 = {
+  version: "ux30",
+  live: () => ux30.live,
+  goHome: ux30GoHome,
+  goBack: () => goBack(),
+  faceTap: ux30FaceTap,
+  dismiss: ux30DismissRod,
+  talkHistory: ux30TalkHistory,
+  greetingRest: ux30GreetingRest,
+  lastRest: () => ux30.lastRest,
+  prevScreen: () => ux30.prevScreen,
+  chip: () => { const c = document.getElementById("ux30-talk-chip"); return c ? !c.classList.contains("hidden") : false; },
 };

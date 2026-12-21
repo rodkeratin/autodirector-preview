@@ -83,7 +83,7 @@ try{var ux19Saved=localStorage.getItem("ad_theme");window.__ux19SysTheme=!ux19Sa
 <script type="importmap">
 { "imports": { "onnxruntime-web/wasm": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/esm/ort.wasm.min.js" } }
 </script>
-<link rel="stylesheet" href="styles.css?v=ux29">
+<link rel="stylesheet" href="styles.css?v=ux30">
 </head>
 <body>
 
@@ -993,6 +993,12 @@ try{var ux19Saved=localStorage.getItem("ad_theme");window.__ux19SysTheme=!ux19Sa
     <div class="card master-card">
       <p class="master-text" id="master-text"></p>
     </div>
+    <!-- ux30_ SET-1 parity: the Settings screen's own way home —
+         same size, same place (the bottom of the screen) as the
+         Back-to-Home row on every other screen. The data-nav
+         listener routes it home; ux30's goBack interceptor makes
+         it land on the screen he came from when there is one. -->
+    <div class="ux30-nav-row"><button type="button" class="btn ghost" data-nav="home"><span data-i18n="back_home">Back to Home</span></button></div>
   </section>
 
 </main>
@@ -1045,7 +1051,7 @@ try{var ux19Saved=localStorage.getItem("ad_theme");window.__ux19SysTheme=!ux19Sa
      shoulder peek with a breathing cyan glow sits at the edge
      (styles.css, #ez-fab.parked-l/.parked-r). -->
 <button id="ez-fab" type="button" aria-label="Rod">
-  <img class="ez-face ez-body" id="ez-orb-fab" src="rod-day-full.png?v=wfix1" alt="" aria-hidden="true" draggable="false">
+  <img class="ez-face ez-body" id="ez-orb-fab" src="rod-body-day.webp" alt="" aria-hidden="true" draggable="false">
     <span class="ez-ring" aria-hidden="true"></span>
     <span class="ez-waves" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
 </button>
@@ -1071,7 +1077,7 @@ try{var ux19Saved=localStorage.getItem("ad_theme");window.__ux19SysTheme=!ux19Sa
 </nav>
 
 <script src="radar-feed.js?v=keys1"></script>
-<script src="app.js?v=ux29"></script>
+<script src="app.js?v=ux30"></script>
 <div id="ez-menu" class="hidden" role="menu">
   <button type="button" id="ez-menu-help" data-i18n="ez_menu_help">How to move Rod</button>
   <button type="button" id="ez-menu-type" data-i18n="ez_menu_type">Type instead</button>
