@@ -3685,3 +3685,29 @@ body.ux29-chat-open #ux19-body{opacity:0!important;pointer-events:none!important
 .ux30-note time{display:none}
 /* live mode: the mic carries the live glow */
 #ux29-chat.ux30-live #ux29-mic{box-shadow:0 0 0 2px var(--accent-glow,rgba(167,139,250,.45)),0 0 18px var(--accent-glow,rgba(167,139,250,.45))}
+
+/* ================= ux31_ EAR TRUTH ================= */
+/* A · the ear line: ONE small line under the Chat B head naming
+   the active lane, its state, and — on failure — the plain-words
+   reason + the one fix. Never silent, never a code. */
+.ux31-ear-line{padding:6px 18px 2px;font-size:11.5px;line-height:1.45;color:var(--muted);letter-spacing:.01em}
+.ux31-ear-line.hidden{display:none!important}
+/* B · the park note rides the ux30 note shape, marked as its own */
+.ux31-park p{border-style:solid!important}
+/* E · top-bar fit: on ux30 at 440 px the Home button's left edge
+   (91) crossed the EZBOT wordmark's right edge (95) — worse in
+   Personal, where the button landed at 44 over the wordmark.
+   The ≤560 px pack below reclaims the room: smaller logo +
+   wordmark, tighter switch/lang paddings and gaps, the button
+   flex-locked — nothing overlaps, the wordmark keeps its room. */
+#ux30-home-btn{flex:0 0 auto}
+@media (max-width:560px){
+  .topbar{padding:10px}
+  .brand{gap:4px}
+  .brand-logo{width:28px;height:28px;border-radius:9px}
+  .brand-name{font-size:11.5px;letter-spacing:0}
+  .top-right{gap:6px}
+  #ux19-face-switch button{padding:5px 5px;font-size:10px;letter-spacing:.04em}
+  .lang-btn{padding:4px 6px;font-size:11px;min-height:28px}
+  .theme-btn{width:30px;height:30px}
+}

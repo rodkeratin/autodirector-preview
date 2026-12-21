@@ -61083,3 +61083,461 @@ window.__ux30 = {
   prevScreen: () => ux30.prevScreen,
   chip: () => { const c = document.getElementById("ux30-talk-chip"); return c ? !c.classList.contains("hidden") : false; },
 };
+
+/* =====================================================================
+   ux31_ — EAR TRUTH (the fix for the 2026-12-21 09:43 EST phone
+   failure: Chat B opened, Rod greeted, LISTENING showed, the mic
+   light was ON — and every take came back null, seven identical
+   "I didn't catch that" bubbles, no reason anywhere).
+   TEST COPY ONLY. $0.
+
+   DIAGNOSIS (code-proven; full text in DEPLOY-NOTES-ux31.md):
+   1. THE LANE — Chat B's conversation ear is rod5Listen ->
+      vc1_'s ezEarTake, whose FIRST lane is always raw Web Speech
+      (vc1SrTake) whenever the constructor exists. The ux10 auto
+      order (Deepgram first) governs only record takes, and cr1_'s
+      Deepgram streaming engages ONLY for #wt4-input takes (the
+      Watch bar) — so on the conversation surface the one lane
+      with a live server door never runs. In an iOS Home Screen
+      (standalone) web clip, webkitSpeechRecognition EXISTS — so
+      nothing calls it dead — but the speech service behind it is
+      not Safari's: takes end clean with no result and no error,
+      or refuse with "service-not-allowed". vc1SrTake carries NO
+      watchdog of its own; SR "retires" only after 2 counted
+      clean-empty ends, and the record lane behind it routes
+      (ux10 auto) to Web Speech AGAIN (ux10WebTake — the same
+      dead service, restart-forever until the 60 s cap) before
+      Groq / on-phone. Every road ended in a null.
+   2. THE SEVEN BUBBLES — ux30OnNullTake appended a bubble on
+      EVERY null take, with no cap, from TWO callers (the rod5
+      session ear and the WIRE-2 chat mic). The ux30 dormancy
+      streak gates only the rod5 re-arm, and only until a tap on
+      the chip or the mic re-arms it — two more bubbles per
+      resume. Nothing anywhere counted the bubbles themselves.
+   3. THE MISSING REASON — vc1 failure states (denied / silence /
+      nowords / norec) land in rod5State.vc1State, painted
+      NOWHERE; rod5's visible surface is the Big Rod caption,
+      hidden behind Chat B. ux8_/ux10_'s reason law writes to
+      ear1State.target.hint — the Watch card's hint (or vc1's
+      proxy into that same caption). WIRE-2's onStatus is an
+      explicit no-op ("the chat paints its own status") and
+      ux29SetStatus knows only listening/ready. Every reason
+      died in state before it could reach the chat screen.
+
+   THE FIX (this block):
+   A. LANE TRUTH — a wrap of window.ezEarTake for the two Chat B
+      surfaces ("chat" + "bigrod") only. In a standalone clip,
+      Web Speech is UNVERIFIED until proven: the first take runs
+      a short PROBE (ux31ProbeThenTake, deadline
+      window.__ux31SrVerifyMs, default 4500 ms). A probe result
+      (final) IS the take; a probe interim proves the lane alive
+      and hands off to the real take; a definitive error or total
+      silence retires SR for the session (vc1State.srDead) with
+      the reason recorded, and the SAME take falls through to
+      vc1's record lane. The active lane + state paint on ONE
+      small line under the Chat B head (#ux31-ear-line).
+   B. NULL PARK — at most TWO didn't-catch bubbles per chat
+      session. The 2nd consecutive null PARKS the ear: ONE plain
+      line (bubble + ear line), dormancy forced, the type box
+      focused. Further nulls paint nothing. A successful take —
+      or his deliberate mic/chip tap — resets the counters.
+   C. REASONS ON SCREEN — every lane failure (vc1 fail states,
+      the ux10 fallthrough record, the probe verdicts) resolves
+      to ONE plain-words line on #ux31-ear-line. No codes, never
+      silent.
+   E. (styles.css) the top-bar Home button no longer overlaps
+      the EZBOT wordmark at phone widths (measured on ux30 at
+      440 px: button left edge 91 vs wordmark right edge 95 —
+      worse in Personal; fixed by the ≤560 px shrink pack).
+   Standing laws preserved: Voice Law v2, no-press, one voice
+   per flow, EN/ES/PT for every new string.
+   ===================================================================== */
+const I18N_UX31 = {
+  en: {
+    ux31_lane_deepgram: "Deepgram",
+    ux31_lane_mac: "your Mac",
+    ux31_lane_web: "Web Speech",
+    ux31_lane_groq: "Groq",
+    ux31_lane_local: "on this phone",
+    ux31_lane_checking: "checking",
+    ux31_ear_listening: "Ear: {lane} · listening",
+    ux31_ear_heard: "Ear: {lane} · heard you",
+    ux31_ear_checking: "Ear: checking the ear…",
+    ux31_park: "I can't hear you through this ear — tap the mic to try again, or type below.",
+    ux31_why_sr_silent: "Web Speech stayed silent on this phone, so Rod switched ears.",
+    ux31_why_sr_error: "Web Speech couldn't run on this phone, so Rod switched ears.",
+    ux31_why_denied: "The mic is blocked — allow the microphone for EZBot, then tap the mic.",
+    ux31_why_silence: "The ear heard only silence that time.",
+    ux31_why_nowords: "The ear ran but caught no words.",
+    ux31_why_norec: "The recorder couldn't start on this phone.",
+    ux31_why_busy: "The ear was busy — one take at a time.",
+  },
+  es: {
+    ux31_lane_deepgram: "Deepgram",
+    ux31_lane_mac: "tu Mac",
+    ux31_lane_web: "Web Speech",
+    ux31_lane_groq: "Groq",
+    ux31_lane_local: "en este teléfono",
+    ux31_lane_checking: "revisando",
+    ux31_ear_listening: "Oído: {lane} · escuchando",
+    ux31_ear_heard: "Oído: {lane} · te escuché",
+    ux31_ear_checking: "Oído: revisando el oído…",
+    ux31_park: "No te escucho por este oído — toca el micrófono para intentar otra vez, o escribe abajo.",
+    ux31_why_sr_silent: "Web Speech quedó en silencio en este teléfono, así que Rod cambió de oído.",
+    ux31_why_sr_error: "Web Speech no pudo funcionar en este teléfono, así que Rod cambió de oído.",
+    ux31_why_denied: "El micrófono está bloqueado — permite el micrófono para EZBot y toca el micrófono.",
+    ux31_why_silence: "El oído solo escuchó silencio esa vez.",
+    ux31_why_nowords: "El oído funcionó pero no captó palabras.",
+    ux31_why_norec: "La grabadora no pudo arrancar en este teléfono.",
+    ux31_why_busy: "El oído estaba ocupado — una toma a la vez.",
+  },
+  pt: {
+    ux31_lane_deepgram: "Deepgram",
+    ux31_lane_mac: "seu Mac",
+    ux31_lane_web: "Web Speech",
+    ux31_lane_groq: "Groq",
+    ux31_lane_local: "neste telefone",
+    ux31_lane_checking: "verificando",
+    ux31_ear_listening: "Ouvido: {lane} · ouvindo",
+    ux31_ear_heard: "Ouvido: {lane} · te ouvi",
+    ux31_ear_checking: "Ouvido: verificando o ouvido…",
+    ux31_park: "Não te ouço por este ouvido — toque no microfone para tentar de novo, ou digite abaixo.",
+    ux31_why_sr_silent: "O Web Speech ficou em silêncio neste telefone, então o Rod trocou de ouvido.",
+    ux31_why_sr_error: "O Web Speech não funcionou neste telefone, então o Rod trocou de ouvido.",
+    ux31_why_denied: "O microfone está bloqueado — permita o microfone para o EZBot e toque no microfone.",
+    ux31_why_silence: "O ouvido só ouviu silêncio dessa vez.",
+    ux31_why_nowords: "O ouvido funcionou mas não pegou palavras.",
+    ux31_why_norec: "O gravador não conseguiu iniciar neste telefone.",
+    ux31_why_busy: "O ouvido estava ocupado — uma fala por vez.",
+  },
+};
+for (const L of Object.keys(I18N_UX31)) { if (I18N[L]) Object.assign(I18N[L], I18N_UX31[L]); }
+
+const ux31State = {
+  nulls: 0,          /* consecutive null takes on the chat surfaces */
+  bubbles: 0,        /* didn't-catch bubbles painted this chat session */
+  parked: false,     /* the ear is parked (B): no more bubbles, no re-arm spam */
+  srVerified: false, /* Web Speech proved alive in this session (probe) */
+  probeBusy: false,  /* a verification probe is running */
+  failState: null,   /* last vc1 fail state seen on a chat take */
+  whyKey: null,      /* last ux31 reason key (probe verdicts) */
+  takeLive: false,   /* a wrapped chat take is in flight */
+  poll: 0,           /* the lane-truth painter interval */
+  lane: null,        /* the lane label key currently painted */
+};
+function ux31Standalone() {
+  try {
+    if (typeof window.__ux31ForceStandalone === "boolean") return window.__ux31ForceStandalone;
+    if (window.navigator && window.navigator.standalone === true) return true;
+    if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) return true;
+  } catch { /* not standalone */ }
+  return false;
+}
+function ux31Reset() {
+  ux31State.nulls = 0;
+  ux31State.bubbles = 0;
+  ux31State.parked = false;
+  ux31State.failState = null;
+  ux31State.whyKey = null;
+}
+
+/* ---------- the ear line: ONE small line under the Chat B head --- */
+function ux31EnsureEarLine() {
+  try {
+    if (typeof ux29BuildChat === "function") ux29BuildChat();
+    const root = document.getElementById("ux29-chat");
+    if (!root) return null;
+    let line = document.getElementById("ux31-ear-line");
+    if (line) return line;
+    line = document.createElement("div");
+    line.id = "ux31-ear-line";
+    line.className = "ux31-ear-line hidden";
+    line.setAttribute("aria-live", "polite");
+    const head = root.querySelector(".ux29-chat-head");
+    if (head && head.parentNode === root) root.insertBefore(line, head.nextSibling);
+    else root.appendChild(line);
+    return line;
+  } catch { return null; }
+}
+function ux31PaintEarLine(text) {
+  const line = ux31EnsureEarLine();
+  if (!line) return;
+  if (text) { line.textContent = text; line.classList.remove("hidden"); }
+  else { line.textContent = ""; line.classList.add("hidden"); }
+}
+function ux31LaneKeyNow() {
+  try {
+    if (typeof cr1State !== "undefined" && cr1State.lane === "stream") return "deepgram";
+    if (typeof ux10State !== "undefined" && ux10State.activeLane) return String(ux10State.activeLane);
+    if (typeof vc1State !== "undefined" && vc1State.take) return vc1State.take.lane === "record" ? "checking" : "web";
+  } catch { /* lane truth is a courtesy */ }
+  return "checking";
+}
+function ux31PaintListening() {
+  const key = ux31LaneKeyNow();
+  ux31State.lane = key;
+  ux31PaintEarLine(t("ux31_ear_listening").replace("{lane}", t("ux31_lane_" + key)));
+}
+/* the ux10 fallthrough record, resolved to its plain-words line */
+function ux31ReasonFromUx10() {
+  try {
+    if (typeof ux10State === "undefined" || !ux10State.lastWhy) return "";
+    const map = (typeof UX10_WHY_KEYS !== "undefined") ? UX10_WHY_KEYS : null;
+    const key = map && map[ux10State.lastWhy.why];
+    return key ? t(key) : "";
+  } catch { return ""; }
+}
+/* why did the take that just ended fail? First truth wins:
+   the vc1 fail state, then the probe verdict, then the ux10 record */
+function ux31WhyLine() {
+  const fs = ux31State.failState;
+  if (fs === "denied") return t("ux31_why_denied");
+  if (fs === "silence") return t("ux31_why_silence");
+  if (fs === "nowords") return t("ux31_why_nowords");
+  if (fs === "norec") return t("ux31_why_norec");
+  if (fs === "busy") return t("ux31_why_busy");
+  if (ux31State.whyKey) return t("ux31_why_" + ux31State.whyKey);
+  const fromUx10 = ux31ReasonFromUx10();
+  if (fromUx10) return fromUx10;
+  return t("ux31_why_nowords");
+}
+
+/* ---------- B · the park ------------------------------------------ */
+function ux31Park() {
+  if (ux31State.parked) return;
+  ux31State.parked = true;
+  /* the session ear stops re-arming: dormancy is forced here (the
+     ux30 streak may not have reached it — the WIRE-2 mic caller
+     has no streak at all) */
+  try {
+    if (typeof rod5State !== "undefined") { rod5State.dormant = true; rod5State.listening = false; }
+  } catch { /* state is a courtesy */ }
+  try { if (typeof ux30ShowTalkChip === "function") ux30ShowTalkChip(true); } catch { /* chip is a courtesy */ }
+  /* ONE plain line: a note bubble in the thread + the ear line */
+  try {
+    const E = ux29ChatEls();
+    if (E.msgs && typeof ux29 !== "undefined" && ux29.chatOpen) {
+      const el = ux29MsgEl({ who: "rod", text: t("ux31_park"), ts: Date.now() });
+      el.classList.add("ux30-note");
+      el.classList.add("ux31-park");
+      E.msgs.appendChild(el);
+      E.msgs.scrollTop = E.msgs.scrollHeight;
+    }
+    if (E.input) { try { E.input.focus({ preventScroll: true }); } catch { try { E.input.focus(); } catch { /* focus is a bonus */ } } }
+  } catch { /* the park line never breaks the room */ }
+  ux31PaintEarLine(t("ux31_park"));
+}
+function ux31Unpark() {
+  ux31State.nulls = 0;
+  ux31State.bubbles = 0;
+  ux31State.parked = false;
+  ux31State.failState = null;
+}
+/* the bubble cap lives at the paint seam both callers share */
+const _ux31OnNullTake = ux30OnNullTake;
+ux30OnNullTake = function () {
+  if (ux31State.parked) return;
+  if (ux31State.bubbles >= 2) { ux31Park(); return; }
+  ux31State.bubbles++;
+  const r = _ux31OnNullTake();
+  if (ux31State.nulls >= 2) ux31Park();
+  return r;
+};
+
+/* ---------- A · the probe: verify Web Speech before settling ----- */
+function ux31NeedsProbe() {
+  if (!ux31Standalone() || ux31State.srVerified || ux31State.probeBusy) return false;
+  try { if (typeof vc1SrDead === "function" && vc1SrDead()) return false; } catch { return false; }
+  return !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+}
+function ux31ProbeThenTake(opts) {
+  const Ctor = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Ctor) {
+    try { vc1State.srDead = true; } catch { /* state */ }
+    ux31State.whyKey = "sr_error";
+    return _ux31EzEarTake(opts);
+  }
+  let rec = null;
+  try { rec = new Ctor(); } catch {
+    try { vc1State.srDead = true; } catch { /* state */ }
+    ux31State.whyKey = "sr_error";
+    return _ux31EzEarTake(opts);
+  }
+  ux31State.probeBusy = true;
+  ux31PaintEarLine(t("ux31_ear_checking"));
+  let settled = false;
+  let finalTxt = "";
+  const ms = (typeof window.__ux31SrVerifyMs === "number" && window.__ux31SrVerifyMs > 0) ? window.__ux31SrVerifyMs : 4500;
+  const done = (verdict, whyKey) => {
+    if (settled) return;
+    settled = true;
+    ux31State.probeBusy = false;
+    clearTimeout(timer);
+    try { rec.stop(); } catch { /* already ended */ }
+    if (verdict === "ok") {
+      ux31State.srVerified = true;
+      _ux31EzEarTake(opts);
+    } else if (verdict === "text") {
+      ux31State.srVerified = true;
+      ux31TakeEnded(finalTxt);
+      if (opts.onText) { try { opts.onText(finalTxt); } catch { /* the caller's door */ } }
+    } else {
+      /* SR is dead HERE (silent or refused): retire it for the
+         session, keep the reason, and THIS take falls through to
+         the record lane — the user does not lose the turn */
+      try { vc1State.srDead = true; vc1State.srNulls = 0; } catch { /* state */ }
+      if (whyKey) { ux31State.whyKey = whyKey; ux31PaintEarLine(t("ux31_why_" + whyKey)); }
+      _ux31EzEarTake(opts);
+    }
+  };
+  rec.onresult = (e) => {
+    let interim = "", fin = "";
+    try {
+      for (let i = 0; i < e.results.length; i++) {
+        const r = e.results[i];
+        const tr = (r[0] && r[0].transcript) || "";
+        if (r.isFinal) fin += tr; else interim += tr;
+      }
+    } catch { /* a malformed event proves nothing */ }
+    if (fin) { finalTxt = (finalTxt ? finalTxt + " " : "") + fin.trim(); done("text"); return; }
+    if (interim) {
+      if (opts.onInterim) { try { opts.onInterim(interim); } catch { /* paint only */ } }
+      done("ok"); /* alive: the real take takes over mid-breath */
+    }
+  };
+  rec.onerror = (e) => {
+    const err = (e && e.error) || "";
+    if (err === "no-speech" || err === "aborted") { done("dead", "sr_silent"); return; }
+    if (err === "not-allowed" || err === "service-not-allowed") { done("dead", "denied"); return; }
+    done("dead", "sr_error");
+  };
+  rec.onend = () => { if (!settled) done("dead", "sr_silent"); };
+  const timer = setTimeout(() => done("dead", "sr_silent"), ms);
+  try { rec.lang = (typeof ezEarLang === "function") ? ezEarLang() : "en-US"; } catch { /* default lang */ }
+  rec.interimResults = true;
+  rec.continuous = false;
+  try { rec.start(); } catch { done("dead", "sr_error"); }
+  return true;
+}
+
+/* ---------- A + C · the take wrap: lane truth, counters, reasons -- */
+function ux31StopPoll() {
+  if (ux31State.poll) { clearInterval(ux31State.poll); ux31State.poll = 0; }
+}
+function ux31BeginTake() {
+  ux31State.takeLive = true;
+  ux31State.failState = null;
+  ux31PaintListening();
+  ux31StopPoll();
+  ux31State.poll = setInterval(() => {
+    try {
+      if (!ux31State.takeLive || (typeof ux29 !== "undefined" && !ux29.chatOpen)) { ux31StopPoll(); return; }
+      if (ux31LaneKeyNow() !== ux31State.lane) ux31PaintListening();
+    } catch { ux31StopPoll(); }
+  }, 400);
+}
+function ux31TakeEnded(txt) {
+  ux31State.takeLive = false;
+  ux31StopPoll();
+  if (txt && String(txt).trim()) {
+    ux31State.nulls = 0;
+    ux31State.bubbles = 0;
+    ux31State.parked = false;
+    /* heard — and if this take only arrived by switching ears, the
+       reason stays on the line next to the good news (C: the
+       failure is never invisible just because the rescue worked) */
+    const laneKey = (ux31State.lane && ux31State.lane !== "checking") ? ux31State.lane : ux31LaneKeyNow();
+    let line = t("ux31_ear_heard").replace("{lane}", t("ux31_lane_" + laneKey));
+    if (ux31State.whyKey || ux31State.failState) line += " — " + ux31WhyLine();
+    ux31PaintEarLine(line);
+    return;
+  }
+  ux31State.nulls++;
+  ux31PaintEarLine(ux31WhyLine());
+}
+const _ux31EzEarTake = window.ezEarTake;
+window.ezEarTake = function (opts) {
+  if (!opts || (opts.surface !== "chat" && opts.surface !== "bigrod") || typeof _ux31EzEarTake !== "function") {
+    return _ux31EzEarTake ? _ux31EzEarTake(opts) : false;
+  }
+  const my = Object.assign({}, opts);
+  const userOnText = opts.onText, userOnState = opts.onState, userOnInterim = opts.onInterim;
+  my.onInterim = (txt) => {
+    if (txt) ux31State.srVerified = true;
+    if (userOnInterim) { try { userOnInterim(txt); } catch { /* the caller's door */ } }
+  };
+  my.onState = (st) => {
+    if (["denied", "silence", "nowords", "norec", "busy"].includes(st)) {
+      ux31State.failState = st;
+      if (st === "denied") ux31PaintEarLine(t("ux31_why_denied"));
+    }
+    if (userOnState) { try { userOnState(st); } catch { /* the caller's door */ } }
+  };
+  my.onText = (txt) => {
+    ux31TakeEnded(txt);
+    if (userOnText) { try { userOnText(txt); } catch { /* the caller's door */ } }
+  };
+  ux31BeginTake();
+  if (ux31NeedsProbe()) return ux31ProbeThenTake(my);
+  return _ux31EzEarTake(my);
+};
+
+/* his deliberate retry doors lift the park + reset the counters:
+   the chat mic (ux29EarStart), the tap-to-talk chip
+   (ux30LiveResume), and a barge-in tap on Rod (rod5Interrupt).
+   Autonomous takes (the conversation loop) do NOT pass these
+   doors, so a parked ear stays parked until HE asks again. */
+const _ux31EarStart = ux29EarStart;
+ux29EarStart = function (fromFace) {
+  try { ux31Reset(); } catch { /* counters are a courtesy */ }
+  return _ux31EarStart(fromFace);
+};
+const _ux31LiveResume = ux30LiveResume;
+ux30LiveResume = function () {
+  try { ux31Reset(); } catch { /* counters are a courtesy */ }
+  return _ux31LiveResume();
+};
+if (typeof rod5Interrupt === "function") {
+  const _ux31Interrupt = rod5Interrupt;
+  rod5Interrupt = function () {
+    try { ux31Reset(); } catch { /* counters are a courtesy */ }
+    return _ux31Interrupt();
+  };
+  try { if (window.__rod5) window.__rod5.interrupt = rod5Interrupt; } catch { /* handle stands */ }
+}
+
+/* the counters are per chat session: opening resets them, closing
+   stops the painter (srVerified / vc1State.srDead are session
+   truth and survive — they describe the phone, not the visit) */
+const _ux31ChatOpen = ux29ChatOpen;
+ux29ChatOpen = function (opts) {
+  const r = _ux31ChatOpen(opts);
+  try { ux31Reset(); ux31EnsureEarLine(); } catch { /* the chat stands */ }
+  return r;
+};
+const _ux31ChatClose = ux29ChatClose;
+ux29ChatClose = function () {
+  const r = _ux31ChatClose();
+  try { ux31Reset(); ux31StopPoll(); ux31PaintEarLine(""); } catch { /* the chat stands */ }
+  return r;
+};
+try {
+  if (window.__ux29 && window.__ux29.chat) {
+    window.__ux29.chat.open = ux29ChatOpen;
+    window.__ux29.chat.close = ux29ChatClose;
+  }
+} catch { /* the handle stands */ }
+try { ux31EnsureEarLine(); } catch { /* the line builds on first open too */ }
+
+window.__ux31 = {
+  version: "ux31",
+  state: ux31State,
+  reset: ux31Reset,
+  unpark: ux31Unpark,
+  park: ux31Park,
+  standalone: ux31Standalone,
+  needsProbe: ux31NeedsProbe,
+  reasonFromUx10: ux31ReasonFromUx10,
+  whyLine: ux31WhyLine,
+  earLine: () => { const el = document.getElementById("ux31-ear-line"); return el ? el.textContent : ""; },
+};
