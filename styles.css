@@ -3810,3 +3810,64 @@ body.ux29-on-home.ux29-m-home #ux19-body{opacity:0!important;visibility:hidden!i
   .lang-switcher{padding:2px;gap:2px}
   .lang-btn{padding:4px 5px;font-size:10.5px;min-height:26px}
 }
+
+/* =====================================================================
+   ux37_ — THE BIG SCREEN (Rodrigo's order 2026-12-21 18:21 EST).
+   The CSS half of the pack (the state machine lives at the end of
+   app.js). Home A scope only — body.ux29-on-home.ux29-m-home, the
+   ux35 column untouched in shape:
+   1. THE SLIM BOTTOM: the five jobs become ONE compact row (icon
+      over label, ≤76px tall, tap targets ≥44px) and the strip
+      compacts to ≤44px — both still pinned at the very bottom
+      (the strip's bottom edge IS the viewport's), and the stage
+      takes everything else (≥72% of the viewport at 390×844).
+   2. FULL: the stage goes fixed, inset 0 — above the top bar
+      (z 40) and the bottom rows, below Chat B (z 120) — radius 0.
+      The stage-top row yields its right end to the state controls.
+   3. MINI: the stage is a 118px card pinned directly above the
+      module row (margin-top:auto absorbs the freed space, which
+      shows Home's background; nothing else moves). The inner text
+      collapses — media + the Listening chip only; the docked face
+      shrinks with the card and stays on the stage's edge.
+   The state controls ride ON the stage (44×44 circles, top-right);
+   which of them shows is a pure function of the state class.
+   ===================================================================== */
+
+/* ---- 1 · the slim bottom ---- */
+body.ux29-on-home.ux29-m-home .ux29-jobs{margin-top:6px;gap:6px}
+body.ux29-on-home.ux29-m-home .ux29-job{min-height:60px;padding:5px 2px 4px;gap:1px;border-radius:16px}
+body.ux29-on-home.ux29-m-home .ux29-job .ic{width:20px;height:20px;margin-bottom:1px}
+body.ux29-on-home.ux29-m-home .ux29-job strong{font-size:11px;letter-spacing:.06em}
+body.ux29-on-home.ux29-m-home .ux29-job small{font-size:9.5px}
+body.ux29-on-home.ux29-m-home .ux29-strip{margin-top:6px;padding:2px 4px calc(2px + env(safe-area-inset-bottom,0px))}
+body.ux29-on-home.ux29-m-home .ux29-strip-b{flex-direction:row;gap:6px;min-height:38px;min-width:0;padding:4px 8px;font-size:12px}
+body.ux29-on-home.ux29-m-home .ux29-strip-b .ic{width:19px;height:19px}
+body.ux29-on-home.ux29-m-home .ux29-strip-sep{height:22px}
+
+/* ---- the state controls (on the stage, top-right) ---- */
+body.ux29-on-home.ux29-m-home .ux29-stage-top{right:118px}
+.ux37-stage-ctl{position:absolute;top:10px;right:12px;z-index:6;display:flex;gap:8px}
+.ux37-ctl-btn{width:44px;height:44px;min-width:44px;border-radius:50%;border:1.5px solid var(--border);
+  background:rgba(10,1,20,.55);color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:0}
+.ux37-ctl-btn .ic{width:19px;height:19px}
+.ux37-ctl-btn .ux37-tri{font-size:15px;line-height:1}
+.ux37-ctl-close{display:none}
+.ux29-stage.ux37-full .ux37-ctl-close{display:flex}
+.ux29-stage.ux37-full .ux37-ctl-expand{display:none}
+.ux29-stage.ux37-mini .ux37-ctl-mini,
+.ux29-stage.ux37-mini .ux37-ctl-close{display:none}
+.ux29-stage.ux37-mini .ux37-stage-ctl{top:8px;right:8px}
+
+/* ---- 2 · FULL: the whole screen is the stage ---- */
+body.ux29-on-home.ux29-m-home .ux29-stage.ux37-full{position:fixed;inset:0;z-index:96;width:100%;height:100vh;height:100dvh;min-height:0;border-radius:0;border:0}
+
+/* ---- 3 · MINI: the small card above the modules ---- */
+body.ux29-on-home.ux29-m-home .ux29-stage.ux37-mini{flex:0 0 auto;height:118px;min-height:118px;margin-top:auto;border-radius:20px}
+body.ux29-on-home.ux29-m-home .ux29-stage.ux37-mini .ux29-stage-meta,
+body.ux29-on-home.ux29-m-home .ux29-stage.ux37-mini .ux29-stage-top,
+body.ux29-on-home.ux29-m-home .ux29-stage.ux37-mini .ux29-stage-bar,
+body.ux29-on-home.ux29-m-home .ux29-stage.ux37-mini .ux29-stage-play,
+body.ux29-on-home.ux29-m-home .ux29-stage.ux37-mini .ux29-stage-btns{display:none}
+body.ux29-on-home.ux29-m-home .ux29-stage.ux37-mini .ux29-stage-face{width:64px;height:64px;left:-10px;bottom:2px}
+body.ux29-on-home.ux29-m-home .ux29-stage.ux37-mini .ux29-stage-row{padding:8px 12px 8px 62px}

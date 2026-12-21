@@ -63389,3 +63389,159 @@ window.__ux36 = {
   lineShown: () => ux36LineShown,
   syncStatus: () => { try { return ux25Sync.status; } catch { return "?"; } },
 };
+
+/* =====================================================================
+   ux37_ — THE BIG SCREEN (Rodrigo's order 2026-12-21 18:21 EST,
+   replying to the ux35 Home side-by-side: "Make the whole screen
+   the camera… push it more down all the way down to the bottom,
+   the modules… I need to see the screen HUGE, huge, huge, huge,
+   huge… I can click it, I can minimize it but the modules stay on
+   the bottom… I can put a full screen — I click it, then the whole
+   screen shows that.")
+
+   THREE STATES for the Home A stage + ONE SLIM BOTTOM:
+   - HUGE (default): the ux35 column, with the bottom slimmed —
+     the five jobs are ONE compact row (≤76px incl. padding, tap
+     targets still ≥44px) and the strip compacts to ≤44px, both
+     pinned at the very bottom exactly as ux35; the stage takes
+     everything else (≥72% of the viewport at 390×844).
+   - FULL: tapping the stage's expand control (⤢) — or the stage
+     itself, when the tap misses every inner control — makes the
+     stage cover the ENTIRE screen (fixed, inset 0, above the top
+     bar + jobs + strip, below Chat B). "The whole screen is the
+     camera." The ✕ control exits to HUGE; a stage tap exits too —
+     but play / STOP / EDIT / the face are inner controls: they
+     keep working in FULL and never exit it.
+   - MINI (the enhancement — minimize that keeps working): the ▽
+     control shrinks the stage to a ~118px card pinned directly
+     ABOVE the module row. Playback / the camera keeps running
+     inside it; the freed space is Home's normal background; the
+     modules never move. The "No project yet" text collapses —
+     media + the Listening chip only. Tap the mini stage (or its
+     expand control) → back to HUGE.
+   The stage NODE is never moved or re-created: states are classes
+   on the same element, so the preview/camera inside keeps playing
+   across every transition — no reload, no state loss. State
+   persists per session (sessionStorage ad_ux37_stage) and resets
+   at the +18 gate (ux29LockNow / tf1Lock). Controls live ON the
+   stage, 44×44, EN/ES/PT labels. SEE interplay: #ux29-home hides
+   in SEE mode by the standing ux29 law, so Home's states can
+   never double-trigger the camera stack's own focus stage — the
+   states apply to the Home stage only. The layout half lives at
+   the end of styles.css. Test copy only. $0.
+   ===================================================================== */
+const I18N_UX37 = {
+  en: { ux37_expand: "Full screen", ux37_minimize: "Minimize", ux37_close: "Exit full screen" },
+  es: { ux37_expand: "Pantalla completa", ux37_minimize: "Minimizar", ux37_close: "Salir de pantalla completa" },
+  pt: { ux37_expand: "Tela cheia", ux37_minimize: "Minimizar", ux37_close: "Sair da tela cheia" },
+};
+for (const L of Object.keys(I18N_UX37)) { if (I18N[L]) Object.assign(I18N[L], I18N_UX37[L]); }
+
+const UX37_KEY = "ad_ux37_stage";
+function ux37Get() {
+  try { const v = sessionStorage.getItem(UX37_KEY); return v === "full" || v === "mini" ? v : "huge"; }
+  catch { return "huge"; }
+}
+function ux37PaintCtl() {
+  const pairs = [["ux37-btn-expand", "ux37_expand"], ["ux37-btn-mini", "ux37_minimize"], ["ux37-btn-close", "ux37_close"]];
+  for (const [id, key] of pairs) {
+    const b = document.getElementById(id);
+    if (b) { try { b.setAttribute("aria-label", t(key)); } catch { /* labels stand */ } }
+  }
+}
+function ux37Apply() {
+  const st = document.getElementById("ux29-stage");
+  if (!st) return ux37Get();
+  const s = ux37Get();
+  st.classList.toggle("ux37-full", s === "full");
+  st.classList.toggle("ux37-mini", s === "mini");
+  document.body.classList.toggle("ux37-stage-full", s === "full");
+  document.body.classList.toggle("ux37-stage-mini", s === "mini");
+  ux37PaintCtl();
+  return s;
+}
+function ux37Set(s) {
+  try {
+    if (s === "full" || s === "mini") sessionStorage.setItem(UX37_KEY, s);
+    else sessionStorage.removeItem(UX37_KEY);
+  } catch { /* private mode: the state still applies for this page */ }
+  return ux37Apply();
+}
+function ux37Reset() { return ux37Set("huge"); }
+function ux37Mount() {
+  const st = document.getElementById("ux29-stage");
+  if (!st) return false;
+  if (document.getElementById("ux37-stage-ctl")) { ux37Apply(); return true; }
+  const ctl = document.createElement("div");
+  ctl.className = "ux37-stage-ctl";
+  ctl.id = "ux37-stage-ctl";
+  ctl.innerHTML =
+    `<button type="button" class="ux37-ctl-btn ux37-ctl-expand" id="ux37-btn-expand">${ic("expand")}</button>` +
+    `<button type="button" class="ux37-ctl-btn ux37-ctl-mini" id="ux37-btn-mini"><span class="ux37-tri">▽</span></button>` +
+    `<button type="button" class="ux37-ctl-btn ux37-ctl-close" id="ux37-btn-close">${ic("x")}</button>`;
+  st.appendChild(ctl);
+  const on = (id, fn) => {
+    const b = document.getElementById(id);
+    if (b) b.addEventListener("click", (e) => { e.stopPropagation(); fn(); });
+  };
+  on("ux37-btn-expand", () => ux37Set(ux37Get() === "mini" ? "huge" : "full"));
+  on("ux37-btn-mini", () => ux37Set("mini"));
+  on("ux37-btn-close", () => ux37Set("huge"));
+  /* the stage tap: HUGE → FULL, FULL → HUGE, MINI → HUGE — unless
+     the tap landed on an inner control (play / STOP / EDIT / the
+     face / the state controls): those keep their own jobs and
+     never toggle the state */
+  st.addEventListener("click", (e) => {
+    if (e.target.closest("button, a, input, select, textarea, [contenteditable]")) return;
+    ux37Set(ux37Get() === "huge" ? "full" : "huge");
+  });
+  ux37Apply();
+  return true;
+}
+if (!ux37Mount()) {
+  let ux37Tries = 0;
+  const ux37Iv = setInterval(() => { ux37Tries++; if (ux37Mount() || ux37Tries > 60) clearInterval(ux37Iv); }, 400);
+}
+/* the +18 gate resets the stage: a locked Personal never leaves a
+   full-screen or mini stage standing behind it */
+if (typeof ux29LockNow === "function") {
+  const _ux37LockNow = ux29LockNow;
+  ux29LockNow = function (reason) {
+    const r = _ux37LockNow(reason);
+    if (r) { try { ux37Reset(); } catch { /* the gate stands */ } }
+    return r;
+  };
+}
+if (typeof tf1Lock === "function") {
+  const _ux37Tf1Lock = tf1Lock;
+  tf1Lock = function () {
+    const r = _ux37Tf1Lock.apply(this, arguments);
+    try { ux37Reset(); } catch { /* the gate stands */ }
+    return r;
+  };
+}
+function ux37Fit() {
+  const R = (el) => {
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    const cs = getComputedStyle(el);
+    return { x: r.x, y: r.y, w: r.width, h: r.height, right: r.right, bottom: r.bottom,
+      display: cs.display, visibility: cs.visibility, opacity: parseFloat(cs.opacity) };
+  };
+  const st = document.getElementById("ux29-stage");
+  return {
+    version: "ux37",
+    state: ux37Get(),
+    inner: { w: window.innerWidth, h: window.innerHeight },
+    docScrollH: document.documentElement.scrollHeight,
+    stage: R(st),
+    jobs: R(document.querySelector(".ux29-jobs")),
+    strip: R(document.querySelector(".ux29-strip")),
+    meta: R(document.querySelector(".ux29-stage-meta")),
+    listen: R(document.getElementById("ux29-listen")),
+    face: R(document.getElementById("ux29-stage-face")),
+    ctl: R(document.getElementById("ux37-stage-ctl")),
+    stored: (() => { try { return sessionStorage.getItem(UX37_KEY); } catch { return null; } })(),
+  };
+}
+window.__ux37 = { version: "ux37", state: ux37Get, set: ux37Set, reset: ux37Reset, apply: ux37Apply, mount: ux37Mount, fit: ux37Fit };
