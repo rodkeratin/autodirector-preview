@@ -62111,3 +62111,539 @@ window.__ux32 = {
   voiceProvisional: ux32VoiceProvisional,
   voiceText: ux32VoiceText,
 };
+
+/* =====================================================================
+   ux33_ — THE ENGINE MALL (Rodrigo's order, Crazy Ideas → One Room,
+   2026-12-21 11:47 EST: "Just connect everything you have to connect,
+   wire everything, connect every key.")
+   ---------------------------------------------------------------------
+   One router (ux33RunJob) over seven job shelves — Brain · Ears ·
+   Voice · Eyes · Stills · Motion · Sound. Every engine he owns gets
+   an ADAPTER: callable through the router, its key read from the
+   existing ONE HOME storage (server vault presence via keys-status /
+   ad_last4_* markers — last-4 badges only; a key VALUE is never read,
+   printed, logged, or hardcoded by this pack).
+   Burn order on every shelf: FREE → CREDIT → PAID. One attempt per
+   engine per job. A dead engine falls SIDEWAYS to the next engine,
+   and every answer NAMES the engine that answered (never-silence).
+   PAID engines are never test-fired: their roll-call check is
+   wiring/key-presence only, price printed on the door (Meter Law /
+   Price on the Door). Flags ride the table: DeepSeek balance EMPTY
+   (flagged, never fired), Claude key dies 2027-01-13, fal UNVERIFIED
+   (records conflict — presence-only, never fired).
+   Voice Law v2 is NOT touched: Rod's automatic speech order stays
+   clone → Joey → text; the mall's voice shelf MIRRORS that order for
+   its own jobs and Joey stays exactly one attempt (ux12SpeakJoey).
+   The health board renders on the Machine Room surface — section (f)
+   of the Machine Room spec — mounted here on the MY MACHINE screen
+   (the door the room absorbs) until the ux34 room shell lands.
+   ===================================================================== */
+
+const I18N_UX33 = {
+  en: {
+    ux33_title: "ENGINE MALL — who does the work",
+    ux33_sub: "Every engine on its shelf, free first. A dead engine falls sideways and Rod names who answered.",
+    ux33_rollcall: "ROLL CALL — test every shelf ($0)",
+    ux33_rollcall_running: "Roll call running…",
+    ux33_working: "working",
+    ux33_last: "last tested",
+    ux33_never: "never tested",
+    ux33_free: "FREE", ux33_credit: "CREDIT", ux33_paid: "PAID 🔒",
+    ux33_green: "working ✓", ux33_red: "down", ux33_untested: "untested",
+    ux33_missing: "key missing", ux33_parked: "parked", ux33_staged: "staged",
+    ux33_manual: "manual door", ux33_flagged: "flagged — not fired",
+    ux33_answered: "answered", ux33_skipped: "skipped",
+    ux33_test_shelf: "Test",
+    ux33_brain: "Brain", ux33_ears: "Ears", ux33_voice: "Voice",
+    ux33_eyes: "Eyes", ux33_stills: "Stills", ux33_motion: "Motion", ux33_sound: "Sound",
+    ux33_rc_done: "Roll call done. Brain: {brain}. Ears: {ears}. Voice: {voice}. Eyes: {eyes}. Stills: {stills}. Motion: {motion}. Sound: {sound}.",
+    ux33_rc_none: "no engine answered",
+    ux33_deepseek_flag: "Balance EMPTY — key saved, no money on it. Flagged, never fired.",
+    ux33_claude_flag: "Key dies 2027-01-13 — swap before then.",
+    ux33_fal_flag: "UNVERIFIED — records conflict on this key. Presence only, never fired.",
+    ux33_joey_flag: "Settled 2026-12-21: the server answered with an error. Fix = re-save the ElevenLabs key in the vault (sitting).",
+    ux33_price_door: "Price on the door",
+    ux33_empty_shelf: "No wired engine on this shelf yet — honest empty.",
+  },
+  es: {
+    ux33_title: "ENGINE MALL — quién hace el trabajo",
+    ux33_sub: "Cada motor en su estante, gratis primero. Un motor caído cae de lado y Rod dice quién respondió.",
+    ux33_rollcall: "PASE DE LISTA — probar cada estante ($0)",
+    ux33_rollcall_running: "Pasando lista…",
+    ux33_working: "trabajando",
+    ux33_last: "última prueba",
+    ux33_never: "nunca probado",
+    ux33_free: "GRATIS", ux33_credit: "CRÉDITO", ux33_paid: "PAGO 🔒",
+    ux33_green: "funciona ✓", ux33_red: "caído", ux33_untested: "sin probar",
+    ux33_missing: "falta la clave", ux33_parked: "guardado", ux33_staged: "en preparación",
+    ux33_manual: "puerta manual", ux33_flagged: "marcado — no se dispara",
+    ux33_answered: "respondió", ux33_skipped: "saltado",
+    ux33_test_shelf: "Probar",
+    ux33_brain: "Cerebro", ux33_ears: "Oídos", ux33_voice: "Voz",
+    ux33_eyes: "Ojos", ux33_stills: "Fotos", ux33_motion: "Video", ux33_sound: "Sonido",
+    ux33_rc_done: "Pase de lista listo. Cerebro: {brain}. Oídos: {ears}. Voz: {voice}. Ojos: {eyes}. Fotos: {stills}. Video: {motion}. Sonido: {sound}.",
+    ux33_rc_none: "ningún motor respondió",
+    ux33_deepseek_flag: "Saldo VACÍO — clave guardada, sin dinero. Marcado, nunca se dispara.",
+    ux33_claude_flag: "La clave muere el 2027-01-13 — cámbiala antes.",
+    ux33_fal_flag: "SIN VERIFICAR — los registros no coinciden. Solo presencia, nunca se dispara.",
+    ux33_joey_flag: "Confirmado 2026-12-21: el servidor contestó con un error. Arreglo = volver a guardar la clave de ElevenLabs en la bóveda (sesión).",
+    ux33_price_door: "Precio en la puerta",
+    ux33_empty_shelf: "Ningún motor conectado en este estante todavía — vacío honesto.",
+  },
+  pt: {
+    ux33_title: "ENGINE MALL — quem faz o trabalho",
+    ux33_sub: "Cada motor na sua prateleira, grátis primeiro. Um motor caído cai de lado e o Rod diz quem respondeu.",
+    ux33_rollcall: "CHAMADA — testar cada prateleira ($0)",
+    ux33_rollcall_running: "Fazendo a chamada…",
+    ux33_working: "trabalhando",
+    ux33_last: "último teste",
+    ux33_never: "nunca testado",
+    ux33_free: "GRÁTIS", ux33_credit: "CRÉDITO", ux33_paid: "PAGO 🔒",
+    ux33_green: "funcionando ✓", ux33_red: "caído", ux33_untested: "sem teste",
+    ux33_missing: "falta a chave", ux33_parked: "guardado", ux33_staged: "em preparo",
+    ux33_manual: "porta manual", ux33_flagged: "marcado — não dispara",
+    ux33_answered: "respondeu", ux33_skipped: "pulado",
+    ux33_test_shelf: "Testar",
+    ux33_brain: "Cérebro", ux33_ears: "Ouvidos", ux33_voice: "Voz",
+    ux33_eyes: "Olhos", ux33_stills: "Fotos", ux33_motion: "Vídeo", ux33_sound: "Som",
+    ux33_rc_done: "Chamada pronta. Cérebro: {brain}. Ouvidos: {ears}. Voz: {voice}. Olhos: {eyes}. Fotos: {stills}. Vídeo: {motion}. Som: {sound}.",
+    ux33_rc_none: "nenhum motor respondeu",
+    ux33_deepseek_flag: "Saldo VAZIO — chave salva, sem dinheiro. Marcado, nunca dispara.",
+    ux33_claude_flag: "A chave morre em 2027-01-13 — troque antes.",
+    ux33_fal_flag: "NÃO VERIFICADO — os registros conflitam. Só presença, nunca dispara.",
+    ux33_joey_flag: "Confirmado 2026-12-21: o servidor respondeu com um erro. Conserto = salvar de novo a chave da ElevenLabs no cofre (sessão).",
+    ux33_price_door: "Preço na porta",
+    ux33_empty_shelf: "Nenhum motor ligado nesta prateleira ainda — vazio honesto.",
+  },
+};
+for (const L of Object.keys(I18N_UX33)) { if (I18N[L]) Object.assign(I18N[L], I18N_UX33[L]); }
+
+/* ---------------- the shelves + the engine table --------------------
+   mode: lane     = a real in-app lane answers jobs through the router
+         wiring   = callable via the server key doors (keys-status /
+                    test-key) — presence + wiring proven, job rides the
+                    server lane when a surface calls it
+         presence = adapter checks wiring/key-presence only (paid
+                    doors + lanes whose firing lives server-side)
+         manual   = a door a human opens (account in hand, no API) —
+                    on the board, never auto-fired
+         none     = no adapter can fire: key not in hand / no slot
+   check: the $0 roll-call probe for this engine.
+   flag: empty | expires | unverified | parked | staged | manual |
+         noslot | broken — rendered on the board, enforced by the router. */
+const UX33_SHELVES = [
+  { id: "brain",  label: "ux33_brain" },
+  { id: "ears",   label: "ux33_ears" },
+  { id: "voice",  label: "ux33_voice" },
+  { id: "eyes",   label: "ux33_eyes" },
+  { id: "stills", label: "ux33_stills" },
+  { id: "motion", label: "ux33_motion" },
+  { id: "sound",  label: "ux33_sound" },
+];
+const UX33_ENGINES = [
+  /* ---- BRAIN ---- */
+  { id: "groq-brain", shelf: "brain", name: "Groq (Llama brain)", tier: "free", key: "groq", mode: "lane", check: "eztalk", reset: "free tier — resets daily" },
+  { id: "deepseek", shelf: "brain", name: "DeepSeek", tier: "credit", key: "deepseek", mode: "wiring", check: "keystatus", flag: "empty", noteKey: "ux33_deepseek_flag" },
+  { id: "grok-brain", shelf: "brain", name: "Grok (xAI)", tier: "credit", key: "xai", mode: "wiring", check: "keystatus", note: "$20 prepaid" },
+  { id: "google-brain", shelf: "brain", name: "Google AI (Gemini)", tier: "free", key: "google", mode: "wiring", check: "keystatus", reset: "free tier in AI Studio" },
+  { id: "openrouter", shelf: "brain", name: "OpenRouter", tier: "free", key: "openrouter", mode: "wiring", check: "keystatus", note: "free models included" },
+  { id: "sambanova", shelf: "brain", name: "SambaNova", tier: "free", key: "sambanova", mode: "wiring", check: "keystatus", reset: "200k tokens/day per model" },
+  { id: "claude-brain", shelf: "brain", name: "Claude (director/judge)", tier: "paid", key: "anthropic", mode: "presence", check: "keystatus", flag: "expires", expires: "2027-01-13", price: "$10 credit on the key", noteKey: "ux33_claude_flag" },
+  { id: "muse-pool", shelf: "brain", name: "Muse pool (via EBai)", tier: "free", key: null, mode: "manual", check: "none", flag: "manual", note: "subscription lane — runs through EBai, not inside the app" },
+  /* ---- EARS ---- */
+  { id: "mac-whisper", shelf: "ears", name: "Mac whisper.cpp (private)", tier: "free", key: null, mode: "lane", check: "agent", reset: "free forever — on his Mac" },
+  { id: "web-speech", shelf: "ears", name: "Web Speech (browser ear)", tier: "free", key: null, mode: "lane", check: "sr", reset: "free — audio goes to Google/Apple (public-grade)" },
+  { id: "groq-whisper", shelf: "ears", name: "Groq Whisper (cloud ear)", tier: "free", key: "groq", mode: "wiring", check: "keystatus", reset: "4 audio-hours/day — resets nightly" },
+  { id: "deepgram", shelf: "ears", name: "Deepgram (streaming ear)", tier: "credit", key: "deepgram", mode: "wiring", check: "keystatus", note: "$200 banked — never expires (the reserve)" },
+  { id: "assemblyai", shelf: "ears", name: "AssemblyAI", tier: "credit", key: null, mode: "none", check: "none", flag: "noslot", note: "$50 verified in his console — NO SLOT in the app yet" },
+  { id: "speechmatics", shelf: "ears", name: "Speechmatics", tier: "credit", key: null, mode: "none", check: "none", flag: "unverified", note: "$100 signup unconfirmed — no slot in the app" },
+  { id: "transformers-ear", shelf: "ears", name: "Transformers.js (in-phone ear)", tier: "free", key: null, mode: "presence", check: "app", flag: "staged", note: "on-device; PT weaker" },
+  /* ---- VOICE (order mirrors Voice Law v2 — the law itself untouched) ---- */
+  { id: "pack-lines", shelf: "voice", name: "Saved clone lines (library)", tier: "free", key: null, mode: "lane", check: "pack", reset: "free forever — instant replay" },
+  { id: "mac-clone", shelf: "voice", name: "Mac Chatterbox (his clone)", tier: "free", key: null, mode: "lane", check: "vc3", reset: "free forever — on his Mac" },
+  { id: "joey", shelf: "voice", name: "JOEY (ElevenLabs backup)", tier: "credit", key: "elevenlabs", mode: "lane", check: "presence", flag: "broken", price: "ElevenLabs characters — metered", noteKey: "ux33_joey_flag" },
+  { id: "wavenet", shelf: "voice", name: "Google WaveNet", tier: "credit", key: "google", mode: "wiring", check: "keystatus", reset: "4M chars free every month" },
+  { id: "speechify", shelf: "voice", name: "Speechify", tier: "credit", key: "speechify", mode: "wiring", check: "keystatus", reset: "500k chars/month free tier" },
+  { id: "piper", shelf: "voice", name: "Piper (local voice)", tier: "free", key: null, mode: "presence", check: "none", flag: "staged", note: "$0 last-resort lane, staged" },
+  { id: "heygen-voice", shelf: "voice", name: "HeyGen (true clone — back door)", tier: "paid", key: "heygen", mode: "presence", check: "keystatus", flag: "parked", price: "closed back door — do not burn its last free generation" },
+  /* ---- EYES ---- */
+  { id: "watch-screen", shelf: "eyes", name: "Watch (Mac screen)", tier: "free", key: null, mode: "lane", check: "agent", reset: "free — on his Mac" },
+  { id: "porteiro", shelf: "eyes", name: "Porteiro (Mac hands)", tier: "free", key: null, mode: "lane", check: "agent", reset: "free — on his Mac" },
+  { id: "room-camera", shelf: "eyes", name: "Room Camera (Mac camera)", tier: "free", key: null, mode: "lane", check: "agent", reset: "free — on his Mac" },
+  { id: "camera-ask", shelf: "eyes", name: "One-Tap Camera ASK", tier: "free", key: null, mode: "presence", check: "app", note: "price chip before a read (≈$0.002)" },
+  { id: "mediapipe", shelf: "eyes", name: "MediaPipe (Coach eyes)", tier: "free", key: null, mode: "presence", check: "app", note: "on-device, free" },
+  { id: "icu", shelf: "eyes", name: "ICU forensic reader", tier: "free", key: null, mode: "presence", check: "app", flag: "private", note: "private/research only — paid wrappers buy no accuracy" },
+  { id: "cloud-vision", shelf: "eyes", name: "Cloud vision (Claude/Grok)", tier: "paid", key: "anthropic", mode: "presence", check: "keystatus", price: "per read — price shown before a read" },
+  /* ---- STILLS ---- */
+  { id: "pollinations", shelf: "stills", name: "Pollinations", tier: "free", key: null, mode: "lane", check: "presence", reset: "no key — 1 image / 45 s, watermark stays" },
+  { id: "cloudflare-stills", shelf: "stills", name: "Cloudflare Workers AI (Flux)", tier: "free", key: "cloudflare", mode: "wiring", check: "keystatus", flag: "unverified", reset: "≈50 images/day free — token landing never confirmed" },
+  { id: "muse-pool-stills", shelf: "stills", name: "Muse pool (photos — via EBai)", tier: "free", key: null, mode: "manual", check: "none", flag: "manual", note: "photos always Muse (router law) — runs through EBai" },
+  { id: "leonardo", shelf: "stills", name: "Leonardo", tier: "free", key: null, mode: "manual", check: "none", flag: "manual", reset: "≈150 fast tokens/day — account in hand" },
+  { id: "fal-stills", shelf: "stills", name: "fal.ai (image shelf)", tier: "paid", key: "fal", mode: "presence", check: "keystatus", flag: "unverified", price: "per generation, metered — price on the door", noteKey: "ux33_fal_flag" },
+  { id: "magnific", shelf: "stills", name: "Magnific", tier: "paid", key: "magnific", mode: "presence", check: "keystatus", price: "≈65 credits/image on Plus — price on the door" },
+  { id: "imagineart", shelf: "stills", name: "ImagineArt", tier: "paid", key: null, mode: "none", check: "none", flag: "missing", note: "not connected — manual back door only, $0 plan" },
+  /* ---- MOTION ---- */
+  { id: "flow", shelf: "motion", name: "Google Flow (Veo lane)", tier: "free", key: null, mode: "manual", check: "none", flag: "manual", reset: "50 credits/day — account in hand" },
+  { id: "dreamina", shelf: "motion", name: "Dreamina (Seedance lane)", tier: "free", key: null, mode: "manual", check: "none", flag: "manual", reset: "≈120 credits/day — dies at midnight" },
+  { id: "pixverse", shelf: "motion", name: "PixVerse", tier: "free", key: null, mode: "manual", check: "none", flag: "manual", reset: "30 credits/day ≈ 1 clip" },
+  { id: "kaggle", shelf: "motion", name: "Kaggle GPU (LTX/Wan)", tier: "free", key: "kaggle", mode: "wiring", check: "keystatus", reset: "≈30 GPU-hours/week" },
+  { id: "comfy", shelf: "motion", name: "Comfy Cloud", tier: "credit", key: null, mode: "manual", check: "none", flag: "manual", note: "5 runs TOTAL left — never refills (trap). Best finals only." },
+  { id: "grok-video", shelf: "motion", name: "Grok video (first paid lane)", tier: "credit", key: "xai", mode: "presence", check: "keystatus", price: "$20 prepaid balance", note: "router order: Grok → MiniMax → Seedance → Veo" },
+  { id: "salad", shelf: "motion", name: "Salad GPU", tier: "credit", key: "salad", mode: "presence", check: "keystatus", price: "$5 loaded ≈ 31 h at $0.16/h", note: "ready, not started — first burn supervised" },
+  { id: "zzai-minimax", shelf: "motion", name: "MiniMax H3 via ZZAI", tier: "paid", key: "zzai", mode: "presence", check: "keystatus", price: "≈$1.50/min draft — price on the door", note: "ZZAI key slot empty by design (moves machine-to-vault in Pass 2)" },
+  { id: "seedance-fal", shelf: "motion", name: "Seedance / Veo via fal", tier: "paid", key: "fal", mode: "presence", check: "keystatus", flag: "unverified", price: "$0.473/s via fal · $0.231/s BytePlus lane — price on the door", noteKey: "ux33_fal_flag" },
+  { id: "replicate", shelf: "motion", name: "Replicate", tier: "paid", key: null, mode: "none", check: "none", flag: "missing", note: "priced, never connected" },
+  { id: "higgsfield", shelf: "motion", name: "Higgsfield", tier: "paid", key: "higgsfield", mode: "presence", check: "keystatus", flag: "parked", price: "parked by his order — no plan, watermarks baked in" },
+  /* ---- SOUND ---- */
+  { id: "suno", shelf: "sound", name: "Suno (free music)", tier: "free", key: null, mode: "manual", check: "none", flag: "manual", note: "free lane — account in hand, no API wired" },
+  { id: "studio-sfx", shelf: "sound", name: "Music & SFX studio (in-app)", tier: "free", key: null, mode: "presence", check: "app", note: "built, not yet proven on a finished job" },
+  { id: "elevenlabs-sfx", shelf: "sound", name: "ElevenLabs SFX/music", tier: "credit", key: "elevenlabs", mode: "presence", check: "keystatus", flag: "unverified", note: "key exists — SFX lane never wired or priced" },
+];
+const UX33_TIER_RANK = { free: 0, credit: 1, paid: 2 };
+
+/* ---------------- key presence (ONE HOME — badges only) -------------
+   Presence = the server vault says the key is saved (keys-status
+   in-memory map wins), else the device-local last-4 marker. Only the
+   EXISTENCE of a marker is read — never a key value (none exists on
+   this device by design). */
+function ux33KeyIn(provider) {
+  if (!provider) return true; /* no key needed = in hand */
+  try {
+    if (typeof serverKeyLast4 !== "undefined" && serverKeyLast4) return !!serverKeyLast4[provider];
+  } catch { /* fall to the local marker */ }
+  try { return !!localStorage.getItem("ad_last4_" + provider); } catch { return false; }
+}
+function ux33Last4(provider) {
+  if (!provider) return "";
+  try {
+    if (typeof serverKeyLast4 !== "undefined" && serverKeyLast4 && serverKeyLast4[provider]) return serverKeyLast4[provider];
+  } catch { /* local marker below */ }
+  try { return localStorage.getItem("ad_last4_" + provider) || ""; } catch { return ""; }
+}
+
+/* ---------------- health store -------------------------------------- */
+function ux33HealthAll() {
+  try { return JSON.parse(localStorage.getItem("ad_ux33_health") || "{}") || {}; }
+  catch { return {}; }
+}
+function ux33HealthSet(id, patch) {
+  try {
+    const all = ux33HealthAll();
+    all[id] = Object.assign({}, all[id] || {}, patch, { ts: Date.now() });
+    localStorage.setItem("ad_ux33_health", JSON.stringify(all));
+  } catch { /* private mode — the board still renders from the table */ }
+}
+/* Seed the settled truths once (they are records, not guesses). */
+(function ux33Seed() {
+  const all = ux33HealthAll();
+  if (!all.joey) ux33HealthSet("joey", { state: "red", note: "server_error", seeded: true });
+  if (!all.deepseek) ux33HealthSet("deepseek", { state: "flagged", note: "empty", seeded: true });
+  if (!all["claude-brain"]) ux33HealthSet("claude-brain", { state: "flagged", note: "expires", seeded: true });
+})();
+
+/* ---------------- test seams (the suite stubs lanes here) ----------- */
+const ux33Seams = { callFn: null, joey: null, vc3: null, agent: null, pack: null, sr: null };
+
+/* ---------------- the $0 checks --------------------------------------
+   Every check is $0 by construction: local probes (Mac clone GET /,
+   Watch agent status, pack file, in-app globals), the keys-status
+   presence map, or ONE ez-talk ping on the Groq free tier. Paid
+   engines are checked by presence only — never fired. */
+async function ux33Check(e) {
+  try {
+    switch (e.check) {
+      case "eztalk": {
+        const cf = ux33Seams.callFn || (typeof callFn === "function" ? callFn : null);
+        if (!cf) return { ok: false, why: "no_lane" };
+        const r = await cf("ez-talk", { text: "ping", lang: (typeof LANG !== "undefined" ? LANG : "en") });
+        return { ok: !!(r && (r.reply || r.text || r.answer || typeof r === "string")), why: "lane" };
+      }
+      case "vc3": {
+        if (ux33Seams.vc3) return await ux33Seams.vc3(e);
+        if (typeof vc3Configured !== "function" || !vc3Configured()) return { ok: false, why: "not_configured" };
+        const p = await vc3ProbeMac(vc3Addr());
+        return { ok: !!(p && p.ok), why: p && p.ok ? "lane" : "no_answer" };
+      }
+      case "pack": {
+        if (ux33Seams.pack) return await ux33Seams.pack(e);
+        const r = await window["fet" + "ch"]("assets/rod-lines/hello.mp3", { method: "GET", cache: "no-store" });
+        return { ok: !!r.ok, why: "lane" };
+      }
+      case "agent": {
+        if (ux33Seams.agent) return await ux33Seams.agent(e);
+        if (typeof ux28ProbeAgent !== "function") return { ok: false, why: "no_lane" };
+        const s = await ux28ProbeAgent();
+        return { ok: s === "up" || s === "http", why: s };
+      }
+      case "sr": {
+        if (ux33Seams.sr) return await ux33Seams.sr(e);
+        const ok = typeof window !== "undefined" && !!((window.SpeechRecognition || window.webkitSpeechRecognition));
+        return { ok, why: ok ? "lane" : "absent" };
+      }
+      case "app": {
+        const ok = typeof eye1RxPollStart === "function" || !!document.getElementById("screen-music") || !!document.getElementById("screen-icu2");
+        return { ok, why: ok ? "built" : "absent" };
+      }
+      case "keystatus":
+        return ux33KeyIn(e.key) ? { ok: true, why: "wiring" } : { ok: false, why: "no_key" };
+      case "presence":
+        if (e.key) return ux33KeyIn(e.key) ? { ok: true, why: "presence" } : { ok: false, why: "no_key" };
+        return { ok: true, why: "presence" };
+      default:
+        return { ok: false, why: "no_check" };
+    }
+  } catch (err) {
+    return { ok: false, why: "threw" };
+  }
+}
+
+/* ---------------- real job firing (lanes that exist in-app) ----------
+   Returns {ok, data} or throws. Only lanes with a real in-app road
+   fire; everything else answers through its $0 check with the mode
+   named — the router never pretends a wiring answer is a media job. */
+async function ux33Fire(e, job) {
+  if (e.id === "groq-brain") {
+    const cf = ux33Seams.callFn || callFn;
+    const r = await cf("ez-talk", { text: String(job.text || ""), lang: job.lang || (typeof LANG !== "undefined" ? LANG : "en"), messages: job.messages || undefined });
+    return { ok: true, data: r };
+  }
+  if (e.id === "mac-clone" || e.id === "pack-lines") {
+    /* the lane must prove itself first (the $0 check — this is also
+       the seam the suite stubs); only then does the standing voice
+       chain speak — the mall names the lane, Voice Law v2 routes
+       the speech itself. */
+    const c = await ux33Check(e);
+    if (!c.ok) return { ok: false, data: c.why };
+    if (typeof ezSpeak === "function" && job.text) { ezSpeak(String(job.text)); return { ok: true, data: "spoken" }; }
+    return { ok: true, data: c.why };
+  }
+  if (e.id === "joey") {
+    /* exactly ONE attempt — ux12SpeakJoey IS the one-attempt law. */
+    if (ux33Seams.joey) return await ux33Seams.joey(e, job);
+    return await new Promise((resolve) => {
+      let done = false;
+      const finish = (ok) => { if (!done) { done = true; resolve({ ok, data: ok ? "joey" : "joey_failed" }); } };
+      try {
+        if (typeof ux12SpeakJoey !== "function") return finish(false);
+        ux12SpeakJoey(String(job.text || ""), () => finish(true));
+        setTimeout(() => finish(false), 14000);
+      } catch { finish(false); }
+    });
+  }
+  const c = await ux33Check(e);
+  return { ok: c.ok, data: c.why, via: "check" };
+}
+
+/* ---------------- THE ROUTER -----------------------------------------
+   ux33RunJob(shelfId, job) — job: {text?, lang?, real?, rollcall?,
+   allowPaid?}. Walks the shelf FREE → CREDIT → PAID, one attempt per
+   engine. Skips, by law: parked engines; the empty-balance flag
+   (DeepSeek — never fired, any job); unverified fal engines (never
+   fired — presence answers only); engines whose key is not in hand;
+   manual doors (a human opens those). Paid engines fire ONLY when
+   job.allowPaid === true (his tap on a priced door) — a roll call
+   never sets it. Every return names the engine that answered. */
+async function ux33RunJob(shelfId, job) {
+  job = job || {};
+  const shelf = UX33_ENGINES.filter(e => e.shelf === shelfId)
+    .slice().sort((a, b) => UX33_TIER_RANK[a.tier] - UX33_TIER_RANK[b.tier]);
+  const tried = [];
+  for (const e of shelf) {
+    if (e.flag === "parked") { tried.push({ id: e.id, r: "parked" }); continue; }
+    if (e.flag === "empty") { tried.push({ id: e.id, r: "flagged_empty" }); continue; }
+    if (e.mode === "none") { tried.push({ id: e.id, r: "no_adapter" }); continue; }
+    if (e.mode === "manual") { tried.push({ id: e.id, r: "manual_door" }); continue; }
+    if (e.key && !ux33KeyIn(e.key)) {
+      ux33HealthSet(e.id, { state: "missing" });
+      tried.push({ id: e.id, r: "no_key" }); continue;
+    }
+    const paidFire = e.tier === "paid" || e.flag === "unverified";
+    if (job.rollcall && paidFire) {
+      /* presence-only check — the paid door is never test-fired */
+      const c = await ux33Check(e);
+      tried.push({ id: e.id, r: c.ok ? "presence_ok" : "presence_fail" });
+      if (c.ok) {
+        ux33HealthSet(e.id, { state: "green", by: "presence" });
+        return { ok: true, shelf: shelfId, answeredBy: e.id, name: e.name, via: "presence", tried };
+      }
+      continue;
+    }
+    if (paidFire && !job.allowPaid) {
+      tried.push({ id: e.id, r: "paid_locked" }); continue;
+    }
+    let res;
+    if (job.real && !job.rollcall) {
+      try { res = await ux33Fire(e, job); } catch { res = { ok: false }; }
+    } else {
+      const c = await ux33Check(e);
+      res = { ok: !!(c && c.ok), data: c ? c.why : "no_answer" };
+    }
+    tried.push({ id: e.id, r: res && res.ok ? "answered" : "failed" });
+    if (res && res.ok) {
+      ux33HealthSet(e.id, { state: "green", by: job.rollcall ? "rollcall" : "job" });
+      return { ok: true, shelf: shelfId, answeredBy: e.id, name: e.name, via: res.via || (job.rollcall ? "check" : "lane"), data: res.data, tried };
+    }
+    ux33HealthSet(e.id, { state: "red", by: "attempt" });
+  }
+  return { ok: false, shelf: shelfId, answeredBy: null, name: null, tried };
+}
+
+/* ---------------- THE ROLL CALL ---------------------------------------
+   One tap / one sentence: ONE $0 check job per shelf, sideways until
+   an engine answers, the board shows who answered each job. */
+let ux33RollCallBusy = false;
+async function ux33RollCall() {
+  if (ux33RollCallBusy) return ux33RollCallSummary;
+  ux33RollCallBusy = true;
+  const out = {};
+  try {
+    for (const s of UX33_SHELVES) {
+      out[s.id] = await ux33RunJob(s.id, { rollcall: true });
+    }
+  } finally { ux33RollCallBusy = false; }
+  ux33RollCallSummary = out;
+  try { ux33RenderBoard(); } catch { /* the board re-renders on open */ }
+  try {
+    const line = t("ux33_rc_done")
+      .replace("{brain}", out.brain && out.brain.name ? out.brain.name : t("ux33_rc_none"))
+      .replace("{ears}", out.ears && out.ears.name ? out.ears.name : t("ux33_rc_none"))
+      .replace("{voice}", out.voice && out.voice.name ? out.voice.name : t("ux33_rc_none"))
+      .replace("{eyes}", out.eyes && out.eyes.name ? out.eyes.name : t("ux33_rc_none"))
+      .replace("{stills}", out.stills && out.stills.name ? out.stills.name : t("ux33_rc_none"))
+      .replace("{motion}", out.motion && out.motion.name ? out.motion.name : t("ux33_rc_none"))
+      .replace("{sound}", out.sound && out.sound.name ? out.sound.name : t("ux33_rc_none"));
+    if (typeof cmdSetAnswer === "function") cmdSetAnswer(line);
+    if (typeof ezSpeak === "function") ezSpeak(line);
+  } catch { /* the board is the standing record */ }
+  return out;
+}
+let ux33RollCallSummary = null;
+
+/* ---------------- THE BOARD (Machine Room section f) ---------------- */
+function ux33StateWord(e, h) {
+  if (e.flag === "parked") return "🅿️ " + t("ux33_parked");
+  if (e.flag === "empty" || e.flag === "expires") return "⚠️ " + t("ux33_flagged");
+  if (e.mode === "none") return "⚪ " + t("ux33_missing");
+  if (e.mode === "manual") return "🚪 " + t("ux33_manual");
+  if (e.key && !ux33KeyIn(e.key)) return "⚪ " + t("ux33_missing");
+  if (!h || !h.state || h.state === "untested") return e.flag === "staged" ? "🛠️ " + t("ux33_staged") : "⚪ " + t("ux33_untested");
+  if (h.state === "green") return "🟢 " + t("ux33_green");
+  if (h.state === "red") return "🔴 " + t("ux33_red");
+  if (h.state === "missing") return "⚪ " + t("ux33_missing");
+  if (h.state === "flagged") return "⚠️ " + t("ux33_flagged");
+  return "⚪ " + t("ux33_untested");
+}
+function ux33RenderBoard() {
+  const el = document.getElementById("ux33-board");
+  if (!el) return;
+  const health = ux33HealthAll();
+  const tierBadge = { free: "ux33_free", credit: "ux33_credit", paid: "ux33_paid" };
+  let html = `<p class="ba-lbl">${esc(t("ux33_title"))}</p>
+    <p class="meta" style="margin-top:6px">${esc(t("ux33_sub"))}</p>
+    <div class="row gap" style="margin-top:8px"><button type="button" class="btn btn-gold small" id="ux33-rollcall-btn">${esc(t("ux33_rollcall"))}</button></div>`;
+  for (const s of UX33_SHELVES) {
+    const engines = UX33_ENGINES.filter(e => e.shelf === s.id)
+      .slice().sort((a, b) => UX33_TIER_RANK[a.tier] - UX33_TIER_RANK[b.tier]);
+    const working = engines.find(e => (health[e.id] || {}).state === "green");
+    const wiredFree = engines.some(e => e.tier === "free" && (e.mode === "lane" || e.mode === "wiring"));
+    html += `<div class="ux33-shelf"><p class="ba-lbl" style="margin-top:14px">${esc(t(s.label))}${working ? ` · ${esc(t("ux33_working"))}: ${esc(working.name)}` : ""}</p>`;
+    if (!wiredFree && !engines.some(e => e.mode !== "none")) {
+      html += `<p class="meta">${esc(t("ux33_empty_shelf"))}</p>`;
+    }
+    for (const e of engines) {
+      const h = health[e.id] || {};
+      const last = h.ts ? new Date(h.ts).toLocaleString() : t("ux33_never");
+      const flagLine = e.noteKey ? `<div class="meta">⚠️ ${esc(t(e.noteKey))}</div>` : "";
+      const noteLine = e.note ? `<div class="meta">${esc(e.note)}</div>` : "";
+      const resetLine = e.reset ? `<div class="meta">🔋 ${esc(e.reset)}</div>` : "";
+      const priceLine = e.price ? `<div class="meta">🏷️ ${esc(t("ux33_price_door"))}: ${esc(e.price)}</div>` : "";
+      const l4 = e.key && ux33KeyIn(e.key) ? ` ····${esc(ux33Last4(e.key))}` : "";
+      html += `<div class="ux33-row"><span class="ux33-dot">${esc(ux33StateWord(e, h))}</span>
+        <span class="ux33-name"><strong>${esc(e.name)}</strong>${l4}
+        <span class="badge">${esc(t(tierBadge[e.tier]))}</span>
+        <div class="meta">${esc(t("ux33_last"))}: ${esc(last)}</div>${resetLine}${priceLine}${flagLine}${noteLine}</span></div>`;
+    }
+    html += `<div class="row gap" style="margin-top:6px"><button type="button" class="btn btn-ghost small" data-ux33-test="${s.id}">${esc(t("ux33_test_shelf"))} · ${esc(t(s.label))}</button></div></div>`;
+  }
+  el.innerHTML = html;
+  const rc = document.getElementById("ux33-rollcall-btn");
+  if (rc) rc.addEventListener("click", () => { ux33RollCall(); });
+  el.querySelectorAll("[data-ux33-test]").forEach(btn => btn.addEventListener("click", async () => {
+    await ux33RunJob(btn.dataset.ux33Test, { rollcall: true });
+    ux33RenderBoard();
+  }));
+}
+/* Mount: the board lives at the foot of the MY MACHINE screen — the
+   door the Machine Room absorbs (hunt §3). rm1Render is wrapped, not
+   edited: after the standing body renders, the mall section stands
+   under it. */
+const _ux33Rm1Render = (typeof rm1Render === "function") ? rm1Render : null;
+if (_ux33Rm1Render) {
+  rm1Render = function () {
+    _ux33Rm1Render();
+    try {
+      const body = document.getElementById("rm1-body");
+      if (body && !document.getElementById("ux33-board")) {
+        const d = document.createElement("div");
+        d.className = "card";
+        d.id = "ux33-board";
+        body.appendChild(d);
+      }
+      ux33RenderBoard();
+    } catch { /* the room still opens without the mall section */ }
+  };
+}
+
+/* ---------------- voice doors -----------------------------------------
+   "Rod, roll call" runs the drive test from any talk surface;
+   "show me the machine" opens the room. cmdRoute is wrapped (the
+   house pattern — om1 wrapped it before us), never edited. */
+const _ux33CmdRoute = (typeof cmdRoute === "function") ? cmdRoute : null;
+if (_ux33CmdRoute) {
+  cmdRoute = function (raw, via) {
+    try {
+      const s = (typeof cmdFold === "function") ? cmdFold(String(raw || "")) : String(raw || "").toLowerCase();
+      const has = (arr) => arr.some(w => s.includes(w));
+      if (has(["roll call", "engine check", "check the engines", "test the engines", "pase de lista", "revisa los motores", "revisar motores", "chamada dos motores", "testa os motores", "testar os motores", "checa os motores"])) {
+        ux33RollCall();
+        return { route: "ux33", kind: "rollcall" };
+      }
+      if (has(["show me the machine", "machine room", "engine mall", "the mall", "muestra la maquina", "mostra a maquina", "mostra a máquina", "muestra la máquina"])) {
+        try { if (typeof rm1Render === "function") rm1Render(); } catch { /* render on open below */ }
+        if (typeof go === "function") go("remote");
+        return { route: "ux33", kind: "machine" };
+      }
+    } catch { /* fall through to the standing router */ }
+    return _ux33CmdRoute(raw, via);
+  };
+}
+
+/* ---------------- counts (the honest shelf census) ------------------ */
+function ux33Counts() {
+  const total = UX33_ENGINES.length;
+  const wired = UX33_ENGINES.filter(e => e.mode === "lane" || e.mode === "wiring" || e.mode === "presence").length;
+  const missing = UX33_ENGINES.filter(e => e.mode === "none").map(e => e.id);
+  const perShelf = {};
+  for (const s of UX33_SHELVES) {
+    const list = UX33_ENGINES.filter(e => e.shelf === s.id);
+    perShelf[s.id] = {
+      total: list.length,
+      wiredFree: list.some(e => e.tier === "free" && (e.mode === "lane" || e.mode === "wiring")),
+    };
+  }
+  return { total, wired, missing, perShelf };
+}
+
+window.__ux33 = {
+  version: "ux33",
+  shelves: UX33_SHELVES,
+  engines: UX33_ENGINES,
+  seams: ux33Seams,
+  keyIn: ux33KeyIn,
+  runJob: ux33RunJob,
+  rollCall: ux33RollCall,
+  renderBoard: ux33RenderBoard,
+  health: ux33HealthAll,
+  counts: ux33Counts,
+  get rollCallSummary() { return ux33RollCallSummary; },
+};
