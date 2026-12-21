@@ -3456,3 +3456,17 @@ body{overflow-x:clip}
   .door-grid,.create-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
   .radar-card,.ux19-news-card{min-width:0;overflow:hidden}
 }
+
+/* ux28_ — the computer status line (Pocket Desk step 1, app half):
+   a slim row directly under the Home Computer Screen card (inside
+   the card it covered the door button exactly when the news was
+   bad) and a plain line under the Watch head. The dot carries the
+   verdict; the words carry the why. */
+.ux28-comp-line{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;line-height:1.35;padding:5px 10px;border-radius:999px;background:rgba(10,4,24,.78);color:#fff;max-width:94%}
+.ux28-comp-line::before{content:"";width:8px;height:8px;border-radius:50%;background:#a78bfa;flex:none}
+.ux28-comp-line[data-state="awake"]::before,.ux28-comp-line[data-state="warming"]::before{background:var(--ok)}
+.ux28-comp-line[data-state="voice_down"]::before,.ux28-comp-line[data-state="watch_down"]::before,.ux28-comp-line[data-state="prog_down"]::before{background:#fbbf24}
+.ux28-comp-line[data-state="unreachable"]::before{background:var(--danger)}
+#ux20-cards .ux28-comp-line{align-self:stretch;max-width:none;border-radius:12px;margin:-4px 2px 0}
+#wt1-overlay .ux28-comp-line{margin:8px 0 2px}
+#wt1-overlay.ux25-min:not(.ux25-more) .ux28-comp-line{display:none}

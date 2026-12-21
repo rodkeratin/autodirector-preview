@@ -56738,6 +56738,629 @@ window.__ux26 = {
 };
 
 /* =====================================================================
+   ux28_ MERGE NOTE: the ux17_ streaming block below is ported
+   VERBATIM from autodirector-ux17-git (built on ux16) onto the
+   ux26 head — same code, same failure law; it simply lands after
+   ux18–ux26 instead of after ux16. ux26 changed none of its seams
+   (vc3SpeakLine / vc3ProbeMac / vc3SpeakGen / vc3DownUntil /
+   vc3SetLine / vc3SplitChunks / _vc3PrevSpeak / ux11Suppress).
+   ===================================================================== */
+
+/* =====================================================================
+   ux17_ — TRUE STREAMING MAC VOICE (Deep-Hunt build #3, pairs with
+   voice server 1.3; Rodrigo's smoothness mandate, One Room,
+   2026-12-20). TEST COPY ONLY, on top of the ux16_ head.
+
+   THE REMAINING SERIALIZATION: ux15 split the line into sentences
+   and pipelined the REQUESTS, but every sentence still cost its
+   FULL synthesis before its first byte existed — on his M3 that
+   is seconds of dead air inside sentence one. Voice server 1.3
+   closes the server half: POST /speak with "stream": true answers
+   chunked, WAV header first, PCM frames flushed as the model
+   generates them. This block is the app half.
+
+   PLAYBACK — THE HONEST ROUTE: three doors were considered.
+   (1) fetch() -> blob -> <audio>: waits for the FULL download by
+   construction — that is today's shape, not streaming.
+   (2) MediaSource: WebKit (his phone, and the in-app webview)
+   does not accept WAV/PCM in MSE — the door is closed there no
+   matter what Chrome does.
+   (3) Web Audio: read the stream with fetch's reader, parse the
+   WAV header out of the first bytes (the format is OURS — 16-bit
+   mono PCM, rate in the header), and schedule the PCM into
+   AudioBuffers gaplessly as it arrives. Web Audio is solid in
+   iOS Safari and WKWebView, so this is the door that honestly
+   opens on his phone: first sound after the first ~0.3 s of
+   audio arrives, the rest schedules behind playback.
+
+   CAPABILITY: probed ONCE per session (GET / on the saved Mac
+   address; the answer must carry "streaming": true — server 1.3+)
+   and cached. A 1.2 server, an unreachable Mac, or a browser
+   without Web Audio all land on the ux15 road BYTE-FOR-BYTE —
+   this block delegates to the original vc3SpeakLine and adds
+   nothing. A successful Settings "Test the Mac" refreshes the
+   probe (the Mac he just proved awake may be a newer server).
+
+   FAILURE LAW (ux15's, unchanged): a chunk that yields NO audio
+   at all is a failed chunk — chunk 1 failing is the standing
+   fallback, exactly once; a later chunk failing is skipped. A
+   chunk cut MID-AUDIO counts as played (what he heard was real;
+   re-speaking it through the fallback would double-speak). The
+   generation counter cancels stale lines: scheduled sources are
+   stopped, the reader is cancelled, `after` never fires.
+   Voice Law v2 order is untouched — this block lives INSIDE the
+   Mac lane (lane 2), downstream of the pack and upstream of Joey.
+   ===================================================================== */
+
+/* ----- capability probe (once per session) ----------------------- */
+let ux17Cap = null;          /* null = not probed yet this session */
+let ux17CapPromise = null;
+async function ux17EnsureCaps() {
+  if (ux17Cap !== null) return ux17Cap;
+  if (!ux17CapPromise) {
+    ux17CapPromise = (async () => {
+      try {
+        if (!vc3Configured()) return false;   /* nothing to probe; do not cache */
+        const ctl = new AbortController();
+        const to = setTimeout(() => { try { ctl.abort(); } catch { /* spent */ } }, 2500);
+        const r = await fetch(vc3Addr() + "/", { method: "GET", signal: ctl.signal });
+        clearTimeout(to);
+        const j = await r.json().catch(() => null);
+        ux17Cap = !!(j && j.ok && j.streaming === true);
+      } catch { ux17Cap = false; }
+      return ux17Cap;
+    })();
+  }
+  return ux17CapPromise;
+}
+/* A Settings "Test the Mac" that succeeds may be talking to a
+   newer server than the session probe met — so a success only
+   INVALIDATES the cached capability; the next spoken line
+   re-probes for itself. The wrap fires no fetch of its own (the
+   ux14 checks count the Test's fetches exactly). */
+const _ux17ProbeMac = vc3ProbeMac;
+vc3ProbeMac = async function (addr) {
+  const ok = await _ux17ProbeMac(addr);
+  if (ok) { ux17Cap = null; ux17CapPromise = null; }
+  return ok;
+};
+/* Warm the probe at load when the lane is already configured, so
+   the first spoken line does not pay it. */
+try { if (vc3Configured()) ux17EnsureCaps(); } catch { /* warm-up only */ }
+
+/* ----- the Web Audio door ---------------------------------------- */
+let ux17Ctx = null;
+function ux17AudioCtx() {
+  try {
+    if (!ux17Ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ux17Ctx = new AC();
+    }
+    if (ux17Ctx.state === "suspended") { const p = ux17Ctx.resume(); if (p && p.catch) p.catch(() => { /* gesture will fix it */ }); }
+    return ux17Ctx;
+  } catch { return null; }
+}
+/* Create/resume the context inside a real gesture (iOS unlocks
+   audio contexts the same way it unlocks elements — vp1's law). */
+let ux17CtxWarmed = false;
+try {
+  window.addEventListener("pointerdown", () => {
+    if (ux17CtxWarmed) return; ux17CtxWarmed = true;
+    try { if (vc3Configured()) ux17AudioCtx(); } catch { /* warm-up only */ }
+  }, { passive: true });
+} catch { /* no gesture hook, no warm-up */ }
+
+function ux17FindTag(buf, tag, from) {
+  const a = tag.charCodeAt(0), b = tag.charCodeAt(1), c = tag.charCodeAt(2), d = tag.charCodeAt(3);
+  for (let i = from || 0; i + 4 <= buf.length; i++) {
+    if (buf[i] === a && buf[i + 1] === b && buf[i + 2] === c && buf[i + 3] === d) return i;
+  }
+  return -1;
+}
+
+/* Open one streamed chunk: POST with stream:true and read until
+   the WAV header is parsed. Resolves {reader, sr, pcm, safety}
+   (pcm = audio bytes that arrived with the header) or null on
+   any failure — the caller applies the failure law. */
+async function ux17StreamOpen(text, ctl) {
+  const safety = setTimeout(() => { try { ctl.abort(); } catch { /* spent */ } }, 30000 + String(text).length * 60);
+  try {
+    const r = await fetch(vc3Addr() + "/speak", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text, token: vc3Token(), lang: vc3Lang(), stream: true }),
+      signal: ctl.signal,
+    });
+    if (!r.ok || !r.body || typeof r.body.getReader !== "function") { clearTimeout(safety); return null; }
+    const reader = r.body.getReader();
+    let buf = new Uint8Array(0);
+    let sr = 24000, pcmAt = -1;
+    while (pcmAt < 0) {
+      const { done, value } = await reader.read();
+      if (done) { clearTimeout(safety); return null; }
+      if (value && value.length) {
+        const nb = new Uint8Array(buf.length + value.length);
+        nb.set(buf); nb.set(value, buf.length); buf = nb;
+      }
+      if (buf.length >= 44) {
+        const f = ux17FindTag(buf, "fmt ", 0);
+        const d = ux17FindTag(buf, "data", 0);
+        if (f >= 0 && d >= 0) {
+          try { sr = new DataView(buf.buffer, buf.byteOffset + f + 12, 4).getUint32(0, true) || 24000; } catch { /* default stands */ }
+          pcmAt = d + 8;
+        }
+      }
+      if (pcmAt < 0 && buf.length > 8192) { clearTimeout(safety); try { reader.cancel(); } catch { /* spent */ } return null; }
+    }
+    return { reader, sr, pcm: buf.slice(pcmAt), safety };
+  } catch { clearTimeout(safety); return null; }
+}
+
+/* Consume one opened stream: schedule its PCM into Web Audio
+   buffers (~0.3 s each) gaplessly as it arrives. Resolves
+   {played, anyAudio} — played when the last scheduled buffer
+   truly ended; anyAudio marks that real sound was scheduled
+   (a mid-audio cut still counts as played — see the header). */
+function ux17Consume(job, alive) {
+  return new Promise((resolve) => {
+    const ctx = ux17AudioCtx();
+    if (!ctx) { try { job.reader.cancel(); } catch { /* spent */ } clearTimeout(job.safety); resolve({ played: false, anyAudio: false }); return; }
+    const sr = job.sr || 24000;
+    const segBytes = Math.max(2, Math.floor(sr * 2 * 0.3 / 2) * 2);
+    let carry = new Uint8Array(0);
+    let nextAt = 0;
+    let sources = [];
+    let lastSrc = null, lastEnded = false;
+    let anyAudio = false, streamDone = false, finished = false;
+    const t0 = Date.now();
+    const finish = (played) => {
+      if (finished) return; finished = true;
+      clearInterval(watch); clearTimeout(job.safety);
+      resolve({ played, anyAudio });
+    };
+    const stopAll = () => { for (const s of sources) { try { s.onended = null; s.stop(); } catch { /* spent */ } } sources = []; };
+    const watch = setInterval(() => {
+      if (!alive()) { stopAll(); try { job.reader.cancel(); } catch { /* spent */ } finish(false); return; }
+      /* a context iOS refuses to start can never sound — count
+         the chunk unplayed rather than hang the line forever */
+      if (anyAudio && ctx.state === "suspended" && Date.now() - t0 > 2500) { stopAll(); finish(false); }
+    }, 120);
+    const schedule = (pcm) => {
+      const n = Math.floor(pcm.length / 2);
+      if (!n) return;
+      const ab = ctx.createBuffer(1, n, sr);
+      const ch = ab.getChannelData(0);
+      const dv = new DataView(pcm.buffer, pcm.byteOffset, n * 2);
+      for (let i = 0; i < n; i++) ch[i] = dv.getInt16(i * 2, true) / 32768;
+      const src = ctx.createBufferSource();
+      src.buffer = ab;
+      src.connect(ctx.destination);
+      const now = ctx.currentTime;
+      if (!nextAt || nextAt < now) nextAt = now + 0.02;
+      src.start(nextAt);
+      nextAt += ab.duration;
+      sources.push(src); lastSrc = src; lastEnded = false; anyAudio = true;
+      src.onended = () => { if (src === lastSrc) { lastEnded = true; if (streamDone) finish(true); } };
+    };
+    const pump = (bytes) => {
+      if (!bytes || !bytes.length) return;
+      const all = new Uint8Array(carry.length + bytes.length);
+      all.set(carry); all.set(bytes, carry.length);
+      let rest = all;
+      while (rest.length >= segBytes) { schedule(rest.slice(0, segBytes)); rest = rest.slice(segBytes); }
+      carry = rest;
+    };
+    if (job.pcm && job.pcm.length) pump(job.pcm);
+    (async () => {
+      try {
+        for (;;) {
+          const { done, value } = await job.reader.read();
+          if (done) break;
+          if (!alive()) return;   /* the watch resolves */
+          if (value && value.length) pump(value);
+        }
+      } catch { /* a cut stream ends the chunk; scheduled audio plays out */ }
+      streamDone = true;
+      if (carry.length >= 2) { const c = (carry.length % 2) ? carry.slice(0, carry.length - 1) : carry; carry = new Uint8Array(0); schedule(c); }
+      if (!lastSrc) finish(false);
+      else if (lastEnded) finish(true);
+    })();
+  });
+}
+
+function ux17StartChunk(text) {
+  const ctl = new AbortController();
+  return { ctl, p: ux17StreamOpen(text, ctl) };
+}
+
+/* The streamed speak-line: ux15's pipeline shape, with each chunk
+   opened as a stream and consumed through Web Audio. Chunk N+1's
+   stream OPENS while chunk N plays (the Mac generates it behind
+   the playback), exactly like ux15's fetch-ahead. */
+const _ux17PrevSpeakLine = vc3SpeakLine;
+async function ux17SpeakLine(text, after) {
+  let caps = false;
+  try { caps = await ux17EnsureCaps(); } catch { caps = false; }
+  if (!caps || !ux17AudioCtx()) { return _ux17PrevSpeakLine(text, after); }
+  const gen = ++vc3SpeakGen;   /* the shared counter: a newer line on EITHER road cancels this one */
+  const alive = () => gen === vc3SpeakGen;
+  const fallback = () => {
+    /* the standing fallback, exactly once — the same law the
+       original vc3SpeakLine applies (ux11 gate included) */
+    vc3DownUntil = Date.now() + 60000;
+    vc3SetLine("down");
+    if (typeof ux11Suppress === "function") { ux11Suppress(text, after, "mac_failed"); return; }
+    _vc3PrevSpeak(text, after);
+  };
+  ezOrb("speaking");
+  try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch { /* no device speech here */ }
+  const chunks = (String(text || "").length > 140) ? vc3SplitChunks(text) : [String(text || "")];
+  let next = ux17StartChunk(chunks[0]);   /* chunk 1's stream opens NOW */
+  let anyPlayed = false;
+  for (let i = 0; i < chunks.length; i++) {
+    const cur = next; next = null;
+    const job = await cur.p;
+    if (!alive()) {
+      try { cur.ctl.abort(); } catch { /* spent */ }
+      if (job) { try { job.reader.cancel(); } catch { /* spent */ } clearTimeout(job.safety); }
+      return;
+    }
+    if (!job) {
+      /* the stream would not open: chunk 1 = whole-line failure;
+         a later chunk = skipped, never silenced over */
+      if (i === 0) { fallback(); return; }
+      if (i + 1 < chunks.length) { next = ux17StartChunk(chunks[i + 1]); continue; }
+      break;
+    }
+    /* the Mac generates chunk N+1 while chunk N plays */
+    if (i + 1 < chunks.length) next = ux17StartChunk(chunks[i + 1]);
+    const res = await ux17Consume(job, alive);
+    if (!alive()) { if (next) { try { next.ctl.abort(); } catch { /* spent */ } } return; }
+    if (!res.anyAudio) {
+      if (i === 0) { if (next) { try { next.ctl.abort(); } catch { /* spent */ } } fallback(); return; }
+      /* a later chunk that yielded no audio is skipped too */
+    } else anyPlayed = true;
+  }
+  if (!alive()) return;
+  if (!anyPlayed) { fallback(); return; }
+  vc3SetLine("local"); ezOrb("idle");
+  if (after) after();
+}
+vc3SpeakLine = ux17SpeakLine;
+
+window.__ux17 = {
+  capable: () => ux17Cap,
+  ensureCaps: ux17EnsureCaps,
+  resetCaps: () => { ux17Cap = null; ux17CapPromise = null; },
+  ctxState: () => (ux17Ctx ? ux17Ctx.state : "none"),
+  open: ux17StreamOpen,
+  consume: ux17Consume,
+};
+
+/* =====================================================================
+   ux28_ — THE RELIABILITY PACK (Pocket Desk build order steps 1–3;
+   Rodrigo's slim-core order, One Room, 2026-12-20). TEST COPY ONLY,
+   on top of the ux26 head + the ux17 streaming merge above. $0.
+   NO new modules — this block exists so the ONE thing (talk ->
+   computer obeys -> answer in the ear) stops dying silently:
+
+   STEP 1 (app half) — ONE HONEST COMPUTER STATUS LINE, where he
+   looks: inside the Home "Computer Screen" card and on the Watch
+   page. It probes the two Mac programs separately — the Watch
+   agent (the tailnet address's root) and Rod's voice server
+   (GET / on the saved vc3 address, the same answer vc3ProbeMac
+   reads) — and says plainly which one is down, in EN/ES/PT. It
+   never guesses: when NOTHING answers at all it names both
+   suspects (Tailscale on this phone / the Mac asleep) instead of
+   picking one. Probes are cached 25 s and fire on the moments he
+   actually looks (app boot, going Home, opening/rendering Watch,
+   coming back to the app, back online) — no polling hammer.
+
+   STEP 3 (settle ez-tts) — a one-tap "Test Joey" row on the Voice
+   shelf: fires the authenticated ez-tts call with the FORCED Joey
+   id (ux12JoeyId — the same id the fallback lane uses, never a
+   typed one) on one fixed line, plays what comes back on the
+   standing ezElAudio element, and reports in plain words: works /
+   not signed in / door not installed (404) / refused (401-403) /
+   server error / no answer / answered without a voice.
+   ===================================================================== */
+
+const I18N_UX28 = {
+  en: {
+    ux28_comp_awake: "Computer: awake ✓",
+    ux28_comp_warming: "Computer: awake ✓ — Rod's voice is still warming up",
+    ux28_comp_voice_down: "Computer: awake ✓ — the voice program is not answering",
+    ux28_comp_watch_down: "Computer: awake ✓ — the Watch program is not answering",
+    ux28_comp_prog_down: "Computer: asleep — the programs on the Mac are not answering",
+    ux28_comp_unreachable: "Computer: asleep — can't reach it. Check Tailscale is Connected on this phone, and that the Mac is awake.",
+    ux28_comp_notsetup: "Computer: not set up yet",
+    ux28_comp_checking: "Computer: checking…",
+    ux28_joey_t: "Test Joey — the backup voice",
+    ux28_joey_d: "One tap: Joey speaks one line through the ez-tts door, so you know the backup voice works before you need it.",
+    ux28_joey_btn: "Test Joey",
+    ux28_joey_testing: "Testing…",
+    ux28_joey_ok: "Joey works ✓ — the backup voice is alive.",
+    ux28_joey_nokey: "Joey can't be tested — sign in and save the ElevenLabs key first.",
+    ux28_joey_notdeployed: "Joey is not answering — the ez-tts door is not installed on the server yet.",
+    ux28_joey_refused: "Joey was refused — the server would not accept the sign-in.",
+    ux28_joey_server: "Joey is not answering — the server answered with an error ({code}).",
+    ux28_joey_noaudio: "Joey is not answering — the server replied without a voice.",
+    ux28_joey_nonet: "Joey is not answering — no reply from the server. Check the connection.",
+  },
+  es: {
+    ux28_comp_awake: "Computadora: despierta ✓",
+    ux28_comp_warming: "Computadora: despierta ✓ — la voz de Rod aún se está calentando",
+    ux28_comp_voice_down: "Computadora: despierta ✓ — el programa de voz no responde",
+    ux28_comp_watch_down: "Computadora: despierta ✓ — el programa Watch no responde",
+    ux28_comp_prog_down: "Computadora: dormida — los programas de la Mac no responden",
+    ux28_comp_unreachable: "Computadora: dormida — no se puede llegar. Revisa que Tailscale esté Conectado en este teléfono y que la Mac esté despierta.",
+    ux28_comp_notsetup: "Computadora: aún no configurada",
+    ux28_comp_checking: "Computadora: revisando…",
+    ux28_joey_t: "Probar a Joey — la voz de respaldo",
+    ux28_joey_d: "Un toque: Joey dice una línea por la puerta ez-tts, para que sepas que la voz de respaldo funciona antes de necesitarla.",
+    ux28_joey_btn: "Probar a Joey",
+    ux28_joey_testing: "Probando…",
+    ux28_joey_ok: "Joey funciona ✓ — la voz de respaldo está viva.",
+    ux28_joey_nokey: "Joey no se puede probar — inicia sesión y guarda primero la clave de ElevenLabs.",
+    ux28_joey_notdeployed: "Joey no responde — la puerta ez-tts aún no está instalada en el servidor.",
+    ux28_joey_refused: "Joey fue rechazado — el servidor no aceptó el inicio de sesión.",
+    ux28_joey_server: "Joey no responde — el servidor contestó con un error ({code}).",
+    ux28_joey_noaudio: "Joey no responde — el servidor contestó sin voz.",
+    ux28_joey_nonet: "Joey no responde — sin respuesta del servidor. Revisa la conexión.",
+  },
+  pt: {
+    ux28_comp_awake: "Computador: acordado ✓",
+    ux28_comp_warming: "Computador: acordado ✓ — a voz do Rod ainda está aquecendo",
+    ux28_comp_voice_down: "Computador: acordado ✓ — o programa de voz não responde",
+    ux28_comp_watch_down: "Computador: acordado ✓ — o programa Watch não responde",
+    ux28_comp_prog_down: "Computador: dormindo — os programas do Mac não respondem",
+    ux28_comp_unreachable: "Computador: dormindo — não consigo chegar. Confira se o Tailscale está Conectado neste telefone e se o Mac está acordado.",
+    ux28_comp_notsetup: "Computador: ainda não configurado",
+    ux28_comp_checking: "Computador: verificando…",
+    ux28_joey_t: "Testar o Joey — a voz reserva",
+    ux28_joey_d: "Um toque: o Joey fala uma linha pela porta ez-tts, para você saber que a voz reserva funciona antes de precisar dela.",
+    ux28_joey_btn: "Testar o Joey",
+    ux28_joey_testing: "Testando…",
+    ux28_joey_ok: "Joey funciona ✓ — a voz reserva está viva.",
+    ux28_joey_nokey: "Não dá para testar o Joey — entre e salve a chave da ElevenLabs primeiro.",
+    ux28_joey_notdeployed: "Joey não responde — a porta ez-tts ainda não foi instalada no servidor.",
+    ux28_joey_refused: "Joey foi recusado — o servidor não aceitou o login.",
+    ux28_joey_server: "Joey não responde — o servidor respondeu com um erro ({code}).",
+    ux28_joey_noaudio: "Joey não responde — o servidor respondeu sem voz.",
+    ux28_joey_nonet: "Joey não responde — sem resposta do servidor. Verifique a conexão.",
+  },
+};
+for (const L of Object.keys(I18N_UX28)) { if (I18N[L]) Object.assign(I18N[L], I18N_UX28[L]); }
+
+/* ----- STEP 1: the computer status line --------------------------- */
+const ux28Comp = { at: 0, busy: false, state: "unknown", agent: "unset", voice: "unset" };
+const UX28_PROBE_MS = 25000;   /* cached — looking twice never hammers the Mac */
+
+async function ux28Fetch(url, ms) {
+  const ctl = new AbortController();
+  const to = setTimeout(() => { try { ctl.abort(); } catch { /* spent */ } }, ms || 4000);
+  try {
+    const r = await fetch(url, { method: "GET", signal: ctl.signal, cache: "no-store" });
+    clearTimeout(to);
+    return r;
+  } catch { clearTimeout(to); return null; }
+}
+/* the Watch agent leg: "up" = its status page answered OK;
+   "http" = SOMETHING answered (e.g. the tunnel's 502) but not the
+   agent; "down" = nothing answered at all; "unset" = no address. */
+async function ux28ProbeAgent() {
+  try {
+    const s = (typeof wt1State === "function") ? wt1State() : null;
+    if (s && s.active && s.lastOkAt && Date.now() - s.lastOkAt < 9000) return "up";   /* live frames are the proof */
+  } catch { /* fall through to the probe */ }
+  const base = (typeof wt1Tailnet === "function") ? wt1Tailnet() : "";
+  if (!base) return "unset";
+  const r = await ux28Fetch(base + "/", 4000);
+  if (!r) return "down";
+  return r.ok ? "up" : "http";
+}
+/* the voice leg: the same GET / the Settings Test reads — "up"
+   needs ok + model_loaded; ok alone is "warming"; a non-JSON or
+   error answer is "http"; silence is "down". */
+async function ux28ProbeVoice() {
+  if (!(typeof vc3Configured === "function" && vc3Configured())) return "unset";
+  const r = await ux28Fetch(vc3Addr() + "/", 4000);
+  if (!r) return "down";
+  const j = await r.json().catch(() => null);
+  if (j && j.ok && j.model_loaded) return "up";
+  if (j && j.ok) return "warming";
+  return "http";
+}
+function ux28Combine() {
+  const a = ux28Comp.agent, v = ux28Comp.voice;
+  if (a === "unset" && v === "unset") { ux28Comp.state = "notsetup"; return; }
+  const aUp = a === "up", vUp = v === "up" || v === "warming";
+  if (aUp && v === "warming") { ux28Comp.state = "warming"; return; }
+  if (aUp && (v === "up" || v === "unset")) { ux28Comp.state = "awake"; return; }
+  if (aUp) { ux28Comp.state = "voice_down"; return; }
+  if (vUp) { ux28Comp.state = "watch_down"; return; }
+  if (a === "http" || v === "http") { ux28Comp.state = "prog_down"; return; }
+  ux28Comp.state = "unreachable";
+}
+function ux28EnsureCompEls() {
+  /* Home: a slim row directly under the Computer Screen card,
+     inside the cards stack — inside the card it covered the
+     door button exactly when the news was bad (proof-status.png,
+     first cut). As the card's own row it covers nothing. */
+  const card = document.querySelector('[data-ux20-card="screen"]');
+  if (card && card.parentElement && !card.parentElement.querySelector('[data-ux28-comp="home"]')) {
+    const d = document.createElement("div");
+    d.className = "ux28-comp-line ux28-comp-home";
+    d.setAttribute("data-ux28-comp", "home");
+    card.insertAdjacentElement("afterend", d);
+  }
+  const ov = document.getElementById("wt1-overlay");
+  if (ov && !ov.classList.contains("hidden")) {
+    const head = ov.querySelector(".wt1-head");
+    if (head && !ov.querySelector("[data-ux28-comp]")) {
+      const d = document.createElement("div");
+      d.className = "ux28-comp-line ux28-comp-watch";
+      d.setAttribute("data-ux28-comp", "watch");
+      head.insertAdjacentElement("afterend", d);
+    }
+  }
+}
+function ux28PaintComp() {
+  try {
+    ux28EnsureCompEls();
+    const key = ux28Comp.state === "unknown" ? "ux28_comp_checking" : "ux28_comp_" + ux28Comp.state;
+    const txt = t(key);
+    document.querySelectorAll("[data-ux28-comp]").forEach((el) => {
+      el.textContent = txt;
+      el.dataset.state = ux28Comp.state;
+    });
+  } catch { /* the line is a courtesy, never a blocker */ }
+}
+async function ux28Probe(force) {
+  if (ux28Comp.busy) return ux28Comp.state;
+  if (!force && ux28Comp.at && Date.now() - ux28Comp.at < UX28_PROBE_MS) { ux28PaintComp(); return ux28Comp.state; }
+  ux28Comp.busy = true;
+  try {
+    const legs = await Promise.all([ux28ProbeAgent(), ux28ProbeVoice()]);
+    ux28Comp.agent = legs[0];
+    ux28Comp.voice = legs[1];
+    ux28Combine();
+  } catch { /* the probes catch their own failures */ }
+  ux28Comp.at = Date.now();
+  ux28Comp.busy = false;
+  ux28PaintComp();
+  return ux28Comp.state;
+}
+/* probe at the moments he looks — boot, Home, Watch, return, online */
+setTimeout(() => { try { ux28PaintComp(); ux28Probe(false); } catch { /* boot courtesy */ } }, 1200);
+try {
+  const _ux28Go = go;
+  go = function (screen) {
+    const r = _ux28Go(screen);
+    if (screen === "home") { try { ux28PaintComp(); ux28Probe(false); } catch { /* courtesy */ } }
+    return r;
+  };
+} catch { /* navigation stands */ }
+try {
+  const _ux28RenderWatch = wt1RenderWatch;
+  wt1RenderWatch = function () {
+    const r = _ux28RenderWatch();
+    try { ux28PaintComp(); ux28Probe(false); } catch { /* courtesy */ }
+    return r;
+  };
+} catch { /* watch stands */ }
+try {
+  const _ux28ApplyLang = applyLang;
+  applyLang = function () { const r = _ux28ApplyLang(); try { ux28PaintComp(); } catch { /* courtesy */ } return r; };
+} catch { /* language stands */ }
+try {
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { try { ux28Probe(false); } catch { /* courtesy */ } } });
+  window.addEventListener("online", () => { try { ux28Probe(true); } catch { /* courtesy */ } });
+} catch { /* events are a courtesy */ }
+
+/* ----- STEP 3: settle ez-tts — the Test Joey row ------------------- */
+const UX28_JOEY_LINE = "Joey here — the backup voice is working.";
+const ux28Joey = { busy: false, last: null };
+function ux28JoeyPaint(key, code) {
+  document.querySelectorAll("[data-ux28-joeystatus]").forEach((el) => {
+    let txt = t(key);
+    if (key === "ux28_joey_server") txt = code ? txt.replace("{code}", code) : txt.replace(" ({code})", "");
+    el.textContent = txt;
+  });
+}
+async function ux28TestJoey() {
+  if (ux28Joey.busy) return ux28Joey.last;
+  ux28Joey.busy = true;
+  ux28JoeyPaint("ux28_joey_testing");
+  let key = "ux28_joey_ok", code = "";
+  try {
+    const missing = (typeof ux12JoeyMissingWhy === "function") ? ux12JoeyMissingWhy() : "joey_no_key";
+    if (missing) {
+      key = "ux28_joey_nokey";
+    } else {
+      let data = null, err = null;
+      try {
+        const lang = (typeof ezSpeakConfig === "function") ? ezSpeakConfig(LANG).lang : "en";
+        data = await callFn(EL_TTS_FN, { text: UX28_JOEY_LINE, voice_id: ux12JoeyId(), model_id: EL_TTS_MODEL, lang });
+      } catch (e) { err = e; }
+      if (err) {
+        const msg = String((err && err.message) || err || "");
+        if (msg === "backend_off") key = "ux28_joey_nokey";
+        else if (/404/.test(msg)) key = "ux28_joey_notdeployed";
+        else if (/40[13]/.test(msg)) key = "ux28_joey_refused";
+        else if (/^HTTP (\d{3})$/.test(msg)) { key = "ux28_joey_server"; code = "HTTP " + msg.match(/^HTTP (\d{3})$/)[1]; }
+        else if (/failed to fetch|load failed|network/i.test(msg)) key = "ux28_joey_nonet";
+        else if (err instanceof TypeError) key = "ux28_joey_nonet";
+        else key = "ux28_joey_server";
+      } else {
+        const b64 = data && (data.audio_base64 || data.audio);
+        const url = data && (data.audio_url || data.url);
+        if (!b64 && !url) {
+          key = "ux28_joey_noaudio";
+        } else {
+          const played = await new Promise((resolve) => {
+            const au = (typeof ezElAudio === "function") ? ezElAudio() : null;
+            if (!au) { resolve(false); return; }
+            let done = false;
+            const fin = (v) => { if (!done) { done = true; resolve(v); } };
+            au.onended = () => fin(true);
+            au.onerror = () => fin(false);
+            try { au.src = url || ("data:audio/mpeg;base64," + b64); } catch { fin(false); return; }
+            const pr = au.play();
+            if (pr && pr.catch) pr.catch(() => fin(false));
+            setTimeout(() => fin(false), 20000);
+          });
+          key = played ? "ux28_joey_ok" : "ux28_joey_noaudio";
+        }
+      }
+    }
+  } catch { key = "ux28_joey_nonet"; }
+  ux28Joey.last = key;
+  ux28Joey.busy = false;
+  ux28JoeyPaint(key, code);
+  return key;
+}
+function ux28InjectJoeyRow() {
+  const m = document.getElementById("el-voices-mount");
+  if (!m || m.querySelector("[data-ux28-joeyrow]")) return;
+  const card = m.querySelector(".t40-el");
+  if (!card) return;
+  const box = document.createElement("div");
+  box.setAttribute("data-ux28-joeyrow", "1");
+  box.innerHTML = `<div class="t40-el-main" style="margin-top:10px">
+      <strong>${esc(t("ux28_joey_t"))}</strong>
+      <span class="meta">${esc(t("ux28_joey_d"))}</span>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:6px;align-items:center">
+      <button class="btn btn-ghost small" type="button" data-ux28-joeytest="1">${esc(t("ux28_joey_btn"))}</button>
+      <span class="meta" data-ux28-joeystatus="1"></span>
+    </div>`;
+  card.appendChild(box);
+  const btn = box.querySelector("[data-ux28-joeytest]");
+  if (btn) btn.addEventListener("click", () => { ux28TestJoey(); });
+}
+try {
+  const _ux28RenderElVoices = renderElVoices;
+  renderElVoices = function () {
+    const r = _ux28RenderElVoices();
+    try { ux28InjectJoeyRow(); } catch { /* the shelf stands on its own */ }
+    return r;
+  };
+} catch { /* the shelf stands */ }
+
+window.__ux28 = {
+  version: "ux28",
+  probe: ux28Probe,
+  paint: ux28PaintComp,
+  comp: () => ({ state: ux28Comp.state, agent: ux28Comp.agent, voice: ux28Comp.voice, at: ux28Comp.at }),
+  resetComp: () => { ux28Comp.at = 0; ux28Comp.state = "unknown"; ux28Comp.agent = "unset"; ux28Comp.voice = "unset"; },
+  testJoey: ux28TestJoey,
+  joey: ux28Joey,
+  joeyLine: UX28_JOEY_LINE,
+};
+
+/* =====================================================================
    ux18_ / tm1_ — TOURNAMENT MODE (the "888-Trial Rule")
    ---------------------------------------------------------------------
    Rodrigo's order via the Crazy Ideas room (2026-12-20), from the
@@ -58937,4 +59560,5 @@ window.__ux20 = {
    marker is the only app.js change — no behavior changes.
    ===================================================================== */
 window.__ux23 = { version: "ux23" };
+
 
