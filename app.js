@@ -59562,3 +59562,911 @@ window.__ux20 = {
 window.__ux23 = { version: "ux23" };
 
 
+
+/* =====================================================================
+   ux29_ — PHASE 1: THE APPROVED FACE (Home A + Chat B)
+   (Rodrigo's pick, 2026-12-20 21:12 EST; build order 22:19 EST.
+   Mockups: ezbot-mockups-20261220 — Home A “…68ac3243…” and Chat B
+   “…c6886226…”. Master spec: EZBot-Master-Build-Prompt.txt §4 + §7
+   Phase 1.) Test copy only. $0. No new network lanes.
+
+   WHAT THIS BLOCK DOES — assembly, not a new app:
+   A. HOME A is the new face of the Home screen: the big stage (the
+      CURRENT project, read from the standing studio state — title,
+      art, time, progress — with Play / STOP / EDIT wired to the
+      standing preview + Preview Board machinery; an honest empty
+      state when no project exists, never fake content), Rod's round
+      face docked at the stage's lower-left edge (tap = the standing
+      summon: ux19RodTalk, ux25-wrapped — hello in his clone + the
+      session/ear opens), the FIVE JOBS (TALK · SEE · MAKE · COACH ·
+      KEEP) routing to the EXISTING doors, and the thin strip
+      (Settings · Codes · Personal +18). The camera stack (ux19/20)
+      is untouched — it now lives behind SEE (mode switch on the
+      Home screen); every other Home mount stays in the DOM, hidden
+      by the mode CSS, exactly as ux20's CSS already hid them.
+   B. CHAT B is the talk surface restyled to Mockup B: Rod's face as
+      the header (tap = mic), LISTENING status, the pinned project
+      preview (same studio state; STOP + EDIT wired; hidden when no
+      project — honest), clean bubbles, “Rod is thinking…”, the four
+      round doors (Camera · Video · Computer · Phone → the standing
+      doors), the composer + the BIG mic (press-record through the
+      standing ear1). Sending routes through rod5Route — the brain,
+      the ear lanes, the No-Press law and the Voice Law v2 chain
+      underneath DO NOT change. Rod's answers land in bubbles by
+      watching the two places answers already land: the cr2 answer
+      box (the full streamed text) and the ezSpeak line stream
+      (a transparent tap-wrap, the ux16 pattern). STOP is barge-in
+      lite assembled from the standing cancel hooks
+      (cr2CancelSpeech + speechSynthesis.cancel + the audio
+      elements' pause + wt1StopBatch).
+   C. AUTH: the gate itself (Face ID / PIN on Two Faces) is
+      untouched. NEW: the inactivity re-lock — Personal left idle
+      re-locks (tf1Lock + store face): Personal surfaces hide, the
+      chat closes, mic + cameras stop. The minutes are a setting
+      (ad_ux29_relock; 0 = never) whose control lives on the gate
+      screen. And the Personal LANDING changes law: the gate opening
+      now lands on CHAT B (spec §4.3), superseding ux26 J1's
+      land-on-the-camera rule; tapping PERSONAL while already open
+      still goes to the management pages (no redirect loop — the
+      watcher fires only on the closed→open transition).
+   D. CONVERSATIONS: a durable, listed history for Chat B
+      (localStorage ad_ux29_convs): search by a word in the chat,
+      rename, delete — A5's three verbs. In the Public face the
+      chat is ephemeral: no history is shown or kept (spec §4.8).
+   E. NOT REBUILT (verified standing, per the brief): streaming
+      voice (ux28), the Mac watchdog / plan-lane pack (staged for
+      his sitting), the Voice Law v2 seal (ux25), the computer
+      status line (ux28). The Siri shortcut fix is phone-side —
+      owed, not buildable here.
+   ===================================================================== */
+
+const I18N_UX29 = {
+en: {
+  ux29_talk: "TALK", ux29_talk_s: "Voice", ux29_see: "SEE", ux29_see_s: "Vision",
+  ux29_make: "MAKE", ux29_make_s: "Create", ux29_coach: "COACH", ux29_coach_s: "Grow",
+  ux29_keep: "KEEP", ux29_keep_s: "Secure",
+  ux29_settings: "Settings", ux29_codes: "Codes", ux29_personal: "Personal",
+  ux29_preview: "PREVIEW", ux29_stop: "STOP", ux29_edit: "EDIT",
+  ux29_stage_empty_t: "No project yet", ux29_stage_empty_d: "Tap MAKE and Rod builds the first one — the stage shows it here.",
+  ux29_stage_shots: "shots", ux29_listening: "Listening…",
+  ux29_home: "Home", ux29_see_back: "Back to Home",
+  ux29_chat_ph: "Type or talk…", ux29_thinking: "Rod is thinking…",
+  ux29_listening_s: "LISTENING", ux29_ready: "Ready", ux29_speaking_s: "SPEAKING",
+  ux29_pin_t: "PROJECT PREVIEW", ux29_pin_now: "NOW",
+  ux29_d_camera: "Camera", ux29_d_video: "Video", ux29_d_computer: "Computer", ux29_d_phone: "Phone",
+  ux29_hist: "Chats", ux29_new: "New chat", ux29_search_ph: "Search chats…",
+  ux29_rename: "Rename", ux29_delete: "Delete", ux29_del_q: "Delete this chat for good?",
+  ux29_yes: "Yes, delete", ux29_no: "Keep it", ux29_no_chats: "No chats yet.",
+  ux29_untitled: "New chat", ux29_menu: "Chat menu",
+  ux29_relock_t: "Auto-lock Personal",
+  ux29_relock_d: "Personal left alone re-locks itself — the chat closes and the cameras stop. Public never shows Personal data.",
+  ux29_relock_never: "Never", ux29_relock_min: "{n} min",
+  ux29_send: "Send", ux29_mic: "Press and hold to talk",
+  ux29_noanswer: "Rod answered out loud — nothing landed in writing this time.",
+},
+es: {
+  ux29_talk: "HABLAR", ux29_talk_s: "Voz", ux29_see: "VER", ux29_see_s: "Visión",
+  ux29_make: "CREAR", ux29_make_s: "Crear", ux29_coach: "COACH", ux29_coach_s: "Crecer",
+  ux29_keep: "GUARDAR", ux29_keep_s: "Seguro",
+  ux29_settings: "Ajustes", ux29_codes: "Códigos", ux29_personal: "Personal",
+  ux29_preview: "VISTA PREVIA", ux29_stop: "PARAR", ux29_edit: "EDITAR",
+  ux29_stage_empty_t: "Aún no hay proyecto", ux29_stage_empty_d: "Toca CREAR y Rod construye el primero — el escenario lo muestra aquí.",
+  ux29_stage_shots: "tomas", ux29_listening: "Escuchando…",
+  ux29_home: "Inicio", ux29_see_back: "Volver a Inicio",
+  ux29_chat_ph: "Escribe o habla…", ux29_thinking: "Rod está pensando…",
+  ux29_listening_s: "ESCUCHANDO", ux29_ready: "Listo", ux29_speaking_s: "HABLANDO",
+  ux29_pin_t: "VISTA PREVIA DEL PROYECTO", ux29_pin_now: "AHORA",
+  ux29_d_camera: "Cámara", ux29_d_video: "Video", ux29_d_computer: "Computadora", ux29_d_phone: "Teléfono",
+  ux29_hist: "Chats", ux29_new: "Chat nuevo", ux29_search_ph: "Buscar chats…",
+  ux29_rename: "Renombrar", ux29_delete: "Borrar", ux29_del_q: "¿Borrar este chat para siempre?",
+  ux29_yes: "Sí, borrar", ux29_no: "Dejarlo", ux29_no_chats: "Aún no hay chats.",
+  ux29_untitled: "Chat nuevo", ux29_menu: "Menú del chat",
+  ux29_relock_t: "Bloqueo automático de Personal",
+  ux29_relock_d: "Personal sin uso se vuelve a bloquear — el chat se cierra y las cámaras se detienen. Público nunca muestra datos de Personal.",
+  ux29_relock_never: "Nunca", ux29_relock_min: "{n} min",
+  ux29_send: "Enviar", ux29_mic: "Mantén presionado para hablar",
+  ux29_noanswer: "Rod respondió en voz alta — esta vez no quedó nada por escrito.",
+},
+pt: {
+  ux29_talk: "FALAR", ux29_talk_s: "Voz", ux29_see: "VER", ux29_see_s: "Visão",
+  ux29_make: "CRIAR", ux29_make_s: "Criar", ux29_coach: "COACH", ux29_coach_s: "Crescer",
+  ux29_keep: "GUARDAR", ux29_keep_s: "Seguro",
+  ux29_settings: "Ajustes", ux29_codes: "Códigos", ux29_personal: "Pessoal",
+  ux29_preview: "PRÉVIA", ux29_stop: "PARAR", ux29_edit: "EDITAR",
+  ux29_stage_empty_t: "Nenhum projeto ainda", ux29_stage_empty_d: "Toque em CRIAR e o Rod constrói o primeiro — o palco mostra aqui.",
+  ux29_stage_shots: "cenas", ux29_listening: "Ouvindo…",
+  ux29_home: "Início", ux29_see_back: "Voltar ao Início",
+  ux29_chat_ph: "Digite ou fale…", ux29_thinking: "Rod está pensando…",
+  ux29_listening_s: "OUVINDO", ux29_ready: "Pronto", ux29_speaking_s: "FALANDO",
+  ux29_pin_t: "PRÉVIA DO PROJETO", ux29_pin_now: "AGORA",
+  ux29_d_camera: "Câmera", ux29_d_video: "Vídeo", ux29_d_computer: "Computador", ux29_d_phone: "Telefone",
+  ux29_hist: "Conversas", ux29_new: "Nova conversa", ux29_search_ph: "Buscar conversas…",
+  ux29_rename: "Renomear", ux29_delete: "Apagar", ux29_del_q: "Apagar esta conversa para sempre?",
+  ux29_yes: "Sim, apagar", ux29_no: "Manter", ux29_no_chats: "Nenhuma conversa ainda.",
+  ux29_untitled: "Nova conversa", ux29_menu: "Menu da conversa",
+  ux29_relock_t: "Bloqueio automático do Pessoal",
+  ux29_relock_d: "O Pessoal sem uso se bloqueia sozinho — a conversa fecha e as câmeras param. O Público nunca mostra dados do Pessoal.",
+  ux29_relock_never: "Nunca", ux29_relock_min: "{n} min",
+  ux29_send: "Enviar", ux29_mic: "Segure para falar",
+  ux29_noanswer: "O Rod respondeu em voz alta — desta vez nada ficou por escrito.",
+},
+};
+for (const L of Object.keys(I18N_UX29)) { if (I18N[L]) Object.assign(I18N[L], I18N_UX29[L]); }
+function ux29T(k) { try { return t(k); } catch { return k; } }
+
+/* ---------------- state ---------------- */
+const UX29_CONVS_KEY = "ad_ux29_convs";
+const UX29_ACTIVE_KEY = "ad_ux29_conv_active";
+const UX29_RELOCK_KEY = "ad_ux29_relock";
+const UX29_MODE_KEY = "ad_ux29_mode";
+const ux29 = {
+  mode: "home",            /* "home" (Home A) | "see" (the camera stack) */
+  chatOpen: false,
+  pending: null,           /* { convId, el, lines:[], at, lastLineAt, cr2Seen } */
+  speaking: 0,             /* live ezSpeak lines (header face state) */
+  earOn: false,
+  lastAct: Date.now(),
+  wasPersonal: false,
+  built: false,
+};
+try { ux29.mode = localStorage.getItem(UX29_MODE_KEY) === "see" ? "see" : "home"; } catch { /* fresh */ }
+function ux29Personal() { try { return tf1PersonalOpen(); } catch { return false; } }
+
+/* ---------------- HOME A ---------------- */
+function ux29StageData() {
+  let pkg = null, shots = [];
+  try { pkg = studioPkg(); } catch { /* studio stands */ }
+  try { shots = studioShots() || []; } catch { /* studio stands */ }
+  let user = false;
+  try { user = hasUserPkg(); } catch { /* storage */ }
+  const has = !!(user && pkg && shots.length);
+  let total = 0, built = 0, idx = -1, fin = 0;
+  for (const s of shots) total += Number(s.duration) || 0;
+  try { idx = studio.viewIdx; fin = studio.finished || 0; } catch { /* studio state */ }
+  for (let i = 0; i < Math.min(fin, shots.length); i++) built += Number(shots[i].duration) || 0;
+  return { pkg, shots, has, total, built, idx, fin };
+}
+function ux29JobFor(pkg) {
+  try { return zw1LatestJobForPackage(pkg) || zw1JobForPackage(pkg); } catch { return null; }
+}
+function ux29StageStop() {
+  try { stopPlayback(); } catch { /* player stands */ }
+  const d = ux29StageData();
+  const job = d.pkg ? ux29JobFor(d.pkg) : null;
+  if (job && job.state !== "done" && job.state !== "closed") { try { zw1StopJob(job); } catch { /* job stands */ } }
+  ux29PaintStage();
+}
+function ux29StageEdit() {
+  const d = ux29StageData();
+  if (!d.has) return;
+  const job = ux29JobFor(d.pkg);
+  if (job) { try { zw1BoardSheet(job, d.pkg); return; } catch { /* board stands */ } }
+  try { go("cutroom"); } catch { /* nav stands */ }
+}
+function ux29PaintStage() {
+  const st = document.getElementById("ux29-stage");
+  if (!st) return;
+  const d = ux29StageData();
+  const $ = (id) => document.getElementById(id);
+  const chip = $("ux29-stage-chip"), time = $("ux29-stage-time"), art = $("ux29-stage-art"),
+        title = $("ux29-stage-title"), sub = $("ux29-stage-sub"), fill = $("ux29-stage-fill"),
+        play = $("ux29-stage-play"), stop = $("ux29-stage-stop"), edit = $("ux29-stage-edit");
+  if (!d.has) {
+    st.classList.add("ux29-empty");
+    if (chip) chip.style.display = "none";
+    if (time) time.textContent = "";
+    if (art) art.style.background = "";
+    if (title) title.textContent = ux29T("ux29_stage_empty_t");
+    if (sub) sub.textContent = ux29T("ux29_stage_empty_d");
+    if (fill) fill.style.width = "0%";
+    if (play) play.style.display = "none";
+    if (stop) stop.style.display = "none";
+    if (edit) edit.style.display = "none";
+    return;
+  }
+  st.classList.remove("ux29-empty");
+  const names = (d.pkg.characters || []).map(c => c.name).filter(Boolean).join(" + ");
+  if (chip) { chip.style.display = ""; chip.innerHTML = "<i></i>" + esc(ux29T("ux29_preview")); }
+  if (time) time.textContent = fmtDur(d.built) + " / " + fmtDur(d.total);
+  if (art) { try { art.style.background = frameArt(Math.max(0, d.idx)); } catch { art.style.background = ""; } }
+  if (title) title.textContent = d.pkg.title || "";
+  if (sub) sub.textContent = d.shots.length + " " + ux29T("ux29_stage_shots") + (names ? " · " + names : "");
+  if (fill) fill.style.width = (d.total > 0 ? Math.round((d.built / d.total) * 100) : 0) + "%";
+  if (play) play.style.display = "";
+  if (stop) stop.style.display = "";
+  if (edit) edit.style.display = "";
+}
+function ux29PaintListen() {
+  const chip = document.getElementById("ux29-listen");
+  if (!chip) return;
+  let on = false;
+  try { on = !!(typeof rod5State !== "undefined" && rod5State.session && (rod5State.listening || rod5EarBusy())); } catch { /* rod5 stands */ }
+  if (!on) { try { on = !!(typeof ez !== "undefined" && ez.awake && ez.listening); } catch { /* ez stands */ } }
+  chip.classList.toggle("on", !!on);
+}
+function ux29SetMode(m) {
+  ux29.mode = m === "see" ? "see" : "home";
+  try { localStorage.setItem(UX29_MODE_KEY, ux29.mode); } catch { /* private */ }
+  document.body.classList.toggle("ux29-m-see", ux29.mode === "see");
+  document.body.classList.toggle("ux29-m-home", ux29.mode !== "see");
+  if (ux29.mode === "home") ux29PaintStage();
+}
+function ux29BuildHome() {
+  const home = document.getElementById("screen-home");
+  if (!home || document.getElementById("ux29-home")) return;
+  const wrap = document.createElement("div");
+  wrap.id = "ux29-home";
+  wrap.innerHTML = `
+  <div class="ux29-stage" id="ux29-stage">
+    <div class="ux29-stage-art" id="ux29-stage-art"></div>
+    <div class="ux29-stage-shade"></div>
+    <div class="ux29-stage-top">
+      <span class="ux29-chip" id="ux29-stage-chip"></span>
+      <span class="ux29-stage-time" id="ux29-stage-time"></span>
+    </div>
+    <button type="button" class="ux29-stage-play" id="ux29-stage-play" aria-label="Play">${ic("play")}</button>
+    <div class="ux29-stage-meta">
+      <div class="ux29-stage-title" id="ux29-stage-title"></div>
+      <div class="ux29-stage-sub" id="ux29-stage-sub"></div>
+    </div>
+    <div class="ux29-stage-row">
+      <span class="ux29-listen" id="ux29-listen"><i></i><span data-ux29-i="ux29_listening"></span></span>
+      <span class="ux29-stage-btns">
+        <button type="button" class="ux29-stop" id="ux29-stage-stop">${ic("stop")} <span data-ux29-i="ux29_stop"></span></button>
+        <button type="button" class="ux29-edit" id="ux29-stage-edit">${ic("edit")} <span data-ux29-i="ux29_edit"></span></button>
+      </span>
+    </div>
+    <div class="ux29-stage-bar"><i id="ux29-stage-fill"></i></div>
+    <button type="button" class="ux29-stage-face" id="ux29-stage-face" aria-label="Rod"><img src="rod-circle-face.png" alt="" draggable="false"></button>
+  </div>
+  <div class="ux29-jobs" role="group" aria-label="Jobs">
+    ${[["talk", "mic", "ux29_talk", "ux29_talk_s"], ["see", "aperture", "ux29_see", "ux29_see_s"], ["make", "clapper", "ux29_make", "ux29_make_s"], ["coach", "spark", "ux29_coach", "ux29_coach_s"], ["keep", "lock", "ux29_keep", "ux29_keep_s"]].map(j => `
+    <button type="button" class="ux29-job" data-ux29-job="${j[0]}">${ic(j[1])}<strong data-ux29-i="${j[2]}"></strong><small data-ux29-i="${j[3]}"></small></button>`).join("")}
+  </div>
+  <div class="ux29-strip">
+    <button type="button" class="ux29-strip-b" data-ux29-strip="settings">${ic("gear")}<span data-ux29-i="ux29_settings"></span></button>
+    <span class="ux29-strip-sep"></span>
+    <button type="button" class="ux29-strip-b" data-ux29-strip="codes">${ic("key")}<span data-ux29-i="ux29_codes"></span></button>
+    <span class="ux29-strip-sep"></span>
+    <button type="button" class="ux29-strip-b" data-ux29-strip="personal">${ic("user")}<span data-ux29-i="ux29_personal"></span><em class="ux29-a18">+18</em></button>
+  </div>
+  <button type="button" class="ux29-backhome hidden" id="ux29-backhome">${ic("back")} <span data-ux29-i="ux29_see_back"></span></button>`;
+  /* appended AFTER the camera stack: the stack stays Home's first
+     child (the ux19 law) — only one face is ever visible at a time */
+  home.appendChild(wrap);
+  /* the back-to-Home-A chip belongs to SEE mode; it rides at the
+     top of the camera stack, so it moves next to the stack */
+  const back = wrap.querySelector("#ux29-backhome");
+  const stack = document.getElementById("ux19-camstack");
+  if (back && stack && stack.parentElement === home) stack.insertAdjacentElement("afterend", back);
+  else if (back) home.appendChild(back);
+  document.getElementById("ux29-stage-play").addEventListener("click", () => { try { playPreview(); } catch { /* player stands */ } });
+  document.getElementById("ux29-stage-stop").addEventListener("click", ux29StageStop);
+  document.getElementById("ux29-stage-edit").addEventListener("click", ux29StageEdit);
+  document.getElementById("ux29-stage-face").addEventListener("click", () => { try { ux19RodTalk(); } catch { /* summon stands */ } });
+  wrap.querySelectorAll("[data-ux29-job]").forEach(b => b.addEventListener("click", () => ux29JobTap(b.dataset.ux29Job)));
+  wrap.querySelectorAll("[data-ux29-strip]").forEach(b => b.addEventListener("click", () => ux29StripTap(b.dataset.ux29Strip)));
+  if (back) back.addEventListener("click", () => ux29SetMode("home"));
+  ux29PaintHomeText();
+  ux29PaintStage();
+}
+function ux29PaintHomeText() {
+  document.querySelectorAll("#ux29-home [data-ux29-i], #ux29-backhome [data-ux29-i]").forEach(el => { el.textContent = ux29T(el.dataset.ux29I); });
+}
+function ux29JobTap(job) {
+  if (job === "talk") { ux29ChatOpen(); return; }
+  if (job === "see") { ux29SetMode("see"); return; }
+  if (job === "make") {
+    try { ux19OpenPanel(); return; } catch { /* panel stands */ }
+    try { hm1OpenModules(); } catch { /* sheet stands */ }
+    return;
+  }
+  if (job === "coach") { try { go("coach"); } catch { /* nav stands */ } return; }
+  if (job === "keep") { try { go("tf1"); } catch { /* nav stands */ } return; }
+}
+function ux29StripTap(which) {
+  if (which === "settings") { try { go("settings"); } catch { /* nav stands */ } return; }
+  if (which === "codes") {
+    try { go("settings"); } catch { /* nav stands */ }
+    setTimeout(() => { const k = document.getElementById("keys-list"); if (k) k.scrollIntoView({ block: "start" }); }, 120);
+    return;
+  }
+  if (which === "personal") { try { go("adult"); } catch { /* nav stands */ } return; }
+}
+
+/* ---------------- CONVERSATIONS (D) ---------------- */
+function ux29Convs() {
+  try { const v = JSON.parse(localStorage.getItem(UX29_CONVS_KEY) || "[]"); return Array.isArray(v) ? v : []; }
+  catch { return []; }
+}
+function ux29ConvsSave(list) {
+  try { localStorage.setItem(UX29_CONVS_KEY, JSON.stringify((list || []).slice(0, 50))); } catch { /* quota */ }
+}
+function ux29ConvActive() {
+  const list = ux29Convs();
+  let id = null;
+  try { id = localStorage.getItem(UX29_ACTIVE_KEY); } catch { /* storage */ }
+  return list.find(c => c.id === id) || list[0] || null;
+}
+function ux29ConvSetActive(id) { try { localStorage.setItem(UX29_ACTIVE_KEY, id || ""); } catch { /* storage */ } }
+function ux29ConvNew() {
+  const c = { id: "c" + Date.now().toString(36) + Math.floor(Math.random() * 999), title: "", created: Date.now(), updated: Date.now(), messages: [] };
+  const list = ux29Convs();
+  list.unshift(c);
+  ux29ConvsSave(list);
+  ux29ConvSetActive(c.id);
+  return c;
+}
+function ux29ConvGet(id) { return ux29Convs().find(c => c.id === id) || null; }
+function ux29ConvPush(id, msg) {
+  const list = ux29Convs();
+  const c = list.find(x => x.id === id);
+  if (!c) return;
+  c.messages.push(msg);
+  c.updated = Date.now();
+  if (!c.title && msg.who === "me") c.title = String(msg.text || "").slice(0, 42);
+  ux29ConvsSave(list);
+}
+function ux29ConvRename(id, title) {
+  const list = ux29Convs();
+  const c = list.find(x => x.id === id);
+  if (!c) return;
+  c.title = String(title || "").slice(0, 60);
+  c.updated = Date.now();
+  ux29ConvsSave(list);
+}
+function ux29ConvDelete(id) {
+  let list = ux29Convs().filter(c => c.id !== id);
+  ux29ConvsSave(list);
+  let act = null;
+  try { act = localStorage.getItem(UX29_ACTIVE_KEY); } catch { /* storage */ }
+  if (act === id) ux29ConvSetActive(list.length ? list[0].id : "");
+}
+function ux29ConvSearch(q) {
+  const s = String(q || "").trim().toLowerCase();
+  const list = ux29Convs();
+  if (!s) return list;
+  return list.filter(c => (c.title || "").toLowerCase().includes(s)
+    || (c.messages || []).some(m => String(m.text || "").toLowerCase().includes(s)));
+}
+
+/* ---------------- CHAT B ---------------- */
+function ux29ChatEls() {
+  return {
+    root: document.getElementById("ux29-chat"),
+    msgs: document.getElementById("ux29-msgs"),
+    pin: document.getElementById("ux29-pin"),
+    think: document.getElementById("ux29-think"),
+    status: document.getElementById("ux29-chat-status"),
+    input: document.getElementById("ux29-input"),
+    mic: document.getElementById("ux29-mic"),
+    stop: document.getElementById("ux29-chat-stop"),
+    drawer: document.getElementById("ux29-drawer"),
+    face: document.getElementById("ux29-chat-face"),
+  };
+}
+function ux29BuildChat() {
+  if (document.getElementById("ux29-chat")) return;
+  const root = document.createElement("div");
+  root.id = "ux29-chat";
+  root.className = "hidden";
+  root.innerHTML = `
+  <header class="ux29-chat-head">
+    <button type="button" class="ux29-hbtn" id="ux29-chat-back" aria-label="Back">${ic("back")}</button>
+    <button type="button" class="ux29-chat-face" id="ux29-chat-face" aria-label="Rod"><img src="rod-circle-face.png" alt="" draggable="false"></button>
+    <div class="ux29-chat-id"><strong>Rod</strong><span class="ux29-chat-status" id="ux29-chat-status"><i></i><span data-ux29-ci="ux29_ready"></span></span></div>
+    <button type="button" class="ux29-hbtn ux29-chat-stop hidden" id="ux29-chat-stop" aria-label="Stop">${ic("stop")}</button>
+    <button type="button" class="ux29-hbtn" id="ux29-chat-menu" aria-label="Menu">⋯</button>
+  </header>
+  <div class="ux29-pin hidden" id="ux29-pin">
+    <div class="ux29-pin-head"><span data-ux29-ci="ux29_pin_t"></span><span class="ux29-pin-now" data-ux29-ci="ux29_pin_now"></span></div>
+    <div class="ux29-pin-main">
+      <div class="ux29-pin-thumb" id="ux29-pin-thumb"><span class="ux29-pin-play">${ic("play")}</span></div>
+      <div class="ux29-pin-info">
+        <strong id="ux29-pin-title"></strong>
+        <small id="ux29-pin-meta"></small>
+        <div class="ux29-pin-btns">
+          <button type="button" class="ux29-stop" id="ux29-pin-stop">${ic("stop")} <span data-ux29-ci="ux29_stop"></span></button>
+          <button type="button" class="ux29-edit" id="ux29-pin-edit">${ic("edit")} <span data-ux29-ci="ux29_edit"></span></button>
+        </div>
+      </div>
+    </div>
+    <div class="ux29-pin-bar"><i id="ux29-pin-fill"></i></div>
+    <div class="ux29-pin-times"><span id="ux29-pin-t0"></span><span id="ux29-pin-t1"></span></div>
+  </div>
+  <div class="ux29-msgs" id="ux29-msgs"></div>
+  <div class="ux29-think hidden" id="ux29-think"><i></i><i></i><i></i><span data-ux29-ci="ux29_thinking"></span></div>
+  <div class="ux29-doors">
+    ${[["camera", "camera", "ux29_d_camera"], ["video", "film", "ux29_d_video"], ["computer", "globe", "ux29_d_computer"], ["phone", "chat", "ux29_d_phone"]].map(d => `
+    <button type="button" class="ux29-door" data-ux29-door="${d[0]}"><span class="ux29-door-c">${ic(d[1])}</span><small data-ux29-ci="${d[2]}"></small></button>`).join("")}
+  </div>
+  <div class="ux29-composer">
+    <div class="ux29-typebox">
+      <input type="text" id="ux29-input" autocomplete="off">
+      <button type="button" class="ux29-send" id="ux29-send" aria-label="Send">${ic("up")}</button>
+    </div>
+    <button type="button" class="ux29-mic" id="ux29-mic" aria-label="Talk">${ic("mic")}</button>
+  </div>
+  <div class="ux29-drawer hidden" id="ux29-drawer">
+    <div class="ux29-drawer-head"><strong data-ux29-ci="ux29_hist"></strong>
+      <button type="button" class="ux29-new" id="ux29-new">+ <span data-ux29-ci="ux29_new"></span></button>
+      <button type="button" class="ux29-hbtn" id="ux29-drawer-x" aria-label="Close">${ic("x")}</button></div>
+    <input type="text" class="ux29-search" id="ux29-search" autocomplete="off">
+    <div class="ux29-list" id="ux29-list"></div>
+  </div>`;
+  document.body.appendChild(root);
+  const E = ux29ChatEls();
+  E.input.placeholder = ux29T("ux29_chat_ph");
+  document.getElementById("ux29-search").placeholder = ux29T("ux29_search_ph");
+  document.getElementById("ux29-chat-back").addEventListener("click", ux29ChatClose);
+  document.getElementById("ux29-chat-menu").addEventListener("click", () => { E.drawer.classList.toggle("hidden"); if (!E.drawer.classList.contains("hidden")) ux29RenderList(""); });
+  document.getElementById("ux29-drawer-x").addEventListener("click", () => E.drawer.classList.add("hidden"));
+  document.getElementById("ux29-new").addEventListener("click", () => {
+    if (!ux29Personal()) return;
+    ux29ConvNew(); ux29RenderMsgs(); ux29RenderList(document.getElementById("ux29-search").value || "");
+  });
+  document.getElementById("ux29-search").addEventListener("input", (e) => ux29RenderList(e.target.value || ""));
+  E.stop.addEventListener("click", ux29StopAll);
+  document.getElementById("ux29-pin-stop").addEventListener("click", ux29StageStop);
+  document.getElementById("ux29-pin-edit").addEventListener("click", () => { ux29ChatClose(); ux29StageEdit(); });
+  document.getElementById("ux29-pin-thumb").addEventListener("click", () => { try { playPreview(); } catch { /* player stands */ } });
+  const send = () => { const v = E.input.value.trim(); if (v) { E.input.value = ""; ux29ChatSend(v); } };
+  document.getElementById("ux29-send").addEventListener("click", send);
+  E.input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); send(); } });
+  /* press-record: hold the big mic (or tap Rod's face) — the standing ear */
+  const micDown = (e) => { e.preventDefault(); ux29EarStart(); };
+  const micUp = () => { ux29EarStop(); };
+  E.mic.addEventListener("pointerdown", micDown);
+  E.mic.addEventListener("pointerup", micUp);
+  E.mic.addEventListener("pointerleave", micUp);
+  E.mic.addEventListener("pointercancel", micUp);
+  E.face.addEventListener("click", () => { if (ux29.earOn) ux29EarStop(); else ux29EarStart(true); });
+  root.querySelectorAll("[data-ux29-door]").forEach(b => b.addEventListener("click", () => ux29DoorTap(b.dataset.ux29Door)));
+  ux29PaintChatText();
+}
+function ux29PaintChatText() {
+  document.querySelectorAll("#ux29-chat [data-ux29-ci]").forEach(el => { el.textContent = ux29T(el.dataset.ux29Ci); });
+  const inp = document.getElementById("ux29-input");
+  if (inp) inp.placeholder = ux29T("ux29_chat_ph");
+  const sea = document.getElementById("ux29-search");
+  if (sea) sea.placeholder = ux29T("ux29_search_ph");
+}
+function ux29SetStatus(kind) {
+  const E = ux29ChatEls();
+  if (!E.status) return;
+  const label = E.status.querySelector("span");
+  if (label) label.textContent = ux29T(kind === "listening" ? "ux29_listening_s" : kind === "speaking" ? "ux29_speaking_s" : "ux29_ready");
+  E.status.classList.toggle("on", kind === "listening" || kind === "speaking");
+}
+function ux29ChatOpen() {
+  ux29BuildChat();
+  const E = ux29ChatEls();
+  ux29.chatOpen = true;
+  E.root.classList.remove("hidden");
+  document.body.classList.add("ux29-chat-open");
+  if (ux29Personal() && !ux29ConvActive()) ux29ConvNew();
+  ux29RenderMsgs();
+  ux29PaintPin();
+  ux29SetStatus("ready");
+}
+function ux29ChatClose() {
+  const E = ux29ChatEls();
+  ux29.chatOpen = false;
+  if (E.root) E.root.classList.add("hidden");
+  if (E.drawer) E.drawer.classList.add("hidden");
+  document.body.classList.remove("ux29-chat-open");
+  if (ux29.earOn) ux29EarStop();
+}
+function ux29MsgEl(m) {
+  const d = document.createElement("div");
+  const report = m.who === "rod" && /^(done|listo|pronto)\b/i.test(String(m.text || "").trim());
+  d.className = "ux29-msg " + (m.who === "me" ? "me" : "rod") + (report ? " report" : "");
+  const p = document.createElement("p");
+  p.textContent = m.text || "";
+  d.appendChild(p);
+  const tm = document.createElement("time");
+  tm.textContent = new Date(m.ts || Date.now()).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  d.appendChild(tm);
+  return d;
+}
+function ux29RenderMsgs() {
+  const E = ux29ChatEls();
+  if (!E.msgs) return;
+  E.msgs.innerHTML = "";
+  if (!ux29Personal()) return;   /* Public: no history, no stored bubbles (§4.8) */
+  const c = ux29ConvActive();
+  if (!c) return;
+  for (const m of c.messages || []) E.msgs.appendChild(ux29MsgEl(m));
+  E.msgs.scrollTop = E.msgs.scrollHeight;
+}
+function ux29PaintPin() {
+  const E = ux29ChatEls();
+  if (!E.pin) return;
+  const d = ux29StageData();
+  if (!d.has) { E.pin.classList.add("hidden"); return; }
+  E.pin.classList.remove("hidden");
+  const thumb = document.getElementById("ux29-pin-thumb");
+  if (thumb) { try { thumb.style.background = frameArt(Math.max(0, d.idx)); } catch { thumb.style.background = ""; } }
+  const title = document.getElementById("ux29-pin-title");
+  if (title) title.textContent = d.pkg.title || "";
+  const meta = document.getElementById("ux29-pin-meta");
+  if (meta) meta.textContent = d.shots.length + " " + ux29T("ux29_stage_shots") + " · " + fmtDur(d.total);
+  const fill = document.getElementById("ux29-pin-fill");
+  if (fill) fill.style.width = (d.total > 0 ? Math.round((d.built / d.total) * 100) : 0) + "%";
+  const t0 = document.getElementById("ux29-pin-t0"), t1 = document.getElementById("ux29-pin-t1");
+  if (t0) t0.textContent = fmtDur(d.built);
+  if (t1) t1.textContent = fmtDur(d.total);
+}
+/* the answer capture: Rod's lines already land in exactly two
+   places — the cr2 answer box (the full streamed conversation
+   text) and the ezSpeak stream (every spoken line). Chat B watches
+   both; it never touches the lanes themselves. */
+function ux29ChatSend(text) {
+  const E = ux29ChatEls();
+  if (!E.msgs) return;
+  const personal = ux29Personal();
+  let conv = personal ? (ux29ConvActive() || ux29ConvNew()) : null;
+  const meMsg = { who: "me", text, ts: Date.now() };
+  if (conv) ux29ConvPush(conv.id, meMsg);
+  E.msgs.appendChild(ux29MsgEl(meMsg));
+  const rodEl = ux29MsgEl({ who: "rod", text: "…", ts: Date.now() });
+  rodEl.classList.add("ux29-pending");
+  E.msgs.appendChild(rodEl);
+  E.msgs.scrollTop = E.msgs.scrollHeight;
+  if (E.think) E.think.classList.remove("hidden");
+  ux29.pending = { convId: conv ? conv.id : null, el: rodEl, lines: [], at: Date.now(), lastLineAt: 0, done: false, baseSpeak: ux29.speaking };
+  ux29SetStatus("ready");
+  /* the talk lane writes its full answer into #cr2-answer, which
+     only exists once the standing mounter has run — mount it (the
+     standing function, untouched) so the capture always has its box */
+  try { if (!document.getElementById("cr2-answer") && typeof cr2MountTalk === "function") cr2MountTalk(); } catch { /* the mount stands */ }
+  try { rod5Route(text); } catch { /* the route stands */ }
+  ux29CaptureTick();
+}
+function ux29FinalizePending(text) {
+  const p = ux29.pending;
+  if (!p || p.done) return;
+  p.done = true;
+  const E = ux29ChatEls();
+  if (E.think) E.think.classList.add("hidden");
+  if (E.stop) E.stop.classList.add("hidden");
+  const finalText = String(text || "").trim();
+  if (finalText) {
+    const pEl = p.el.querySelector("p");
+    if (pEl) pEl.textContent = finalText;
+    p.el.classList.remove("ux29-pending");
+    if (/^(done|listo|pronto)\b/i.test(finalText)) p.el.classList.add("report");
+    if (p.convId) ux29ConvPush(p.convId, { who: "rod", text: finalText, ts: Date.now() });
+  } else if (p.el.parentElement) {
+    p.el.remove();
+  }
+  ux29.pending = null;
+  ux29SetStatus("ready");
+  if (E.msgs) E.msgs.scrollTop = E.msgs.scrollHeight;
+}
+function ux29CaptureTick() {
+  const p = ux29.pending;
+  if (!p) return;
+  const E = ux29ChatEls();
+  if (E.stop) E.stop.classList.remove("hidden");
+  /* (1) the cr2 box holds the FULL streamed answer when the talk lane ran */
+  try {
+    const box = document.getElementById("cr2-answer");
+    const idle = typeof cr2State !== "undefined" && cr2State.streamDone && !cr2State.talking;
+    if (box && idle && box.textContent && box.textContent.trim()) { ux29FinalizePending(box.textContent.trim()); return; }
+  } catch { /* cr2 stands */ }
+  /* (2) spoken lines: the text of a line is complete the moment
+     it reaches the mouth, so the bubble may close on quiet — the
+     speech-busy check only counts lines that started AFTER this
+     question (a stuck older line can never hold the bubble open),
+     and a hard quiet cap closes it regardless */
+  if (p.lines.length) {
+    const quiet = Date.now() - p.lastLineAt;
+    const busy = ux29.speaking > (p.baseSpeak || 0);
+    if (quiet > 900 && (!busy || quiet > 2500)) { ux29FinalizePending(p.lines.join(" ")); return; }
+  }
+  if (Date.now() - p.at > 30000) {
+    ux29FinalizePending(p.lines.length ? p.lines.join(" ") : ux29T("ux29_noanswer"));
+    return;
+  }
+  setTimeout(ux29CaptureTick, 250);
+}
+/* barge-in lite: the standing cancel hooks, assembled */
+function ux29StopAll() {
+  try { cr2CancelSpeech(); } catch { /* talk lane stands */ }
+  try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch { /* no device lane */ }
+  try { const au = window.tt1AudioEl; if (au) au.pause(); } catch { /* no element */ }
+  try { const hau = (typeof hf1Audio === "function") ? hf1Audio() : null; if (hau) hau.pause(); } catch { /* no element */ }
+  try { if (typeof rod5State !== "undefined") rod5State.speaking = false; } catch { /* rod5 stands */ }
+  try { wt1StopBatch(); } catch { /* no batch running */ }
+  if (ux29.pending) {
+    const p = ux29.pending;
+    ux29FinalizePending(p.lines.length ? p.lines.join(" ") : "");
+  }
+  const E = ux29ChatEls();
+  if (E.think) E.think.classList.add("hidden");
+  ux29SetStatus("ready");
+}
+/* the standing ear, press-record */
+function ux29EarStart(fromFace) {
+  if (ux29.earOn) return;
+  const E = ux29ChatEls();
+  ux29.earOn = true;
+  ux29.earAt = Date.now();
+  if (E.mic) E.mic.classList.add("on");
+  ux29SetStatus("listening");
+  try {
+    ear1Start({
+      input: E.input, hint: E.status,
+      onText: (txt) => {
+        ux29.earOn = false;
+        if (E.mic) E.mic.classList.remove("on");
+        ux29SetStatus("ready");
+        if (txt && String(txt).trim()) ux29ChatSend(String(txt).trim());
+      },
+    });
+  } catch { ux29.earOn = false; ux29SetStatus("ready"); }
+  if (fromFace) {
+    /* a tap (not a hold) from the header face: stop on the next tap */
+    ux29.earTapMode = true;
+  }
+}
+function ux29EarStop() {
+  if (!ux29.earOn) return;
+  if (ux29.earTapMode) { ux29.earTapMode = false; /* face tap toggles: the stop comes from the toggle caller */ }
+  const E = ux29ChatEls();
+  try { if (typeof ear1State !== "undefined" && ear1State.mode === "recording") ear1Stop(false); } catch { /* ear stands */ }
+  /* ear1 delivers onText async after stop; the mic chrome clears there.
+     If nothing was recording, clear now. */
+  setTimeout(() => {
+    if (ux29.earOn && typeof ear1State !== "undefined" && ear1State.mode === "idle") {
+      ux29.earOn = false;
+      if (E.mic) E.mic.classList.remove("on");
+      ux29SetStatus("ready");
+    }
+  }, 400);
+}
+function ux29DoorTap(door) {
+  if (door === "camera") { ux29ChatClose(); ux29SetMode("see"); try { go("home"); } catch { /* nav stands */ } return; }
+  if (door === "video") {
+    ux29ChatClose();
+    try { t31OpenModules("create"); return; } catch { /* sheet stands */ }
+    try { ux19OpenPanel(); } catch { /* panel stands */ }
+    return;
+  }
+  if (door === "computer") { ux29ChatClose(); try { pc1OpenPanel(); } catch { /* door stands */ } return; }
+  if (door === "phone") { ux29ChatClose(); try { go("remote"); } catch { /* nav stands */ } return; }
+}
+/* the history drawer: search · open · rename · delete (A5) */
+function ux29RenderList(q) {
+  const list = document.getElementById("ux29-list");
+  if (!list) return;
+  list.innerHTML = "";
+  if (!ux29Personal()) { list.innerHTML = "<p class='ux29-list-empty'>" + esc(ux29T("ux29_no_chats")) + "</p>"; return; }
+  const rows = ux29ConvSearch(q);
+  if (!rows.length) { list.innerHTML = "<p class='ux29-list-empty'>" + esc(ux29T("ux29_no_chats")) + "</p>"; return; }
+  const act = ux29ConvActive();
+  for (const c of rows) {
+    const row = document.createElement("div");
+    row.className = "ux29-row" + (act && act.id === c.id ? " on" : "");
+    const main = document.createElement("button");
+    main.type = "button";
+    main.className = "ux29-row-main";
+    main.innerHTML = "<strong></strong><small></small>";
+    main.querySelector("strong").textContent = c.title || ux29T("ux29_untitled");
+    main.querySelector("small").textContent = new Date(c.updated || c.created).toLocaleDateString([], { month: "short", day: "numeric" }) + " · " + (c.messages || []).length;
+    main.addEventListener("click", () => {
+      ux29ConvSetActive(c.id);
+      ux29RenderMsgs();
+      ux29RenderList(document.getElementById("ux29-search").value || "");
+    });
+    const ren = document.createElement("button");
+    ren.type = "button"; ren.className = "ux29-row-b"; ren.textContent = "✎"; ren.title = ux29T("ux29_rename");
+    ren.addEventListener("click", () => {
+      const name = window.prompt(ux29T("ux29_rename"), c.title || "");
+      if (name !== null) { ux29ConvRename(c.id, name); ux29RenderList(document.getElementById("ux29-search").value || ""); }
+    });
+    const del = document.createElement("button");
+    del.type = "button"; del.className = "ux29-row-b"; del.textContent = "🗑"; del.title = ux29T("ux29_delete");
+    del.addEventListener("click", () => {
+      if (del.dataset.armed) {
+        ux29ConvDelete(c.id);
+        ux29RenderMsgs();
+        ux29RenderList(document.getElementById("ux29-search").value || "");
+      } else {
+        del.dataset.armed = "1";
+        del.textContent = ux29T("ux29_yes");
+        setTimeout(() => { if (del.isConnected) { delete del.dataset.armed; del.textContent = "🗑"; } }, 2600);
+      }
+    });
+    row.appendChild(main); row.appendChild(ren); row.appendChild(del);
+    list.appendChild(row);
+  }
+}
+
+/* ---------------- AUTH: INACTIVITY RE-LOCK (C) ---------------- */
+function ux29RelockMins() {
+  let v = null;
+  try { v = localStorage.getItem(UX29_RELOCK_KEY); } catch { /* storage */ }
+  const n = v === null ? 5 : Number(v);
+  return isFinite(n) && n >= 0 ? n : 5;
+}
+function ux29LockNow(reason) {
+  if (!ux29Personal()) return false;
+  try { tf1Lock(); } catch { /* gate stands */ }
+  try { tf1SetFace("store"); } catch { /* gate stands */ }
+  if (ux29.chatOpen) ux29ChatClose();
+  try { if (typeof ear1State !== "undefined" && ear1State.mode === "recording") ear1Cancel(); } catch { /* ear stands */ }
+  try { ux19StopCams(); } catch { /* cams stand */ }
+  try { if (typeof rod5State !== "undefined" && rod5State.session && typeof rod5EndSession === "function") rod5EndSession(true); } catch { /* session stands */ }
+  try { ux19RenderTopbar(); } catch { /* topbar stands */ }
+  if (typeof currentScreen !== "undefined" && (currentScreen === "adult" || currentScreen === "tf1")) {
+    try { go("home"); } catch { /* nav stands */ }
+  }
+  ux29.lastAct = Date.now();
+  ux29.lockReason = reason || "idle";
+  return true;
+}
+function ux29IdleCheck() {
+  const mins = ux29RelockMins();
+  if (!(mins > 0)) return false;
+  if (!ux29Personal()) return false;
+  if (Date.now() - ux29.lastAct < mins * 60000) return false;
+  return ux29LockNow("idle");
+}
+function ux29BuildRelockRow() {
+  const screen = document.getElementById("screen-tf1");
+  if (!screen || document.getElementById("ux29-relock")) return;
+  const row = document.createElement("div");
+  row.id = "ux29-relock";
+  row.className = "ux29-relock";
+  row.innerHTML = `
+    <strong data-ux29-r="ux29_relock_t"></strong>
+    <p data-ux29-r="ux29_relock_d"></p>
+    <div class="ux29-relock-opts" role="group">
+      ${[0, 1, 5, 10, 30].map(n => `<button type="button" data-ux29-relock="${n}">${n === 0 ? "" : ""}<span>${n === 0 ? ux29T("ux29_relock_never") : ux29T("ux29_relock_min").replace("{n}", n)}</span></button>`).join("")}
+    </div>`;
+  const root = document.getElementById("tf1-root");
+  if (root && root.parentElement === screen) screen.insertBefore(row, root.nextSibling);
+  else screen.appendChild(row);
+  row.querySelectorAll("[data-ux29-relock]").forEach(b => b.addEventListener("click", () => {
+    try { localStorage.setItem(UX29_RELOCK_KEY, b.dataset.ux29Relock); } catch { /* storage */ }
+    ux29.lastAct = Date.now();
+    ux29PaintRelock();
+  }));
+  ux29PaintRelock();
+}
+function ux29PaintRelock() {
+  document.querySelectorAll("#ux29-relock [data-ux29-r]").forEach(el => { el.textContent = ux29T(el.dataset.ux29R); });
+  const cur = String(ux29RelockMins());
+  document.querySelectorAll("#ux29-relock [data-ux29-relock]").forEach(b => b.classList.toggle("on", b.dataset.ux29Relock === cur));
+}
+/* activity resets the idle clock (capture, passive — it never
+   intercepts a tap) */
+for (const evName of ["pointerdown", "keydown", "touchstart"]) {
+  document.addEventListener(evName, () => { ux29.lastAct = Date.now(); }, { capture: true, passive: true });
+}
+setInterval(() => { try { ux29IdleCheck(); } catch { /* the clock stands */ } }, 1000);
+
+/* ---------------- PERSONAL LANDING: THE CHAT (spec §4.3) ----------------
+   The gate opening lands on Chat B. The watcher fires ONLY on the
+   closed→open transition and only from the gate/home — tapping
+   PERSONAL while already open (the management trip) is never
+   redirected. ux26's J1 watcher still lands him Home first; the
+   chat opens over it. */
+setInterval(() => {
+  try {
+    const open = ux29Personal();
+    if (open && !ux29.wasPersonal) {
+      if (typeof currentScreen !== "undefined" && (currentScreen === "tf1" || currentScreen === "home")) ux29ChatOpen();
+    }
+    if (!open && ux29.wasPersonal && ux29.chatOpen) ux29ChatClose();
+    ux29.wasPersonal = open;
+  } catch { /* the watcher stands */ }
+}, 350);
+
+/* ---------------- the ezSpeak tap (answer capture + face life) ----------------
+   Outermost wrap (the ux16 pattern): transparent — every line
+   passes through untouched, the after-callback still fires. While
+   Chat B is open with a pending answer, the line is noted for the
+   bubble; the header face wears the speaking state while any line
+   plays. */
+try {
+  const _ux29EzSpeak = ezSpeak;
+  ezSpeak = function (text, after) {
+    let rec = null;
+    try { rec = ux29SpeakTap(text); } catch { /* tap stands */ }
+    const done = () => {
+      if (rec) { try { rec.end(); } catch { /* tap stands */ } }
+      if (after) after();
+    };
+    return _ux29EzSpeak(text, done);
+  };
+  window.ezSpeak = ezSpeak;
+} catch { /* the voice chain stands */ }
+function ux29SpeakTap(text) {
+  const line = String(text || "").trim();
+  ux29.speaking++;
+  const face = document.getElementById("ux29-chat-face");
+  if (face) face.classList.add("ux29-speaking");
+  if (line && ux29.chatOpen && ux29.pending && !ux29.pending.done) {
+    ux29.pending.lines.push(line);
+    ux29.pending.lastLineAt = Date.now();
+  }
+  if (ux29.chatOpen) ux29SetStatus("speaking");
+  return {
+    end() {
+      ux29.speaking = Math.max(0, ux29.speaking - 1);
+      if (!ux29.speaking && face) face.classList.remove("ux29-speaking");
+      if (ux29.chatOpen && !ux29.pending) ux29SetStatus("ready");
+    },
+  };
+}
+
+/* ---------------- wraps: navigation + language ---------------- */
+try {
+  const _ux29Go = go;
+  go = function (screen) {
+    const r = _ux29Go(screen);
+    try {
+      document.body.classList.toggle("ux29-on-home", screen === "home");
+      if (screen === "home") { ux29PaintStage(); if (ux29.chatOpen) ux29PaintPin(); }
+    } catch { /* nav stands */ }
+    return r;
+  };
+} catch { /* nav stands */ }
+try {
+  const _ux29ApplyLang = applyLang;
+  applyLang = function () {
+    const r = _ux29ApplyLang();
+    try { ux29PaintHomeText(); ux29PaintChatText(); ux29PaintRelock(); ux29PaintStage(); if (ux29.chatOpen) { ux29RenderMsgs(); ux29PaintPin(); } } catch { /* language stands */ }
+    return r;
+  };
+} catch { /* language stands */ }
+
+/* ---------------- init ---------------- */
+try { ux29BuildHome(); } catch { /* home stands */ }
+try { ux29BuildRelockRow(); } catch { /* gate stands */ }
+try {
+  ux29SetMode(ux29.mode);
+  document.body.classList.add("ux29-on-home");
+  ux29.wasPersonal = ux29Personal();
+} catch { /* init stands */ }
+setInterval(() => {
+  try {
+    if (typeof currentScreen !== "undefined" && currentScreen === "home" && ux29.mode === "home" && !document.hidden) { ux29PaintStage(); ux29PaintListen(); }
+    if (ux29.chatOpen && !document.hidden) ux29PaintPin();
+    /* ear chrome can never stick: if the take died before it began
+       (denied mic, no lane), the mic clears itself */
+    if (ux29.earOn && typeof ear1State !== "undefined" && ear1State.mode === "idle" && Date.now() - (ux29.earAt || 0) > 2500) {
+      ux29.earOn = false;
+      const mic = document.getElementById("ux29-mic");
+      if (mic) mic.classList.remove("on");
+      if (ux29.chatOpen) ux29SetStatus("ready");
+    }
+  } catch { /* paint stands */ }
+}, 1500);
+
+window.__ux29 = {
+  version: "ux29",
+  mode: () => ux29.mode,
+  setMode: ux29SetMode,
+  stage: { data: ux29StageData, paint: ux29PaintStage, stop: ux29StageStop, edit: ux29StageEdit },
+  chat: {
+    open: ux29ChatOpen, close: ux29ChatClose, send: ux29ChatSend, stop: ux29StopAll,
+    isOpen: () => ux29.chatOpen, pending: () => ux29.pending,
+  },
+  convs: {
+    list: ux29Convs, active: ux29ConvActive, create: ux29ConvNew,
+    rename: ux29ConvRename, del: ux29ConvDelete, search: ux29ConvSearch, push: ux29ConvPush,
+  },
+  relock: {
+    mins: ux29RelockMins,
+    setMins: (n) => { try { localStorage.setItem(UX29_RELOCK_KEY, String(n)); } catch { /* storage */ } ux29PaintRelock(); },
+    lastAct: () => ux29.lastAct,
+    setLastAct: (ts) => { ux29.lastAct = ts; },
+    check: ux29IdleCheck, lockNow: () => ux29LockNow("test"),
+    personal: ux29Personal,
+  },
+  speakTapCount: () => ux29.speaking,
+};
