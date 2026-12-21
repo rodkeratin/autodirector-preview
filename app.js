@@ -63096,3 +63096,296 @@ function ux35Fit() {
   };
 }
 window.__ux35 = { version: "ux35", fit: ux35Fit };
+
+/* =====================================================================
+   ux36_ — ONE SIGN-IN RESTORES EVERYTHING + AUDIT-LOG DELETION
+   (Rodrigo's orders 2026-12-21 17:10 EST; spec = the deep hunt
+   ezbot-one-signin-deep-hunt-20261221, its §ux36 list. TEST COPY
+   ONLY. $0. Append-only: every change below is a wrap, a default,
+   or a DOM pass over the standing cards — no earlier pack edited.)
+
+   1. ADDRESS PRE-FILLS: ad_dl1_addr ships defaulted to his real
+      direct-lane address and ad_wt1_tailnet to the plain host —
+      write-if-empty, the ux25 vc3 doctrine (a hostname is a
+      doorbell, not a secret; every service behind it demands its
+      token or his session). The generic fake placeholder dies.
+   2. DL1 BADGE: the direct-lane card adopts the provider-key
+      pattern — the token input renders BLANK, a badge carries the
+      saved state (ad_last4_dl1, display only — never the value),
+      and the manual "Save on this phone" button DIES: ux13's
+      delegated auto-save already owns both dl1 fields, and the
+      button was the last manual save in the app (it manufactured
+      the red error line in his photo).
+   3. VC3 BADGE: both copies of the Mac voice card stop injecting
+      the token value into the input — blank field + badge
+      (ad_last4_vc3) + the standing status span. The cards' Save
+      buttons are re-wired so a blank field can never erase a
+      saved token (blank is a display state, not an eraser).
+   4. AUDIT LOG DELETED (his order): the "Audit log — your Mac
+      commands" section never renders in the panel, and
+      wt1LoadAudit is parked — its original fetch rides
+      window.__ux36.wt1LoadAudit for the future Machine Room row.
+      The mac_commands records themselves are untouched (the Mac
+      side writes them; this was only ever a window onto them).
+   5. RESTORE LINES: after the sign-in / boot sync resolves, ONE
+      plain line where Home greets him, driven by the REAL
+      ux25Sync.status — synced + values present = restored;
+      synced + nothing anywhere = first device; not_setup = the
+      pending-paste line. Once per session. Never faked: signed
+      out or offline paints nothing.
+   6. HONEST EMPTY STATES: an unsaved token card's badge says so
+      in plain words ("Not saved yet — paste once, it saves
+      itself") instead of a raw empty form that looks broken.
+   ===================================================================== */
+
+const I18N_UX36 = {
+  en: {
+    ux36_notyet: "Not saved yet — paste once, it saves itself",
+    ux36_restored: "Welcome back — everything restored ✓",
+    ux36_first: "First device — set it up once, it follows you forever",
+    ux36_pending: "Almost there — one setup paste is still pending, then everything restores by itself",
+  },
+  es: {
+    ux36_notyet: "Aún no guardado — pégalo una vez, se guarda solo",
+    ux36_restored: "Bienvenido de nuevo — todo restaurado ✓",
+    ux36_first: "Primer dispositivo — configúralo una vez, te sigue para siempre",
+    ux36_pending: "Casi listo — aún falta pegar una configuración, luego todo se restaura solo",
+  },
+  pt: {
+    ux36_notyet: "Ainda não salvo — cole uma vez, ele se salva sozinho",
+    ux36_restored: "Bem-vindo de volta — tudo restaurado ✓",
+    ux36_first: "Primeiro aparelho — configure uma vez, ele te segue para sempre",
+    ux36_pending: "Quase lá — ainda falta colar uma configuração, depois tudo se restaura sozinho",
+  },
+};
+for (const L of Object.keys(I18N_UX36)) { if (I18N[L]) Object.assign(I18N[L], I18N_UX36[L]); }
+/* the generic fake placeholder dies in every language — the field
+   now opens on his real address (pre-filled below), and even a
+   cleared field hints at the true one, never a stranger's */
+for (const L of Object.keys(I18N)) { if (I18N[L]) I18N[L].dl1_addr_ph = "https://rodrigos-laptop.tailfaa2a9.ts.net:8793"; }
+
+/* ----- 1 · address pre-fills (write-if-empty, ux25 doctrine) ----- */
+const UX36_DL1_DEFAULT_ADDR = "https://rodrigos-laptop.tailfaa2a9.ts.net:8793";
+const UX36_WT1_DEFAULT_ADDR = "https://rodrigos-laptop.tailfaa2a9.ts.net";
+try {
+  if (!localStorage.getItem("ad_dl1_addr")) localStorage.setItem("ad_dl1_addr", UX36_DL1_DEFAULT_ADDR);
+  if (!localStorage.getItem("ad_wt1_tailnet")) localStorage.setItem("ad_wt1_tailnet", UX36_WT1_DEFAULT_ADDR);
+} catch { /* private mode: the cards open blank, as before */ }
+
+/* ----- badge plumbing (provider-key pattern, display only) ------- */
+const UX36_LAST4_DL1 = "ad_last4_dl1";
+const UX36_LAST4_VC3 = "ad_last4_vc3";
+function ux36MarkLast4(markerKey, value) {
+  try {
+    const v = String(value || "");
+    if (v) { const l4 = v.slice(-4); if (localStorage.getItem(markerKey) !== l4) localStorage.setItem(markerKey, l4); }
+    else if (localStorage.getItem(markerKey)) localStorage.removeItem(markerKey);
+  } catch { /* display only — never load-bearing */ }
+}
+function ux36SyncMarkers() {
+  try { ux36MarkLast4(UX36_LAST4_DL1, localStorage.getItem("ad_dl1_token") || ""); } catch { /* display only */ }
+  try { ux36MarkLast4(UX36_LAST4_VC3, localStorage.getItem("ad_vc3_token") || ""); } catch { /* display only */ }
+}
+function ux36BadgeHtml(markerKey) {
+  let l4 = "";
+  try { l4 = localStorage.getItem(markerKey) || ""; } catch { /* display only */ }
+  return l4
+    ? `<span class="badge ok" data-ux36-badge="${markerKey}">${ic("check")} ${esc(t("key_saved"))}${esc(l4)}</span>`
+    : `<span class="badge" data-ux36-badge="${markerKey}">${esc(t("ux36_notyet"))}</span>`;
+}
+function ux36PlaceBadge(anchorInput, markerKey) {
+  if (!anchorInput || !anchorInput.parentElement) return;
+  const old = anchorInput.parentElement.querySelector(`[data-ux36-badge="${markerKey}"]`);
+  if (old) old.remove();
+  anchorInput.insertAdjacentHTML("afterend", ux36BadgeHtml(markerKey));
+}
+
+/* ----- 2 · the direct-lane card: blank token + badge, no Save ---- */
+function ux36Dl1BadgePass() {
+  const m = document.getElementById("dl1-card");
+  if (!m) return;
+  ux36SyncMarkers();
+  const save = document.getElementById("dl1-save");
+  if (save) save.remove();   /* the last manual save in the app dies */
+  const tok = document.getElementById("dl1-token");
+  if (tok) {
+    tok.removeAttribute("value");              /* the value never sits in the DOM */
+    if (document.activeElement !== tok) tok.value = "";
+    ux36PlaceBadge(tok, UX36_LAST4_DL1);
+  }
+}
+if (typeof dl1RenderCard === "function") {
+  const _ux36Dl1RenderCard = dl1RenderCard;
+  dl1RenderCard = function () {
+    _ux36Dl1RenderCard();
+    try { ux36Dl1BadgePass(); } catch { /* the card stands on its own */ }
+  };
+  window.dl1RenderCard = dl1RenderCard;
+}
+
+/* ----- 3 · the Mac voice cards: blank token + badge -------------- */
+function ux36Vc3BadgePass() {
+  ux36SyncMarkers();
+  document.querySelectorAll("[data-vc3card], [data-vc3keys]").forEach(box => {
+    const tok = box.querySelector("[data-vc3token]");
+    if (tok) {
+      tok.removeAttribute("value");            /* the value never sits in the DOM */
+      if (document.activeElement !== tok) tok.value = "";
+      ux36PlaceBadge(tok, UX36_LAST4_VC3);
+    }
+    /* the Save button learns the badge law: a blank token field is
+       a display state — saving the card writes the address, and a
+       token ONLY when he actually typed a replacement */
+    const save = box.querySelector("[data-vc3save]");
+    if (save && !save.hasAttribute("data-ux36guard")) {
+      const nb = save.cloneNode(true);
+      nb.setAttribute("data-ux36guard", "1");
+      save.replaceWith(nb);
+      nb.addEventListener("click", () => {
+        try {
+          const a = box.querySelector("[data-vc3addr]");
+          if (a) vc3Put(VC3_ADDR_KEY, a.value.trim());
+          const tv = tok ? tok.value.trim() : "";
+          if (tv) vc3Put(VC3_TOKEN_KEY, tv);
+          const st = box.querySelector("[data-vc3status]");
+          if (st) st.textContent = t("vc3_saved");
+          ux36Vc3BadgePass();
+        } catch { /* the card stands on its own */ }
+      });
+    }
+  });
+}
+if (typeof buildKeysList === "function") {
+  const _ux36BuildKeysList = buildKeysList;
+  buildKeysList = function () {
+    _ux36BuildKeysList();
+    try { ux36Vc3BadgePass(); } catch { /* the list stands on its own */ }
+  };
+}
+if (typeof renderElVoices === "function") {
+  const _ux36RenderElVoices = renderElVoices;
+  renderElVoices = function () {
+    _ux36RenderElVoices();
+    try { ux36Vc3BadgePass(); } catch { /* the shelf stands on its own */ }
+  };
+}
+if (typeof ux14SyncShelfFields === "function") {
+  const _ux36Ux14SyncShelf = ux14SyncShelfFields;
+  ux14SyncShelfFields = function () {
+    _ux36Ux14SyncShelf();   /* it re-injects the token value — the pass below takes it back out */
+    try { ux36Vc3BadgePass(); } catch { /* sync is a courtesy */ }
+  };
+}
+/* typing a replacement: the badge follows the save, live */
+document.addEventListener("input", (ev) => {
+  const el = ev.target;
+  if (!el || !el.matches) return;
+  try {
+    if (el.matches("#dl1-token") || el.matches("[data-vc3token]")) {
+      setTimeout(() => { try { ux36SyncMarkers(); ux36Dl1BadgePass(); ux36Vc3BadgePass(); } catch { /* display only */ } }, 60);
+    }
+  } catch { /* badges never break typing */ }
+}, true);
+
+/* ----- 6 · the Watch address card: honest empty state ------------ */
+if (typeof wt1RenderSettings === "function") {
+  const _ux36Wt1RenderSettings = wt1RenderSettings;
+  wt1RenderSettings = function () {
+    _ux36Wt1RenderSettings();
+    try {
+      if (!wt1Tailnet()) {
+        const line = document.getElementById("wt1-set-line");
+        if (line && !line.textContent) line.textContent = t("ux36_notyet");
+      }
+    } catch { /* the card stands on its own */ }
+  };
+  window.wt1RenderSettings = wt1RenderSettings;
+}
+
+/* ----- 4 · the audit log: section deleted, fetch parked ---------- */
+const _ux36Wt1LoadAudit = (typeof wt1LoadAudit === "function") ? wt1LoadAudit : null;
+if (_ux36Wt1LoadAudit) {
+  wt1LoadAudit = async function () { /* ux36: parked by his order — the original rides __ux36.wt1LoadAudit */ };
+  window.wt1LoadAudit = wt1LoadAudit;
+}
+if (typeof pc1OpenPanel === "function") {
+  const _ux36Pc1OpenPanel = pc1OpenPanel;
+  pc1OpenPanel = function () {
+    _ux36Pc1OpenPanel();
+    try {
+      const list = document.getElementById("wt1-audit-list");
+      if (list) { const sec = list.closest(".wt1-sec"); if (sec) sec.remove(); }
+    } catch { /* the door stands on its own */ }
+  };
+  window.pc1OpenPanel = pc1OpenPanel;
+}
+
+/* ----- 5 · the restore line on Home ------------------------------ */
+const UX36_CONN_KEYS = ["ad_vc3_addr", "ad_vc3_token", "ad_wt1_tailnet", "ad_dl1_addr", "ad_dl1_token"];
+let ux36LineShown = false;
+let ux36VerdictMsg = null;   /* computed by the sync wrap below, from the real pass */
+function ux36RestoreMount() {
+  const home = document.getElementById("ux29-home");
+  if (!home) return null;
+  let el = document.getElementById("ux36-restore-line");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "ux36-restore-line";
+    el.className = "ux36-restore-line";
+    el.style.cssText = "margin:8px 4px 0;font-size:14px;font-weight:600;color:var(--ok)";
+    home.insertBefore(el, home.firstChild);
+  }
+  return el;
+}
+function ux36RestoreVerdict() {
+  if (ux36LineShown || !ux36VerdictMsg) return;
+  const el = ux36RestoreMount();
+  if (!el) return;   /* Home not built yet — a retry paints it, the flag stays unburned */
+  el.textContent = ux36VerdictMsg;
+  ux36LineShown = true;
+}
+if (typeof ux25SyncNow === "function") {
+  const _ux36SyncNow = ux25SyncNow;
+  ux25SyncNow = async function () {
+    /* snapshot BEFORE the pass: "had" counts only values that are
+       truly his — the shipped address defaults (item 1) are code,
+       not restoration, and never make a first device look restored */
+    const before = {};
+    let had = false;
+    try {
+      for (const k of UX36_CONN_KEYS) {
+        before[k] = localStorage.getItem(k);
+        const v = before[k];
+        if (v && !(k === "ad_dl1_addr" && v === UX36_DL1_DEFAULT_ADDR) && !(k === "ad_wt1_tailnet" && v === UX36_WT1_DEFAULT_ADDR) && !(k === "ad_vc3_addr" && v === UX25_VC3_DEFAULT_ADDR)) had = true;
+      }
+    } catch { /* private mode: nothing to snapshot */ }
+    const r = await _ux36SyncNow();
+    try {
+      const st = ux25Sync.status;
+      if (st === "synced") {
+        let changed = false;
+        try { for (const k of UX36_CONN_KEYS) { if ((localStorage.getItem(k) || null) !== (before[k] || null)) { changed = true; break; } } } catch { /* private mode */ }
+        ux36VerdictMsg = (had || changed) ? t("ux36_restored") : t("ux36_first");
+      } else if (st === "not_setup") {
+        ux36VerdictMsg = t("ux36_pending");
+      } else {
+        ux36VerdictMsg = null;   /* signed out / offline: paint nothing, promise nothing */
+      }
+      ux36RestoreVerdict();
+      setTimeout(() => { try { ux36RestoreVerdict(); } catch { /* the line is a courtesy */ } }, 800);
+      setTimeout(() => { try { ux36RestoreVerdict(); } catch { /* the line is a courtesy */ } }, 2000);
+    } catch { /* the line is a courtesy, never load-bearing */ }
+    return r;
+  };
+}
+
+window.__ux36 = {
+  version: "ux36",
+  dl1DefaultAddr: UX36_DL1_DEFAULT_ADDR,
+  wt1DefaultAddr: UX36_WT1_DEFAULT_ADDR,
+  wt1LoadAudit: _ux36Wt1LoadAudit,   /* the parked original fetch — the Machine Room row rides it */
+  restoreVerdict: ux36RestoreVerdict,
+  verdict: () => ux36VerdictMsg,
+  lineShown: () => ux36LineShown,
+  syncStatus: () => { try { return ux25Sync.status; } catch { return "?"; } },
+};
