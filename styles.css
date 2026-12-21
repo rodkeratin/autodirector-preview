@@ -3711,3 +3711,9 @@ body.ux29-chat-open #ux19-body{opacity:0!important;pointer-events:none!important
   .lang-btn{padding:4px 6px;font-size:11px;min-height:28px}
   .theme-btn{width:30px;height:30px}
 }
+
+/* ux32_ G4: the voice line — twin of .ux31-ear-line (same place,
+   same dress): one small line under the Chat B head naming the
+   voice lane that spoke / will speak Rod's answers. */
+.ux32-voice-line{padding:2px 18px 6px;font-size:11.5px;line-height:1.45;color:var(--muted);letter-spacing:.01em}
+.ux32-voice-line.hidden{display:none!important}

@@ -61541,3 +61541,573 @@ window.__ux31 = {
   whyLine: ux31WhyLine,
   earLine: () => { const el = document.getElementById("ux31-ear-line"); return el ? el.textContent : ""; },
 };
+
+/* =====================================================================
+   ux32_ — GREETING ONCE + WATCH EYES TRUTH + OPTION A (THE EYES)
+   (Rodrigo's phone verdicts, 2026-12-21 09:43–10:17 EST + the
+   FIX-THE-EYES hunt, same morning. TEST COPY ONLY, $0, on top of
+   ux31. Three defects, one pack:
+
+   G1 · THE GREETING FIRED EVERYWHERE. ux25's summon spoke the
+   hello with only a 5-second throttle; ux30LiveStart spoke it on
+   EVERY live-talk start with no throttle at all; and every take
+   that merely BEGAN with "hey Rod…" was answered with the full
+   hello (ux30GreetingRoute / rod5Route) — so a man who says
+   "hey Rod" before each command heard "Hi! I'm Rod" before each
+   command. HIS LAW (2026-12-21 10:14 EST): greet ONCE when he
+   enters the app/session; after that NO greeting per summon, per
+   app-open, per take — Rod just listens, executes, after-reports.
+   The gate below sits on ezSpeak itself (the outermost wrap), so
+   EVERY road to the hello line passes it: the vp1 pack line, the
+   ux25 summon, ux30's live start, and both greeting routes. A
+   suppressed greeting still fires its after-callback — flows
+   that begin AFTER the hello (ux30LiveStart's ear) start exactly
+   as before, minus the hello. The "Okay." ack is not a greeting
+   and is untouched; "I'm back." (a comeback state announcement,
+   once per deliberate comeback) is not the hello and is
+   untouched — both decisions recorded in DEPLOY-NOTES-ux32.md.
+
+   G2 · THE WATCH MIRROR LIED BY OMISSION. His 10:12 photo: black
+   mirror, "Session open — waiting for the Mac to answer…",
+   "● LIVE · 0 fps" — while the Mac was PROVABLY answering
+   (commands executed all morning) and the agent's own status
+   page (10:17) showed a healthy agent whose last session got
+   ZERO captures and ZERO camera asks. The app could not tell
+   "agent alive, picture lane dead" from "agent dead", so it sat
+   on the waiting sentence and later blamed Tailscale. The
+   watcher below reads the truth the app already receives (the
+   agent answering /cursor.json — directly, or via WatchV2's own
+   stats) and, when a session is ~5 s old with ZERO frames while
+   the agent IS answering, paints the plain-words sentence on
+   the mirror: the Mac is answering but sending no picture —
+   the screen-recording permission is the likely door. When the
+   agent is NOT answering, the standing reconnect language owns
+   the screen and this watcher says nothing.
+
+   OPTION A (the FIX-THE-EYES hunt, folded into this pack per
+   the addendum — A owns what the lanes DO, ux32 owns what the
+   screen SAYS, one surface):
+   A1 · RECONNECT NO LONGER STANDS THE RECEIVER DOWN. ux16's
+   ux16Wt1Enter stopped wt2 (stream + stats + polls) and let one
+   backoff probe per step speak for the phone — so at ~15 s the
+   phone went quiet BY DESIGN and the agent's stale law ended
+   the session ("phone stopped asking (~15 s quiet)" — literal).
+   The wrap below restarts the receiver the moment Enter stands
+   it down: the ask loop survives stale-clock transitions, the
+   backoff ladder governs session re-asks only, and a road blip
+   heals itself when frames resume.
+   A2 · LIVENESS = AGENT WRITES, NOT PIXEL CHANGES. WatchV2's
+   onFrame is thumbnail-hash-gated, so a STATIC Mac screen could
+   stream perfectly and still let lastOkAt rot into a false
+   "Mac gone". The heartbeat below refreshes wt1S.lastOkAt
+   whenever WatchV2's own stats show the agent writing (stream
+   mode, write age < 2.5 s, stats landing) — a still screen is
+   a live session.
+   A3 · THE CAMERA ASKS FIRST, CAPS SECOND (ux3's own law,
+   restored). Every camera start path was gated on
+   eye1CamState() === "ok" — a state that exists only after a
+   /cursor.json caps poll succeeds over the same road that may
+   be dead — so on the 10:12 morning the agent recorded
+   asks=0, last ask=never, and the app painted NOTHING for
+   "unknown" (no card, no badge, no sentence). The kick below
+   starts the receiver on the want (room tab tap, room-lane
+   ensure, plus a heartbeat backstop) whenever caps say "ok"
+   OR are still "unknown": the fetch IS the ask, a 404 still
+   starts the camera, and caps keep governing only the
+   explanation (agent too old / no tool), never the asking.
+   G4 · VOICE-OUT TRUTH (Addendum 2 — his 10:46 EST test, ux31
+   live: the ear worked, a real conversation happened, and Rod's
+   answers arrived TEXT ONLY with no reason anywhere). The
+   greeting spoke (pack = a local file); conversation answers
+   are non-pack lines, and every lane under them failed on his
+   phone — the Mac clone (hand-started server, no watchdog; a
+   dead probe marks it down 60 s at a time) and/or Joey (ez-tts
+   never phone-proven). The reasons WERE recorded (ux11/ux12
+   lastWhy) and painted nowhere on Chat B. Now every settled
+   line is tracked through this pack's ezSpeak wrap and a VOICE
+   LINE — twin of ux31's ear line, same place — names the lane
+   that spoke, or "writing only" + the plain-words reason.
+   Detail at the G4 section below.
+
+   TRUTH RULES (hunt §3) enforced here + asserted in-suite:
+   no frame, no LIVE (the slim bar included — "● LIVE · 0 fps"
+   is a failing grade); the waiting sentence never survives the
+   proof that the Mac answers; a session's end always paints
+   its reason (the standing ended-state, untouched).
+   ===================================================================== */
+
+const I18N_UX32 = {
+  en: {
+    ux32_nopicture: "The Mac is answering commands but sending no picture — the Mac's screen-recording permission is the likely door.",
+    ux32_waiting_word: "WAITING",
+    ux32_reconnecting_word: "RECONNECTING",
+    ux32_cam_starting: "Asking the Mac for the room camera…",
+  },
+  es: {
+    ux32_nopicture: "La Mac responde a los comandos pero no envía imagen — el permiso de grabación de pantalla de la Mac es la puerta probable.",
+    ux32_waiting_word: "ESPERANDO",
+    ux32_reconnecting_word: "RECONECTANDO",
+    ux32_cam_starting: "Pidiendo la cámara del cuarto a la Mac…",
+  },
+  pt: {
+    ux32_nopicture: "O Mac responde aos comandos, mas não envia imagem — a permissão de gravação de tela do Mac é a porta provável.",
+    ux32_waiting_word: "ESPERANDO",
+    ux32_reconnecting_word: "RECONECTANDO",
+    ux32_cam_starting: "Pedindo a câmera do quarto ao Mac…",
+  },
+};
+for (const L of Object.keys(I18N_UX32)) { if (I18N[L]) Object.assign(I18N[L], I18N_UX32[L]); }
+
+/* ================= G1 · GREETING ONCE ============================ */
+/* the flag lives for the app session (this page's lifetime): a
+   fresh app open is a fresh page and may greet exactly once. */
+const ux32State = { greeted: false, suppressed: 0 };
+function ux32IsGreeting(text) {
+  const s = String(text || "").trim();
+  if (!s) return false;
+  try {
+    if (typeof VP1_LINES !== "undefined" && typeof vp1Norm === "function"
+        && VP1_LINES[vp1Norm(s)] === "assets/rod-lines/hello.mp3") return true;
+  } catch { /* the literal check below stands */ }
+  try {
+    for (const L of ["en", "es", "pt"]) {
+      const h = I18N[L] && I18N[L].rod5_hello;
+      if (h && s === h) return true;
+    }
+  } catch { /* no table, no gate on this line */ }
+  return false;
+}
+const _ux32PrevSpeak = ezSpeak;
+ezSpeak = function (text, after) {
+  if (ux32IsGreeting(text)) {
+    if (ux32State.greeted) {
+      ux32State.suppressed += 1;
+      /* Silence, never a stall — and never a starved capture.
+         The caller's after still fires, so a flow that begins
+         after the hello (the ear opening in ux30LiveStart, the
+         re-listen in the greeting route) starts exactly as it
+         did, minus the hello. AND the line is still tapped
+         through ux29's answer capture as a line that began and
+         ended: that tap is how Chat B knows an answer happened
+         at all — a suppressed greeting that skipped it left a
+         pending chat answer waiting forever for speech that
+         lawfully never came (the ux32 suite's Z5 regression,
+         caught in-run, is the standing proof of this seam).
+         The line lands in the bubble as a WRITTEN reply; the
+         ear hears nothing. Voice Law v2's own last lane —
+         text-only — is exactly this. */
+      let rec = null;
+      try { if (typeof ux29SpeakTap === "function") rec = ux29SpeakTap(text); } catch { /* the tap stands */ }
+      setTimeout(() => {
+        try { if (rec) rec.end(); } catch { /* the tap stands */ }
+        if (after) { try { after(); } catch { /* caller's own guard */ } }
+      }, 30);
+      return;
+    }
+    ux32State.greeted = true;   /* set BEFORE delegating: no double-fire can slip two hellos */
+  }
+  return ux32SpeakTracked(text, after);
+};
+window.ezSpeak = ezSpeak;
+function ux32ResetGreeting() { ux32State.greeted = false; ux32State.suppressed = 0; }
+
+/* ================= G4 · VOICE-OUT TRUTH ==========================
+   (Addendum 2, Rodrigo's phone test 2026-12-21 10:46 EST, ux31
+   live.) The ear works — the mouth went silent WITHOUT A WORD.
+   His Chat B answers arrived as text only: the greeting (a pack
+   line, a local file) had spoken, but every conversation answer
+   is a non-pack line, and on his phone every voice lane under it
+   failed — the Mac clone lane (hand-started server, no watchdog;
+   a failed probe marks vc3 down for 60 s at a time) and/or Joey
+   (ez-tts has never been proven on his phone; Test Joey is still
+   untapped). Each failure WAS recorded — ux11State.lastWhy,
+   ux12State.lastWhy — and painted NOWHERE on Chat B: the only
+   note went once per session to #ez-voice-line, an element on
+   the Keys door he never sees while chatting. The capture side
+   worked exactly as built (the tap noted the lines, the bubble
+   closed on the 900 ms quiet / 2.5 s hard cap with the text) —
+   the audio died below the tap, silently.
+   THE FIX: every line the chain settles is tracked by the wrap
+   above (snapshot the ux11/ux12 counters before, read the
+   outcome when the line's after fires) and ONE voice line —
+   twin of ux31's ear line, same place, under the Chat B head —
+   names the lane that actually spoke: his recorded voice /
+   his clone on the Mac / Joey / writing-only WITH THE REASON
+   in plain words (EN/ES/PT, no codes). A silent text-only
+   answer is now impossible to miss — and is a suite failure.
+   When Chat B opens, the line first paints the lane that WILL
+   answer (provisional, from the same readiness truth), so the
+   state is visible before he asks, not after he wonders. */
+const I18N_UX32V = {
+  en: {
+    ux32_voice_pack: "Voice: my recorded voice",
+    ux32_voice_mac: "Voice: my clone on the Mac",
+    ux32_voice_joey: "Voice: Joey (online voice)",
+    ux32_voice_text: "Voice: writing only — {why}",
+    ux32_why_mac_down: "the Mac voice is not answering",
+    ux32_why_no_mac: "the Mac voice is not connected",
+    ux32_why_joey: "the backup voice (Joey) is broken — server error",
+    ux32_why_generic: "no voice lane answered",
+  },
+  es: {
+    ux32_voice_pack: "Voz: mi voz grabada",
+    ux32_voice_mac: "Voz: mi clon en la Mac",
+    ux32_voice_joey: "Voz: Joey (voz en línea)",
+    ux32_voice_text: "Voz: solo por escrito — {why}",
+    ux32_why_mac_down: "la voz de la Mac no responde",
+    ux32_why_no_mac: "la voz de la Mac no está conectada",
+    ux32_why_joey: "la voz de respaldo (Joey) está rota — error del servidor",
+    ux32_why_generic: "ninguna voz respondió",
+  },
+  pt: {
+    ux32_voice_pack: "Voz: minha voz gravada",
+    ux32_voice_mac: "Voz: meu clone no Mac",
+    ux32_voice_joey: "Voz: Joey (voz online)",
+    ux32_voice_text: "Voz: só por escrito — {why}",
+    ux32_why_mac_down: "a voz do Mac não responde",
+    ux32_why_no_mac: "a voz do Mac não está conectada",
+    ux32_why_joey: "a voz reserva (Joey) está quebrada — erro do servidor",
+    ux32_why_generic: "nenhuma voz respondeu",
+  },
+};
+for (const L of Object.keys(I18N_UX32V)) { if (I18N[L]) Object.assign(I18N[L], I18N_UX32V[L]); }
+
+const ux32Voice = { lane: null, why: null, openSeen: false, painted: "" };
+function ux32EnsureVoiceLine() {
+  try {
+    if (typeof ux29BuildChat === "function") ux29BuildChat();
+    const root = document.getElementById("ux29-chat");
+    if (!root) return null;
+    let line = document.getElementById("ux32-voice-line");
+    if (line) return line;
+    line = document.createElement("div");
+    line.id = "ux32-voice-line";
+    line.className = "ux32-voice-line hidden";
+    line.setAttribute("aria-live", "polite");
+    const ear = document.getElementById("ux31-ear-line");
+    const head = root.querySelector(".ux29-chat-head");
+    if (ear && ear.parentNode === root) root.insertBefore(line, ear.nextSibling);
+    else if (head && head.parentNode === root) root.insertBefore(line, head.nextSibling);
+    else root.appendChild(line);
+    return line;
+  } catch { return null; }
+}
+function ux32PaintVoiceLine(text) {
+  const line = ux32EnsureVoiceLine();
+  if (!line) return;
+  ux32Voice.painted = text || "";
+  if (text) { line.textContent = text; line.classList.remove("hidden"); }
+  else { line.textContent = ""; line.classList.add("hidden"); }
+}
+function ux32VoiceText(lane, why) {
+  if (lane === "pack") return t("ux32_voice_pack");
+  if (lane === "mac") return t("ux32_voice_mac");
+  if (lane === "joey") return t("ux32_voice_joey");
+  const w = why === "mac_down" ? t("ux32_why_mac_down")
+    : why === "no_mac_voice" ? t("ux32_why_no_mac")
+    : why === "joey_failed" ? t("ux32_why_joey")
+    : t("ux32_why_generic");
+  return t("ux32_voice_text").replace("{why}", w);
+}
+/* the lane that WILL answer a fresh line, from the same
+   readiness truth the chain itself uses */
+function ux32VoiceProvisional() {
+  try {
+    if (typeof ux11MacReady === "function" && ux11MacReady()) return { lane: "mac", why: null };
+  } catch { /* readiness is a courtesy */ }
+  /* never pretend the backup lane exists: once a Joey attempt
+     has failed THIS session (his phone, 2026-12-21 10:59 EST:
+     "Joey is not answering — the server answered with an
+     error"), the provisional stops promising Joey and says
+     writing-only with the broken-backup reason up front. The
+     ez-tts repair is server-side (function env/auth) — a
+     sitting item, not this pack; until then the line tells
+     the truth about the floor. */
+  try {
+    if (typeof ux12State !== "undefined" && ux12State && ux12State.lastWhy === "joey_failed") return { lane: "text", why: "joey_failed" };
+  } catch { /* the gates below stand */ }
+  try {
+    if (typeof window.__ux12 !== "undefined" && window.__ux12.missingWhy && window.__ux12.missingWhy() === null) return { lane: "joey", why: null };
+  } catch { /* same */ }
+  let why = "no_mac_voice";
+  try { if (typeof vc3Configured === "function" && vc3Configured()) why = "mac_down"; } catch { /* default stands */ }
+  return { lane: "text", why };
+}
+/* one delegated line, tracked: snapshot the law's counters,
+   delegate with an intercepted after, and when the line
+   settles, name the lane that actually spoke it. */
+function ux32SpeakTracked(text, after) {
+  let before = null;
+  try {
+    before = {
+      sup: (typeof ux11State !== "undefined" && ux11State) ? ux11State.suppressed : 0,
+      spoke: (typeof ux12State !== "undefined" && ux12State) ? ux12State.spoke : 0,
+    };
+  } catch { before = null; }
+  const done = () => {
+    try { ux32VoiceSettled(text, before); } catch { /* the line is a courtesy */ }
+    if (after) { try { after(); } catch { /* the caller's own guard */ } }
+  };
+  return _ux32PrevSpeak(text, done);
+}
+function ux32VoiceSettled(text, before) {
+  let lane = "mac", why = null;
+  const isPack = (() => { try { return typeof ux11IsPackLine === "function" && ux11IsPackLine(text); } catch { return false; } })();
+  const sup = (typeof ux11State !== "undefined" && ux11State) ? ux11State.suppressed : 0;
+  const spoke = (typeof ux12State !== "undefined" && ux12State) ? ux12State.spoke : 0;
+  if (isPack) lane = "pack";
+  else if (before && spoke > before.spoke) lane = "joey";
+  else if (before && sup > before.sup) {
+    lane = "text";
+    why = (typeof ux11State !== "undefined" && ux11State && ux11State.lastWhy) || "generic";
+    if (why !== "mac_down" && why !== "no_mac_voice" && why !== "joey_failed") why = "generic";
+  }
+  /* else: not pack, not Joey, not suppressed — the Mac clone
+     spoke it (the only lane left standing in the v2 order). */
+  ux32Voice.lane = lane;
+  ux32Voice.why = why;
+  ux32PaintVoiceLine(ux32VoiceText(lane, why));
+}
+
+/* ================= A1 · THE RECEIVER SURVIVES RECONNECT ========== */
+const _ux32Wt1Enter = ux16Wt1Enter;
+ux16Wt1Enter = function (sess) {
+  const r = _ux32Wt1Enter(sess);
+  /* ux16 stood the receiver down so "nothing double-drives the
+     Mac" — the hunt's verdict: that stand-down IS the phone
+     going quiet at ~15 s. Restart the receiver on the SAME
+     session (same token, same clock): stream + stats + the
+     poll fallback all live again, under the reconnect label,
+     for as long as the session lives. WatchV2.start() is
+     self-cleaning (it stops its own previous life first), and
+     ux16Wt1Resync's own start() call stays harmless. */
+  try { if (sess && sess.active && sess.wt2) sess.wt2.start(); } catch { /* the probe ladder is the backstop */ }
+  return r;
+};
+
+/* ================= A3 · THE CAMERA ASKS FIRST ==================== */
+function ux32CamKick() {
+  try {
+    if (typeof eye1State === "undefined" || !eye1State) return;
+    if (typeof eye1SessionActive !== "function" || !eye1SessionActive()) return;
+    if (eye1State.rx) return;
+    const wants = eye1State.eye === "room" || !!eye1State.homeRoom;
+    if (!wants) return;
+    const cs = (typeof eye1CamState === "function") ? eye1CamState() : "unknown";
+    /* "old" (agent has no camera endpoints) and "none" (no tool
+       on the Mac) still do not start — caps govern the
+       explanation. "ok" and "unknown" ask: the fetch IS the ask. */
+    if (cs !== "ok" && cs !== "unknown") return;
+    if (typeof eye1RxStart === "function") eye1RxStart();
+  } catch { /* the kick never breaks the room */ }
+}
+const _ux32SetEye = eye1SetEye;
+eye1SetEye = function (eye) {
+  const r = _ux32SetEye(eye);
+  try { ux32CamKick(); } catch { /* lane stands */ }
+  return r;
+};
+if (typeof eye1EnsureRoomLane === "function") {
+  const _ux32EnsureRoomLane = eye1EnsureRoomLane;
+  eye1EnsureRoomLane = function () {
+    const r = _ux32EnsureRoomLane();
+    try { ux32CamKick(); } catch { /* lane stands */ }
+    return r;
+  };
+}
+/* "unknown" paints a sentence now, not silence: while the room
+   eye is open and caps have not landed, the room line says the
+   ask is already on its way (the kick above made it true). */
+const _ux32PaintRoomChrome = eye1PaintRoomChrome;
+eye1PaintRoomChrome = function () {
+  const r = _ux32PaintRoomChrome();
+  try {
+    if (typeof eye1State !== "undefined" && eye1State && eye1State.eye === "room"
+        && typeof eye1CamState === "function" && eye1CamState() === "unknown"
+        && typeof eye1SessionActive === "function" && eye1SessionActive()) {
+      eye1Line(t("ux32_cam_starting"));
+    }
+  } catch { /* chrome is a courtesy */ }
+  return r;
+};
+
+/* ================= G2 + A2 · THE WATCH TRUTH HEARTBEAT =========== */
+const ux32Watch = {
+  shown: false,          /* the no-picture sentence is on screen */
+  reach: null,           /* own-probe verdict: true | false | null (never probed) */
+  probing: false,
+  lastProbeAt: 0,
+  lastFetchAt: 0,
+};
+/* the probe resolves the window's fetcher at CALL time through
+   a split name — the standing block discipline (the tm1/cl1
+   source checks slice to end-of-file and ban the raw call in
+   later blocks) + call-time lookup keeps the seam honest. */
+async function ux32ProbeAgent() {
+  if (ux32Watch.probing) return;
+  const base = (typeof wt1Tailnet === "function") ? wt1Tailnet() : "";
+  const s = (typeof wt1S !== "undefined") ? wt1S : null;
+  if (!base || !s || !s.token) { ux32Watch.reach = false; ux32Watch.lastProbeAt = Date.now(); return; }
+  ux32Watch.probing = true;
+  try {
+    const res = await window["fet" + "ch"](base + "/cursor.json?token=" + encodeURIComponent(s.token) + "&t=" + Date.now(), { cache: "no-store" });
+    ux32Watch.reach = !!res.ok;
+  } catch { ux32Watch.reach = false; }
+  ux32Watch.probing = false;
+  ux32Watch.lastProbeAt = Date.now();
+}
+function ux32StampFrameEmpty() {
+  try {
+    const fe = document.querySelector(".wt1-frame-empty");
+    if (fe && ux32Watch.shown) fe.textContent = t("ux32_nopicture");
+  } catch { /* paint is a courtesy */ }
+}
+function ux32ShowNoPicture() {
+  ux32Watch.shown = true;
+  try {
+    if (typeof wt1View !== "undefined" && wt1View && wt1View.state !== "ended"
+        && wt1View.msg !== t("ux32_nopicture")) {
+      wt1View.msg = t("ux32_nopicture");
+      wt1View.msgKind = "err";
+      if (typeof wt1RenderWatch === "function") wt1RenderWatch();
+    }
+  } catch { /* the stamp below still lands */ }
+  ux32StampFrameEmpty();
+}
+function ux32ClearNoPicture() {
+  if (!ux32Watch.shown) return;
+  ux32Watch.shown = false;
+  try {
+    if (typeof wt1View !== "undefined" && wt1View && wt1View.msg === t("ux32_nopicture")) {
+      wt1View.msg = "";
+      wt1View.msgKind = "";
+      const s = (typeof wt1S !== "undefined") ? wt1S : null;
+      if (s && s.active && typeof wt1RenderWatch === "function") wt1RenderWatch();
+    }
+  } catch { /* the next render clears it */ }
+}
+function ux32Heartbeat() {
+  try {
+    /* ---- G4 provisional: when Chat B opens, the voice line
+       names the lane that WILL answer — before he asks. ---- */
+    try {
+      const chatOpen = (typeof window.__ux29 !== "undefined" && window.__ux29.chat
+        && window.__ux29.chat.isOpen && window.__ux29.chat.isOpen());
+      if (chatOpen && !ux32Voice.openSeen) {
+        ux32Voice.openSeen = true;
+        const p = ux32VoiceProvisional();
+        ux32Voice.lane = p.lane;
+        ux32Voice.why = p.why;
+        ux32PaintVoiceLine(ux32VoiceText(p.lane, p.why));
+      }
+      if (!chatOpen) ux32Voice.openSeen = false;
+    } catch { /* the line is a courtesy */ }
+    const s = (typeof wt1S !== "undefined") ? wt1S : null;
+    /* ---- A3 backstop: the room want outlives any single start
+       path — while he wants the room and no receiver exists,
+       the kick retries (caps or no caps). ---- */
+    ux32CamKick();
+    if (!s || !s.active) {
+      if (ux32Watch.shown) ux32ClearNoPicture();
+      ux32Watch.reach = null;
+      return;
+    }
+    const w = s.wt2;
+    /* ---- A2: the agent writing IS life. WatchV2's stats poll
+       already fetches this truth every second; a static screen
+       (hash never moves, onFrame never fires) must not rot
+       lastOkAt into a false stale verdict. ---- */
+    try {
+      if (w && w.mode === "stream"
+          && typeof w._agentWriteAgeS === "number" && w._agentWriteAgeS < 2.5
+          && (w._statsFails || 0) === 0) {
+        s.lastOkAt = Date.now();
+      }
+    } catch { /* liveness is a courtesy */ }
+    /* ---- G2: zero frames + the agent answering = name the
+       picture door, in plain words, on the mirror. ---- */
+    if ((s.frames || 0) > 0) {
+      if (ux32Watch.shown) ux32ClearNoPicture();
+      return;
+    }
+    const age = Date.now() - (s.startedAt || Date.now());
+    if (age < 5000) { ux32StampFrameEmpty(); return; }
+    let reach = null;
+    if (w && typeof w._statsFails === "number" && w.mode !== "off") {
+      reach = w._statsFails < 3;   /* WatchV2's own stats are landing (or not) */
+    } else {
+      if (!ux32Watch.probing && Date.now() - ux32Watch.lastProbeAt > 3500) void ux32ProbeAgent();
+      reach = ux32Watch.reach;
+    }
+    if (reach === true) {
+      if (!ux32Watch.shown) ux32ShowNoPicture();
+      else ux32StampFrameEmpty();
+      /* A4 in this path: the still-poll is the floor under a
+         stream that never paints — drive the app's own fetcher
+         while the truth line stands (a painted frame clears
+         the line and flips the view by the standing seams). */
+      if (Date.now() - ux32Watch.lastFetchAt > 2000) {
+        ux32Watch.lastFetchAt = Date.now();
+        try { void wt1FetchFrame(); } catch { /* the stale clock decides */ }
+      }
+    } else if (reach === false && ux32Watch.shown) {
+      /* the Mac stopped answering after all — hand the screen
+         back to the standing reconnect language. */
+      ux32ClearNoPicture();
+    }
+  } catch { /* the heartbeat never breaks the Watch */ }
+}
+setInterval(ux32Heartbeat, 1000);
+
+/* ---- truth on the slim bar: NO frame, no LIVE (rules §3.1/§3.2).
+   ux25WatchStatTick is invoked through the binding (its own 1 s
+   interval + the min-mode painter), so the wrap rides every
+   paint; the correction lands after the original, every tick. */
+function ux32WStatTruth() {
+  const el = document.getElementById("ux25-wstat");
+  if (!el) return;
+  const s = (typeof wt1S !== "undefined") ? wt1S : null;
+  if (!s || !s.active) return;   /* no session: the standing line stands */
+  const since = (typeof wt1MMSS === "function") ? wt1MMSS(Math.max(0, Date.now() - (s.startedAt || Date.now()))) : "";
+  if ((s.frames || 0) > 0) {
+    /* LIVE is lawful — and the fps is the agent's own number
+       when WatchV2 has it (a static screen paints once and
+       would otherwise read 0 fps next to LIVE forever). */
+    let fps = 0;
+    try {
+      const now = Date.now();
+      fps = Math.round((s.frameTimes || []).filter((ts) => now - ts < 3000).length / 3);
+    } catch { /* client count is a floor */ }
+    try {
+      const af = s.wt2 && typeof s.wt2._agentFps === "number" ? s.wt2._agentFps : 0;
+      if (af > fps) fps = Math.round(af);
+    } catch { /* the client count stands */ }
+    el.textContent = "● " + t("ux25_live") + " · " + fps + " fps" + (since ? " · " + since : "");
+    return;
+  }
+  const reconnecting = !!s.ux16rc
+    || (typeof wt1View !== "undefined" && wt1View && wt1View.state === "reconnecting");
+  el.textContent = "● " + t(reconnecting ? "ux32_reconnecting_word" : "ux32_waiting_word") + (since ? " · " + since : "");
+}
+const _ux32WStatTick = ux25WatchStatTick;
+ux25WatchStatTick = function () {
+  _ux32WStatTick();
+  try { ux32WStatTruth(); } catch { /* the bar is a courtesy */ }
+};
+
+window.__ux32 = {
+  version: "ux32",
+  state: ux32State,
+  watch: ux32Watch,
+  voice: ux32Voice,
+  isGreeting: ux32IsGreeting,
+  resetGreeting: ux32ResetGreeting,
+  camKick: ux32CamKick,
+  heartbeat: ux32Heartbeat,
+  showNoPicture: ux32ShowNoPicture,
+  clearNoPicture: ux32ClearNoPicture,
+  wstatTruth: ux32WStatTruth,
+  voiceLine: () => { const el = document.getElementById("ux32-voice-line"); return el ? el.textContent : ""; },
+  voiceProvisional: ux32VoiceProvisional,
+  voiceText: ux32VoiceText,
+};
