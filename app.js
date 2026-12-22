@@ -66569,3 +66569,257 @@ window.__ux40 = {
 try { ux40BuildToday(); } catch { /* TODAY builds on first Room render */ }
 try { ux40MountMakeBars(); } catch { /* bars mount on the sweep */ }
 try { ux40Observer.observe(document.body, { childList: true, subtree: true }); } catch { /* the go() sweep still runs */ }
+
+
+/* =====================================================================
+   ux41_ — PHONE-PHOTO FIXES (Rodrigo's orders 2026-12-21 21:30 EST,
+   from his own screenshots). Append-only on the ux40 head; no earlier
+   pack is edited — the three fixes ride wraps + one CSS block.
+   Test copy only. $0. EN/ES/PT.
+
+   1) THE NEWS VIDEOS ARE GONE FROM MODULES. His photo: the Modules
+      panel opened on a "News" card whose strip was a row of video
+      tiles (Volcengine / HeyGen / Kling / Google Flow thumbnails,
+      play buttons, clipped labels) — "remove those videos from the
+      top… it looks horrible." ux19RenderPanel is wrapped: the root
+      view renders exactly as before and the .ux19-news-card node is
+      removed in the SAME synchronous pass, before the panel is ever
+      unhidden — the strip never paints. The panel now opens on the
+      real module tiles. The News TILE stays (it opens the module
+      view whose doors ride the standing News→Radar remap, ux20) and
+      the TODAY panel (ux40) is untouched.
+
+   2) ROD'S BODY NEVER COVERS SETTINGS. His photo: the small
+      full-body Rod stood ON TOP of the Settings key cards
+      (DeepSeek / Claude), blocking text and paste boxes. Law: while
+      the Settings screen is active, or any sheet is open (the
+      standing #ad-sheet — the Computer panel, the command panel,
+      the Modules sheet and every openSheet surface ride it), or
+      the Modules panel is open, the floating face (#ux19-rod) and
+      the small body (#ux19-body) hide — the ux35 technique
+      (opacity/visibility/pointer-events, never display:none), so
+      the face-never-lost guardian's geometry keeps standing. A
+      sweep re-evaluates on go / openSheet / closeSheet / panel
+      open+close wraps and on class changes of the watched
+      elements; the moment the surface closes, Rod returns under
+      the standing law of whatever screen is showing.
+
+   3) KEY TRUTH. His one-home card said "Keys in your vault:
+      Missing — None saved yet" and the key cards said "Not
+      connected" — but those words were printed from THIS COPY's
+      local state alone, while his keys live in the server vault.
+      The app-callable server check EXISTS (theater31fix1:
+      refreshKeyStatus → POST /functions/v1/keys-status →
+      serverKeyLast4, names + last4 only, never key material), so
+      branch (a) of the order is the one the code supports:
+        · refreshKeyStatus is wrapped to stamp every attempt;
+        · lf6RenderStatus is wrapped with a fixup: when the keys
+          row would print from local absence alone (no local
+          marker AND no server answer), it NEVER prints
+          "None saved yet" / "Missing" — the badge reads
+          "Couldn't check" (signed in) or "Not checked yet"
+          (signed out) and the line reads "Not on this copy yet —
+          wakes with your sign-in sync"; signed in, the fixup also
+          fires a fresh check (throttled) so the truth lands.
+          When the server HAS answered, its answer is the truth
+          and the card renders exactly as lf6 always did (saved →
+          ✓ Saved with names; a true zero stays a true zero).
+          The FIX button is lf6's own and keeps working.
+        · buildKeysList is wrapped with the twin fixup: a per-key
+          badge that would say a bare "Not connected" from local
+          absence alone (no local last4, no server answer) says
+          "Not on this copy yet" instead. A server-answered
+          absence keeps the server's own word (applyKeyStatus).
+   ===================================================================== */
+
+/* ================= 1 · THE NEWS VIDEOS ARE GONE ================= */
+const _ux41Ux19RenderPanel = ux19RenderPanel;
+ux19RenderPanel = function () {
+  const r = _ux41Ux19RenderPanel.apply(this, arguments);
+  try {
+    const p = document.getElementById("ux19-panel");
+    if (p) p.querySelectorAll(".ux19-news-card").forEach(n => n.remove());
+  } catch { /* the panel stands on its own */ }
+  return r;
+};
+
+/* ================= 2 · ROD'S BODY NEVER COVERS SETTINGS ================= */
+function ux41RodQuietState() {
+  const set = document.getElementById("screen-settings");
+  if (set && set.classList.contains("active")) return true;
+  const sheet = document.getElementById("ad-sheet");
+  if (sheet && !sheet.classList.contains("hidden")) return true;
+  const panel = document.getElementById("ux19-panel");
+  if (panel && !panel.classList.contains("hidden")) return true;
+  return false;
+}
+function ux41RodSweep() {
+  try { document.body.classList.toggle("ux41-rod-quiet", ux41RodQuietState()); } catch { /* decorative */ }
+}
+const _ux41Go = go;
+go = function () {
+  const r = _ux41Go.apply(this, arguments);
+  ux41RodSweep();
+  return r;
+};
+const _ux41OpenSheet = openSheet;
+openSheet = function () {
+  const r = _ux41OpenSheet.apply(this, arguments);
+  ux41RodSweep();
+  return r;
+};
+const _ux41CloseSheet = closeSheet;
+closeSheet = function () {
+  const r = _ux41CloseSheet.apply(this, arguments);
+  ux41RodSweep();
+  return r;
+};
+const _ux41Ux19OpenPanel = ux19OpenPanel;
+ux19OpenPanel = function () {
+  const r = _ux41Ux19OpenPanel.apply(this, arguments);
+  ux41RodSweep();
+  return r;
+};
+const _ux41Ux19ClosePanel = ux19ClosePanel;
+ux19ClosePanel = function () {
+  const r = _ux41Ux19ClosePanel.apply(this, arguments);
+  ux41RodSweep();
+  return r;
+};
+/* The standing test handle captured the ORIGINAL functions at
+   ux19 load — re-point it at the wrapped ones so every caller,
+   handle or name, rides the sweep. */
+try {
+  if (window.__ux19) {
+    window.__ux19.openPanel = ux19OpenPanel;
+    window.__ux19.closePanel = ux19ClosePanel;
+  }
+} catch { /* the name-based path still sweeps */ }
+try {
+  const ux41Watch = new MutationObserver(() => ux41RodSweep());
+  for (const id of ["ad-sheet", "screen-settings"]) {
+    const el = document.getElementById(id);
+    if (el) ux41Watch.observe(el, { attributes: true, attributeFilter: ["class"] });
+  }
+} catch { /* the wraps above still run */ }
+ux41RodSweep();
+
+/* ================= 3 · KEY TRUTH ================= */
+const I18N_UX41 = {
+en: { ux41_notcopy: "Not on this copy yet — wakes with your sign-in sync",
+  ux41_notcopy_short: "Not on this copy yet",
+  ux41_cantcheck: "Couldn't check",
+  ux41_notchecked: "Not checked yet" },
+es: { ux41_notcopy: "Aún no está en esta copia — se despierta con la sincronización de tu sesión",
+  ux41_notcopy_short: "Aún no está en esta copia",
+  ux41_cantcheck: "No se pudo comprobar",
+  ux41_notchecked: "Aún no comprobado" },
+pt: { ux41_notcopy: "Ainda não está nesta cópia — acorda com a sincronização da sua sessão",
+  ux41_notcopy_short: "Ainda não está nesta cópia",
+  ux41_cantcheck: "Não deu para verificar",
+  ux41_notchecked: "Ainda não verificado" },
+};
+for (const L of Object.keys(I18N_UX41)) { if (I18N[L]) Object.assign(I18N[L], I18N_UX41[L]); }
+
+const ux41KeyCheck = { lastTry: 0 };
+function ux41ServerAnswered() {
+  try { return typeof serverKeyLast4 !== "undefined" && !!serverKeyLast4; } catch { return false; }
+}
+function ux41SignedIn() {
+  try { const s = session(); return !!(s && (s.access_token || (s.user && s.user.email))); } catch { return false; }
+}
+function ux41KeyNames() {
+  const names = [];
+  try {
+    const answered = ux41ServerAnswered();
+    for (const p of PROVIDERS) {
+      const onServer = answered && serverKeyLast4[p.id];
+      const onPhone = localStorage.getItem("ad_last4_" + p.id);
+      if (onServer || onPhone) names.push(p.id);
+    }
+  } catch { /* no markers readable */ }
+  return names;
+}
+/* Per-key badges: a bare "Not connected" printed from local absence
+   alone becomes "Not on this copy yet". Server-answered badges are
+   the server's truth (applyKeyStatus) and are never touched. */
+function ux41BadgeFixup() {
+  if (ux41ServerAnswered()) return;
+  try {
+    document.querySelectorAll("[data-key-input]").forEach(inp => {
+      const pid = inp.getAttribute("data-key-input");
+      if (!pid || localStorage.getItem("ad_last4_" + pid)) return;
+      const card = inp.closest(".key-row");
+      const badge = card ? card.querySelector(".badge") : null;
+      if (badge && badge.textContent.trim() === t("key_notset")) {
+        badge.textContent = t("ux41_notcopy_short");
+        badge.setAttribute("data-ux41-keybadge", "1");
+      }
+    });
+  } catch { /* the cards stand on their own */ }
+}
+if (typeof buildKeysList === "function") {
+  const _ux41BuildKeysList = buildKeysList;
+  buildKeysList = function () {
+    const r = _ux41BuildKeysList.apply(this, arguments);
+    try { ux41BadgeFixup(); } catch { /* fixup is a courtesy */ }
+    return r;
+  };
+}
+/* The one-home card's keys row: never "None saved yet" / "Missing"
+   from local state alone. */
+function ux41Lf6Fixup() {
+  const card = document.getElementById("lf6-card");
+  if (!card) return;
+  if (ux41KeyNames().length > 0) return;   /* a saved truth is already on the card */
+  if (ux41ServerAnswered()) return;        /* the server answered — its word stands */
+  let keysRow = null;
+  card.querySelectorAll(".row").forEach(rw => {
+    const st = rw.querySelector("strong");
+    if (st && st.textContent === t("lf6_keys")) keysRow = rw;
+  });
+  if (!keysRow) return;
+  const badge = keysRow.querySelector(".badge");
+  if (badge) {
+    badge.classList.remove("ok");
+    badge.textContent = ux41SignedIn() ? t("ux41_cantcheck") : t("ux41_notchecked");
+    badge.setAttribute("data-ux41-keybadge", "1");
+  }
+  const sub = keysRow.querySelector("p.meta");
+  if (sub) sub.textContent = t("ux41_notcopy");
+  /* rule (a): signed in → a real check is attempted (throttled);
+     when it lands, the standing refresh chain re-renders the card
+     and this fixup re-runs against the fresh state. */
+  if (ux41SignedIn() && Date.now() - ux41KeyCheck.lastTry > 10000 && typeof refreshKeyStatus === "function") {
+    try { refreshKeyStatus(); } catch { /* the attempt never breaks the card */ }
+  }
+}
+if (typeof lf6RenderStatus === "function") {
+  const _ux41Lf6RenderStatus = lf6RenderStatus;
+  lf6RenderStatus = function () {
+    const r = _ux41Lf6RenderStatus.apply(this, arguments);
+    try { ux41Lf6Fixup(); } catch { /* fixup is a courtesy */ }
+    return r;
+  };
+}
+if (typeof refreshKeyStatus === "function") {
+  const _ux41RefreshKeyStatus = refreshKeyStatus;
+  refreshKeyStatus = async function () {
+    ux41KeyCheck.lastTry = Date.now();
+    const r = await _ux41RefreshKeyStatus.apply(this, arguments);
+    try { ux41BadgeFixup(); } catch { /* fixup is a courtesy */ }
+    return r;
+  };
+}
+setTimeout(() => { try { ux41BadgeFixup(); } catch { /* boot pass */ } }, 800);
+
+window.__ux41 = {
+  version: "ux41",
+  rodQuiet: ux41RodQuietState,
+  rodSweep: ux41RodSweep,
+  serverAnswered: ux41ServerAnswered,
+  keyNames: ux41KeyNames,
+  lf6Fixup: ux41Lf6Fixup,
+  badgeFixup: ux41BadgeFixup,
+  keyCheck: ux41KeyCheck,
+};

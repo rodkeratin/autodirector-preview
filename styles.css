@@ -3936,3 +3936,17 @@ body.ux29-on-home.ux29-m-home .ux39-home-light{display:block}
 .ux40-last-resort .meta{font-weight:700}
 .ux40-make-bar{margin:10px 0;padding:10px 12px}
 .ux40-final-locked{opacity:.55}
+
+/* =====================================================================
+   ux41_ — ROD'S BODY NEVER COVERS SETTINGS (Rodrigo's order
+   2026-12-21 21:30 EST, from his screenshot: the small body stood on
+   top of the Settings key cards). While body.ux41-rod-quiet stands
+   (Settings screen active, any sheet open, or the Modules panel
+   open — the sweep lives at the end of app.js), the floating face
+   and the small body hide the ux35 way: opacity/visibility/
+   pointer-events, never display:none, so the face-never-lost
+   guardian's geometry keeps standing. They return the moment the
+   surface closes, under the standing law of the showing screen.
+   ===================================================================== */
+body.ux41-rod-quiet #ux19-rod,
+body.ux41-rod-quiet #ux19-body{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
