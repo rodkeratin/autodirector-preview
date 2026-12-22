@@ -4025,3 +4025,25 @@ body.ux41-rod-quiet #ux19-body{opacity:0!important;visibility:hidden!important;p
 .ux45-fuse-line{color:#fbbf24}
 .ux45-balance-line{color:#c4b5fd}
 .ux45-unproven-line{color:#93c5fd}
+
+/* ux46_ THE SKYDIVE LANE + THE TWO-MIRROR WINDOW — the Hands card, the mirror switch, the metrics strip */
+.ux46-card{margin-top:14px;border:1px solid rgba(167,139,250,.45);border-radius:12px;padding:12px;background:rgba(24,6,54,.35)}
+.ux46-card-head{font-size:15px;color:#e9e4ff}
+.ux46-warn{margin-top:8px;font-size:12.5px;line-height:1.45;color:#fde68a;background:rgba(120,53,15,.25);border:1px solid rgba(251,191,36,.5);border-radius:8px;padding:8px}
+.ux46-switch{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+.ux46-sw{flex:1 1 140px;min-width:0;padding:9px 10px;border-radius:999px;border:1px solid rgba(196,181,253,.6);background:rgba(18,4,43,.6);color:#e9e4ff;font-size:13px;font-weight:600;cursor:pointer}
+.ux46-sw.ux46-on{background:#7c3aed;border-color:#a78bfa;color:#fff}
+.ux46-sc-table{border-collapse:collapse;width:100%;font-size:12px;color:#e9e4ff}
+.ux46-sc-table th,.ux46-sc-table td{border-bottom:1px solid rgba(196,181,253,.25);padding:5px 6px;text-align:left;vertical-align:top}
+.ux46-mirror{margin:10px 0 4px;width:100%;box-sizing:border-box}
+.ux46-seg{display:flex;gap:0;border:1px solid rgba(196,181,253,.6);border-radius:999px;overflow:hidden;max-width:100%}
+.ux46-segbtn{flex:1 1 0;min-width:0;padding:10px 6px;background:rgba(18,4,43,.6);color:#e9e4ff;font-size:14px;font-weight:700;border:0;cursor:pointer;white-space:nowrap}
+.ux46-segbtn.ux46-on{background:#7c3aed;color:#fff}
+.ux46-fine{font-size:11px;line-height:1.4;color:#c4b5fd;margin-top:6px}
+.ux46-dppanel{margin-top:8px;border:1px dashed rgba(196,181,253,.55);border-radius:10px;padding:10px;background:rgba(10,1,20,.35)}
+.ux46-dppanel.hidden{display:none}
+.ux46-dp-state{font-size:13px;line-height:1.45;color:#e9e4ff}
+.ux46-cmds{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ux46-cmds .btn{flex:1 1 100px;min-width:0}
+.ux46-metrics{font-size:11.5px;line-height:1.5;color:#c4b5fd;margin-top:8px;white-space:pre-line;word-break:break-word}
+#wt1-overlay.ux46-dp .wt1-framewrap,#wt1-overlay.ux46-dp .wt1-status{display:none!important}

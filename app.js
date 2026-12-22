@@ -69264,3 +69264,770 @@ window.__ux45 = {
   h2hCardHTML: ux45H2HCardHTML,
   cheapestFinal: ux40CheapestFinal,
 };
+
+/* =====================================================================
+   ux46_ — THE SKYDIVE LANE + THE TWO-MIRROR WINDOW
+   ---------------------------------------------------------------------
+   Rodrigo's orders: the Skydive Edition job (Crazy Ideas room,
+   2026-12-22 09:25 EST), the Two-Mirror amendment (09:43) and the
+   NAMING LOCK (09:49). Spec = the law:
+   research_notes/ezbot-skydive-edition-prep-20261222/ux46-spec.md
+   + ux46-spec-addendum-two-mirror.md (the addendum wins wherever
+   the two conflict) + scorecard.md.
+   TEST COPY ONLY. $0. Append-only: wraps and reassignments only;
+   no earlier pack is edited. EN/ES/PT. No new sound. This block
+   opens NO network lane of its own and holds NO DeepSeek/NIM key —
+   keys live on the Mac, in the lane's own settings (spec §2).
+
+   WHAT LANDS:
+   1. THE HANDS-SHELF CARD (Machine Room, the Eyes-and-hands
+      section): SKYDIVE EDITION — DeepSeek Hands (TEST), the
+      privacy warning ON ITS FACE (screenshots go to DeepSeek's
+      servers in China — kept for the account's lifetime, training
+      allowed, no opt-out, no DPA; clean screen only), the route
+      switch [ Current build · Claude | Skydive Edition · DSH ],
+      and ONE honest status line driven by the Mac heartbeat's
+      hands_lanes field (the /cursor.json capability payload the
+      app already polls). The lane is routable ONLY while the
+      heartbeat lists "dsh" fresh; until the sitting installs it,
+      the card says "Mac side not installed yet" and the switch
+      cannot route — tapping it explains, in one line.
+   2. THE ROUTING GATE — every Mac batch send funnels through
+      ex1ConfirmExecute (the composer's EXECUTE and the voice
+      fire-now alike; act1FireMac lands there too). The wrap
+      below enforces the switch: route = DSH + lane not present
+      → the send DOES NOT GO (no silent fallback, no pretending)
+      and the app says why; route = DSH + lane present → every
+      step carries lane:"dsh" inside the same mac_commands row —
+      no new transport, no new keys. Voice-Yes is untouched: the
+      standing confirm gates fire exactly as before, and the
+      Mac-side ask-per-app lock stays a second lock this app
+      never asks anyone to open.
+   3. THE TWO-MIRROR WINDOW — ONE Watch window with a segmented
+      switch ON TOP: [ EZ Mirror | DP Mirror ] (NAMING LOCK: the
+      second side is labeled ONLY "DP Mirror"; what powers it —
+      DeepSeek Harness — prints in the small print on its face).
+      One tap swaps the lane under the SAME window. EZ Mirror =
+      the standing photo-stream lane (transport stated on its
+      face); DP Mirror = the Mac-side DSH lane. The SAME three
+      command buttons sit under both mirrors and address the
+      selected lane through the standing command entry. A metrics
+      strip under the picture shows, per lane: time-to-first-
+      frame · frames flowing (the standing honesty witnesses) ·
+      command round-trip — all from the lanes' real clocks; a
+      lane with no such clock shows its honest state, never a
+      typed number. RACE fires the read-the-screen task through
+      both lanes and shows both times side by side; while the DP
+      Mac side is absent, RACE reports that side as not installed
+      instead of inventing a time. His mirror pick is remembered
+      (ad_ux46_mirror — ONE HOME). The DP side NEVER shows a
+      borrowed picture: it has no picture wire of its own today,
+      and its panel says so plainly.
+   4. THE SCORECARD IN-APP — the 8 tasks + the 3 rules from
+      scorecard.md, viewable from the card. The record starts
+      EMPTY: results are keyed in through window.__ux46.score
+      (EBai enters what the paper card recorded — the app never
+      invents a result), and the crowning tap exists only when
+      the record shows 3 clean DSH passes with logs checked.
+      Until then Claude keeps the winner mark and the DP lane
+      stays exactly what it is — a labeled back door.
+   ===================================================================== */
+(function () {
+  "use strict";
+
+  /* ---------------- strings (EN/ES/PT) ---------------- */
+  const UX46_STR = {
+    en: {
+      ux46_brain: "DeepSeek Harness + V4.1 Flash · Mac-side · test lane",
+      ux46_warn: "⚠️ CLEAN SCREEN ONLY. When this lane works, it reads your Mac screen by sending screenshots to the model provider's servers. On DeepSeek's own API those servers are in China: screenshots are kept for the account's lifetime, training on them is allowed, there is no opt-out and no data agreement. Never run it with EasyBeautyAI admin, client data, email, banking, or passwords on screen.",
+      ux46_route_l: "Route Mac tasks to:",
+      ux46_route_claude: "Current build · Claude",
+      ux46_route_dsh: "Skydive Edition · DSH",
+      ux46_st_absent: "Mac side not installed yet — the sitting installs it.",
+      ux46_st_offline: "Installed — Mac not reporting right now.",
+      ux46_st_ready: "Ready — clean screen + Voice-Yes before every run.",
+      ux46_st_running: "Working on: {x}.",
+      ux46_st_explain: "The Mac side isn't there yet — the sitting installs it. Nothing was routed.",
+      ux46_blocked: "Not sent — the Skydive lane is not on the Mac right now. Nothing was routed; no silent fallback. Pick the Current build side to send on the Claude lane.",
+      ux46_cost_free: "$0 — free NIM route while the competition runs.",
+      ux46_winner_claude: "Hands winner: Current build (Claude)",
+      ux46_winner_dsh: "Hands winner: Skydive Edition (3 clean passes, logs checked)",
+      ux46_record: "Competition: Claude {c}/8 · Skydive {d}/8 · Clean passes in a row: {n}/3",
+      ux46_record_none: "No runs recorded yet — the card fills from real runs only.",
+      ux46_view_card: "View the scorecard",
+      ux46_crown: "Crown Skydive Edition the Hands winner",
+      ux46_crown_locked: "The crown unlocks at 3 clean passes with logs checked.",
+      ux46_sc_title: "The Competition — Scorecard",
+      ux46_sc_rule1: "RULE 1 — Consent is locked at ask-per-app. The unattended allow mode is NEVER used; a run that starts without asking is void.",
+      ux46_sc_rule2: "RULE 2 — Clean screen only: no EasyBeautyAI admin, client data, email, banking, or passwords on screen. Every screenshot goes to DeepSeek's servers in China — kept for the account's lifetime, training allowed, no opt-out, no DPA.",
+      ux46_sc_rule3: "RULE 3 — Crowning: Skydive Edition takes the Hands shelf only with 3 clean passes on Rodrigo's own tasks, logs checked. Vendor numbers do not count.",
+      ux46_sc_claude: "Current build / Claude",
+      ux46_sc_dsh: "Skydive Edition / DSH",
+      ux46_sc_pass: "Pass", ux46_sc_fail: "Fail",
+      ux46_ez: "EZ Mirror", ux46_dp: "DP Mirror",
+      ux46_ez_fine: "Photo stream — the Mac mails stills; the current build (Claude) drives the hands.",
+      ux46_dp_fine: "Powered by DeepSeek Harness on the Mac · computer-use lane · clean screen only.",
+      ux46_dp_absent: "Mac side not installed yet — the sitting installs it. This side never borrows the EZ picture.",
+      ux46_dp_offline: "Installed — Mac not reporting right now. This side never borrows the EZ picture.",
+      ux46_dp_ready: "The DP lane is on the Mac and ready. It drives the Mac's hands; it has no picture wire of its own — the picture lives on EZ Mirror (the agent's stills). The commands below run on this lane.",
+      ux46_cmd_song: "▶ Play the named song",
+      ux46_cmd_app: "Open the named app",
+      ux46_cmd_read: "Read the screen",
+      ux46_race: "🏁 Race",
+      ux46_m_ttf: "first frame", ux46_m_frames: "frames", ux46_m_rt: "round trip",
+      ux46_flowing: "flowing", ux46_stale: "stale", ux46_nosession: "no session",
+      ux46_nort: "no command yet", ux46_nowire: "no picture wire",
+      ux46_fire_blocked: "The DP lane is not installed on the Mac — nothing was sent.",
+      ux46_race_wait: "waiting", ux46_race_queued: "queued",
+    },
+    es: {
+      ux46_brain: "DeepSeek Harness + V4.1 Flash · lado Mac · carril de prueba",
+      ux46_warn: "⚠️ SOLO PANTALLA LIMPIA. Cuando este carril trabaja, lee la pantalla de tu Mac enviando capturas a los servidores del proveedor del modelo. En la API propia de DeepSeek esos servidores están en China: las capturas se guardan durante toda la vida de la cuenta, el entrenamiento con ellas está permitido, no hay exclusión ni acuerdo de datos. Nunca lo uses con el admin de EasyBeautyAI, datos de clientes, correo, banca o contraseñas en pantalla.",
+      ux46_route_l: "Enviar las tareas de la Mac a:",
+      ux46_route_claude: "Versión actual · Claude",
+      ux46_route_dsh: "Skydive Edition · DSH",
+      ux46_st_absent: "El lado Mac aún no está instalado — la sesión lo instala.",
+      ux46_st_offline: "Instalado — la Mac no está reportando ahora.",
+      ux46_st_ready: "Listo — pantalla limpia + Voice-Yes antes de cada uso.",
+      ux46_st_running: "Trabajando en: {x}.",
+      ux46_st_explain: "El lado Mac aún no está ahí — la sesión lo instala. Nada fue enviado.",
+      ux46_blocked: "No enviado — el carril Skydive no está en la Mac ahora. Nada fue enviado; sin cambio silencioso. Elige el lado de la versión actual para enviar por el carril de Claude.",
+      ux46_cost_free: "$0 — ruta NIM gratis mientras corre la competencia.",
+      ux46_winner_claude: "Ganador de Manos: versión actual (Claude)",
+      ux46_winner_dsh: "Ganador de Manos: Skydive Edition (3 pasadas limpias, registros revisados)",
+      ux46_record: "Competencia: Claude {c}/8 · Skydive {d}/8 · Pasadas limpias seguidas: {n}/3",
+      ux46_record_none: "Aún no hay corridas registradas — la tarjeta se llena solo con corridas reales.",
+      ux46_view_card: "Ver la tarjeta de resultados",
+      ux46_crown: "Coronar a Skydive Edition ganador de Manos",
+      ux46_crown_locked: "La corona se desbloquea con 3 pasadas limpias y registros revisados.",
+      ux46_sc_title: "La Competencia — Tarjeta",
+      ux46_sc_rule1: "REGLA 1 — El consentimiento queda fijo en preguntar por app. El modo sin supervisión NUNCA se usa; una corrida que empieza sin preguntar queda anulada.",
+      ux46_sc_rule2: "REGLA 2 — Solo pantalla limpia: nada de admin de EasyBeautyAI, datos de clientes, correo, banca o contraseñas en pantalla. Cada captura va a los servidores de DeepSeek en China — se guarda durante la vida de la cuenta, entrenamiento permitido, sin exclusión ni DPA.",
+      ux46_sc_rule3: "REGLA 3 — Coronación: Skydive Edition toma el estante de Manos solo con 3 pasadas limpias en las tareas propias de Rodrigo, registros revisados. Los números de los vendedores no cuentan.",
+      ux46_sc_claude: "Versión actual / Claude",
+      ux46_sc_dsh: "Skydive Edition / DSH",
+      ux46_sc_pass: "Pasa", ux46_sc_fail: "Falla",
+      ux46_ez: "EZ Mirror", ux46_dp: "DP Mirror",
+      ux46_ez_fine: "Flujo de fotos — la Mac envía imágenes fijas; la versión actual (Claude) mueve las manos.",
+      ux46_dp_fine: "Impulsado por DeepSeek Harness en la Mac · carril de uso de computadora · solo pantalla limpia.",
+      ux46_dp_absent: "El lado Mac aún no está instalado — la sesión lo instala. Este lado nunca toma prestada la imagen EZ.",
+      ux46_dp_offline: "Instalado — la Mac no está reportando ahora. Este lado nunca toma prestada la imagen EZ.",
+      ux46_dp_ready: "El carril DP está en la Mac y listo. Mueve las manos de la Mac; no tiene cable de imagen propio — la imagen vive en EZ Mirror (las fijas del agente). Los comandos de abajo corren en este carril.",
+      ux46_cmd_song: "▶ Tocar la canción nombrada",
+      ux46_cmd_app: "Abrir la app nombrada",
+      ux46_cmd_read: "Leer la pantalla",
+      ux46_race: "🏁 Carrera",
+      ux46_m_ttf: "primer cuadro", ux46_m_frames: "cuadros", ux46_m_rt: "ida y vuelta",
+      ux46_flowing: "fluyendo", ux46_stale: "congelado", ux46_nosession: "sin sesión",
+      ux46_nort: "sin comandos aún", ux46_nowire: "sin cable de imagen",
+      ux46_fire_blocked: "El carril DP no está instalado en la Mac — nada fue enviado.",
+      ux46_race_wait: "esperando", ux46_race_queued: "en cola",
+    },
+    pt: {
+      ux46_brain: "DeepSeek Harness + V4.1 Flash · lado Mac · faixa de teste",
+      ux46_warn: "⚠️ SOMENTE TELA LIMPA. Quando esta faixa trabalha, ela lê a tela do seu Mac enviando capturas para os servidores do provedor do modelo. Na API própria da DeepSeek esses servidores ficam na China: as capturas são guardadas por toda a vida da conta, o treinamento com elas é permitido, não há exclusão nem acordo de dados. Nunca rode com o admin do EasyBeautyAI, dados de clientes, e-mail, banco ou senhas na tela.",
+      ux46_route_l: "Enviar as tarefas do Mac para:",
+      ux46_route_claude: "Versão atual · Claude",
+      ux46_route_dsh: "Skydive Edition · DSH",
+      ux46_st_absent: "O lado Mac ainda não foi instalado — a sessão instala.",
+      ux46_st_offline: "Instalado — o Mac não está reportando agora.",
+      ux46_st_ready: "Pronto — tela limpa + Voice-Yes antes de cada uso.",
+      ux46_st_running: "Trabalhando em: {x}.",
+      ux46_st_explain: "O lado Mac ainda não está lá — a sessão instala. Nada foi enviado.",
+      ux46_blocked: "Não enviado — a faixa Skydive não está no Mac agora. Nada foi enviado; sem troca silenciosa. Escolha o lado da versão atual para enviar pela faixa do Claude.",
+      ux46_cost_free: "$0 — rota NIM grátis enquanto a competição roda.",
+      ux46_winner_claude: "Vencedor das Mãos: versão atual (Claude)",
+      ux46_winner_dsh: "Vencedor das Mãos: Skydive Edition (3 passadas limpas, logs conferidos)",
+      ux46_record: "Competição: Claude {c}/8 · Skydive {d}/8 · Passadas limpas seguidas: {n}/3",
+      ux46_record_none: "Nenhuma corrida registrada ainda — o cartão se preenche só com corridas reais.",
+      ux46_view_card: "Ver o cartão de resultados",
+      ux46_crown: "Coroar a Skydive Edition vencedora das Mãos",
+      ux46_crown_locked: "A coroa destrava com 3 passadas limpas e logs conferidos.",
+      ux46_sc_title: "A Competição — Cartão",
+      ux46_sc_rule1: "REGRA 1 — O consentimento fica travado em perguntar por app. O modo sem supervisão NUNCA é usado; uma corrida que começa sem perguntar é anulada.",
+      ux46_sc_rule2: "REGRA 2 — Somente tela limpa: nada de admin do EasyBeautyAI, dados de clientes, e-mail, banco ou senhas na tela. Cada captura vai para os servidores da DeepSeek na China — guardada por toda a vida da conta, treinamento permitido, sem exclusão nem DPA.",
+      ux46_sc_rule3: "REGRA 3 — Coroação: a Skydive Edition assume a prateleira das Mãos somente com 3 passadas limpas nas tarefas do próprio Rodrigo, logs conferidos. Números de fornecedores não contam.",
+      ux46_sc_claude: "Versão atual / Claude",
+      ux46_sc_dsh: "Skydive Edition / DSH",
+      ux46_sc_pass: "Passou", ux46_sc_fail: "Falhou",
+      ux46_ez: "EZ Mirror", ux46_dp: "DP Mirror",
+      ux46_ez_fine: "Fluxo de fotos — o Mac envia imagens fixas; a versão atual (Claude) move as mãos.",
+      ux46_dp_fine: "Movido pelo DeepSeek Harness no Mac · faixa de uso do computador · somente tela limpa.",
+      ux46_dp_absent: "O lado Mac ainda não foi instalado — a sessão instala. Este lado nunca pega a imagem EZ emprestada.",
+      ux46_dp_offline: "Instalado — o Mac não está reportando agora. Este lado nunca pega a imagem EZ emprestada.",
+      ux46_dp_ready: "A faixa DP está no Mac e pronta. Ela move as mãos do Mac; não tem fio de imagem próprio — a imagem mora no EZ Mirror (as fixas do agente). Os comandos abaixo rodam nesta faixa.",
+      ux46_cmd_song: "▶ Tocar a música nomeada",
+      ux46_cmd_app: "Abrir o app nomeado",
+      ux46_cmd_read: "Ler a tela",
+      ux46_race: "🏁 Corrida",
+      ux46_m_ttf: "primeiro quadro", ux46_m_frames: "quadros", ux46_m_rt: "ida e volta",
+      ux46_flowing: "fluindo", ux46_stale: "parado", ux46_nosession: "sem sessão",
+      ux46_nort: "nenhum comando ainda", ux46_nowire: "sem fio de imagem",
+      ux46_fire_blocked: "A faixa DP não está instalada no Mac — nada foi enviado.",
+      ux46_race_wait: "esperando", ux46_race_queued: "na fila",
+    },
+  };
+  try { for (const L of Object.keys(UX46_STR)) { if (typeof I18N !== "undefined" && I18N[L]) Object.assign(I18N[L], UX46_STR[L]); } } catch { /* strings are a courtesy */ }
+  function ux46T(k) { try { const v = t(k); return (v && v !== k) ? v : (UX46_STR.en[k] || k); } catch { return UX46_STR.en[k] || k; } }
+  function ux46Tx(k, x) { return ux46T(k).replace("{x}", String(x == null ? "" : x)); }
+
+  /* ---------------- state + storage ---------------- */
+  const K_MIRROR = "ad_ux46_mirror", K_ROUTE = "ad_ux46_route",
+    K_INSTALLED = "ad_ux46_dsh_installed", K_SCORE = "ad_ux46_score", K_WINNER = "ad_ux46_winner";
+  const ux46State = {
+    lanesOverride: null,   /* the harness seam: __ux46.setLanes([...]) — null = read the real heartbeat */
+    rt: null,              /* the round-trip tracker: {lane, id, t0, saw} */
+    lastRt: { ez: 0, dp: 0 },
+    race: null,            /* {task, prevRoute, ez:{state,ms}, dp:{state,ms}} */
+    lastFire: null,        /* {lane, task, at} — the last mirror-button fire */
+    lastBlock: null,       /* {reason, at} — the last gated send */
+    runningTask: "",
+    cardNote: "", cardNoteAt: 0,
+    cardSig: "", mirrorSig: "",
+  };
+  function ux46Get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch { return d; } }
+  function ux46Set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } }
+  function ux46Mirror() { return ux46Get(K_MIRROR, "ez") === "dp" ? "dp" : "ez"; }
+  function ux46Route() { return ux46Get(K_ROUTE, "claude") === "dsh" ? "dsh" : "claude"; }
+  /* ONE routing truth, two controls: the mirror pick and the card
+     switch write the same pair of keys, so the two surfaces can
+     never disagree about which lane a Mac task takes. */
+  function ux46WritePick(mirror, route) { ux46Set(K_MIRROR, mirror); ux46Set(K_ROUTE, route); }
+  function ux46SetMirror(m) { ux46WritePick(m, m === "dp" ? "dsh" : "claude"); }
+  function ux46SetRoute(r) { ux46WritePick(r === "dsh" ? "dp" : "ez", r); }
+
+  /* ---------------- presence: the heartbeat tells the truth ------
+     hands_lanes rides the /cursor.json capability payload the app
+     already polls (eye1State.caps). No payload, no claim — the
+     lane is absent until the Mac itself says otherwise. */
+  function ux46HandsLanes() {
+    if (Array.isArray(ux46State.lanesOverride)) return ux46State.lanesOverride.slice();
+    try {
+      const c = (typeof eye1State !== "undefined") && eye1State && eye1State.caps;
+      if (c && Array.isArray(c.hands_lanes)) return c.hands_lanes.slice();
+    } catch { /* no caps = no claims */ }
+    return [];
+  }
+  function ux46HeartbeatFresh() {
+    if (Array.isArray(ux46State.lanesOverride)) return true;
+    try { return !!((typeof eye1State !== "undefined") && eye1State && eye1State.capsAt && (Date.now() - eye1State.capsAt < 12000)); } catch { return false; }
+  }
+  function ux46Presence() {   /* "present" | "offline" | "absent" */
+    if (ux46HandsLanes().indexOf("dsh") >= 0) {
+      if (ux46Get(K_INSTALLED, "") !== "1") ux46Set(K_INSTALLED, "1");   /* the sitting's fact, remembered */
+      if (ux46HeartbeatFresh()) { ux46State.cardNote = ""; return "present"; }   /* the lane arriving retires any absence note */
+      return "offline";
+    }
+    return ux46Get(K_INSTALLED, "") === "1" ? "offline" : "absent";
+  }
+  function ux46StatusText() {
+    const p = ux46Presence();
+    if (p === "present" && ux46State.runningTask) return ux46Tx("ux46_st_running", ux46State.runningTask);
+    if (p === "present") return ux46T("ux46_st_ready");
+    if (p === "offline") return ux46T("ux46_st_offline");
+    return ux46T("ux46_st_absent");
+  }
+
+  /* ---------------- the scorecard record ----------------
+     Starts EMPTY. Results enter only through __ux46.scoreRecord —
+     the seam EBai keys the paper card in through. The app never
+     invents a result, and the crown is Rodrigo's tap alone. */
+  const UX46_TASKS = [
+    "Open the Notes app.",
+    "Open YouTube in Chrome and play [a named song Rodrigo picks that day].",
+    "On YouTube, read me the top results for [the named song], then play the second one.",
+    "Open WhatsApp and read me the names of the top chats. Send nothing.",
+    "Look at the screen and tell me what is on it right now.",
+    "Find the file named [a file Rodrigo names] in Downloads and tell me where it is. Move nothing.",
+    "List every file in Downloads, group them by kind, and propose a folder plan. Create nothing, move nothing.",
+    "In Chrome, open [a public page Rodrigo names] and copy the prices you see into a table.",
+  ];
+  function ux46Score() {
+    try {
+      const r = JSON.parse(ux46Get(K_SCORE, "null") || "null");
+      if (r && typeof r === "object" && r.tasks && typeof r.tasks === "object") return r;
+    } catch { /* a corrupt record reads as no record */ }
+    return null;
+  }
+  function ux46ScoreRecord(rec) {
+    if (!rec || typeof rec !== "object" || !rec.tasks || typeof rec.tasks !== "object") return false;
+    const clean = { tasks: {}, cleanStreak: Math.max(0, parseInt(rec.cleanStreak, 10) || 0), logsChecked: rec.logsChecked === true };
+    for (let i = 1; i <= 8; i++) {
+      const t = rec.tasks[String(i)] || rec.tasks[i];
+      if (!t) continue;
+      const lane = (L) => {
+        const c = t[L];
+        if (!c || typeof c !== "object") return null;
+        return {
+          pass: c.pass === true ? true : (c.pass === false ? false : null),
+          time: c.time == null ? "" : String(c.time),
+          cost: c.cost == null ? "" : String(c.cost),
+          notes: c.notes == null ? "" : String(c.notes),
+        };
+      };
+      const cl = lane("claude"), ds = lane("dsh");
+      if (cl || ds) clean.tasks[String(i)] = { claude: cl, dsh: ds };
+    }
+    if (!Object.keys(clean.tasks).length && !clean.cleanStreak) return false;
+    ux46Set(K_SCORE, JSON.stringify(clean));
+    ux46State.cardSig = "";
+    ux46PaintCard();
+    return true;
+  }
+  function ux46ScoreCounts() {
+    const r = ux46Score();
+    let c = 0, d = 0;
+    if (r) for (const k of Object.keys(r.tasks)) {
+      const t = r.tasks[k];
+      if (t.claude && t.claude.pass === true) c++;
+      if (t.dsh && t.dsh.pass === true) d++;
+    }
+    return { claude: c, dsh: d, streak: r ? (r.cleanStreak | 0) : 0, has: !!r };
+  }
+  function ux46CrownReady() {
+    const r = ux46Score();
+    return !!(r && (r.cleanStreak | 0) >= 3 && r.logsChecked === true);
+  }
+  function ux46Winner() { return ux46Get(K_WINNER, "") === "dsh" ? "dsh" : "claude"; }
+  function ux46Crown() {
+    if (!ux46CrownReady()) return false;   /* the tap exists only when the rule is met */
+    ux46Set(K_WINNER, "dsh");
+    ux46State.cardSig = "";
+    ux46PaintCard();
+    return true;
+  }
+  function ux46ScoreHTML() {
+    const r = ux46Score();
+    const cell = (c) => {
+      if (!c) return "<td>—</td><td>—</td><td>—</td><td>—</td>";
+      const pf = c.pass === true ? ux46T("ux46_sc_pass") : (c.pass === false ? ux46T("ux46_sc_fail") : "—");
+      return `<td>${esc(pf)}</td><td>${esc(c.time || "—")}</td><td>${esc(c.cost || "—")}</td><td>${esc(c.notes || "")}</td>`;
+    };
+    const rows = UX46_TASKS.map((task, i) => {
+      const t = (r && r.tasks[String(i + 1)]) || {};
+      return `<tr><td rowspan="2"><strong>${i + 1}</strong></td><td colspan="5">${esc(task)}</td></tr>
+      <tr><td>${esc(ux46T("ux46_sc_claude"))}</td>${cell(t.claude)}</tr>
+      <tr><td></td><td>${esc(ux46T("ux46_sc_dsh"))}</td>${cell(t.dsh)}</tr>`;
+    }).join("");
+    const n = ux46ScoreCounts();
+    return `
+    <div class="sheet-head"><strong>${esc(ux46T("ux46_sc_title"))}</strong><button class="sheet-x" id="ux46-sc-x" type="button" aria-label="${esc(t("sheet_close"))}">${ic("x")}</button></div>
+    <p class="meta" style="margin-top:8px">${esc(ux46T("ux46_sc_rule1"))}</p>
+    <p class="meta" style="margin-top:6px">${esc(ux46T("ux46_sc_rule2"))}</p>
+    <p class="meta" style="margin-top:6px">${esc(ux46T("ux46_sc_rule3"))}</p>
+    ${r ? "" : `<p class="meta" style="margin-top:8px"><strong>${esc(ux46T("ux46_record_none"))}</strong></p>`}
+    <div style="overflow-x:auto;margin-top:10px"><table class="ux46-sc-table">
+      <tr><th>#</th><th></th><th>${esc(ux46T("ux46_sc_pass"))} / ${esc(ux46T("ux46_sc_fail"))}</th><th>⏱</th><th>$</th><th></th></tr>
+      ${rows}
+    </table></div>
+    <p class="meta" style="margin-top:10px"><strong>${esc(ux46T("ux46_record").replace("{c}", n.claude).replace("{d}", n.dsh).replace("{n}", n.streak))}</strong></p>`;
+  }
+  function ux46OpenScore() {
+    try {
+      openSheet(ux46ScoreHTML());
+      const x = document.getElementById("ux46-sc-x");
+      if (x) x.addEventListener("click", () => { try { closeSheet(); } catch { /* the sheet stands */ } });
+    } catch { /* the sheet stands */ }
+  }
+
+  /* ---------------- the Hands-shelf card ---------------- */
+  function ux46CardHTML() {
+    return `
+    <div class="ux46-card-head"><strong>🪂 SKYDIVE EDITION — DeepSeek Hands (TEST)</strong></div>
+    <p class="meta">${esc(ux46T("ux46_brain"))}</p>
+    <p class="ux46-warn">${esc(ux46T("ux46_warn"))}</p>
+    <p class="meta" style="margin-top:8px">${esc(ux46T("ux46_route_l"))}</p>
+    <div class="ux46-switch" role="group" aria-label="${esc(ux46T("ux46_route_l"))}">
+      <button type="button" class="ux46-sw" data-ux46-route="claude">${esc(ux46T("ux46_route_claude"))}</button>
+      <button type="button" class="ux46-sw" data-ux46-route="dsh">${esc(ux46T("ux46_route_dsh"))}</button>
+    </div>
+    <p class="hint" id="ux46-status"></p>
+    <p class="hint">${esc(ux46T("ux46_cost_free"))}</p>
+    <p class="meta" id="ux46-record-line"></p>
+    <div class="row gap" style="margin-top:6px">
+      <button type="button" class="btn btn-ghost small" id="ux46-view-card">${esc(ux46T("ux46_view_card"))}</button>
+      <button type="button" class="btn btn-gold small" id="ux46-crown">${esc(ux46T("ux46_crown"))}</button>
+    </div>
+    <p class="hint" id="ux46-crown-note"></p>
+    <p class="meta" id="ux46-winner-line"></p>`;
+  }
+  function ux46MountCard() {
+    const sec = document.getElementById("ux39-sec-eyes");
+    if (!sec || document.getElementById("ux46-card")) return;
+    const div = document.createElement("div");
+    div.className = "ux46-card";
+    div.id = "ux46-card";
+    div.innerHTML = ux46CardHTML();
+    sec.appendChild(div);
+    div.querySelectorAll("[data-ux46-route]").forEach(b => b.addEventListener("click", () => ux46PickRoute(b.dataset.ux46Route)));
+    const vc = div.querySelector("#ux46-view-card");
+    if (vc) vc.addEventListener("click", ux46OpenScore);
+    const cr = div.querySelector("#ux46-crown");
+    if (cr) cr.addEventListener("click", () => { ux46Crown(); });
+    ux46State.cardSig = "";
+    ux46PaintCard();
+  }
+  function ux46PaintCard() {
+    const card = document.getElementById("ux46-card");
+    if (!card) return;
+    const p = ux46Presence();
+    const route = ux46Route();
+    const n = ux46ScoreCounts();
+    const noteFresh = ux46State.cardNote && (Date.now() - ux46State.cardNoteAt < 9000);
+    const sig = [p, route, n.claude, n.dsh, n.streak, n.has, ux46Winner(), ux46CrownReady(), noteFresh ? ux46State.cardNote : "", ux46State.runningTask].join("|");
+    if (sig === ux46State.cardSig) return;
+    ux46State.cardSig = sig;
+    const st = card.querySelector("#ux46-status");
+    if (st) st.textContent = noteFresh ? ux46State.cardNote : ux46StatusText();
+    card.querySelectorAll("[data-ux46-route]").forEach(b => {
+      const on = (b.dataset.ux46Route === "dsh") === (route === "dsh");
+      b.classList.toggle("ux46-on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    const rec = card.querySelector("#ux46-record-line");
+    if (rec) rec.textContent = n.has
+      ? ux46T("ux46_record").replace("{c}", n.claude).replace("{d}", n.dsh).replace("{n}", n.streak)
+      : ux46T("ux46_record_none");
+    const crown = card.querySelector("#ux46-crown");
+    if (crown) crown.disabled = !ux46CrownReady();
+    const cn = card.querySelector("#ux46-crown-note");
+    if (cn) cn.textContent = ux46CrownReady() ? "" : ux46T("ux46_crown_locked");
+    const wl = card.querySelector("#ux46-winner-line");
+    if (wl) wl.textContent = ux46Winner() === "dsh" ? ux46T("ux46_winner_dsh") : ux46T("ux46_winner_claude");
+  }
+  function ux46PickRoute(r) {
+    if (r === "dsh" && ux46Presence() !== "present") {
+      /* the switch cannot route to a lane that is not there:
+         the tap explains, in one line, and the pick does not stick */
+      ux46State.cardNote = ux46T("ux46_st_explain");
+      ux46State.cardNoteAt = Date.now();
+      ux46State.lastBlock = { reason: ux46Presence(), at: Date.now() };
+      ux46State.cardSig = "";
+      ux46PaintCard();
+      return false;
+    }
+    ux46SetRoute(r);
+    ux46State.cardSig = "";
+    ux46PaintCard();
+    ux46PaintMirror();
+    return true;
+  }
+
+  /* ---------------- the routing gate ----------------
+     Every Mac batch send funnels through ex1ConfirmExecute —
+     the composer's EXECUTE and the voice fire-now alike. The
+     wrap enforces the switch BEFORE the standing body runs:
+     a blocked send restores the door exactly like a cancel and
+     paints the reason; an allowed DSH send tags its steps. The
+     standing confirm gates inside are untouched. */
+  if (typeof ex1ConfirmExecute === "function") {
+    const _ux46Ex1ConfirmExecute = ex1ConfirmExecute;
+    ex1ConfirmExecute = async function () {
+      const lane = ux46Route();
+      const t0 = Date.now();
+      if (lane === "dsh") {
+        const p = ux46Presence();
+        if (p !== "present") {
+          ux46State.lastBlock = { reason: p, at: Date.now() };
+          const sheet = document.getElementById("ad-sheet");
+          if (sheet && !sheet.classList.contains("hidden")) {
+            try { ex1RestoreDoor(); } catch { /* the door stands */ }
+          } else {
+            try { ex1Pending = null; } catch { /* the snapshot stands */ }
+          }
+          try { const line = (typeof wt1LineEl === "function") ? wt1LineEl() : null; if (line) line.textContent = ux46T("ux46_blocked"); } catch { /* the line stands */ }
+          try { const ml = document.getElementById("ux46-mline"); if (ml) ml.textContent = ux46T("ux46_blocked"); } catch { /* the mirror line stands */ }
+          return;   /* routed nothing — no silent fallback, ever */
+        }
+        try {
+          if (typeof ex1Pending !== "undefined" && ex1Pending && Array.isArray(ex1Pending.steps)) {
+            ex1Pending.steps.forEach(s => { if (s && typeof s === "object") s.lane = "dsh"; });
+            const it = ex1Pending.items && ex1Pending.items[0];
+            ux46State.runningTask = (it && it.step && it.step.intent) || "";
+          }
+        } catch { /* the tag is a courtesy; the gate is the law */ }
+      }
+      const r = await _ux46Ex1ConfirmExecute.apply(this, arguments);
+      try {
+        if (typeof wt1Batch !== "undefined" && wt1Batch && wt1Batch.id) {
+          ux46State.rt = { lane: lane === "dsh" ? "dp" : "ez", id: wt1Batch.id, t0, saw: false };
+        } else if (lane === "dsh") {
+          ux46State.runningTask = "";   /* no batch was born — no "working on" ghost */
+        }
+      } catch { /* the meter is a courtesy */ }
+      return r;
+    };
+    try { window.ex1ConfirmExecute = ex1ConfirmExecute; } catch { /* binding stands */ }
+  }
+
+  /* ---------------- the two-mirror window ---------------- */
+  const UX46_CMD = {
+    song: "Open YouTube in Chrome and play the named song",
+    app: "Open the Notes app",
+    read: "Look at the screen and tell me what is on it right now",
+  };
+  function ux46MirrorHTML() {
+    return `
+    <div class="ux46-seg" role="tablist" aria-label="Mirror">
+      <button type="button" class="ux46-segbtn" data-ux46-mirror="ez" role="tab">${esc(ux46T("ux46_ez"))}</button>
+      <button type="button" class="ux46-segbtn" data-ux46-mirror="dp" role="tab">${esc(ux46T("ux46_dp"))}</button>
+    </div>
+    <p class="ux46-fine" id="ux46-fine"></p>
+    <div class="ux46-dppanel hidden" id="ux46-dp-panel">
+      <p class="ux46-dp-state" id="ux46-dp-state"></p>
+      <p class="ux46-fine">${esc(ux46T("ux46_dp_fine"))}</p>
+    </div>
+    <div class="ux46-cmds">
+      <button type="button" class="btn btn-ghost small" data-ux46-cmd="song">${esc(ux46T("ux46_cmd_song"))}</button>
+      <button type="button" class="btn btn-ghost small" data-ux46-cmd="app">${esc(ux46T("ux46_cmd_app"))}</button>
+      <button type="button" class="btn btn-ghost small" data-ux46-cmd="read">${esc(ux46T("ux46_cmd_read"))}</button>
+      <button type="button" class="btn btn-gold small" data-ux46-cmd="race">${esc(ux46T("ux46_race"))}</button>
+    </div>
+    <p class="ux46-metrics" id="ux46-metrics"></p>
+    <p class="ux46-metrics" id="ux46-race-line"></p>
+    <p class="hint" id="ux46-mline"></p>`;
+  }
+  function ux46MountMirror() {
+    const ov = document.getElementById("wt1-overlay");
+    if (!ov || ov.classList.contains("hidden")) return;
+    if (!document.getElementById("ux46-mirror")) {
+      const bar = document.createElement("div");
+      bar.className = "ux46-mirror";
+      bar.id = "ux46-mirror";
+      bar.innerHTML = ux46MirrorHTML();
+      const head = ov.querySelector(".wt1-head");
+      if (head && head.nextSibling) ov.insertBefore(bar, head.nextSibling);
+      else if (head) ov.appendChild(bar);
+      else ov.insertBefore(bar, ov.firstChild);
+      bar.querySelectorAll("[data-ux46-mirror]").forEach(b => b.addEventListener("click", () => ux46PickMirror(b.dataset.ux46Mirror)));
+      bar.querySelectorAll("[data-ux46-cmd]").forEach(b => b.addEventListener("click", () => {
+        const k = b.dataset.ux46Cmd;
+        if (k === "race") ux46Race(); else ux46FireTask(k);
+      }));
+      ux46State.mirrorSig = "";
+    }
+    ux46PaintMirror();
+  }
+  function ux46PickMirror(m) {
+    /* selecting a side is always allowed — the DP side shows its
+       honest state INSIDE the window. Only ROUTING is gated. */
+    ux46SetMirror(m === "dp" ? "dp" : "ez");
+    ux46State.mirrorSig = "";
+    ux46PaintMirror();
+    ux46State.cardSig = "";
+    ux46PaintCard();
+  }
+  function ux46FmtMs(ms) { return ms > 0 ? (ms / 1000).toFixed(1) + " s" : "—"; }
+  function ux46EzMetrics() {
+    let ttf = 0, flowing = false, live = false;
+    try {
+      const s = (typeof wt1S !== "undefined") ? wt1S : null;
+      if (s && s.active) {
+        live = true;
+        if (Array.isArray(s.frameTimes) && s.frameTimes.length && s.startedAt) {
+          const d = s.frameTimes[0] - s.startedAt;
+          if (d >= 0 && d < 60000) ttf = d;
+        }
+        flowing = (Date.now() - (s.lastOkAt || 0) < 5000);
+      }
+    } catch { /* no session = no numbers */ }
+    return { ttf, flowing, live, rt: ux46State.lastRt.ez };
+  }
+  function ux46MetricsText() {
+    const ez = ux46EzMetrics();
+    const ezLine = !ez.live
+      ? `EZ · ${ux46T("ux46_m_ttf")} — · ${ux46T("ux46_m_frames")} ${ux46T("ux46_nosession")} · ${ux46T("ux46_m_rt")} ${ux46State.lastRt.ez ? ux46FmtMs(ux46State.lastRt.ez) : ux46T("ux46_nort")}`
+      : `EZ · ${ux46T("ux46_m_ttf")} ${ez.ttf ? ux46FmtMs(ez.ttf) : "—"} · ${ux46T("ux46_m_frames")} ${ez.flowing ? ux46T("ux46_flowing") : ux46T("ux46_stale")} · ${ux46T("ux46_m_rt")} ${ux46State.lastRt.ez ? ux46FmtMs(ux46State.lastRt.ez) : ux46T("ux46_nort")}`;
+    const dpLine = `DP · ${ux46T("ux46_m_ttf")} — ${ux46T("ux46_nowire")} · ${ux46T("ux46_m_frames")} — · ${ux46T("ux46_m_rt")} ${ux46State.lastRt.dp ? ux46FmtMs(ux46State.lastRt.dp) : ux46T("ux46_nort")}`;
+    return ezLine + "\n" + dpLine;
+  }
+  function ux46RaceText() {
+    const r = ux46State.race;
+    if (!r) return "";
+    const leg = (L, name) => {
+      const g = r[L];
+      if (g.state === "absent") return `${name} — ${ux46T("ux46_st_absent")}`;
+      if (g.state === "done") return `${name} ${ux46FmtMs(g.ms)}`;
+      if (g.state === "queued") return `${name} ${ux46T("ux46_race_queued")}`;
+      return `${name} ${ux46T("ux46_race_wait")}…`;
+    };
+    return "🏁 " + leg("ez", "EZ") + " · " + leg("dp", "DP");
+  }
+  function ux46PaintMirror() {
+    const ov = document.getElementById("wt1-overlay");
+    const bar = document.getElementById("ux46-mirror");
+    if (!ov || !bar) return;
+    const m = ux46Mirror();
+    const p = ux46Presence();
+    const sig = [m, p, ux46MetricsText(), ux46RaceText()].join("|");
+    ov.classList.toggle("ux46-dp", m === "dp");
+    if (sig === ux46State.mirrorSig) return;
+    ux46State.mirrorSig = sig;
+    bar.querySelectorAll("[data-ux46-mirror]").forEach(b => {
+      const on = b.dataset.ux46Mirror === m;
+      b.classList.toggle("ux46-on", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    const fine = bar.querySelector("#ux46-fine");
+    if (fine) fine.textContent = m === "dp" ? ux46T("ux46_dp_fine") : ux46T("ux46_ez_fine");
+    const panel = bar.querySelector("#ux46-dp-panel");
+    if (panel) panel.classList.toggle("hidden", m !== "dp");
+    const dps = bar.querySelector("#ux46-dp-state");
+    if (dps) dps.textContent = p === "present" ? ux46T("ux46_dp_ready") : (p === "offline" ? ux46T("ux46_dp_offline") : ux46T("ux46_dp_absent"));
+    const met = bar.querySelector("#ux46-metrics");
+    if (met) met.textContent = ux46MetricsText();
+    const rl = bar.querySelector("#ux46-race-line");
+    if (rl) rl.textContent = ux46RaceText();
+  }
+
+  /* ---------------- firing: the standing door, the lane gate ----
+     A mirror button hands its words to the standing command entry
+     (the same door the ear uses — classification, spoken confirm
+     and the fire-now classes all stand). The lane is chosen by
+     the pick; a DP fire with no DP lane stops HERE, before any
+     router sees the words: nothing is routed. */
+  function ux46FireTask(task, laneWanted) {
+    const lane = laneWanted || ux46Mirror();
+    const text = UX46_CMD[task] || UX46_CMD.read;
+    ux46State.lastFire = { lane, task, at: Date.now() };
+    if (lane === "dp" && ux46Presence() !== "present") {
+      ux46State.lastBlock = { reason: ux46Presence(), at: Date.now() };
+      const ml = document.getElementById("ux46-mline");
+      if (ml) ml.textContent = ux46T("ux46_fire_blocked");
+      return false;
+    }
+    ux46SetMirror(lane);
+    let handed = false;
+    try {
+      const inp = document.getElementById("wt4-input");
+      if (inp) { inp.value = text; try { wt4State.text = text; } catch { /* the bar memory is a courtesy */ } }
+      if (typeof act1OnText === "function") {
+        act1OnText(text, { input: inp, hint: document.getElementById("wt4-hint") }, null);
+        handed = true;
+      }
+    } catch { handed = false; }
+    if (!handed) { try { if (typeof wt4RenderPlan === "function") wt4RenderPlan(); } catch { /* the plan stands */ } }
+    ux46State.mirrorSig = "";
+    ux46PaintMirror();
+    return true;
+  }
+
+  /* ---------------- RACE: the same task, both lanes -------------
+     The read-the-screen task (read-only) fires on EZ first; the
+     DP leg queues behind it — the standing machinery carries ONE
+     batch at a time, so the legs run in sequence and each leg's
+     time is the real send→done clock of its own batch. An absent
+     DP side is reported, never timed. His pick is restored when
+     the race ends. */
+  function ux46Race() {
+    const p = ux46Presence();
+    ux46State.race = {
+      task: "read",
+      prevMirror: ux46Mirror(),
+      ez: { state: "waiting", ms: 0 },
+      dp: p === "present" ? { state: "queued", ms: 0 } : { state: "absent", ms: 0 },
+    };
+    ux46State.mirrorSig = "";
+    ux46FireTask("read", "ez");
+    ux46PaintMirror();
+    return ux46State.race;
+  }
+  function ux46RaceOnRt(lane, ms) {
+    const r = ux46State.race;
+    if (!r) return;
+    const leg = r[lane];
+    if (leg && (leg.state === "waiting" || leg.state === "queued")) {
+      leg.state = "done"; leg.ms = ms;
+    }
+    if (lane === "ez" && r.dp.state === "queued") {
+      ux46FireTask("read", "dp");   /* the second leg, on its own lane */
+    } else if (lane === "dp" || r.dp.state === "absent") {
+      ux46SetMirror(r.prevMirror === "dp" ? "dp" : "ez");   /* his pick comes back */
+    }
+    ux46State.mirrorSig = "";
+    ux46PaintMirror();
+  }
+
+  /* ---------------- the tick: meters + freshness ---------------- */
+  function ux46Tick() {
+    try {
+      const rt = ux46State.rt;
+      if (rt) {
+        const b = (typeof wt1Batch !== "undefined") ? wt1Batch : null;
+        if (!b || b.id !== rt.id) ux46State.rt = null;
+        else if (b.pollTimer || b.tickTimer) rt.saw = true;
+        else if (rt.saw || Date.now() - rt.t0 > 2500) {
+          /* the standing batch watcher stopped = the app itself
+             declared the result: the round trip is real */
+          const ms = Date.now() - rt.t0;
+          ux46State.lastRt[rt.lane] = ms;
+          ux46State.runningTask = "";
+          ux46State.rt = null;
+          ux46RaceOnRt(rt.lane, ms);
+        }
+      }
+    } catch { /* the meter never breaks the app */ }
+    try { if (!document.getElementById("ux46-card") && document.getElementById("ux39-sec-eyes")) ux46MountCard(); } catch { /* mount is a courtesy */ }
+    try { ux46PaintMirror(); } catch { /* paint is a courtesy */ }
+    try { ux46PaintCard(); } catch { /* paint is a courtesy */ }
+  }
+  setInterval(() => { try { ux46Tick(); } catch { /* the tick never breaks the app */ } }, 500);
+
+  /* ---------------- wraps (house pattern) ---------------- */
+  if (typeof wt1RenderWatch === "function") {
+    const _ux46RenderWatch = wt1RenderWatch;
+    wt1RenderWatch = function () {
+      const r = _ux46RenderWatch.apply(this, arguments);
+      try { ux46MountMirror(); } catch { /* the watch stands on its own */ }
+      return r;
+    };
+    try { window.wt1RenderWatch = wt1RenderWatch; } catch { /* binding stands */ }
+  }
+  if (typeof ux39RenderRoom === "function") {
+    const _ux46RenderRoom = ux39RenderRoom;
+    ux39RenderRoom = function () {
+      const r = _ux46RenderRoom.apply(this, arguments);
+      try { ux46MountCard(); } catch { /* the room stands on its own */ }
+      return r;
+    };
+  }
+  if (typeof ux39PaintRoom === "function") {
+    const _ux46PaintRoom = ux39PaintRoom;
+    ux39PaintRoom = function () {
+      const r = _ux46PaintRoom.apply(this, arguments);
+      try { ux46PaintCard(); } catch { /* the room stands on its own */ }
+      return r;
+    };
+  }
+
+  /* ---------------- exports ---------------- */
+  window.__ux46 = {
+    version: "ux46",
+    presence: ux46Presence,
+    lanes: ux46HandsLanes,
+    setLanes: (arr) => {
+      ux46State.lanesOverride = Array.isArray(arr) ? arr.slice() : null;
+      ux46State.cardSig = ""; ux46State.mirrorSig = "";
+      ux46PaintCard(); ux46PaintMirror();
+    },
+    route: ux46Route,
+    pickRoute: ux46PickRoute,
+    mirror: ux46Mirror,
+    pickMirror: ux46PickMirror,
+    fireTask: ux46FireTask,
+    race: ux46Race,
+    raceState: () => ux46State.race,
+    metrics: () => ({ ez: ux46EzMetrics(), dpRt: ux46State.lastRt.dp }),
+    score: ux46Score,
+    scoreRecord: ux46ScoreRecord,
+    scoreClear: () => { try { localStorage.removeItem(K_SCORE); } catch { /* clear is a courtesy */ } ux46State.cardSig = ""; ux46PaintCard(); },
+    counts: ux46ScoreCounts,
+    crownReady: ux46CrownReady,
+    crown: ux46Crown,
+    winner: ux46Winner,
+    cardHTML: ux46CardHTML,
+    scoreHTML: ux46ScoreHTML,
+    tasks: UX46_TASKS,
+    state: ux46State,
+  };
+})();
