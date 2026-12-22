@@ -68380,3 +68380,520 @@ window.__ux42 = {
     claim: ux43Claim,
   };
 })();
+
+
+/* ============================================================
+   ux44_ — THE FLOATING EYE (STEP 1: MINIMIZE + THE IN-APP FLOATER)
+   ---------------------------------------------------------------------
+   Rodrigo's order 2026-12-22 01:43–01:48 EST ("I want it to
+   minimize on top just like a video... whatever I'm going to use
+   in the app I want it to minimize the camera" + "Do it now").
+   Spec = the law:
+   research_notes/ezbot-floating-eye-deep-hunt-20261222/report.md
+   §1 (the enhanced design) + §3 step 1 (the build order).
+   TEST COPY ONLY. $0. Append-only: wraps and reassignments
+   only; no earlier pack is edited. EN/ES/PT. No new sound.
+   This block opens NO network lane of its own — it rides the
+   standing receivers and the standing stop path.
+
+   WHAT LANDS (step 1 only — the stacked pair, the video-lane
+   floater and system picture-in-picture are steps 2–4 and are
+   NOT built here):
+   1. THE MINIMIZE VERB — a "—" button on the Watch overlay
+      (the head in full mode, the minimal bar while live) that
+      HIDES the overlay WITHOUT stopping the session. The
+      standing close path keeps its meaning exactly: the head
+      ×, STOP and Cancel still stop. Minimize is a new, separate
+      path — it never calls the stop path.
+   2. THE FLOATER — one root-level element (z-index 95, above
+      the overlay's 90) showing the OTHER eye: a live copy of
+      the non-focused lane's own canvas (the lanes have painted
+      their own canvases since ux25; the floater only mirrors).
+      Visible across every face while a session is
+      minimized-alive. It carries the mini picture, a LIVE dot
+      under the standing honesty rule (the dot exists only
+      while that lane's frames advanced inside the 5 s flow
+      window; a stale veil with the standing paused wording
+      otherwise — never a fake LIVE), an eye label, and three
+      small buttons: ×, expand, size.
+   3. THE ROOM WANT — while the floater shows the room eye, the
+      room is WANTED (one added flag on the standing want-list):
+      the lane keeps asking, the agent's demand clock counts
+      the floated camera as watched, exactly as the hunt ruled.
+   4. GESTURES — tap the picture = swap the eyes (the standing
+      eye setter, wraps and all); drag = move, corner snap on
+      release (Rod's drag shape: pointer capture, 9 px tap/drag
+      discrimination); the size button toggles S (120 px) / M
+      (170 px) — the button is the simpler of the two doors the
+      brief allowed, and it is the one built; the expand button
+      reopens Watch on the focused eye, session untouched.
+      Corner + size + focused eye are remembered device-locally
+      (ad_ux44_float, Rod's persistence pattern).
+   5. × SEMANTICS — × on the CAMERA mini stops the camera only:
+      the floater's room want clears and the receiver stands
+      down, so the asks stop within one poll cycle and the
+      agent's own demand clock retires the camera inside ~15 s;
+      the screen session continues. × on the SCREEN mini is
+      STOP: the session IS the screen's want, so the standing
+      user-stop path runs and everything ends.
+   6. ROD COEXISTENCE — one corner, one tenant: the floater's
+      snap is arbitrated against Rod's LIVE rect (never a
+      hardcoded corner); if Rod sits where the floater wants to
+      land — or is dragged there later — the floater hops once
+      to the next corner whose rect does not overlap Rod. The
+      eye yields; Rod never moves for the eye.
+   7. DEATH WITH THE SESSION — stop, end, expiry or teardown in
+      any form hides the floater and clears the minimized
+      state. A mini never outlives its session wearing a
+      picture.
+   ============================================================ */
+(function () {
+  "use strict";
+
+  /* ---------------- strings (EN/ES/PT) ---------------- */
+  const UX44_STR = {
+    en: {
+      ux44_min: "Minimize — keep watching in a corner",
+      ux44_open: "Open Watch",
+      ux44_size: "Change size",
+      ux44_stop_cam: "Stop camera",
+      ux44_stop_all: "Stop",
+    },
+    es: {
+      ux44_min: "Minimizar — seguir mirando en una esquina",
+      ux44_open: "Abrir la vista",
+      ux44_size: "Cambiar tamaño",
+      ux44_stop_cam: "Detener la cámara",
+      ux44_stop_all: "Detener",
+    },
+    pt: {
+      ux44_min: "Minimizar — continuar vendo num canto",
+      ux44_open: "Abrir a vista",
+      ux44_size: "Mudar tamanho",
+      ux44_stop_cam: "Parar a câmera",
+      ux44_stop_all: "Parar",
+    },
+  };
+  try { for (const L of Object.keys(UX44_STR)) { if (typeof I18N !== "undefined" && I18N[L]) Object.assign(I18N[L], UX44_STR[L]); } } catch { /* strings are a courtesy */ }
+  function ux44T(k) { try { const v = t(k); return (v && v !== k) ? v : (UX44_STR.en[k] || k); } catch { return UX44_STR.en[k] || k; } }
+
+  /* ---------------- state + remembered seat ---------------- */
+  const UX44_KEY = "ad_ux44_float";
+  const UX44_CORNERS = ["br", "bl", "tr", "tl"];
+  const UX44_SIZES = { S: 120, M: 170 };
+  const ux44State = {
+    minimized: false,   /* the overlay was hidden by the minimize verb and the session lives */
+    closed: false,      /* the camera mini was closed with × — session continues, no floater */
+    corner: "br",
+    size: "S",
+    eye: null,          /* remembered focused eye */
+    flowAt: { screen: 0, room: 0 },
+    hash: { screen: -1, room: -1 },
+    drag: null,
+  };
+  function ux44LoadPrefs() {
+    try {
+      const p = JSON.parse(localStorage.getItem(UX44_KEY) || "null");
+      if (!p) return;
+      if (UX44_CORNERS.includes(p.corner)) ux44State.corner = p.corner;
+      if (p.size === "S" || p.size === "M") ux44State.size = p.size;
+      if (p.eye === "screen" || p.eye === "room") ux44State.eye = p.eye;
+    } catch { /* fresh seat */ }
+  }
+  function ux44SavePrefs() {
+    try { localStorage.setItem(UX44_KEY, JSON.stringify({ corner: ux44State.corner, size: ux44State.size, eye: ux44State.eye })); } catch { /* private mode */ }
+  }
+  ux44LoadPrefs();
+
+  /* ---------------- small truths ---------------- */
+  function ux44SessionActive() {
+    try { if (typeof eye1SessionActive === "function") return eye1SessionActive(); } catch { /* fall through */ }
+    try { return !!((typeof wt1S !== "undefined") && wt1S && wt1S.active); } catch { return false; }
+  }
+  function ux44OverlayHidden() {
+    const ov = document.getElementById("wt1-overlay");
+    return !ov || ov.classList.contains("hidden");
+  }
+  function ux44FocusedEye() {
+    try { return (typeof eye1State !== "undefined" && eye1State && eye1State.eye === "room") ? "room" : "screen"; } catch { return "screen"; }
+  }
+  function ux44FloatedEye() { return ux44FocusedEye() === "room" ? "screen" : "room"; }
+  function ux44ShouldShow() { return ux44State.minimized && !ux44State.closed && ux44SessionActive() && ux44OverlayHidden(); }
+  function ux44FloatWantsRoom() { return ux44ShouldShow() && ux44FloatedEye() === "room"; }
+
+  /* the room want-list gains the floater's one flag (hunt §1 #4):
+     a floated camera is a watched camera */
+  if (typeof eye1RoomWanted === "function") {
+    const _ux44RoomWanted = eye1RoomWanted;
+    eye1RoomWanted = function () {
+      try { if (ux44FloatWantsRoom()) return true; } catch { /* the base list stands */ }
+      return _ux44RoomWanted();
+    };
+    try { window.eye1RoomWanted = eye1RoomWanted; } catch { /* binding stands */ }
+  }
+
+  /* ---------------- Rod arbitration ----------------
+     One corner, one tenant — judged against Rod's live rect,
+     never a hardcoded corner. */
+  function ux44RodRect() {
+    const rod = document.getElementById("ux19-rod");
+    if (!rod) return null;
+    try {
+      const cs = getComputedStyle(rod);
+      if (cs.display === "none" || cs.visibility === "hidden" || Number(cs.opacity) === 0) return null;
+      const r = rod.getBoundingClientRect();
+      return r.width ? r : null;
+    } catch { return null; }
+  }
+  function ux44CornerXY(corner, w, h) {
+    const W = window.innerWidth, H = window.innerHeight;
+    const mx = 10, bot = 10, top = 54;
+    if (corner === "bl") return { x: mx, y: H - h - bot };
+    if (corner === "tr") return { x: W - w - mx, y: top };
+    if (corner === "tl") return { x: mx, y: top };
+    return { x: W - w - mx, y: H - h - bot };
+  }
+  function ux44CornerFree(corner, w, h) {
+    const rr = ux44RodRect();
+    if (!rr) return true;
+    const p = ux44CornerXY(corner, w, h);
+    const g = 6;
+    return !(p.x < rr.right + g && p.x + w > rr.left - g && p.y < rr.bottom + g && p.y + h > rr.top - g);
+  }
+  function ux44ResolveCorner(want) {
+    const w = UX44_SIZES[ux44State.size] || 120;
+    const h = Math.round(w * 9 / 16);
+    if (ux44CornerFree(want, w, h)) return want;
+    const i = UX44_CORNERS.indexOf(want);
+    for (let k = 1; k < UX44_CORNERS.length; k++) {
+      const c = UX44_CORNERS[(i + k) % UX44_CORNERS.length];
+      if (ux44CornerFree(c, w, h)) return c;
+    }
+    return want;
+  }
+
+  /* ---------------- the floater element ---------------- */
+  function ux44EnsureEl() {
+    let el = document.getElementById("ux44-float");
+    if (el) return el;
+    el = document.createElement("div");
+    el.id = "ux44-float";
+    el.className = "ux44-float hidden";
+    el.innerHTML =
+      '<canvas class="ux44-cv" width="320" height="180"></canvas>' +
+      '<div class="ux44-veil hidden"><span class="ux44-veil-t"></span></div>' +
+      '<span class="ux44-dot hidden"></span>' +
+      '<span class="ux44-eye"></span>' +
+      '<button type="button" class="ux44-fbtn ux44-fx" data-ux44-x aria-label="×">×</button>' +
+      '<button type="button" class="ux44-fbtn ux44-fexp" data-ux44-expand aria-label="⤢">⤢</button>' +
+      '<button type="button" class="ux44-fbtn ux44-fsize" data-ux44-size aria-label="⇔">⇔</button>';
+    document.body.appendChild(el);
+    const btn = (sel, fn) => {
+      const b = el.querySelector(sel);
+      if (!b) return;
+      b.addEventListener("pointerdown", (e) => { e.stopPropagation(); });
+      b.addEventListener("click", (e) => { e.stopPropagation(); fn(); });
+    };
+    btn("[data-ux44-x]", ux44CloseMini);
+    btn("[data-ux44-expand]", ux44Restore);
+    btn("[data-ux44-size]", () => {
+      ux44State.size = ux44State.size === "S" ? "M" : "S";
+      ux44SavePrefs();
+      ux44Place();
+      ux44Paint();
+    });
+    el.addEventListener("contextmenu", (e) => e.preventDefault());
+    el.addEventListener("pointerdown", (e) => {
+      if (e.target && e.target.closest && e.target.closest("button")) return;
+      const r = el.getBoundingClientRect();
+      ux44State.drag = { sx: e.clientX, sy: e.clientY, ox: r.left, oy: r.top, moved: false };
+      try { el.setPointerCapture(e.pointerId); } catch { /* mouse fine without */ }
+    });
+    el.addEventListener("pointermove", (e) => {
+      const d = ux44State.drag;
+      if (!d) return;
+      const dx = e.clientX - d.sx, dy = e.clientY - d.sy;
+      if (!d.moved && Math.hypot(dx, dy) < 9) return;
+      d.moved = true;
+      el.style.left = (d.ox + dx) + "px";
+      el.style.top = (d.oy + dy) + "px";
+    });
+    el.addEventListener("pointerup", () => {
+      const d = ux44State.drag;
+      if (!d) return;
+      ux44State.drag = null;
+      if (!d.moved) { ux44Swap(); return; }
+      const r = el.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const want = (cy < window.innerHeight / 2 ? "t" : "b") + (cx < window.innerWidth / 2 ? "l" : "r");
+      ux44State.corner = ux44ResolveCorner(want);
+      ux44SavePrefs();
+      ux44Place();
+    });
+    el.addEventListener("pointercancel", () => { ux44State.drag = null; ux44Place(); });
+    return el;
+  }
+  function ux44Place() {
+    const el = document.getElementById("ux44-float");
+    if (!el || ux44State.drag) return;
+    const w = UX44_SIZES[ux44State.size] || 120;
+    el.style.width = w + "px";
+    const h = Math.round(w * 9 / 16);
+    const c = ux44ResolveCorner(ux44State.corner);
+    if (c !== ux44State.corner) { ux44State.corner = c; ux44SavePrefs(); }
+    const p = ux44CornerXY(c, w, h);
+    el.style.left = p.x + "px";
+    el.style.top = p.y + "px";
+  }
+
+  /* ---------------- painting + the honesty clocks ---------------- */
+  const ux44Thumb = document.createElement("canvas");
+  ux44Thumb.width = 16; ux44Thumb.height = 9;
+  function ux44SourceCanvas(eye) {
+    try {
+      if (eye === "room") return (typeof eye1RoomCanvas === "function") ? eye1RoomCanvas() : null;
+      if (typeof wt1ScreenTarget === "function") return wt1ScreenTarget();
+      return document.getElementById("wt1-canvas");
+    } catch { return null; }
+  }
+  function ux44Paint() {
+    const el = document.getElementById("ux44-float");
+    if (!el || el.classList.contains("hidden")) return;
+    const eye = ux44FloatedEye();
+    const src = ux44SourceCanvas(eye);
+    const cv = el.querySelector(".ux44-cv");
+    if (src && src.width && cv) {
+      const ctx = cv.getContext("2d");
+      if (ctx) { try { ctx.drawImage(src, 0, 0, cv.width, cv.height); } catch { /* a torn frame is skipped */ } }
+      try {
+        const tc = ux44Thumb.getContext("2d");
+        if (tc) {
+          tc.drawImage(src, 0, 0, 16, 9);
+          const d = tc.getImageData(0, 0, 16, 9).data;
+          let hsh = 0;
+          for (let i = 0; i < d.length; i += 16) hsh = (hsh * 31 + d[i]) | 0;
+          if (ux44State.hash[eye] !== hsh) { ux44State.hash[eye] = hsh; ux44State.flowAt[eye] = Date.now(); }
+        }
+      } catch { /* unreadable pixels: the lane clocks below still speak */ }
+    }
+    /* the LIVE dot's witnesses — the room eye answers with the
+       standing 5 s flow test; the screen eye with the session's
+       frame clock; either eye is also witnessed by its own
+       picture actually changing inside the same 5 s window */
+    let flowing = false;
+    if (eye === "room") {
+      try { flowing = (typeof eye1FramesFlowing === "function") ? eye1FramesFlowing() : false; } catch { /* clock stands */ }
+    } else {
+      try { flowing = !!((typeof wt1S !== "undefined") && wt1S && wt1S.active && (Date.now() - (wt1S.lastOkAt || 0) < 5000)); } catch { /* clock stands */ }
+    }
+    if (!flowing && (Date.now() - (ux44State.flowAt[eye] || 0) < 5000)) flowing = true;
+    const dot = el.querySelector(".ux44-dot");
+    if (dot) dot.classList.toggle("hidden", !flowing);
+    const veil = el.querySelector(".ux44-veil");
+    if (veil) {
+      veil.classList.toggle("hidden", flowing);
+      if (!flowing) {
+        const vt = veil.querySelector(".ux44-veil-t");
+        const want = ux44T("wt1_stale");
+        if (vt && vt.textContent !== want) vt.textContent = want;
+      }
+    }
+    const tag = el.querySelector(".ux44-eye");
+    if (tag) {
+      const want = (eye === "room") ? ux44T("eye1_room") : ux44T("eye1_screen");
+      if (tag.textContent !== want) tag.textContent = want;
+    }
+    const xb = el.querySelector("[data-ux44-x]");
+    if (xb) xb.setAttribute("aria-label", eye === "room" ? ux44T("ux44_stop_cam") : ux44T("ux44_stop_all"));
+    const eb = el.querySelector("[data-ux44-expand]");
+    if (eb) eb.setAttribute("aria-label", ux44T("ux44_open"));
+    const sb = el.querySelector("[data-ux44-size]");
+    if (sb) sb.setAttribute("aria-label", ux44T("ux44_size"));
+  }
+
+  /* ---------------- sync: the floater lives and dies with the session ---------------- */
+  function ux44Sync() {
+    if (!ux44SessionActive() && ux44State.minimized) ux44State.minimized = false;
+    if (!ux44ShouldShow()) {
+      const el = document.getElementById("ux44-float");
+      if (el && !el.classList.contains("hidden")) el.classList.add("hidden");
+      return;
+    }
+    const el = ux44EnsureEl();
+    if (el.classList.contains("hidden")) { el.classList.remove("hidden"); ux44Place(); }
+    if (ux44FloatedEye() === "room") {
+      try { if (typeof eye1EnsureRoomLane === "function") eye1EnsureRoomLane(); } catch { /* the lane stands */ }
+    }
+    ux44Place();
+    ux44Paint();
+  }
+  setInterval(() => { try { ux44Sync(); } catch { /* the tick never breaks the app */ } }, 250);
+  window.addEventListener("resize", () => { try { ux44Place(); } catch { /* place is a courtesy */ } });
+  try {
+    if (window.visualViewport && window.visualViewport.addEventListener) {
+      window.visualViewport.addEventListener("resize", () => { try { ux44Place(); } catch { /* place is a courtesy */ } });
+    }
+  } catch { /* the window resize above still stands */ }
+
+  /* ---------------- the verbs ---------------- */
+  function ux44Minimize() {
+    const ov = document.getElementById("wt1-overlay");
+    if (!ov) return;
+    ux44State.closed = false;
+    if (ux44SessionActive()) {
+      ux44State.minimized = true;
+      ux44State.eye = ux44FocusedEye();
+      ux44SavePrefs();
+    }
+    ov.classList.add("hidden");
+    const sheet = document.getElementById("ad-sheet");
+    if (!sheet || sheet.classList.contains("hidden")) document.body.style.overflow = "";
+    ux44Sync();
+  }
+  function ux44Restore() {
+    ux44State.minimized = false;
+    ux44State.closed = false;
+    try { wt1OpenWatch(); } catch { /* the open path stands */ }
+    ux44Sync();
+  }
+  function ux44Swap() {
+    if (!ux44SessionActive()) return;
+    const target = ux44FloatedEye();
+    const ov = document.getElementById("wt1-overlay");
+    const wasHidden = !!(ov && ov.classList.contains("hidden"));
+    /* the standing eye setter only works while the overlay is
+       up (its own liveness test); lifting the hidden class for
+       the length of one synchronous call lets the WHOLE standing
+       chain — every wrap included — run exactly as a seg-button
+       tap runs it. No paint can happen inside one task, so the
+       overlay never flashes. */
+    if (wasHidden && ov) ov.classList.remove("hidden");
+    try { eye1SetEye(target); } catch { /* the flip stands on the state below */ }
+    if (wasHidden && ov) ov.classList.add("hidden");
+    ux44State.eye = target;
+    ux44SavePrefs();
+    ux44Sync();
+  }
+  function ux44CloseMini() {
+    if (ux44FloatedEye() === "screen") {
+      /* the session IS the screen's want — × here is STOP */
+      ux44State.minimized = false;
+      try { wt1StopWatch(true); } catch { /* the stop stands */ }
+      ux44Sync();
+      return;
+    }
+    /* × on the camera mini: the camera only. The floater's want
+       clears and the receiver stands down — the asks stop inside
+       one poll cycle and the agent's own demand clock retires
+       the camera; the screen session continues untouched. */
+    ux44State.closed = true;
+    try { if (typeof eye1RxStop === "function") eye1RxStop(); } catch { /* the stand-down stands */ }
+    ux44Sync();
+  }
+
+  /* the minimize button rides every Watch render — the head in
+     full mode, the minimal bar while live (the head is hidden
+     there); both are rebuilt per render, so both are re-seated
+     per render, the house pattern */
+  function ux44MountMin() {
+    const ov = document.getElementById("wt1-overlay");
+    if (!ov || ov.classList.contains("hidden")) return;
+    const mk = (cls) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = cls;
+      b.setAttribute("data-ux44-min", "");
+      b.textContent = "—";
+      b.setAttribute("aria-label", ux44T("ux44_min"));
+      b.title = ux44T("ux44_min");
+      b.addEventListener("click", (e) => { e.stopPropagation(); ux44Minimize(); });
+      return b;
+    };
+    const head = ov.querySelector(".wt1-head");
+    if (head && !head.querySelector("[data-ux44-min]")) {
+      const b = mk("sheet-x ux44-minbtn");
+      const x = head.querySelector("[data-wt1-close]");
+      if (x) head.insertBefore(b, x); else head.appendChild(b);
+    }
+    const bar = document.getElementById("ux25-wmin");
+    if (bar && !bar.querySelector("[data-ux44-min]")) {
+      const b = mk("ux25-wmore ux44-minbtn");
+      const stop = bar.querySelector("#ux25-wstop");
+      if (stop) bar.insertBefore(b, stop); else bar.appendChild(b);
+    }
+  }
+  function ux44ApplyEyeMemory() {
+    if (!ux44State.eye || !ux44SessionActive()) return;
+    if (ux44FocusedEye() === ux44State.eye) return;
+    try { eye1SetEye(ux44State.eye); } catch { /* the remembered eye is a courtesy */ }
+  }
+
+  /* ---------------- wraps (house pattern) ---------------- */
+  if (typeof wt1RenderWatch === "function") {
+    const _ux44RenderWatch = wt1RenderWatch;
+    wt1RenderWatch = function () {
+      const r = _ux44RenderWatch.apply(this, arguments);
+      try { ux44MountMin(); } catch { /* the watch stands on its own */ }
+      try { ux44Sync(); } catch { /* the watch stands on its own */ }
+      return r;
+    };
+    try { window.wt1RenderWatch = wt1RenderWatch; } catch { /* binding stands */ }
+  }
+  if (typeof wt1OpenWatch === "function") {
+    const _ux44OpenWatch = wt1OpenWatch;
+    wt1OpenWatch = function () {
+      const r = _ux44OpenWatch.apply(this, arguments);
+      try {
+        ux44State.minimized = false;
+        ux44State.closed = false;
+        ux44ApplyEyeMemory();
+        ux44Sync();
+      } catch { /* the open stands */ }
+      return r;
+    };
+    try { window.wt1OpenWatch = wt1OpenWatch; } catch { /* binding stands */ }
+  }
+  if (typeof wt1StopWatch === "function") {
+    const _ux44StopWatch = wt1StopWatch;
+    wt1StopWatch = function () {
+      const r = _ux44StopWatch.apply(this, arguments);
+      try { ux44State.minimized = false; ux44State.closed = false; ux44Sync(); } catch { /* the stop stands */ }
+      return r;
+    };
+    try { window.wt1StopWatch = wt1StopWatch; } catch { /* binding stands */ }
+  }
+  if (typeof wt1EndWatch === "function") {
+    const _ux44EndWatch = wt1EndWatch;
+    wt1EndWatch = function () {
+      const r = _ux44EndWatch.apply(this, arguments);
+      try { ux44State.minimized = false; ux44Sync(); } catch { /* the end stands */ }
+      return r;
+    };
+    try { window.wt1EndWatch = wt1EndWatch; } catch { /* binding stands */ }
+  }
+  if (typeof wt1CloseWatch === "function") {
+    const _ux44CloseWatch = wt1CloseWatch;
+    wt1CloseWatch = function () {
+      const r = _ux44CloseWatch.apply(this, arguments);
+      try { if (!ux44SessionActive()) ux44State.minimized = false; ux44Sync(); } catch { /* the close stands */ }
+      return r;
+    };
+    try { window.wt1CloseWatch = wt1CloseWatch; } catch { /* binding stands */ }
+  }
+
+  window.__ux44 = {
+    version: "ux44",
+    state: ux44State,
+    minimize: ux44Minimize,
+    restore: ux44Restore,
+    swap: ux44Swap,
+    closeMini: ux44CloseMini,
+    sync: ux44Sync,
+    place: ux44Place,
+    floatedEye: ux44FloatedEye,
+    focusedEye: ux44FocusedEye,
+    wantsRoom: ux44FloatWantsRoom,
+    rodRect: ux44RodRect,
+    resolveCorner: ux44ResolveCorner,
+  };
+})();
