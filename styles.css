@@ -3871,3 +3871,14 @@ body.ux29-on-home.ux29-m-home .ux29-stage.ux37-mini .ux29-stage-play,
 body.ux29-on-home.ux29-m-home .ux29-stage.ux37-mini .ux29-stage-btns{display:none}
 body.ux29-on-home.ux29-m-home .ux29-stage.ux37-mini .ux29-stage-face{width:64px;height:64px;left:-10px;bottom:2px}
 body.ux29-on-home.ux29-m-home .ux29-stage.ux37-mini .ux29-stage-row{padding:8px 12px 8px 62px}
+
+/* ux38_ — TEACH ROD: the dual-channel box + notebook rows */
+#ux38-box{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:200;background:var(--card,#1d1430);border:1px solid var(--gold,#8b5cf6);border-radius:16px;padding:14px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+#ux38-box .ux38-box-title{font-size:16px;line-height:1.35;margin-bottom:12px}
+#ux38-box .ux38-box-btns{display:flex;gap:10px}
+#ux38-box .ux38-box-btn{flex:1;min-height:48px;border-radius:12px;border:1px solid var(--gold,#8b5cf6);background:transparent;color:inherit;font-size:16px}
+#ux38-box .ux38-box-btn.primary{background:var(--gold,#8b5cf6);color:#fff}
+.ux38-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid rgba(139,92,246,.18)}
+.ux38-row-main{min-width:0;flex:1}
+.ux38-row-btns{display:flex;gap:6px;flex:0 0 auto}
+#ux38-card input{width:100%;margin:6px 0}

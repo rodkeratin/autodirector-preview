@@ -63545,3 +63545,876 @@ function ux37Fit() {
   };
 }
 window.__ux37 = { version: "ux37", state: ux37Get, set: ux37Set, reset: ux37Reset, apply: ux37Apply, mount: ux37Mount, fit: ux37Fit };
+
+/* =====================================================================
+   ux38_ — TEACH ROD (Rod's Notebook)
+   ---------------------------------------------------------------------
+   Rodrigo's order (Crazy Ideas tunnel, 2026-12-21 11:47 EST; Build 2
+   of his "put all together" stack): Rod learns HIS phrases. He says
+   or types a trigger + what it should do, in his own words, and from
+   then on the phrase obeys him — stored in his Library (KEEP →
+   "Rod's Notebook"), listed in plain words, renameable, deletable.
+
+   THE GROUNDING LAW: a taught DO is captured ONLY as (a) an action
+   the standing command stack already knows — re-fed to the captured
+   cmdRoute at fire time, so every standing law inside it still
+   applies — (b) a fixed REPLY line Rod says back, (c) a roll call,
+   (d) one of the five ux29 jobs, (e) a named plan recipe chip, or
+   (f) a CHAIN of up to 3 of those. If the parser cannot ground the
+   DO, Rod says so plainly and offers the closest known action — a
+   taught command NEVER invents an action. Confirm-class phrases
+   (delete / add / remove / pay / send / publish words) ground as delegations
+   to the standing stack and are marked confirm-class on the entry:
+   they can never fire without the VOICE-YES + DUAL-CHANNEL law
+   below. Never-class words (terminal, sudo, passwords, bank wires)
+   are refused at teach time, in every language.
+
+   THE LAWS AT FIRE TIME: the notebook is consulted FIRST on both
+   command surfaces (the cmdRoute wrap and the Chat B send wrap —
+   voice takes and typed text alike). OPEN-class entries fire
+   instantly with an after-report (ux6 law). CONFIRM-class entries
+   stop: Rod names the action, asks, and shows the approval box —
+   a spoken YES or a tap on the box executes; NO or 15 s of silence
+   = nothing happens, and Rod never clicks the box himself.
+   CONFLICTS: if a trigger also matches a built-in (probed with the
+   standing classifiers at teach time), the first use asks ONCE —
+   "use yours or the built-in?" — and the pick is stored on the
+   entry forever; built-in wins ties until he picks.
+
+   TEACH BY VOICE (Chat B): "Rod, learn this: when I say X, do Y"
+   (EN/ES/PT forms) starts the flow conversationally — Rod reads the
+   trigger + action back and asks "Save it?"; saving is an ADD, so
+   it takes the same dual channel (voice YES or the box tap). The
+   KEEP card form is typed: its Teach tap is the act, saving at once.
+   Deleting an entry by voice ("Rod, forget X") is a REMOVE — same
+   voice-yes law. Typed deletion in the list is two-tap.
+
+   Storage: localStorage ad_ux38_notebook, cap 100 entries:
+   {id, trigger, norm, spec, cls, conflict, pick, created, uses}.
+   ===================================================================== */
+(function () {
+  "use strict";
+
+  /* ---------------- strings (EN/ES/PT) ---------------- */
+  const UX38_STR = {
+    en: {
+      ux38_title: "Teach Rod — Rod's Notebook",
+      ux38_sub: "Teach Rod your own phrases. Say or write: when I say this, do that. Rod only learns actions he already knows — he never invents one.",
+      ux38_trigger_ph: "When I say… (your phrase)",
+      ux38_do_ph: "Rod does… (e.g. open settings)",
+      ux38_teach_btn: "Teach Rod",
+      ux38_save_btn: "Save changes",
+      ux38_empty: "Nothing taught yet — teach Rod your first phrase above.",
+      ux38_learned: "Learned it. When you say \u201C{t}\u201D, I will: {d}.",
+      ux38_full: "My notebook is full (100 phrases) — delete one first.",
+      ux38_noground: "I can't do that one yet — I never invent actions. Closest I have: {x}.",
+      ux38_never: "That one is on the never list — not even you can teach me that.",
+      ux38_toomany: "That's more than 3 steps — teach me up to 3 at a time.",
+      ux38_ask_save: "Learn this? When you say \u201C{t}\u201D, I do: {d}.",
+      ux38_save_it: "Save it",
+      ux38_cancel: "Cancel",
+      ux38_saved_line: "Saved. Say \u201C{t}\u201D any time.",
+      ux38_not_saved: "Not saved — nothing changed.",
+      ux38_done: "Done — {d}.",
+      ux38_ask_confirm: "You taught me this one: {d}. Do you want me to do it?",
+      ux38_yes: "Yes, do it",
+      ux38_no: "No",
+      ux38_cancelled: "Cancelled — nothing happened.",
+      ux38_ask_conflict: "\u201C{t}\u201D is also a built-in command. Use yours or the built-in?",
+      ux38_mine: "Use mine",
+      ux38_builtin: "Use the built-in",
+      ux38_ask_forget: "Delete your command \u201C{t}\u201D?",
+      ux38_forgotten: "Forgotten — \u201C{t}\u201D is out of my notebook.",
+      ux38_rename: "Rename",
+      ux38_delete: "Delete",
+      ux38_del2: "Tap again to delete",
+      ux38_pick_mine: "yours wins",
+      ux38_pick_builtin: "built-in wins",
+      ux38_teach_how: "Say it like this: \u201CRod, learn this: when I say (your phrase), (what I do)\u201D.",
+      ux38_open_nb: "Opening your notebook.",
+      ux38_fired_reply: "Said it.",
+    },
+    es: {
+      ux38_title: "Enséñale a Rod — la libreta de Rod",
+      ux38_sub: "Enséñale a Rod tus propias frases. Di o escribe: cuando diga esto, haz eso. Rod solo aprende acciones que ya conoce — nunca inventa una.",
+      ux38_trigger_ph: "Cuando diga… (tu frase)",
+      ux38_do_ph: "Rod hace… (ej. abre los ajustes)",
+      ux38_teach_btn: "Enseñar a Rod",
+      ux38_save_btn: "Guardar cambios",
+      ux38_empty: "Nada enseñado aún — enséñale a Rod tu primera frase arriba.",
+      ux38_learned: "Aprendido. Cuando digas \u201C{t}\u201D, yo haré: {d}.",
+      ux38_full: "Mi libreta está llena (100 frases) — borra una primero.",
+      ux38_noground: "Eso aún no puedo hacerlo — nunca invento acciones. Lo más cercano que tengo: {x}.",
+      ux38_never: "Eso está en la lista de nunca — ni siquiera tú puedes enseñármelo.",
+      ux38_toomany: "Eso es más de 3 pasos — enséñame hasta 3 a la vez.",
+      ux38_ask_save: "¿Lo aprendo? Cuando digas \u201C{t}\u201D, yo hago: {d}.",
+      ux38_save_it: "Guardarlo",
+      ux38_cancel: "Cancelar",
+      ux38_saved_line: "Guardado. Di \u201C{t}\u201D cuando quieras.",
+      ux38_not_saved: "No guardado — nada cambió.",
+      ux38_done: "Hecho — {d}.",
+      ux38_ask_confirm: "Este me lo enseñaste tú: {d}. ¿Quieres que lo haga?",
+      ux38_yes: "Sí, hazlo",
+      ux38_no: "No",
+      ux38_cancelled: "Cancelado — no pasó nada.",
+      ux38_ask_conflict: "\u201C{t}\u201D también es un comando del sistema. ¿Uso el tuyo o el del sistema?",
+      ux38_mine: "Usa el mío",
+      ux38_builtin: "Usa el del sistema",
+      ux38_ask_forget: "¿Borrar tu comando \u201C{t}\u201D?",
+      ux38_forgotten: "Olvidado — \u201C{t}\u201D salió de mi libreta.",
+      ux38_rename: "Renombrar",
+      ux38_delete: "Borrar",
+      ux38_del2: "Toca otra vez para borrar",
+      ux38_pick_mine: "gana el tuyo",
+      ux38_pick_builtin: "gana el del sistema",
+      ux38_teach_how: "Dilo así: \u201CRod, aprende esto: cuando diga (tu frase), (lo que hago)\u201D.",
+      ux38_open_nb: "Abriendo tu libreta.",
+      ux38_fired_reply: "Dicho.",
+    },
+    pt: {
+      ux38_title: "Ensine o Rod — o caderno do Rod",
+      ux38_sub: "Ensine ao Rod suas próprias frases. Fale ou escreva: quando eu disser isso, faça aquilo. O Rod só aprende ações que já conhece — nunca inventa uma.",
+      ux38_trigger_ph: "Quando eu disser… (sua frase)",
+      ux38_do_ph: "O Rod faz… (ex. abre as configurações)",
+      ux38_teach_btn: "Ensinar o Rod",
+      ux38_save_btn: "Salvar mudanças",
+      ux38_empty: "Nada ensinado ainda — ensine sua primeira frase acima.",
+      ux38_learned: "Aprendido. Quando você disser \u201C{t}\u201D, eu vou: {d}.",
+      ux38_full: "Meu caderno está cheio (100 frases) — apague uma primeiro.",
+      ux38_noground: "Isso eu ainda não sei fazer — nunca invento ações. O mais perto que tenho: {x}.",
+      ux38_never: "Isso está na lista do nunca — nem você pode me ensinar.",
+      ux38_toomany: "Isso é mais de 3 passos — me ensine até 3 por vez.",
+      ux38_ask_save: "Aprendo isso? Quando você disser \u201C{t}\u201D, eu faço: {d}.",
+      ux38_save_it: "Salvar",
+      ux38_cancel: "Cancelar",
+      ux38_saved_line: "Salvo. Diga \u201C{t}\u201D quando quiser.",
+      ux38_not_saved: "Não salvei — nada mudou.",
+      ux38_done: "Pronto — {d}.",
+      ux38_ask_confirm: "Esse você me ensinou: {d}. Quer que eu faça?",
+      ux38_yes: "Sim, faz",
+      ux38_no: "Não",
+      ux38_cancelled: "Cancelado — nada aconteceu.",
+      ux38_ask_conflict: "\u201C{t}\u201D também é um comando do sistema. Uso o seu ou o do sistema?",
+      ux38_mine: "Usa o meu",
+      ux38_builtin: "Usa o do sistema",
+      ux38_ask_forget: "Apagar seu comando \u201C{t}\u201D?",
+      ux38_forgotten: "Esquecido — \u201C{t}\u201D saiu do meu caderno.",
+      ux38_rename: "Renomear",
+      ux38_delete: "Apagar",
+      ux38_del2: "Toque de novo para apagar",
+      ux38_pick_mine: "o seu vence",
+      ux38_pick_builtin: "o do sistema vence",
+      ux38_teach_how: "Fale assim: \u201CRod, aprende isso: quando eu disser (sua frase), (o que eu faço)\u201D.",
+      ux38_open_nb: "Abrindo seu caderno.",
+      ux38_fired_reply: "Falei.",
+    },
+  };
+  try { for (const L of Object.keys(UX38_STR)) { if (typeof I18N !== "undefined" && I18N[L]) Object.assign(I18N[L], UX38_STR[L]); } } catch { /* strings stand */ }
+  const T = (k, a, b) => {
+    let s = "";
+    try { s = t(k); } catch { s = k; }
+    if (a !== undefined) s = s.replace("{t}", a);
+    if (b !== undefined) s = s.replace("{d}", b).replace("{x}", b);
+    return s;
+  };
+
+  /* ---------------- state + storage ---------------- */
+  const UX38_KEY = "ad_ux38_notebook";
+  const UX38_CAP = 100;
+  const ux38State = {
+    entries: [],
+    pending: null,        /* {kind, draft|entry, surface, timer, resolve} */
+    fired: [],            /* suite-visible fire log {trigger, kind, at} */
+    editingId: null,
+    delArm: null,
+    confirmMs: 15000,     /* the VOICE-YES silence window — 15 s = NO */
+    loaded: false,
+  };
+  function ux38Load() {
+    try {
+      const raw = localStorage.getItem(UX38_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      ux38State.entries = Array.isArray(arr) ? arr.filter(e => e && e.trigger && e.spec) : [];
+    } catch { ux38State.entries = []; }
+    ux38State.loaded = true;
+  }
+  function ux38Save() {
+    try { localStorage.setItem(UX38_KEY, JSON.stringify(ux38State.entries.slice(0, UX38_CAP))); } catch { /* storage stands */ }
+  }
+  ux38Load();
+
+  /* ---------------- text helpers ---------------- */
+  function ux38Fold(s) {
+    try { if (typeof cmdFold === "function") return cmdFold(String(s || "")); } catch { /* fold stands */ }
+    return " " + String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim() + " ";
+  }
+  /* normalized trigger/take form: folded, vocative "rod" stripped */
+  function ux38Norm(s) {
+    let f = ux38Fold(s).trim();
+    f = f.replace(/^(hey\s+)?rod\s+/, "").replace(/^(oye|ei)\s+/, "");
+    return f.trim();
+  }
+  function ux38Has(foldedPadded, words) {
+    try { if (typeof cmdHas === "function") return cmdHas(foldedPadded, words); } catch { /* has stands */ }
+    return words.some(w => foldedPadded.includes(" " + w + " "));
+  }
+  const UX38_YES = ["yes", "yeah", "yep", "si", "sim", "claro", "ok", "okay", "dale", "vai", "vamos", "hazlo", "faz", "do it", "go", "go ahead"];
+  const UX38_NO = ["no", "nope", "nao", "cancel", "cancela", "cancelar", "stop", "para", "pare", "never mind", "deja", "deixa"];
+  function ux38YesNo(text) {
+    const n = ux38Norm(text);
+    if (!n) return null;
+    if (UX38_YES.some(w => n === w || n.startsWith(w + " "))) return "yes";
+    if (UX38_NO.some(w => n === w || n.startsWith(w + " "))) return "no";
+    if (["mine", "my one", "use mine", "la mia", "o meu", "use o meu", "minha", "el mio"].some(w => n === w || n.includes(w))) return "mine";
+    if (["built in", "builtin", "the app", "la de la app", "a do app", "el del sistema", "o do sistema", "la normal", "o normal"].some(w => n === w || n.includes(w))) return "builtin";
+    return null;
+  }
+
+  /* ---------------- the DO parser (grounding) ---------------- */
+  const UX38_NEVER = ["terminal", "sudo", "password", "contrasena", "senha", "bank wire", "wire transfer", "send money", "enviar dinero", "enviar dinheiro", "transferencia bancaria"];
+  const UX38_CONFIRM_WORDS = ["delete", "remove", "erase", "borra", "borrar", "apaga", "apagar", "quita", "remover", "pay", "paga", "pagar", "buy", "compra", "comprar", "send", "envia", "enviar", "manda", "mandar", "publish", "publica", "publicar", "post", "add", "anade", "adiciona", "adicionar", "agrega", "agregar"];
+  const UX38_VERBS = ["open", "show", "go", "abre", "abrir", "abra", "muestra", "mostra", "mostrar", "entra", "enter", "vai", "ve", "run", "corre", "ejecuta", "executa", "start", "lanza"];
+  /* nav targets the base router itself routes (mirror of cmdRoute's
+     table — the base is frozen by the append-only law, so the mirror
+     cannot drift) → canonical phrase re-fed at fire time */
+  const UX38_NAV = [
+    { words: ["settings", "configuracion", "ajustes", "configuracoes", "preferencias"], cmd: "open settings" },
+    { words: ["library", "biblioteca", "projects", "proyectos", "projetos", "movies", "peliculas", "filmes"], cmd: "open library" },
+    { words: ["radar"], cmd: "open radar" },
+    { words: ["console", "consola", "production", "produccion", "producao"], cmd: "open console" },
+    { words: ["voices", "voces", "vozes"], cmd: "open voices" },
+    { words: ["quick pick", "quick"], cmd: "open quick" },
+    { words: ["create", "crear", "criar", "creation", "creacion", "criacao"], cmd: "open create" },
+    { words: ["adult", "adulto", "private", "privado"], cmd: "open adult" },
+    { words: ["home", "inicio", "principal", "start"], cmd: "open home" },
+  ];
+  const UX38_JOBS = [
+    { words: ["chat", "talk", "hablar", "conversar", "conversa"], job: "talk", label: "TALK" },
+    { words: ["camera", "camara", "see", "vision", "ver"], job: "see", label: "SEE" },
+    { words: ["make screen", "make door", "the make", "creator screen", "pantalla make", "tela make"], job: "make", label: "MAKE" },
+    { words: ["coach", "entrenador", "treinador"], job: "coach", label: "COACH" },
+    { words: ["keep", "vault", "two faces", "guardar", "cofre", "notebook", "libreta", "caderno"], job: "keep", label: "KEEP" },
+  ];
+  const UX38_RECIPES = ["morning desk", "open my salon", "whatsapp ready"];
+  const UX38_ROLLCALL = ["roll call", "engine check", "check the engines", "test the engines", "pase de lista", "revisa los motores", "chamada dos motores", "testa os motores", "checa os motores"];
+
+  function ux38Cls(foldedPadded) {
+    return ux38Has(foldedPadded, UX38_CONFIRM_WORDS) ? "confirm" : "open";
+  }
+  /* does the standing stack claim this phrase on its own? (the
+     conflict probe — pure classifiers + the nav mirror, no firing) */
+  function ux38BaseClaims(text) {
+    const raw = String(text || "");
+    const f = ux38Fold(raw);
+    try { if (typeof ezActionIntent === "function" && ezActionIntent(raw)) return true; } catch { /* probe stands */ }
+    try {
+      if (typeof act1ClassifyText === "function") {
+        const c = act1ClassifyText(raw);
+        if (c && c.cls && c.cls !== "unknown" && !(c.plan && c.plan.items && c.plan.items.some(it => it.bad))) return true;
+      }
+    } catch { /* probe stands */ }
+    for (const n of UX38_NAV) {
+      if (n.cmd === "open home") continue; /* home claims only with a verb — the base router's own gate */
+      if (ux38Has(f, n.words)) return true;
+    }
+    if (ux38Has(f, ["open", "go", "show", "abre", "mostra", "muestra", "enter", "entra"]) && ux38Has(f, ["home", "inicio", "principal", "start"])) return true;
+    if (ux38Has(f, ["translate", "traduce", "traducir", "traduz", "traduzir"])) return true;
+    if (ux38Has(f, ["read", "lee", "leer", "leia", "ler", "listen", "escucha", "ouve"]) && ux38Has(f, ["script", "guion", "roteiro", "text", "texto", "this", "esto", "isso", "it"])) return true;
+    if (/(shot|cena|scene|cut|plano|take)\s*\d+/.test(f) || ux38Has(f, ["board", "tablero", "quadro", "draft", "borrador", "rascunho"])) return true;
+    const movie = ux38Has(f, ["movie", "film", "video", "trailer", "pelicula", "filme", "clip", "short", "curta"]);
+    const make = ux38Has(f, ["make", "create", "haz", "hacer", "cria", "criar", "faz", "fazer", "quiero", "quero", "want"]);
+    if (movie && make) return true;
+    return false;
+  }
+  function ux38ParseStep(partRaw) {
+    const p = String(partRaw || "").trim();
+    if (!p) return null;
+    const f = ux38Fold(p);
+    const cls = ux38Cls(f);
+    /* (b) a fixed reply line */
+    const rm = p.match(/^\s*(?:please\s+|por favor\s+)?(say|reply|answer|respond|di|dice|decir|fala|diga|falar|responde|responder)\s*[:\-]?\s+(.+)$/i);
+    if (rm) {
+      const txt = rm[2].trim().replace(/^["\u201C\u2018']+|["\u201D\u2019']+$/g, "").trim();
+      if (txt) return { kind: "reply", text: txt, cls: "open" };
+    }
+    /* (c) the roll call */
+    if (UX38_ROLLCALL.some(w => f.includes(" " + w + " ") || f.trim() === w)) return { kind: "rollcall", cls: "open" };
+    /* the machine room, in the router's own words */
+    if (f.includes(" show me the machine ") || f.includes(" machine room ") || f.includes(" engine mall ")) return { kind: "cmd", text: "show me the machine", cls: "open" };
+    /* (e) a named plan recipe */
+    const rec = UX38_RECIPES.find(r => f.includes(" " + r + " ") || f.trim() === r);
+    if (rec) return { kind: "recipe", name: rec, cls: "open" };
+    const hasVerb = ux38Has(f, UX38_VERBS);
+    /* (d) the five jobs */
+    if (hasVerb) {
+      for (const j of UX38_JOBS) { if (ux38Has(f, j.words)) return { kind: "job", job: j.job, cls: "open" }; }
+    }
+    /* (a) a door/screen the base router routes — EZBot's own doors
+       win over Mac apps for their words ("open settings" is the
+       app's Settings, not the Mac's) */
+    if (hasVerb) {
+      for (const n of UX38_NAV) { if (ux38Has(f, n.words)) return { kind: "cmd", text: n.cmd, cls: "open" }; }
+    }
+    /* a Watch/Mac app open — canonical app name only (Terminal is
+       never-class and was already refused before we get here) */
+    const am = p.match(/^\s*(open|abre|abrir|abra|lanza|abrir)\s+(.+)$/i);
+    if (am) {
+      try {
+        if (typeof UX8_APP_BY_LABEL !== "undefined" && typeof ux8Fold === "function") {
+          const app = UX8_APP_BY_LABEL.get(ux8Fold(am[2].trim().replace(/[. ]+$/, "")));
+          if (app && app !== "Terminal") return { kind: "cmd", text: "open " + app, cls: "open" };
+        }
+      } catch { /* alias table stands */ }
+    }
+    /* (a2) anything else the standing stack itself claims — a
+       delegation, never an invention: at fire time the phrase is
+       re-fed to the standing router, whose own laws (including its
+       own confirms and refusals) decide what happens */
+    if (ux38BaseClaims(p)) return { kind: "cmd", text: p, cls };
+    /* confirm-class phrases ground as delegations too — they can
+       never fire without his voice-yes, and the stack's own verdict
+       applies when they do (spec §1a + §3) */
+    if (cls === "confirm") return { kind: "cmd", text: p, cls: "confirm" };
+    return null;
+  }
+  function ux38Closest(doRaw) {
+    const f = ux38Fold(doRaw);
+    const cands = [
+      "open settings", "open the library", "open the radar", "open the console",
+      "run the roll call", "show me the machine", "open WhatsApp on the Mac",
+      "open the chat", "open the camera", "say a line back to me",
+    ];
+    let best = cands[0], bestScore = -1;
+    for (const c of cands) {
+      const words = ux38Fold(c).trim().split(" ").filter(w => w.length > 2);
+      const score = words.filter(w => f.includes(" " + w + " ")).length;
+      if (score > bestScore) { bestScore = score; best = c; }
+    }
+    return best;
+  }
+  function ux38ParseDo(rawDo) {
+    const raw = String(rawDo || "").trim();
+    if (!raw) return { error: "empty" };
+    const f = ux38Fold(raw);
+    if (UX38_NEVER.some(w => f.includes(" " + w + " "))) return { error: "never" };
+    const parts = raw.split(/\s*(?:;|\band then\b|\bthen\b|\bdespues\b|\bdespués\b|\bdepois\b|\by luego\b|\be depois\b|\be então\b|\bentao\b)\s*/i).map(x => x.trim()).filter(Boolean);
+    if (parts.length > 3) return { error: "toomany" };
+    if (!parts.length) return { error: "empty" };
+    const specs = [];
+    for (const p of parts) {
+      const s = ux38ParseStep(p);
+      if (!s) return { error: "noground", closest: ux38Closest(raw) };
+      specs.push(s);
+    }
+    const spec = specs.length === 1 ? specs[0] : { kind: "chain", steps: specs };
+    const cls = specs.some(s => s.cls === "confirm") ? "confirm" : "open";
+    return { spec, cls };
+  }
+  function ux38Describe(spec) {
+    if (!spec) return "";
+    switch (spec.kind) {
+      case "reply": return "say \u201C" + spec.text + "\u201D";
+      case "cmd": return spec.text;
+      case "rollcall": return "run the roll call";
+      case "recipe": return "run the " + spec.name + " recipe";
+      case "job": { const j = UX38_JOBS.find(x => x.job === spec.job); return "open " + (j ? j.label : spec.job); }
+      case "chain": return spec.steps.map(ux38Describe).join(" \u2192 ");
+      default: return spec.kind;
+    }
+  }
+
+  /* ---------------- surfaces: speak + show ---------------- */
+  function ux38Speak(line) { try { if (line && typeof ezSpeak === "function") ezSpeak(line); } catch { /* voice is a bonus */ } }
+  function ux38ChatOpenNow() {
+    try { return !!(window.__ux29 && window.__ux29.chat && window.__ux29.chat.isOpen && window.__ux29.chat.isOpen()); } catch { return false; }
+  }
+  /* append a finished me/rod pair to the Chat B thread (the same
+     DOM + conversation store the standing send uses) */
+  function ux38ChatPair(meText, rodText) {
+    try {
+      if (typeof ux29ChatEls !== "function" || typeof ux29MsgEl !== "function") return false;
+      const E = ux29ChatEls();
+      if (!E || !E.msgs) return false;
+      const personal = (typeof ux29Personal === "function") ? ux29Personal() : false;
+      const conv = personal ? ((typeof ux29ConvActive === "function" ? ux29ConvActive() : null) || (typeof ux29ConvNew === "function" ? ux29ConvNew() : null)) : null;
+      if (meText) {
+        const m = { who: "me", text: meText, ts: Date.now() };
+        if (conv && typeof ux29ConvPush === "function") ux29ConvPush(conv.id, m);
+        E.msgs.appendChild(ux29MsgEl(m));
+      }
+      if (rodText) {
+        const r = { who: "rod", text: rodText, ts: Date.now() };
+        if (conv && typeof ux29ConvPush === "function") ux29ConvPush(conv.id, r);
+        const el = ux29MsgEl(r);
+        if (/^(done|listo|pronto)\b/i.test(rodText)) el.classList.add("report");
+        E.msgs.appendChild(el);
+      }
+      E.msgs.scrollTop = E.msgs.scrollHeight;
+      return true;
+    } catch { return false; }
+  }
+  /* one line, everywhere it belongs: chat thread when the surface is
+     the chat, the command answer line on cmdRoute surfaces, voice */
+  function ux38Say(line, surface, meText) {
+    if (surface === "chat") { ux38ChatPair(meText || null, line); ux38Speak(line); return; }
+    try { if (typeof cmdSetAnswer === "function") cmdSetAnswer(line); } catch { /* answer line stands */ }
+    ux38Speak(line);
+  }
+
+  /* ---------------- the dual-channel box ----------------
+     ONE component for every ux38 ask (save / confirm / conflict /
+     forget): Rod asks out loud AND the box appears. A spoken answer
+     or a tap on the box — either executes. Silence for confirmMs =
+     NO. Rod NEVER clicks the box himself. */
+  function ux38BoxKill() {
+    const b = document.getElementById("ux38-box");
+    if (b) b.remove();
+  }
+  function ux38Disarm(silent) {
+    const p = ux38State.pending;
+    if (!p) return;
+    ux38State.pending = null;
+    if (p.timer) clearTimeout(p.timer);
+    ux38BoxKill();
+    if (!silent && p.onCancel) { try { p.onCancel(); } catch { /* cancel stands */ } }
+  }
+  function ux38Ask(opts) {
+    /* opts: {kind, title, left:{label, val}, right:{label, val}, surface, onPick(val), onCancel} */
+    ux38Disarm(true);
+    const pend = { kind: opts.kind, surface: opts.surface || "chat", onPick: opts.onPick, onCancel: opts.onCancel, at: Date.now(), timer: null };
+    ux38State.pending = pend;
+    ux38Speak(opts.title);
+    if (pend.surface === "chat") ux38ChatPair(null, opts.title);
+    else { try { if (typeof cmdSetAnswer === "function") cmdSetAnswer(opts.title); } catch { /* line stands */ } }
+    const box = document.createElement("div");
+    box.id = "ux38-box";
+    box.setAttribute("role", "dialog");
+    box.innerHTML = "<div class=\"ux38-box-title\"></div><div class=\"ux38-box-btns\"></div>";
+    box.querySelector(".ux38-box-title").textContent = opts.title;
+    const btns = box.querySelector(".ux38-box-btns");
+    const mk = (def, primary) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "ux38-box-btn" + (primary ? " primary" : "");
+      b.textContent = def.label;
+      b.addEventListener("click", () => { ux38Resolve(def.val, "tap"); });
+      btns.appendChild(b);
+    };
+    mk(opts.left, true); mk(opts.right, false);
+    document.body.appendChild(box);
+    pend.timer = setTimeout(() => { if (ux38State.pending === pend) ux38Disarm(false); }, ux38State.confirmMs);
+    return pend;
+  }
+  function ux38Resolve(val, how) {
+    const p = ux38State.pending;
+    if (!p) return false;
+    ux38State.pending = null;
+    if (p.timer) clearTimeout(p.timer);
+    ux38BoxKill();
+    if (p.onPick) { try { p.onPick(val, how); } catch { /* the pick stands */ } }
+    return true;
+  }
+  /* a spoken/typed take claims the pending ask first. Returns:
+     "resolved" | "cancelled" (a non-answer cancels, then the take
+     is processed normally by the caller) */
+  function ux38ClaimPending(text) {
+    const p = ux38State.pending;
+    if (!p) return null;
+    const yn = ux38YesNo(text);
+    if (p.kind === "conflict") {
+      if (yn === "mine") { ux38Resolve("mine", "voice"); return "resolved"; }
+      if (yn === "builtin") { ux38Resolve("builtin", "voice"); return "resolved"; }
+    } else {
+      if (yn === "yes") { ux38Resolve("yes", "voice"); return "resolved"; }
+      if (yn === "no") { ux38Resolve("no", "voice"); return "resolved"; }
+    }
+    ux38Disarm(false);
+    return "cancelled";
+  }
+
+  /* ---------------- firing ---------------- */
+  function ux38Find(normText) {
+    return ux38State.entries.find(e => e.norm === normText) || null;
+  }
+  function ux38FireSpec(spec, entry) {
+    ux38State.fired.push({ trigger: entry ? entry.trigger : "", kind: spec.kind, at: Date.now() });
+    switch (spec.kind) {
+      case "reply":
+        return { spoken: spec.text };
+      case "rollcall":
+        try { if (typeof ux33RollCall === "function") ux33RollCall(); else if (window.__ux33 && window.__ux33.rollCall) window.__ux33.rollCall(); } catch { /* mall stands */ }
+        return { report: true };
+      case "job":
+        try { if (typeof ux29JobTap === "function") ux29JobTap(spec.job); } catch { /* jobs stand */ }
+        return { report: true };
+      case "recipe": {
+        const want = spec.name;
+        const btn = [...document.querySelectorAll("button")].find(b => ux38Norm(b.textContent) === want);
+        if (btn) { btn.click(); return { report: true }; }
+        return { report: true, note: "recipe-not-on-screen" };
+      }
+      case "cmd":
+        try { if (typeof _ux38CmdRoute === "function") _ux38CmdRoute(spec.text, "ux38"); } catch { /* router stands */ }
+        return { report: false }; /* the router speaks its own confirmation */
+      case "chain": {
+        let spoken = null;
+        for (const st of spec.steps) {
+          const r = ux38FireSpec(st, entry);
+          if (r && r.spoken) spoken = r.spoken;
+        }
+        return { spoken, report: !spoken };
+      }
+      default:
+        return { report: true };
+    }
+  }
+  function ux38Execute(entry, surface, meText) {
+    entry.uses = (entry.uses || 0) + 1;
+    ux38Save();
+    const r = ux38FireSpec(entry.spec, entry);
+    const desc = ux38Describe(entry.spec);
+    if (r && r.spoken) { ux38Say(r.spoken, surface, meText); return; }
+    if (r && r.report) { ux38Say(T("ux38_done", undefined, desc), surface, meText); return; }
+    /* cmd-kind: the standing router already answered on its own
+       surface; on the chat surface the thread still gets the record */
+    if (surface === "chat") ux38ChatPair(meText || null, T("ux38_done", undefined, desc));
+  }
+  /* the fire path with both laws: conflict ask, then voice-yes */
+  function ux38TryFire(entry, surface, meText, rawText) {
+    if (entry.conflict && !entry.pick) {
+      ux38Ask({
+        kind: "conflict", surface,
+        title: T("ux38_ask_conflict", entry.trigger),
+        left: { label: T("ux38_mine"), val: "mine" },
+        right: { label: T("ux38_builtin"), val: "builtin" },
+        onPick: (val) => {
+          entry.pick = (val === "mine") ? "mine" : "builtin";
+          ux38Save();
+          ux38RenderNotebook();
+          if (val === "mine") ux38Execute(entry, surface, null);
+          else ux38Delegate(rawText, surface);
+        },
+        onCancel: () => { /* silence = nothing happens; built-in wins the tie by default */ },
+      });
+      return "conflict-ask";
+    }
+    if (entry.pick === "builtin") { ux38Delegate(rawText, surface); return "builtin"; }
+    if (entry.cls === "confirm") {
+      ux38Ask({
+        kind: "confirm", surface,
+        title: T("ux38_ask_confirm", undefined, ux38Describe(entry.spec)),
+        left: { label: T("ux38_yes"), val: "yes" },
+        right: { label: T("ux38_no"), val: "no" },
+        onPick: (val, how) => {
+          if (val === "yes") ux38Execute(entry, surface, null);
+          else ux38Say(T("ux38_cancelled"), surface, null);
+        },
+        onCancel: () => { /* silence = NO — nothing happens, nothing is said */ },
+      });
+      return "confirm-ask";
+    }
+    ux38Execute(entry, surface, meText);
+    return "fired";
+  }
+  function ux38Delegate(rawText, surface) {
+    if (surface === "chat") { try { _ux38ChatSend(rawText); } catch { /* chat stands */ } }
+    else { try { _ux38CmdRoute(rawText, "type"); } catch { /* router stands */ } }
+  }
+
+  /* ---------------- teaching ---------------- */
+  function ux38Teach(triggerRaw, doRaw, opts) {
+    opts = opts || {};
+    const surface = opts.surface || "chat";
+    const trigger = String(triggerRaw || "").trim();
+    if (!trigger) return { error: "empty" };
+    const parsed = ux38ParseDo(doRaw);
+    if (parsed.error) {
+      const line = parsed.error === "never" ? T("ux38_never")
+        : parsed.error === "toomany" ? T("ux38_toomany")
+        : parsed.error === "noground" ? T("ux38_noground", undefined, parsed.closest)
+        : T("ux38_teach_how");
+      if (!opts.quiet) ux38Say(line, surface, opts.meText || null);
+      return { error: parsed.error, closest: parsed.closest || null, line };
+    }
+    const norm = ux38Norm(trigger);
+    const existing = ux38Find(norm);
+    const draft = {
+      id: existing ? existing.id : ("ux38-" + Date.now().toString(36) + "-" + Math.floor(Math.random() * 1e4).toString(36)),
+      trigger, norm,
+      spec: parsed.spec, cls: parsed.cls,
+      conflict: ux38BaseClaims(trigger),
+      pick: existing ? existing.pick : null,
+      created: existing ? existing.created : Date.now(),
+      uses: existing ? (existing.uses || 0) : 0,
+    };
+    const commit = () => {
+      const i = ux38State.entries.findIndex(e => e.id === draft.id);
+      if (i >= 0) ux38State.entries[i] = draft;
+      else {
+        if (ux38State.entries.length >= UX38_CAP) { ux38Say(T("ux38_full"), surface, null); return false; }
+        ux38State.entries.push(draft);
+      }
+      ux38Save();
+      ux38RenderNotebook();
+      return true;
+    };
+    if (opts.immediate) { /* the KEEP card's Teach tap IS the act */
+      if (commit()) { ux38Say(T("ux38_learned", trigger, ux38Describe(draft.spec)), surface, opts.meText || null); return { ok: true, entry: draft }; }
+      return { error: "full", line: T("ux38_full") };
+    }
+    /* conversational teach (voice or typed in Chat B): read back +
+       ask — saving is an ADD, so it takes the dual channel */
+    ux38Ask({
+      kind: "save", surface,
+      title: T("ux38_ask_save", trigger, ux38Describe(draft.spec)),
+      left: { label: T("ux38_save_it"), val: "yes" },
+      right: { label: T("ux38_cancel"), val: "no" },
+      onPick: (val) => {
+        if (val === "yes") { if (commit()) ux38Say(T("ux38_saved_line", trigger), surface, null); }
+        else ux38Say(T("ux38_not_saved"), surface, null);
+      },
+      onCancel: () => { /* silence = not saved */ },
+    });
+    return { ok: true, pending: true, entry: draft };
+  }
+  /* "Rod, learn this: when I say X, do Y" — EN/ES/PT openers */
+  function ux38TeachPhrase(text) {
+    const raw = String(text || "");
+    const f = ux38Fold(raw);
+    const opener = /(learn this|teach you|learn:|aprende esto|aprender:|ensina isso|ensine isso|aprende isso|learn this one)/.test(f.trim())
+      || /^\s*(rod\s*,?\s*)?(teach|learn|aprende|ensina|ensine)\b/i.test(raw);
+    if (!opener) return null;
+    /* quoted trigger wins: '...' or "..." */
+    const q = raw.match(/[\u201C"']([^"\u201D']{2,60})[\u201D"']/);
+    let trigger = null, doText = null;
+    if (q) {
+      trigger = q[1].trim();
+      doText = raw.slice(raw.indexOf(q[0]) + q[0].length).replace(/^\s*[,:\-]?\s*(do|then|haz|haga|faz|faca|faça)?\s*/i, "").trim();
+    } else {
+      const m = raw.match(/(?:when i say|cuando (?:yo\s+)?diga|cuando diga|quando (?:eu\s+)?disser|quando disser|when you hear|cuando escuches|quando ouvir)\s+(.+)$/i);
+      if (!m) return { howto: true };
+      const rest = m[1];
+      const comma = rest.indexOf(",");
+      if (comma > 0) { trigger = rest.slice(0, comma).trim(); doText = rest.slice(comma + 1).trim(); }
+      else {
+        const dm = rest.match(/^(.+?)\s+(?:do|haz|haga|faz|faca|faça|entao|então|then)\s+(.+)$/i);
+        if (!dm) return { howto: true };
+        trigger = dm[1].trim(); doText = dm[2].trim();
+      }
+      doText = (doText || "").replace(/^(do|haz|haga|faz|faca|faça)\s+/i, "").trim();
+      /* an unquoted DO that starts with a bare verb phrase like
+         "open settings" lost its imperative in the split — restore
+         the natural read: "when I say X, open settings" splits at
+         the comma, which this branch already handled; a no-comma
+         split needs the verb, kept in dm[2] untouched above */
+    }
+    if (!trigger || !doText) return { howto: true };
+    return { trigger, doText };
+  }
+  /* "Rod, forget X" — a REMOVE by voice */
+  function ux38ForgetPhrase(text) {
+    const raw = String(text || "");
+    if (!/^\s*(rod\s*,?\s*)?(forget|olvida|olvidar|esquece|esquecer|apaga|borra|borrar|delete|remove)\b/i.test(raw)) return null;
+    const n = ux38Norm(raw);
+    return ux38State.entries.find(e => n.includes(e.norm)) || null;
+  }
+  function ux38AskForget(entry, surface) {
+    ux38Ask({
+      kind: "forget", surface,
+      title: T("ux38_ask_forget", entry.trigger),
+      left: { label: T("ux38_yes"), val: "yes" },
+      right: { label: T("ux38_no"), val: "no" },
+      onPick: (val) => {
+        if (val === "yes") {
+          ux38State.entries = ux38State.entries.filter(e => e.id !== entry.id);
+          ux38Save();
+          ux38RenderNotebook();
+          ux38Say(T("ux38_forgotten", entry.trigger), surface, null);
+        } else ux38Say(T("ux38_cancelled"), surface, null);
+      },
+      onCancel: () => { /* silence = NO */ },
+    });
+  }
+
+  /* ---------------- the two command surfaces ---------------- */
+  const _ux38CmdRoute = (typeof cmdRoute === "function") ? cmdRoute : null;
+  if (_ux38CmdRoute) {
+    cmdRoute = function (raw, via) {
+      try {
+        const claim = ux38ClaimPending(String(raw || ""));
+        if (claim === "resolved") return { route: "ux38", kind: "pending" };
+        const f = ux38Fold(String(raw || ""));
+        /* "show my notebook" opens KEEP */
+        if ((ux38Has(f, ["notebook", "libreta", "caderno", "cuaderno"]) || ux38Has(f, ["my commands", "mis comandos", "meus comandos"]))
+          && ux38Has(f, ["open", "show", "abre", "muestra", "mostra", "ver", "ve"])) {
+          try { if (typeof cmdSetAnswer === "function") cmdSetAnswer(T("ux38_open_nb")); } catch { /* line stands */ }
+          ux38Speak(T("ux38_open_nb"));
+          try { go("tf1"); } catch { /* nav stands */ }
+          return { route: "ux38", kind: "notebook" };
+        }
+        const entry = ux38Find(ux38Norm(String(raw || "")));
+        if (entry) {
+          const r = ux38TryFire(entry, "cmd", null, String(raw || ""));
+          return { route: "ux38", kind: r };
+        }
+      } catch { /* fall through to the standing router */ }
+      return _ux38CmdRoute(raw, via);
+    };
+    try { window.cmdRoute = cmdRoute; } catch { /* binding stands */ }
+  }
+
+  const _ux38ChatSend = (typeof ux29ChatSend === "function") ? ux29ChatSend : null;
+  if (_ux38ChatSend) {
+    ux29ChatSend = function (text) {
+      const raw = String(text || "");
+      try {
+        /* 1) an armed ask claims yes/no first */
+        const claim = ux38ClaimPending(raw);
+        if (claim === "resolved") return;
+        /* 2) teach by voice/text: "Rod, learn this…" */
+        const tp = ux38TeachPhrase(raw);
+        if (tp && tp.howto) { ux38Say(T("ux38_teach_how"), "chat", raw); return; }
+        if (tp && tp.trigger) { ux38ChatPair(raw, null); ux38Teach(tp.trigger, tp.doText, { surface: "chat", meText: null }); return; }
+        /* 3) forget by voice — a REMOVE, voice-yes law */
+        const fe = ux38ForgetPhrase(raw);
+        if (fe) { ux38ChatPair(raw, null); ux38AskForget(fe, "chat"); return; }
+        /* 4) the notebook, checked first */
+        const entry = ux38Find(ux38Norm(raw));
+        if (entry) {
+          if (entry.conflict && !entry.pick) { ux38ChatPair(raw, null); ux38TryFire(entry, "chat", null, raw); return; }
+          if (entry.pick === "builtin") { _ux38ChatSend(raw); return; }
+          if (entry.cls === "confirm") { ux38ChatPair(raw, null); ux38TryFire(entry, "chat", null, raw); return; }
+          ux38TryFire(entry, "chat", raw, raw);
+          return;
+        }
+      } catch { /* fall through to the standing chat */ }
+      _ux38ChatSend(raw);
+    };
+    try { if (window.__ux29 && window.__ux29.chat) window.__ux29.chat.send = ux29ChatSend; } catch { /* pointer stands */ }
+  }
+
+  /* ---------------- the KEEP card (his Library) ---------------- */
+  function ux38RenderNotebook() {
+    const list = document.getElementById("ux38-list");
+    if (!list) return;
+    const e = (s) => { try { return esc(String(s)); } catch { return String(s); } };
+    if (!ux38State.entries.length) { list.innerHTML = "<p class=\"meta\">" + e(T("ux38_empty")) + "</p>"; return; }
+    list.innerHTML = ux38State.entries.map(en => {
+      const pick = en.pick ? " \u00B7 " + e(T(en.pick === "mine" ? "ux38_pick_mine" : "ux38_pick_builtin")) : "";
+      const armed = ux38State.delArm === en.id;
+      return "<div class=\"ux38-row\" data-ux38-id=\"" + e(en.id) + "\">"
+        + "<div class=\"ux38-row-main\"><strong>\u201C" + e(en.trigger) + "\u201D</strong>"
+        + "<span class=\"meta\"> \u2192 " + e(ux38Describe(en.spec)) + " \u00B7 \u00D7" + (en.uses || 0) + pick + "</span></div>"
+        + "<div class=\"ux38-row-btns\">"
+        + "<button type=\"button\" class=\"btn btn-ghost small\" data-ux38-act=\"rename\" data-ux38-id=\"" + e(en.id) + "\">" + e(T("ux38_rename")) + "</button>"
+        + "<button type=\"button\" class=\"btn btn-ghost small\" data-ux38-act=\"del\" data-ux38-id=\"" + e(en.id) + "\">" + e(T(armed ? "ux38_del2" : "ux38_delete")) + "</button>"
+        + "</div></div>";
+    }).join("");
+  }
+  function ux38MountCard() {
+    try {
+      const root = document.getElementById("tf1-root");
+      if (!root || document.getElementById("ux38-card")) return;
+      const card = document.createElement("div");
+      card.className = "card";
+      card.id = "ux38-card";
+      const e = (s) => { try { return esc(String(s)); } catch { return String(s); } };
+      card.innerHTML =
+        "<h3>" + e(T("ux38_title")) + "</h3>"
+        + "<p class=\"meta\">" + e(T("ux38_sub")) + "</p>"
+        + "<input id=\"ux38-in-trigger\" type=\"text\" placeholder=\"" + e(T("ux38_trigger_ph")) + "\">"
+        + "<input id=\"ux38-in-do\" type=\"text\" placeholder=\"" + e(T("ux38_do_ph")) + "\">"
+        + "<div class=\"tf1-lab-actions\"><button class=\"btn btn-gold small\" type=\"button\" id=\"ux38-teach-btn\">" + e(T("ux38_teach_btn")) + "</button></div>"
+        + "<p class=\"a18-msg\" id=\"ux38-msg\"></p>"
+        + "<div id=\"ux38-list\"></div>";
+      root.appendChild(card);
+      card.querySelector("#ux38-teach-btn").addEventListener("click", () => {
+        const tr = card.querySelector("#ux38-in-trigger").value;
+        const dw = card.querySelector("#ux38-in-do").value;
+        const msg = card.querySelector("#ux38-msg");
+        if (ux38State.editingId) {
+          const en = ux38State.entries.find(x => x.id === ux38State.editingId);
+          if (en) {
+            if (String(dw || "").trim()) {
+              const parsed = ux38ParseDo(dw);
+              if (parsed.error) { msg.textContent = parsed.error === "never" ? T("ux38_never") : parsed.error === "toomany" ? T("ux38_toomany") : parsed.error === "noground" ? T("ux38_noground", undefined, parsed.closest) : T("ux38_teach_how"); return; }
+              en.spec = parsed.spec; en.cls = parsed.cls;
+            }
+            en.trigger = tr.trim() || en.trigger;
+            en.norm = ux38Norm(en.trigger);
+            en.conflict = ux38BaseClaims(en.trigger);
+            ux38Save();
+          }
+          ux38State.editingId = null;
+          card.querySelector("#ux38-teach-btn").textContent = T("ux38_teach_btn");
+          card.querySelector("#ux38-in-trigger").value = "";
+          card.querySelector("#ux38-in-do").value = "";
+          msg.textContent = "";
+          ux38RenderNotebook();
+          return;
+        }
+        const r = ux38Teach(tr, dw, { surface: "keep", immediate: true, quiet: true });
+        if (r && r.error) { msg.textContent = r.line || ""; return; }
+        msg.textContent = T("ux38_learned", tr.trim(), ux38Describe(r.entry.spec));
+        card.querySelector("#ux38-in-trigger").value = "";
+        card.querySelector("#ux38-in-do").value = "";
+        ux38RenderNotebook();
+      });
+      card.addEventListener("click", (ev) => {
+        const b = ev.target && ev.target.closest ? ev.target.closest("[data-ux38-act]") : null;
+        if (!b) return;
+        const id = b.dataset.ux38Id;
+        const en = ux38State.entries.find(x => x.id === id);
+        if (!en) return;
+        if (b.dataset.ux38Act === "rename") {
+          ux38State.editingId = id;
+          card.querySelector("#ux38-in-trigger").value = en.trigger;
+          card.querySelector("#ux38-in-do").value = "";
+          card.querySelector("#ux38-in-do").setAttribute("placeholder", ux38Describe(en.spec));
+          card.querySelector("#ux38-teach-btn").textContent = T("ux38_save_btn");
+          card.querySelector("#ux38-in-trigger").focus();
+        } else if (b.dataset.ux38Act === "del") {
+          if (ux38State.delArm === id) { /* second tap = the act */
+            ux38State.entries = ux38State.entries.filter(x => x.id !== id);
+            ux38State.delArm = null;
+            ux38Save();
+            ux38RenderNotebook();
+          } else {
+            ux38State.delArm = id;
+            ux38RenderNotebook();
+            setTimeout(() => { if (ux38State.delArm === id) { ux38State.delArm = null; ux38RenderNotebook(); } }, 4000);
+          }
+        }
+      });
+      ux38RenderNotebook();
+    } catch { /* the card stands */ }
+  }
+  const _ux38RenderTf1 = (typeof renderTf1 === "function") ? renderTf1 : null;
+  if (_ux38RenderTf1) {
+    renderTf1 = function () {
+      const r = _ux38RenderTf1.apply(this, arguments);
+      ux38MountCard();
+      return r;
+    };
+  }
+
+  window.__ux38 = {
+    version: "ux38",
+    state: ux38State,
+    load: ux38Load,
+    save: ux38Save,
+    entries: () => ux38State.entries,
+    find: (text) => ux38Find(ux38Norm(text)),
+    norm: ux38Norm,
+    parseDo: ux38ParseDo,
+    describe: ux38Describe,
+    teach: ux38Teach,
+    baseClaims: ux38BaseClaims,
+    renderNotebook: ux38RenderNotebook,
+    mountCard: ux38MountCard,
+    resolve: ux38Resolve,
+    disarm: () => ux38Disarm(true),
+    KEY: UX38_KEY,
+    CAP: UX38_CAP,
+  };
+})();
