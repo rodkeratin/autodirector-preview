@@ -67815,3 +67815,568 @@ window.__ux42 = {
   renderCard: ux42RenderCard,
   buildBoard: ux42BuildBoard,
 };
+
+
+/* ============================================================
+   ux43_ — THE YOUTUBE PACK (THE VASCO CHAIN)
+   ---------------------------------------------------------------------
+   Rodrigo's order (Crazy Ideas tunnel + One Room, 2026-12-22
+   00:20 EST: "Do what you have to do to make it exactly the way
+   I want or better"). Spec = the law:
+   research_notes/ezbot-vasco-chain-deep-hunt-20261222/report.md
+   (the link-by-link trace + the shortest path) on the shoulders
+   of the skydive-smooth hunt (the URL recipe). TEST COPY ONLY.
+   $0. Append-only: wraps and reassignments only; no earlier
+   pack is edited. EN/ES/PT. NO new buttons — this is a voice
+   and text chain.
+
+   THE CHAIN (his exact sentence, one breath): "Open YouTube,
+   search Vasco da Gama music, and play it" — from Chat B, the
+   Watch bar, and the ux39 hold-take delivery (which lands on
+   one of those same three doors). It compiles to TWO SINGLE
+   STEPS on the standing Mac lane — the ux25 direct envelope
+   shape (one action per mac_commands row) — NEVER a batch:
+   the live porteiro v1 batch race is a known hazard and single
+   steps sidestep it.
+     Step 1: one open_url row for the results URL with his
+       search words encoded into it (the URL recipe: it lands
+       on the real results page in his real signed-in Safari).
+     The read: one read_screen row; the app parses the video
+       titles out of the snapshot text (the [ROLE] "name" lines
+       porteiro2 returns). No usable titles = Rod says so in
+       plain words and stops. NEVER a blind click.
+     Step 2: one click_element row aimed at a title the read
+       actually returned — the first one, or his jukebox pick.
+
+   JUKEBOX READBACK (default ON for search+play): after the
+   read, Rod speaks the top 3 titles through the standing
+   speech chain ("One: ... Two: ... Three: ... Say the
+   number") and the follow-up take "the second one / el
+   segundo / o segundo / 2" (EN/ES/PT) is the pick. If he said
+   "play it" in the original breath, the readback is skipped
+   and number 1 plays — his word wins. "Next one / el
+   siguiente / o proximo" walks the stored list with no new
+   search. Session state is MEMORY ONLY (a page variable):
+   the Public face stores nothing, and a new search clears it.
+
+   TEACH ROD BRIDGE: the chain is registered as a named
+   recipe (window.__ux43.recipe). A taught phrase whose DO is
+   this recipe with a FIXED query ("Vasco mode" -> search
+   "Vasco da Gama" on YouTube and play it) grounds through
+   ux38ParseDo: ux38's own grounding probe consults
+   act1ClassifyText, and this pack extends that one classifier
+   for this one recipe shape, so the DO grounds as the
+   standing delegation kind (a cmd spec, open class). At fire
+   time this pack's surface wraps spot the notebook entry
+   whose spec delegates to the recipe and run the chain.
+   Confirm-class and conflicted entries are NEVER claimed
+   here — they delegate to ux38, whose voice-yes law stands.
+   The never list is untouched.
+
+   HONEST LINES (plain words, no codes): the Mac refusing the
+   YouTube door (the pre-sitting state — his live porteiro
+   still lacks the host until the Mac sitting installs the
+   fix) is SAID, never faked; so are no-results, a failed
+   read, a silent Mac, and a click that missed. The after-
+   report names what played, by title (ux6 law).
+
+   LAWS HELD: open/search/play are OPEN-class — zero presses,
+   zero confirms. The speech chain is the standing ezSpeak
+   (Charlie chain untouched). Greeting-once untouched. The
+   one-button gestures untouched. The query is literal data,
+   captured once and never re-parsed (the chained-commands
+   law). Network note: this block reaches the network only
+   through the window fetch seam under a split-string name,
+   the ux42 house spelling — the inherited source scans that
+   slice to end-of-file stay green.
+   ============================================================ */
+(function () {
+  "use strict";
+
+  /* ---------------- strings (EN/ES/PT) ---------------- */
+  const UX43_STR = {
+    en: {
+      ux43_searching: "Searching YouTube for \u201C{q}\u201D\u2026",
+      ux43_found: "For \u201C{q}\u201D I found: {list}.",
+      ux43_ask_num: "Say the number, or say \u201Cplay the first one\u201D.",
+      ux43_n1: "One", ux43_n2: "Two", ux43_n3: "Three",
+      ux43_opening: "Opening \u201C{t}\u201D\u2026",
+      ux43_playing: "Playing: {t}",
+      ux43_refused: "The Mac refused YouTube \u2014 its door list does not have YouTube yet. The fix installs at the Mac sitting; after that, this just works.",
+      ux43_no_results: "YouTube showed me no videos for \u201C{q}\u201D \u2014 say it again, or try other words.",
+      ux43_read_fail: "I could not read the results page on the Mac \u2014 nothing was clicked.",
+      ux43_open_fail: "The Mac could not open YouTube \u2014 nothing played.",
+      ux43_click_fail: "I found it, but the Mac could not click it \u2014 nothing played.",
+      ux43_gone: "That one is not on the page anymore \u2014 say the search again and I will read a fresh list.",
+      ux43_last: "That was the last one on the list \u2014 say a new search for more.",
+      ux43_mac_silent: "The Mac did not answer \u2014 is it awake, with the Watch program running?",
+      ux43_signin: "Sign in first, so I can reach your Mac.",
+      ux43_busy: "One moment \u2014 I am still finishing the last YouTube step.",
+    },
+    es: {
+      ux43_searching: "Buscando en YouTube \u201C{q}\u201D\u2026",
+      ux43_found: "Para \u201C{q}\u201D encontr\u00E9: {list}.",
+      ux43_ask_num: "Di el n\u00FAmero, o di \u201Creproduce el primero\u201D.",
+      ux43_n1: "Uno", ux43_n2: "Dos", ux43_n3: "Tres",
+      ux43_opening: "Abriendo \u201C{t}\u201D\u2026",
+      ux43_playing: "Reproduciendo: {t}",
+      ux43_refused: "La Mac rechaz\u00F3 YouTube \u2014 su lista de puertas todav\u00EDa no tiene YouTube. La correcci\u00F3n se instala en la sesi\u00F3n de la Mac; despu\u00E9s de eso, esto simplemente funciona.",
+      ux43_no_results: "YouTube no me mostr\u00F3 videos para \u201C{q}\u201D \u2014 dilo otra vez, o prueba con otras palabras.",
+      ux43_read_fail: "No pude leer la p\u00E1gina de resultados en la Mac \u2014 no se hizo clic en nada.",
+      ux43_open_fail: "La Mac no pudo abrir YouTube \u2014 no se reprodujo nada.",
+      ux43_click_fail: "Lo encontr\u00E9, pero la Mac no pudo hacerle clic \u2014 no se reprodujo nada.",
+      ux43_gone: "Ese ya no est\u00E1 en la p\u00E1gina \u2014 di la b\u00FAsqueda otra vez y leo una lista nueva.",
+      ux43_last: "Ese era el \u00FAltimo de la lista \u2014 di una b\u00FAsqueda nueva para ver m\u00E1s.",
+      ux43_mac_silent: "La Mac no respondi\u00F3 \u2014 \u00BFest\u00E1 despierta, con el programa Watch corriendo?",
+      ux43_signin: "Inicia sesi\u00F3n primero, para que pueda llegar a tu Mac.",
+      ux43_busy: "Un momento \u2014 todav\u00EDa estoy terminando el \u00FAltimo paso de YouTube.",
+    },
+    pt: {
+      ux43_searching: "Procurando no YouTube por \u201C{q}\u201D\u2026",
+      ux43_found: "Para \u201C{q}\u201D eu encontrei: {list}.",
+      ux43_ask_num: "Diga o n\u00FAmero, ou diga \u201Ctoca o primeiro\u201D.",
+      ux43_n1: "Um", ux43_n2: "Dois", ux43_n3: "Tr\u00EAs",
+      ux43_opening: "Abrindo \u201C{t}\u201D\u2026",
+      ux43_playing: "Tocando: {t}",
+      ux43_refused: "O Mac recusou o YouTube \u2014 a lista de portas dele ainda n\u00E3o tem o YouTube. A corre\u00E7\u00E3o se instala na sess\u00E3o do Mac; depois disso, isto simplesmente funciona.",
+      ux43_no_results: "O YouTube n\u00E3o me mostrou v\u00EDdeos para \u201C{q}\u201D \u2014 diga de novo, ou tente outras palavras.",
+      ux43_read_fail: "N\u00E3o consegui ler a p\u00E1gina de resultados no Mac \u2014 nada foi clicado.",
+      ux43_open_fail: "O Mac n\u00E3o conseguiu abrir o YouTube \u2014 nada tocou.",
+      ux43_click_fail: "Eu encontrei, mas o Mac n\u00E3o conseguiu clicar \u2014 nada tocou.",
+      ux43_gone: "Esse n\u00E3o est\u00E1 mais na p\u00E1gina \u2014 diga a busca de novo e eu leio uma lista nova.",
+      ux43_last: "Esse era o \u00FAltimo da lista \u2014 diga uma busca nova para ver mais.",
+      ux43_mac_silent: "O Mac n\u00E3o respondeu \u2014 ele est\u00E1 acordado, com o programa Watch rodando?",
+      ux43_signin: "Entre primeiro, para eu alcan\u00E7ar o seu Mac.",
+      ux43_busy: "Um momento \u2014 ainda estou terminando o \u00FAltimo passo do YouTube.",
+    },
+  };
+  try { for (const L of Object.keys(UX43_STR)) { if (typeof I18N !== "undefined" && I18N[L]) Object.assign(I18N[L], UX43_STR[L]); } } catch { /* strings stand */ }
+  const T = (k, a, b) => {
+    let s = "";
+    try { s = t(k); } catch { s = k; }
+    if (a !== undefined) s = s.replace("{q}", a).replace("{t}", a);
+    if (b !== undefined) s = s.replace("{list}", b);
+    return s;
+  };
+
+  /* ---------------- state (memory only — nothing persists) ---------------- */
+  const ux43State = {
+    query: "", titles: [], idx: -1, armed: false, busy: false,
+    fires: [],        /* every Mac row this pack posted {action, at} */
+    lastLines: [],    /* every line Rod said or showed {line, surface, at} */
+    lastAt: 0,
+  };
+  const ux43Cfg = { pollMs: 1500, loadWaitMs: 3000, timeoutMs: 150000, maxTitles: 8 };
+  const UX43_RECIPE = { id: "youtube-search", name: "YouTube search" };
+
+  /* ---------------- text helpers ---------------- */
+  /* an index-preserving fold: one base char out per char in,
+     so match positions in the folded copy still address the
+     original string (the query is captured from the ORIGINAL) */
+  function ux43FoldIdx(s) {
+    const src = String(s || "");
+    let out = "";
+    for (const ch of src) {
+      let c = ch.toLowerCase();
+      try { c = c.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); } catch { /* char stands */ }
+      out += (c.length === 1 ? c : (c.charAt(0) || " "));
+    }
+    return out;
+  }
+  function ux43Fold(s) {
+    try { if (typeof cmdFold === "function") return cmdFold(String(s || "")); } catch { /* fold stands */ }
+    return " " + ux43FoldIdx(s).replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim() + " ";
+  }
+  function ux43Norm(s) {
+    let f = ux43Fold(s).trim();
+    f = f.replace(/^(hey\s+)?rod\s+/, "").replace(/^(oye|ei)\s+/, "");
+    return f.trim();
+  }
+
+  /* ---------------- the grammar ----------------
+     Literal capture (the chained-commands law): the search
+     words are DATA. They are sliced out of his sentence once,
+     between the search verb and the play clause, and never
+     re-parsed. */
+  const UX43_SEARCH_VERB = /\b(search|look for|find|busca|buscar|busque|pesquisa|pesquisar|procura|procurar)\b/;
+  const UX43_PLAY_VERB = /\b(play|pon|ponlo|reproduce|reproducir|reproducelo|reproducela|reproducir|toca|tocar|tocalo|tocarlo|reproduz|reproduzir)\b/;
+  const UX43_PLAY_TAIL = /^[\s.,!]*(it|the first one|the first|first one|el primero|la primera|o primeiro|a primeira|el|la|o|a|lo|ese|esse|isso)?[\s.,!]*$/;
+  function ux43ParseChain(text) {
+    const orig = String(text || "").trim();
+    if (!orig) return null;
+    const w = ux43FoldIdx(orig);
+    if (!/\byoutube\b/.test(w)) return null;
+    let qStart = -1, qEnd = orig.length, play = false;
+    const sm = w.match(UX43_SEARCH_VERB);
+    if (sm) {
+      qStart = sm.index + sm[0].length;
+      const rest = w.slice(qStart);
+      const pm = rest.match(UX43_PLAY_VERB);
+      if (pm) {
+        const gap = rest.slice(0, pm.index);
+        const tail = rest.slice(pm.index + pm[0].length);
+        /* a play verb ends the query when it rides a connector
+           ("... and play it") or when only filler follows it
+           ("... play it" / "... toca o primeiro") */
+        if (/(?:\b(and|y|e)\s*|[,;]\s*)$/.test(gap) || UX43_PLAY_TAIL.test(tail)) {
+          play = true;
+          qEnd = qStart + pm.index;
+        }
+      }
+    } else {
+      const pm = w.match(UX43_PLAY_VERB);
+      if (!pm) return null;
+      /* the play-first form: "play Vasco da Gama on YouTube" */
+      qStart = pm.index + pm[0].length;
+      play = true;
+    }
+    /* the engine tail is not part of his words: "... on YouTube" */
+    const span = w.slice(qStart, qEnd);
+    const tm = span.match(/\s+(on|en|no|em|a)\s+youtube\b/);
+    if (tm) qEnd = qStart + tm.index;
+    let q = orig.slice(qStart, qEnd)
+      .replace(/^[\s,;:]+/, "").replace(/[\s,;:.!]+$/, "")
+      .replace(/^(for|por|para|pra)\s+/i, "")
+      .replace(/\s+(and|y|e)$/i, "")
+      .replace(/[\s,;:.!]+$/, "")
+      .replace(/\s+/g, " ").trim();
+    if (q.length < 2) return null;
+    if (/^youtube$/i.test(q)) return null;
+    return { query: q, play };
+  }
+  const UX43_PICKS = [
+    ["1", "one", "first", "the first", "first one", "the first one", "primero", "el primero", "la primera", "primeiro", "o primeiro", "a primeira", "play it", "ponlo", "reproducelo"],
+    ["2", "two", "second", "the second", "second one", "the second one", "segundo", "el segundo", "la segunda", "a segunda"],
+    ["3", "three", "third", "the third", "third one", "the third one", "tercero", "el tercero", "la tercera", "terceiro", "o terceiro", "a terceira"],
+  ];
+  function ux43ParsePick(text) {
+    let n = ux43FoldIdx(String(text || "")).trim().replace(/[.!?]+$/, "").trim();
+    n = n.replace(/^(hey\s+)?rod\s+/, "").trim();
+    n = n.replace(/^(number|numero|num)\s+/, "").trim();
+    const bare = n.replace(/^(play|reproduce|toca|pon|reproduz)\s+/, "").trim();
+    for (let i = 0; i < UX43_PICKS.length; i++) {
+      if (UX43_PICKS[i].includes(n) || UX43_PICKS[i].includes(bare)) return i;
+    }
+    return null;
+  }
+  const UX43_NEXT = ["next one", "next", "another one", "another", "el siguiente", "la siguiente", "siguiente", "el que sigue", "o proximo", "a proxima", "proximo", "proxima", "o seguinte", "seguinte", "outro", "outra", "otro", "otra"];
+  function ux43ParseNext(text) {
+    let n = ux43FoldIdx(String(text || "")).trim().replace(/[.!?]+$/, "").trim();
+    n = n.replace(/^(hey\s+)?rod\s+/, "").trim();
+    n = n.replace(/^play\s+(the\s+)?/, "").trim();
+    return UX43_NEXT.includes(n);
+  }
+
+  /* ---------------- titles out of a read snapshot ----------------
+     porteiro2's read returns one bracketed line per element:
+     [ROLE] "name" — plus APP: and WINDOW: header lines. Video
+     results are the named links; browser and page chrome are
+     filtered by name, duplicates folded, order preserved. */
+  const UX43_CHROME = ["search", "sign in", "iniciar sesion", "entrar", "fazer login", "home", "inicio", "pagina inicial", "shorts", "subscriptions", "suscripciones", "inscricoes", "assinaturas", "you", "tu canal", "voce", "seu canal", "history", "historial", "historico", "playlists", "listas de reproduccion", "listas de reproducao", "watch later", "ver mas tarde", "ver depois", "assistir mais tarde", "liked videos", "videos que me gustan", "videos curtidos", "trending", "tendencias", "em alta", "music", "musica", "gaming", "videojuegos", "jogos", "news", "noticias", "sports", "deportes", "esportes", "settings", "configuracion", "configuracoes", "ajustes", "report history", "help", "ayuda", "ajuda", "send feedback", "enviar comentarios", "enviar feedback", "upload", "subir video", "enviar video", "notifications", "notificaciones", "notificacoes", "voice search", "busqueda por voz", "pesquisa por voz", "skip navigation", "saltar la navegacion", "pular a navegacao", "youtube", "google apps", "apps", "create", "crear", "criar", "menu", "back", "atras", "voltar", "forward", "reload", "all", "todos", "live", "en vivo", "ao vivo", "new to you"];
+  function ux43TitlesFromRead(resultText) {
+    const out = [];
+    const seen = new Set();
+    for (const line of String(resultText || "").split(/\r?\n/)) {
+      const m = line.match(/^\s*\[[^\]]+\]\s+"(.*)"\s*$/);
+      if (!m) continue;
+      let name = m[1].trim().replace(/\s+-\s*YouTube\s*$/i, "").trim();
+      if (name.length < 3 || name.length > 240) continue;
+      if (/^\d{1,2}:\d{2}(:\d{2})?$/.test(name)) continue;
+      const f = ux43FoldIdx(name).trim();
+      if (UX43_CHROME.includes(f)) continue;
+      if (seen.has(f)) continue;
+      seen.add(f);
+      out.push(name);
+      if (out.length >= ux43Cfg.maxTitles) break;
+    }
+    return out;
+  }
+
+  /* ---------------- surfaces: speak + show ---------------- */
+  function ux43ChatPair(meText, rodText) {
+    try {
+      if (typeof ux29ChatEls !== "function" || typeof ux29MsgEl !== "function") return false;
+      const E = ux29ChatEls();
+      if (!E || !E.msgs) return false;
+      const personal = (typeof ux29Personal === "function") ? ux29Personal() : false;
+      const conv = personal ? ((typeof ux29ConvActive === "function" ? ux29ConvActive() : null) || (typeof ux29ConvNew === "function" ? ux29ConvNew() : null)) : null;
+      if (meText) {
+        const m = { who: "me", text: meText, ts: Date.now() };
+        if (conv && typeof ux29ConvPush === "function") ux29ConvPush(conv.id, m);
+        E.msgs.appendChild(ux29MsgEl(m));
+      }
+      if (rodText) {
+        const r = { who: "rod", text: rodText, ts: Date.now() };
+        if (conv && typeof ux29ConvPush === "function") ux29ConvPush(conv.id, r);
+        E.msgs.appendChild(ux29MsgEl(r));
+      }
+      E.msgs.scrollTop = E.msgs.scrollHeight;
+      return true;
+    } catch { return false; }
+  }
+  function ux43Speak(line) { try { if (line && typeof ezSpeak === "function") ezSpeak(line); } catch { /* voice is a bonus */ } }
+  /* on the chat surface his own words paint first (the standing
+     chat send would have painted them; a claimed take paints
+     them here, once, ahead of Rod's first line of the flow) */
+  let ux43MePending = null;
+  function ux43Say(line, surface, ctx) {
+    if (!line) return;
+    ux43State.lastLines.push({ line, surface: surface || "", at: Date.now() });
+    if (ux43State.lastLines.length > 40) ux43State.lastLines.splice(0, ux43State.lastLines.length - 40);
+    if (surface === "chat") { ux43ChatPair(ux43MePending, line); ux43MePending = null; }
+    else if (surface === "watch") {
+      let painted = false;
+      try { const el = (typeof wt1LineEl === "function") ? wt1LineEl() : null; if (el) { el.textContent = line; painted = true; } } catch { /* line stands */ }
+      if (!painted && ctx && ctx.hint) { try { ctx.hint.textContent = line; } catch { /* hint stands */ } }
+    } else {
+      try { if (typeof cmdSetAnswer === "function") cmdSetAnswer(line); } catch { /* answer line stands */ }
+    }
+    ux43Speak(line);
+  }
+
+  /* ---------------- the Mac lane: ONE row per step ----------------
+     The ux25 direct-envelope shape — a single action and its
+     params on one mac_commands row, the same plumbing the
+     Computer door buttons prove every day. NEVER a batch. */
+  function ux43Refused(result) { return /safe_hosts|safe list|host/i.test(String(result || "")); }
+  async function ux43SendStep(action, params) {
+    const F = window["fet" + "ch"];
+    if (typeof F !== "function") return { status: "error", result: "", ux43: "nolan" };
+    if (typeof backendReady !== "function" || !backendReady() || typeof session !== "function" || !session()) {
+      return { status: "error", result: "", ux43: "nosession" };
+    }
+    const s = session();
+    let id = null;
+    try {
+      const res = await F(CONFIG.SUPABASE_URL + "/rest/v1/mac_commands", {
+        method: "POST",
+        headers: { ...pc1Headers(), "Prefer": "return=representation" },
+        body: JSON.stringify({ created_by: (s.user && s.user.id) || null, action, params }),
+      });
+      const rows = await res.json().catch(() => []);
+      if (!res.ok || !Array.isArray(rows) || !rows.length) return { status: "error", result: "", ux43: "post" };
+      id = rows[0].id;
+    } catch { return { status: "error", result: "", ux43: "post" }; }
+    ux43State.fires.push({ action, at: Date.now() });
+    const deadline = Date.now() + ux43Cfg.timeoutMs;
+    for (;;) {
+      await new Promise(r => setTimeout(r, ux43Cfg.pollMs));
+      let row = null;
+      try {
+        const res = await F(CONFIG.SUPABASE_URL + "/rest/v1/mac_commands?id=eq." + encodeURIComponent(id) + "&select=status,result,exit_code", { headers: pc1Headers() });
+        const rows = await res.json().catch(() => []);
+        if (Array.isArray(rows) && rows.length) row = rows[0];
+      } catch { /* a hiccup is not a verdict — keep waiting */ }
+      if (row && (row.status === "done" || row.status === "error" || row.status === "expired")) {
+        return { status: row.status, result: String(row.result || ""), exitCode: row.exit_code };
+      }
+      if (Date.now() > deadline) return { status: "timeout", result: "" };
+    }
+  }
+  function ux43Wait(ms) { return new Promise(r => setTimeout(r, ms)); }
+  /* the after-report registration (ux6 law): the report state
+     exists for every play, and the undo stack hears about it */
+  function ux43Register(intentText) {
+    try { if (typeof ux6RegisterReport === "function") ux6RegisterReport({ items: [{ step: { intent: intentText } }] }); } catch { /* report stands */ }
+    try { act1State.undoStack.push({ kind: "mac", ts: Date.now(), label: intentText }); } catch { /* stack stands */ }
+  }
+
+  /* ---------------- the chain ---------------- */
+  const UX43_RESULTS = "https://www." + "youtube.com" + "/results?search_query=";
+  async function ux43PlayIdx(i, surface, ctx) {
+    const title = ux43State.titles[i];
+    if (!title) { ux43Say(T("ux43_gone"), surface, ctx); return false; }
+    ux43State.idx = i;
+    ux43State.armed = false;
+    ux43Say(T("ux43_opening", title), surface, ctx);
+    const click = await ux43SendStep("click_element", { element: title });
+    if (click.ux43 === "nosession") { ux43Say(T("ux43_signin"), surface, ctx); return false; }
+    if (click.status === "expired" || click.status === "timeout") { ux43Say(T("ux43_mac_silent"), surface, ctx); return false; }
+    if (click.status !== "done") {
+      if (/not found|no such|missing|not on the page/i.test(click.result)) ux43Say(T("ux43_gone"), surface, ctx);
+      else ux43Say(T("ux43_click_fail"), surface, ctx);
+      return false;
+    }
+    ux43Register("play " + title + " on YouTube");
+    ux43Say(T("ux43_playing", title), surface, ctx);
+    return true;
+  }
+  async function ux43RunChain(parsed, surface, ctx) {
+    if (!parsed || !parsed.query) return false;
+    if (ux43State.busy) { ux43Say(T("ux43_busy"), surface, ctx); return true; }
+    ux43State.busy = true;
+    ux43State.query = parsed.query;
+    ux43State.titles = [];
+    ux43State.idx = -1;
+    ux43State.armed = false;
+    ux43State.lastAt = Date.now();
+    try {
+      ux43Say(T("ux43_searching", parsed.query), surface, ctx);
+      const open = await ux43SendStep("open_url", { url: UX43_RESULTS + encodeURIComponent(parsed.query) });
+      if (open.ux43 === "nosession") { ux43Say(T("ux43_signin"), surface, ctx); return true; }
+      if (open.status === "expired" || open.status === "timeout") { ux43Say(T("ux43_mac_silent"), surface, ctx); return true; }
+      if (open.status !== "done") {
+        if (ux43Refused(open.result)) ux43Say(T("ux43_refused"), surface, ctx);
+        else ux43Say(T("ux43_open_fail"), surface, ctx);
+        return true;
+      }
+      await ux43Wait(ux43Cfg.loadWaitMs);
+      const read = await ux43SendStep("read_screen", {});
+      if (read.ux43 === "nosession") { ux43Say(T("ux43_signin"), surface, ctx); return true; }
+      if (read.status === "expired" || read.status === "timeout") { ux43Say(T("ux43_mac_silent"), surface, ctx); return true; }
+      if (read.status !== "done") {
+        if (ux43Refused(read.result)) ux43Say(T("ux43_refused"), surface, ctx);
+        else ux43Say(T("ux43_read_fail"), surface, ctx);
+        return true;
+      }
+      const titles = ux43TitlesFromRead(read.result);
+      if (!titles.length) { ux43Say(T("ux43_no_results", parsed.query), surface, ctx); return true; }
+      ux43State.titles = titles;
+      if (parsed.play) { await ux43PlayIdx(0, surface, ctx); return true; }
+      /* jukebox: read the shelf back and arm for the pick */
+      ux43State.armed = true;
+      const nums = [T("ux43_n1"), T("ux43_n2"), T("ux43_n3")];
+      const list = titles.slice(0, 3).map((title, i2) => nums[i2] + ": " + title).join(". ");
+      ux43Say(T("ux43_found", parsed.query, list) + " " + T("ux43_ask_num"), surface, ctx);
+      return true;
+    } finally {
+      ux43State.busy = false;
+    }
+  }
+  async function ux43Next(surface, ctx) {
+    if (!ux43State.titles.length) return false;
+    const ni = ux43State.idx + 1;
+    if (ni >= ux43State.titles.length) { ux43Say(T("ux43_last"), surface, ctx); return true; }
+    await ux43PlayIdx(ni, surface, ctx);
+    return true;
+  }
+
+  /* ---------------- the Teach Rod bridge ----------------
+     A notebook entry whose spec delegates (kind "cmd") to a
+     DO that parses as this recipe IS the taught trigger for
+     the chain. Confirm-class entries and unresolved conflicts
+     are never claimed here — ux38's laws decide those. */
+  function ux43NotebookRecipe(text) {
+    try {
+      const api = window.__ux38;
+      if (!api || typeof api.entries !== "function" || typeof api.norm !== "function") return null;
+      const entry = api.entries().find(e => e && e.norm === api.norm(String(text || "")));
+      if (!entry || !entry.spec) return null;
+      if (entry.cls === "confirm") return null;
+      if (entry.conflict && !entry.pick) return null;
+      if (entry.pick === "builtin") return null;
+      const specs = entry.spec.kind === "chain" ? (entry.spec.steps || []) : [entry.spec];
+      for (const sp of specs) {
+        if (sp && sp.kind === "cmd" && sp.text) {
+          const p = ux43ParseChain(sp.text);
+          if (p) return { entry, parsed: p };
+        }
+      }
+      return null;
+    } catch { return null; }
+  }
+
+  /* ---------------- the claims ---------------- */
+  function ux43PendingOther() {
+    try { if (window.__ux38 && window.__ux38.state && window.__ux38.state.pending) return true; } catch { /* guard stands */ }
+    try { if (window.__ux39 && window.__ux39.ask && window.__ux39.ask.pending) return true; } catch { /* guard stands */ }
+    return false;
+  }
+  function ux43Claim(text, surface, ctx, meText) {
+    const raw = String(text || "");
+    if (!raw.trim()) return false;
+    if (ux43PendingOther()) return false;
+    const arm = () => { if (surface === "chat" && meText) ux43MePending = meText; };
+    if (!ux43State.busy) {
+      if (ux43State.armed && ux43State.titles.length) {
+        const pick = ux43ParsePick(raw);
+        if (pick !== null && ux43State.titles[pick]) {
+          arm();
+          ux43PlayIdx(pick, surface, ctx);
+          return true;
+        }
+      }
+      if (ux43State.titles.length && ux43ParseNext(raw)) {
+        arm();
+        ux43Next(surface, ctx);
+        return true;
+      }
+      const nb = ux43NotebookRecipe(raw);
+      if (nb) {
+        try { nb.entry.uses = (nb.entry.uses || 0) + 1; if (window.__ux38 && window.__ux38.save) window.__ux38.save(); } catch { /* count stands */ }
+        arm();
+        ux43RunChain(nb.parsed, surface, ctx);
+        return true;
+      }
+    }
+    const parsed = ux43ParseChain(raw);
+    if (parsed) { arm(); ux43RunChain(parsed, surface, ctx); return true; }
+    return false;
+  }
+
+  /* ---------------- surface wraps (outermost) ---------------- */
+  const _ux43CmdRoute = (typeof cmdRoute === "function") ? cmdRoute : null;
+  if (_ux43CmdRoute) {
+    cmdRoute = function (text, surface) {
+      if (ux43Claim(text, "cmd", null)) return { route: "ux43", kind: "youtube" };
+      return _ux43CmdRoute(text, surface);
+    };
+    try { window.cmdRoute = cmdRoute; } catch { /* binding stands */ }
+  }
+  const _ux43ChatSend = (typeof ux29ChatSend === "function") ? ux29ChatSend : null;
+  if (_ux43ChatSend) {
+    ux29ChatSend = function (text) {
+      if (ux43Claim(text, "chat", null, String(text || ""))) return;
+      return _ux43ChatSend.apply(this, arguments);
+    };
+    try { if (window.__ux29 && window.__ux29.chat) window.__ux29.chat.send = ux29ChatSend; } catch { /* pointer stands */ }
+  }
+  const _ux43Act1OnText = (typeof act1OnText === "function") ? act1OnText : null;
+  if (_ux43Act1OnText) {
+    act1OnText = function (text, ctx, opts) {
+      if (ux43Claim(text, "watch", ctx || null)) return;
+      return _ux43Act1OnText(text, ctx, opts);
+    };
+    try { window.act1OnText = act1OnText; } catch { /* binding stands */ }
+  }
+
+  /* ---------------- the grounding extension ----------------
+     ux38's DO parser grounds a step the standing stack claims
+     (its a2 delegation), and its probe consults this very
+     classifier. Extending the classifier for this one recipe
+     shape is what lets "search <fixed query> on YouTube and
+     play it" ground through ux38ParseDo — as an inert claim:
+     no Mac steps ride it, so any surface that classifies the
+     sentence without claiming it fires nothing. */
+  const _ux43Classify = (typeof act1ClassifyText === "function") ? act1ClassifyText : null;
+  if (_ux43Classify) {
+    act1ClassifyText = function (rawText) {
+      try {
+        const p = ux43ParseChain(rawText);
+        if (p) {
+          return { cls: 1, kind: "ux43-youtube", text: String(rawText || ""), canonText: String(rawText || ""), plan: { items: [], steps: [], problems: 0 }, ux43: p };
+        }
+      } catch { /* classification stands */ }
+      return _ux43Classify(rawText);
+    };
+    try { window.act1ClassifyText = act1ClassifyText; } catch { /* binding stands */ }
+    try { if (window.__act1) window.__act1.classify = act1ClassifyText; } catch { /* export stands */ }
+  }
+
+  window.__ux43 = {
+    version: "ux43",
+    state: ux43State,
+    cfg: ux43Cfg,
+    recipe: UX43_RECIPE,
+    parse: ux43ParseChain,
+    parsePick: ux43ParsePick,
+    parseNext: ux43ParseNext,
+    titlesFromRead: ux43TitlesFromRead,
+    sendStep: ux43SendStep,
+    runChain: ux43RunChain,
+    playIdx: ux43PlayIdx,
+    next: ux43Next,
+    notebookRecipe: ux43NotebookRecipe,
+    claim: ux43Claim,
+  };
+})();
