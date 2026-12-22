@@ -70031,3 +70031,606 @@ window.__ux45 = {
     state: ux46State,
   };
 })();
+
+/* =====================================================================
+   ux47_ — THE CAMERA WALL (Rodrigo's order, 2026-12-22 12:37 EST,
+   from the Crazy Ideas room; spec = the law:
+   research_notes/ezbot-three-cameras-deep-hunt-20261222/report.md —
+   the measured platform truth. The alternating mode below was
+   approved by Rodrigo's own tap at 12:45 EST the same day.)
+   TEST COPY ONLY. $0. Append-only: wraps and reassignments only;
+   no earlier pack is edited. EN/ES/PT. No new sound. This block
+   opens NO network lane of its own — the computer eye rides the
+   standing eye1 receiver; the phone eyes ride this phone's own
+   camera, granted by his tap on a wall switch.
+
+   THE MEASURED LAW THIS WALL IS BUILT UNDER (WebKit Bug 264288,
+   confirmed on a real iPhone): a web page CANNOT hold two phone
+   cameras at once — the moment camera B opens, camera A's track
+   is ended by the platform. So this wall NEVER fakes two live
+   phone cameras. What it CAN do, it does:
+   1. INDEPENDENT LANE PER EYE — the computer eye (the Mac's room
+      camera, a network stream, not a phone camera) gets its own
+      want on the standing want-list and paints from its own lane
+      canvas; no eye replaces another; opening or closing one eye
+      never disturbs the others' state. Phone camera + computer
+      camera together is FULLY possible and is the fix this ships.
+   2. THE WALL — the Watch page carries up to 3 tiles (FRONT ·
+      BACK · COMPUTER) with independent switches. Tap a tile and
+      it takes the main stage; the others shrink. Each tile wears
+      its own LIVE/stale honesty witness, the standing rule. The
+      wall follows the Watch page's own posture: in the minimal
+      live mode it tucks away with every other card (the mirror
+      bar lives the same way) and the standing More door brings
+      it back — its switches and lanes are page state, and the
+      computer eye's want holds while the page is open.
+   3. THE iOS RULE, PRINTED ON THE WALL — FRONT and BACK are
+      phone cameras: turning one on while the other is on SWAPS,
+      under the printed line "iPhone shows one phone camera at a
+      time." The swap uses the safe flip discipline: the NEW
+      track is acquired FIRST, swapped in, and only then is the
+      old track stopped; the old eye's expected end is marked in
+      advance, so its ended-handler never reads a planned swap
+      as a failure. A dead eye shows its state label on its tile
+      — ended, stale, not-started each get their honest words.
+      NEVER a silent black tile: WebKit ends tracks silently,
+      so the witnesses speak instead.
+   4. DOUBLE VISION (the alternating mode, his tap 12:45) — a
+      fourth switch: the phone-camera side auto-swaps FRONT and
+      BACK every ~1–2 s under its own printed label,
+      "ALTERNATING — iPhone shows one phone camera at a time."
+      The same safe flip pattern drives it; the ended-handler is
+      guarded so a planned swap never trips the dead-eye label.
+      If a swap fails mid-mode, the failed tile shows its state
+      label and the mode stops itself honestly. The COMPUTER
+      tile is untouched by the mode — its lane runs alongside.
+   5. BANDWIDTH HONESTY — each lane keeps its standing photo
+      rhythm; three eyes at photo rhythm is fine. Smooth video
+      on the tiles waits for the WebRTC river (specced, not
+      built), and the wall says so in small print on its face.
+
+   The ux44 floater keeps its own model (one floated other-eye)
+   exactly as built — the wall supersedes that model only on
+   the Watch page itself.
+   ============================================================ */
+(function () {
+  "use strict";
+
+  /* ---------------- strings (EN/ES/PT) ---------------- */
+  const UX47_STR = {
+    en: {
+      ux47_wall: "Camera Wall",
+      ux47_front: "FRONT",
+      ux47_back: "BACK",
+      ux47_computer: "COMPUTER",
+      ux47_dv: "DOUBLE VISION",
+      ux47_ios: "iPhone shows one phone camera at a time.",
+      ux47_alt: "ALTERNATING — iPhone shows one phone camera at a time.",
+      ux47_live: "LIVE",
+      ux47_off: "Off",
+      ux47_starting: "Starting…",
+      ux47_stale: "Stale — no new picture",
+      ux47_ended: "The camera ended",
+      ux47_error: "The camera did not open",
+      ux47_swapped: "Swapped — the other phone camera is on",
+      ux47_altwait: "Alternating — its turn is coming",
+      ux47_nostart: "Not started",
+      ux47_waiting: "Waiting for the camera…",
+      ux47_river: "Photo rhythm for now — smooth video comes with the WebRTC river.",
+      ux47_dvfail: "Double Vision stopped — a camera swap failed.",
+    },
+    es: {
+      ux47_wall: "Muro de cámaras",
+      ux47_front: "FRONTAL",
+      ux47_back: "TRASERA",
+      ux47_computer: "COMPUTADORA",
+      ux47_dv: "VISIÓN DOBLE",
+      ux47_ios: "El iPhone muestra una cámara del teléfono a la vez.",
+      ux47_alt: "ALTERNANDO — El iPhone muestra una cámara del teléfono a la vez.",
+      ux47_live: "EN VIVO",
+      ux47_off: "Apagada",
+      ux47_starting: "Abriendo…",
+      ux47_stale: "Congelada — sin imagen nueva",
+      ux47_ended: "La cámara se cerró",
+      ux47_error: "La cámara no abrió",
+      ux47_swapped: "Cambiada — la otra cámara del teléfono está activa",
+      ux47_altwait: "Alternando — ya viene su turno",
+      ux47_nostart: "Sin iniciar",
+      ux47_waiting: "Esperando la cámara…",
+      ux47_river: "Ritmo de fotos por ahora — el video suave llega con el río WebRTC.",
+      ux47_dvfail: "Visión doble detenida — un cambio de cámara falló.",
+    },
+    pt: {
+      ux47_wall: "Mural de câmeras",
+      ux47_front: "FRONTAL",
+      ux47_back: "TRASEIRA",
+      ux47_computer: "COMPUTADOR",
+      ux47_dv: "VISÃO DUPLA",
+      ux47_ios: "O iPhone mostra uma câmera do telefone por vez.",
+      ux47_alt: "ALTERNANDO — O iPhone mostra uma câmera do telefone por vez.",
+      ux47_live: "AO VIVO",
+      ux47_off: "Desligada",
+      ux47_starting: "Abrindo…",
+      ux47_stale: "Parada — sem imagem nova",
+      ux47_ended: "A câmera encerrou",
+      ux47_error: "A câmera não abriu",
+      ux47_swapped: "Trocada — a outra câmera do telefone está ativa",
+      ux47_altwait: "Alternando — já vem a sua vez",
+      ux47_nostart: "Não iniciada",
+      ux47_waiting: "Esperando a câmera…",
+      ux47_river: "Ritmo de fotos por enquanto — o vídeo suave chega com o rio WebRTC.",
+      ux47_dvfail: "Visão dupla parada — uma troca de câmera falhou.",
+    },
+  };
+  try { for (const L of Object.keys(UX47_STR)) { if (typeof I18N !== "undefined" && I18N[L]) Object.assign(I18N[L], UX47_STR[L]); } } catch { /* strings are a courtesy */ }
+  function ux47T(k) { try { const v = t(k); return (v && v !== k) ? v : (UX47_STR.en[k] || k); } catch { return UX47_STR.en[k] || k; } }
+  function ux47Standing(k, fb) { try { const v = t(k); return (v && v !== k) ? v : fb; } catch { return fb; } }
+
+  /* ---------------- state ---------------- */
+  const UX47_EYES = ["front", "back", "computer"];
+  function ux47PhoneCell() { return { stream: null, video: null, st: "off", since: 0, flowAt: 0, lastT: -1, expectEnd: false }; }
+  const ux47State = {
+    on: { front: false, back: false, computer: false },
+    main: null,                 /* the eye on the main stage, or null */
+    phone: { front: ux47PhoneCell(), back: ux47PhoneCell() },
+    compFlowAt: 0,              /* last tick the computer lane was seen flowing */
+    dv: { on: false, eye: null, timer: null, busy: false, ms: 1600 },
+    line: "",
+  };
+  let ux47WallEl = null;
+  let ux47CompCanvas = null;
+
+  /* ---------------- small truths ---------------- */
+  function ux47SessionActive() {
+    try { if (typeof eye1SessionActive === "function") return eye1SessionActive(); } catch { /* fall through */ }
+    try { return !!((typeof wt1S !== "undefined") && wt1S && wt1S.active); } catch { return false; }
+  }
+  function ux47OverlayOpen() {
+    const ov = document.getElementById("wt1-overlay");
+    return !!ov && !ov.classList.contains("hidden");
+  }
+  function ux47WallWantsRoom() {
+    return !!ux47State.on.computer && ux47OverlayOpen();
+  }
+  function ux47Track(eye) {
+    const P = ux47State.phone[eye];
+    try { return (P && P.stream && P.stream.getVideoTracks && P.stream.getVideoTracks()[0]) || null; } catch { return null; }
+  }
+  function ux47FirstOn() {
+    for (const e of UX47_EYES) if (ux47State.on[e]) return e;
+    return null;
+  }
+
+  /* the computer eye joins the standing room want-list with its
+     own flag — an independent lane: the wall's want never moves
+     the overlay's focused eye, and no other wanter is disturbed */
+  if (typeof eye1RoomWanted === "function") {
+    const _ux47RoomWanted = eye1RoomWanted;
+    eye1RoomWanted = function () {
+      try { if (ux47WallWantsRoom()) return true; } catch { /* the base list stands */ }
+      return _ux47RoomWanted();
+    };
+    try { window.eye1RoomWanted = eye1RoomWanted; } catch { /* binding stands */ }
+  }
+  function ux47OtherRoomWant() {
+    try {
+      if (typeof eye1State !== "undefined" && eye1State && (eye1State.eye === "room" || !!eye1State.homeRoom)) return true;
+    } catch { /* flags only */ }
+    try {
+      const f = window.__ux44;
+      if (f && f.state && f.state.minimized && !f.state.closed && typeof f.floatedEye === "function" && f.floatedEye() === "room") return true;
+    } catch { /* the floater stands on its own */ }
+    return false;
+  }
+
+  /* ---------------- phone eyes ---------------- */
+  async function ux47StartPhone(eye) {
+    const P = ux47State.phone[eye];
+    if (P.stream) return true;
+    P.st = "starting"; ux47Paint();
+    let stream = null;
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("no-gum");
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: eye === "front" ? "user" : "environment" }, audio: false });
+    } catch { P.st = "error"; ux47Paint(); return false; }
+    if (!stream) { P.st = "error"; ux47Paint(); return false; }
+    if (!ux47State.on[eye] && !ux47State.dv.on) {
+      /* the switch was turned back off while the camera opened —
+         stand the fresh stream straight back down */
+      try { stream.getTracks().forEach(tr => { try { tr.stop(); } catch { /* already dead */ } }); } catch { /* already dead */ }
+      P.st = "off"; ux47Paint(); return false;
+    }
+    P.stream = stream;
+    P.since = Date.now(); P.flowAt = 0; P.lastT = -1;
+    const tr = ux47Track(eye);
+    if (tr) { try { tr.onended = () => ux47PhoneEnded(eye); } catch { /* the tick poll is the second witness */ } }
+    const v = P.video;
+    if (v) {
+      try { v.srcObject = stream; } catch { /* attach stands */ }
+      try { const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); } catch { /* play is a courtesy */ }
+    }
+    P.st = "on";
+    ux47Paint();
+    return true;
+  }
+  function ux47StopPhone(eye, how) {
+    const P = ux47State.phone[eye];
+    const s = P.stream;
+    P.stream = null;
+    if (s) {
+      try {
+        s.getTracks().forEach(tr => {
+          try { tr.onended = null; } catch { /* handler off */ }
+          try { tr.stop(); } catch { /* already dead */ }
+        });
+      } catch { /* already dead */ }
+    }
+    if (P.video) { try { P.video.srcObject = null; } catch { /* detach stands */ } }
+    P.st = how || "off";
+    P.flowAt = 0; P.lastT = -1; P.expectEnd = false;
+  }
+  /* a track that ends OUTSIDE a planned hand-off speaks here:
+     the tile takes the ended label and the wall line says it —
+     never a silent black tile */
+  function ux47PhoneEnded(eye) {
+    const P = ux47State.phone[eye];
+    if (!P) return;
+    if (P.st === "off" || P.st === "swapped" || P.st === "alt" || P.st === "ended") return;
+    if (P.expectEnd) return;               /* a planned swap — never a dead eye */
+    if (!ux47State.on[eye] && !ux47State.dv.on) return;
+    ux47StopPhone(eye, "ended");           /* stand the dead stream down; the label stays */
+    ux47State.line = ux47T("ux47_ended");
+    if (ux47State.dv.on && ux47State.dv.eye === eye) ux47DvStop("ended");
+    ux47Paint();
+  }
+  /* THE SAFE FLIP — the new track is acquired FIRST; only when
+     it is in hand does the old track stop. The old eye's end is
+     expected in advance (the platform may end it the moment the
+     new camera opens), so it can never read as a failure. If the
+     new camera refuses, the old one keeps running untouched. */
+  async function ux47PhoneOn(eye) {
+    const other = eye === "front" ? "back" : "front";
+    const O = ux47State.phone[other];
+    const hadOther = !!ux47State.on[other] && !!O.stream;
+    ux47State.on[eye] = true;
+    if (hadOther) O.expectEnd = true;
+    ux47Paint();
+    const ok = await ux47StartPhone(eye);
+    if (ok && hadOther) {
+      ux47State.on[other] = false;
+      ux47StopPhone(other, "swapped");
+    }
+    if (ok && (!ux47State.main || !ux47State.on[ux47State.main])) ux47State.main = eye;
+    ux47Paint();
+    return ok;
+  }
+  function ux47PhoneOff(eye) {
+    ux47State.on[eye] = false;
+    ux47StopPhone(eye, "off");
+    if (ux47State.main === eye) ux47State.main = ux47FirstOn();
+    ux47Paint();
+  }
+  function ux47PhoneState(eye) {
+    const P = ux47State.phone[eye];
+    if (P.st !== "on") return P.st;
+    const tr = ux47Track(eye);
+    if (!tr || tr.readyState === "ended") return "ended";
+    const now = Date.now();
+    if (P.flowAt && now - P.flowAt < 5000) return "live";
+    if (now - P.since <= 2000) return "live";   /* the track is live and warming inside its window */
+    return "stale";
+  }
+
+  /* ---------------- the computer eye ---------------- */
+  function ux47ComputerOn() {
+    ux47State.on.computer = true;
+    try { if (typeof eye1CapsStart === "function") eye1CapsStart(); } catch { /* caps stand */ }
+    try { if (typeof eye1EnsureRoomLane === "function") eye1EnsureRoomLane(); } catch { /* lane stands */ }
+    if (!ux47State.main || !ux47State.on[ux47State.main]) ux47State.main = "computer";
+    ux47Paint();
+  }
+  function ux47ComputerOff() {
+    ux47State.on.computer = false;
+    ux47State.compFlowAt = 0;
+    /* the lane stands down only when no other lawful wanter
+       remains — the same demand law the floater's × obeys */
+    if (!ux47OtherRoomWant()) {
+      try { if (typeof eye1RxStop === "function") eye1RxStop(); } catch { /* the stand-down stands */ }
+    }
+    if (ux47State.main === "computer") ux47State.main = ux47FirstOn();
+    ux47Paint();
+  }
+  function ux47CompState() {
+    if (!ux47State.on.computer) return "off";
+    if (!ux47SessionActive()) return "nostart";
+    let cs = "unknown";
+    try { cs = (typeof eye1CamState === "function") ? eye1CamState() : "unknown"; } catch { /* unknown */ }
+    if (cs === "old") return "blocked-old";
+    if (cs === "none") return "blocked-none";
+    if (cs !== "ok") return "waiting";
+    let flowing = false;
+    try { flowing = (typeof eye1FramesFlowing === "function") ? eye1FramesFlowing() : false; } catch { /* no witness */ }
+    if (flowing) return "live";
+    if (ux47State.compFlowAt) return "stale";
+    return "waiting";
+  }
+
+  /* ---------------- DOUBLE VISION (the alternating mode) ------
+     The same safe flip, on a timer: new track first, swap in,
+     stop the old; the ended-handler is guarded by expectEnd, so
+     a planned swap never wears the dead-eye label. A failed
+     swap stops the mode itself, honestly, on the tile's face. */
+  async function ux47DvStart() {
+    const dv = ux47State.dv;
+    if (dv.on) return;
+    dv.on = true;
+    dv.eye = (ux47State.on.front && ux47State.phone.front.stream) ? "front"
+      : (ux47State.on.back && ux47State.phone.back.stream) ? "back" : "front";
+    ux47State.on[dv.eye] = true;
+    if (!ux47State.phone[dv.eye].stream) await ux47StartPhone(dv.eye);
+    if (!dv.on) { ux47Paint(); return; }
+    if (!ux47State.main || !ux47State.on[ux47State.main]) ux47State.main = dv.eye;
+    ux47Paint();
+    ux47DvSchedule();
+  }
+  function ux47DvSchedule() {
+    const dv = ux47State.dv;
+    if (dv.timer) { clearTimeout(dv.timer); dv.timer = null; }
+    if (!dv.on) return;
+    dv.timer = setTimeout(ux47DvFlip, dv.ms);
+  }
+  async function ux47DvFlip() {
+    const dv = ux47State.dv;
+    if (dv.timer) { clearTimeout(dv.timer); dv.timer = null; }
+    if (!dv.on || dv.busy) { ux47DvSchedule(); return; }
+    dv.busy = true;
+    const cur = dv.eye;
+    const nxt = cur === "front" ? "back" : "front";
+    const P = ux47State.phone[cur];
+    if (P) P.expectEnd = true;              /* planned — the guard */
+    ux47State.on[nxt] = true;
+    const ok = await ux47StartPhone(nxt);   /* new track first… */
+    if (!dv.on) { dv.busy = false; return; }
+    if (ok) {
+      ux47State.on[cur] = false;
+      ux47StopPhone(cur, "alt");            /* …then the old stops */
+      dv.eye = nxt;
+      dv.busy = false;
+      ux47Paint();
+      ux47DvSchedule();
+    } else {
+      if (P) P.expectEnd = false;
+      dv.busy = false;
+      ux47State.line = ux47T("ux47_dvfail");
+      ux47DvStop("failed");
+    }
+  }
+  function ux47DvStop(why) {
+    const dv = ux47State.dv;
+    dv.on = false;
+    if (dv.timer) { clearTimeout(dv.timer); dv.timer = null; }
+    dv.busy = false;
+    for (const e of ["front", "back"]) {
+      if (ux47State.phone[e].st === "alt") { ux47State.phone[e].st = "off"; ux47State.on[e] = false; }
+    }
+    void why;
+    ux47Paint();
+  }
+  function ux47DvToggle() {
+    if (ux47State.dv.on) ux47DvStop("manual"); else ux47DvStart();
+  }
+
+  /* ---------------- the unified switch ---------------- */
+  async function ux47SetEye(eye, onWanted) {
+    if (eye === "dv") { if (!!onWanted !== ux47State.dv.on) ux47DvToggle(); return; }
+    if (eye === "computer") { if (onWanted) ux47ComputerOn(); else ux47ComputerOff(); return; }
+    if (eye !== "front" && eye !== "back") return;
+    if (ux47State.dv.on) ux47DvStop("manual");   /* his hand on a phone switch ends the mode */
+    if (onWanted) {
+      if (!ux47State.on[eye] || !ux47State.phone[eye].stream) await ux47PhoneOn(eye);
+    } else ux47PhoneOff(eye);
+  }
+  function ux47Toggle(eye) {
+    if (eye === "dv") { ux47DvToggle(); return; }
+    ux47SetEye(eye, !ux47State.on[eye]);
+  }
+  function ux47TileTap(eye) {
+    if (!ux47State.on[eye]) ux47SetEye(eye, true);
+    ux47State.main = eye;
+    ux47Paint();
+  }
+
+  /* ---------------- the wall DOM ---------------- */
+  function ux47TileHTML(eye) {
+    return '<div class="ux47-tile" data-ux47-tile="' + eye + '" data-ux47-st="off">'
+      + '<div class="ux47-media hidden" data-ux47-media></div>'
+      + '<span class="ux47-chip" data-ux47-chip></span>'
+      + '<span class="ux47-dot hidden" data-ux47-dot></span>'
+      + '<div class="ux47-state" data-ux47-state></div>'
+      + "</div>";
+  }
+  function ux47BuildWall() {
+    if (ux47WallEl) return ux47WallEl;
+    const wall = document.createElement("div");
+    wall.id = "ux47-wall";
+    wall.className = "ux47-wall";
+    wall.innerHTML =
+      '<div class="ux47-wall-head"><strong data-ux47-title></strong></div>'
+      + '<div class="ux47-switches">'
+      + '<button type="button" class="ux47-sw" data-ux47-sw="front" aria-pressed="false"></button>'
+      + '<button type="button" class="ux47-sw" data-ux47-sw="back" aria-pressed="false"></button>'
+      + '<button type="button" class="ux47-sw" data-ux47-sw="computer" aria-pressed="false"></button>'
+      + '<button type="button" class="ux47-sw ux47-sw-dv" data-ux47-sw="dv" aria-pressed="false"></button>'
+      + "</div>"
+      + '<p class="ux47-ios" data-ux47-ios></p>'
+      + '<p class="ux47-dvline hidden" data-ux47-dvline></p>'
+      + '<div class="ux47-stage">'
+      + ux47TileHTML("front") + ux47TileHTML("back") + ux47TileHTML("computer")
+      + "</div>"
+      + '<p class="ux47-river" data-ux47-river></p>'
+      + '<p class="ux47-line" data-ux47-line></p>';
+    for (const eye of ["front", "back"]) {
+      const v = document.createElement("video");
+      v.muted = true;
+      v.playsInline = true;
+      v.setAttribute("playsinline", "");
+      v.setAttribute("aria-hidden", "true");
+      ux47State.phone[eye].video = v;
+      const holder = wall.querySelector('[data-ux47-tile="' + eye + '"] [data-ux47-media]');
+      if (holder) holder.appendChild(v);
+    }
+    ux47CompCanvas = document.createElement("canvas");
+    const ch = wall.querySelector('[data-ux47-tile="computer"] [data-ux47-media]');
+    if (ch) ch.appendChild(ux47CompCanvas);
+    wall.querySelectorAll("[data-ux47-sw]").forEach(b => {
+      b.addEventListener("click", (e) => { e.stopPropagation(); ux47Toggle(b.getAttribute("data-ux47-sw")); });
+    });
+    wall.querySelectorAll("[data-ux47-tile]").forEach(tile => {
+      tile.addEventListener("click", () => ux47TileTap(tile.getAttribute("data-ux47-tile")));
+    });
+    ux47WallEl = wall;
+    return wall;
+  }
+  function ux47Seat() {
+    const ov = document.getElementById("wt1-overlay");
+    if (!ov || ov.classList.contains("hidden")) return;
+    const wall = ux47BuildWall();
+    if (wall.parentNode !== ov) {
+      const fw = ov.querySelector(".wt1-framewrap");
+      if (fw && fw.parentNode === ov) ov.insertBefore(wall, fw.nextSibling);
+      else ov.appendChild(wall);
+    }
+  }
+
+  /* ---------------- paint ---------------- */
+  function ux47StateLabel(eye, st) {
+    if (st === "live") return ux47T("ux47_live");
+    if (st === "off") return ux47T("ux47_off");
+    if (st === "starting") return ux47T("ux47_starting");
+    if (st === "stale") return eye === "computer" ? ux47Standing("eye1_stalled", ux47T("ux47_stale")) : ux47T("ux47_stale");
+    if (st === "ended") return ux47T("ux47_ended");
+    if (st === "error") return ux47T("ux47_error");
+    if (st === "swapped") return ux47T("ux47_swapped");
+    if (st === "alt") return ux47T("ux47_altwait");
+    if (st === "nostart") return ux47T("ux47_nostart");
+    if (st === "waiting") return ux47T("ux47_waiting");
+    if (st === "blocked-old") return ux47Standing("eye1_need_agent", ux47T("ux47_waiting"));
+    if (st === "blocked-none") return ux47Standing("eye1_no_tool", ux47T("ux47_waiting"));
+    return st;
+  }
+  function ux47SetText(el, txt) {
+    if (el && el.textContent !== txt) el.textContent = txt;
+  }
+  function ux47Paint() {
+    const wall = ux47WallEl;
+    if (!wall) return;
+    ux47SetText(wall.querySelector("[data-ux47-title]"), ux47T("ux47_wall"));
+    ux47SetText(wall.querySelector("[data-ux47-ios]"), ux47T("ux47_ios"));
+    ux47SetText(wall.querySelector("[data-ux47-river]"), ux47T("ux47_river"));
+    ux47SetText(wall.querySelector("[data-ux47-line]"), ux47State.line || "");
+    const dvl = wall.querySelector("[data-ux47-dvline]");
+    if (dvl) {
+      dvl.classList.toggle("hidden", !ux47State.dv.on);
+      ux47SetText(dvl, ux47T("ux47_alt"));
+    }
+    wall.querySelectorAll("[data-ux47-sw]").forEach(b => {
+      const k = b.getAttribute("data-ux47-sw");
+      const on = k === "dv" ? ux47State.dv.on : !!ux47State.on[k];
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      ux47SetText(b, k === "dv" ? ux47T("ux47_dv") : ux47T("ux47_" + k));
+    });
+    for (const eye of UX47_EYES) {
+      const tile = wall.querySelector('[data-ux47-tile="' + eye + '"]');
+      if (!tile) continue;
+      const st = eye === "computer" ? ux47CompState() : ux47PhoneState(eye);
+      tile.setAttribute("data-ux47-st", st);
+      tile.classList.toggle("ux47-main", ux47State.main === eye);
+      tile.classList.toggle("ux47-off", st === "off");
+      ux47SetText(tile.querySelector("[data-ux47-chip]"), ux47T("ux47_" + eye));
+      ux47SetText(tile.querySelector("[data-ux47-state]"), ux47StateLabel(eye, st));
+      const dot = tile.querySelector("[data-ux47-dot]");
+      if (dot) dot.classList.toggle("hidden", st !== "live");
+      const media = tile.querySelector("[data-ux47-media]");
+      if (media) media.classList.toggle("hidden", !(st === "live" || st === "stale" || st === "starting"));
+    }
+  }
+
+  /* ---------------- the tick: seat, feed, witness ------------ */
+  function ux47Tick() {
+    try {
+      ux47Seat();
+      if (!ux47WallEl || !ux47OverlayOpen()) return;
+      if (ux47State.on.computer) {
+        /* keep the lane's ask alive while the wall wants it */
+        try {
+          if (ux47SessionActive() && typeof eye1CamState === "function" && eye1CamState() === "ok"
+            && typeof eye1State !== "undefined" && eye1State && !eye1State.rx
+            && typeof eye1EnsureRoomLane === "function") eye1EnsureRoomLane();
+        } catch { /* the lane stands */ }
+        let flowing = false;
+        try { flowing = (typeof eye1FramesFlowing === "function") ? eye1FramesFlowing() : false; } catch { /* no witness */ }
+        if (flowing) ux47State.compFlowAt = Date.now();
+        const src = (typeof eye1State !== "undefined" && eye1State) ? eye1State.roomCv : null;
+        const cv = ux47CompCanvas;
+        if (src && cv && src.width) {
+          try {
+            if (cv.width !== src.width || cv.height !== src.height) { cv.width = src.width; cv.height = src.height; }
+            const ctx = cv.getContext("2d");
+            if (ctx) ctx.drawImage(src, 0, 0);
+          } catch { /* the copy is a courtesy */ }
+        }
+      }
+      for (const eye of ["front", "back"]) {
+        const P = ux47State.phone[eye];
+        if (P.st !== "on" || !P.stream) continue;
+        const tr = ux47Track(eye);
+        if (tr && tr.readyState === "ended" && !P.expectEnd) { ux47PhoneEnded(eye); continue; }
+        const v = P.video;
+        if (v && tr && tr.readyState === "live") {
+          if (v.videoWidth > 0 && v.currentTime !== P.lastT) { P.lastT = v.currentTime; P.flowAt = Date.now(); }
+          if (v.paused) { try { const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); } catch { /* courtesy */ } }
+        }
+      }
+      ux47Paint();
+    } catch { /* the wall never breaks the page */ }
+  }
+  setInterval(ux47Tick, 300);
+
+  /* ---------------- wraps (house pattern) ---------------- */
+  if (typeof wt1RenderWatch === "function") {
+    const _ux47RenderWatch = wt1RenderWatch;
+    wt1RenderWatch = function () {
+      const r = _ux47RenderWatch.apply(this, arguments);
+      try { ux47Seat(); ux47Paint(); } catch { /* the watch stands on its own */ }
+      return r;
+    };
+    try { window.wt1RenderWatch = wt1RenderWatch; } catch { /* binding stands */ }
+  }
+  if (typeof wt1OpenWatch === "function") {
+    const _ux47OpenWatch = wt1OpenWatch;
+    wt1OpenWatch = function () {
+      const r = _ux47OpenWatch.apply(this, arguments);
+      try { ux47Seat(); ux47Paint(); } catch { /* the open stands */ }
+      return r;
+    };
+    try { window.wt1OpenWatch = wt1OpenWatch; } catch { /* binding stands */ }
+  }
+
+  window.__ux47 = {
+    version: "ux47",
+    state: ux47State,
+    setEye: ux47SetEye,
+    toggle: ux47Toggle,
+    tileTap: ux47TileTap,
+    stage: (eye) => { if (UX47_EYES.includes(eye)) { ux47State.main = eye; ux47Paint(); } },
+    phoneState: ux47PhoneState,
+    compState: ux47CompState,
+    wallWantsRoom: ux47WallWantsRoom,
+    dvStart: ux47DvStart,
+    dvStop: ux47DvStop,
+    dvFlip: ux47DvFlip,
+    seat: ux47Seat,
+    paint: ux47Paint,
+  };
+})();

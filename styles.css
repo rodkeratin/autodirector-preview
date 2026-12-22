@@ -4047,3 +4047,27 @@ body.ux41-rod-quiet #ux19-body{opacity:0!important;visibility:hidden!important;p
 .ux46-cmds .btn{flex:1 1 100px;min-width:0}
 .ux46-metrics{font-size:11.5px;line-height:1.5;color:#c4b5fd;margin-top:8px;white-space:pre-line;word-break:break-word}
 #wt1-overlay.ux46-dp .wt1-framewrap,#wt1-overlay.ux46-dp .wt1-status{display:none!important}
+
+/* ux47 — THE CAMERA WALL */
+.ux47-wall{margin-top:12px;border:1px solid rgba(167,139,250,.45);border-radius:12px;padding:10px;background:rgba(24,6,54,.35)}
+.ux47-wall-head{font-size:14px;color:#e9e4ff;margin-bottom:8px}
+.ux47-switches{display:flex;gap:6px;flex-wrap:wrap}
+.ux47-sw{flex:1 1 70px;min-width:0;padding:8px 4px;border-radius:999px;border:1px solid rgba(196,181,253,.6);background:rgba(18,4,43,.6);color:#e9e4ff;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.ux47-sw.on{background:#7c3aed;border-color:#a78bfa;color:#fff}
+.ux47-ios{font-size:12px;color:#fde68a;margin:8px 0 0}
+.ux47-dvline{font-size:12px;font-weight:700;color:#fde68a;margin:6px 0 0}
+.ux47-dvline.hidden{display:none}
+.ux47-stage{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ux47-tile{position:relative;flex:1 1 30%;min-width:0;aspect-ratio:4/3;background:#0a0114;border:1px solid rgba(196,181,253,.35);border-radius:8px;overflow:hidden;cursor:pointer}
+.ux47-tile.ux47-main{flex:1 1 100%;aspect-ratio:16/9}
+.ux47-tile.ux47-off{opacity:.75}
+.ux47-media{position:absolute;inset:0}
+.ux47-media.hidden{display:none}
+.ux47-media video,.ux47-media canvas{width:100%;height:100%;object-fit:cover;display:block}
+.ux47-chip{position:absolute;left:6px;top:6px;font-size:10px;font-weight:800;letter-spacing:.04em;color:#fff;background:rgba(10,1,20,.65);border-radius:6px;padding:2px 6px}
+.ux47-dot{position:absolute;right:6px;top:6px;width:9px;height:9px;border-radius:50%;background:#ef4444;box-shadow:0 0 6px rgba(239,68,68,.9)}
+.ux47-dot.hidden{display:none}
+.ux47-state{position:absolute;left:0;right:0;bottom:0;font-size:10.5px;line-height:1.35;color:#e9e4ff;background:rgba(10,1,20,.55);padding:3px 6px}
+.ux47-river{font-size:11px;line-height:1.4;color:#c4b5fd;margin:8px 0 0}
+.ux47-line{font-size:12px;line-height:1.4;color:#fde68a;margin:4px 0 0}
+.ux47-line:empty{display:none}
