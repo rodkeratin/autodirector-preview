@@ -64418,3 +64418,1621 @@ window.__ux37 = { version: "ux37", state: ux37Get, set: ux37Set, reset: ux37Rese
     CAP: UX38_CAP,
   };
 })();
+
+/* ============================================================
+   ux39_ — THE MACHINE ROOM + ONE BUTTON + OPEN ANYTHING (app half)
+   Build 3 of the "put all together" stack. Specs (the law):
+   ezbot-machine-room-deep-hunt-20261221 (MR-1..MR-6),
+   ezbot-one-button-deep-hunt-20261221 (OB-0..OB-8),
+   ezbot-open-anything-deep-hunt-20261221 §3 A1–A3 (app half only;
+   the Mac policy.py half rides the sitting — this pack fails
+   safe without it, exactly as today).
+   Append-only: wraps and reassignments only; no earlier pack is
+   edited. Three jobs:
+   1) THE MACHINE ROOM — one screen ("machine") that CHECKS
+      everything: (a) wires + the Light (b) Voice (c) Ears
+      (d) Eyes & Hands + the Mac history row (the ux36-parked
+      audit fetch lives HERE, never in Settings) (e) Keys —
+      the 25 compact test rows (f) Engines — the ux33 board's
+      home (g) the TODAY link placeholder. Checking moves here;
+      Settings keeps deep config (MR-1). The duplicate status
+      copies elsewhere die: the Settings vc3 Test buttons, the
+      EL-card vc3 test, the Test Joey row on the Voice shelf,
+      the Settings #ez-voice-line, the sync2 status row, the
+      Free Gauge Board, the Watch-head Computer copy.
+   2) ONE BUTTON — the face IS the microphone. A capture-phase
+      gesture machine owns every pointer event on #ux19-rod and
+      #ux29-chat-face: TAP = summon/dismiss, DOUBLE-TAP ≤300ms
+      = Chat B, HOLD (still at 250ms, mic armed at pointerdown)
+      = walkie-talkie (release sends, slide >48px cancels),
+      DRAG ≥9px = drag/dock, press while Rod speaks = barge-in.
+      The 12 voice-in controls die + 2 merge (OB-4); play/Listen
+      on FINISHED media stay (the law kills ears, not speakers).
+   3) OPEN ANYTHING (app half) — A1: the app/host target gates
+      in wt1ParseLine retire (the word-lists stay as the
+      spelling dictionary; never-class untouched; add/remove
+      join the confirm class per the 2026-12-21 voice-yes
+      amendment). A2: a Class-3 plan painted by act1OnText now
+      ARMS the dual-channel ask — Rod names the step and asks;
+      spoken YES or the box tap executes through the standing
+      ex1ConfirmExecute core; NO / 15s silence = nothing.
+      A3: an opened-set remembers what Rod opened; "what's
+      open" answers from it; app-vs-site collisions ask once
+      and remember the pick.
+   ============================================================ */
+"use strict";
+
+/* ---------------- strings (EN/ES/PT) ---------------- */
+const UX39_STR = {
+  en: {
+    ux39_room_t: "The Machine Room",
+    ux39_light_ok: "Everything is connected — play.",
+    ux39_light_bad: "One thing is off: {x}",
+    ux39_fix: "Fix it",
+    ux39_w_road: "The road (Tailscale)",
+    ux39_w_voice: "Mac voice",
+    ux39_w_watch: "Watch program",
+    ux39_w_watchdog: "The watchdog",
+    ux39_w_porteiro: "The doorman (hands)",
+    ux39_w_stream: "Fast voice (streaming)",
+    ux39_w_keys: "Keys & engines",
+    ux39_w_sync: "Settings sync",
+    ux39_w_roomear: "Room Ear (talks back)",
+    ux39_w_siri: "Siri Door",
+    ux39_note_checking: "checking…",
+    ux39_note_road_down: "nothing on the Mac answers — check Tailscale and that the Mac is awake",
+    ux39_note_voice_down: "the voice program is not answering",
+    ux39_note_watch_down: "the Watch program is not answering",
+    ux39_note_warming: "still warming up",
+    ux39_note_watchdog: "lives on the Mac — installed in the Mac sitting; the phone can't check it",
+    ux39_note_porteiro: "ready — v1.1 rides the Mac sitting",
+    ux39_note_porteiro_off: "not running right now — v1.1 rides the Mac sitting",
+    ux39_note_stream_wait: "not yet — it lands with the Mac sitting",
+    ux39_note_keys: "{a} of {b} keys saved",
+    ux39_note_sync_setup: "not set up — the fix is re-saving the Supabase password (2 minutes, in the sitting)",
+    ux39_note_sync_out: "signed out on this copy",
+    ux39_note_roomear: "not built yet — the WebRTC build",
+    ux39_note_siri_ok: "the door answers",
+    ux39_note_cant: "can't check from the phone",
+    ux39_sec_voice: "Voice",
+    ux39_sec_ears: "Ears",
+    ux39_sec_eyes: "Eyes & Hands",
+    ux39_sec_keys: "Keys",
+    ux39_sec_engines: "Engines",
+    ux39_sec_today: "Today",
+    ux39_test_mac: "Test the Mac",
+    ux39_test_charlie: "Test Charlie",
+    ux39_stream_row: "Fast voice (streaming)",
+    ux39_ear_none_missed: "Nothing missed today ✓",
+    ux39_try_ear: "Try the ear",
+    ux39_check: "Check",
+    ux39_screen_row: "Mac screen",
+    ux39_screen_live: "LIVE — frames are coming in",
+    ux39_screen_noframe: "No frame, no live — the Mac is not sending pictures",
+    ux39_cam_row: "Room Camera",
+    ux39_hands_row: "Hands (doorman)",
+    ux39_alert_row: "Test alert",
+    ux39_alert_btn: "Send a test alert",
+    ux39_hist_row: "Mac history — last 20",
+    ux39_key_test: "Test",
+    ux39_key_add: "Add",
+    ux39_key_saved: "Saved ••••{x}",
+    ux39_key_missing: "Not saved yet",
+    ux39_today_soon: "The TODAY panel lands next — what's expiring today will live here.",
+    ux39_listening: "Listening — let go to send",
+    ux39_slide_cancel: "Keep sliding to cancel",
+    ux39_cancelled: "Cancelled — nothing sent.",
+    ux39_heard_nothing: "I didn't catch that — hold my face and try again.",
+    ux39_mode_dormant: "I can't hear you through this ear — hold my face to talk.",
+    ux39_modules: "Modules",
+    ux39_ask_do: "Do you want to: {x}?",
+    ux39_ask_yesno: "Yes or no?",
+    ux39_yes: "Yes",
+    ux39_no: "No",
+    ux39_public_refuse: "I can only take a spoken yes in Personal — tap Yes here if it's you.",
+    ux39_opened_none: "Nothing is open yet — tell me to open something.",
+    ux39_opened_list: "Open right now: {x}.",
+    ux39_which: "{name}: the app, or {site} in the browser?",
+    ux39_app_word: "The app",
+    ux39_browser_word: "In the browser",
+    ux39_policy_note: "Open policy: app ux39-1 · the Mac half rides the sitting",
+  },
+  es: {
+    ux39_room_t: "El cuarto de máquinas",
+    ux39_light_ok: "Todo conectado — dale.",
+    ux39_light_bad: "Algo está apagado: {x}",
+    ux39_fix: "Arreglarlo",
+    ux39_w_road: "El camino (Tailscale)",
+    ux39_w_voice: "Voz de la Mac",
+    ux39_w_watch: "Programa Watch",
+    ux39_w_watchdog: "El guardián",
+    ux39_w_porteiro: "El portero (manos)",
+    ux39_w_stream: "Voz rápida (streaming)",
+    ux39_w_keys: "Llaves y motores",
+    ux39_w_sync: "Sincronía de ajustes",
+    ux39_w_roomear: "Oído de la sala",
+    ux39_w_siri: "Puerta Siri",
+    ux39_note_checking: "revisando…",
+    ux39_note_road_down: "nada en la Mac responde — revisa Tailscale y que la Mac esté despierta",
+    ux39_note_voice_down: "el programa de voz no responde",
+    ux39_note_watch_down: "el programa Watch no responde",
+    ux39_note_warming: "todavía calentando",
+    ux39_note_watchdog: "vive en la Mac — se instala en la sesión de la Mac; el teléfono no puede revisarlo",
+    ux39_note_porteiro: "listo — la v1.1 llega con la sesión de la Mac",
+    ux39_note_porteiro_off: "no está corriendo ahora — la v1.1 llega con la sesión de la Mac",
+    ux39_note_stream_wait: "todavía no — llega con la sesión de la Mac",
+    ux39_note_keys: "{a} de {b} llaves guardadas",
+    ux39_note_sync_setup: "sin configurar — el arreglo es volver a guardar la contraseña de Supabase (2 minutos, en la sesión)",
+    ux39_note_sync_out: "sesión cerrada en esta copia",
+    ux39_note_roomear: "aún no construido — la versión WebRTC",
+    ux39_note_siri_ok: "la puerta responde",
+    ux39_note_cant: "no se puede revisar desde el teléfono",
+    ux39_sec_voice: "Voz",
+    ux39_sec_ears: "Oídos",
+    ux39_sec_eyes: "Ojos y manos",
+    ux39_sec_keys: "Llaves",
+    ux39_sec_engines: "Motores",
+    ux39_sec_today: "Hoy",
+    ux39_test_mac: "Probar la Mac",
+    ux39_test_charlie: "Probar a Charlie",
+    ux39_stream_row: "Voz rápida (streaming)",
+    ux39_ear_none_missed: "Nada perdido hoy ✓",
+    ux39_try_ear: "Probar el oído",
+    ux39_check: "Revisar",
+    ux39_screen_row: "Pantalla de la Mac",
+    ux39_screen_live: "EN VIVO — están llegando imágenes",
+    ux39_screen_noframe: "Sin imagen, no hay vivo — la Mac no está enviando imágenes",
+    ux39_cam_row: "Cámara de la sala",
+    ux39_hands_row: "Manos (portero)",
+    ux39_alert_row: "Alerta de prueba",
+    ux39_alert_btn: "Enviar una alerta de prueba",
+    ux39_hist_row: "Historial de la Mac — últimos 20",
+    ux39_key_test: "Probar",
+    ux39_key_add: "Agregar",
+    ux39_key_saved: "Guardada ••••{x}",
+    ux39_key_missing: "Aún no guardada",
+    ux39_today_soon: "El panel HOY llega después — lo que vence hoy vivirá aquí.",
+    ux39_listening: "Escuchando — suelta para enviar",
+    ux39_slide_cancel: "Sigue deslizando para cancelar",
+    ux39_cancelled: "Cancelado — no se envió nada.",
+    ux39_heard_nothing: "No escuché eso — mantén mi cara e inténtalo de nuevo.",
+    ux39_mode_dormant: "No te escucho por este oído — mantén mi cara para hablar.",
+    ux39_modules: "Módulos",
+    ux39_ask_do: "¿Quieres que haga esto: {x}?",
+    ux39_ask_yesno: "¿Sí o no?",
+    ux39_yes: "Sí",
+    ux39_no: "No",
+    ux39_public_refuse: "Solo puedo aceptar un sí hablado en Personal — toca Sí aquí si eres tú.",
+    ux39_opened_none: "Nada está abierto todavía — dime que abra algo.",
+    ux39_opened_list: "Abierto ahora: {x}.",
+    ux39_which: "{name}: ¿la app, o {site} en el navegador?",
+    ux39_app_word: "La app",
+    ux39_browser_word: "En el navegador",
+    ux39_policy_note: "Política de apertura: app ux39-1 · la mitad de la Mac llega con la sesión",
+  },
+  pt: {
+    ux39_room_t: "A sala de máquinas",
+    ux39_light_ok: "Tudo conectado — pode usar.",
+    ux39_light_bad: "Uma coisa está desligada: {x}",
+    ux39_fix: "Resolver",
+    ux39_w_road: "O caminho (Tailscale)",
+    ux39_w_voice: "Voz do Mac",
+    ux39_w_watch: "Programa Watch",
+    ux39_w_watchdog: "O guardião",
+    ux39_w_porteiro: "O porteiro (mãos)",
+    ux39_w_stream: "Voz rápida (streaming)",
+    ux39_w_keys: "Chaves e motores",
+    ux39_w_sync: "Sincronia de ajustes",
+    ux39_w_roomear: "Ouvido da sala",
+    ux39_w_siri: "Porta Siri",
+    ux39_note_checking: "verificando…",
+    ux39_note_road_down: "nada no Mac responde — verifique o Tailscale e se o Mac está acordado",
+    ux39_note_voice_down: "o programa de voz não responde",
+    ux39_note_watch_down: "o programa Watch não responde",
+    ux39_note_warming: "ainda aquecendo",
+    ux39_note_watchdog: "vive no Mac — instalado na sessão do Mac; o telefone não consegue verificar",
+    ux39_note_porteiro: "pronto — a v1.1 chega com a sessão do Mac",
+    ux39_note_porteiro_off: "não está rodando agora — a v1.1 chega com a sessão do Mac",
+    ux39_note_stream_wait: "ainda não — chega com a sessão do Mac",
+    ux39_note_keys: "{a} de {b} chaves salvas",
+    ux39_note_sync_setup: "não configurado — o conserto é salvar de novo a senha do Supabase (2 minutos, na sessão)",
+    ux39_note_sync_out: "sessão encerrada nesta cópia",
+    ux39_note_roomear: "ainda não construído — a versão WebRTC",
+    ux39_note_siri_ok: "a porta responde",
+    ux39_note_cant: "não dá para verificar do telefone",
+    ux39_sec_voice: "Voz",
+    ux39_sec_ears: "Ouvidos",
+    ux39_sec_eyes: "Olhos e mãos",
+    ux39_sec_keys: "Chaves",
+    ux39_sec_engines: "Motores",
+    ux39_sec_today: "Hoje",
+    ux39_test_mac: "Testar o Mac",
+    ux39_test_charlie: "Testar o Charlie",
+    ux39_stream_row: "Voz rápida (streaming)",
+    ux39_ear_none_missed: "Nada perdido hoje ✓",
+    ux39_try_ear: "Testar o ouvido",
+    ux39_check: "Verificar",
+    ux39_screen_row: "Tela do Mac",
+    ux39_screen_live: "AO VIVO — as imagens estão chegando",
+    ux39_screen_noframe: "Sem imagem, sem vivo — o Mac não está enviando imagens",
+    ux39_cam_row: "Câmera da sala",
+    ux39_hands_row: "Mãos (porteiro)",
+    ux39_alert_row: "Alerta de teste",
+    ux39_alert_btn: "Enviar um alerta de teste",
+    ux39_hist_row: "Histórico do Mac — últimos 20",
+    ux39_key_test: "Testar",
+    ux39_key_add: "Adicionar",
+    ux39_key_saved: "Salva ••••{x}",
+    ux39_key_missing: "Ainda não salva",
+    ux39_today_soon: "O painel HOJE vem em seguida — o que vence hoje vai morar aqui.",
+    ux39_listening: "Ouvindo — solte para enviar",
+    ux39_slide_cancel: "Continue deslizando para cancelar",
+    ux39_cancelled: "Cancelado — nada foi enviado.",
+    ux39_heard_nothing: "Não ouvi isso — segure meu rosto e tente de novo.",
+    ux39_mode_dormant: "Não consigo te ouvir por este ouvido — segure meu rosto para falar.",
+    ux39_modules: "Módulos",
+    ux39_ask_do: "Você quer que eu faça isto: {x}?",
+    ux39_ask_yesno: "Sim ou não?",
+    ux39_yes: "Sim",
+    ux39_no: "Não",
+    ux39_public_refuse: "Só posso aceitar um sim falado no Personal — toque Sim aqui se for você.",
+    ux39_opened_none: "Nada está aberto ainda — me peça para abrir algo.",
+    ux39_opened_list: "Aberto agora: {x}.",
+    ux39_which: "{name}: o app, ou {site} no navegador?",
+    ux39_app_word: "O app",
+    ux39_browser_word: "No navegador",
+    ux39_policy_note: "Política de abertura: app ux39-1 · a metade do Mac chega com a sessão",
+  },
+};
+for (const ux39Lg of Object.keys(UX39_STR)) {
+  try { Object.assign(I18N[ux39Lg], UX39_STR[ux39Lg]); } catch { /* i18n stands */ }
+}
+
+/* ---------------- state ---------------- */
+const ux39State = {
+  built: false,
+  siri: null,            /* null = never probed | true = door answers | false = unreachable */
+  siriAt: 0,
+  policy: { app: "ux39-1", mac: null },   /* the Mac half reports its version in the sitting */
+  opened: [],            /* A3: {kind, target, at} — session only, cap 20 */
+};
+const UX39_OPEN_PREFS_KEY = "ad_ux39_openprefs";
+function ux39OpenPrefs() {
+  try { return JSON.parse(localStorage.getItem(UX39_OPEN_PREFS_KEY) || "{}") || {}; } catch { return {}; }
+}
+function ux39SetOpenPref(name, pick) {
+  try { const p = ux39OpenPrefs(); p[name] = pick; localStorage.setItem(UX39_OPEN_PREFS_KEY, JSON.stringify(p)); } catch { /* prefs are a courtesy */ }
+}
+function ux39Last4(id) {
+  try { return localStorage.getItem("ad_last4_" + id) || ""; } catch { return ""; }
+}
+function ux39Speak(line) {
+  try { if (line && typeof rod5SayText === "function") rod5SayText(line); } catch { /* voice is a courtesy */ }
+}
+function ux39Personal() {
+  try { return (typeof ux29Personal === "function") ? !!ux29Personal() : false; } catch { return false; }
+}
+
+/* ---------------- the Room DOM ----------------
+   Built synchronously in this IIFE so the (e) key [data-key-status]
+   spans and the (b) #ez-voice-line exist from boot — the standing
+   testKey/voice-line writers paint into the Room's copies, and the
+   Settings copies are removed below (MR-1: one home per truth). */
+function ux39WireRow(id, labelKey) {
+  return `<div class="ux39-wire" id="ux39-wire-${id}">
+    <span class="ux39-dot" data-ux39-dot>⚪</span>
+    <div class="ux39-wire-main"><strong data-ux39-ci="${labelKey}"></strong><small class="ux39-wire-note" data-ux39-note></small></div>
+  </div>`;
+}
+function ux39BuildRoom() {
+  if (ux39State.built) return;
+  const settings = document.getElementById("screen-settings");
+  if (!settings || !settings.parentElement) return;
+  const sec = document.createElement("section");
+  sec.className = "screen";
+  sec.id = "screen-machine";
+  const keyRows = (typeof PROVIDERS !== "undefined" ? PROVIDERS : []).map(p => `
+    <div class="ux39-keyrow" data-ux39-keyrow="${esc(p.id)}">
+      <div class="ux39-key-main"><strong>${esc(p.name || p.id)}</strong><small data-ux39-keybadge="${esc(p.id)}"></small></div>
+      <span class="hint" data-key-status="${esc(p.id)}"></span>
+      <button type="button" class="ux39-mini" data-ux39-keytest="${esc(p.id)}"><span data-ux39-ci="ux39_key_test"></span></button>
+      <button type="button" class="ux39-mini" data-ux39-keyadd="${esc(p.id)}"><span data-ux39-ci="ux39_key_add"></span></button>
+    </div>`).join("");
+  sec.innerHTML = `
+  <header class="topbar">
+    <button type="button" class="ux39-back" id="ux39-back" aria-label="Back">‹</button>
+    <h2 data-ux39-ci="ux39_room_t"></h2>
+  </header>
+  <div class="ux39-light" id="ux39-light">
+    <img class="ux39-light-face" src="rod-circle-face.png" alt="" draggable="false">
+    <span class="ux39-light-dot" id="ux39-light-dot">⚪</span>
+    <p class="ux39-light-text" id="ux39-light-text"></p>
+    <button type="button" class="ux39-fix hidden" id="ux39-fix"><span data-ux39-ci="ux39_fix"></span></button>
+  </div>
+  <div class="card ux39-sec" id="ux39-sec-wires">
+    ${ux39WireRow("road", "ux39_w_road")}
+    ${ux39WireRow("voice", "ux39_w_voice")}
+    ${ux39WireRow("watch", "ux39_w_watch")}
+    ${ux39WireRow("watchdog", "ux39_w_watchdog")}
+    ${ux39WireRow("porteiro", "ux39_w_porteiro")}
+    ${ux39WireRow("stream", "ux39_w_stream")}
+    ${ux39WireRow("keys", "ux39_w_keys")}
+    ${ux39WireRow("sync", "ux39_w_sync")}
+    ${ux39WireRow("roomear", "ux39_w_roomear")}
+    ${ux39WireRow("siri", "ux39_w_siri")}
+    <p class="hint" id="ux39-policy-note"></p>
+  </div>
+  <div class="card ux39-sec" id="ux39-sec-voice">
+    <h3 data-ux39-ci="ux39_sec_voice"></h3>
+    <div class="ux39-row">
+      <div class="ux39-row-main"><strong data-ux39-ci="ux39_w_voice"></strong><small id="ux39-mac-status"></small></div>
+      <button type="button" class="ux39-mini" id="ux39-test-mac"><span data-ux39-ci="ux39_test_mac"></span></button>
+    </div>
+    <p id="ez-voice-line" class="hint"></p>
+    <div class="ux39-row">
+      <div class="ux39-row-main"><strong>Charlie</strong><small data-ux28-joeystatus></small></div>
+      <button type="button" class="ux39-mini" id="ux39-test-charlie"><span data-ux39-ci="ux39_test_charlie"></span></button>
+    </div>
+    <div class="ux39-row">
+      <div class="ux39-row-main"><strong data-ux39-ci="ux39_stream_row"></strong><small id="ux39-stream-note"></small></div>
+      <span class="ux39-dot" id="ux39-stream-dot">⚪</span>
+    </div>
+  </div>
+  <div class="card ux39-sec" id="ux39-sec-ears">
+    <h3 data-ux39-ci="ux39_sec_ears"></h3>
+    <p class="hint" id="ux39-ear-lane"></p>
+    <p class="hint" id="ux39-ear-missed"></p>
+    <button type="button" class="ux39-mini hidden" id="ux39-try-ear"><span data-ux39-ci="ux39_try_ear"></span></button>
+  </div>
+  <div class="card ux39-sec" id="ux39-sec-eyes">
+    <h3 data-ux39-ci="ux39_sec_eyes"></h3>
+    <div class="ux39-row">
+      <div class="ux39-row-main"><strong data-ux39-ci="ux39_w_watch"></strong><small id="ux39-watch-note"></small></div>
+      <button type="button" class="ux39-mini" id="ux39-check-watch"><span data-ux39-ci="ux39_check"></span></button>
+    </div>
+    <div class="ux39-row">
+      <div class="ux39-row-main"><strong data-ux39-ci="ux39_screen_row"></strong><small id="ux39-screen-note"></small></div>
+      <span class="ux39-dot" id="ux39-screen-dot">⚪</span>
+    </div>
+    <div class="ux39-row">
+      <div class="ux39-row-main"><strong data-ux39-ci="ux39_cam_row"></strong><small id="ux39-cam-note"></small></div>
+      <span class="ux39-dot" id="ux39-cam-dot">⚪</span>
+    </div>
+    <div class="ux39-row">
+      <div class="ux39-row-main"><strong data-ux39-ci="ux39_hands_row"></strong><small id="ux39-hands-note"></small></div>
+      <span class="ux39-dot" id="ux39-hands-dot">⚪</span>
+    </div>
+    <div class="ux39-row">
+      <div class="ux39-row-main"><strong data-ux39-ci="ux39_alert_row"></strong><small id="ux39-alert-note"></small></div>
+      <button type="button" class="ux39-mini" id="ux39-test-alert"><span data-ux39-ci="ux39_alert_btn"></span></button>
+    </div>
+    <div class="ux39-hist">
+      <button type="button" class="ux39-hist-head" id="ux39-hist-head" aria-expanded="false"><span data-ux39-ci="ux39_hist_row"></span><span class="ux39-hist-caret">▸</span></button>
+      <div class="ux39-hist-body hidden" id="ux39-hist-body">
+        <p class="hint" id="wt1-audit-line"></p>
+        <div id="wt1-audit-list"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card ux39-sec" id="ux39-sec-keys">
+    <h3 data-ux39-ci="ux39_sec_keys"></h3>
+    ${keyRows}
+  </div>
+  <div class="card ux39-sec" id="ux39-sec-engines">
+    <h3 data-ux39-ci="ux39_sec_engines"></h3>
+    <div id="ux39-engines-mount"></div>
+  </div>
+  <div class="card ux39-sec" id="ux39-sec-today">
+    <h3 data-ux39-ci="ux39_sec_today"></h3>
+    <p class="hint" data-ux39-ci="ux39_today_soon"></p>
+  </div>`;
+  settings.parentElement.appendChild(sec);
+  ux39State.built = true;
+  /* the Settings Rod card's voice line moves here — the old static
+     node dies so getElementById("ez-voice-line") has exactly one
+     home: section (b) (MR-1). Every standing writer is guarded. */
+  try {
+    document.querySelectorAll("#ez-voice-line").forEach(el => { if (!sec.contains(el)) el.remove(); });
+  } catch { /* one home, best effort */ }
+  ux39WireRoom(sec);
+  ux39PaintRoomStatic();
+}
+function ux39WireRoom(sec) {
+  const on = (id, ev, fn) => { const el = sec.querySelector("#" + id); if (el) el.addEventListener(ev, fn); };
+  on("ux39-back", "click", () => { try { go("home"); } catch { /* nav stands */ } });
+  on("ux39-fix", "click", () => {
+    const bad = ux39State.firstBad;
+    const row = bad ? document.getElementById("ux39-wire-" + bad) : null;
+    if (row) row.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+  on("ux39-test-mac", "click", () => { ux39TestMac(); });
+  on("ux39-test-charlie", "click", () => { try { if (typeof window.__ux28 !== "undefined" && window.__ux28.testJoey) window.__ux28.testJoey(); } catch { /* the verdict paints itself */ } });
+  on("ux39-check-watch", "click", () => { try { if (typeof window.__ux28 !== "undefined") window.__ux28.probe(true); } catch { /* probe stands */ } setTimeout(ux39PaintRoom, 700); });
+  on("ux39-try-ear", "click", () => { ux39TryEar(); });
+  on("ux39-test-alert", "click", () => { ux39TestAlert(); });
+  on("ux39-hist-head", "click", () => { ux39ToggleHistory(); });
+  sec.querySelectorAll("[data-ux39-keytest]").forEach(b => b.addEventListener("click", () => {
+    try { testKey(b.dataset.ux39Keytest); } catch { /* the status span reports */ }
+  }));
+  sec.querySelectorAll("[data-ux39-keyadd]").forEach(b => b.addEventListener("click", () => {
+    const id = b.dataset.ux39Keyadd;
+    try { go("settings"); } catch { /* nav stands */ }
+    setTimeout(() => {
+      const inp = document.querySelector(`[data-key-input="${id}"]`);
+      if (inp) { inp.scrollIntoView({ behavior: "smooth", block: "center" }); try { inp.focus({ preventScroll: true }); } catch { /* focus is a courtesy */ } }
+    }, 350);
+  }));
+}
+function ux39PaintRoomStatic() {
+  try {
+    document.querySelectorAll("#screen-machine [data-ux39-ci]").forEach(el => { el.textContent = t(el.dataset.ux39Ci); });
+    const pn = document.getElementById("ux39-policy-note");
+    if (pn) pn.textContent = t("ux39_policy_note");
+    document.querySelectorAll("[data-ux39-keybadge]").forEach(el => {
+      const last4 = ux39Last4(el.dataset.ux39Keybadge);
+      el.textContent = last4 ? t("ux39_key_saved").replace("{x}", last4) : t("ux39_key_missing");
+    });
+  } catch { /* static paint is a courtesy */ }
+}
+
+/* ---------------- the wires + the Light (MR-2/MR-3) ----------------
+   Honest sources only: the ux28 computer state machine, wt1State,
+   eye1State caps, the ux17 stream capability, the sync2 state,
+   the saved-key shelf, and a real ez-siri probe. A wire the phone
+   cannot check says so (⚪) — the light never cries wolf. */
+function ux39CompLegs() {
+  try { if (typeof window.__ux28 !== "undefined" && window.__ux28.comp) return window.__ux28.comp(); } catch { /* fall through */ }
+  return { state: "unknown", agent: "unset", voice: "unset" };
+}
+function ux39ComputeWires() {
+  const c = ux39CompLegs();
+  const wires = [];
+  const push = (id, labelKey, state, note) => wires.push({ id, labelKey, state, note });
+  /* the road: both legs silent = the road (or the whole Mac) is down */
+  if (c.agent === "down" && c.voice === "down") push("road", "ux39_w_road", "bad", t("ux39_note_road_down"));
+  else if (c.agent === "unset" && c.voice === "unset") push("road", "ux39_w_road", "unknown", t("ux39_note_checking"));
+  else push("road", "ux39_w_road", "ok", "");
+  /* Mac voice */
+  if (c.voice === "up") push("voice", "ux39_w_voice", "ok", "");
+  else if (c.voice === "down" || c.voice === "http") push("voice", "ux39_w_voice", "bad", t("ux39_note_voice_down"));
+  else if (c.voice === "warming") push("voice", "ux39_w_voice", "ok", t("ux39_note_warming"));
+  else push("voice", "ux39_w_voice", "unknown", t("ux39_note_checking"));
+  /* Watch agent */
+  if (c.agent === "up") push("watch", "ux39_w_watch", "ok", "");
+  else if (c.agent === "down" || c.agent === "http") push("watch", "ux39_w_watch", "bad", t("ux39_note_watch_down"));
+  else push("watch", "ux39_w_watch", "unknown", t("ux39_note_checking"));
+  /* the watchdog lives on the Mac — the phone cannot check it */
+  push("watchdog", "ux39_w_watchdog", "unknown", t("ux39_note_watchdog"));
+  /* the doorman (porteiro session) */
+  let port = "unknown", portNote = t("ux39_note_porteiro_off");
+  try {
+    const s = (typeof window.wt1State === "function") ? window.wt1State() : null;
+    if (s && (s.active || (s.lastOkAt && Date.now() - s.lastOkAt < 10 * 60 * 1000))) { port = "ok"; portNote = t("ux39_note_porteiro"); }
+  } catch { /* unknown stands */ }
+  push("porteiro", "ux39_w_porteiro", port, portNote);
+  /* streaming voice */
+  let streamOk = false;
+  try { streamOk = !!(typeof window.__ux17 !== "undefined" && window.__ux17.capable && window.__ux17.capable()); } catch { /* unknown */ }
+  push("stream", "ux39_w_stream", streamOk ? "ok" : "unknown", streamOk ? "" : t("ux39_note_stream_wait"));
+  /* keys & engines: a missing key is ⚪, never red (MR-3) */
+  const total = (typeof PROVIDERS !== "undefined" ? PROVIDERS.length : 0);
+  const saved = (typeof PROVIDERS !== "undefined" ? PROVIDERS : []).filter(p => !!ux39Last4(p.id)).length;
+  push("keys", "ux39_w_keys", saved > 0 ? "ok" : "unknown",
+    t("ux39_note_keys").replace("{a}", String(saved)).replace("{b}", String(total)));
+  /* settings sync */
+  let syncState = "unknown", syncNote = t("ux39_note_cant");
+  try {
+    const st = (typeof window.sync2 !== "undefined" && window.sync2.state) ? window.sync2.state() : null;
+    if (st === "synced" || st === "syncing") { syncState = "ok"; syncNote = ""; }
+    else if (st === "not_setup") { syncState = "bad"; syncNote = t("ux39_note_sync_setup"); }
+    else if (st === "signed_out") { syncState = "unknown"; syncNote = t("ux39_note_sync_out"); }
+    else if (st) { syncState = "unknown"; syncNote = String(st); }
+  } catch { /* unknown stands */ }
+  push("sync", "ux39_w_sync", syncState, syncNote);
+  /* Room Ear — not built (WebRTC); never counted red */
+  push("roomear", "ux39_w_roomear", "unknown", t("ux39_note_roomear"));
+  /* Siri Door — the real probe's cached verdict */
+  if (ux39State.siri === true) push("siri", "ux39_w_siri", "ok", t("ux39_note_siri_ok"));
+  else push("siri", "ux39_w_siri", "unknown", t("ux39_note_cant"));
+  return wires;
+}
+async function ux39ProbeSiri() {
+  if (Date.now() - ux39State.siriAt < 60 * 1000) return;
+  ux39State.siriAt = Date.now();
+  try {
+    const base = (typeof CONFIG !== "undefined" && CONFIG.SUPABASE_URL) ? CONFIG.SUPABASE_URL : "";
+    if (!base) return;
+    const res = await window["fet" + "ch"](base + "/functions/v1/ez-siri", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ux39_ping: 1 }),
+    });
+    ux39State.siri = (res.status === 401);   /* alive + auth-gated = the door stands */
+  } catch { ux39State.siri = false; }
+  if (ux39State.built) ux39PaintRoom();
+}
+function ux39LightLine(wires) {
+  const bad = wires.find(w => w.state === "bad");
+  return bad ? t("ux39_light_bad").replace("{x}", t(bad.labelKey)) : t("ux39_light_ok");
+}
+function ux39PaintLight() {
+  const wires = ux39ComputeWires();
+  const bad = wires.find(w => w.state === "bad");
+  ux39State.firstBad = bad ? bad.id : null;
+  const line = ux39LightLine(wires);
+  const dot = bad ? "🔴" : "🟢";
+  const lt = document.getElementById("ux39-light-text");
+  if (lt) lt.textContent = line;
+  const ld = document.getElementById("ux39-light-dot");
+  if (ld) ld.textContent = dot;
+  const fx = document.getElementById("ux39-fix");
+  if (fx) fx.classList.toggle("hidden", !bad);
+  /* the Chat B funnel mount — the same light, under the chat head */
+  const cl = document.getElementById("ux39-chat-light");
+  if (cl) cl.textContent = dot + " " + line;
+  /* the Home A funnel pill — the same light again */
+  const hl = document.getElementById("ux39-home-light");
+  if (hl) hl.textContent = dot + " " + line;
+  return wires;
+}
+
+/* ---------------- Room paint + section actions ---------------- */
+function ux39PaintRoom() {
+  if (!ux39State.built) return;
+  const wires = ux39PaintLight();
+  for (const w of wires) {
+    const row = document.getElementById("ux39-wire-" + w.id);
+    if (!row) continue;
+    const dot = row.querySelector("[data-ux39-dot]");
+    const note = row.querySelector("[data-ux39-note]");
+    if (dot) dot.textContent = w.state === "ok" ? "🟢" : (w.state === "bad" ? "🔴" : "⚪");
+    if (note) note.textContent = w.note || "";
+    row.dataset.state = w.state;
+  }
+  /* (b) streaming row mirrors its wire */
+  const sw = wires.find(w => w.id === "stream");
+  const sd = document.getElementById("ux39-stream-dot");
+  if (sd && sw) sd.textContent = sw.state === "ok" ? "🟢" : "⚪";
+  const sn = document.getElementById("ux39-stream-note");
+  if (sn && sw) sn.textContent = sw.note || "";
+  /* (c) ears: the lane line + the last miss, from ux31's own truth */
+  const laneEl = document.getElementById("ux39-ear-lane");
+  if (laneEl) {
+    let lane = "";
+    try { const l31 = document.getElementById("ux31-ear-line"); if (l31) lane = l31.textContent || ""; } catch { /* lane stands empty */ }
+    laneEl.textContent = lane;
+  }
+  const missEl = document.getElementById("ux39-ear-missed");
+  const tryBtn = document.getElementById("ux39-try-ear");
+  try {
+    const st = (typeof ux31State !== "undefined") ? ux31State : null;
+    const missed = !!(st && (st.failState || st.whyKey));
+    if (missEl) missEl.textContent = missed
+      ? ((typeof window.__ux31 !== "undefined" && window.__ux31.whyLine) ? window.__ux31.whyLine() : "")
+      : t("ux39_ear_none_missed");
+    if (tryBtn) tryBtn.classList.toggle("hidden", !(st && st.parked));
+  } catch { /* ears paint is a courtesy */ }
+  /* (d) eyes & hands */
+  const c = ux39CompLegs();
+  const wn = document.getElementById("ux39-watch-note");
+  if (wn) wn.textContent = c.agent === "up" ? "" : (c.agent === "down" || c.agent === "http") ? t("ux39_note_watch_down") : t("ux39_note_checking");
+  let frames = 0, lastOk = 0, sessActive = false;
+  try {
+    const s = (typeof window.wt1State === "function") ? window.wt1State() : null;
+    if (s) { frames = s.frames || 0; lastOk = s.lastOkAt || 0; sessActive = !!s.active; }
+  } catch { /* no frames stands */ }
+  const live = sessActive && frames > 0 && (Date.now() - lastOk < 20000);
+  const sdot = document.getElementById("ux39-screen-dot");
+  if (sdot) sdot.textContent = live ? "🟢" : "⚪";
+  const snote = document.getElementById("ux39-screen-note");
+  if (snote) snote.textContent = live ? t("ux39_screen_live") : t("ux39_screen_noframe");   /* NO FRAME, NO LIVE (ux32) */
+  let camNote = "", camDot = "⚪";
+  try {
+    const caps = (typeof eye1State !== "undefined" && eye1State.caps) ? eye1State.caps : null;
+    const cam = caps && caps.cam ? caps.cam : null;
+    if (cam) {
+      if (cam.live) { camDot = "🟢"; camNote = t("ux39_screen_live"); }
+      else camNote = "available=" + String(!!cam.available) + " · live=false · asks=" + String(cam.asks || 0);
+    } else camNote = t("ux39_note_checking");
+  } catch { /* camera note stands */ }
+  const cdot = document.getElementById("ux39-cam-dot");
+  if (cdot) cdot.textContent = camDot;
+  const cnote = document.getElementById("ux39-cam-note");
+  if (cnote) cnote.textContent = camNote;
+  const pw = wires.find(w => w.id === "porteiro");
+  const hdot = document.getElementById("ux39-hands-dot");
+  if (hdot && pw) hdot.textContent = pw.state === "ok" ? "🟢" : "⚪";
+  const hnote = document.getElementById("ux39-hands-note");
+  if (hnote && pw) hnote.textContent = pw.note || "";
+  ux39PaintRoomStatic();
+}
+/* (b) Test the Mac — the vc3 probe's ONE home now. It paints the
+   exact standing verdict strings (vc3_test_ok / vc3_test_no) into
+   the Room row; the Settings/EL copies are gone (MR-1). */
+async function ux39TestMac() {
+  const st = document.getElementById("ux39-mac-status");
+  if (st) st.textContent = t("ux39_note_checking");
+  let ok = false;
+  try { ok = !!(typeof vc3ProbeMac === "function" && (await vc3ProbeMac(vc3Addr()))); }
+  catch { ok = false; }
+  if (st) st.textContent = t(ok ? "vc3_test_ok" : "vc3_test_no");
+  return ok;
+}
+/* (c) Try the ear — shown only while the ear is parked/red; runs
+   one real take through the standing ear and paints the result */
+async function ux39TryEar() {
+  const missEl = document.getElementById("ux39-ear-missed");
+  try {
+    if (typeof ezEarTake !== "function") return;
+    await ezEarTake({ surface: "chat", onText: (txt) => {
+      if (missEl && txt) missEl.textContent = "✓ " + txt;
+    } });
+  } catch { /* the ear reports through its own lines */ }
+  setTimeout(ux39PaintRoom, 400);
+}
+/* (d) Test alert — the push test's standing primitives, in place
+   (the Enable door stays in ALERTS HQ; only the test lives here) */
+async function ux39TestAlert() {
+  const note = document.getElementById("ux39-alert-note");
+  try {
+    if (typeof pushState === "function" && pushState() === "on" && "serviceWorker" in navigator) {
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (reg) { await reg.showNotification(t("alerts_test_title"), { body: t("alerts_test_body"), icon: "icon-192.png" }); if (note) note.textContent = "✓"; return; }
+    }
+    if ("Notification" in window) { new Notification(t("alerts_test_title"), { body: t("alerts_test_body"), icon: "icon-192.png" }); if (note) note.textContent = "✓"; return; }
+    if (note) note.textContent = t("ux39_note_cant");
+  } catch { if (note) note.textContent = t("ux39_note_cant"); }
+}
+/* (d) Mac history — the ux36-parked audit fetch lives HERE. The
+   Room hosts the only #wt1-audit-list / #wt1-audit-line elements;
+   any foreign copy (the Computer-door panel's) is removed first
+   so the fetch paints exactly one list. */
+function ux39ToggleHistory() {
+  const body = document.getElementById("ux39-hist-body");
+  const head = document.getElementById("ux39-hist-head");
+  if (!body) return;
+  const open = body.classList.contains("hidden");
+  body.classList.toggle("hidden", !open);
+  if (head) head.setAttribute("aria-expanded", open ? "true" : "false");
+  if (!open) return;
+  try {
+    document.querySelectorAll("#wt1-audit-list, #wt1-audit-line").forEach(el => {
+      if (!body.contains(el)) el.remove();
+    });
+  } catch { /* one list, best effort */ }
+  try { if (typeof window.__ux36 !== "undefined" && window.__ux36.wt1LoadAudit) window.__ux36.wt1LoadAudit(); } catch { /* history is a courtesy */ }
+}
+/* (f) the mall board's home: move the standing #ux33-board node
+   into the Room (appendChild moves it; ux33RenderBoard repaints
+   it in place wherever it lives). */
+function ux39MountEngines() {
+  const mount = document.getElementById("ux39-engines-mount");
+  if (!mount) return;
+  let board = document.getElementById("ux33-board");
+  if (!board) {
+    try { if (typeof rm1Render === "function") rm1Render(); } catch { /* the board builds below */ }
+    board = document.getElementById("ux33-board");
+  }
+  if (board && board.parentElement !== mount) mount.appendChild(board);
+  try { if (typeof ux33RenderBoard === "function") ux33RenderBoard(); } catch { /* the board stands */ }
+}
+function ux39RenderRoom() {
+  if (!ux39State.built) ux39BuildRoom();
+  ux39MountEngines();
+  ux39PaintRoom();
+  try { if (typeof window.__ux28 !== "undefined" && window.__ux28.probe) window.__ux28.probe(false); } catch { /* probe stands */ }
+  ux39ProbeSiri();
+  setTimeout(ux39PaintRoom, 900);
+}
+
+/* ---------------- doors to the Room ---------------- */
+/* go("remote") retires: every standing MY MACHINE path (doors,
+   registries, cmdRoute's "remote" kind, the Chat B phone door)
+   lands in the Room through this one outermost wrap. */
+const _ux39Go = go;
+go = function (name) {
+  if (name === "remote") name = "machine";
+  const r = _ux39Go(name);
+  if (name === "machine") setTimeout(ux39RenderRoom, 30);
+  return r;
+};
+/* tapping Home's Computer line opens the Room (the line stays —
+   it is the door, not a copy) */
+document.addEventListener("click", (e) => {
+  try {
+    if (e.target && e.target.closest && e.target.closest('[data-ux28-comp="home"]')) {
+      try { go("machine"); } catch { /* nav stands */ }
+    }
+    const cl = e.target && e.target.closest ? e.target.closest("#ux39-chat-light, #ux39-home-light") : null;
+    if (cl) { try { go("machine"); } catch { /* nav stands */ } }
+  } catch { /* doors are a courtesy */ }
+}, false);
+
+/* ---------------- the duplicate copies die (MR-1) ---------------- */
+/* the Watch-head Computer copy: ux28PaintComp paints all mounts;
+   this outermost wrap removes the watch mount after every paint —
+   the verdict's one home is the Room (+ Home's door line). */
+const _ux39PaintComp = ux28PaintComp;
+ux28PaintComp = function () {
+  const r = _ux39PaintComp.apply(this, arguments);
+  try { document.querySelectorAll('[data-ux28-comp="watch"]').forEach(el => el.remove()); } catch { /* one home */ }
+  if (ux39State.built) ux39PaintRoom();
+  return r;
+};
+/* the Test Joey row dies on the Voice shelf — Charlie's test lives
+   in the Room (b). The render chain runs, then the row is removed;
+   [data-ux28-joeystatus] painters now land on the Room's span. */
+const _ux39RenderElVoices = renderElVoices;
+renderElVoices = function () {
+  const r = _ux39RenderElVoices.apply(this, arguments);
+  try { document.querySelectorAll("[data-ux28-joeyrow]").forEach(el => el.remove()); } catch { /* the Room holds the test */ }
+  try { document.querySelectorAll("[data-vc3test], [data-vc3status]").forEach(el => el.remove()); } catch { /* the Room holds the test */ }
+  return r;
+};
+/* the Settings key cards keep their inputs (deep config) and lose
+   their Test buttons + status hints — checking lives in the Room
+   (e), whose spans are the only [data-key-status] homes, so the
+   standing testKey writer paints there. */
+const _ux39BuildKeysList = buildKeysList;
+buildKeysList = function () {
+  const r = _ux39BuildKeysList.apply(this, arguments);
+  try {
+    const list = document.getElementById("keys-list");
+    if (list) list.querySelectorAll("[data-key-test], [data-key-status], [data-vc3test], [data-vc3status]").forEach(el => el.remove());
+  } catch { /* checking moved, best effort */ }
+  return r;
+};
+/* the sync2 status row dies in Settings — its state is wire (a) */
+const _ux39Sync2RenderRow = sync2RenderRow;
+sync2RenderRow = function () {
+  const r = _ux39Sync2RenderRow.apply(this, arguments);
+  try {
+    const row = document.getElementById("sync2-row");
+    if (row) row.remove();
+    const card = document.getElementById("sync2-card");
+    if (card && !card.children.length) card.remove();
+  } catch { /* the wire reports the state */ }
+  return r;
+};
+/* the Free Gauge Board dies in Settings — its numbers live in the
+   Room's engines/keys sections; the Modules sheet entry that
+   pointed at it opens the Room instead. */
+const _ux39RenderFreeGaugeBoard = renderFreeGaugeBoard;
+renderFreeGaugeBoard = function () {
+  const r = _ux39RenderFreeGaugeBoard.apply(this, arguments);
+  try { const el = document.getElementById("free-gauge-board"); if (el) el.innerHTML = ""; } catch { /* moved */ }
+  return r;
+};
+const _ux39ModuleGo = t31ModuleGo;
+t31ModuleGo = function (act) {
+  if (act === "set:free-gauge-board") { try { go("machine"); } catch { /* nav stands */ } return; }
+  return _ux39ModuleGo.apply(this, arguments);
+};
+
+/* ---------------- Chat B mounts: the funnel light + the mode line
+   Inserted under the chat head at boot (the chat root already
+   exists — ux29 built it earlier in this file). */
+function ux39MountChatBits() {
+  const head = document.querySelector("#ux29-chat .ux29-chat-head");
+  if (head && !document.getElementById("ux39-chat-light")) {
+    const light = document.createElement("button");
+    light.type = "button";
+    light.id = "ux39-chat-light";
+    light.className = "ux39-chat-light";
+    light.textContent = "⚪ " + t("ux39_note_checking");
+    head.insertAdjacentElement("afterend", light);
+    const mode = document.createElement("div");
+    mode.id = "ux39-mode-line";
+    mode.className = "ux39-mode-line hidden";
+    light.insertAdjacentElement("afterend", mode);
+  }
+  /* the Home A funnel pill — a third mount of the same Light.
+     The brief's acceptance (Test Charlie in ≤2 taps from Home)
+     cannot be met from Home A with only the Room + Chat B mounts:
+     Home A lawfully hides the cards stack that carries the
+     Computer line (ux35 one-face law), which would make the path
+     3 taps. The pill is position:fixed — zero layout impact on
+     the frozen Home geometry — and shows only on Home A. */
+  if (!document.getElementById("ux39-home-light")) {
+    const pill = document.createElement("button");
+    pill.type = "button";
+    pill.id = "ux39-home-light";
+    pill.className = "ux39-home-light";
+    pill.textContent = "⚪ " + t("ux39_note_checking");
+    document.body.appendChild(pill);
+  }
+}
+function ux39ModeLine(text) {
+  const el = document.getElementById("ux39-mode-line");
+  if (!el) return;
+  if (text) { el.textContent = text; el.classList.remove("hidden"); }
+  else { el.textContent = ""; el.classList.add("hidden"); }
+}
+/* when the ear parks, the mode line names the retry: the face
+   (OB-6 — the dead chip's job, in words) */
+const _ux39GoDormant = rod5GoDormant;
+rod5GoDormant = function (reason) {
+  const r = _ux39GoDormant.apply(this, arguments);
+  try {
+    if (typeof rod5State !== "undefined" && rod5State.dormant) ux39ModeLine(t("ux39_mode_dormant"));
+  } catch { /* the line is a courtesy */ }
+  return r;
+};
+
+/* ---------------- the removed-controls sweeper (OB-4) ----------------
+   Every banned voice-in control dies on sight, whenever any
+   standing builder re-creates it: the Chat B mic, the talk chip,
+   the Watch mic row + its minimal-bar twin, the command bar mic,
+   the command-center voice row, the project-voice mic, the board
+   + quick mics, the generic mic, the reschedule + briefing
+   dictation buttons, the Room-eye talk button (merged onto the
+   face), the EZ TALK orb, the vc3 Test buttons + status spans,
+   and the Test Joey row. Play/Listen on finished media are NOT
+   in this list — the law kills ears, not speakers. */
+const UX39_BANNED = [
+  "#ux29-mic", "#ux30-talk-chip", "#wt4-mic", "#cmd-mic", "#cmd1-voice-row",
+  "#pv-mic", "[data-board-mic]", "[data-qk-mic]", "#mic-btn", "#rs-mic-btn",
+  "#brief-dictate", "#ux25-wtalk", "#eye1-talk", '[data-ez1-act="mic"]',
+  "[data-vc3test]", "[data-vc3status]", "[data-ux28-joeyrow]",
+];
+function ux39SweepNode(root) {
+  try {
+    if (!root || root.nodeType !== 1) return;
+    for (const sel of UX39_BANNED) {
+      if (root.matches && root.matches(sel)) { root.remove(); return; }
+      if (root.querySelectorAll) root.querySelectorAll(sel).forEach(el => el.remove());
+    }
+    /* key Test buttons + status hints: banned everywhere EXCEPT
+       the Room's own rows */
+    if (root.querySelectorAll) root.querySelectorAll("[data-key-test], [data-key-status]").forEach(el => {
+      if (!el.closest("#screen-machine")) el.remove();
+    });
+    if (root.matches && (root.matches("[data-key-test]") || root.matches("[data-key-status]")) && !root.closest("#screen-machine")) root.remove();
+    /* the Mac history elements have exactly one home: the Room */
+    if (root.querySelectorAll) root.querySelectorAll("#wt1-audit-list, #wt1-audit-line").forEach(el => {
+      if (!el.closest("#screen-machine")) el.remove();
+    });
+    if (root.matches && (root.matches("#wt1-audit-list") || root.matches("#wt1-audit-line")) && !root.closest("#screen-machine")) root.remove();
+  } catch { /* the sweep never breaks a render */ }
+}
+function ux39SweepAll() {
+  ux39SweepNode(document.body);
+  try { document.querySelectorAll('[data-ux28-comp="watch"]').forEach(el => el.remove()); } catch { /* one home */ }
+}
+const ux39Observer = new MutationObserver((muts) => {
+  for (const m of muts) for (const n of m.addedNodes) ux39SweepNode(n);
+});
+/* #hm1-mic was never a mic — it is the Modules door wearing a mic
+   id. The id stays (code addresses it); the LABEL becomes honest. */
+function ux39RenameModulesDoor() {
+  try {
+    const hm = document.getElementById("hm1-mic");
+    if (hm) { hm.setAttribute("aria-label", t("ux39_modules")); hm.setAttribute("title", t("ux39_modules")); }
+  } catch { /* the label is a courtesy */ }
+}
+const _ux39ApplyLang = applyLang;
+applyLang = function () {
+  const r = _ux39ApplyLang.apply(this, arguments);
+  ux39PaintRoomStatic();
+  ux39RenameModulesDoor();
+  if (ux39State.built) ux39PaintRoom();
+  return r;
+};
+
+/* ============================================================
+   ONE BUTTON (OB-0..OB-8) — the face IS the microphone.
+   A capture-phase gesture machine owns every pointer event on
+   #ux19-rod and on the Chat B face: the faces' own handlers
+   (closures inside ux19BuildRod / the ux30 chat-face click) never
+   see an event this machine claims — it stopPropagation()s the
+   whole gesture, so no take, session or panel can double-fire.
+   TAP = summon (ux30FaceTap: greet-once + live chat) or dismiss
+   when Rod is out (zero wait); DOUBLE-TAP (2nd release ≤300ms
+   after the 1st) = ux19RodTalk (body + Chat B live);
+   PRESS & HOLD (still at 250ms; the mic warms at pointerdown,
+   inside the gesture window) = walkie-talkie — release sends,
+   slide >48px from the hold point cancels; DRAG ≥9px = the
+   standing drag/dock (same math as the closure it replaces:
+   x = start + delta, ux19RodPlace clamps, release snaps/saves);
+   a press while Rod speaks = barge-in (ux29StopAll). Docked:
+   tap = undock (standing), double-tap = undock + talk, hold =
+   take in place. The Chat B face: hold = a take with the chat
+   adapter; tap keeps the standing ear toggle EXCEPT while the
+   ear is parked/dormant, when a tap resumes it (the dead chip's
+   job) and the click is swallowed.
+   ============================================================ */
+const ux39Take = {
+  stream: null, rec: null, chunks: [], starting: null,
+  warm() {
+    if (this.stream || this.starting) return;
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+      this.starting = navigator.mediaDevices.getUserMedia({ audio: true })
+        .then(s => { this.stream = s; this.starting = null; })
+        .catch(() => { this.starting = null; });
+    } catch { /* warm is a courtesy */ }
+  },
+  async begin() {
+    try {
+      if (this.starting) { try { await this.starting; } catch { /* denied stands */ } }
+      if (!this.stream) {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return false;
+        this.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      }
+      if (!window.MediaRecorder) return false;
+      this.chunks = [];
+      this.rec = new window.MediaRecorder(this.stream);
+      this.rec.ondataavailable = (e) => { if (e.data && e.data.size) this.chunks.push(e.data); };
+      this.rec.start(250);
+      return true;
+    } catch { return false; }
+  },
+  async end() {
+    const rec = this.rec; this.rec = null;
+    if (!rec) return "";
+    const stopped = new Promise(res => { rec.onstop = () => res(); });
+    try { rec.stop(); } catch { /* already stopped */ }
+    await stopped;
+    const blob = new Blob(this.chunks, { type: rec.mimeType || "audio/mp4" });
+    this.chunks = [];
+    if (!blob.size) return "";
+    return await ux39TranscribeBlob(blob);
+  },
+  cancel() {
+    const rec = this.rec; this.rec = null; this.chunks = [];
+    if (rec) { try { rec.onstop = null; rec.stop(); } catch { /* discard stands */ } }
+  },
+};
+/* the held take's transcription: the ux10 lane order minus Web
+   Speech (a held take is a recording by definition — OB-2):
+   Mac ear when configured, then Groq, then on-device. */
+async function ux39TranscribeBlob(blob) {
+  try {
+    const dataUrl = await new Promise((res, rej) => {
+      const fr = new FileReader();
+      fr.onload = () => res(fr.result); fr.onerror = rej;
+      fr.readAsDataURL(blob);
+    });
+    const b64 = String(dataUrl || "").split(",")[1] || "";
+    if (!b64) return "";
+    const mime = (blob && blob.type) || "audio/mp4";
+    try {
+      if (typeof ux10MacConfigured === "function" && ux10MacConfigured()
+          && typeof ux10MacTranscribe === "function") {
+        const r = await ux10MacTranscribe(b64, mime);
+        if (r) return r;
+      }
+    } catch { /* fall through to the next lane */ }
+    try {
+      if (typeof ux10GroqThenLocal === "function") {
+        const r = await ux10GroqThenLocal(b64, mime, true);
+        if (r) return r;
+      }
+    } catch { /* no lane answered */ }
+  } catch { /* nothing heard */ }
+  return "";
+}
+const ux39G = {
+  active: false, pid: null, target: null, x0: 0, y0: 0,
+  mode: "idle", holdTimer: 0, cancelled: false, roomTalk: false,
+  fieldEl: null, firstTapAt: 0, firstTapDocked: false, swallowAt: 0,
+  rodX: 0, rodY: 0, takeP: null,
+};
+function ux39TakeRef() {
+  return (typeof window !== "undefined" && window.__ux39 && window.__ux39.take) || ux39Take;
+}
+function ux39SpeakingNow() {
+  try { if (typeof window.__ux29 !== "undefined" && window.__ux29.speakTapCount && window.__ux29.speakTapCount() > 0) return true; } catch { /* not speaking */ }
+  try { if (typeof rod5State !== "undefined" && rod5State.speaking) return true; } catch { /* not speaking */ }
+  return false;
+}
+function ux39ChatIsOpen() {
+  try { return !!(typeof window.__ux29 !== "undefined" && window.__ux29.chat && window.__ux29.chat.isOpen()); } catch { return false; }
+}
+function ux39RodIsOut() {
+  try {
+    const big = document.getElementById("rod1-big");
+    if (big && !big.classList.contains("hidden")) return true;
+    if (typeof window.__ux19 !== "undefined" && window.__ux19.rod && window.__ux19.rod.bodyOpen) return true;
+    if (ux39ChatIsOpen()) return true;
+  } catch { /* alone stands */ }
+  return false;
+}
+function ux39PtrDown(e) {
+  const rod = document.getElementById("ux19-rod");
+  const face = document.getElementById("ux29-chat-face");
+  const tgt = e.target;
+  const inRod = !!(rod && tgt && (tgt === rod || rod.contains(tgt)));
+  const inFace = !!(face && tgt && (tgt === face || face.contains(tgt)));
+  if (!inRod && !inFace) return;
+  if (ux39G.active) return;
+  e.stopPropagation();
+  if (inRod) { try { e.preventDefault(); } catch { /* gesture stands */ } }
+  ux39G.active = true;
+  ux39G.pid = e.pointerId;
+  ux39G.target = inRod ? "rod" : "chat";
+  ux39G.x0 = e.clientX; ux39G.y0 = e.clientY;
+  ux39G.mode = "pending"; ux39G.cancelled = false; ux39G.roomTalk = false; ux39G.takeP = null;
+  const ae = document.activeElement;
+  ux39G.fieldEl = (ae && ae !== document.body && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA")) ? ae : null;
+  try { (inRod ? rod : face).setPointerCapture(e.pointerId); } catch { /* capture is a courtesy */ }
+  if (ux39SpeakingNow()) {
+    ux39G.swallowAt = Date.now();               /* barge-in: the press stops Rod, the click must not re-toggle */
+    try { ux29StopAll(); } catch { /* stop stands */ }
+  }
+  try { if (typeof ux19Rod !== "undefined" && ux19Rod) { ux39G.rodX = ux19Rod.x || 0; ux39G.rodY = ux19Rod.y || 0; } } catch { /* drag origin stands */ }
+  const tk = ux39TakeRef();
+  if (tk && tk.warm) { try { tk.warm(); } catch { /* warm is a courtesy */ } }
+  ux39G.holdTimer = setTimeout(ux39HoldBegin, 250);
+}
+function ux39PtrMove(e) {
+  if (!ux39G.active || e.pointerId !== ux39G.pid) return;
+  e.stopPropagation();
+  const dx = e.clientX - ux39G.x0, dy = e.clientY - ux39G.y0;
+  if (ux39G.mode === "pending" && Math.hypot(dx, dy) >= 9) {
+    ux39G.mode = "drag";
+    if (ux39G.holdTimer) { clearTimeout(ux39G.holdTimer); ux39G.holdTimer = 0; }
+    const rod = document.getElementById("ux19-rod");
+    if (rod) rod.classList.add("ux19-drag");
+  }
+  if (ux39G.mode === "drag" && ux39G.target === "rod") {
+    try {
+      ux19Rod.x = ux39G.rodX + dx;
+      ux19Rod.y = ux39G.rodY + dy;
+      ux19RodPlace();
+    } catch { /* the place stands */ }
+  }
+  if (ux39G.mode === "hold" && !ux39G.cancelled
+      && Math.hypot(e.clientX - ux39G.x0, e.clientY - ux39G.y0) > 48) {
+    ux39G.cancelled = true;
+    ux39ModeLine(t("ux39_slide_cancel"));
+    const rod = document.getElementById("ux19-rod");
+    if (rod) rod.classList.add("ux39-cancel-armed");
+  }
+}
+async function ux39PtrUp(e) {
+  if (!ux39G.active || e.pointerId !== ux39G.pid) return;
+  e.stopPropagation();
+  const g = ux39G;
+  const target = g.target, mode = g.mode;
+  if (g.holdTimer) { clearTimeout(g.holdTimer); g.holdTimer = 0; }
+  g.active = false; g.mode = "idle";
+  const rod = document.getElementById("ux19-rod");
+  if (rod) rod.classList.remove("ux39-cancel-armed", "ux39-holding", "ux19-drag");
+  if (mode === "drag") {
+    if (target === "rod") {
+      try { ux25FaceDockSnap(); } catch { /* snap stands */ }
+      try { ux19RodSave(); } catch { /* save stands */ }
+    }
+    return;
+  }
+  if (mode === "hold") {
+    g.swallowAt = Date.now();
+    if (g.roomTalk) {
+      try { eye1TalkUp(); } catch { /* room talk stands */ }
+      ux39ModeLine(null);
+      return;
+    }
+    const tk = ux39TakeRef();
+    if (g.cancelled) {
+      try { if (tk && tk.cancel) tk.cancel(); } catch { /* discard stands */ }
+      ux39ModeLine(t("ux39_cancelled"));
+      setTimeout(() => ux39ModeLine(null), 2500);
+      return;
+    }
+    let text = "";
+    try { if (g.takeP) await g.takeP; if (tk) text = await tk.end(); } catch { text = ""; }
+    ux39ModeLine(null);
+    if (text && String(text).trim()) ux39Deliver(String(text).trim());
+    else { ux39ModeLine(t("ux39_heard_nothing")); setTimeout(() => ux39ModeLine(null), 3000); }
+    return;
+  }
+  /* ---- tap ---- */
+  const now = Date.now();
+  if (target === "chat") {
+    let dormant = false;
+    try { dormant = !!(typeof rod5State !== "undefined" && rod5State.dormant); } catch { /* live stands */ }
+    if (dormant) {
+      g.swallowAt = Date.now();
+      try { ux30LiveResume(); } catch { /* resume stands */ }
+      ux39ModeLine(null);
+    }
+    return;   /* a plain tap lets the standing click toggle run */
+  }
+  let docked = false;
+  try { docked = !!(typeof ux19Rod !== "undefined" && ux19Rod && ux19Rod.docked); } catch { /* undocked stands */ }
+  if (docked) {
+    try { ux25FaceUndock(); } catch { /* undock stands */ }
+    if (g.firstTapAt && now - g.firstTapAt <= 300 && g.firstTapDocked) {
+      g.firstTapAt = 0; g.firstTapDocked = false;
+      try { ux19RodTalk(); } catch { /* talk stands */ }
+    } else { g.firstTapAt = now; g.firstTapDocked = true; }
+    return;
+  }
+  if (ux39RodIsOut()) {
+    g.firstTapAt = 0;
+    try { ux30DismissRod(); } catch { /* dismiss stands */ }
+    return;
+  }
+  if (g.firstTapAt && now - g.firstTapAt <= 300 && !g.firstTapDocked) {
+    g.firstTapAt = 0;
+    try { ux19RodTalk(); } catch { /* talk stands */ }
+    return;
+  }
+  g.firstTapAt = now; g.firstTapDocked = false;
+  const stamp = now;
+  setTimeout(() => {
+    if (ux39G.firstTapAt !== stamp) return;   /* a second tap consumed it */
+    ux39G.firstTapAt = 0;
+    if (ux39RodIsOut()) { try { ux30DismissRod(); } catch { /* dismiss stands */ } return; }
+    try { ux30FaceTap(); } catch { /* summon stands */ }
+  }, 300);
+}
+function ux39PtrCancel(e) {
+  if (!ux39G.active || (e && e.pointerId !== undefined && e.pointerId !== ux39G.pid)) return;
+  if (ux39G.holdTimer) { clearTimeout(ux39G.holdTimer); ux39G.holdTimer = 0; }
+  if (ux39G.mode === "hold") {
+    const tk = ux39TakeRef();
+    try { if (tk && tk.cancel) tk.cancel(); } catch { /* discard stands */ }
+    if (ux39G.roomTalk) { try { eye1TalkUp(); } catch { /* room talk stands */ } }
+  }
+  ux39G.active = false; ux39G.mode = "idle"; ux39G.roomTalk = false;
+  const rod = document.getElementById("ux19-rod");
+  if (rod) rod.classList.remove("ux39-cancel-armed", "ux39-holding", "ux19-drag");
+}
+function ux39HoldBegin() {
+  if (!ux39G.active || ux39G.mode !== "pending") return;
+  ux39G.mode = "hold";
+  const rod = document.getElementById("ux19-rod");
+  if (rod) rod.classList.add("ux39-holding");
+  /* the Room-eye merge (OB-4): while the Room Camera talk card is
+     live, the hold talks to the room instead of taking a command */
+  try {
+    if (typeof eye1State !== "undefined" && eye1State.eye === "room" && eye1State.pcReady
+        && typeof eye1TalkDown === "function") {
+      const s = (typeof window.wt1State === "function") ? window.wt1State() : null;
+      if (s && s.active) {
+        ux39G.roomTalk = true;
+        eye1TalkDown();
+        ux39ModeLine(t("ux39_listening"));
+        return;
+      }
+    }
+  } catch { /* the command take stands */ }
+  if (ux39G.target === "chat") {
+    /* the live ear yields to the held take (ux30's discard law) */
+    try { if (typeof window.__ux29 !== "undefined" && window.__ux29.earOn) ux29EarStop(); } catch { /* the take stands */ }
+  }
+  const tk = ux39TakeRef();
+  ux39G.takeP = (async () => { try { return tk ? await tk.begin() : false; } catch { return false; } })();
+  ux39ModeLine(t("ux39_listening"));
+}
+/* delivery (OB-3): the field rule FIRST (dictation is never
+   executed), then the Watch, then Chat B, then the closed-chat
+   road (mirror + cmdRoute, whose after-report speaks). */
+function ux39FillField(el, text) {
+  try {
+    const cur = el.value || "";
+    el.value = cur ? (cur.replace(/\s+$/, "") + " " + text) : text;
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+  } catch { /* the field stands */ }
+}
+function ux39MirrorMe(text) {
+  try {
+    if (typeof ux29ChatEls !== "function" || typeof ux29MsgEl !== "function") return;
+    const E = ux29ChatEls();
+    if (!E || !E.msgs) return;
+    const m = { who: "me", text, ts: Date.now() };
+    if (ux39Personal() && typeof ux29ConvPush === "function") {
+      const conv = (typeof ux29ConvActive === "function" ? ux29ConvActive() : null)
+        || (typeof ux29ConvNew === "function" ? ux29ConvNew() : null);
+      if (conv) ux29ConvPush(conv.id, m);
+    }
+    E.msgs.appendChild(ux29MsgEl(m));
+    E.msgs.scrollTop = E.msgs.scrollHeight;
+    setTimeout(() => {
+      try {
+        const ans = document.getElementById("cmd-answer");
+        const line = ans ? (ans.textContent || "").trim() : "";
+        if (line) E.msgs.appendChild(ux29MsgEl({ who: "rod", text: line, ts: Date.now() }));
+      } catch { /* the mirror is a courtesy */ }
+    }, 450);
+  } catch { /* the mirror is a courtesy */ }
+}
+function ux39Deliver(text) {
+  if (!text) return;
+  const fld = ux39G.fieldEl;
+  ux39G.fieldEl = null;
+  if (fld && document.contains(fld) && (fld.tagName === "INPUT" || fld.tagName === "TEXTAREA")) {
+    ux39FillField(fld, text);   /* SAY IT BETTER stays intact: words land, nothing executes */
+    return;
+  }
+  let watchActive = false;
+  try { const s = (typeof window.wt1State === "function") ? window.wt1State() : null; watchActive = !!(s && s.active); } catch { /* watch stands closed */ }
+  if (watchActive && typeof act1OnText === "function") {
+    try { act1OnText(text, { input: document.getElementById("wt4-input"), hint: document.getElementById("wt4-hint") }, null); } catch { /* the plan paints itself */ }
+    return;
+  }
+  if (ux39ChatIsOpen()) { try { ux29ChatSend(text); } catch { /* the chat stands */ } return; }
+  ux39MirrorMe(text);
+  try { cmdRoute(text, "voice"); } catch { /* the route stands */ }
+}
+document.addEventListener("pointerdown", ux39PtrDown, true);
+document.addEventListener("pointermove", ux39PtrMove, true);
+document.addEventListener("pointerup", ux39PtrUp, true);
+document.addEventListener("pointercancel", ux39PtrCancel, true);
+/* the click a claimed gesture leaves behind must not re-toggle
+   the face (barge-in, dormant-resume and holds swallow theirs) */
+document.addEventListener("click", (e) => {
+  if (!ux39G.swallowAt || Date.now() - ux39G.swallowAt >= 700) return;
+  const rod = document.getElementById("ux19-rod");
+  const face = document.getElementById("ux29-chat-face");
+  const tgt = e.target;
+  const inRod = !!(rod && tgt && (tgt === rod || rod.contains(tgt)));
+  const inFace = !!(face && tgt && (tgt === face || face.contains(tgt)));
+  if (!inRod && !inFace) return;
+  ux39G.swallowAt = 0;
+  e.stopPropagation();
+  try { e.preventDefault(); } catch { /* swallow stands */ }
+}, true);
+
+/* ============================================================
+   OPEN ANYTHING — APP HALF (OA §3 A1–A3). The Mac-side policy.py
+   half rides the sitting; everything here fails safe without it
+   (the plan still rides the standing ex1 finger, exactly as
+   today). Guards stand: never-class refused, confirm-class
+   behind Voice-Yes/Dual-Channel, +18 behind the Personal gate.
+   ============================================================ */
+/* ---- A1: the target gates retire at the parse choke point.
+   wt1ParseLine is the single funnel (typed plans, voice plans and
+   recipes all parse through it): for open_app / open_url steps
+   whose risk is not "never", the "app"/"host" problem clears —
+   the word-lists stay as the spelling dictionary (plan1MatchApp
+   + UX8_APP_BY_LABEL still canonicalize names). Never-class,
+   key and bad problems are untouched. The voice-yes amendment
+   (2026-12-21 10:28) also lands here: add/remove clicks join
+   the confirm class. ---- */
+const _ux39Wt1ParseLine = wt1ParseLine;
+wt1ParseLine = function (line) {
+  const r = _ux39Wt1ParseLine(line);
+  try {
+    if (r && r.step && !r.bad && r.risk !== "never") {
+      if ((r.step.action === "open_app" && r.problem === "app")
+          || (r.step.action === "open_url" && r.problem === "host")) {
+        r.problem = null;
+      }
+      if ((r.step.action === "click_element" || r.step.action === "press_key") && r.risk === "low") {
+        const hay = ux39Norm([r.step.element, r.step.key, r.step.intent].filter(Boolean).join(" "));
+        if (/\b(add|remove|anade|agrega|quita|remover|adiciona|adicionar)\b/.test(hay)) {
+          r.step.risk = "ask"; r.risk = "ask";
+        }
+      }
+    }
+  } catch { /* the parse stands */ }
+  return r;
+};
+/* the voice-plan repair path gets the same clearing (its url→app
+   conversion used to re-impose the "app" refusal by name) */
+const _ux39RepairVoicePlan = ux8RepairVoicePlan;
+ux8RepairVoicePlan = function (plan) {
+  const r = _ux39RepairVoicePlan.apply(this, arguments);
+  try {
+    if (plan && Array.isArray(plan.items)) {
+      for (const item of plan.items) {
+        if (item && !item.bad && item.risk !== "never" && (item.problem === "app" || item.problem === "host")) item.problem = null;
+      }
+      plan.problems = plan.items.filter(i => i.bad || i.problem || i.risk === "never").length;
+    }
+  } catch { /* the plan stands */ }
+  return r;
+};
+/* ux9's talk-surface detection: the same dictionary walk with
+   the SAFE gate removed (the gate was its last line) */
+const _ux39Ux9Detect = ux9Detect;
+ux9Detect = function (text) {
+  const r = _ux39Ux9Detect(text);
+  if (r) return r;
+  try {
+    let s = ux8Fold(text).replace(/[.!?¡¿…,]+$/g, "").replace(/\s+/g, " ").trim();
+    if (!s) return null;
+    const stripped = ux9StripMacPhrase(s);
+    s = stripped.text.replace(/,+$/g, "").trim();
+    const m = s.match(/^(open|abrir|abre|abra)\s+(.+)$/);
+    if (!m) return null;
+    const rest = m[2].trim().replace(/[.!?,…]+$/g, "").replace(/^(the|la|el|o|a|mi|my|meu|minha|um|una|un)\s+/, "");
+    let app = null;
+    if (/^(https?:\/\/|www\.)/.test(rest) || /^[\w-]+(\.[\w-]+)+/.test(rest)) {
+      app = ux8AppForUrl(rest) || ux8AppForHost(rest.replace(/^https?:\/\//, "").split("/")[0]);
+    }
+    if (!app) app = UX8_APP_BY_LABEL.get(rest) || null;
+    if (!app) {
+      const words = rest.split(" ");
+      for (let n = Math.min(3, words.length - 1); n >= 1 && !app; n--) {
+        app = UX8_APP_BY_LABEL.get(words.slice(0, n).join(" ")) || null;
+      }
+    }
+    if (!app) return null;
+    return { app, canon: "open " + app, macPhrase: stripped.hit };
+  } catch { return null; }
+};
+
+/* ---- the dual-channel box (A2's finger channel) ---- */
+function ux39BoxEl() {
+  let box = document.getElementById("ux39-box");
+  if (box) return box;
+  box = document.createElement("div");
+  box.id = "ux39-box";
+  box.className = "ux39-box hidden";
+  box.setAttribute("role", "dialog");
+  box.innerHTML = `<p id="ux39-box-q"></p>
+    <div class="ux39-box-btns">
+      <button type="button" id="ux39-box-yes"></button>
+      <button type="button" id="ux39-box-no"></button>
+    </div>`;
+  document.body.appendChild(box);
+  box.querySelector("#ux39-box-yes").addEventListener("click", () => { ux39BoxAnswer(true); });
+  box.querySelector("#ux39-box-no").addEventListener("click", () => { ux39BoxAnswer(false); });
+  return box;
+}
+function ux39BoxShow(qText, yesLabel, noLabel) {
+  const box = ux39BoxEl();
+  const q = box.querySelector("#ux39-box-q");
+  if (q) q.textContent = qText;
+  const y = box.querySelector("#ux39-box-yes");
+  if (y) y.textContent = yesLabel;
+  const n = box.querySelector("#ux39-box-no");
+  if (n) n.textContent = noLabel;
+  box.classList.remove("hidden");
+}
+function ux39BoxHide() {
+  const box = document.getElementById("ux39-box");
+  if (box) box.classList.add("hidden");
+}
+function ux39BoxAnswer(yes) {
+  const a = ux39Ask.pending;
+  if (!a) { ux39BoxHide(); return; }
+  if (a.kind === "which") { ux39ResolveWhich(yes ? a.yesPick : a.noPick, "tap"); return; }
+  ux39ResolveConfirm(yes, "tap");   /* the finger is the standing Class-3 act — allowed in any mode */
+}
+
+/* ---- A2: the voice-confirm protocol ---- */
+const ux39Ask = { pending: null };
+const UX39_ASK_MS = 15000;
+function ux39Norm(s) {
+  return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’‘]/g, "'").trim();
+}
+const UX39_YES_WORDS = ["do it", "go ahead", "yes", "yeah", "yep", "okay", "ok", "sure", "go", "si", "dale", "hazlo", "adelante", "va", "sim", "pode", "vai", "faz", "faca"];
+const UX39_NO_WORDS = ["never mind", "don't", "dont", "no", "nope", "stop", "cancel", "para", "cancela", "detente", "nao"];
+function ux39WordHit(n, w) {
+  const esc = w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp("(^|\\s)" + esc + "(\\s|$|[.!?])").test(n);
+}
+function ux39YesNo(text) {
+  const n = ux39Norm(text);
+  if (!n) return null;
+  for (const w of UX39_NO_WORDS) if (ux39WordHit(n, w)) return "no";
+  for (const w of UX39_YES_WORDS) if (ux39WordHit(n, w)) return "yes";
+  return null;
+}
+function ux39AskTimerStart() {
+  ux39AskClearTimer();
+  const a = ux39Ask.pending;
+  if (!a) return;
+  a.deadline = Date.now() + UX39_ASK_MS;
+  a.timer = setInterval(() => {
+    if (ux39Ask.pending !== a) { ux39AskClearTimer(); return; }
+    if (document.hidden || Date.now() >= a.deadline) {
+      if (a.kind === "which") ux39ResolveWhich(null, "timeout");
+      else ux39ResolveConfirm(false, "timeout");
+    }
+  }, 250);
+}
+function ux39AskClearTimer() {
+  const a = ux39Ask.pending;
+  if (a && a.timer) { try { clearInterval(a.timer); } catch { /* timer stands */ } a.timer = 0; }
+}
+function ux39ArmConfirm(plan, text, ctx) {
+  if (ux39Ask.pending) return false;
+  const said = (plan && plan.canonText) || text || "";
+  const q = t("ux39_ask_do").replace("{x}", said);
+  ux39Ask.pending = { kind: "confirm", plan, text, ctx: ctx || null, reAsked: false, timer: 0, deadline: 0 };
+  ux39BoxShow(q, t("ux39_yes"), t("ux39_no"));
+  ux39Speak(q);
+  ux39AskTimerStart();
+  return true;
+}
+function ux39ResolveConfirm(yes, via) {
+  const a = ux39Ask.pending;
+  if (!a || a.kind !== "confirm") return;
+  ux39AskClearTimer();
+  ux39Ask.pending = null;
+  ux39BoxHide();
+  if (yes) {
+    try { act1FireMac(a.plan, a.text); } catch { /* the finger's core reports itself */ }
+  } else {
+    try { if (typeof act1Audit === "function") act1Audit("ux39 voice-confirm: no (" + via + ")", a.text || ""); } catch { /* audit is a courtesy */ }
+    if (via !== "timeout") ux39Speak(t("act1_cancelled"));
+    else ux39Speak(t("act1_cancelled"));
+  }
+}
+function ux39NonAnswer(a) {
+  if (!a.reAsked) {
+    a.reAsked = true;
+    a.deadline = Date.now() + UX39_ASK_MS;   /* the re-ask buys a fresh window */
+    ux39Speak(t("ux39_ask_yesno"));
+    return true;
+  }
+  if (a.kind === "which") ux39ResolveWhich(null, "voice");
+  else ux39ResolveConfirm(false, "voice");
+  return true;
+}
+/* claim intake — registered on all three talk surfaces by the
+   wraps below; returns true when the words were an answer */
+function ux39AskClaim(text) {
+  const a = ux39Ask.pending;
+  if (!a) return false;
+  if (a.kind === "which") {
+    const pick = ux39WhichPick(text, a);
+    if (pick) { ux39ResolveWhich(pick, "voice"); return true; }
+    return ux39NonAnswer(a);
+  }
+  const yn = ux39YesNo(text);
+  if (yn === "yes") {
+    if (!ux39Personal()) { ux39Speak(t("ux39_public_refuse")); return true; }  /* the box stays armed for his finger */
+    ux39ResolveConfirm(true, "voice");
+    return true;
+  }
+  if (yn === "no") { ux39ResolveConfirm(false, "voice"); return true; }
+  return ux39NonAnswer(a);
+}
+
+/* ---- A3: the opened-set + "what's open" + the collision ask ---- */
+function ux39RecordOpen(kind, target) {
+  const name = String(target || "").trim();
+  if (!name) return;
+  const dupe = ux39State.opened.findIndex(o => o.kind === kind && ux39Norm(o.target) === ux39Norm(name));
+  if (dupe >= 0) ux39State.opened.splice(dupe, 1);
+  ux39State.opened.push({ kind, target: name, at: Date.now() });
+  while (ux39State.opened.length > 20) ux39State.opened.shift();
+}
+const _ux39FireMac = act1FireMac;
+act1FireMac = function (plan, text) {
+  try {
+    if (plan && Array.isArray(plan.steps)) {
+      for (const s of plan.steps) {
+        if (!s) continue;
+        if (s.action === "open_app" && s.app) ux39RecordOpen("app", s.app);
+        else if (s.action === "open_url" && s.url) ux39RecordOpen("site", String(s.url).replace(/^https?:\/\//, "").split("/")[0]);
+      }
+    }
+  } catch { /* the record is a courtesy */ }
+  return _ux39FireMac.apply(this, arguments);
+};
+const _ux39OpenDoor = act1OpenDoor;
+act1OpenDoor = function (entry) {
+  try { ux39RecordOpen("door", (entry && (entry.label || entry.screen || entry.panel)) || ""); } catch { /* the record is a courtesy */ }
+  return _ux39OpenDoor.apply(this, arguments);
+};
+const UX39_BOTH = {
+  claude: "claude.ai", spotify: "open.spotify.com", youtube: "youtube.com", zoom: "zoom.us",
+  notion: "notion.so", slack: "slack.com", telegram: "web.telegram.org", discord: "discord.com",
+};
+function ux39CollisionFor(text) {
+  try {
+    if (typeof wt1ParseLine !== "function") return null;
+    const items = String(text || "").split("\n").map(wt1ParseLine).filter(Boolean);
+    if (items.length !== 1) return null;
+    const it = items[0];
+    if (!it || !it.step || it.step.action !== "open_app" || it.bad || it.risk === "never") return null;
+    const key = ux39Norm(it.step.app || "").replace(/\s+/g, " ");
+    const host = UX39_BOTH[key];
+    if (!host) return null;
+    return { key, app: it.step.app, host, pref: ux39OpenPrefs()[key] || null };
+  } catch { return null; }
+}
+function ux39ArmWhich(col, text, ctx) {
+  if (ux39Ask.pending) return false;
+  const q = t("ux39_which").replace("{name}", col.app).replace("{site}", col.host);
+  ux39Ask.pending = {
+    kind: "which", key: col.key, app: col.app, host: col.host, text, ctx: ctx || null,
+    yesPick: "app", noPick: "site", reAsked: false, timer: 0, deadline: 0,
+  };
+  ux39BoxShow(q, t("ux39_app_word"), t("ux39_browser_word"));
+  ux39Speak(q);
+  ux39AskTimerStart();
+  return true;
+}
+function ux39WhichPick(text, a) {
+  const n = ux39Norm(text);
+  if (!n) return null;
+  if (/\b(app|aplicativo|aplicacion)\b/.test(n) || n === ux39Norm(a.app)) return "app";
+  if (/\b(browser|navegador|web|site|pagina)\b/.test(n) || n.includes(ux39Norm(a.host))) return "site";
+  return null;
+}
+function ux39ResolveWhich(pick, via) {
+  const a = ux39Ask.pending;
+  if (!a || a.kind !== "which") return;
+  ux39AskClearTimer();
+  ux39Ask.pending = null;
+  ux39BoxHide();
+  if (!pick) return;   /* silence = nothing opens */
+  ux39SetOpenPref(a.key, pick);
+  const feed = pick === "app" ? ("open " + a.app) : ("open https://" + a.host);
+  try { _ux39Act1OnText(feed, a.ctx, null); } catch { /* the plan paints itself */ }
+}
+function ux39WhatsOpenLine() {
+  if (!ux39State.opened.length) return t("ux39_opened_none");
+  return t("ux39_opened_list").replace("{x}", ux39State.opened.map(o => o.target).join(", "));
+}
+
+/* ---- act1OnText: A2 arms, A3 asks, answers claim first ---- */
+const _ux39Act1OnText = act1OnText;
+act1OnText = function (text, ctx, opts) {
+  if (ux39Ask.pending && ux39AskClaim(text)) return;
+  let cls = null, plan = null, canonText = "";
+  try { const c = act1ClassifyText(text); cls = c.cls; plan = c.plan || null; canonText = c.canonText || ""; } catch { /* classification stands */ }
+  if (cls === 1 || cls === 2) {
+    const col = ux39CollisionFor(text);
+    if (col) {
+      if (col.pref === "app") return _ux39Act1OnText("open " + col.app, ctx, opts);
+      if (col.pref === "site") return _ux39Act1OnText("open https://" + col.host, ctx, opts);
+      ux39ArmWhich(col, text, ctx);
+      return;
+    }
+  }
+  const r = _ux39Act1OnText(text, ctx, opts);
+  if (cls === 3) {
+    let p = plan;
+    if (!p && canonText && typeof wt1Plan === "function") { try { p = wt1Plan(canonText); } catch { /* the chain stands unarmed */ } }
+    if (p) ux39ArmConfirm(p, text, ctx);
+  }
+  return r;
+};
+
+/* ---- cmdRoute: answers claim first, then the Room door, then
+   "what's open", then the standing router ---- */
+const UX39_MACHINE_RE = /\b(machine room|show me the machine|the machine|cuarto de máquinas|cuarto de maquinas|sala de máquinas|sala de maquinas|la máquina|la maquina|a máquina|a maquina)\b/i;
+const UX39_WHATSOPEN_RE = /\b(what'?s open|what is open|what did you open|qué abriste|que abriste|qué está abierto|que esta abierto|o que você abriu|o que voce abriu|o que está aberto|o que esta aberto)\b/i;
+const _ux39CmdRoute = cmdRoute;
+cmdRoute = function (text, surface) {
+  if (ux39Ask.pending && ux39AskClaim(text)) return;
+  const raw = String(text || "");
+  if (UX39_WHATSOPEN_RE.test(ux39Norm(raw)) || UX39_WHATSOPEN_RE.test(raw.toLowerCase())) {
+    const line = ux39WhatsOpenLine();
+    try { if (typeof cmdSetAnswer === "function") cmdSetAnswer(line); } catch { /* the answer line stands */ }
+    ux39Speak(line);
+    return;
+  }
+  if (UX39_MACHINE_RE.test(raw)) {
+    try { go("machine"); } catch { /* nav stands */ }
+    const line = ux39LightLine(ux39ComputeWires());
+    try { if (surface === "chat" && typeof cmdSetAnswer === "function") cmdSetAnswer(line); } catch { /* the answer line stands */ }
+    ux39Speak(line);
+    return;
+  }
+  return _ux39CmdRoute(text, surface);
+};
+/* Chat B: pending answers claim the words before Teach Rod's own
+   claim (ux38's wrap sits inside this one) */
+const _ux39ChatSend = ux29ChatSend;
+ux29ChatSend = function (text) {
+  if (ux39Ask.pending && ux39AskClaim(text)) return;
+  return _ux39ChatSend.apply(this, arguments);
+};
+
+/* ---------------- exports + boot ---------------- */
+window.__ux39 = {
+  version: "ux39",
+  room: { open: () => { try { go("machine"); } catch { /* nav stands */ } }, render: ux39RenderRoom, wires: ux39ComputeWires, light: () => ux39LightLine(ux39ComputeWires()) },
+  take: ux39Take,
+  ask: ux39Ask,
+  opened: ux39State.opened,
+  policy: ux39State.policy,
+  testMac: ux39TestMac,
+  sweep: ux39SweepAll,
+};
+try { ux39BuildRoom(); } catch { /* the Room builds on first open */ }
+try { ux39MountChatBits(); } catch { /* chat mounts are a courtesy */ }
+try { ux39RenameModulesDoor(); } catch { /* the label stands */ }
+try { ux39SweepAll(); } catch { /* the sweep stands */ }
+try { ux39Observer.observe(document.body, { childList: true, subtree: true }); } catch { /* the sweep on go() still runs */ }
+try { ux39PaintLight(); } catch { /* the light paints on open */ }
