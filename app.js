@@ -68897,3 +68897,370 @@ window.__ux42 = {
     resolveCorner: ux44ResolveCorner,
   };
 })();
+
+/* =====================================================================
+   ux45_ — ADD-ALL WIRING (Rodrigo's blanket "add it all" order,
+   2026-12-22 01:53 EST, from the Crazy Ideas room; prep + spec:
+   research_notes/add-all-2-prep-20261222 — mall audit, $0
+   test-fires, Vivix facts verified at Vivix's own docs, the Fish
+   Speech license read in Fish Audio's own repo).
+   Append-only on the ux44 head; the mall table is EXTENDED at load
+   (the ux40 push pattern — new rows on UX33_ENGINES, one new shelf
+   on UX33_SHELVES), the board / chip / check are wrapped, never
+   rewritten. FREE adds only: nothing here buys, charges, or fires
+   a paid lane.
+   1) VIVIX W1.2 joins Motion as a TEST CANDIDATE priced door:
+      rates verified 2026-12-22 ($0.005/s 720p · $0.010/s 1080p ·
+      $0.015/s 1440p), fuse label on its face (limited-time Black
+      Friday prices, no end date published), clips 5–15 s only,
+      quality UNPROVEN, balance $0. Its ONE Bearer key slot joins
+      the Settings key shelf (ONE HOME — pasted once, saved by the
+      app through the standing save-key flow; the slot ships
+      EMPTY). The Mini Plus pack ($9.90) is a locked door with the
+      price ON it — NOT bought; funding is his tap elsewhere.
+      mode "none": the router can never fire this row.
+   2) THE HEAD-TO-HEAD scaffold (Preview Board): Muse Video 2 —
+      the standing cheapest-final chip holder — vs Vivix W1.2, on
+      identical inputs (Shot A 10 s, Shot B 15 s, the 30 s truth
+      test = 2×15 s + an FFmpeg stitch), reference fees counted
+      ($0.015 per generation). The winner takes the cheapest-final
+      chip — computed live through the wrapped chip function,
+      never a typed string. If Vivix's fuse burns (any rate rises
+      past the rates it won at), the chip reverts to Muse on the
+      next read and the burn is recorded. The scaffold can only
+      RUN when a Vivix key + balance exist; until then it shows
+      its honest waiting state and its run door stays locked.
+   3) THE POST SHELF — "Post — assembly & finish": FFmpeg (named
+      card), MoviePy, HyperFrames, Blender, Three.js join as free
+      back-door rows with honest hardware labels; Fish Speech
+      joins Voice carrying its LICENSE GATE on its face; Audio-
+      Craft joins Sound. Health law: a row lights ONLY where the
+      prep's $0 test-fire passed — that is FFmpeg alone (a clean
+      2.0 s clip rendered + probed on the VM, 2026-12-22). Its
+      standing $0 probe answers from that recorded test-fire (the
+      wrap below), so a roll call cannot un-light a proven lane
+      with a no-probe default. Every other new row stands DARK
+      with its reason on the card (not installed / license-gated /
+      nothing to fire). Manim is PARKED — an annotation, not a
+      lane: no card, no row, no health line.
+   4) NO-BUILD annotations stand on the board: the ChatGPTforce /
+      OpenAI dots pattern (already ours — TODAY panel + Voice-Yes
+      law) and Claude 5.6 (the brain shelf receives it automati-
+      cally if it ships; no key changes). Nothing to wire.
+   ===================================================================== */
+
+/* ---------------- strings (EN/ES/PT) ----------------
+   The post shelf's label rides the standing I18N table (the board
+   resolves shelf labels through it — the ux33 merge pattern); the
+   rest of the pack's strings live in UX45_STR. */
+const I18N_UX45 = {
+  en: { ux45_post: "Post — assembly & finish" },
+  es: { ux45_post: "Post — montaje y acabado" },
+  pt: { ux45_post: "Pós — montagem e acabamento" },
+};
+for (const L of Object.keys(I18N_UX45)) { if (I18N[L]) Object.assign(I18N[L], I18N_UX45[L]); }
+
+const UX45_STR = {
+  en: {
+    ux45_fuse: "limited-time Black Friday prices, no end date published",
+    ux45_balance0: "Balance $0 — the Mini Plus pack ($9.90) is NOT bought; this door cannot fire",
+    ux45_unproven: "TEST CANDIDATE — quality UNPROVEN (no EZBot frame yet)",
+    ux45_h2h_t: "Preview Board head-to-head — Muse Video 2 vs Vivix W1.2",
+    ux45_h2h_d: "Identical inputs both lanes: one approved draft, one locked prompt pack, one identical reference still. Judged side-by-side on the Preview Board: face lock, hands, motion honesty, sound + lip-sync, wall-clock, and the price actually charged.",
+    ux45_h2h_shots: "The fight: Shot A 10 s + Shot B 15 s + the 30 s truth test (Vivix: 2×15 s + an FFmpeg stitch — the seam is judged). {secs} s across {gens} generations, reference fees counted at ${fee} each.",
+    ux45_h2h_muse: "Muse Video 2 (the chip holder): {total} at ${rate}/s",
+    ux45_h2h_vivix: "Vivix W1.2: {t1080} @1080p · {t720} @720p (base + reference fees)",
+    ux45_h2h_wait_key: "WAITING — the Vivix key slot is empty (Settings → Vivix). The fight cannot run: it needs the key and a funded balance.",
+    ux45_h2h_wait_funds: "WAITING — key saved, balance $0: the API runs on purchased W credits only (Studio gems can't pay it) and the Mini Plus pack ($9.90) is NOT bought. The fight cannot run.",
+    ux45_h2h_decided: "DECIDED — {winner} holds the cheapest-final chip (recorded {when}). The loser stays in the mall as a priced door.",
+    ux45_h2h_burned: "FUSE BURNED — Vivix's rates rose past the rates it won at; the cheapest-final chip reverted to Muse Video 2 automatically. A fresh head-to-head is owed before Vivix can hold it again.",
+    ux45_h2h_run_locked: "RUN — locked until a Vivix key + balance exist (price first, his tap — Meter Law)",
+    ux45_manim: "Manim — PARKED by his order (no salon use case). Not a lane: no card, no row, no fire.",
+    ux45_dots: "ChatGPTforce / OpenAI dots pattern — NO BUILD: the pattern is already ours (the TODAY panel + the Voice-Yes law). Nothing to wire.",
+    ux45_claude56: "Claude 5.6 — NO BUILD: if it ships, the brain shelf receives it automatically. No key changes, nothing to register.",
+  },
+  es: {
+    ux45_fuse: "precios Black Friday por tiempo limitado, sin fecha de fin publicada",
+    ux45_balance0: "Saldo $0 — el pack Mini Plus ($9.90) NO está comprado; esta puerta no puede disparar",
+    ux45_unproven: "CANDIDATO A PRUEBA — calidad SIN PROBAR (ningún cuadro de EZBot todavía)",
+    ux45_h2h_t: "Preview Board cara a cara — Muse Video 2 vs Vivix W1.2",
+    ux45_h2h_d: "Entradas idénticas en ambos carriles: un borrador aprobado, un paquete de prompts fijo, una misma imagen de referencia. Se juzga lado a lado en el Preview Board: cara, manos, movimiento honesto, sonido + lip-sync, tiempo real y el precio cobrado de verdad.",
+    ux45_h2h_shots: "La pelea: Toma A 10 s + Toma B 15 s + la prueba de verdad de 30 s (Vivix: 2×15 s + una costura con FFmpeg — la costura se juzga). {secs} s en {gens} generaciones, cargos de referencia contados a ${fee} cada uno.",
+    ux45_h2h_muse: "Muse Video 2 (dueño del chip): {total} a ${rate}/s",
+    ux45_h2h_vivix: "Vivix W1.2: {t1080} @1080p · {t720} @720p (base + cargos de referencia)",
+    ux45_h2h_wait_key: "ESPERANDO — el espacio de la clave Vivix está vacío (Ajustes → Vivix). La pelea no puede correr: necesita la clave y saldo cargado.",
+    ux45_h2h_wait_funds: "ESPERANDO — clave guardada, saldo $0: la API corre solo con créditos W comprados (las gemas de Studio no la pagan) y el pack Mini Plus ($9.90) NO está comprado. La pelea no puede correr.",
+    ux45_h2h_decided: "DECIDIDO — {winner} tiene el chip del final más barato (registrado {when}). El perdedor queda en el mall como puerta con precio.",
+    ux45_h2h_burned: "FUSIBLE QUEMADO — las tarifas de Vivix subieron sobre las tarifas con las que ganó; el chip del final más barato volvió a Muse Video 2 automáticamente. Se debe un nuevo cara a cara antes de que Vivix lo tenga otra vez.",
+    ux45_h2h_run_locked: "CORRER — bloqueado hasta que existan clave Vivix + saldo (precio primero, su toque — Ley del Medidor)",
+    ux45_manim: "Manim — GUARDADO por su orden (sin uso en el salón). No es un carril: sin tarjeta, sin fila, sin disparo.",
+    ux45_dots: "Patrón ChatGPTforce / puntos de OpenAI — SIN CONSTRUIR: el patrón ya es nuestro (el panel TODAY + la ley Voice-Yes). Nada que conectar.",
+    ux45_claude56: "Claude 5.6 — SIN CONSTRUIR: si sale, el estante del cerebro lo recibe automáticamente. Sin cambios de clave, nada que registrar.",
+  },
+  pt: {
+    ux45_fuse: "preços Black Friday por tempo limitado, sem data de fim publicada",
+    ux45_balance0: "Saldo $0 — o pacote Mini Plus ($9.90) NÃO foi comprado; esta porta não pode disparar",
+    ux45_unproven: "CANDIDATO A TESTE — qualidade NÃO PROVADA (nenhum quadro do EZBot ainda)",
+    ux45_h2h_t: "Preview Board frente a frente — Muse Video 2 vs Vivix W1.2",
+    ux45_h2h_d: "Entradas idênticas nas duas pistas: um rascunho aprovado, um pacote de prompts travado, um mesmo quadro de referência. Julgado lado a lado no Preview Board: rosto, mãos, movimento honesto, som + lip-sync, tempo real e o preço cobrado de verdade.",
+    ux45_h2h_shots: "A luta: Cena A 10 s + Cena B 15 s + o teste da verdade de 30 s (Vivix: 2×15 s + uma costura com FFmpeg — a costura é julgada). {secs} s em {gens} gerações, taxas de referência contadas a ${fee} cada uma.",
+    ux45_h2h_muse: "Muse Video 2 (dono do chip): {total} a ${rate}/s",
+    ux45_h2h_vivix: "Vivix W1.2: {t1080} @1080p · {t720} @720p (base + taxas de referência)",
+    ux45_h2h_wait_key: "ESPERANDO — o espaço da chave Vivix está vazio (Ajustes → Vivix). A luta não pode rodar: precisa da chave e de saldo carregado.",
+    ux45_h2h_wait_funds: "ESPERANDO — chave salva, saldo $0: a API roda só com créditos W comprados (as gemas do Studio não pagam) e o pacote Mini Plus ($9.90) NÃO foi comprado. A luta não pode rodar.",
+    ux45_h2h_decided: "DECIDIDO — {winner} segura o chip do final mais barato (registrado {when}). O perdedor fica no mall como porta com preço.",
+    ux45_h2h_burned: "FUSÍVEL QUEIMADO — as tarifas da Vivix subiram além das tarifas da vitória; o chip do final mais barato voltou para o Muse Video 2 automaticamente. Um novo frente a frente é devido antes da Vivix segurar o chip de novo.",
+    ux45_h2h_run_locked: "RODAR — travado até existirem chave Vivix + saldo (preço primeiro, o toque dele — Lei do Medidor)",
+    ux45_manim: "Manim — GUARDADO por ordem dele (sem uso no salão). Não é pista: sem cartão, sem linha, sem disparo.",
+    ux45_dots: "Padrão ChatGPTforce / pontos da OpenAI — SEM CONSTRUIR: o padrão já é nosso (o painel TODAY + a lei Voice-Yes). Nada para ligar.",
+    ux45_claude56: "Claude 5.6 — SEM CONSTRUIR: se sair, a prateleira do cérebro recebe automaticamente. Sem troca de chave, nada para registrar.",
+  },
+};
+function ux45t(key) {
+  const lang = (typeof LANG !== "undefined" && LANG) ? LANG : "en";
+  return (UX45_STR[lang] && UX45_STR[lang][key]) || UX45_STR.en[key] || key;
+}
+function ux45Engine(id) { return UX33_ENGINES.find(e => e.id === id) || null; }
+function ux45Money(n) { return "$" + Number(n).toFixed(2); }
+
+/* ---------------- the shelf + the rows (ux40 push pattern) -------- */
+UX33_SHELVES.push({ id: "post", label: "ux45_post" });
+UX33_ENGINES.push(
+  { id: "vivix", shelf: "motion", name: "Vivix W1.2 (API)", tier: "paid", key: "vivix", mode: "none", check: "keystatus",
+    flag: "candidate", candidate: true, hw: "api", balance: 0, refFee: 0.015,
+    rate: { p720: 0.005, p1080: 0.010, p1440: 0.015 },
+    price: "$0.005/s @720p · $0.010/s @1080p · $0.015/s @1440p — ⚠️ LIMITED-TIME (\"Black Friday\") prices, no end date published — price on the door",
+    note: "TEST CANDIDATE — price verified from Vivix's own docs 2026-12-22; quality UNPROVEN (no EZBot frame yet). Clips 5–15 s only. Balance $0 — API runs on purchased W credits only (Studio gems can't pay it); smallest pack Mini Plus $9.90 NOT bought. Key slot: one Bearer key, saved once." },
+  { id: "ffmpeg", shelf: "post", name: "FFmpeg (assembly)", tier: "free", key: null, mode: "lane", check: "none", hw: "cpu",
+    note: "CPU — runs anywhere. Test-fire PASSED 2026-12-22: a clean 2.0 s clip rendered + probed on the VM (v9.1); already the Mac agent's camera/assembly tool. Its $0 mall probe answers from that recorded test-fire." },
+  { id: "moviepy", shelf: "post", name: "MoviePy (FFmpeg in Python)", tier: "free", key: null, mode: "none", check: "none", hw: "cpu",
+    note: "CPU — Mac/VM friendly once installed; a scripting skin over FFmpeg, no GPU. DARK: not installed — ABSENT on this VM (the import fails, in no venv); install is a separate tap, not done." },
+  { id: "hyperframes", shelf: "post", name: "HyperFrames (HTML→video)", tier: "free", key: null, mode: "none", check: "none", hw: "cpu",
+    note: "CPU — Node lane (Node 24 + npm are on the VM; the tool itself is not). DARK: not installed — no binary, no npm package; nothing fired." },
+  { id: "blender", shelf: "post", name: "Blender (3D/VFX, via MCP)", tier: "free", key: null, mode: "none", check: "none", hw: "cpu",
+    note: "Mac-friendly CPU — runs on the M3 for scenes; renders are slow on 8 GB. Not a cloud lane. DARK: not installed on the VM and not proven on the Mac — no install, no fire yet." },
+  { id: "threejs", shelf: "post", name: "Three.js (in-app 3D)", tier: "free", key: null, mode: "none", check: "none", hw: "browser",
+    note: "Runs in the browser itself — a building material, not a service. DARK by nature: nothing to fire; the row names the material so the mall stays honest." },
+  { id: "fish-speech", shelf: "voice", name: "Fish Speech (TTS candidate)", tier: "free", key: null, mode: "none", check: "none", flag: "license", hw: "license-gated",
+    note: "LICENSE-GATED: commercial use only under $500K annual revenue; offering it as a hosted voice service needs Fish Audio's written license; S2-Pro weights non-commercial. Dark until a license decision. (Fish Audio Community License v1.0 — Chatterbox stays the free clone lane.)" },
+  { id: "audiocraft", shelf: "sound", name: "AudioCraft (MusicGen — Meta)", tier: "free", key: null, mode: "none", check: "none", hw: "cloud-gpu",
+    note: "CLOUD GPU ONLY / heavy local — not an M3-8GB lane. DARK: not installed, never fired; Suno (free) + Lyria 4 already cover the sound shelf." },
+);
+
+/* the ONE Vivix key slot on the Settings shelf (ONE HOME): a stub
+   provider row like the other Pass-2 doors — the input ships empty,
+   a paste saves through the standing flow, only a last-4 marker is
+   ever kept on the device. */
+try { PROVIDERS.push({ id: "vivix", name: "Vivix", role: "Video API — W1.2 TEST CANDIDATE (motion shelf; $0 balance, pack not bought)", wired: false }); } catch { /* the shelf stands */ }
+
+/* FFmpeg's health: the recorded test-fire is the seed of truth
+   (the ux33 seed pattern — a record, not a guess). */
+(function ux45SeedFfmpeg() {
+  try {
+    const all = ux33HealthAll();
+    if (!all.ffmpeg) ux33HealthSet("ffmpeg", { state: "green", note: "test_fire_passed_2026-12-22", seeded: true });
+  } catch { /* the board still renders from the table */ }
+})();
+
+/* FFmpeg's $0 probe answers from its recorded test-fire — a roll
+   call can never un-light a proven lane with a no-probe default. */
+const _ux45Check = ux33Check;
+ux33Check = async function (e) {
+  if (e && e.id === "ffmpeg") return { ok: true, why: "test_fire_2026_12_22" };
+  return _ux45Check.apply(this, arguments);
+};
+
+/* ---------------- the head-to-head scaffold -------------------------
+   State lives on the device (ad_ux45_h2h): a recorded result, the
+   rates Vivix won at, and the fuse-burn record. No state = the
+   honest waiting states, derived from the key shelf + the $0
+   balance — never typed. */
+const UX45_H2H_KEY = "ad_ux45_h2h";
+const UX45_H2H_SHOTS = [
+  { id: "A", seconds: 10, gens: 1 },
+  { id: "B", seconds: 15, gens: 1 },
+  { id: "T", seconds: 30, gens: 2 },
+];
+function ux45H2HState() {
+  try { return JSON.parse(localStorage.getItem(UX45_H2H_KEY) || "null"); } catch { return null; }
+}
+function ux45H2HSave(st) {
+  try { localStorage.setItem(UX45_H2H_KEY, JSON.stringify(st)); } catch { /* private mode — the chip still computes */ }
+}
+function ux45VivixBalance() { return 0; } /* no funded source exists in-app; a balance appears only with a recorded run */
+function ux45H2HStatus() {
+  const st = ux45H2HState();
+  if (st && st.fuseBurned) return { state: "fuse_burned", record: st };
+  if (st && st.winner) return { state: "decided", winner: st.winner, record: st };
+  if (!ux33KeyIn("vivix")) return { state: "waiting_key" };
+  if (ux45VivixBalance() <= 0) return { state: "waiting_funds" };
+  return { state: "ready" };
+}
+function ux45H2HMath() {
+  const muse = ux45Engine("muse-video-fal");
+  const vx = ux45Engine("vivix");
+  const secs = UX45_H2H_SHOTS.reduce((a, s) => a + s.seconds, 0);
+  const gens = UX45_H2H_SHOTS.reduce((a, s) => a + s.gens, 0);
+  const refFee = vx && typeof vx.refFee === "number" ? vx.refFee : 0.015;
+  const museRate = muse ? ux40RateNow(muse) : null;
+  const out = { seconds: secs, generations: gens, refFee, museRate,
+    museTotal: museRate != null ? +(museRate * secs).toFixed(4) : null,
+    vivix720: null, vivix1080: null, vivix1440: null };
+  if (vx && vx.rate) {
+    out.vivix720 = +(vx.rate.p720 * secs + gens * refFee).toFixed(4);
+    out.vivix1080 = +(vx.rate.p1080 * secs + gens * refFee).toFixed(4);
+    out.vivix1440 = +(vx.rate.p1440 * secs + gens * refFee).toFixed(4);
+  }
+  return out;
+}
+/* Record a finished fight (EBai runs it on the Preview Board after
+   a real, paid-by-his-tap run — never from inside this scaffold).
+   The rates Vivix won at are snapshotted: they are the fuse. */
+function ux45H2HRecord(rec) {
+  if (!rec || (rec.winner !== "vivix" && rec.winner !== "muse-video-fal")) return ux45H2HState();
+  const vx = ux45Engine("vivix");
+  const st = {
+    winner: rec.winner,
+    ts: Date.now(),
+    vivixRates: rec.vivixRates || (vx && vx.rate ? { p720: vx.rate.p720, p1080: vx.rate.p1080, p1440: vx.rate.p1440 } : null),
+    museRate: rec.museRate != null ? rec.museRate : ux40RateNow(ux45Engine("muse-video-fal")),
+    fuseBurned: false,
+  };
+  ux45H2HSave(st);
+  return st;
+}
+/* The chip, wrapped (the ux40 wrap pattern): while a recorded
+   Vivix win stands AND its rates have not risen, Vivix competes
+   in the live computation at its live 1080p rate. Any rate above
+   the winning snapshot = the fuse burned: the win is struck, the
+   burn recorded, and the standing winner (Muse) answers — the
+   revert is automatic, on the next read, with no hand on it. The
+   returned engine carries a numeric-rate shim so the standing
+   chip painter reads it exactly like a standing row. */
+const _ux45CheapestFinal = ux40CheapestFinal;
+ux40CheapestFinal = function (atMs) {
+  const base = _ux45CheapestFinal(atMs);
+  try {
+    const st = ux45H2HState();
+    const vx = ux45Engine("vivix");
+    if (st && st.winner === "vivix" && !st.fuseBurned && vx && vx.rate && st.vivixRates) {
+      const burned = ["p720", "p1080", "p1440"].some(k =>
+        typeof vx.rate[k] === "number" && typeof st.vivixRates[k] === "number" && vx.rate[k] > st.vivixRates[k]);
+      if (burned) {
+        ux45H2HSave(Object.assign({}, st, { winner: null, fuseBurned: true, burnedAt: Date.now() }));
+        return base;
+      }
+      const r = vx.rate.p1080;
+      if (typeof r === "number" && (!base || r < base.rate)) {
+        return { id: "vivix", name: vx.name, rate: r, engine: Object.assign({}, vx, { rate: r }) };
+      }
+    }
+  } catch { /* the standing chip stands */ }
+  return base;
+};
+
+function ux45H2HCardHTML() {
+  const st = ux45H2HStatus();
+  const m = ux45H2HMath();
+  let status;
+  if (st.state === "waiting_key") status = ux45t("ux45_h2h_wait_key");
+  else if (st.state === "waiting_funds") status = ux45t("ux45_h2h_wait_funds");
+  else if (st.state === "fuse_burned") status = ux45t("ux45_h2h_burned");
+  else if (st.state === "decided") {
+    const w = st.winner === "vivix" ? "Vivix W1.2 (API)" : "Muse Video 2 (via fal)";
+    status = ux45t("ux45_h2h_decided").replace("{winner}", w)
+      .replace("{when}", st.record && st.record.ts ? new Date(st.record.ts).toLocaleDateString() : "");
+  } else status = ux45t("ux45_h2h_wait_funds");
+  return `<div class="card ux45-h2h" data-ux45-h2h>
+    <p class="ba-lbl">🥊 ${esc(ux45t("ux45_h2h_t"))}</p>
+    <p class="meta">${esc(ux45t("ux45_h2h_d"))}</p>
+    <p class="meta">${esc(ux45t("ux45_h2h_shots").replace("{secs}", String(m.seconds)).replace("{gens}", String(m.generations)).replace("{fee}", m.refFee.toFixed(3)))}</p>
+    <p class="meta">🏷️ ${esc(ux45t("ux45_h2h_muse").replace("{total}", m.museTotal != null ? ux45Money(m.museTotal) : "—").replace("{rate}", m.museRate != null ? m.museRate.toFixed(2) : "—"))}</p>
+    <p class="meta">🏷️ ${esc(ux45t("ux45_h2h_vivix").replace("{t1080}", m.vivix1080 != null ? ux45Money(m.vivix1080) : "—").replace("{t720}", m.vivix720 != null ? ux45Money(m.vivix720) : "—"))}</p>
+    <p class="meta ux45-h2h-status" data-ux45-h2h-status="${esc(st.state)}">${esc(status)}</p>
+    <div class="row gap" style="margin-top:6px"><button type="button" class="btn btn-ghost small" disabled aria-disabled="true">${esc(ux45t("ux45_h2h_run_locked"))}</button></div>
+  </div>`;
+}
+
+/* the Preview Board's standing job card gains the comparison entry
+   (zw1JobCardHTML is wrapped, never edited — the house pattern) */
+if (typeof zw1JobCardHTML === "function") {
+  const _ux45JobCardHTML = zw1JobCardHTML;
+  zw1JobCardHTML = function (job) {
+    const html = _ux45JobCardHTML.apply(this, arguments);
+    if (!job) return html;
+    try { return html + ux45H2HCardHTML(); } catch { return html; }
+  };
+}
+
+/* ---------------- the board: candidate paint + annotations -------- */
+const _ux45RenderBoard = ux33RenderBoard;
+ux33RenderBoard = function () {
+  const r = _ux45RenderBoard.apply(this, arguments);
+  try {
+    const board = document.getElementById("ux33-board");
+    if (board) {
+      board.querySelectorAll(".ux33-row").forEach(row => {
+        const id = row.dataset.ux40Engine;
+        if (!id) return;
+        row.dataset.ux45Engine = id;
+        const nameBox = row.querySelector(".ux33-name");
+        if (!nameBox) return;
+        const add = (cls, txt) => {
+          if (nameBox.querySelector("." + cls)) return;
+          const d = document.createElement("div");
+          d.className = "meta " + cls;
+          d.textContent = txt;
+          nameBox.appendChild(d);
+        };
+        if (id === "vivix") {
+          add("ux45-fuse-line", "🔥 " + ux45t("ux45_fuse"));
+          add("ux45-balance-line", "💰 " + ux45t("ux45_balance0"));
+          add("ux45-unproven-line", "🧪 " + ux45t("ux45_unproven"));
+        }
+      });
+      if (!board.querySelector("[data-ux45-h2h]")) board.insertAdjacentHTML("beforeend", ux45H2HCardHTML());
+      const notes = [
+        ["ux45-manim-note", "🅿️ " + ux45t("ux45_manim")],
+        ["ux45-dots-note", "🧩 " + ux45t("ux45_dots")],
+        ["ux45-claude56-note", "🧠 " + ux45t("ux45_claude56")],
+      ];
+      for (const [nid, txt] of notes) {
+        if (!board.querySelector("#" + nid)) {
+          const n = document.createElement("p");
+          n.className = "meta";
+          n.id = nid;
+          n.textContent = txt;
+          board.appendChild(n);
+        }
+      }
+    }
+  } catch { /* the board stands without the ux45 paint */ }
+  return r;
+};
+
+/* ---------------- counts (the honest census, ux45 cut) ------------ */
+function ux45Counts() {
+  const post = UX33_ENGINES.filter(e => e.shelf === "post").map(e => e.id);
+  return {
+    total: UX33_ENGINES.length,
+    shelves: UX33_SHELVES.map(s => s.id),
+    post,
+    newEngines: ["vivix", "ffmpeg", "moviepy", "hyperframes", "blender", "threejs", "fish-speech", "audiocraft"],
+    lit: ["ffmpeg"],
+    dark: ["moviepy", "hyperframes", "blender", "threejs", "fish-speech", "audiocraft"],
+  };
+}
+
+window.__ux45 = {
+  version: "ux45",
+  counts: ux45Counts,
+  engine: ux45Engine,
+  vivixBalance: ux45VivixBalance,
+  h2hState: ux45H2HState,
+  h2hStatus: ux45H2HStatus,
+  h2hRecord: ux45H2HRecord,
+  h2hMath: ux45H2HMath,
+  h2hCardHTML: ux45H2HCardHTML,
+  cheapestFinal: ux40CheapestFinal,
+};

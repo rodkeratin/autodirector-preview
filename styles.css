@@ -4018,3 +4018,10 @@ body.ux41-rod-quiet #ux19-body{opacity:0!important;visibility:hidden!important;p
 #ux44-float .ux44-fexp{right:5px;bottom:5px}
 #ux44-float .ux44-fsize{right:36px;bottom:5px}
 .ux44-minbtn{font-weight:700;min-width:34px}
+
+/* ux45_ ADD-ALL WIRING — the head-to-head card + the candidate lines */
+.ux45-h2h{margin-top:14px}
+.ux45-h2h .ux45-h2h-status{font-weight:700;color:#e9e4ff}
+.ux45-fuse-line{color:#fbbf24}
+.ux45-balance-line{color:#c4b5fd}
+.ux45-unproven-line{color:#93c5fd}
