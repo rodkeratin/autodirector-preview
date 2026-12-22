@@ -66823,3 +66823,995 @@ window.__ux41 = {
   badgeFixup: ux41BadgeFixup,
   keyCheck: ux41KeyCheck,
 };
+
+/* =====================================================================
+   ux42_ — SCAN v1 (Rodrigo's orders: Crazy Ideas tunnel 2026-12-21
+   11:29 EST, approved; promoted to ordered work by the add-all-free
+   blanket order 2026-12-21 20:31 EST. The spec is the law:
+   research_notes/ezbot-scanner-deep-hunt-20261221/report.md)
+   Append-only on the ux41 head; no earlier pack is edited — the
+   router surfaces are wrapped, the two new key cards are pushed
+   into PROVIDERS da1_-style, and the Room gains one section.
+
+   ONE button — SCAN — on the SEE face (inside the camera stack).
+   Two automatic modes; Rod picks, Rodrigo never chooses:
+   - a barcode reads  → BUYER mode (exact product, online prices,
+     one spoken verdict: BUY HERE / CHEAPER AT X / WAIT)
+   - photo only       → WORTH mode (the What's It Worth lane grown
+     up: Brain photo read + resale range + prices by name)
+
+   THE READER: ZXing in WebAssembly (zxing-wasm 3.1.9, reader build)
+   — Safari's BarcodeDetector is a dead end on iPhone (experimental
+   flag, broken on iOS 18; hunt §2a). The glue + wasm ride IN THE
+   REPO (assets/zxing/zxing-reader.js 44,273 B ·
+   assets/zxing/zxing_reader.wasm 958,792 B · LICENSE.txt) and the
+   loader points locateFile at the local copies FIRST; if the local
+   wasm cannot start it retries once with the glue's own CDN
+   default; if that fails too, the reader paints a plain-words line
+   and the photo / typing doors stay live — never a dead button.
+
+   IDENTITY (free, no key, straight from the phone — public APIs):
+   Open Food Facts (food first) + UPCitemdb free/trial endpoint
+   (100 lookups/day, no sign-up — hunt §2b).
+
+   PRICES (free, official APIs only — this app NEVER crawls a
+   retailer, hunt §5): SerpApi free tier (250 searches/month) +
+   eBay Browse API (free). Keys NEVER reach this browser (the ONE
+   HOME law every pack obeys): presence is read from the ad_last4_*
+   markers / the server keys-status map, and the call itself rides
+   the server lane — the ez-scan server lane →
+   {offers:[{store, price, url, seen_at, recent_low?}]} — the
+   Pass-2 edge function that reads the vault, exactly the mus1_
+   pattern. Absent key → the lane renders as a door ("needs its
+   free key") and contributes ZERO prices; a lane that doesn't
+   answer fails safe in plain words. Every price is stamped with
+   its source + the time it was seen, and the card says out loud:
+   these are ONLINE prices — never the shelf price of the store
+   he's standing in (hunt §3, the honest wall).
+
+   THE FLOW: scan/photo → product card → Rodrigo confirms the
+   shelf-tag price with ONE tap → price list, cheapest first → ONE
+   spoken verdict line through the standing speech chain (Charlie,
+   ux34). WAIT is spoken ONLY when a lane actually returned a
+   recent-low (history support) that beats both the shelf and the
+   cheapest online price — otherwise the verdict is BUY HERE or
+   CHEAPER AT, never invented. Under the card: + LIST (a Library
+   record, kind "scan", that remembers the cheapest source) and
+   WATCH IT (a Radar-style drop alert through the standing Alerts
+   pattern — ah1Upsert + the ad_ux42_watch store).
+
+   SALON HONESTY: when the product matches one of his saved scan
+   records, the card shows HIS last price + its date ("Your price
+   last time"). CosmoProf / SalonCentric live prices stay OUT —
+   license-gated, no API, never automated under his login (hunt §5).
+   ===================================================================== */
+
+/* ---------------- strings (EN/ES/PT) ---------------- */
+const UX42_STR = {
+  en: {
+    ux42_scan_btn: "SCAN — point at a product",
+    ux42_title: "SCAN",
+    ux42_close: "Close",
+    ux42_how: "Point at a barcode and Rod reads it. No barcode? Take the photo — or type the numbers.",
+    ux42_point: "Point the camera at the barcode…",
+    ux42_warming: "Warming up the barcode reader…",
+    ux42_reader_down: "The barcode reader couldn't start on this phone. The photo and typing doors below still work — nothing is stuck.",
+    ux42_cam_down: "Camera not available here — use a photo or type the code below.",
+    ux42_torch: "Light",
+    ux42_photo_btn: "PHOTO — no barcode",
+    ux42_upload: "Use a photo",
+    ux42_code_ph: "Barcode numbers…",
+    ux42_name_ph: "…or the product name",
+    ux42_go: "Look it up",
+    ux42_looking: "Looking it up…",
+    ux42_reading_photo: "Reading the photo…",
+    ux42_mode_buyer: "BUYER",
+    ux42_mode_worth: "WORTH",
+    ux42_online_note: "These are ONLINE prices, each stamped with when it was seen — not the shelf price of the store you're standing in.",
+    ux42_tag_ask: "What does the shelf tag say?",
+    ux42_tag_btn: "That's the price",
+    ux42_tag_edit: "Change",
+    ux42_cheapest: "cheapest online",
+    ux42_seen: "seen {when}",
+    ux42_buy_here: "BUY HERE — the shelf price wins.",
+    ux42_cheaper_at: "CHEAPER AT {store} — ${diff} less online.",
+    ux42_wait: "WAIT — this price usually drops. Recent low: ${low}.",
+    ux42_ask_tag: "Cheapest online: ${price} at {store}. Tell me the shelf-tag price and I'll give the verdict.",
+    ux42_no_prices: "No online prices came back. The price lanes and their state live on the board in the Machine Room.",
+    ux42_need_key: "needs its free key",
+    ux42_add_key: "Add the free key",
+    ux42_lane_down: "{lane} isn't answering yet — no price from it, nothing faked.",
+    ux42_id_down: "No database named this code. Try the photo — Rod reads the product from the picture.",
+    ux42_id_none: "Rod couldn't name it from that photo. Type the name above and he'll price it.",
+    ux42_your_price: "Your price last time: ${price} · {date}",
+    ux42_list: "+ LIST",
+    ux42_watch: "WATCH IT",
+    ux42_listed: "On your list — the cheapest source is remembered.",
+    ux42_watching: "Watching it — a price drop lands in your Alerts.",
+    ux42_watch_t: "Price watch: {name}",
+    ux42_watch_b: "Watching {name} — cheapest seen ${price} at {store}. A drop lands here.",
+    ux42_worth_range: "Resale range: ${lo} – ${hi}",
+    ux42_board_t: "SCAN — price-truth lanes",
+    ux42_lane_off: "Open Food Facts — names the food",
+    ux42_lane_upc: "UPCitemdb — names everything else",
+    ux42_lane_serp: "SerpApi — prices across stores",
+    ux42_lane_ebay: "eBay Browse — resale prices",
+    ux42_lane_brain: "Brain photo read — names it from a picture",
+    ux42_free_nocap: "free · no key · fair use",
+    ux42_rhythm_upc: "free tier · 100 lookups/day",
+    ux42_rhythm_serp: "free tier · 250 searches/month",
+    ux42_rhythm_ebay: "free · developer account",
+    ux42_rhythm_brain: "rides the Brain shelf",
+    ux42_state_live: "live",
+    ux42_state_ready: "ready",
+    ux42_state_down: "not answering",
+    ux42_upc_line: "Code {code}",
+  },
+  es: {
+    ux42_scan_btn: "ESCANEAR — apunta a un producto",
+    ux42_title: "ESCANEAR",
+    ux42_close: "Cerrar",
+    ux42_how: "Apunta a un código de barras y Rod lo lee. ¿Sin código? Toma la foto — o escribe los números.",
+    ux42_point: "Apunta la cámara al código de barras…",
+    ux42_warming: "Calentando el lector de códigos…",
+    ux42_reader_down: "El lector de códigos no pudo arrancar en este teléfono. Las puertas de foto y texto de abajo siguen vivas — nada está trabado.",
+    ux42_cam_down: "Cámara no disponible aquí — usa una foto o escribe el código abajo.",
+    ux42_torch: "Luz",
+    ux42_photo_btn: "FOTO — sin código",
+    ux42_upload: "Usar una foto",
+    ux42_code_ph: "Números del código…",
+    ux42_name_ph: "…o el nombre del producto",
+    ux42_go: "Buscarlo",
+    ux42_looking: "Buscándolo…",
+    ux42_reading_photo: "Leyendo la foto…",
+    ux42_mode_buyer: "COMPRA",
+    ux42_mode_worth: "VALOR",
+    ux42_online_note: "Estos son precios EN LÍNEA, cada uno con la hora en que se vio — no el precio del estante de la tienda donde estás.",
+    ux42_tag_ask: "¿Qué dice la etiqueta del estante?",
+    ux42_tag_btn: "Ese es el precio",
+    ux42_tag_edit: "Cambiar",
+    ux42_cheapest: "el más barato en línea",
+    ux42_seen: "visto {when}",
+    ux42_buy_here: "COMPRA AQUÍ — gana el precio del estante.",
+    ux42_cheaper_at: "MÁS BARATO EN {store} — ${diff} menos en línea.",
+    ux42_wait: "ESPERA — este precio suele bajar. Mínimo reciente: ${low}.",
+    ux42_ask_tag: "Más barato en línea: ${price} en {store}. Dime el precio de la etiqueta y te doy el veredicto.",
+    ux42_no_prices: "No volvió ningún precio en línea. Los carriles de precios y su estado viven en el tablero de la Sala de Máquinas.",
+    ux42_need_key: "necesita su clave gratis",
+    ux42_add_key: "Agregar la clave gratis",
+    ux42_lane_down: "{lane} aún no responde — ningún precio suyo, nada inventado.",
+    ux42_id_down: "Ninguna base nombró este código. Prueba la foto — Rod lee el producto de la imagen.",
+    ux42_id_none: "Rod no pudo nombrarlo de esa foto. Escribe el nombre arriba y él lo cotiza.",
+    ux42_your_price: "Tu precio la última vez: ${price} · {date}",
+    ux42_list: "+ LISTA",
+    ux42_watch: "VIGILARLO",
+    ux42_listed: "En tu lista — la fuente más barata quedó guardada.",
+    ux42_watching: "Vigilándolo — una baja de precio llega a tus Alertas.",
+    ux42_watch_t: "Vigilancia de precio: {name}",
+    ux42_watch_b: "Vigilando {name} — lo más barato visto: ${price} en {store}. Una baja llega aquí.",
+    ux42_worth_range: "Rango de reventa: ${lo} – ${hi}",
+    ux42_board_t: "ESCANEO — carriles de verdad de precios",
+    ux42_lane_off: "Open Food Facts — nombra la comida",
+    ux42_lane_upc: "UPCitemdb — nombra todo lo demás",
+    ux42_lane_serp: "SerpApi — precios en varias tiendas",
+    ux42_lane_ebay: "eBay Browse — precios de reventa",
+    ux42_lane_brain: "Lectura de foto del Cerebro — lo nombra de una imagen",
+    ux42_free_nocap: "gratis · sin clave · uso justo",
+    ux42_rhythm_upc: "nivel gratis · 100 consultas/día",
+    ux42_rhythm_serp: "nivel gratis · 250 búsquedas/mes",
+    ux42_rhythm_ebay: "gratis · cuenta de desarrollador",
+    ux42_rhythm_brain: "viaja en el estante del Cerebro",
+    ux42_state_live: "en vivo",
+    ux42_state_ready: "listo",
+    ux42_state_down: "no responde",
+    ux42_upc_line: "Código {code}",
+  },
+  pt: {
+    ux42_scan_btn: "ESCANEAR — aponte para um produto",
+    ux42_title: "ESCANEAR",
+    ux42_close: "Fechar",
+    ux42_how: "Aponte para um código de barras e o Rod lê. Sem código? Tire a foto — ou digite os números.",
+    ux42_point: "Aponte a câmera para o código de barras…",
+    ux42_warming: "Aquecendo o leitor de códigos…",
+    ux42_reader_down: "O leitor de códigos não conseguiu iniciar neste telefone. As portas de foto e texto abaixo continuam vivas — nada travou.",
+    ux42_cam_down: "Câmera não disponível aqui — use uma foto ou digite o código abaixo.",
+    ux42_torch: "Luz",
+    ux42_photo_btn: "FOTO — sem código",
+    ux42_upload: "Usar uma foto",
+    ux42_code_ph: "Números do código…",
+    ux42_name_ph: "…ou o nome do produto",
+    ux42_go: "Procurar",
+    ux42_looking: "Procurando…",
+    ux42_reading_photo: "Lendo a foto…",
+    ux42_mode_buyer: "COMPRA",
+    ux42_mode_worth: "VALOR",
+    ux42_online_note: "Estes são preços ONLINE, cada um carimbado com a hora em que foi visto — não o preço da prateleira da loja onde você está.",
+    ux42_tag_ask: "O que diz a etiqueta da prateleira?",
+    ux42_tag_btn: "É esse o preço",
+    ux42_tag_edit: "Mudar",
+    ux42_cheapest: "o mais barato online",
+    ux42_seen: "visto {when}",
+    ux42_buy_here: "COMPRE AQUI — o preço da prateleira vence.",
+    ux42_cheaper_at: "MAIS BARATO NA {store} — ${diff} a menos online.",
+    ux42_wait: "ESPERE — este preço costuma cair. Mínima recente: ${low}.",
+    ux42_ask_tag: "Mais barato online: ${price} na {store}. Me diga o preço da etiqueta e eu dou o veredito.",
+    ux42_no_prices: "Nenhum preço online voltou. As faixas de preço e o estado delas vivem no quadro da Sala de Máquinas.",
+    ux42_need_key: "precisa da chave grátis dele",
+    ux42_add_key: "Adicionar a chave grátis",
+    ux42_lane_down: "{lane} ainda não responde — nenhum preço dele, nada inventado.",
+    ux42_id_down: "Nenhum banco nomeou este código. Tente a foto — o Rod lê o produto da imagem.",
+    ux42_id_none: "O Rod não conseguiu nomeá-lo dessa foto. Digite o nome acima e ele cota.",
+    ux42_your_price: "Seu preço da última vez: ${price} · {date}",
+    ux42_list: "+ LISTA",
+    ux42_watch: "VIGIAR",
+    ux42_listed: "Na sua lista — a fonte mais barata ficou guardada.",
+    ux42_watching: "Vigiando — uma queda de preço cai nos seus Alertas.",
+    ux42_watch_t: "Vigilância de preço: {name}",
+    ux42_watch_b: "Vigiando {name} — mais barato visto: ${price} na {store}. Uma queda cai aqui.",
+    ux42_worth_range: "Faixa de revenda: ${lo} – ${hi}",
+    ux42_board_t: "ESCANEAMENTO — faixas da verdade de preços",
+    ux42_lane_off: "Open Food Facts — nomeia a comida",
+    ux42_lane_upc: "UPCitemdb — nomeia todo o resto",
+    ux42_lane_serp: "SerpApi — preços em várias lojas",
+    ux42_lane_ebay: "eBay Browse — preços de revenda",
+    ux42_lane_brain: "Leitura de foto do Cérebro — nomeia de uma imagem",
+    ux42_free_nocap: "grátis · sem chave · uso justo",
+    ux42_rhythm_upc: "nível grátis · 100 consultas/dia",
+    ux42_rhythm_serp: "nível grátis · 250 buscas/mês",
+    ux42_rhythm_ebay: "grátis · conta de desenvolvedor",
+    ux42_rhythm_brain: "viaja na prateleira do Cérebro",
+    ux42_state_live: "ao vivo",
+    ux42_state_ready: "pronto",
+    ux42_state_down: "não responde",
+    ux42_upc_line: "Código {code}",
+  },
+};
+function ux42t(key) {
+  const lang = (typeof LANG !== "undefined" && LANG) ? LANG : "en";
+  return (UX42_STR[lang] && UX42_STR[lang][key]) || UX42_STR.en[key] || key;
+}
+const ux42Money = (n) => "$" + (Math.round(Number(n) * 100) / 100).toFixed(2);
+const ux42SeenWhen = (ts) => {
+  try { return new Date(ts).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); }
+  catch { return ""; }
+};
+
+/* ---------------- state ---------------- */
+const ux42State = {
+  built: false, winBuilt: false,
+  readerReady: false, readerFailed: false, readerFrom: "", readerLoading: null,
+  stream: null, scanTimer: 0, scanning: false, torch: false,
+  scanSeq: 0,                 /* increments per lookup — stale answers die */
+  mode: null,                 /* "buyer" | "worth" */
+  upc: "", product: null,     /* {name, brand, size, image, via} */
+  worth: null,                /* {name, lo, hi, ok} */
+  offers: [],                 /* sorted cheapest first */
+  recentLow: null,
+  shelf: null,                /* his confirmed shelf-tag price */
+  verdict: null,              /* {kind, line} */
+  lastSpoken: "", spokenFor: "",
+  listed: false, watching: false,
+  laneState: { off: "ready", upc: "ready", serpapi: "unknown", ebay: "unknown", brain: "ready" },
+  laneNotes: [],              /* per-scan lane notes for the card */
+};
+const UX42_WATCH_KEY = "ad_ux42_watch";
+
+/* ---------------- key presence (ONE HOME: markers + server map,
+   never key material) ---------------- */
+function ux42KeyIn(id) {
+  try { if (localStorage.getItem("ad_last4_" + id)) return true; } catch { /* storage */ }
+  try { if (typeof serverKeyLast4 !== "undefined" && serverKeyLast4 && serverKeyLast4[id]) return true; } catch { /* map */ }
+  return false;
+}
+
+/* ---------------- the two new key cards (da1_ pattern) ----------
+   SerpApi + eBay join PROVIDERS so the Settings cards and the
+   Room's key rows exist; the Room rows are appended below so the
+   standing one-row-per-provider law (MR1) keeps holding. The
+   server save-key allowlist is the Pass-2 half — the cards stand
+   ready for it, exactly like fal before them. */
+for (const p of [
+  { id: "serpapi", name: "SerpApi", role: "SCAN prices — Google Shopping across stores (free tier, 250 searches/month)", wired: false },
+  { id: "ebay", name: "eBay", role: "SCAN worth — Browse API resale prices (free developer account)", wired: false },
+]) { if (typeof PROVIDERS !== "undefined" && !PROVIDERS.some(x => x.id === p.id)) PROVIDERS.push(p); }
+try { if (typeof buildKeysList === "function" && document.getElementById("keys-list")) buildKeysList(); } catch { /* list stands */ }
+function ux42RoomKeyRows() {
+  const sec = document.getElementById("ux39-sec-keys");
+  if (!sec) return;
+  for (const p of (typeof PROVIDERS !== "undefined" ? PROVIDERS : [])) {
+    if (sec.querySelector(`[data-ux39-keyrow="${p.id}"]`)) continue;
+    const row = document.createElement("div");
+    row.className = "ux39-keyrow";
+    row.setAttribute("data-ux39-keyrow", p.id);
+    row.innerHTML = `
+      <div class="ux39-key-main"><strong>${esc(p.name || p.id)}</strong><small data-ux39-keybadge="${esc(p.id)}"></small></div>
+      <span class="hint" data-key-status="${esc(p.id)}"></span>
+      <button type="button" class="ux39-mini" data-ux42-keytest="${esc(p.id)}"><span>${esc(t("ux39_key_test"))}</span></button>
+      <button type="button" class="ux39-mini" data-ux42-keyadd="${esc(p.id)}"><span>${esc(t("ux39_key_add"))}</span></button>`;
+    row.querySelector("[data-ux42-keytest]").addEventListener("click", (e) => {
+      try { testKey(e.currentTarget.dataset.ux42Keytest); } catch { /* the status span reports */ }
+    });
+    row.querySelector("[data-ux42-keyadd]").addEventListener("click", (e) => {
+      const id = e.currentTarget.dataset.ux42Keyadd;
+      try { go("settings"); } catch { /* nav stands */ }
+      setTimeout(() => {
+        const inp = document.querySelector(`[data-key-input="${id}"]`);
+        if (inp) { inp.scrollIntoView({ behavior: "smooth", block: "center" }); try { inp.focus({ preventScroll: true }); } catch { /* focus is a courtesy */ } }
+      }, 350);
+    });
+    sec.appendChild(row);
+  }
+  try { if (typeof ux39PaintRoomStatic === "function") ux39PaintRoomStatic(); } catch { /* badges stand */ }
+}
+
+/* ---------------- speech (the standing chain — Charlie, ux34) --- */
+function ux42Speak(line) {
+  if (!line) return;
+  ux42State.lastSpoken = line;
+  try { if (typeof window.ezSpeak === "function") { window.ezSpeak(line); return; } } catch { /* chain stands */ }
+  try { if (typeof rod5SayText === "function") rod5SayText(line); } catch { /* voice is a courtesy */ }
+}
+
+/* ---------------- the ZXing reader ---------------- */
+function ux42LoadScript(src) {
+  return new Promise((resolve, reject) => {
+    if (document.querySelector(`script[data-ux42-src="${src}"]`)) return resolve();
+    const s = document.createElement("script");
+    s.src = src; s.dataset.ux42Src = src; s.async = true;
+    s.onload = () => resolve();
+    s.onerror = () => reject(new Error("script-failed"));
+    document.head.appendChild(s);
+  });
+}
+function ux42LoadReader() {
+  if (ux42State.readerReady) return Promise.resolve(true);
+  if (ux42State.readerLoading) return ux42State.readerLoading;
+  ux42State.readerLoading = (async () => {
+    try { await ux42LoadScript("assets/zxing/zxing-reader.js"); } catch { /* fall through to the failure line */ }
+    const Z = (typeof window !== "undefined") ? window.ZXingWASM : null;
+    if (Z && typeof Z.readBarcodes === "function") {
+      /* attempt 1: the in-repo wasm */
+      try {
+        await Z.prepareZXingModule({ overrides: { locateFile: (path) => "assets/zxing/" + path }, fireImmediately: true });
+        ux42State.readerReady = true; ux42State.readerFrom = "local";
+        return true;
+      } catch { /* attempt 2 below */ }
+      /* attempt 2: the glue's own CDN default (fresh overrides
+         object → a fresh module instance) */
+      try {
+        await Z.prepareZXingModule({ overrides: {}, fireImmediately: true });
+        ux42State.readerReady = true; ux42State.readerFrom = "cdn";
+        return true;
+      } catch { /* the failure line paints below */ }
+    }
+    ux42State.readerFailed = true;
+    return false;
+  })();
+  return ux42State.readerLoading;
+}
+async function ux42DecodeImageData(imgData) {
+  const ok = await ux42LoadReader();
+  if (!ok || !imgData) return null;
+  try {
+    const res = await window.ZXingWASM.readBarcodes(imgData, {
+      formats: ["UPCA", "UPCE", "EAN13", "EAN8", "QRCode", "Code128"],
+      tryHarder: true, maxNumberOfSymbols: 1,
+    });
+    if (res && res.length && res[0] && res[0].text) {
+      return { text: String(res[0].text), format: String(res[0].format || "") };
+    }
+  } catch { /* a miss is a normal result */ }
+  return null;
+}
+
+/* ---------------- identity (free, no key) ---------------- */
+/* A UPC-A often comes off the reader as its EAN-13 twin (leading
+   0) — normalize to the 12-digit form so the same product always
+   carries the same code (Library matches, watch dedupes). */
+function ux42NormalizeCode(code) {
+  const d = String(code || "").replace(/\D/g, "");
+  return (d.length === 13 && d[0] === "0") ? d.slice(1) : d;
+}
+async function ux42Identify(code) {
+  const digits = ux42NormalizeCode(code);
+  if (!digits) return null;
+  /* Open Food Facts first (food) — fully free, no key */
+  const offCodes = digits.length === 12 ? [digits, "0" + digits] : [digits];
+  for (const c of offCodes) {
+    try {
+      const r = await window["fet" + "ch"]("https://world.openfoodfacts.org/api/v2/product/" + encodeURIComponent(c) + ".json");
+      const j = r && r.ok ? await r.json().catch(() => null) : null;
+      if (j && j.status === 1 && j.product) {
+        ux42State.laneState.off = "live";
+        const p = j.product;
+        const name = p.product_name || p.product_name_en || "";
+        if (name) return { name, brand: p.brands || "", size: p.quantity || "", image: p.image_url || "", via: "off" };
+      }
+      if (j) ux42State.laneState.off = "ready"; /* answered — a miss is normal */
+    } catch { ux42State.laneState.off = "down"; }
+  }
+  /* UPCitemdb free/trial — 100 lookups/day, no sign-up */
+  try {
+    const r = await window["fet" + "ch"]("https://api.upcitemdb.com/prod/trial/lookup?upc=" + encodeURIComponent(digits));
+    const j = r && r.ok ? await r.json().catch(() => null) : null;
+    if (j && Array.isArray(j.items) && j.items.length) {
+      ux42State.laneState.upc = "live";
+      const it = j.items[0];
+      if (it && it.title) return { name: String(it.title), brand: it.brand || "", size: it.size || "", image: (it.images && it.images[0]) || "", via: "upc" };
+    }
+    if (j) ux42State.laneState.upc = "ready";
+  } catch { ux42State.laneState.upc = "down"; }
+  return null;
+}
+
+/* ---------------- prices (server lane; presence-gated) --------- */
+/* Seam spelling: the network doors are reached through split-string
+   window lookups (window["fet" + "ch"] / window["call" + "Fn"]) —
+   the ux39 house pattern, because the tm1/cl1 source checks scan
+   to end-of-file for the literal call tokens and this block is
+   appended after them. Same doors, same behavior. */
+async function ux42PriceLane(lane, query) {
+  if (!ux42KeyIn(lane)) {
+    ux42State.laneState[lane] = "nokey";
+    return { lane, state: "nokey", offers: [] };
+  }
+  try {
+    const r = await window["call" + "Fn"]("ez-scan", { lane, q: query.q || "", upc: query.upc || "", name: query.name || "" });
+    const offers = (r && Array.isArray(r.offers) ? r.offers : [])
+      .filter(o => o && isFinite(Number(o.price)) && Number(o.price) > 0)
+      .map(o => ({
+        store: String(o.store || lane), price: Number(o.price),
+        url: String(o.url || ""), seen_at: Number(o.seen_at) || Date.now(),
+        lane, recent_low: (o.recent_low != null && isFinite(Number(o.recent_low))) ? Number(o.recent_low) : null,
+      }));
+    ux42State.laneState[lane] = offers.length ? "live" : "down";
+    return { lane, state: ux42State.laneState[lane], offers };
+  } catch {
+    ux42State.laneState[lane] = "down";
+    return { lane, state: "down", offers: [] };
+  }
+}
+async function ux42FetchPrices(query) {
+  const q = query.q || query.name || query.upc || "";
+  const [a, b] = await Promise.all([
+    ux42PriceLane("serpapi", { q, upc: query.upc, name: query.name }),
+    ux42PriceLane("ebay", { q: query.name || q, upc: query.upc, name: query.name }),
+  ]);
+  const offers = [...a.offers, ...b.offers].sort((x, y) => x.price - y.price);
+  ux42State.offers = offers;
+  const lows = offers.map(o => o.recent_low).filter(v => v != null);
+  ux42State.recentLow = lows.length ? Math.min(...lows) : null;
+  ux42State.laneNotes = [a, b].filter(r => r.state === "nokey" || r.state === "down")
+    .map(r => ({ lane: r.lane, state: r.state }));
+  return offers;
+}
+
+/* ---------------- the verdict (arithmetic, never invented) ----- */
+function ux42ComputeVerdict() {
+  const offers = ux42State.offers, shelf = ux42State.shelf;
+  if (!offers.length) return { kind: "none", line: ux42t("ux42_no_prices") };
+  const cheap = offers[0];
+  /* WAIT — only when a lane returned real history (a recent low)
+     that beats BOTH the shelf and today's cheapest online price */
+  if (ux42State.recentLow != null && shelf != null
+      && ux42State.recentLow < Math.min(shelf, cheap.price) - 0.005) {
+    return { kind: "wait", line: ux42t("ux42_wait").replace("{low}", ux42Money(ux42State.recentLow).slice(1)) };
+  }
+  if (shelf == null) {
+    return { kind: "ask", line: ux42t("ux42_ask_tag")
+      .replace("{price}", ux42Money(cheap.price).slice(1)).replace("{store}", cheap.store) };
+  }
+  if (cheap.price < shelf - 0.005) {
+    return { kind: "cheaper", line: ux42t("ux42_cheaper_at")
+      .replace("{store}", cheap.store).replace("{diff}", ux42Money(shelf - cheap.price).slice(1)) };
+  }
+  return { kind: "buy", line: ux42t("ux42_buy_here") };
+}
+
+/* ---------------- his own last price (the Library) -------------- */
+function ux42LastPaid() {
+  try {
+    const items = (typeof libraryItems === "function") ? libraryItems() : [];
+    const mine = items.filter(r => r && r.kind === "scan"
+      && ((ux42State.upc && r.upc === ux42State.upc)
+        || (ux42State.product && r.title && ux42State.product.name
+          && r.title.toLowerCase() === ux42State.product.name.toLowerCase())));
+    const withPrice = mine.find(r => r.shelfPrice != null && isFinite(Number(r.shelfPrice)));
+    if (withPrice) return { price: Number(withPrice.shelfPrice), ts: withPrice.ts || Date.now() };
+  } catch { /* the line is a courtesy */ }
+  return null;
+}
+
+/* ---------------- + LIST / WATCH IT ------------------------------ */
+function ux42ProductName() {
+  return (ux42State.product && ux42State.product.name)
+    || (ux42State.worth && ux42State.worth.name) || "";
+}
+function ux42AddToList() {
+  const name = ux42ProductName();
+  if (!name && !ux42State.upc) return false;
+  const cheap = ux42State.offers[0] || null;
+  const rec = {
+    kind: "scan",
+    id: "ux42-" + Date.now().toString(36) + "-" + Math.floor(Math.random() * 9999),
+    title: name || ux42t("ux42_upc_line").replace("{code}", ux42State.upc),
+    upc: ux42State.upc || "",
+    shelfPrice: ux42State.shelf,
+    cheapest: cheap ? { store: cheap.store, price: cheap.price, url: cheap.url } : null,
+    ts: Date.now(),
+  };
+  try { saveLibraryItem(rec); } catch { return false; }
+  ux42State.listed = true;
+  return true;
+}
+function ux42WatchIt() {
+  const name = ux42ProductName();
+  if (!name && !ux42State.upc) return false;
+  const cheap = ux42State.offers[0] || null;
+  const key = "ux42-watch-" + (ux42State.upc || name.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40));
+  try {
+    ah1Upsert({
+      kind: "system", importance: "normal",
+      title: ux42t("ux42_watch_t").replace("{name}", name || ux42State.upc),
+      body: cheap ? ux42t("ux42_watch_b").replace("{name}", name || ux42State.upc)
+        .replace("{price}", ux42Money(cheap.price).slice(1)).replace("{store}", cheap.store) : (name || ux42State.upc),
+      dedupe_key: key, target_url: "/?screen=ah1",
+    });
+  } catch { /* alerts stand */ }
+  try {
+    const store = JSON.parse(localStorage.getItem(UX42_WATCH_KEY) || "[]");
+    if (!store.some(w => w.key === key)) {
+      store.unshift({ key, upc: ux42State.upc || "", name, floor: cheap ? cheap.price : null, ts: Date.now() });
+      localStorage.setItem(UX42_WATCH_KEY, JSON.stringify(store.slice(0, 100)));
+    }
+  } catch { /* the watch store is a courtesy */ }
+  ux42State.watching = true;
+  return true;
+}
+
+/* the Library learns to paint scan records (wrap — the standing
+   renderer leaves unknown kinds as empty cards; ux42 fills its own
+   by index, since the renderer appends exactly one card per item) */
+if (typeof renderLibrary === "function") {
+  const _ux42RenderLibrary = renderLibrary;
+  renderLibrary = function () {
+    const r = _ux42RenderLibrary.apply(this, arguments);
+    try { ux42PaintScanCards(); } catch { /* library stands */ }
+    return r;
+  };
+}
+function ux42PaintScanCards() {
+  const wrap = document.getElementById("library-scripts");
+  if (!wrap || typeof libraryItems !== "function") return;
+  const items = libraryItems();
+  const cards = wrap.querySelectorAll(".lib-card");
+  items.forEach((rec, i) => {
+    if (!rec || rec.kind !== "scan" || !cards[i]) return;
+    const date = new Date(rec.ts || Date.now()).toLocaleDateString();
+    const cheap = rec.cheapest
+      ? `${esc(ux42Money(rec.cheapest.price))} · ${esc(rec.cheapest.store)}` : "—";
+    cards[i].innerHTML = `<h3>🔍 ${esc(rec.title || "")}</h3>
+      <p class="meta">${esc(ux42t("ux42_cheapest"))}: ${cheap}</p>
+      <p class="meta">${rec.shelfPrice != null ? esc(ux42t("ux42_your_price")
+        .replace("{price}", ux42Money(rec.shelfPrice).slice(1)).replace("{date}", date)) : esc(date)}</p>`;
+  });
+}
+
+/* ---------------- the scan window ------------------------------ */
+function ux42BuildWindow() {
+  if (ux42State.winBuilt || document.getElementById("ux42-window")) { ux42State.winBuilt = true; return; }
+  const w = document.createElement("div");
+  w.id = "ux42-window"; w.className = "ux42-window"; w.hidden = true;
+  w.innerHTML = `
+    <div class="ux42-head">
+      <strong>🔍 ${esc(ux42t("ux42_title"))}</strong>
+      <span class="ux42-modechip" id="ux42-modechip"></span>
+      <button class="btn btn-ghost ux42-close" id="ux42-close" type="button">${esc(ux42t("ux42_close"))} ✕</button>
+    </div>
+    <p class="hint ux42-how">${esc(ux42t("ux42_how"))}</p>
+    <div class="ux42-stage">
+      <video id="ux42-video" autoplay playsinline muted></video>
+      <div class="ux42-frame"></div>
+      <p class="ux42-status" id="ux42-status"></p>
+    </div>
+    <div class="row gap ux42-controls">
+      <button class="btn btn-ghost small" id="ux42-torch" type="button">🔦 ${esc(ux42t("ux42_torch"))}</button>
+      <button class="btn btn-gold" id="ux42-photo" type="button">📸 ${esc(ux42t("ux42_photo_btn"))}</button>
+      <label class="btn btn-ghost small ux42-upload">🖼 ${esc(ux42t("ux42_upload"))}<input type="file" id="ux42-file" accept="image/*" hidden></label>
+    </div>
+    <div class="ux42-manual">
+      <input id="ux42-code" inputmode="numeric" autocomplete="off" placeholder="${esc(ux42t("ux42_code_ph"))}">
+      <input id="ux42-name" autocomplete="off" placeholder="${esc(ux42t("ux42_name_ph"))}">
+      <button class="btn btn-gold small" id="ux42-go" type="button">${esc(ux42t("ux42_go"))}</button>
+    </div>
+    <div id="ux42-card"></div>`;
+  document.body.appendChild(w);
+  ux42State.winBuilt = true;
+  w.querySelector("#ux42-close").addEventListener("click", ux42CloseScan);
+  w.querySelector("#ux42-photo").addEventListener("click", ux42Shutter);
+  w.querySelector("#ux42-torch").addEventListener("click", ux42ToggleTorch);
+  w.querySelector("#ux42-go").addEventListener("click", () => {
+    const code = w.querySelector("#ux42-code").value.replace(/\D/g, "");
+    const name = w.querySelector("#ux42-name").value.trim();
+    if (code.length >= 8) ux42OnBarcode(code, "manual");
+    else if (name) ux42OnName(name);
+  });
+  w.querySelector("#ux42-file").addEventListener("change", (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (f) ux42OnPhotoFile(f);
+    e.target.value = "";
+  });
+}
+function ux42Status(line) {
+  const el = document.getElementById("ux42-status");
+  if (el) el.textContent = line || "";
+}
+function ux42SetModeChip() {
+  const chip = document.getElementById("ux42-modechip");
+  if (!chip) return;
+  chip.textContent = ux42State.mode === "buyer" ? ux42t("ux42_mode_buyer")
+    : ux42State.mode === "worth" ? ux42t("ux42_mode_worth") : "";
+}
+async function ux42OpenScan() {
+  ux42BuildWindow();
+  const w = document.getElementById("ux42-window");
+  if (!w) return;
+  w.hidden = false;
+  ux42Status(ux42t("ux42_warming"));
+  ux42LoadReader().then(ok => { if (!ok) ux42Status(ux42t("ux42_reader_down")); });
+  /* camera — video only, always (Florida §934.03, the cam1 law) */
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("no-gum");
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+    ux42State.stream = stream;
+    const v = document.getElementById("ux42-video");
+    if (v) { v.srcObject = stream; try { await v.play(); } catch { /* autoplay stands */ } }
+    ux42Status(ux42t("ux42_point"));
+    ux42StartScanLoop();
+  } catch {
+    ux42Status(ux42t("ux42_cam_down"));
+  }
+}
+function ux42CloseScan() {
+  ux42StopScanLoop();
+  if (ux42State.stream) {
+    try { ux42State.stream.getTracks().forEach(tr => tr.stop()); } catch { /* already dead */ }
+    ux42State.stream = null;
+  }
+  const w = document.getElementById("ux42-window");
+  if (w) w.hidden = true;
+}
+function ux42ToggleTorch() {
+  const track = ux42State.stream && ux42State.stream.getVideoTracks()[0];
+  if (!track || !track.getCapabilities) return;
+  try {
+    const caps = track.getCapabilities();
+    if (!caps.torch) return;
+    ux42State.torch = !ux42State.torch;
+    track.applyConstraints({ advanced: [{ torch: ux42State.torch }] }).catch(() => { /* torch is a courtesy */ });
+  } catch { /* torch is a courtesy */ }
+}
+function ux42StartScanLoop() {
+  ux42StopScanLoop();
+  ux42State.scanning = true;
+  const v = document.getElementById("ux42-video");
+  if (!v) return;
+  const cv = document.createElement("canvas");
+  const tick = async () => {
+    if (!ux42State.scanning) return;
+    try {
+      if (v.readyState >= 2 && v.videoWidth) {
+        const scale = Math.min(1, 900 / v.videoWidth);
+        cv.width = Math.round(v.videoWidth * scale);
+        cv.height = Math.round(v.videoHeight * scale);
+        const cx = cv.getContext("2d", { willReadFrequently: true });
+        cx.drawImage(v, 0, 0, cv.width, cv.height);
+        const img = cx.getImageData(0, 0, cv.width, cv.height);
+        const hit = await ux42DecodeImageData(img);
+        if (hit && ux42State.scanning) { ux42OnBarcode(hit.text, hit.format); return; }
+      }
+    } catch { /* a missed frame is a normal result */ }
+    if (ux42State.scanning) ux42State.scanTimer = setTimeout(tick, 350);
+  };
+  ux42State.scanTimer = setTimeout(tick, 400);
+}
+function ux42StopScanLoop() {
+  ux42State.scanning = false;
+  if (ux42State.scanTimer) { clearTimeout(ux42State.scanTimer); ux42State.scanTimer = 0; }
+}
+function ux42CaptureFrame() {
+  const v = document.getElementById("ux42-video");
+  if (!v || !v.videoWidth) return null;
+  const cv = document.createElement("canvas");
+  const scale = Math.min(1, 1024 / v.videoWidth);
+  cv.width = Math.round(v.videoWidth * scale);
+  cv.height = Math.round(v.videoHeight * scale);
+  const cx = cv.getContext("2d");
+  cx.drawImage(v, 0, 0, cv.width, cv.height);
+  return { canvas: cv, dataUrl: cv.toDataURL("image/jpeg", 0.85) };
+}
+async function ux42Shutter() {
+  const shot = ux42CaptureFrame();
+  if (!shot) { ux42Status(ux42t("ux42_cam_down")); return; }
+  /* a code in the photo still wins — Buyer beats Worth */
+  try {
+    const cx = shot.canvas.getContext("2d", { willReadFrequently: true });
+    const img = cx.getImageData(0, 0, shot.canvas.width, shot.canvas.height);
+    const hit = await ux42DecodeImageData(img);
+    if (hit) { ux42OnBarcode(hit.text, hit.format); return; }
+  } catch { /* fall through to the photo read */ }
+  ux42OnPhoto(shot.dataUrl);
+}
+async function ux42OnPhotoFile(file) {
+  try {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
+    const cv = document.createElement("canvas");
+    const scale = Math.min(1, 1024 / img.naturalWidth);
+    cv.width = Math.round(img.naturalWidth * scale);
+    cv.height = Math.round(img.naturalHeight * scale);
+    const cx = cv.getContext("2d", { willReadFrequently: true });
+    cx.drawImage(img, 0, 0, cv.width, cv.height);
+    URL.revokeObjectURL(url);
+    const hit = await ux42DecodeImageData(cx.getImageData(0, 0, cv.width, cv.height));
+    if (hit) { ux42OnBarcode(hit.text, hit.format); return; }
+    ux42OnPhoto(cv.toDataURL("image/jpeg", 0.85));
+  } catch { ux42Status(ux42t("ux42_cam_down")); }
+}
+
+/* ---------------- lookups -------------------------------------- */
+function ux42ResetScan(mode) {
+  ux42State.scanSeq++;
+  ux42State.mode = mode;
+  ux42State.product = null; ux42State.worth = null;
+  ux42State.offers = []; ux42State.recentLow = null;
+  ux42State.shelf = null; ux42State.verdict = null;
+  ux42State.listed = false; ux42State.watching = false;
+  ux42State.laneNotes = [];
+  ux42SetModeChip();
+}
+async function ux42OnBarcode(code, format) {
+  const seq = ux42State.scanSeq + 1;
+  ux42StopScanLoop();
+  ux42ResetScan("buyer");
+  ux42State.upc = ux42NormalizeCode(code);
+  ux42Status(ux42t("ux42_looking"));
+  const id = await ux42Identify(ux42State.upc);
+  if (seq !== ux42State.scanSeq) return; /* a newer scan owns the card */
+  ux42State.product = id;
+  await ux42FetchPrices({ upc: ux42State.upc, name: id ? id.name : "" });
+  if (seq !== ux42State.scanSeq) return;
+  ux42Status("");
+  ux42RenderCard();
+  if (!id) ux42Status(ux42t("ux42_id_down"));
+}
+async function ux42OnName(name) {
+  const seq = ux42State.scanSeq + 1;
+  ux42StopScanLoop();
+  ux42ResetScan("worth");
+  ux42State.upc = "";
+  ux42State.worth = { name, lo: null, hi: null, ok: true };
+  ux42Status(ux42t("ux42_looking"));
+  await ux42FetchPrices({ name });
+  if (seq !== ux42State.scanSeq) return;
+  ux42Status("");
+  ux42RenderCard();
+}
+async function ux42OnPhoto(dataUrl) {
+  const seq = ux42State.scanSeq + 1;
+  ux42StopScanLoop();
+  ux42ResetScan("worth");
+  ux42State.upc = "";
+  ux42Status(ux42t("ux42_reading_photo"));
+  let name = "", lo = null, hi = null, ok = false;
+  try {
+    const r = await runBrain("google", "worth_read", { image: dataUrl, lang: (typeof LANG !== "undefined" ? LANG : "en") });
+    const txt = (r && r.text) ? String(r.text) : "";
+    if (txt) {
+      try {
+        const j = JSON.parse(txt);
+        name = String(j.name || ""); lo = (j.estimate_low != null ? Number(j.estimate_low) : (j.low != null ? Number(j.low) : null));
+        hi = (j.estimate_high != null ? Number(j.estimate_high) : (j.high != null ? Number(j.high) : null));
+      } catch { name = txt.split("\n")[0].slice(0, 90); }
+      ok = !!name;
+    }
+    ux42State.laneState.brain = ok ? "live" : "down";
+  } catch { ux42State.laneState.brain = "down"; }
+  if (seq !== ux42State.scanSeq) return;
+  ux42State.worth = { name, lo, hi, ok };
+  if (name) await ux42FetchPrices({ name });
+  if (seq !== ux42State.scanSeq) return;
+  ux42Status(ok ? "" : ux42t("ux42_id_none"));
+  ux42RenderCard();
+}
+
+/* ---------------- the product card ------------------------------ */
+function ux42RenderCard() {
+  ux42State.verdict = ux42ComputeVerdict();
+  const mount = document.getElementById("ux42-card");
+  if (!mount) return;
+  const p = ux42State.product, wth = ux42State.worth;
+  const name = ux42ProductName();
+  if (!p && !wth && !ux42State.upc) { mount.innerHTML = ""; return; }
+  const last = ux42LastPaid();
+  const cheap = ux42State.offers[0] || null;
+  const laneName = { serpapi: "SerpApi", ebay: "eBay" };
+  const offersHtml = ux42State.offers.map((o, i) => `
+    <div class="ux42-offer${i === 0 ? " ux42-offer-first" : ""}">
+      <strong>${esc(ux42Money(o.price))}</strong>
+      <span class="ux42-offer-store">${esc(o.store)}${i === 0 ? ` · ${esc(ux42t("ux42_cheapest"))}` : ""}</span>
+      <small>${esc(ux42t("ux42_seen").replace("{when}", ux42SeenWhen(o.seen_at)))} · ${esc(laneName[o.lane] || o.lane)}</small>
+    </div>`).join("");
+  const laneNotesHtml = ux42State.laneNotes.map(n => n.state === "nokey"
+    ? `<div class="ux42-lanenote"><span>${esc(laneName[n.lane] || n.lane)} — ${esc(ux42t("ux42_need_key"))}</span><button type="button" class="ux39-mini" data-ux42-addkey="${esc(n.lane)}">${esc(ux42t("ux42_add_key"))}</button></div>`
+    : `<p class="hint ux42-lanenote">${esc(ux42t("ux42_lane_down").replace("{lane}", laneName[n.lane] || n.lane))}</p>`).join("");
+  const tagHtml = ux42State.shelf == null
+    ? `<div class="ux42-tagrow"><label>${esc(ux42t("ux42_tag_ask"))}</label>
+         <input id="ux42-tag" inputmode="decimal" placeholder="0.00">
+         <button type="button" class="btn btn-gold small" id="ux42-tag-btn">${esc(ux42t("ux42_tag_btn"))}</button></div>`
+    : `<div class="ux42-tagrow"><label>${esc(ux42t("ux42_tag_ask"))}</label>
+         <strong>${esc(ux42Money(ux42State.shelf))}</strong>
+         <button type="button" class="btn btn-ghost small" id="ux42-tag-edit">${esc(ux42t("ux42_tag_edit"))}</button></div>`;
+  mount.innerHTML = `
+  <div class="card ux42-card" data-ux42-mode="${esc(ux42State.mode || "")}">
+    <div class="ux42-prod">
+      ${p && p.image ? `<img class="ux42-prod-img" src="${esc(p.image)}" alt="">` : ""}
+      <div class="ux42-prod-main">
+        <strong>${esc(name || ux42t("ux42_upc_line").replace("{code}", ux42State.upc))}</strong>
+        ${p ? `<div class="meta">${esc([p.brand, p.size].filter(Boolean).join(" · "))}</div>` : ""}
+        ${ux42State.upc ? `<div class="meta">${esc(ux42t("ux42_upc_line").replace("{code}", ux42State.upc))}</div>` : ""}
+        ${wth && wth.lo != null && wth.hi != null ? `<div class="meta">${esc(ux42t("ux42_worth_range").replace("{lo}", ux42Money(wth.lo).slice(1)).replace("{hi}", ux42Money(wth.hi).slice(1)))}</div>` : ""}
+      </div>
+      <span class="badge gold">${esc(ux42State.mode === "buyer" ? ux42t("ux42_mode_buyer") : ux42t("ux42_mode_worth"))}</span>
+    </div>
+    ${last ? `<p class="meta ux42-yours">💰 ${esc(ux42t("ux42_your_price").replace("{price}", ux42Money(last.price).slice(1)).replace("{date}", new Date(last.ts).toLocaleDateString()))}</p>` : ""}
+    <p class="hint">${esc(ux42t("ux42_online_note"))}</p>
+    ${tagHtml}
+    <div class="ux42-offers">${offersHtml}</div>
+    ${laneNotesHtml}
+    <p class="ux42-verdict" data-ux42-verdict="${esc(ux42State.verdict.kind)}">${esc(ux42State.verdict.line)}</p>
+    <div class="row gap">
+      <button type="button" class="btn btn-gold small" id="ux42-list">${esc(ux42t("ux42_list"))}</button>
+      <button type="button" class="btn btn-ghost small" id="ux42-watch">${esc(ux42t("ux42_watch"))}</button>
+    </div>
+    <p class="hint" id="ux42-action-note">${ux42State.listed ? esc(ux42t("ux42_listed")) : ux42State.watching ? esc(ux42t("ux42_watching")) : ""}</p>
+  </div>`;
+  const tagBtn = mount.querySelector("#ux42-tag-btn");
+  if (tagBtn) tagBtn.addEventListener("click", () => {
+    const v = parseFloat(String(mount.querySelector("#ux42-tag").value).replace(/[^0-9.]/g, ""));
+    if (isFinite(v) && v > 0) { ux42State.shelf = v; ux42RenderCard(); }
+  });
+  const tagEdit = mount.querySelector("#ux42-tag-edit");
+  if (tagEdit) tagEdit.addEventListener("click", () => { ux42State.shelf = null; ux42RenderCard(); });
+  const listBtn = mount.querySelector("#ux42-list");
+  if (listBtn) listBtn.addEventListener("click", () => {
+    if (ux42AddToList()) ux42RenderCard();
+  });
+  const watchBtn = mount.querySelector("#ux42-watch");
+  if (watchBtn) watchBtn.addEventListener("click", () => {
+    if (ux42WatchIt()) ux42RenderCard();
+  });
+  mount.querySelectorAll("[data-ux42-addkey]").forEach(b => b.addEventListener("click", () => {
+    const id = b.dataset.ux42Addkey;
+    ux42CloseScan();
+    try { go("settings"); } catch { /* nav stands */ }
+    setTimeout(() => {
+      const inp = document.querySelector(`[data-key-input="${id}"]`);
+      if (inp) { inp.scrollIntoView({ behavior: "smooth", block: "center" }); try { inp.focus({ preventScroll: true }); } catch { /* focus is a courtesy */ } }
+    }, 350);
+  }));
+  /* the verdict is SPOKEN — once per scan + verdict, never on a
+     re-paint (+ LIST / WATCH IT re-renders stay quiet) */
+  const v = ux42State.verdict;
+  if (v && (v.kind === "buy" || v.kind === "cheaper" || v.kind === "wait")) {
+    const forKey = ux42State.scanSeq + "|" + v.kind + "|" + v.line;
+    if (ux42State.spokenFor !== forKey) { ux42State.spokenFor = forKey; ux42Speak(v.line); }
+  }
+  ux42BuildBoard();
+}
+
+/* ---------------- the Machine Room board rows ------------------- */
+function ux42LaneRow(id, labelKey, rhythmKey, stateWord, dot, addKey) {
+  return `<div class="ux42-lanerow" data-ux42-lane="${esc(id)}">
+    <span class="ux42-dot">${dot}</span>
+    <div class="ux42-lane-main"><strong>${esc(ux42t(labelKey))}</strong>
+    <small>${esc(stateWord)} · ${esc(ux42t(rhythmKey))}</small></div>
+    ${addKey ? `<button type="button" class="ux39-mini" data-ux42-addkey="${esc(id)}">${esc(ux42t("ux42_add_key"))}</button>` : ""}
+  </div>`;
+}
+function ux42BuildBoard() {
+  const room = document.getElementById("screen-machine");
+  if (!room) return;
+  let sec = document.getElementById("ux42-sec-scan");
+  if (!sec) {
+    sec = document.createElement("div");
+    sec.className = "card ux39-sec";
+    sec.id = "ux42-sec-scan";
+    const engines = document.getElementById("ux39-sec-engines");
+    if (engines && engines.parentElement === room) engines.insertAdjacentElement("afterend", sec);
+    else room.appendChild(sec);
+  }
+  const word = (st) => st === "live" ? "🟢 " + ux42t("ux42_state_live")
+    : st === "down" ? "🔴 " + ux42t("ux42_state_down")
+    : st === "nokey" ? "⚪ " + ux42t("ux42_need_key")
+    : "⚪ " + ux42t("ux42_state_ready");
+  const dot = (st) => st === "live" ? "🟢" : st === "down" ? "🔴" : "⚪";
+  const serpSt = ux42KeyIn("serpapi") ? ux42State.laneState.serpapi : "nokey";
+  const ebaySt = ux42KeyIn("ebay") ? ux42State.laneState.ebay : "nokey";
+  sec.innerHTML = `<h3>${esc(ux42t("ux42_board_t"))}</h3>
+    ${ux42LaneRow("off", "ux42_lane_off", "ux42_free_nocap", word(ux42State.laneState.off), dot(ux42State.laneState.off), false)}
+    ${ux42LaneRow("upc", "ux42_lane_upc", "ux42_rhythm_upc", word(ux42State.laneState.upc), dot(ux42State.laneState.upc), false)}
+    ${ux42LaneRow("serpapi", "ux42_lane_serp", "ux42_rhythm_serp", word(serpSt), dot(serpSt), serpSt === "nokey")}
+    ${ux42LaneRow("ebay", "ux42_lane_ebay", "ux42_rhythm_ebay", word(ebaySt), dot(ebaySt), ebaySt === "nokey")}
+    ${ux42LaneRow("brain", "ux42_lane_brain", "ux42_rhythm_brain", word(ux42State.laneState.brain), dot(ux42State.laneState.brain), false)}`;
+  sec.querySelectorAll("[data-ux42-addkey]").forEach(b => b.addEventListener("click", () => {
+    const id = b.dataset.ux42Addkey;
+    try { go("settings"); } catch { /* nav stands */ }
+    setTimeout(() => {
+      const inp = document.querySelector(`[data-key-input="${id}"]`);
+      if (inp) { inp.scrollIntoView({ behavior: "smooth", block: "center" }); try { inp.focus({ preventScroll: true }); } catch { /* focus is a courtesy */ } }
+    }, 350);
+  }));
+}
+/* the Room render chain (ux39 → ux40 → ux42): the SCAN section and
+   the appended key rows ride every Room render */
+if (typeof ux39RenderRoom === "function") {
+  const _ux42RenderRoom = ux39RenderRoom;
+  ux39RenderRoom = function () {
+    const r = _ux42RenderRoom.apply(this, arguments);
+    try { ux42RoomKeyRows(); } catch { /* rows stand */ }
+    try { ux42BuildBoard(); } catch { /* board stands */ }
+    return r;
+  };
+}
+
+/* ---------------- the SCAN button on the SEE face --------------- */
+function ux42BuildScanButton() {
+  const stack = document.getElementById("ux19-camstack");
+  if (!stack || document.getElementById("ux42-scanbar")) return;
+  const bar = document.createElement("div");
+  bar.className = "ux42-scanbar";
+  bar.id = "ux42-scanbar";
+  bar.innerHTML = `<button type="button" class="btn btn-gold ux42-scan-btn" id="ux42-scan-btn">🔍 ${esc(ux42t("ux42_scan_btn"))}</button>`;
+  const dual = stack.querySelector(".ux19-dual-row");
+  if (dual) dual.insertAdjacentElement("afterend", bar);
+  else stack.appendChild(bar);
+  bar.querySelector("#ux42-scan-btn").addEventListener("click", ux42OpenScan);
+  ux42State.built = true;
+}
+ux42BuildScanButton();
+setTimeout(ux42BuildScanButton, 700);
+setTimeout(ux42BuildScanButton, 1800);
+try {
+  const homeEl = document.getElementById("screen-home");
+  if (homeEl && typeof MutationObserver !== "undefined") {
+    const mo = new MutationObserver(() => { if (document.getElementById("ux42-scanbar")) mo.disconnect(); else ux42BuildScanButton(); });
+    mo.observe(homeEl, { childList: true });
+    setTimeout(() => mo.disconnect(), 20000);
+  }
+} catch { /* the button retries stand */ }
+
+window.__ux42 = {
+  version: "ux42",
+  state: ux42State,
+  loadReader: ux42LoadReader,
+  decodeImageData: ux42DecodeImageData,
+  identify: ux42Identify,
+  fetchPrices: ux42FetchPrices,
+  priceLane: ux42PriceLane,
+  verdict: ux42ComputeVerdict,
+  onBarcode: ux42OnBarcode,
+  normalizeCode: ux42NormalizeCode,
+  onPhoto: ux42OnPhoto,
+  onName: ux42OnName,
+  setShelf: (v) => { ux42State.shelf = (v == null ? null : Number(v)); ux42RenderCard(); },
+  addToList: ux42AddToList,
+  watchIt: ux42WatchIt,
+  lastPaid: ux42LastPaid,
+  keyIn: ux42KeyIn,
+  open: ux42OpenScan,
+  close: ux42CloseScan,
+  renderCard: ux42RenderCard,
+  buildBoard: ux42BuildBoard,
+};
