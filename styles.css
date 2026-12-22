@@ -3927,3 +3927,12 @@ body.ux29-on-home.ux29-m-home .ux29-stage.ux37-mini .ux29-stage-row{padding:8px 
    visible only while Home A is the showing face */
 .ux39-home-light{position:fixed;left:12px;right:12px;bottom:calc(112px + env(safe-area-inset-bottom));z-index:60;display:none;text-align:left;background:rgba(29,20,48,.92);border:1px solid rgba(139,92,246,.45);border-radius:999px;color:var(--ink,#e8e4f5);font-size:12.5px;font-weight:600;padding:8px 14px;cursor:pointer}
 body.ux29-on-home.ux29-m-home .ux39-home-light{display:block}
+
+/* ================= ux40_ THE CREDIT WATERFALL ================= */
+.ux40-chip{font-weight:700;color:var(--gold,#c9a227)}
+.ux40-pool{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line,#3a2d5c)}
+.ux40-pool-main{flex:1;min-width:0}
+.ux40-flash{outline:2px solid var(--gold,#c9a227)!important;outline-offset:2px}
+.ux40-last-resort .meta{font-weight:700}
+.ux40-make-bar{margin:10px 0;padding:10px 12px}
+.ux40-final-locked{opacity:.55}

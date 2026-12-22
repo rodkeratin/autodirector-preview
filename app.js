@@ -66036,3 +66036,536 @@ try { ux39RenameModulesDoor(); } catch { /* the label stands */ }
 try { ux39SweepAll(); } catch { /* the sweep stands */ }
 try { ux39Observer.observe(document.body, { childList: true, subtree: true }); } catch { /* the sweep on go() still runs */ }
 try { ux39PaintLight(); } catch { /* the light paints on open */ }
+
+/* =====================================================================
+   ux40_ — THE CREDIT WATERFALL + ADD-ALL-FREE (Rodrigo's orders
+   2026-12-21 20:31 EST: the waterfall tunnel from Crazy Ideas +
+   the blanket "do all you think is good for free — add all").
+   Append-only on the ux39 head; no earlier pack is edited — the
+   mall table below is EXTENDED at load (new engine rows pushed,
+   rate fields attached to standing rows), and the router / board
+   are wrapped, never rewritten. The waterfall is mall BEHAVIOR,
+   not a document (hunt: free-video-photo-credit-waterfall-
+   deep-hunt-20261221):
+   1) HARVEST ORDER — on the media shelves (Motion + Stills) the
+      free pools burn in EXPIRY order before any paid lane: Flow
+      50/day → Dreamina ~120/day → PixVerse 30/day → Leonardo
+      ~150/day; weekly/monthly pools only after the dailies are
+      empty. Manual doors stay manual (never auto-fired) — the
+      harvest order governs which door the router RECOMMENDS and
+      pre-selects (every media job result carries harvestFirst +
+      the presentation order), and the TODAY/MAKE surfaces present
+      the pools in that order with expiry labels. Every answer
+      still names the engine that answered (mall law, ux33).
+   2) FREE = DRAFTS, CHEAPEST PAID = FINAL — MAKE's produce doors
+      gain a waterfall bar: a DRAFT door (free lanes only — it
+      names the harvest order and fires nothing paid) and a FINAL
+      door (paid lanes; LOCKED until the Preview Board holds an
+      approved draft for the project — the standing zw1 board
+      approval, or the creation flow's all-scenes-approved state).
+      No approved draft → the FINAL door explains why in plain
+      words. Paid PHOTO lanes are back doors only: present and
+      priced on the board, never in the default walk (the router
+      already refuses paid without his allowPaid tap — ux40 marks
+      them as back doors on glass).
+   3) CHEAPEST-FINAL CHIP — computed LIVE from the shelf rate
+      table (never a hard-coded string), painted on the Machine
+      Room TODAY section and on every MAKE price door. Muse
+      Video 2 via fal carries BOTH rates with the switch date:
+      $0.04/s launch until 2027-01-01, $0.08/s after — the chip
+      flips honestly when the calendar turns.
+   4) LANES SEEDED from the tunneled table: Muse Video 2 via fal
+      joins Motion as a PRICED CANDIDATE door (presence-mode like
+      every paid door in this mall; its fal key rides the standing
+      UNVERIFIED flag — presence only, never fired without his
+      tap + the price first, Meter Law). ImagineArt API (H3
+      $0.03/s from-rate — draft grade, NOT a final rate ·
+      Seedance 2.5 from $0.09/s), PixVerse API V7 ($0.036 @480p ·
+      $0.071 @720p · $0.142 @1080p per sec), Runway Gen-4.5
+      ($0.12/s) and Kling 4.0 ($0.157/s) join as priced doors —
+      keys not connected, so they stand as presence rows that the
+      router can never fire. ZZAI H3 ≈$0.075/s @1080p is flagged
+      HIS FACE/FOOTAGE ONLY. fal Seedance 2.5 ($0.473/s) is the
+      LAST RESORT — its row carries the prominent-price class.
+      Mistral 5 Nano stays benchmark-only (a board note, not a
+      lane). ActionMeshV2 stays REJECTED — never added. HeyGen
+      stays OUT of every chain (its parked back-door voice row is
+      untouched; no waterfall list ever names it).
+   5) ADD-ALL-FREE: Lyria 4 joins the Sound shelf as a WIRED
+      free lane (wiring/presence via his existing Gemini access —
+      the Sound shelf is no longer the one shelf with no wired
+      lane), and Hailuo joins Motion as a free manual door (150
+      one-time credits on his backup account — a rainy-day pool,
+      never for drafts). Pippit is NOT added: he has no account,
+      and a lane he doesn't own would be a fake row.
+   6) BOARD ROWS: every free pool lane carries its expiry rhythm
+      as a schedule label — never a fake balance. The banked-
+      credit flags (Deepgram $200 · AssemblyAI $50) stand exactly
+      as ux33 left them. Free Brain/Ears depth stays FIRST in
+      every fall-sideways chain (the router's tier walk already
+      guarantees it; ux40WalkOrder proves it in-suite).
+   ===================================================================== */
+
+/* ---------------- strings (EN/ES/PT) ---------------- */
+const UX40_STR = {
+  en: {
+    ux40_chip: "Cheapest final today: {name} — ${rate}/s",
+    ux40_chip_launch: "launch price — dies Jan 1, then ${rate}/s",
+    ux40_pools_t: "Free pools — burn in this order, they die on a clock",
+    ux40_use_it: "USE IT",
+    ux40_draft: "DRAFT — free lanes only",
+    ux40_final: "FINAL — paid, once",
+    ux40_draft_line: "Drafts start free: {list}. A failed draft costs $0 and teaches the prompt.",
+    ux40_final_locked: "Final is locked: approve a draft on the Preview Board first. Money touches a project exactly once — on the final render.",
+    ux40_final_open: "Final unlocked — the Preview Board holds an approved draft. One paid render, on the cheapest final lane.",
+    ux40_harvest_badge: "Harvest #{n} — burn first, it expires",
+    ux40_backdoor: "back door — priced, never in the free walk",
+    ux40_ownface: "HIS FACE / FOOTAGE ONLY — the drive lane",
+    ux40_lastresort: "LAST RESORT — the most expensive way to buy this model",
+    ux40_candidate: "PRICED CANDIDATE — a paid test-fire still needs your tap, price first",
+    ux40_mistral_note: "Mistral 5 Nano — benchmark only (Brain shelf candidate). Not a lane until it wins the benchmark.",
+    ux40_today_note: "Free lanes are the rehearsal; the cheapest paid lane is opening night.",
+  },
+  es: {
+    ux40_chip: "Final más barato hoy: {name} — ${rate}/s",
+    ux40_chip_launch: "precio de lanzamiento — muere el 1 de enero, luego ${rate}/s",
+    ux40_pools_t: "Pozos gratis — quémalos en este orden, mueren con el reloj",
+    ux40_use_it: "ÚSALO",
+    ux40_draft: "BORRADOR — solo carriles gratis",
+    ux40_final: "FINAL — pago, una vez",
+    ux40_draft_line: "Los borradores empiezan gratis: {list}. Un borrador fallido cuesta $0 y enseña el prompt.",
+    ux40_final_locked: "El final está bloqueado: aprueba primero un borrador en el Preview Board. El dinero toca un proyecto exactamente una vez — en el render final.",
+    ux40_final_open: "Final desbloqueado — el Preview Board tiene un borrador aprobado. Un solo render pago, en el carril final más barato.",
+    ux40_harvest_badge: "Cosecha #{n} — quémalo primero, vence",
+    ux40_backdoor: "puerta trasera — con precio, nunca en la ruta gratis",
+    ux40_ownface: "SOLO SU CARA / SU MATERIAL — el carril de conducción",
+    ux40_lastresort: "ÚLTIMO RECURSO — la forma más cara de comprar este modelo",
+    ux40_candidate: "CANDIDATO CON PRECIO — una prueba paga aún necesita tu toque, precio primero",
+    ux40_mistral_note: "Mistral 5 Nano — solo benchmark (candidato del Cerebro). No es un carril hasta que gane el benchmark.",
+    ux40_today_note: "Los carriles gratis son el ensayo; el carril pago más barato es la noche de estreno.",
+  },
+  pt: {
+    ux40_chip: "Final mais barato hoje: {name} — ${rate}/s",
+    ux40_chip_launch: "preço de lançamento — morre em 1º de janeiro, depois ${rate}/s",
+    ux40_pools_t: "Poços grátis — queime nesta ordem, eles morrem no relógio",
+    ux40_use_it: "USE",
+    ux40_draft: "RASCUNHO — só pistas grátis",
+    ux40_final: "FINAL — pago, uma vez",
+    ux40_draft_line: "Rascunhos começam grátis: {list}. Um rascunho falho custa $0 e ensina o prompt.",
+    ux40_final_locked: "O final está travado: aprove primeiro um rascunho no Preview Board. O dinheiro toca um projeto exatamente uma vez — no render final.",
+    ux40_final_open: "Final destravado — o Preview Board tem um rascunho aprovado. Um único render pago, na pista final mais barata.",
+    ux40_harvest_badge: "Colheita #{n} — queime primeiro, ele vence",
+    ux40_backdoor: "porta dos fundos — com preço, nunca na rota grátis",
+    ux40_ownface: "SÓ O ROSTO / MATERIAL DELE — a pista de condução",
+    ux40_lastresort: "ÚLTIMO RECURSO — o jeito mais caro de comprar este modelo",
+    ux40_candidate: "CANDIDATO COM PREÇO — um teste pago ainda precisa do seu toque, preço primeiro",
+    ux40_mistral_note: "Mistral 5 Nano — só benchmark (candidato do Cérebro). Não é pista até vencer o benchmark.",
+    ux40_today_note: "As pistas grátis são o ensaio; a pista paga mais barata é a noite de estreia.",
+  },
+};
+function ux40t(key) {
+  const lang = (typeof LANG !== "undefined" && LANG) ? LANG : "en";
+  return (UX40_STR[lang] && UX40_STR[lang][key]) || UX40_STR.en[key] || key;
+}
+function ux40Lang(obj) {
+  const lang = (typeof LANG !== "undefined" && LANG) ? LANG : "en";
+  return (obj && (obj[lang] || obj.en)) || "";
+}
+
+/* ---------------- the free pools (harvest order) ----------------
+   Schedule labels only — amounts are the pools' published daily
+   rhythm, never a live balance (Meter Law). */
+const UX40_POOLS = [
+  { id: "flow", engineId: "flow", rank: 1, amount: "50 credits/day",
+    value: { en: "~5 draft clips + ~20 photos", es: "~5 clips de borrador + ~20 fotos", pt: "~5 clipes de rascunho + ~20 fotos" },
+    expiry: { en: "dies at midnight — resets daily", es: "muere a medianoche — se reinicia cada día", pt: "morre à meia-noite — renova todo dia" } },
+  { id: "dreamina", engineId: "dreamina", rank: 2, amount: "≈120 credits/day",
+    value: { en: "~24s of Seedance Mini drafts, or one 5s draft clip", es: "~24s de borradores Seedance Mini, o un clip de 5s", pt: "~24s de rascunhos Seedance Mini, ou um clipe de 5s" },
+    expiry: { en: "dies at midnight", es: "muere a medianoche", pt: "morre à meia-noite" } },
+  { id: "pixverse", engineId: "pixverse", rank: 3, amount: "30 credits/day",
+    value: { en: "one short draft clip, or the day's stills", es: "un clip corto de borrador, o las fotos del día", pt: "um clipe curto de rascunho, ou as fotos do dia" },
+    expiry: { en: "dies 00:00 UTC", es: "muere 00:00 UTC", pt: "morre 00:00 UTC" } },
+  { id: "leonardo", engineId: "leonardo", rank: 4, amount: "≈150 tokens/day",
+    value: { en: "extra stills + variants", es: "fotos extra + variantes", pt: "fotos extras + variantes" },
+    expiry: { en: "resets daily", es: "se reinicia cada día", pt: "renova todo dia" } },
+];
+function ux40PoolFor(engineId) { return UX40_POOLS.find(p => p.engineId === engineId) || null; }
+function ux40Engine(id) { return UX33_ENGINES.find(e => e.id === id) || null; }
+
+/* ---------------- rates + the seeded lanes ----------------------
+   rate: a number ($/s) or {now, after, switchMs} for a dated
+   launch price. finalFresh marks a lane whose published rate is a
+   FINAL-quality fresh-generation rate — the chip's field. Draft-
+   grade from-rates (ImagineArt H3 $0.03/s) are deliberately NOT
+   finalFresh: the report's winner is the cheapest FINAL, and a
+   from-rate at base resolution is not one. ZZAI H3 is the drive
+   lane (his own footage) — finalFresh stays false for the chip;
+   its own-face flag rides its row instead. */
+const UX40_LAUNCH_SWITCH_MS = Date.UTC(2027, 0, 1); /* Jan 1, 2027 */
+function ux40RateNow(e, atMs) {
+  if (!e || e.rate == null) return null;
+  if (typeof e.rate === "number") return e.rate;
+  const at = (typeof atMs === "number") ? atMs : Date.now();
+  return at < (e.rate.switchMs || Infinity) ? e.rate.now : e.rate.after;
+}
+(function ux40SeedLanes() {
+  /* attach rates + flags to standing rows */
+  const zz = ux40Engine("zzai-minimax");
+  if (zz) { zz.rate = 0.075; zz.ownFaceOnly = true; }
+  const sf = ux40Engine("seedance-fal");
+  if (sf) { sf.rate = 0.473; sf.finalFresh = true; sf.lastResort = true; }
+  for (const id of ["fal-stills", "magnific", "imagineart"]) {
+    const e = ux40Engine(id); if (e) e.backDoor = true;
+  }
+  const ia = ux40Engine("imagineart");
+  if (ia) ia.rateNote = "$0.012–0.09/image — the only paid photo door, and a back door";
+  /* NEW rows — priced doors (never fired by the router: mode
+     "none" = no adapter, or presence behind the unverified fal
+     flag, which the router treats as paid-fire-locked) */
+  UX33_ENGINES.push(
+    { id: "muse-video-fal", shelf: "motion", name: "Muse Video 2 (via fal)", tier: "paid", key: "fal", mode: "presence", check: "keystatus", flag: "unverified", candidate: true, finalFresh: true,
+      rate: { now: 0.04, after: 0.08, switchMs: UX40_LAUNCH_SWITCH_MS },
+      price: "$0.04/s launch on fal (720p, sound + lip-sync, up to 30s) — dies Jan 1, then $0.08/s — price on the door", noteKey: "ux33_fal_flag" },
+    { id: "imagineart-motion", shelf: "motion", name: "ImagineArt API (video)", tier: "paid", key: null, mode: "none", check: "none", flag: "missing",
+      price: "H3 from $0.03/s (draft-grade from-rate) · Seedance 2.5 from $0.09/s — price on the door", note: "API lane approved — key not connected yet; never fired" },
+    { id: "pixverse-api", shelf: "motion", name: "PixVerse API V7", tier: "paid", key: null, mode: "none", check: "none", flag: "missing", finalFresh: true, rate: 0.142,
+      price: "V7 $0.036/s @480p · $0.071/s @720p · $0.142/s @1080p — price on the door", note: "API wallet is separate from web credits — needs funding (his tap); never fired" },
+    { id: "runway", shelf: "motion", name: "Runway Gen-4.5", tier: "paid", key: null, mode: "none", check: "none", flag: "missing", finalFresh: true, rate: 0.12,
+      price: "$0.12/s (720p, silent — sound is a separate step) — price on the door", note: "not connected — priced door only; never fired" },
+    { id: "kling", shelf: "motion", name: "Kling 4.0", tier: "paid", key: null, mode: "none", check: "none", flag: "missing", finalFresh: true, rate: 0.157,
+      price: "$0.157/s @720p with native audio — price on the door", note: "not connected — priced door only; never fired" },
+    /* ADD-ALL-FREE rows */
+    { id: "lyria4", shelf: "sound", name: "Lyria 4 (via Gemini)", tier: "free", key: "google", mode: "wiring", check: "keystatus",
+      reset: "via his Gemini access — usage follows his Gemini pool", note: "Lyria 4 music via Gemini / Flow Music — $0 to add; the Sound shelf's wired free lane" },
+    { id: "hailuo", shelf: "motion", name: "Hailuo (MiniMax direct)", tier: "free", key: null, mode: "manual", check: "none", flag: "manual",
+      reset: "150 credits ONE-TIME — a rainy-day pool, never for drafts", note: "one-time pool on his backup account — save it; not a daily rhythm" },
+  );
+  /* the paid Motion rows present in waterfall order: Muse →
+     ImagineArt → PixVerse API → ZZAI → Runway → Kling → Seedance
+     (the router's tier walk is untouched; this is array order
+     within the tier, which the board + the walk both follow) */
+  const rank = { "muse-video-fal": 1, "imagineart-motion": 2, "pixverse-api": 3, "zzai-minimax": 4, "runway": 5, "kling": 6, "seedance-fal": 7 };
+  const paid = UX33_ENGINES.filter(e => e.shelf === "motion" && e.tier === "paid");
+  paid.sort((a, b) => (rank[a.id] || 90) - (rank[b.id] || 90));
+  /* rebuild in place: the paid motion rows take the slots the
+     paid motion rows already held (old slots + the appended new
+     ones), refilled in waterfall order */
+  let pi = 0;
+  for (let i = 0; i < UX33_ENGINES.length; i++) {
+    const e = UX33_ENGINES[i];
+    if (e.shelf === "motion" && e.tier === "paid") { UX33_ENGINES[i] = paid[pi] || e; pi++; }
+  }
+})();
+
+/* ---------------- the cheapest-final chip (computed, never typed) */
+function ux40CheapestFinal(atMs) {
+  let best = null;
+  for (const e of UX33_ENGINES) {
+    if (e.shelf !== "motion" || !e.finalFresh) continue;
+    const r = ux40RateNow(e, atMs);
+    if (r == null) continue;
+    if (!best || r < best.rate) best = { id: e.id, name: e.name, rate: r, engine: e };
+  }
+  return best;
+}
+function ux40ChipText(atMs) {
+  const b = ux40CheapestFinal(atMs);
+  if (!b) return "";
+  let s = ux40t("ux40_chip").replace("{name}", b.name).replace("{rate}", b.rate.toFixed(2));
+  const at = (typeof atMs === "number") ? atMs : Date.now();
+  if (b.engine.rate && typeof b.engine.rate === "object" && at < (b.engine.rate.switchMs || Infinity)) {
+    s += " · " + ux40t("ux40_chip_launch").replace("{rate}", b.engine.rate.after.toFixed(2));
+  }
+  return s;
+}
+
+/* ---------------- harvest order + walk order -------------------- */
+function ux40HarvestOrder(shelfId) {
+  const list = UX33_ENGINES.filter(e => e.shelf === shelfId).slice();
+  const rankOf = (e) => { const p = ux40PoolFor(e.id); return p ? p.rank : 99; };
+  list.sort((a, b) => (rankOf(a) - rankOf(b)) || (UX33_TIER_RANK[a.tier] - UX33_TIER_RANK[b.tier]));
+  return list;
+}
+function ux40Recommend(shelfId) {
+  if (shelfId !== "motion" && shelfId !== "stills") return null;
+  const pools = UX40_POOLS.slice().sort((a, b) => a.rank - b.rank);
+  for (const p of pools) { const e = ux40Engine(p.engineId); if (e && e.shelf === shelfId) return e; }
+  return null;
+}
+function ux40WalkOrder(shelfId) {
+  return UX33_ENGINES.filter(e => e.shelf === shelfId).slice()
+    .sort((a, b) => UX33_TIER_RANK[a.tier] - UX33_TIER_RANK[b.tier])
+    .filter(e => e.mode === "lane" || e.mode === "wiring" || e.mode === "presence")
+    .map(e => ({ id: e.id, tier: e.tier }));
+}
+
+/* the router wrap: media results carry the harvest recommendation
+   + the presentation order; the walk itself is ux33's, untouched */
+const _ux40RunJob = ux33RunJob;
+ux33RunJob = async function (shelfId, job) {
+  const r = await _ux40RunJob(shelfId, job);
+  try {
+    if (r && (shelfId === "motion" || shelfId === "stills")) {
+      const rec = ux40Recommend(shelfId);
+      r.harvestFirst = rec ? rec.id : null;
+      r.presentationOrder = ux40HarvestOrder(shelfId).map(e => e.id);
+    }
+  } catch { /* the answer stands without the annotation */ }
+  return r;
+};
+
+/* ---------------- the FINAL gate --------------------------------
+   Unlocked only when the Preview Board holds an approved draft:
+   a zw1 job with an approved board, or the creation flow's
+   all-scenes-approved state for the current project. */
+function ux40FinalUnlocked() {
+  try {
+    if (typeof zw1Jobs === "function") {
+      const js = zw1Jobs();
+      if (Array.isArray(js) && js.some(j => j && j.board && j.board.approved)) return true;
+    }
+  } catch { /* fall through */ }
+  try { if (typeof scenesAllApproved === "function" && scenesAllApproved()) return true; } catch { /* locked stands */ }
+  return false;
+}
+
+/* ---------------- the board: badges, chip, back doors ----------- */
+const _ux40RenderBoard = ux33RenderBoard;
+ux33RenderBoard = function () {
+  const r = _ux40RenderBoard.apply(this, arguments);
+  try {
+    const board = document.getElementById("ux33-board");
+    if (board) {
+      if (!board.querySelector("#ux40-board-chip")) {
+        const chip = document.createElement("p");
+        chip.className = "meta ux40-chip";
+        chip.id = "ux40-board-chip";
+        chip.textContent = "🏷️ " + ux40ChipText();
+        const sub = board.querySelector("p.meta");
+        if (sub && sub.parentElement === board) sub.insertAdjacentElement("afterend", chip);
+        else board.insertBefore(chip, board.firstChild ? board.firstChild.nextSibling : null);
+      }
+      const rows = board.querySelectorAll(".ux33-row");
+      rows.forEach(row => {
+        const strong = row.querySelector(".ux33-name strong");
+        if (!strong) return;
+        const e = UX33_ENGINES.find(x => x.name === strong.textContent.trim());
+        if (!e) return;
+        row.dataset.ux40Engine = e.id;
+        const nameBox = row.querySelector(".ux33-name");
+        const add = (cls, txt) => {
+          if (!nameBox || nameBox.querySelector("." + cls)) return;
+          const d = document.createElement("div");
+          d.className = "meta " + cls;
+          d.textContent = txt;
+          nameBox.appendChild(d);
+        };
+        const pool = ux40PoolFor(e.id);
+        if (pool) add("ux40-harvest-line", "🌊 " + ux40t("ux40_harvest_badge").replace("{n}", String(pool.rank)) + " · " + pool.amount + " · " + ux40Lang(pool.expiry));
+        if (e.backDoor) add("ux40-backdoor-line", "🚪 " + ux40t("ux40_backdoor"));
+        if (e.ownFaceOnly) add("ux40-ownface-line", "🎭 " + ux40t("ux40_ownface"));
+        if (e.candidate) add("ux40-candidate-line", "🏷️ " + ux40t("ux40_candidate"));
+        if (e.lastResort) { row.classList.add("ux40-last-resort"); add("ux40-lastresort-line", "⚠️ " + ux40t("ux40_lastresort")); }
+      });
+      if (!board.querySelector("#ux40-mistral-note")) {
+        const n = document.createElement("p");
+        n.className = "meta";
+        n.id = "ux40-mistral-note";
+        n.textContent = "🧪 " + ux40t("ux40_mistral_note");
+        board.appendChild(n);
+      }
+    }
+  } catch { /* the board stands without the waterfall paint */ }
+  return r;
+};
+
+/* ---------------- TODAY: the real pools block ------------------- */
+function ux40FindBoardRow(engineId) {
+  const board = document.getElementById("ux33-board");
+  if (!board) return null;
+  const e = ux40Engine(engineId);
+  if (!e) return null;
+  return board.querySelector(`.ux33-row[data-ux40-engine="${engineId}"]`)
+    || [...board.querySelectorAll(".ux33-row")].find(row => {
+      const s = row.querySelector(".ux33-name strong");
+      return s && s.textContent.trim() === e.name;
+    }) || null;
+}
+function ux40UseIt(poolId) {
+  const pool = UX40_POOLS.find(p => p.id === poolId);
+  if (!pool) return;
+  try { go("machine"); } catch { /* already here stands */ }
+  setTimeout(() => {
+    try { if (typeof ux33RenderBoard === "function") ux33RenderBoard(); } catch { /* board stands */ }
+    const row = ux40FindBoardRow(pool.engineId);
+    if (row) {
+      row.scrollIntoView({ behavior: "smooth", block: "center" });
+      row.classList.add("ux40-flash");
+      setTimeout(() => row.classList.remove("ux40-flash"), 1800);
+    }
+  }, 380);
+}
+function ux40BuildToday() {
+  const sec = document.getElementById("ux39-sec-today");
+  if (!sec || sec.dataset.ux40Built) return;
+  sec.dataset.ux40Built = "1";
+  const soon = sec.querySelector("[data-ux39-ci=\"ux39_today_soon\"]");
+  if (soon) soon.remove();
+  const wrap = document.createElement("div");
+  wrap.id = "ux40-today";
+  const chip = document.createElement("p");
+  chip.className = "meta ux40-chip";
+  chip.id = "ux40-today-chip";
+  chip.textContent = "🏷️ " + ux40ChipText();
+  wrap.appendChild(chip);
+  const title = document.createElement("p");
+  title.className = "ba-lbl";
+  title.textContent = ux40t("ux40_pools_t");
+  wrap.appendChild(title);
+  for (const p of UX40_POOLS) {
+    const e = ux40Engine(p.engineId);
+    const row = document.createElement("div");
+    row.className = "ux40-pool";
+    row.dataset.ux40Pool = p.id;
+    row.innerHTML = `<div class="ux40-pool-main"><strong>${p.rank}. ${e ? e.name : p.id}</strong>
+      <div class="meta">${p.amount} · ${ux40Lang(p.value)}</div>
+      <div class="meta">⏳ ${ux40Lang(p.expiry)}</div></div>`;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn btn-gold small";
+    btn.dataset.ux40UseIt = p.id;
+    btn.textContent = ux40t("ux40_use_it");
+    btn.addEventListener("click", () => ux40UseIt(p.id));
+    row.appendChild(btn);
+    wrap.appendChild(row);
+  }
+  const note = document.createElement("p");
+  note.className = "meta";
+  note.textContent = ux40t("ux40_today_note");
+  wrap.appendChild(note);
+  sec.appendChild(wrap);
+}
+const _ux40RenderRoom = (typeof ux39RenderRoom === "function") ? ux39RenderRoom : null;
+if (_ux40RenderRoom) {
+  ux39RenderRoom = function () {
+    const r = _ux40RenderRoom.apply(this, arguments);
+    try { ux40BuildToday(); } catch { /* TODAY stands */ }
+    return r;
+  };
+}
+
+/* ---------------- MAKE: the DRAFT / FINAL bar ------------------- */
+function ux40DraftLine() {
+  const list = UX40_POOLS.slice().sort((a, b) => a.rank - b.rank)
+    .map(p => { const e = ux40Engine(p.engineId); return (e ? e.name : p.id) + " (" + p.amount + ")"; }).join(" → ");
+  return ux40t("ux40_draft_line").replace("{list}", list);
+}
+function ux40PaintMakeBar(bar) {
+  if (!bar) return;
+  const chip = bar.querySelector(".ux40-make-chip");
+  if (chip) chip.textContent = "🏷️ " + ux40ChipText();
+  const fin = bar.querySelector("[data-ux40-final]");
+  const note = bar.querySelector(".ux40-make-note");
+  const open = ux40FinalUnlocked();
+  bar.dataset.ux40FinalOpen = open ? "1" : "0";
+  if (fin) {
+    fin.classList.toggle("ux40-final-locked", !open);
+    fin.setAttribute("aria-disabled", open ? "false" : "true");
+  }
+  if (note && !bar.dataset.ux40NoteTouched) note.textContent = open ? ux40t("ux40_final_open") : ux40t("ux40_final_locked");
+}
+function ux40MountMakeBars() {
+  for (const btnId of ["prep-produce-btn", "pf1-produce-btn"]) {
+    const b = document.getElementById(btnId);
+    if (!b || b.dataset.ux40Bar || !b.parentElement) continue;
+    b.dataset.ux40Bar = "1";
+    const bar = document.createElement("div");
+    bar.className = "ux40-make-bar card";
+    bar.dataset.ux40For = btnId;
+    bar.innerHTML = `
+      <p class="meta ux40-make-chip"></p>
+      <div class="row gap wrap">
+        <button type="button" class="btn btn-ghost" data-ux40-draft>${ux40t("ux40_draft")}</button>
+        <button type="button" class="btn btn-gold" data-ux40-final>${ux40t("ux40_final")} · <span data-ux40-final-price></span></button>
+      </div>
+      <p class="meta ux40-make-note"></p>`;
+    const priceSpan = bar.querySelector("[data-ux40-final-price]");
+    const best = ux40CheapestFinal();
+    if (priceSpan && best) priceSpan.textContent = best.name + " $" + best.rate.toFixed(2) + "/s";
+    bar.querySelector("[data-ux40-draft]").addEventListener("click", () => {
+      const note = bar.querySelector(".ux40-make-note");
+      bar.dataset.ux40NoteTouched = "1";
+      if (note) note.textContent = ux40DraftLine();
+    });
+    bar.querySelector("[data-ux40-final]").addEventListener("click", () => {
+      const note = bar.querySelector(".ux40-make-note");
+      bar.dataset.ux40NoteTouched = "1";
+      if (!ux40FinalUnlocked()) {
+        if (note) note.textContent = ux40t("ux40_final_locked");
+        return; /* money never moves without an approved draft */
+      }
+      if (note) note.textContent = ux40t("ux40_final_open");
+      try { b.click(); } catch { /* the standing produce road decides */ }
+    });
+    b.parentElement.insertBefore(bar, b);
+    ux40PaintMakeBar(bar);
+  }
+}
+let ux40SweepQueued = false;
+function ux40Sweep() {
+  if (ux40SweepQueued) return;
+  ux40SweepQueued = true;
+  setTimeout(() => {
+    ux40SweepQueued = false;
+    try { ux40MountMakeBars(); } catch { /* bars mount on the next sweep */ }
+    try { document.querySelectorAll(".ux40-make-bar").forEach(ux40PaintMakeBar); } catch { /* paint stands */ }
+  }, 60);
+}
+const ux40Observer = new MutationObserver(() => ux40Sweep());
+const _ux40Go = go;
+go = function (name) {
+  const r = _ux40Go.apply(this, arguments);
+  ux40Sweep();
+  return r;
+};
+
+/* ---------------- counts (the honest census Rodrigo is owed) ---- */
+function ux40Counts() {
+  const free = UX33_ENGINES.filter(e => e.tier === "free");
+  const perShelf = {};
+  for (const s of UX33_SHELVES) {
+    const list = UX33_ENGINES.filter(e => e.shelf === s.id);
+    perShelf[s.id] = {
+      total: list.length,
+      free: list.filter(e => e.tier === "free").length,
+      wiredFree: list.some(e => e.tier === "free" && (e.mode === "lane" || e.mode === "wiring")),
+    };
+  }
+  return {
+    total: UX33_ENGINES.length,
+    freeTotal: free.length,
+    wiredFreeTotal: free.filter(e => e.mode === "lane" || e.mode === "wiring").length,
+    newFree: ["lyria4", "hailuo"],
+    newPricedDoors: ["muse-video-fal", "imagineart-motion", "pixverse-api", "runway", "kling"],
+    perShelf,
+  };
+}
+
+window.__ux40 = {
+  version: "ux40",
+  pools: UX40_POOLS,
+  rateNow: ux40RateNow,
+  cheapestFinal: ux40CheapestFinal,
+  chipText: ux40ChipText,
+  harvestOrder: ux40HarvestOrder,
+  recommend: ux40Recommend,
+  walkOrder: ux40WalkOrder,
+  finalUnlocked: ux40FinalUnlocked,
+  counts: ux40Counts,
+  useIt: ux40UseIt,
+  buildToday: ux40BuildToday,
+  mountMakeBars: ux40MountMakeBars,
+};
+try { ux40BuildToday(); } catch { /* TODAY builds on first Room render */ }
+try { ux40MountMakeBars(); } catch { /* bars mount on the sweep */ }
+try { ux40Observer.observe(document.body, { childList: true, subtree: true }); } catch { /* the go() sweep still runs */ }
