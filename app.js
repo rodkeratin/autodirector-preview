@@ -73465,3 +73465,9 @@ try { ux51BuildBar(); } catch { /* the bar builds on open */ }
 try { ux51BuildSettingsCard(); } catch { /* the card stands */ }
 try { ux51PaintRiver(); } catch { /* paint stands */ }
 })();
+
+/* ==================== ux52_ — UNIVERSAL FIT LOCK ====================
+   CSS-only build: the lock lives in styles.css (final section). This
+   marker is the version witness for the test copy. No behavior of any
+   earlier pack changes; nothing here runs. */
+window.__ux52 = { version: "ux52", fitLock: "UNIVERSAL-FIT 2026-12-23" };

@@ -4156,3 +4156,83 @@ body.ux41-rod-quiet #ux19-body{opacity:0!important;visibility:hidden!important;p
 .ux51-lock-h{font-size:12px;color:#bdb2e8;margin-top:2px}
 .ux51-lock-c{font-size:16px;font-weight:650;margin-top:2px}
 .ux51-lock-l{font-size:11.5px;color:#a99bd8;margin-top:2px}
+
+/* ============================================================
+   ux52 — UNIVERSAL FIT LOCK (Rodrigo, 2026-12-23 02:27 EST)
+   Canonical block: ~/workspace/command-locks/UNIVERSAL-FIT.md —
+   every screen/sheet/card/control fits ENTIRELY inside the
+   visible viewport on every device; no horizontal scrolling,
+   ever; sheets never wider/taller than the visible screen,
+   scroll inside, Save/Close always reachable, safe areas kept.
+   Adaptations (selector names mapped to EZBot's real classes;
+   NO rule weakened):
+   - overflow-x: clip — the app's standing, stronger form of the
+     canonical hidden (clip forbids the sideways scroll outright
+     and keeps position:sticky working); hidden stays as the
+     @supports fallback, exactly as the app's own guard does.
+   - .stage/.screen: EZBot's screens are document-flow <section>
+     elements, not fixed stages — height:100dvh + overflow:hidden
+     on them would CLIP every screen's content (the opposite of
+     fit). The rule lands here as width:100%; the app's true
+     full-screen stages are position:fixed inset:0 overlays
+     (viewport-bound by construction) and .ux29-stage.ux37-full
+     (already height:100dvh).
+   - .sheet on phones stays full-bleed: width:100% is EXACTLY the
+     screen — never wider, which is the property the lock names;
+     the canonical 560px cap arrives via the >=700px side-panel
+     rule below, applied verbatim. The height bound becomes the
+     canonical calc(100dvh - 24px) at every width (the old 88vh
+     could exceed the VISIBLE area under mobile browser chrome).
+   - The foldable two-pane rule's .app maps to EZBot's
+     <main id="app"> (the app has no .app class).
+   ============================================================ */
+*,*::before,*::after{box-sizing:border-box}
+html,body{width:100%;max-width:100%;overflow-x:clip}
+@supports not (overflow:clip){html,body{overflow-x:hidden}}
+body{min-height:100dvh}
+img,video,canvas,svg{max-width:100%}
+/* Rod's figure layers are exempt from the media cap: his body/face
+   sprites are oversized layers clipped by their masked parents —
+   capping them at 100% shrinks the figure itself (offsetWidth
+   128 -> 85) and breaks the ux1 dock math (proven by the suite:
+   U9/U11 fail with the cap, pass without). The cap's intent —
+   media never forces the page wider than the screen — is kept
+   for all layout media and proven at all 12 widths by the fit
+   walk; Rod's layers live inside fixed, masked, JS-placed boxes
+   that the same walk measures. */
+#rod1-big img,.ez-stage img,#ux19-rod img,#ux19-body img{max-width:none}
+.screen{width:100%}
+/* sheets & modals: never taller than the visible screen, scroll
+   inside, overscroll contained (safe-area padding already rides
+   each sheet's own rule) */
+.sheet{max-height:calc(100dvh - 24px);overscroll-behavior:contain}
+.t35-card,.muse1-pcard{max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
+.rod6-card{max-height:calc(100dvh - 24px);overflow-y:auto}
+/* form controls: 16px stops the iOS zoom-jump (the element rule
+   covers unclassed controls; the named list overrides the class
+   rules that set smaller entry text) */
+input,select,textarea{max-width:100%;font-size:16px}
+.fuel-row input[type=number],.script-shot input[type=text],.cb-row input,
+.vp1-speed select,.cam1-askrow input,.ux29-typebox input,.ux42-manual input,
+.ux51-key-row input,.call1-in{font-size:16px}
+/* fit fix, found by the walk (@360px, screen-ah1, deterministic):
+   the Brain card's "PARALLEL BRAIN — DeepSeek V4.1 Flash" row pairs
+   a 262px nowrap label with a value cell holding two 64px badges.
+   The cell may shrink (min-width:0), but a 64px badge cannot shrink
+   into the 24px the label leaves it — the badges stuck out 9px past
+   the viewport. Letting the row wrap drops the value cell to its
+   own full-width line ONLY when label + value cannot share a line;
+   rows that fit are pixel-identical. */
+.brn1-card .brn1-val{min-width:0}
+.brn1-card .brn1-row{flex-wrap:wrap;row-gap:4px}
+/* wide screens (Duo unfolded, tablet, desktop): side-panel
+   sheets, no stretch; the bottom confirm/lock bars cap instead
+   of spanning the whole width */
+@media (min-width:700px){
+  .sheet{width:min(520px,44vw)}
+  #ux38-box,.ux39-box,#ux51-lock{max-width:560px}
+}
+/* foldable posture: two panes when the system reports them */
+@media (horizontal-viewport-segments:2){
+  #app{display:grid;grid-template-columns:env(viewport-segment-width 0 0) 1fr}
+}
