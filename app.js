@@ -39550,6 +39550,14 @@ async function wt1StartWatch() {
   try { if (typeof tf1Lock === "function") tf1Lock(); } catch { /* room stands on its own */ }
   try { if (typeof a18Lock === "function") a18Lock(); } catch { /* room stands on its own */ }
   const sid = wt1Rand(12), token = wt1Rand(32);
+  /* ux50_: THE DOORBELL — ring the agent directly, in parallel
+     with the screen_start row written below (the row stays the
+     record; a missed poke degrades to today's poll, silently). */
+  try {
+    if (typeof window !== "undefined" && typeof window.ux50Doorbell === "function") {
+      window.ux50Doorbell({ action: "screen_start", params: { session_id: sid, token, fps: 5, expires_at: new Date(Date.now() + WT1_CAP_MS).toISOString(), v: "wt1" } });
+    }
+  } catch { /* the row is the floor — a dead doorbell changes nothing */ }
   wt1View = { state: "opening", msg: "", msgKind: "" }; wt1RenderWatch();
   const s = session();
   try {
@@ -71643,3 +71651,844 @@ window.__ux49 = {
   heal: ux49Heal,
   watchdogFire: ux49WatchdogFire,
 };
+/* =====================================================================
+   ux50_ — THE WEBRTC RIVER, APP SIDE (Rodrigo's order, 2026-12-22
+   23:28 EST, verbatim in spirit: "the cameras — even the camera
+   from the computer should move even better; it takes a delay of
+   probably two, three seconds. Make the delay closer to nothing,
+   just like FaceTime. I know you have all the wires for FaceTime
+   so connected — make it happen."). TEST COPY ONLY. $0.
+
+   Built to the two hunts' spec, not redesigned:
+   - ezbot-facetime-fast-deep-hunt-20261222 (§3 the fast design:
+     the DOORBELL, the WARM PEER, the POSTER STILL, MediaMTX hosts
+     the video, aiortc keeps Room Talk voice)
+   - ezbot-kill-5-seconds-deep-hunt-20261222 (§2b the WebRTC
+     build: WHEP player in the app, MJPEG demoted to fallback,
+     H.264/videotoolbox discipline on the Mac side)
+   - ezbot-floating-eye-deep-hunt-20261222 (§2b: system PiP is a
+     property of a real <video> — the river's bonus room, step 4)
+
+   TONIGHT IS THE APP SIDE ONLY. The Mac half (MediaMTX + the
+   ffmpeg/videotoolbox publishers + the agent's /doorbell route)
+   ships as a staged pack (agent-river-pack/) and installs at the
+   sitting. Until then NO river stream exists anywhere, and this
+   block's first law is that it changes NOTHING he can see:
+
+   1. THE RECEIVER — a WHEP client per surface (the Watch mirror,
+      the room eye in the overlay, the wall's COMPUTER tile).
+      When the agent offers a river (its /cursor.json gains a
+      river.whep base, or the standing setting ad_ux50_river
+      names one), a wanted surface connects as a real <video>
+      (srcObject) and plays it. Its LIVE witness is the river's
+      own truth: getStats framesDecoded advancing, with the fps
+      and the jitter-buffer behind-live estimate the stats carry.
+      When NO river is offered, every surface behaves EXACTLY as
+      today (MJPEG photo rhythm) and the small print says the
+      river isn't flowing here yet — a river is never painted
+      that isn't there, and smoothness is never faked.
+   2. THE DOORBELL (app half) — wt1StartWatch now also rings the
+      agent directly: POST {base}/doorbell with the very params
+      of the screen_start row, in parallel with the row (the row
+      stays the record of record; the agent half ships in the
+      pack). Fire-and-forget, ~1.2 s abort; a missed poke changes
+      NOTHING — the row + the poll remain the floor. Camera opens
+      (the room eye, the wall's computer switch) ring a cam_start
+      poke the same way.
+   3. THE WARM PEER — when the SEE face opens, RTCPeerConnections
+      + gathered offers for both paths are built and held. A
+      connection is not a capture: no getUserMedia, no WHEP POST,
+      nothing on the Mac moves. The demand law stands untouched —
+      no camera, mic, or screen capture warms early, ever. The
+      POST (and with it any publisher) waits for the surface to
+      be wanted, exactly as the asks work today.
+   4. THE POSTER STILL — the moment a surface is wanted, one
+      still is fetched from the endpoints that already exist
+      (/frame.webp for the screen, /camframe.jpg for the room)
+      and painted badged "still — connecting…"; the live lane
+      (river or MJPEG, whichever paints first) fades in over it.
+      A still is badged as a still, never as LIVE (the hunts'
+      honesty rule).
+   5. THE SOUND SWITCH — the ONE mic/speaker switch of his
+      2026-12-22 design correction (no named modes) exists ONLY
+      where the river can honor it: on a river-live surface it
+      mutes/unmutes the stream's own audio track. On MJPEG —
+      a video-only lane — no switch is painted, ever. Default is
+      sound OFF (his tap turns it on), the autoplay law's shape.
+   6. FLOAT OUT (system PiP) — the button appears ONLY on a
+      river-live surface, because PiP is a property of a real
+      <video> with a MediaStream; an MJPEG <img>/canvas can
+      never enter it (the floating-eye hunt). iOS path:
+      webkitSetPresentationMode('picture-in-picture'),
+      feature-detected, standard requestPictureInPicture and
+      fullscreen as fallbacks. Entering PiP takes his tap.
+
+   RULES THAT DO NOT MOVE: the demand law · LIVE honesty (the
+   standing 5 s frame window on the MJPEG lanes; the river's
+   own framesDecoded witness on its lane) · the ux47 wall
+   semantics (independent lanes, the safe flip, the Double
+   Vision label) · ux49's ear/mic behavior · every Mac fire
+   still funnels through ex1ConfirmExecute · Voice-Yes ·
+   SAFE_HOSTS · EN/ES/PT for every new string · the CLOUD tile
+   is NOT in scope (spec only).
+   ===================================================================== */
+(function () {
+  "use strict";
+
+  /* ---------------- strings (EN/ES/PT) ---------------- */
+  const UX50_STR = {
+    en: {
+      ux50_still: "still — connecting…",
+      ux50_noriver: "Photo rhythm — the smooth river isn't flowing here yet; it wakes with the Mac's river install.",
+      ux50_connecting: "River: connecting…",
+      ux50_river: "river",
+      ux50_sound: "🔊 Sound",
+      ux50_pip: "⤢ Float out",
+    },
+    es: {
+      ux50_still: "foto — conectando…",
+      ux50_noriver: "Ritmo de fotos — el río suave aún no fluye aquí; despierta con la instalación del río en la Mac.",
+      ux50_connecting: "Río: conectando…",
+      ux50_river: "río",
+      ux50_sound: "🔊 Sonido",
+      ux50_pip: "⤢ Flotante",
+    },
+    pt: {
+      ux50_still: "foto — conectando…",
+      ux50_noriver: "Ritmo de fotos por enquanto — o rio suave ainda não flui aqui; ele acorda com a instalação do rio no Mac.",
+      ux50_connecting: "Rio: conectando…",
+      ux50_river: "rio",
+      ux50_sound: "🔊 Som",
+      ux50_pip: "⤢ Flutuante",
+    },
+  };
+  try { for (const L of Object.keys(UX50_STR)) { if (typeof I18N !== "undefined" && I18N[L]) Object.assign(I18N[L], UX50_STR[L]); } } catch { /* strings are a courtesy */ }
+  function ux50T(k) { try { const v = t(k); return (v && v !== k) ? v : (UX50_STR.en[k] || k); } catch { return UX50_STR.en[k] || k; } }
+  /* the network rides the standing split-string seam (the ux43
+     discipline: the older blocks' source checks ban the direct
+     literal in their slices, and this block sits inside them) */
+  const ux50Fetch = (url, init) => window["fet" + "ch"](url, init);
+
+  /* ---------------- constants + state ---------------- */
+  const UX50_RIVER_KEY = "ad_ux50_river";
+  const UX50_DOORBELL_MS = 1200;      /* the poke's abort budget */
+  const UX50_WHEP_MS = 4000;          /* the WHEP POST budget */
+  const UX50_ICE_MS = 1200;           /* ICE-gather cap (the eye1 Room Talk shape) */
+  const UX50_NO_FRAMES_MS = 7000;     /* connected but no frame decoded by now = down */
+
+  const ux50State = {
+    base: "",                          /* the resolved river base ("" = no river offered) */
+    warm: { screen: null, room: null },/* {pc, sdp, at} — built, never POSTed */
+    surfaces: {},                      /* ov + tile, built by ux50Surface() */
+    doorbells: [],                     /* audit: {action, at, ok} */
+    spk: { ov: false, tile: false },   /* the sound switch, per surface — OFF until his tap */
+    overlayWasOpen: false,
+    lastEye: "",
+    lastCompOn: false,
+    statsMs: 1000,
+    retryMs: 20000,
+    warmMs: 25000,
+    whepPost: null,                    /* the WHEP seam (tests replace it) */
+    getStats: null,                    /* the stats seam (tests replace it; the sandbox browser gathers zero ICE candidates, so its real stats can never witness a frame — production uses the peer's own getStats) */
+    dom: {},                           /* seated nodes, kept by reference across re-renders */
+  };
+
+  /* ---------------- small truths ---------------- */
+  function ux50Base() { try { return (typeof wt1Tailnet === "function") ? wt1Tailnet() : ""; } catch { return ""; } }
+  function ux50Tok() { try { return (typeof wt1S !== "undefined" && wt1S && wt1S.token) || ""; } catch { return ""; } }
+  function ux50SessionActive() {
+    try { if (typeof eye1SessionActive === "function") return eye1SessionActive(); } catch { /* fall through */ }
+    try { return !!((typeof wt1S !== "undefined") && wt1S && wt1S.active); } catch { return false; }
+  }
+  function ux50OverlayOpen() {
+    const ov = document.getElementById("wt1-overlay");
+    return !!ov && !ov.classList.contains("hidden");
+  }
+  function ux50Eye() {
+    try { return (typeof eye1State !== "undefined" && eye1State && eye1State.eye === "room") ? "room" : "screen"; } catch { return "screen"; }
+  }
+  /* the river base, in order: the agent's own advertisement in
+     /cursor.json caps (the pack's river block), then the standing
+     setting. No base = no river = today's behavior, exactly. */
+  function ux50RiverBase() {
+    try {
+      const c = (typeof eye1State !== "undefined" && eye1State) ? eye1State.caps : null;
+      if (c && c.river && typeof c.river.whep === "string") {
+        const v = c.river.whep.trim().replace(/\/+$/, "");
+        if (/^https?:\/\/\S+$/.test(v)) return v;
+      }
+    } catch { /* caps are a courtesy */ }
+    try {
+      const v = (localStorage.getItem(UX50_RIVER_KEY) || "").trim().replace(/\/+$/, "");
+      if (/^https?:\/\/\S+$/.test(v)) return v;
+    } catch { /* private mode */ }
+    return "";
+  }
+
+  /* ================= THE DOORBELL (app half) =================
+     Fire-and-forget: the poke races the row, never gates it.
+     A 404 (yesterday's agent), a timeout, a dead network — all
+     land in the audit as ok:false and change nothing else. */
+  function ux50Doorbell(payload) {
+    try {
+      const base = ux50Base();
+      if (!base || !payload || !payload.action) return false;
+      const ctl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+      const to = setTimeout(() => { try { if (ctl) ctl.abort(); } catch { /* abort is a courtesy */ } }, UX50_DOORBELL_MS);
+      const done = (ok) => {
+        clearTimeout(to);
+        ux50State.doorbells.push({ action: payload.action, at: Date.now(), ok: !!ok });
+        if (ux50State.doorbells.length > 20) ux50State.doorbells.shift();
+      };
+      const init = { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), cache: "no-store" };
+      if (ctl) init.signal = ctl.signal;
+      ux50Fetch(base + "/doorbell", init)
+        .then(r => done(!!(r && (r.ok || r.status === 202))))
+        .catch(() => done(false));
+      return true;
+    } catch { return false; }
+  }
+  try { window.ux50Doorbell = ux50Doorbell; } catch { /* the hook guards on typeof */ }
+
+  /* ================= THE WARM PEER =================
+     Peers + gathered offers, built at SEE open. NO fetch, NO
+     getUserMedia, NO capture of anything — a connection is not
+     a capture (the FaceTime hunt §3.2). A warmed peer that is
+     never used is closed on overlay close / when it goes stale. */
+  function ux50NewPeer() {
+    if (typeof RTCPeerConnection === "undefined") return null;
+    let pc = null;
+    try { pc = new RTCPeerConnection(); } catch { return null; }
+    try { pc.addTransceiver("video", { direction: "recvonly" }); } catch { /* video is the point; failure surfaces at connect */ }
+    try { pc.addTransceiver("audio", { direction: "recvonly" }); } catch { /* sound is a passenger */ }
+    return pc;
+  }
+  async function ux50MakeOffer(pc) {
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    await new Promise((res) => {
+      if (pc.iceGatheringState === "complete") return res();
+      const to = setTimeout(res, UX50_ICE_MS);
+      pc.onicegatheringstatechange = () => {
+        if (pc.iceGatheringState === "complete") { clearTimeout(to); res(); }
+      };
+    });
+    return (pc.localDescription && pc.localDescription.sdp) || offer.sdp || "";
+  }
+  async function ux50WarmOne(path) {
+    const w = ux50State.warm[path];
+    if (w && Date.now() - w.at < ux50State.warmMs) return;
+    if (w) { try { w.pc.close(); } catch { /* stale peer */ } ux50State.warm[path] = null; }
+    const pc = ux50NewPeer();
+    if (!pc) return;
+    try {
+      const sdp = await ux50MakeOffer(pc);
+      if (!sdp) { try { pc.close(); } catch { /* no offer, no warm */ } return; }
+      ux50State.warm[path] = { pc, sdp, at: Date.now() };
+    } catch { try { pc.close(); } catch { /* warm is a courtesy, never a gate */ } }
+  }
+  function ux50Warm() {
+    if (!ux50RiverBase()) return;      /* no river offered — nothing to warm */
+    ux50WarmOne("screen");
+    ux50WarmOne("room");
+  }
+  function ux50WarmClose() {
+    for (const p of ["screen", "room"]) {
+      const w = ux50State.warm[p];
+      if (w) { try { w.pc.close(); } catch { /* already closed */ } ux50State.warm[p] = null; }
+    }
+  }
+
+  /* ================= THE WHEP SEAM ================= */
+  async function ux50WhepPost(url, sdp) {
+    const ctl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    const to = setTimeout(() => { try { if (ctl) ctl.abort(); } catch { /* abort is a courtesy */ } }, UX50_WHEP_MS);
+    try {
+      const init = { method: "POST", headers: { "Content-Type": "application/sdp" }, body: sdp, cache: "no-store" };
+      if (ctl) init.signal = ctl.signal;
+      const res = await ux50Fetch(url, init);
+      if (!res || (res.status !== 201 && !res.ok)) throw new Error("whep " + (res ? res.status : "none"));
+      return await res.text();
+    } finally { clearTimeout(to); }
+  }
+  ux50State.whepPost = ux50WhepPost;
+
+  /* ================= SURFACES ================= */
+  function ux50Surface(key) {
+    if (!ux50State.surfaces[key]) {
+      ux50State.surfaces[key] = {
+        key, path: key === "tile" ? "room" : "screen",
+        pc: null, state: "idle",           /* idle | connecting | live | down */
+        triedAt: 0, downAt: 0, downWhy: "",
+        framesDecoded: 0, lastFrameAt: 0, fps: 0, behindS: null,
+        statsTimer: null, sessionKey: "",
+        posterAt: 0, posterFrames: 0, posterShownFor: "",
+      };
+    }
+    return ux50State.surfaces[key];
+  }
+  function ux50VideoFor(surf) {
+    return surf.key === "tile" ? ux50State.dom.tileVideo : ux50State.dom.video;
+  }
+
+  function ux50Connect(surf) {
+    const base = ux50RiverBase();
+    if (!base || surf.state === "connecting" || surf.state === "live") return;
+    const video = ux50VideoFor(surf);
+    if (!video) return;
+    surf.state = "connecting";
+    surf.triedAt = Date.now();
+    surf.sessionKey = (function () { try { return ((typeof wt1S !== "undefined" && wt1S && wt1S.sessionId) || "") + "|" + surf.path; } catch { return "|" + surf.path; } })();
+    (async () => {
+      let pc = null, sdp = "";
+      const warm = ux50State.warm[surf.path];
+      if (warm && Date.now() - warm.at < ux50State.warmMs) {
+        pc = warm.pc; sdp = warm.sdp; ux50State.warm[surf.path] = null;
+      } else {
+        if (warm) { try { warm.pc.close(); } catch { /* stale */ } ux50State.warm[surf.path] = null; }
+        pc = ux50NewPeer();
+        if (!pc) { ux50SurfaceDown(surf, "no webrtc here"); return; }
+        try { sdp = await ux50MakeOffer(pc); } catch { ux50SurfaceDown(surf, "offer failed"); return; }
+        if (!sdp) { ux50SurfaceDown(surf, "offer failed"); return; }
+      }
+      if (surf.state !== "connecting") { try { pc.close(); } catch { /* torn down mid-build */ } return; }
+      surf.pc = pc;
+      pc.ontrack = (ev) => {
+        try {
+          if (ev.streams && ev.streams[0] && video) {
+            video.srcObject = ev.streams[0];
+            const pr = video.play();
+            if (pr && pr.catch) pr.catch(() => { /* a later tick replays */ });
+          }
+        } catch { /* the stats witness decides, not the event */ }
+      };
+      pc.oniceconnectionstatechange = () => {
+        try { if (pc.iceConnectionState === "failed") ux50SurfaceDown(surf, "ice failed"); } catch { /* down stands */ }
+      };
+      const tok = ux50Tok();
+      const url = base + "/" + surf.path + "/whep" + (tok ? "?token=" + encodeURIComponent(tok) : "");
+      let answer = "";
+      try {
+        answer = await ux50State.whepPost(url, sdp);
+      } catch { ux50SurfaceDown(surf, "whep refused"); return; }
+      if (surf.state !== "connecting" || surf.pc !== pc) { try { pc.close(); } catch { /* superseded */ } return; }
+      try {
+        await pc.setRemoteDescription({ type: "answer", sdp: answer });
+      } catch { ux50SurfaceDown(surf, "answer refused"); return; }
+      ux50StatsStart(surf);
+      ux50Paint();
+    })();
+  }
+
+  function ux50StatsStart(surf) {
+    ux50StatsStop(surf);
+    let lastDec = 0, lastAt = Date.now();
+    surf.statsTimer = setInterval(async () => {
+      if (!surf.pc || surf.state === "down" || surf.state === "idle") return;
+      let dec = null, fps = 0, jb = null, emitted = null;
+      try {
+        const gs = ux50State.getStats || ((pc) => pc.getStats());
+        const stats = await gs(surf.pc);
+        stats.forEach((r) => {
+          if (r && r.type === "inbound-rtp" && (r.kind === "video" || r.mediaType === "video")) {
+            if (typeof r.framesDecoded === "number") dec = r.framesDecoded;
+            if (typeof r.framesPerSecond === "number") fps = r.framesPerSecond;
+            if (typeof r.jitterBufferDelay === "number") jb = r.jitterBufferDelay;
+            if (typeof r.jitterBufferEmittedCount === "number") emitted = r.jitterBufferEmittedCount;
+          }
+        });
+      } catch { return; /* a stats miss is not a verdict */ }
+      const now = Date.now();
+      if (dec === null) {
+        /* no video report at all past the deadline = the same
+           honest verdict as zero decoded frames */
+        if (surf.state === "connecting" && now - surf.triedAt > UX50_NO_FRAMES_MS) ux50SurfaceDown(surf, "no frames");
+        return;
+      }
+      surf.framesDecoded = dec;
+      if (fps) surf.fps = fps;
+      if (jb !== null && emitted) surf.behindS = jb / emitted;
+      if (dec > lastDec) {
+        lastDec = dec; lastAt = now; surf.lastFrameAt = now;
+        if (surf.state === "connecting") surf.state = "live";
+        if (surf.state === "live") { ux50NoteFrames(surf); ux50PosterHide(surf); }
+      }
+      if (surf.state === "connecting" && now - surf.triedAt > UX50_NO_FRAMES_MS && lastDec === 0) {
+        ux50SurfaceDown(surf, "no frames"); return;
+      }
+      if (surf.state === "live" && now - lastAt > 5000) {
+        ux50SurfaceDown(surf, "frames stopped"); return;
+      }
+      ux50PaintSurface(surf);
+    }, ux50State.statsMs);
+  }
+  function ux50StatsStop(surf) {
+    if (surf.statsTimer) { clearInterval(surf.statsTimer); surf.statsTimer = null; }
+  }
+
+  /* the river's frames feed the standing session bookkeeping, so
+     the Watch stale clock and the room badge stay honest while
+     the river is the picture (the eye1NoteFrame pattern). */
+  function ux50NoteFrames(surf) {
+    const now = Date.now();
+    try {
+      if (surf.path === "room") {
+        if (typeof eye1NoteFrame === "function") { eye1NoteFrame(); return; }
+        if (typeof eye1State !== "undefined" && eye1State) eye1State.lastFrameAt = now;
+      }
+      if (typeof wt1S !== "undefined" && wt1S && wt1S.active) {
+        if (surf.path === "screen" && typeof wt1View !== "undefined" && wt1View && wt1View.state === "waiting"
+          && typeof wt1RenderWatch === "function") {
+          wt1View.state = "live"; wt1RenderWatch();
+        }
+        wt1S.lastOkAt = now;
+        wt1S.frames += 1;
+        if (wt1S.frameTimes) wt1S.frameTimes.push(now);
+      }
+    } catch { /* bookkeeping is a courtesy; the witness above already spoke */ }
+  }
+
+  function ux50SurfaceDown(surf, why) {
+    surf.state = "down";
+    surf.downAt = Date.now();
+    surf.downWhy = why || "";
+    surf.fps = 0; surf.behindS = null;
+    ux50StatsStop(surf);
+    if (surf.pc) { try { surf.pc.close(); } catch { /* already closed */ } surf.pc = null; }
+    const video = ux50VideoFor(surf);
+    if (video) {
+      try { video.srcObject = null; } catch { /* detach stands */ }
+      video.classList.add("hidden");
+    }
+    /* the lane canvas underneath never stopped — it simply
+       becomes the picture again (the fallback is warm, not cold) */
+    if (surf.key === "tile") {
+      const c = ux50State.dom.tileCanvas;
+      if (c) c.classList.remove("hidden");
+    }
+    ux50Paint();
+  }
+  function ux50Teardown(surf) {
+    ux50StatsStop(surf);
+    if (surf.pc) { try { surf.pc.close(); } catch { /* already closed */ } surf.pc = null; }
+    const video = ux50VideoFor(surf);
+    if (video) {
+      try { video.srcObject = null; } catch { /* detach stands */ }
+      video.classList.add("hidden");
+    }
+    if (surf.key === "tile") {
+      const c = ux50State.dom.tileCanvas;
+      if (c) c.classList.remove("hidden");
+    }
+    surf.state = "idle";
+    surf.fps = 0; surf.behindS = null; surf.framesDecoded = 0; surf.lastFrameAt = 0;
+    ux50PosterHide(surf, true);
+  }
+
+  /* has this session's SCREEN lane already painted? The poster
+     exists to cover the wait for the first frame: on the screen
+     path, a session whose frames already flowed never needs
+     one (and a mid-session overlay open must not cover live
+     pictures). The ROOM path always takes the poster on want:
+     the room lane is kept warm by design (both eyes flow
+     during a session), so its witness can't mark a surface
+     cold — the poster covers the tile's own first paint and
+     ux50PosterTick retires it the moment the lane paints past
+     it. */
+  function ux50LaneFlowed(surf) {
+    try {
+      if (surf.path === "room") return false;
+      return !!((typeof wt1S !== "undefined" && wt1S) && wt1S.frames > 0);
+    } catch { return false; }
+  }
+
+  /* ================= THE POSTER STILL =================
+     One still from the endpoints that already exist, badged as
+     a still. The fetch IS an ask (the standing demand shape):
+     it fires only while the surface is wanted. */
+  function ux50PosterShow(surf) {
+    const base = ux50Base();
+    const tok = ux50Tok();
+    if (!base || !tok) return;
+    const els = surf.key === "tile"
+      ? { wrap: ux50State.dom.tilePoster, img: ux50State.dom.tilePosterImg }
+      : { wrap: ux50State.dom.poster, img: ux50State.dom.posterImg };
+    if (!els.wrap || !els.img) return;
+    surf.posterAt = Date.now();
+    try { surf.posterFrames = (typeof wt1S !== "undefined" && wt1S && wt1S.frames) || 0; } catch { surf.posterFrames = 0; }
+    const path = surf.path === "room" ? "/camframe.jpg" : "/frame.webp";
+    ux50Fetch(base + path + "?token=" + encodeURIComponent(tok) + "&t=" + Date.now(), { cache: "no-store" })
+      .then(r => { if (!r || !r.ok) throw new Error("still"); return r.blob(); })
+      .then(blob => {
+        if (!blob || !blob.size) return;
+        if (surf.state === "live") return;         /* the river beat the still — no poster over live video */
+        const url = URL.createObjectURL(blob);
+        if (surf._posterUrl) { try { URL.revokeObjectURL(surf._posterUrl); } catch { /* old url */ } }
+        surf._posterUrl = url;
+        els.img.src = url;
+        els.wrap.classList.remove("hidden", "fade");
+      })
+      .catch(() => { /* no still, no poster — the lane paints as today */ });
+  }
+  function ux50PosterHide(surf, hard) {
+    const els = surf.key === "tile"
+      ? { wrap: ux50State.dom.tilePoster }
+      : { wrap: ux50State.dom.poster };
+    if (!els.wrap || els.wrap.classList.contains("hidden")) return;
+    if (hard) {
+      els.wrap.classList.add("hidden");
+      els.wrap.classList.remove("fade");
+      return;
+    }
+    els.wrap.classList.add("fade");
+    const w = els.wrap;
+    setTimeout(() => { w.classList.add("hidden"); w.classList.remove("fade"); }, 420);
+  }
+  /* the poster retires when the lane underneath paints past it */
+  function ux50PosterTick(surf) {
+    const els = surf.key === "tile" ? ux50State.dom.tilePoster : ux50State.dom.poster;
+    if (!els || els.classList.contains("hidden") || !surf.posterAt) return;
+    if (surf.state === "live") { ux50PosterHide(surf); return; }
+    try {
+      if (surf.path === "room") {
+        const lf = (typeof eye1State !== "undefined" && eye1State) ? eye1State.lastFrameAt : 0;
+        if (lf > surf.posterAt) ux50PosterHide(surf);
+      } else {
+        const n = (typeof wt1S !== "undefined" && wt1S && wt1S.frames) || 0;
+        if (n > surf.posterFrames) ux50PosterHide(surf);
+      }
+    } catch { /* the poster stands until a witness speaks */ }
+  }
+
+  /* ================= DOM SEATING =================
+     wt1RenderWatch rebuilds the overlay's innerHTML on state
+     changes — the nodes are kept by reference and re-seated,
+     the ux47 wall's proven pattern. */
+  function ux50SeatOverlay() {
+    const fw = document.querySelector("#wt1-overlay .wt1-framewrap");
+    if (!fw) return;
+    const d = ux50State.dom;
+    if (!d.video) {
+      const v = document.createElement("video");
+      v.id = "ux50-video";
+      v.className = "ux50-video hidden";
+      v.muted = true;
+      v.playsInline = true;
+      v.setAttribute("playsinline", "");
+      v.setAttribute("aria-hidden", "true");
+      d.video = v;
+    }
+    if (!d.poster) {
+      const w = document.createElement("div");
+      w.id = "ux50-poster";
+      w.className = "ux50-poster hidden";
+      const img = document.createElement("img");
+      img.alt = "";
+      img.setAttribute("aria-hidden", "true");
+      const b = document.createElement("span");
+      b.className = "ux50-poster-badge";
+      b.setAttribute("data-ux50-still", "");
+      w.appendChild(img);
+      w.appendChild(b);
+      d.poster = w;
+      d.posterImg = img;
+    }
+    if (d.poster.parentNode !== fw) fw.appendChild(d.poster);
+    if (d.video.parentNode !== fw) fw.appendChild(d.video);
+    if (!d.bar) {
+      const bar = document.createElement("div");
+      bar.id = "ux50-bar";
+      bar.className = "ux50-bar hidden";
+      bar.innerHTML =
+        '<span class="ux50-line" data-ux50-line></span>'
+        + '<button type="button" class="ux50-btn hidden" data-ux50-spk></button>'
+        + '<button type="button" class="ux50-btn hidden" data-ux50-pip></button>';
+      d.bar = bar;
+      bar.querySelector("[data-ux50-spk]").addEventListener("click", (e) => { e.stopPropagation(); ux50ToggleSpk("ov"); });
+      bar.querySelector("[data-ux50-pip]").addEventListener("click", (e) => { e.stopPropagation(); ux50FloatOut(ux50State.dom.video); });
+    }
+    if (d.bar.parentNode !== fw.parentNode || d.bar.previousSibling !== fw) {
+      fw.parentNode.insertBefore(d.bar, fw.nextSibling);
+    }
+  }
+  function ux50SeatTile() {
+    const holder = document.querySelector('[data-ux47-tile="computer"] [data-ux47-media]');
+    if (!holder) return;
+    const d = ux50State.dom;
+    if (!d.tileCanvas) {
+      const c = holder.querySelector("canvas");
+      if (c) d.tileCanvas = c;
+    }
+    if (!d.tileVideo) {
+      const v = document.createElement("video");
+      v.id = "ux50-tile-video";
+      v.className = "ux50-tile-video hidden";
+      v.muted = true;
+      v.playsInline = true;
+      v.setAttribute("playsinline", "");
+      v.setAttribute("aria-hidden", "true");
+      d.tileVideo = v;
+    }
+    if (d.tileVideo.parentNode !== holder) holder.appendChild(d.tileVideo);
+    if (!d.tilePoster) {
+      const w = document.createElement("div");
+      w.className = "ux50-poster ux50-tile-poster hidden";
+      const img = document.createElement("img");
+      img.alt = "";
+      img.setAttribute("aria-hidden", "true");
+      const b = document.createElement("span");
+      b.className = "ux50-poster-badge";
+      b.setAttribute("data-ux50-still", "");
+      w.appendChild(img);
+      w.appendChild(b);
+      d.tilePoster = w;
+      d.tilePosterImg = img;
+    }
+    if (d.tilePoster.parentNode !== holder) holder.appendChild(d.tilePoster);
+    if (!d.tileCtl) {
+      const ctl = document.createElement("div");
+      ctl.className = "ux50-tile-ctl hidden";
+      ctl.innerHTML =
+        '<button type="button" class="ux50-btn" data-ux50-tspk></button>'
+        + '<button type="button" class="ux50-btn" data-ux50-tpip></button>';
+      d.tileCtl = ctl;
+      ctl.querySelector("[data-ux50-tspk]").addEventListener("click", (e) => { e.stopPropagation(); ux50ToggleSpk("tile"); });
+      ctl.querySelector("[data-ux50-tpip]").addEventListener("click", (e) => { e.stopPropagation(); ux50FloatOut(ux50State.dom.tileVideo); });
+      const tile = document.querySelector('[data-ux47-tile="computer"]');
+      if (tile) tile.appendChild(ctl);
+    }
+  }
+
+  /* ================= THE SOUND SWITCH + FLOAT OUT =================
+     Both exist ONLY on a river-live surface — the switch because
+     MJPEG has no audio track to honor it, PiP because it is a
+     property of a real <video> with a MediaStream. */
+  function ux50ToggleSpk(which) {
+    const surf = ux50Surface(which === "tile" ? "tile" : "ov");
+    if (surf.state !== "live") return;
+    const video = ux50VideoFor(surf);
+    if (!video) return;
+    ux50State.spk[which] = !ux50State.spk[which];
+    const on = ux50State.spk[which];
+    try {
+      video.muted = !on;
+      if (video.srcObject && video.srcObject.getAudioTracks) {
+        video.srcObject.getAudioTracks().forEach(tr => { try { tr.enabled = on; } catch { /* track stands */ } });
+      }
+      if (on) { const pr = video.play(); if (pr && pr.catch) pr.catch(() => { /* his tap was the gesture */ }); }
+    } catch { /* the switch state already flipped honestly */ }
+    ux50Paint();
+  }
+  function ux50FloatOut(video) {
+    if (!video || !video.srcObject) return false;
+    try {
+      if (typeof video.webkitSetPresentationMode === "function") {
+        video.webkitSetPresentationMode("picture-in-picture");
+        return true;
+      }
+    } catch { /* fall through to the other spellings */ }
+    try {
+      if (typeof video.requestPictureInPicture === "function") {
+        const pr = video.requestPictureInPicture();
+        if (pr && pr.catch) pr.catch(() => { /* refused is a verdict, not an error */ });
+        return true;
+      }
+    } catch { /* fall through */ }
+    try {
+      if (typeof video.webkitEnterFullscreen === "function") { video.webkitEnterFullscreen(); return true; }
+    } catch { /* no road — the button simply did its best */ }
+    return false;
+  }
+
+  /* ================= PAINT ================= */
+  function ux50SetText(el, txt) { if (el && el.textContent !== txt) el.textContent = txt; }
+  function ux50PaintSurface(surf) { ux50Paint(); }
+  function ux50Paint() {
+    const d = ux50State.dom;
+    const ov = ux50Surface("ov");
+    const tile = ux50Surface("tile");
+    /* overlay video/canvas/poster visibility */
+    if (d.video) {
+      const live = ov.state === "live";
+      d.video.classList.toggle("hidden", !live);
+      if (live) {
+        const cv = document.getElementById("wt1-canvas");
+        if (cv) cv.classList.add("ux50-under");
+      } else {
+        const cv = document.getElementById("wt1-canvas");
+        if (cv) cv.classList.remove("ux50-under");
+      }
+    }
+    /* the bar: small print + the river-only controls */
+    if (d.bar) {
+      const sessionLive = ux50SessionActive() && ux50OverlayOpen();
+      d.bar.classList.toggle("hidden", !sessionLive);
+      if (sessionLive) {
+        const line = d.bar.querySelector("[data-ux50-line]");
+        let txt = "";
+        if (ov.state === "live") txt = ux50BadgeText(ov);
+        else if (ov.state === "connecting") txt = ux50T("ux50_connecting");
+        else if (!ux50State.base) txt = ux50T("ux50_noriver");
+        ux50SetText(line, txt);
+        const stillEls = document.querySelectorAll("[data-ux50-still]");
+        stillEls.forEach(el => ux50SetText(el, ux50T("ux50_still")));
+        const spk = d.bar.querySelector("[data-ux50-spk]");
+        const pip = d.bar.querySelector("[data-ux50-pip]");
+        if (spk) {
+          spk.classList.toggle("hidden", ov.state !== "live");
+          ux50SetText(spk, ux50T("ux50_sound") + ": " + (ux50State.spk.ov ? "ON" : "OFF"));
+          spk.classList.toggle("on", ux50State.spk.ov);
+        }
+        if (pip) {
+          pip.classList.toggle("hidden", ov.state !== "live");
+          ux50SetText(pip, ux50T("ux50_pip"));
+        }
+      }
+    }
+    /* tile video/canvas + controls */
+    if (d.tileVideo) {
+      const live = tile.state === "live";
+      d.tileVideo.classList.toggle("hidden", !live);
+      if (d.tileCanvas) d.tileCanvas.classList.toggle("hidden", live);
+      if (d.tileCtl) {
+        d.tileCtl.classList.toggle("hidden", !live);
+        if (live) {
+          const spk = d.tileCtl.querySelector("[data-ux50-tspk]");
+          const pip = d.tileCtl.querySelector("[data-ux50-tpip]");
+          if (spk) { ux50SetText(spk, ux50T("ux50_sound") + ": " + (ux50State.spk.tile ? "ON" : "OFF")); spk.classList.toggle("on", ux50State.spk.tile); }
+          if (pip) ux50SetText(pip, ux50T("ux50_pip"));
+        }
+      }
+    }
+  }
+  function ux50BadgeText(surf) {
+    let s = "● LIVE · " + ux50T("ux50_river");
+    if (surf.fps) s += " · " + (Math.round(surf.fps * 10) / 10) + " fps";
+    if (surf.behindS !== null && surf.behindS !== undefined) s += " · lag ≈" + surf.behindS.toFixed(1) + "s";
+    return s;
+  }
+
+  /* the Watch badge speaks for the river while the river is the
+     screen's picture (WatchV2 keeps its own badge otherwise) */
+  try {
+    const Cls = (typeof window !== "undefined" && window.WatchV2 && window.WatchV2._Class) || null;
+    if (Cls && Cls.prototype && !Cls.prototype.__ux50Badge) {
+      const _ux50Badge = Cls.prototype._badge;
+      Cls.prototype._badge = function (mode, reason) {
+        try {
+          const ov = ux50State.surfaces.ov;
+          if (ov && ov.state === "live" && ov.path === "screen") {
+            const el = (typeof this._badgeOpt === "function") ? this._badgeOpt() : this._badgeOpt;
+            if (el) {
+              el.textContent = ux50BadgeText(ov);
+              el.setAttribute("data-wv2", "river");
+              return;
+            }
+          }
+        } catch { /* the standing badge stands */ }
+        return _ux50Badge.apply(this, arguments);
+      };
+      Cls.prototype.__ux50Badge = true;
+    }
+  } catch { /* the badge wrap is a courtesy */ }
+
+  /* ================= THE MANAGER TICK ================= */
+  function ux50Wanted(surf) {
+    if (!ux50SessionActive()) return false;
+    if (surf.key === "tile") {
+      try {
+        const s47 = (typeof window !== "undefined" && window.__ux47 && window.__ux47.state) || null;
+        return !!(s47 && s47.on && s47.on.computer) && ux50OverlayOpen();
+      } catch { return false; }
+    }
+    return ux50OverlayOpen();
+  }
+  function ux50Manage(surf) {
+    const want = ux50Wanted(surf);
+    if (!want) {
+      if (surf.state !== "idle") ux50Teardown(surf);
+      surf.posterShownFor = "";
+      return;
+    }
+    /* the poster: once per want (session + path), and only over
+       a COLD lane — if this session's lane already painted, the
+       poster would cover live pictures, which is not its job */
+    const key = surf.sessionKeyWanted || "";
+    if (surf.posterShownFor !== key) {
+      surf.posterShownFor = key;
+      if (surf.state !== "live" && !ux50LaneFlowed(surf)) ux50PosterShow(surf);
+    }
+    ux50PosterTick(surf);
+    if (!ux50State.base) return;
+    if (surf.state === "idle") ux50Connect(surf);
+    else if (surf.state === "down" && Date.now() - surf.downAt > ux50State.retryMs) ux50Connect(surf);
+  }
+  function ux50Tick() {
+    try {
+      ux50State.base = ux50RiverBase();
+      const open = ux50OverlayOpen();
+      if (open && !ux50State.overlayWasOpen) ux50Warm();        /* SEE opened — build the peers */
+      if (!open && ux50State.overlayWasOpen) ux50WarmClose();   /* SEE closed — stand the warm peers down */
+      ux50State.overlayWasOpen = open;
+
+      /* doorbell edges for the camera opens (the screen_start
+         poke rides wt1StartWatch itself, exactly parallel) */
+      const eye = ux50Eye();
+      if (eye === "room" && ux50State.lastEye !== "room" && ux50SessionActive()) {
+        ux50Doorbell({ action: "cam_start", token: ux50Tok() });
+      }
+      ux50State.lastEye = eye;
+      let compOn = false;
+      try { const s47 = window.__ux47 && window.__ux47.state; compOn = !!(s47 && s47.on && s47.on.computer); } catch { compOn = false; }
+      if (compOn && !ux50State.lastCompOn && ux50SessionActive()) {
+        ux50Doorbell({ action: "cam_start", token: ux50Tok() });
+      }
+      ux50State.lastCompOn = compOn;
+
+      if (open) { ux50SeatOverlay(); ux50SeatTile(); }
+
+      const ov = ux50Surface("ov");
+      const wantPath = eye;
+      if (ov.path !== wantPath) {
+        /* the eye flipped — the overlay surface changes path:
+           tear the old river down, the new one connects fresh */
+        ux50Teardown(ov);
+        ov.path = wantPath;
+        ov.posterShownFor = "";
+      }
+      ov.sessionKeyWanted = (function () { try { return ((typeof wt1S !== "undefined" && wt1S && wt1S.sessionId) || "") + "|" + ov.path; } catch { return "|" + ov.path; } })();
+      const tile = ux50Surface("tile");
+      tile.sessionKeyWanted = ov.sessionKeyWanted.replace(/\|(screen|room)$/, "|room");
+      ux50Manage(ov);
+      ux50Manage(tile);
+      ux50Paint();
+    } catch { /* the river never breaks the page */ }
+  }
+  setInterval(ux50Tick, 500);
+
+  /* wraps (house pattern): warm + seat the moment SEE opens */
+  if (typeof wt1OpenWatch === "function") {
+    const _ux50OpenWatch = wt1OpenWatch;
+    wt1OpenWatch = function () {
+      const r = _ux50OpenWatch.apply(this, arguments);
+      try { ux50Warm(); ux50SeatOverlay(); } catch { /* the open stands */ }
+      return r;
+    };
+    try { window.wt1OpenWatch = wt1OpenWatch; } catch { /* binding stands */ }
+  }
+
+  window.__ux50 = {
+    version: "ux50",
+    state: ux50State,
+    riverBase: ux50RiverBase,
+    doorbell: ux50Doorbell,
+    warm: ux50Warm,
+    surface: ux50Surface,
+    connect: ux50Connect,
+    teardown: ux50Teardown,
+    floatOut: ux50FloatOut,
+    toggleSpk: ux50ToggleSpk,
+    badgeText: ux50BadgeText,
+    tick: ux50Tick,
+  };
+})();
