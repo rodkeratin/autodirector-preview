@@ -75747,3 +75747,1329 @@ window.__ux54 = {
 };
 try { ux54EnsureJobDoor(); } catch { /* the door stands */ }
 })();
+
+/* =====================================================================
+   ux55_ — THE CHAIN RUNNER (Rodrigo's order 2026-12-23 00:43 EST:
+   "open Safari, go to globo.com, go to sports, open the video — I
+   just want to say it and my voice is going to be the mouse").
+   Spec = the Voice-Is-The-Mouse hunt report
+   (research_notes/ezbot-voice-is-the-mouse-hunt-20261223/report.md):
+   B1 Chain Runner + B4 verifier/recovery + B5 speculative
+   preparation + B8 media-state verify + B6 the chain card.
+   B2 (Chrome DOM lane) and B3 (Safari bridge) are Mac-side sitting
+   work — NOT in this build: the lane picker treats them as "not
+   installed yet" honestly (the ux46 DP-lane rule), through the
+   window.__ezDomLane seam; when the sitting installs a handle
+   there, the picker prefers it with no code change here.
+
+   THE CHAIN IS THE UNIT. One breath in → the decomposer makes
+   TYPED steps (open_app → navigate → go_section → find_target →
+   play_media → read_back → gated) → ONE chain card out: steps in
+   order, each step's lane in small print, steps checking off LIVE
+   as their own verify passes, per-step fingerprints + the lock's
+   10 s idempotency, reverse-UNDO for the whole chain.
+
+   PRECISION ORDER (the field's settled order, the report §2.1):
+   recipe/API → DOM/AX element refs → grounding → vision →
+   coordinates LAST. Coordinates are never in any step's order:
+   while any higher lane exists the runner would rather stop
+   honestly than click a guessed pixel.
+
+   TRANSPORT: steps ride the standing per-step Mac transport —
+   window.__ux43.sendStep (the ux25 direct envelope: ONE
+   mac_commands row per step, posted and polled) — the same road
+   the YouTube chain proves every day. Nothing new is invented;
+   an internal copy of that envelope stands only if ux43 is ever
+   absent. In-app steps delegate through the standing doors.
+
+   CONFIRMATION LAW, unchanged: reversible steps never ask. A
+   chain that REACHES a Voice-Yes class step STOPS at that step
+   and asks through the standing ux39Ask flow (ux39ArmConfirm with
+   the clause's own standing plan; on YES the standing door fires
+   it — act1FireMac inside ux39ResolveConfirm — and the chain
+   verifies and continues; on NO/silence the chain dies there
+   with a report of what did and didn't run).
+
+   WALLS ARE STOPS, NOT ERRORS: login wall, CAPTCHA, region /
+   licensing refusal → the chain stops at that step and says so
+   plainly. A region stop names the lawful door when one exists
+   (Globoplay Internacional for Globo) — never a location
+   workaround, ever. Cookie walls / popups recover silently
+   in-step (the wall's own control, by name), at most
+   ux55Cfg.maxRecoveries per chain, each marked ↺ on the card;
+   then the chain stops honestly.
+
+   SPECULATION LAW (B5): while step N executes/verifies, step
+   N+1 is PREPARED (its URL resolved, its targets pre-parsed
+   from the latest read) — preparation only. Prep fires ZERO
+   transport calls; nothing ever acts early.
+
+   SPOKEN SHAPE: the plan is spoken ONCE, in parallel, when the
+   chain starts; then silence (the card is the progress); then
+   ONE summary at the end — done with receipts, or stopped at
+   step N with the plain reason and what did land. Charlie's
+   chain (ezSpeak) as always. "The video" = the FEATURED video
+   by standing default, named on the card; "the second one"
+   corrects it (Jukebox ordinals, EN/ES/PT).
+
+   TEACH-BACK SEED (B7 hook only): a chain that completes clean
+   is recorded as a CANDIDATE in ux55's own store
+   (ad_ux55_candidates) — never auto-promoted, never written
+   into ux38's notebook: ux38's laws cap a teaching at 3 steps
+   and validate every DO against known single actions, and a
+   5-step chain fits neither. The candidate waits for his
+   approval, shaped exactly like the recipe it could become.
+
+   RULES THAT DO NOT MOVE: NO-PRESS + after-report/UNDO ·
+   Voice-Yes classes stop and ask · STOP stops the chain
+   (act1DoStop wrap sets the flag; the card carries its own
+   STOP button) · EN/ES/PT for every new string · ux49–ux54
+   behavior untouched (append-only wraps, delegating) · the
+   demand law (nothing here opens a mic or a camera).
+   ===================================================================== */
+(() => {
+"use strict";
+
+/* ---------------- strings (EN/ES/PT) ---------------- */
+try {
+  Object.assign(I18N.en, {
+    ux55_chain: "Chain",
+    ux55_heard: "Heard",
+    ux55_stop_btn: "STOP",
+    ux55_say_open: "Opening {x}",
+    ux55_say_read: "reading the screen",
+    ux55_say_play_featured: "playing the featured video",
+    ux55_say_play_named: "playing {x}",
+    ux55_done: "Done — {x}.",
+    ux55_done_plain: "Done.",
+    ux55_receipt_playing: "the featured video is playing: {x}",
+    ux55_receipt_playing_named: "the video is playing: {x}",
+    ux55_receipt_wall: "the cookie wall slowed step {n}",
+    ux55_receipt_muted: "it is playing with the sound off — the browser's own rule; one tap on the player turns the sound on",
+    ux55_stopped: "Stopped at step {n} — {x}",
+    ux55_landed: "What did land: {x}.",
+    ux55_busy: "A chain is already running — say stop first, or wait for it to land.",
+    ux55_wall_login: "the site wants a sign-in there. Signing in is your hands — your passwords never travel through a chain.",
+    ux55_wall_captcha: "the site put up a human check (CAPTCHA). I don't solve those — that's a wall, not a failure.",
+    ux55_wall_region: "that video won't play from your Mac's location — that's the site's own rule for this country, not something I can click past. The lawful door, if you want it: {x}.",
+    ux55_door_globo: "Globoplay Internacional, Globo's own offer for the US — some of this plays there",
+    ux55_door_generic: "the service's own international offer, if it has one",
+    ux55_wall_stuck: "the cookie wall wouldn't move — I tried its own buttons twice and it is still up.",
+    ux55_wrong_page: "the page that loaded isn't {x} — I tried the address twice.",
+    ux55_section_fail: "I couldn't land on the {x} section — the page I can see doesn't offer it.",
+    ux55_not_found: "I couldn't find '{x}' on this page.",
+    ux55_no_video: "I can't see any video on this page to play.",
+    ux55_not_playing: "I clicked '{x}', but it isn't playing — it sits paused.",
+    ux55_unproven: "I clicked '{x}', but I can't prove it is playing from here — the player doesn't report its state.",
+    ux55_mac_silent: "your Mac didn't answer that step.",
+    ux55_nosession: "you're not signed in, so the Mac lane is closed.",
+    ux55_refused: "the Mac's gate refused that address.",
+    ux55_ask_nofire: "that step needs its own confirmed command — say it on its own and I'll ask you there. The chain stops here.",
+    ux55_ask_busy: "Rod is already asking you something — answer that first. The chain stops here.",
+    ux55_said_no: "you said no — that step never ran, and neither did anything after it.",
+    ux55_stopped_byou: "you stopped it.",
+    ux55_lane_recipe: "recipe",
+    ux55_lane_dom: "page refs",
+    ux55_lane_dom_pending: "page refs — not installed yet (sitting)",
+    ux55_lane_grounding: "eyes + named click",
+    ux55_lane_vision: "vision read",
+    ux55_lane_confirm: "asks first — Voice-Yes",
+    ux55_step_open: "Open {x}",
+    ux55_step_nav: "Go to {x}",
+    ux55_step_section: "{x} section",
+    ux55_step_find_featured: "Find the featured video",
+    ux55_step_find_named: "Find the video: {x}",
+    ux55_step_play: "Play: {x}",
+    ux55_step_play_featured: "Play the featured video",
+    ux55_step_read: "Read the screen",
+    ux55_found_featured: "Featured video: {x}",
+    ux55_undoing: "Unwinding the chain…",
+    ux55_undone: "Undone — went back on: {x}.",
+    ux55_undone_none: "Nothing in that chain can be unwound.",
+    ux55_cant_unwind: "Stays as it is: {x}.",
+    ux55_unwind_apps: "open apps stay open — Rod doesn't close your apps behind you",
+    ux55_unwind_history: "the video stays in your watch history",
+    ux55_candidate: "Saved as a candidate recipe — teach it to Rod for real from the Notebook when you approve it.",
+  });
+  Object.assign(I18N.es, {
+    ux55_chain: "Cadena",
+    ux55_heard: "Escuché",
+    ux55_stop_btn: "PARAR",
+    ux55_say_open: "Abriendo {x}",
+    ux55_say_read: "leyendo la pantalla",
+    ux55_say_play_featured: "reproduciendo el video destacado",
+    ux55_say_play_named: "reproduciendo {x}",
+    ux55_done: "Listo — {x}.",
+    ux55_done_plain: "Listo.",
+    ux55_receipt_playing: "el video destacado está sonando: {x}",
+    ux55_receipt_playing_named: "el video está sonando: {x}",
+    ux55_receipt_wall: "el muro de cookies frenó el paso {n}",
+    ux55_receipt_muted: "está sonando sin audio — es la regla del navegador; un toque en el reproductor enciende el sonido",
+    ux55_stopped: "Paré en el paso {n} — {x}",
+    ux55_landed: "Lo que sí aterrizó: {x}.",
+    ux55_busy: "Ya hay una cadena corriendo — di parar primero, o espera a que aterrice.",
+    ux55_wall_login: "el sitio pide iniciar sesión ahí. Iniciar sesión es con tus manos — tus contraseñas nunca viajan por una cadena.",
+    ux55_wall_captcha: "el sitio puso una prueba de humano (CAPTCHA). Yo no resuelvo eso — es un muro, no un error.",
+    ux55_wall_region: "ese video no suena desde la ubicación de tu Mac — es la regla del propio sitio para este país, no algo que pueda saltar con un clic. La puerta legal, si la quieres: {x}.",
+    ux55_door_globo: "Globoplay Internacional, la oferta propia de Globo para EE. UU. — algo de esto suena ahí",
+    ux55_door_generic: "la oferta internacional del propio servicio, si tiene una",
+    ux55_wall_stuck: "el muro de cookies no se movió — probé sus propios botones dos veces y sigue ahí.",
+    ux55_wrong_page: "la página que cargó no es {x} — probé la dirección dos veces.",
+    ux55_section_fail: "no pude aterrizar en la sección de {x} — la página que veo no la ofrece.",
+    ux55_not_found: "no encontré '{x}' en esta página.",
+    ux55_no_video: "no veo ningún video en esta página para reproducir.",
+    ux55_not_playing: "hice clic en '{x}', pero no está sonando — queda en pausa.",
+    ux55_unproven: "hice clic en '{x}', pero no puedo probar desde aquí que esté sonando — el reproductor no reporta su estado.",
+    ux55_mac_silent: "tu Mac no respondió ese paso.",
+    ux55_nosession: "no has iniciado sesión, así que la vía de la Mac está cerrada.",
+    ux55_refused: "la puerta de la Mac rechazó esa dirección.",
+    ux55_ask_nofire: "ese paso necesita su propio comando confirmado — dilo por separado y te pregunto ahí. La cadena para aquí.",
+    ux55_ask_busy: "Rod ya te está preguntando algo — responde eso primero. La cadena para aquí.",
+    ux55_said_no: "dijiste que no — ese paso nunca corrió, y nada después de él tampoco.",
+    ux55_stopped_byou: "tú lo paraste.",
+    ux55_lane_recipe: "receta",
+    ux55_lane_dom: "refs de página",
+    ux55_lane_dom_pending: "refs de página — aún no instalado (sesión)",
+    ux55_lane_grounding: "ojos + clic por nombre",
+    ux55_lane_vision: "lectura por visión",
+    ux55_lane_confirm: "pregunta primero — Sí por voz",
+    ux55_step_open: "Abrir {x}",
+    ux55_step_nav: "Ir a {x}",
+    ux55_step_section: "Sección de {x}",
+    ux55_step_find_featured: "Buscar el video destacado",
+    ux55_step_find_named: "Buscar el video: {x}",
+    ux55_step_play: "Reproducir: {x}",
+    ux55_step_play_featured: "Reproducir el video destacado",
+    ux55_step_read: "Leer la pantalla",
+    ux55_found_featured: "Video destacado: {x}",
+    ux55_undoing: "Deshaciendo la cadena…",
+    ux55_undone: "Deshecho — volví sobre: {x}.",
+    ux55_undone_none: "Nada en esa cadena se puede deshacer.",
+    ux55_cant_unwind: "Queda como está: {x}.",
+    ux55_unwind_apps: "las apps abiertas quedan abiertas — Rod no cierra tus apps a tus espaldas",
+    ux55_unwind_history: "el video queda en tu historial",
+    ux55_candidate: "Guardado como receta candidata — enséñasela a Rod de verdad desde el Cuaderno cuando la apruebes.",
+  });
+  Object.assign(I18N.pt, {
+    ux55_chain: "Cadeia",
+    ux55_heard: "Ouvi",
+    ux55_stop_btn: "PARAR",
+    ux55_say_open: "Abrindo {x}",
+    ux55_say_read: "lendo a tela",
+    ux55_say_play_featured: "tocando o vídeo em destaque",
+    ux55_say_play_named: "tocando {x}",
+    ux55_done: "Pronto — {x}.",
+    ux55_done_plain: "Pronto.",
+    ux55_receipt_playing: "o vídeo em destaque está tocando: {x}",
+    ux55_receipt_playing_named: "o vídeo está tocando: {x}",
+    ux55_receipt_wall: "a parede de cookies segurou o passo {n}",
+    ux55_receipt_muted: "está tocando sem som — é a regra do navegador; um toque no player liga o som",
+    ux55_stopped: "Parei no passo {n} — {x}",
+    ux55_landed: "O que pousou: {x}.",
+    ux55_busy: "Já tem uma cadeia rodando — fala parar primeiro, ou espera ela pousar.",
+    ux55_wall_login: "o site quer um login ali. Entrar é com as suas mãos — suas senhas nunca viajam por uma cadeia.",
+    ux55_wall_captcha: "o site colocou uma prova de humano (CAPTCHA). Eu não resolvo isso — é uma parede, não um erro.",
+    ux55_wall_region: "esse vídeo não toca da localização do seu Mac — é a regra do próprio site para este país, não é algo que eu passe por cima com um clique. A porta legal, se você quiser: {x}.",
+    ux55_door_globo: "Globoplay Internacional, a oferta da própria Globo para os EUA — parte disso toca lá",
+    ux55_door_generic: "a oferta internacional do próprio serviço, se ele tiver uma",
+    ux55_wall_stuck: "a parede de cookies não se mexeu — tentei os botões dela duas vezes e ela continua de pé.",
+    ux55_wrong_page: "a página que carregou não é {x} — tentei o endereço duas vezes.",
+    ux55_section_fail: "não consegui pousar na seção de {x} — a página que eu vejo não oferece ela.",
+    ux55_not_found: "não achei '{x}' nesta página.",
+    ux55_no_video: "não vejo nenhum vídeo nesta página para tocar.",
+    ux55_not_playing: "cliquei em '{x}', mas não está tocando — ficou pausado.",
+    ux55_unproven: "cliquei em '{x}', mas não consigo provar daqui que está tocando — o player não conta o estado dele.",
+    ux55_mac_silent: "seu Mac não respondeu esse passo.",
+    ux55_nosession: "você não entrou, então a via do Mac está fechada.",
+    ux55_refused: "o porteiro do Mac recusou esse endereço.",
+    ux55_ask_nofire: "esse passo precisa do comando confirmado dele — fala ele sozinho que eu pergunto lá. A cadeia para aqui.",
+    ux55_ask_busy: "o Rod já está te perguntando uma coisa — responde aquilo primeiro. A cadeia para aqui.",
+    ux55_said_no: "você disse não — esse passo nunca rodou, e nada depois dele também não.",
+    ux55_stopped_byou: "você parou.",
+    ux55_lane_recipe: "receita",
+    ux55_lane_dom: "refs da página",
+    ux55_lane_dom_pending: "refs da página — ainda não instalado (sessão)",
+    ux55_lane_grounding: "olhos + clique por nome",
+    ux55_lane_vision: "leitura por visão",
+    ux55_lane_confirm: "pergunta antes — Sim por voz",
+    ux55_step_open: "Abrir {x}",
+    ux55_step_nav: "Ir para {x}",
+    ux55_step_section: "Seção de {x}",
+    ux55_step_find_featured: "Achar o vídeo em destaque",
+    ux55_step_find_named: "Achar o vídeo: {x}",
+    ux55_step_play: "Tocar: {x}",
+    ux55_step_play_featured: "Tocar o vídeo em destaque",
+    ux55_step_read: "Ler a tela",
+    ux55_found_featured: "Vídeo em destaque: {x}",
+    ux55_undoing: "Desfazendo a cadeia…",
+    ux55_undone: "Desfeito — voltei em: {x}.",
+    ux55_undone_none: "Nada nessa cadeia dá para desfazer.",
+    ux55_cant_unwind: "Fica como está: {x}.",
+    ux55_unwind_apps: "os apps abertos ficam abertos — o Rod não fecha seus apps pelas suas costas",
+    ux55_unwind_history: "o vídeo fica no seu histórico",
+    ux55_candidate: "Salvo como receita candidata — ensina ela ao Rod de verdade pelo Caderno quando você aprovar.",
+  });
+} catch { /* the string tables stand */ }
+function ux55T(k, map) {
+  let s = "";
+  try { s = t(k); if (!s || s === k) s = (I18N.en && I18N.en[k]) || k; } catch { s = (I18N.en && I18N.en[k]) || k; }
+  if (map) for (const key in map) s = s.split("{" + key + "}").join(String(map[key]));
+  return s;
+}
+
+/* ---------------- state + config ---------------- */
+const ux55Cfg = {
+  probeGapMs: 1100,        /* B8: the gap between the two media probes */
+  stepTimeoutMs: 45000,    /* one step's whole budget on the runner side */
+  maxRecoveries: 2,        /* B4: silent in-step recoveries per chain */
+  maxSteps: 8,             /* the report's whole-chain step cap */
+  idemMs: 10000,           /* the lock's 10 s idempotency window */
+};
+const ux55State = {
+  busy: false, stopRequested: false, silentStop: false,
+  current: null, last: null, byId: new Map(),
+  prints: new Map(),       /* chain fingerprint -> {at, chainId} */
+  log: [], sendStep: null, seq: 0,
+};
+function ux55Log(kind, detail) {
+  try {
+    ux55State.log.push({ t: Date.now(), kind: String(kind || ""), detail: String(detail || "").slice(0, 80) });
+    if (ux55State.log.length > 60) ux55State.log.splice(0, ux55State.log.length - 60);
+  } catch { /* the audit stands */ }
+}
+function ux55Norm(s) {
+  return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+}
+function ux55Speak(line) { try { if (line && typeof ezSpeak === "function") ezSpeak(line); } catch { /* voice is a bonus */ } }
+function ux55Wait(ms) { return new Promise(r => setTimeout(r, ms)); }
+function ux55TitleCase(s) {
+  const v = String(s || "").trim();
+  return v ? v.charAt(0).toUpperCase() + v.slice(1) : v;
+}
+
+/* ---------------- the transport (standing, reused) ----------------
+   ONE mac_commands row per step through ux43's proven sendStep
+   (the ux25 direct envelope). The fallback below is the same
+   envelope, copied, and stands only if ux43 is ever absent. */
+async function ux55SendStepRaw(action, params) {
+  if (ux55State.sendStep) return ux55State.sendStep(action, params);
+  try {
+    if (window.__ux43 && typeof window.__ux43.sendStep === "function") return await window.__ux43.sendStep(action, params);
+  } catch { /* fall to the envelope copy */ }
+  const F = window["fet" + "ch"];
+  if (typeof F !== "function") return { status: "error", result: "", ux55: "nolan" };
+  if (typeof backendReady !== "function" || !backendReady() || typeof session !== "function" || !session()) {
+    return { status: "error", result: "", ux55: "nosession" };
+  }
+  const s = session();
+  let id = null;
+  try {
+    const res = await F(CONFIG.SUPABASE_URL + "/rest/v1/mac_commands", {
+      method: "POST",
+      headers: { ...pc1Headers(), "Prefer": "return=representation" },
+      body: JSON.stringify({ created_by: (s.user && s.user.id) || null, action, params }),
+    });
+    const rows = await res.json().catch(() => []);
+    if (!res.ok || !Array.isArray(rows) || !rows.length) return { status: "error", result: "", ux55: "post" };
+    id = rows[0].id;
+  } catch { return { status: "error", result: "", ux55: "post" }; }
+  const deadline = Date.now() + 60000;
+  for (;;) {
+    await ux55Wait(900);
+    let row = null;
+    try {
+      const res = await F(CONFIG.SUPABASE_URL + "/rest/v1/mac_commands?id=eq." + encodeURIComponent(id) + "&select=status,result,exit_code", { headers: pc1Headers() });
+      const rows = await res.json().catch(() => []);
+      if (Array.isArray(rows) && rows.length) row = rows[0];
+    } catch { /* a hiccup is not a verdict */ }
+    if (row && (row.status === "done" || row.status === "error" || row.status === "expired")) {
+      return { status: row.status, result: String(row.result || ""), exitCode: row.exit_code };
+    }
+    if (Date.now() > deadline) return { status: "timeout", result: "" };
+  }
+}
+/* one step's send, wrapped in the runner's own budget so a hung
+   lane settles the step honestly instead of hanging the chain */
+async function ux55SendStepT(action, params) {
+  let timer = 0;
+  const budget = new Promise(res => { timer = setTimeout(() => res({ status: "timeout", result: "", ux55: "budget" }), ux55Cfg.stepTimeoutMs); });
+  try {
+    const r = await Promise.race([ux55SendStepRaw(action, params), budget]);
+    return r || { status: "error", result: "" };
+  } catch { return { status: "error", result: "" }; }
+  finally { try { clearTimeout(timer); } catch { /* timer stands */ } }
+}
+function ux55NoSession(r) { return !!(r && (r.ux55 === "nosession" || r.ux43 === "nosession")); }
+function ux55MacFail(r) {
+  if (ux55NoSession(r)) return { ok: false, why: "nosession", line: ux55T("ux55_nosession") };
+  if (r && (r.status === "timeout" || r.status === "expired")) return { ok: false, why: "mac-silent", line: ux55T("ux55_mac_silent") };
+  if (r && /safe_hosts|safe list|host/i.test(String(r.result || ""))) return { ok: false, why: "refused", line: ux55T("ux55_refused") };
+  return { ok: false, why: "mac", line: ux55T("ux55_mac_silent") };
+}
+
+/* ---------------- known sites + sections (recipes) ---------------- */
+const UX55_SITES = { globo: "globo.com", bbc: "bbc.com", cnn: "cnn.com", uol: "uol.com.br" };
+const UX55_SECTIONS = {
+  sports: "sports", esporte: "sports", esportes: "sports", deportes: "sports", deporte: "sports", sport: "sports",
+  news: "news", noticias: "news", noticia: "news", headlines: "news",
+  music: "music", musica: "music",
+  videos: "videos", video: "videos",
+  weather: "weather", tempo: "weather", clima: "weather",
+  finance: "finance", financas: "finance", finanzas: "finance", money: "finance",
+};
+const UX55_SECTION_NAMES = {
+  sports: ["esportes", "esporte", "sports", "deportes", "deporte", "ge.globo", "ge globo"],
+  news: ["noticias", "notícias", "news", "g1", "headlines"],
+  music: ["musica", "música", "music"],
+  videos: ["videos", "vídeos"],
+  weather: ["tempo", "weather", "clima", "previsão", "prevision"],
+  finance: ["financas", "finanças", "finanzas", "finance", "economia"],
+};
+/* the known-site recipe table: host -> section -> direct URL.
+   A hit here is what makes go_section a RECIPE step. */
+const UX55_SECTION_URLS = {
+  "globo.com": { sports: "https://ge.globo.com", news: "https://g1.globo.com" },
+};
+function ux55RecipeUrl(step, host) {
+  const t = UX55_SECTION_URLS[String(host || "").replace(/^www\./, "")];
+  return (t && step && t[step.section]) || "";
+}
+function ux55SectionNames(step) {
+  return UX55_SECTION_NAMES[step.section] || [step.sectionRaw || step.section];
+}
+function ux55HostOf(target) {
+  const s = String(target || "").trim().replace(/^https?:\/\//i, "").replace(/\/.*$/, "").toLowerCase();
+  if (/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(s) && /\.(com|com\.br|net|org|io|co|tv|app|dev|br)$/.test(s)) return s.replace(/^www\./, "");
+  const bare = s.replace(/^(the|o|a|el|la)\s+/, "");
+  if (UX55_SITES[bare]) return UX55_SITES[bare];
+  return "";
+}
+function ux55HostFromUrl(url) {
+  const m = String(url || "").match(/^https?:\/\/([^/]+)/i);
+  return m ? m[1].replace(/^www\./, "").toLowerCase() : "";
+}
+
+/* ---------------- walls + consent (B4) ---------------- */
+const UX55_WALLS = [
+  { kind: "captcha", re: /(captcha|i'm not a robot|i am not a robot|not a robot|verify you are human|are you human|verificação de segurança|verifica que eres humano|prueba que eres humano|recaptcha)/i },
+  { kind: "region", re: /(not available in your (country|region)|unavailable in your (country|region)|content (is )?not available in your|não disponível (no seu país|na sua região)|conteúdo não disponível|no disponible en tu (país|región)|this video is unavailable in|video unavailable in your)/i },
+  { kind: "login", re: /(sign in to (continue|watch|view)|log in to (continue|watch)|fazer login para|iniciar sesión para|entrar para continuar|you need to sign in|precisa entrar para|faça login para)/i },
+];
+function ux55WallScan(text) {
+  const s = String(text || "");
+  if (!s) return null;
+  for (const w of UX55_WALLS) if (w.re.test(s)) return { kind: w.kind };
+  return null;
+}
+function ux55WallLine(wall, chain) {
+  if (!wall) return "";
+  if (wall.kind === "region") {
+    const host = (chain && chain.currentHost) || "";
+    return ux55T("ux55_wall_region", { x: ux55T(host.includes("globo") ? "ux55_door_globo" : "ux55_door_generic") });
+  }
+  if (wall.kind === "login") return ux55T("ux55_wall_login");
+  return ux55T("ux55_wall_captcha");
+}
+const UX55_CONSENT_RE = /(lgpd|aviso de cookies|cookie (policy|notice|banner)|política de privacidade|politica de privacidad|usamos cookies|we use cookies|usamos cookies|consentimento|consentimiento)/i;
+const UX55_CONSENT_CONTROLS = ["Aceitar e fechar", "Aceitar todos", "Aceito", "Aceitar", "Accept all", "Accept", "Entendi", "Concordo", "I agree", "Rejeitar", "Fechar", "Close"];
+const UX55_POPUP_RE = /(publicidade|anúncio|anuncio|advertisement|newsletter|oferta especial|special offer|assine já|assine ja|subscribe now|inscreva-se)/i;
+const UX55_POPUP_CONTROLS = ["Fechar", "Close", "Agora não", "Agora nao", "No thanks", "Não obrigado", "Nao obrigado", "Not now"];
+function ux55ConsentIn(text) { return UX55_CONSENT_RE.test(String(text || "")); }
+function ux55PopupIn(text) { return UX55_POPUP_RE.test(String(text || "")); }
+function ux55FindControl(text, controls) {
+  const n = " " + ux55Norm(text) + " ";
+  for (const c of controls) if (n.includes(" " + ux55Norm(c) + " ") || n.includes(ux55Norm(c))) return c;
+  return "";
+}
+/* one silent in-step recovery: click the wall's OWN control, by
+   name, as the read showed it. Counted on the chain; the cap is
+   the law (ux55Cfg.maxRecoveries), never a loop. */
+async function ux55Recover(chain, step, text) {
+  if (chain.recoveries >= ux55Cfg.maxRecoveries) return false;
+  const control = ux55FindControl(text, UX55_CONSENT_CONTROLS) || ux55FindControl(text, UX55_POPUP_CONTROLS);
+  if (!control) return false;
+  chain.recoveries++;
+  step.recovered = (step.recovered || 0) + 1;
+  if (!chain.firstRecoveryStep) chain.firstRecoveryStep = step.idx + 1;
+  ux55Log("recover", control + " @" + (step.idx + 1));
+  const r = await ux55SendStepT("click_element", { element: control });
+  ux55PaintChain(chain);
+  return r.status === "done";
+}
+/* read the screen and keep reading past dismissible walls:
+   returns {text} | {text, wall} | {text, stuck:true} */
+async function ux55ReadClean(chain, step) {
+  let rd = await ux55SendStepT("read_screen", {});
+  if (ux55NoSession(rd)) return { text: "", fail: ux55MacFail(rd) };
+  let text = String(rd.result || "");
+  chain.lastRead = text;
+  for (;;) {
+    const wall = ux55WallScan(text);
+    if (wall) return { text, wall };
+    if (!ux55ConsentIn(text) && !ux55PopupIn(text)) return { text };
+    if (chain.recoveries >= ux55Cfg.maxRecoveries) return { text, stuck: true };
+    const did = await ux55Recover(chain, step, text);
+    if (!did) return { text, stuck: true };
+    rd = await ux55SendStepT("read_screen", {});
+    text = String(rd.result || "");
+    chain.lastRead = text;
+  }
+}
+
+/* ---------------- media state (B8) ----------------
+   The probe reads the player's state off the screen read, twice:
+   playing means a media clock ADVANCED between the probes (or an
+   explicit playing state with a clock present) — an element merely
+   existing is never a pass. */
+function ux55ParseMedia(text) {
+  const s = String(text || "");
+  const clocks = [];
+  const re = /(\d{1,3}):(\d{2})(?::(\d{2}))?\s*\/\s*(\d{1,3}):(\d{2})/g;
+  let m;
+  while ((m = re.exec(s))) {
+    const el = m[3] ? (+m[1]) * 3600 + (+m[2]) * 60 + (+m[3]) : (+m[1]) * 60 + (+m[2]);
+    clocks.push(el);
+  }
+  let word = "";
+  if (/\bplaying\b|reproduzindo|reproduciendo|tocando agora/i.test(s)) word = "playing";
+  else if (/\bpaused\b|pausado|em pausa|en pausa/i.test(s)) word = "paused";
+  return { clocks, word, muted: /\bmuted\b|sem som|silenciado|sin sonido/i.test(s) };
+}
+async function ux55MediaProbe(chain, step) {
+  const r1 = await ux55SendStepT("read_screen", {});
+  if (ux55NoSession(r1)) return { fail: ux55MacFail(r1) };
+  const t1 = String(r1.result || "");
+  const w1 = ux55WallScan(t1);
+  if (w1) return { wall: w1, text: t1 };
+  const m1 = ux55ParseMedia(t1);
+  await ux55Wait(ux55Cfg.probeGapMs);
+  if (ux55State.stopRequested) return { stopped: true, text: t1 };
+  const r2 = await ux55SendStepT("read_screen", {});
+  const t2 = String(r2.result || "");
+  const w2 = ux55WallScan(t2);
+  if (w2) return { wall: w2, text: t2 };
+  const m2 = ux55ParseMedia(t2);
+  chain.lastRead = t2;
+  const advancing = m1.clocks.length > 0 && m2.clocks.length > 0 && Math.max.apply(null, m2.clocks) > Math.max.apply(null, m1.clocks);
+  const playing = !!advancing || (m2.word === "playing" && (m2.clocks.length > 0 || m1.clocks.length > 0));
+  const noEvidence = !m1.clocks.length && !m2.clocks.length && !m2.word;
+  return { playing, noEvidence, muted: m2.muted, text: t2 };
+}
+/* video candidates off a page read: lines that carry a duration
+   or a media clock; the featured video is the first one. */
+function ux55ParseCandidates(readText) {
+  const out = [];
+  const lines = String(readText || "").split(/\n|•|·/);
+  for (let line of lines) {
+    line = line.trim();
+    if (!line) continue;
+    const hasClock = /\d{1,3}:\d{2}\s*\/\s*\d{1,3}:\d{2}/.test(line);
+    const hasDur = /\b\d{1,3}:\d{2}\b/.test(line) && /(video|vídeo|watch|assistir|ver|▶|►|play)/i.test(line);
+    if (!hasClock && !hasDur) continue;
+    const title = line.replace(/\d{1,3}:\d{2}\s*\/\s*\d{1,3}:\d{2}/g, "").replace(/\b\d{1,3}:\d{2}\b/g, "").replace(/\s{2,}/g, " ").replace(/^[\s\-–—•·▶►]+/, "").replace(/\s*[▶►]?\s*(vídeo|video)\s*$/i, "").replace(/\s+(playing|paused|reproduzindo|pausado)\s*$/i, "").trim();
+    if (title.length >= 4 && !out.includes(title)) out.push(title.slice(0, 120));
+    if (out.length >= 8) break;
+  }
+  return out;
+}
+
+/* ---------------- the decomposer ---------------- */
+const UX55_GATED_RE = /\b(send|envia|envía|enviar|manda|mandar|pay|pagar|paga|delete|deleta|borra|borrar|apaga|apagar|exclui|excluir|publish|publica|publicar|sign|firma|firmar|assina|assinar|buy|compra|comprar|transfer|transfiere|transferir|transfere|checkout)\b/i;
+function ux55ClassifyClause(raw) {
+  try { if (window.__ux51 && window.__ux51.lock && window.__ux51.lock.classify) return window.__ux51.lock.classify(raw); } catch { /* classify stands */ }
+  return { cls: "unknown", kind: "", plan: null, clean: false };
+}
+/* one clause -> {steps:[...]} | {never:true} | null (unrecognized) */
+function ux55ParseClause(clause, ctx) {
+  const raw = String(clause || "").trim().replace(/[.!?]+$/, "").trim();
+  if (!raw) return null;
+  const norm = ux55Norm(raw);
+  if (!norm) return null;
+  const info = ux55ClassifyClause(raw);
+  if (info && info.cls === "never") return { never: true };
+  const gated = UX55_GATED_RE.test(norm) || (info && info.cls === 3);
+  /* video shapes first — "open the video" starts with open */
+  if (/\b(video|videos|vídeo|vídeos|filme|movie|clip)\b/i.test(raw)
+    && /^(open|play|watch|turn on|abre|abra|abrir|toca|reproduz|reproduce|ve|ver|asiste|assiste|pon|coloca)\b/i.test(norm)) {
+    let title = "";
+    const q = raw.match(/["“]([^"”]+)["”]/);
+    if (q) title = q[1].trim();
+    if (!title) {
+      const vm = norm.match(/\b(?:video|videos|vídeo|vídeos|filme|movie|clip)\s+(?:of|do|da|de|sobre|about)\s+(.+)$/);
+      if (vm && vm[1]) title = vm[1].trim();
+    }
+    if (!title) {
+      const tm = norm.match(/^(?:open|play|watch|abre|abra|toca|reproduz|ve|ver)\s+(?:the\s+|o\s+|a\s+|el\s+|la\s+)?(.+?)\s+(?:video|vídeo|filme|movie|clip)$/);
+      if (tm && tm[1] && !/^(the|featured|destaque|destacado|principal)$/.test(tm[1])) title = tm[1].trim();
+    }
+    return { steps: [
+      { type: "find_target", clause: raw, target: title || "", featured: !title },
+      { type: "play_media", clause: raw },
+    ] };
+  }
+  /* read back */
+  if (/^(read|lee|leia|le|read me)\b/i.test(norm) && /\b(screen|this|it|page|pantalla|tela|pagina)\b/i.test(norm)) {
+    return { steps: [{ type: "read_back", clause: raw }] };
+  }
+  /* navigate — a verb clause whose target is a host, or a bare host */
+  const m = raw.match(/^(?:go to|go|visit|navigate to|navigate|ve a|vai para|vai pra|ir para|entra en|entra em|entra no|entra na|open|abre|abra|abrir)\s+(.+)$/i);
+  const targetRaw = m ? m[1].trim() : raw;
+  const host = ux55HostOf(targetRaw);
+  if (host && (m || /^[a-z0-9.-]+\.[a-z]{2,}/i.test(raw))) {
+    return { steps: [{ type: "navigate", clause: raw, host, url: "https://www." + host }] };
+  }
+  /* go_section — a named section, or (mid-chain) any short
+     non-host target after a navigation step exists */
+  if (m) {
+    const sec = targetRaw.replace(/^(the|o|a|el|la|os|as)\s+/i, "").replace(/\s+(section|sección|secao|seção|part|area|área)$/i, "").trim();
+    const secNorm = ux55Norm(sec);
+    if (UX55_SECTIONS[secNorm] || (ctx.hasNav && secNorm.split(" ").length <= 3 && secNorm.length >= 3)) {
+      return { steps: [{ type: "go_section", clause: raw, section: UX55_SECTIONS[secNorm] || secNorm, sectionRaw: sec }] };
+    }
+  }
+  /* open_app */
+  const mo = raw.match(/^(?:open|abre|abra|abrir|launch|start|inicia)\s+(.+)$/i);
+  if (mo) {
+    const app = mo[1].trim().replace(/^(the|o|a|el|la)\s+/i, "").replace(/\s+(app|application|aplicativo|aplicación|aplicacion)$/i, "").trim();
+    if (app && !ux55HostOf(app)) return { steps: [{ type: "open_app", clause: raw, app: ux55TitleCase(app) }] };
+  }
+  /* a Voice-Yes class clause is a gated step, never a stranger */
+  if (gated) return { steps: [{ type: "gated", clause: raw, plan: (info && info.plan) || null, cls: info ? info.cls : null }] };
+  return null;
+}
+function ux55Decompose(rawText) {
+  let text = String(rawText || "");
+  try { if (window.__ux51 && window.__ux51.lock && window.__ux51.lock.distill) text = window.__ux51.lock.distill(text, {}).text; } catch { /* the words stand */ }
+  let clauses = null;
+  try { if (typeof act1SplitChain === "function") clauses = act1SplitChain(text); } catch { clauses = null; }
+  if (!clauses) clauses = text.split(/\s*(?:,|;)\s*|\s+(?:and then|then|entao|então)\s+/i).map(s => s.trim()).filter(Boolean);
+  if (!clauses || clauses.length < 2) return null;
+  const steps = [];
+  const ctx = { hasNav: false };
+  for (const c of clauses) {
+    const r = ux55ParseClause(c, ctx);
+    if (!r) return null;
+    if (r.never) return { never: true, text };
+    for (const s of r.steps) {
+      steps.push(s);
+      if (s.type === "navigate" || s.type === "open_app") ctx.hasNav = true;
+    }
+  }
+  if (steps.length < 2 || steps.length > ux55Cfg.maxSteps) return null;
+  if (!steps.some(s => ["navigate", "go_section", "find_target", "play_media", "read_back"].includes(s.type))) return null;
+  /* host hints flow forward: a go_section after a navigate aims
+     its recipe at that host */
+  let lastHost = "";
+  for (const s of steps) {
+    if (s.type === "navigate") lastHost = s.host;
+    else if (s.type === "go_section" && lastHost) s.hostHint = lastHost;
+  }
+  return { text, steps };
+}
+
+/* ---------------- the lane picker (precision order) ----------------
+   recipe/API → DOM/AX refs → grounding → vision → coordinates.
+   Coordinates are in NO step's order: while any higher lane
+   exists, the runner stops honestly instead of guessing pixels.
+   The DOM lane (B2 Chrome / B3 Safari) is Mac-side sitting work:
+   available only when a handle stands at window.__ezDomLane —
+   until then it prints "not installed yet", ux46-style. */
+const UX55_LANE_ORDER = {
+  open_app: ["recipe"],
+  navigate: ["recipe"],
+  go_section: ["recipe", "dom", "grounding", "vision"],
+  find_target: ["dom", "grounding", "vision"],
+  play_media: ["recipe", "grounding", "vision"],
+  read_back: ["recipe", "dom", "grounding"],
+  gated: ["confirm"],
+};
+function ux55DomAvailable() {
+  try { const d = window.__ezDomLane; return !!(d && typeof d.read === "function" && typeof d.clickRef === "function"); } catch { return false; }
+}
+function ux55LaneAvailable(lane, step) {
+  if (lane === "recipe") {
+    if (step.type === "go_section") return !!ux55RecipeUrl(step, step.hostHint || "");
+    return true;
+  }
+  if (lane === "dom") return ux55DomAvailable();
+  if (lane === "grounding") return true;
+  if (lane === "vision") return true;
+  if (lane === "confirm") return true;
+  return false;
+}
+function ux55PickLane(step) {
+  const order = (UX55_LANE_ORDER[step.type] || ["recipe"]).slice();
+  const unavailable = [];
+  for (const lane of order) {
+    if (ux55LaneAvailable(lane, step)) return { lane, order, unavailable };
+    unavailable.push(lane);
+  }
+  return { lane: "", order, unavailable };
+}
+function ux55LaneLabel(step) {
+  const lane = step.laneUsed || step.lane || "";
+  if (lane === "recipe") return ux55T("ux55_lane_recipe");
+  if (lane === "dom") return ux55T("ux55_lane_dom");
+  if (lane === "grounding") return ux55T("ux55_lane_grounding");
+  if (lane === "vision") return ux55T("ux55_lane_vision");
+  if (lane === "confirm") return ux55T("ux55_lane_confirm");
+  return lane;
+}
+function ux55LaneNote(step) {
+  /* the honest small print: when the DOM lane was preferred but
+     is not installed, the card says so */
+  if (step && step.pick && step.pick.unavailable && step.pick.unavailable.includes("dom") && !ux55DomAvailable()) {
+    return ux55T("ux55_lane_dom_pending");
+  }
+  return "";
+}
+
+/* ---------------- speculative preparation (B5) ----------------
+   PURE: resolves the next step's URL and pre-parses its targets
+   from the latest read. Fires ZERO transport calls — preparation
+   is perception, never actuation. */
+function ux55Prepare(chain, idx, readText) {
+  const step = chain.steps[idx];
+  if (!step) return null;
+  if (step.prepared) return step.prepared;
+  const prep = { at: Date.now(), url: "", candidates: [], target: "" };
+  const text = readText != null ? readText : (chain.lastRead || "");
+  if (step.type === "navigate") prep.url = step.url;
+  if (step.type === "go_section") prep.url = ux55RecipeUrl(step, chain.currentHost || step.hostHint || "");
+  if (step.type === "find_target") { prep.candidates = ux55ParseCandidates(text); prep.target = step.target || ""; }
+  if (step.type === "play_media") {
+    const ft = chain.steps[idx - 1];
+    if (ft && ft.type === "find_target") prep.target = ft.target || "";
+  }
+  step.prepared = prep;
+  ux55Log("prepare", (idx + 1) + ":" + step.type);
+  return prep;
+}
+
+/* ---------------- the chain card (B6, C design) ---------------- */
+function ux55Esc(s) {
+  try { if (typeof esc === "function") return esc(s); } catch { /* fall through */ }
+  return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function ux55Glyph(step) {
+  switch (step.status) {
+    case "done": return "✓";
+    case "running": return "●";
+    case "asking": return "✋";
+    case "refused": return "✋";
+    case "stopped": return "⛔";
+    case "failed": return "✕";
+    default: return "○";
+  }
+}
+function ux55StepLabel(chain, step) {
+  switch (step.type) {
+    case "open_app": return ux55T("ux55_step_open", { x: step.app });
+    case "navigate": return ux55T("ux55_step_nav", { x: step.host });
+    case "go_section": return ux55T("ux55_step_section", { x: step.sectionRaw || step.section });
+    case "find_target": return step.featured ? ux55T("ux55_step_find_featured") : ux55T("ux55_step_find_named", { x: step.target });
+    case "play_media": {
+      const ft = chain && chain.steps ? chain.steps[step.idx - 1] : null;
+      const title = step.resolvedTitle || (ft && (ft.resolvedTitle || ft.target)) || "";
+      return title ? ux55T("ux55_step_play", { x: title }) : ux55T("ux55_step_play_featured");
+    }
+    case "read_back": return ux55T("ux55_step_read");
+    case "gated": return step.clause;
+    default: return step.clause || step.type;
+  }
+}
+let ux55HideTimer = 0;
+function ux55PaintChain(chain, opts) {
+  if (!chain) return;
+  let card = document.getElementById("ux55-chain");
+  if (!card) {
+    card = document.createElement("div");
+    card.id = "ux55-chain";
+    document.body.appendChild(card);
+    card.addEventListener("click", (e) => {
+      try { if (e.target && e.target.closest && e.target.closest(".ux55-stop")) ux55RequestStop(false); } catch { /* the button stands */ }
+    });
+  }
+  const lk = document.getElementById("ux51-lock");
+  if (lk) lk.classList.remove("show");
+  const asking = chain.steps.some(s => s.status === "asking");
+  const faceState = chain.status === "running" ? (asking ? "asking" : "run") : chain.status;
+  let h = "<div class=\"ux55-head\"><img class=\"ux55-face fs-" + faceState + "\" src=\"rod-circle-face.png\" alt=\"\">"
+    + "<div class=\"ux55-titles\"><div class=\"ux55-kicker\">⛓ " + ux55Esc(ux55T("ux55_chain")) + "</div>"
+    + "<div class=\"ux55-heard\">" + ux55Esc(ux55T("ux55_heard")) + ": " + ux55Esc(chain.text) + "</div></div>"
+    + (chain.status === "running" ? "<button type=\"button\" class=\"ux55-stop\">" + ux55Esc(ux55T("ux55_stop_btn")) + "</button>" : "")
+    + "</div><ol class=\"ux55-steps\">";
+  chain.steps.forEach(s => {
+    const el = (s.startedAt && s.endedAt) ? " · " + ((s.endedAt - s.startedAt) / 1000).toFixed(1) + "s" : "";
+    const note = ux55LaneNote(s);
+    h += "<li class=\"ux55-step st-" + s.status + "\"><span class=\"ux55-glyph\">" + ux55Glyph(s) + "</span>"
+      + "<span class=\"ux55-label\">" + ux55Esc(ux55StepLabel(chain, s)) + (s.recovered ? " <span class=\"ux55-rec\">↺</span>" : "") + "</span>"
+      + "<span class=\"ux55-lane\">" + ux55Esc(ux55LaneLabel(s)) + el + (note ? "<br>" + ux55Esc(note) : "") + "</span></li>";
+    if (s.type === "find_target" && s.resolvedTitle) {
+      h += "<li class=\"ux55-sub\">" + ux55Esc(ux55T("ux55_found_featured", { x: s.resolvedTitle })) + "</li>";
+    }
+  });
+  h += "</ol>";
+  if (opts && opts.already) h += "<div class=\"ux55-foot\">" + ux55Esc(ux55T("ux51_lock_done_already")) + "</div>";
+  else if (chain.summary) h += "<div class=\"ux55-foot\">" + ux55Esc(chain.summary) + "</div>";
+  card.innerHTML = h;
+  card.classList.add("show");
+  try { clearTimeout(ux55HideTimer); } catch { /* timer stands */ }
+  if (chain.status !== "running") {
+    ux55HideTimer = setTimeout(() => { try { card.classList.remove("show"); } catch { /* card stands */ } }, 12000);
+  }
+}
+function ux55PaintDemo() {
+  const dec = ux55Decompose("open Safari, go to globo.com, go to sports, open the video");
+  if (!dec) return null;
+  const chain = ux55BuildChain(dec);
+  chain.status = "done";
+  chain.steps.forEach(s => { s.status = "done"; s.startedAt = 1000; s.endedAt = 1400; });
+  const ft = chain.steps.find(s => s.type === "find_target");
+  if (ft) ft.resolvedTitle = "Featured video";
+  ux55PaintChain(chain);
+  return chain;
+}
+
+/* ---------------- step execution + verify (B1 + B4 + B8) ---------------- */
+function ux55NavVerified(step, text) {
+  return ux55Norm(text).includes(ux55Norm(step.host));
+}
+function ux55SectionVerified(step, text) {
+  const n = ux55Norm(text);
+  return ux55SectionNames(step).some(name => n.includes(ux55Norm(name)));
+}
+function ux55FindRef(snap, step) {
+  const refs = (snap && (snap.refs || snap.elements)) || [];
+  const names = ux55SectionNames(step);
+  for (const r of refs) {
+    const nm = ux55Norm((r && (r.name || r.text || r.label)) || "");
+    if (nm && names.some(x => nm.includes(ux55Norm(x)))) return r.ref || r.id || r;
+  }
+  return null;
+}
+function ux55WallFail(wall, chain) {
+  return { ok: false, why: "wall-" + wall.kind, line: ux55WallLine(wall, chain) };
+}
+async function ux55ExecStep(chain, step) {
+  const send = ux55SendStepT;
+  try {
+    switch (step.type) {
+      case "open_app": {
+        const r = await send("open_app", { app: step.app });
+        if (r.status !== "done") return ux55MacFail(r);
+        let ev = String(r.result || "");
+        if (!ux55Norm(ev).includes(ux55Norm(step.app))) {
+          const rc = await ux55ReadClean(chain, step);
+          if (rc.fail) return rc.fail;
+          if (rc.wall) return ux55WallFail(rc.wall, chain);
+          ev += "\n" + rc.text;
+        }
+        step.evidence = ux55Norm(ev).includes(ux55Norm(step.app)) ? "seen" : "done";
+        return { ok: true };
+      }
+      case "navigate": {
+        const prevUrl = chain.currentUrl || "";
+        let r = await send("open_url", { url: step.url });
+        if (r.status !== "done") return ux55MacFail(r);
+        let rc = await ux55ReadClean(chain, step);
+        if (rc.fail) return rc.fail;
+        if (rc.wall) return ux55WallFail(rc.wall, chain);
+        if (rc.stuck) return { ok: false, why: "wall-stuck", line: ux55T("ux55_wall_stuck") };
+        if (!ux55NavVerified(step, rc.text)) {
+          /* wrong page: re-issue the navigation once, corrected */
+          r = await send("open_url", { url: step.url });
+          if (r.status !== "done") return ux55MacFail(r);
+          rc = await ux55ReadClean(chain, step);
+          if (rc.fail) return rc.fail;
+          if (rc.wall) return ux55WallFail(rc.wall, chain);
+          if (!ux55NavVerified(step, rc.text)) return { ok: false, why: "wrong-page", line: ux55T("ux55_wrong_page", { x: step.host }) };
+        }
+        chain.currentUrl = step.url;
+        step.undo = prevUrl ? { action: "open_url", params: { url: prevUrl } } : null;
+        return { ok: true };
+      }
+      case "go_section": {
+        const prevUrl = chain.currentUrl || "";
+        const url = (step.prepared && step.prepared.url) || ux55RecipeUrl(step, chain.currentHost || step.hostHint || "");
+        if (url) {
+          step.laneUsed = "recipe";
+          const r = await send("open_url", { url });
+          if (r.status !== "done") return ux55MacFail(r);
+          const rc = await ux55ReadClean(chain, step);
+          if (rc.fail) return rc.fail;
+          if (rc.wall) return ux55WallFail(rc.wall, chain);
+          if (rc.stuck) return { ok: false, why: "wall-stuck", line: ux55T("ux55_wall_stuck") };
+          if (!ux55SectionVerified(step, rc.text)) return { ok: false, why: "section", line: ux55T("ux55_section_fail", { x: step.sectionRaw || step.section }) };
+          chain.currentHost = ux55HostFromUrl(url);
+          chain.currentUrl = url;
+          step.undo = prevUrl ? { action: "open_url", params: { url: prevUrl } } : null;
+          return { ok: true };
+        }
+        if (ux55DomAvailable()) {
+          step.laneUsed = "dom";
+          const d = window.__ezDomLane;
+          const snap = await d.read();
+          const txt = String((snap && snap.text) || "");
+          chain.lastRead = txt;
+          const wall = ux55WallScan(txt);
+          if (wall) return ux55WallFail(wall, chain);
+          const ref = ux55FindRef(snap, step);
+          if (!ref) return { ok: false, why: "notfound", line: ux55T("ux55_not_found", { x: step.sectionRaw || step.section }) };
+          const cr = await d.clickRef(ref);
+          if (!cr || cr.status !== "done") return ux55MacFail(cr || {});
+          const snap2 = await d.read();
+          const txt2 = String((snap2 && snap2.text) || "");
+          chain.lastRead = txt2;
+          if (!ux55SectionVerified(step, txt2)) return { ok: false, why: "section", line: ux55T("ux55_section_fail", { x: step.sectionRaw || step.section }) };
+          step.undo = prevUrl ? { action: "open_url", params: { url: prevUrl } } : null;
+          return { ok: true };
+        }
+        /* grounding: read the page, find the section by name,
+           click it by name — the standing eyes + hands */
+        step.laneUsed = step.lane === "vision" ? "vision" : "grounding";
+        const rc = await ux55ReadClean(chain, step);
+        if (rc.fail) return rc.fail;
+        if (rc.wall) return ux55WallFail(rc.wall, chain);
+        if (rc.stuck) return { ok: false, why: "wall-stuck", line: ux55T("ux55_wall_stuck") };
+        const name = ux55SectionNames(step).find(n => ux55Norm(rc.text).includes(ux55Norm(n)));
+        if (!name) return { ok: false, why: "notfound", line: ux55T("ux55_not_found", { x: step.sectionRaw || step.section }) };
+        const cr = await send("click_element", { element: name });
+        if (cr.status !== "done") return ux55MacFail(cr);
+        const rc2 = await ux55ReadClean(chain, step);
+        if (rc2.fail) return rc2.fail;
+        if (rc2.wall) return ux55WallFail(rc2.wall, chain);
+        if (!ux55SectionVerified(step, rc2.text)) return { ok: false, why: "section", line: ux55T("ux55_section_fail", { x: step.sectionRaw || step.section }) };
+        step.undo = prevUrl ? { action: "open_url", params: { url: prevUrl } } : null;
+        return { ok: true };
+      }
+      case "find_target": {
+        if (step.preResolved) { step.resolvedTitle = step.preResolved; step.resolvedIdx = step.preIdx || 0; return { ok: true }; }
+        step.laneUsed = step.lane || "grounding";
+        let rc = await ux55ReadClean(chain, step);
+        if (rc.fail) return rc.fail;
+        if (rc.wall) return ux55WallFail(rc.wall, chain);
+        if (rc.stuck) return { ok: false, why: "wall-stuck", line: ux55T("ux55_wall_stuck") };
+        let cands = ux55ParseCandidates(rc.text);
+        if (!cands.length && step.prepared && step.prepared.candidates.length) cands = step.prepared.candidates;
+        if (!cands.length) {
+          await ux55Wait(500);
+          const rc2 = await ux55ReadClean(chain, step);
+          if (rc2.text) { rc = rc2; cands = ux55ParseCandidates(rc2.text); }
+        }
+        chain.candidates = cands;
+        if (!cands.length) return { ok: false, why: "notarget", line: ux55T("ux55_no_video") };
+        let pick = 0;
+        if (step.target) {
+          const ti = cands.findIndex(c => ux55Norm(c).includes(ux55Norm(step.target)) || ux55Norm(step.target).includes(ux55Norm(c)));
+          if (ti < 0) return { ok: false, why: "notfound", line: ux55T("ux55_not_found", { x: step.target }) };
+          pick = ti;
+        }
+        step.resolvedTitle = cands[pick];
+        step.resolvedIdx = pick;
+        return { ok: true };
+      }
+      case "play_media": {
+        const ft = chain.steps[step.idx - 1];
+        const title = (ft && ft.resolvedTitle) || step.target || "";
+        if (!title) return { ok: false, why: "notarget", line: ux55T("ux55_no_video") };
+        step.resolvedTitle = title;
+        step.laneUsed = "recipe";
+        const cr = await send("click_element", { element: title });
+        if (cr.status !== "done") return ux55MacFail(cr);
+        let probe = await ux55MediaProbe(chain, step);
+        if (probe.fail) return probe.fail;
+        if (probe.wall) return ux55WallFail(probe.wall, chain);
+        if (probe.stopped) return { ok: false, why: "stopped", line: ux55T("ux55_stopped_byou") };
+        if (!probe.playing && !probe.noEvidence) {
+          /* one direct click on the player — the gesture the
+             autoplay rules want — then prove it again */
+          step.retried = true;
+          ux55PaintChain(chain);
+          await send("click_element", { element: title });
+          probe = await ux55MediaProbe(chain, step);
+          if (probe.fail) return probe.fail;
+          if (probe.wall) return ux55WallFail(probe.wall, chain);
+        }
+        if (probe.playing) {
+          step.evidence = "playing";
+          if (probe.muted) step.note = "muted";
+          step.undo = { action: "click_element", params: { element: title } };
+          return { ok: true };
+        }
+        if (probe.noEvidence) return { ok: false, why: "unproven", line: ux55T("ux55_unproven", { x: title }) };
+        return { ok: false, why: "notplaying", line: ux55T("ux55_not_playing", { x: title }) };
+      }
+      case "read_back": {
+        const rc = await ux55ReadClean(chain, step);
+        if (rc.fail) return rc.fail;
+        if (rc.wall) return ux55WallFail(rc.wall, chain);
+        step.readText = String(rc.text || "").replace(/\s+/g, " ").trim().slice(0, 220);
+        return { ok: true };
+      }
+    }
+  } catch (e) {
+    ux55Log("step-error", String((e && e.message) || e).slice(0, 60));
+    return { ok: false, why: "error", line: ux55T("ux55_mac_silent") };
+  }
+  return { ok: false, why: "unknown-step", line: ux55T("ux55_mac_silent") };
+}
+
+/* ---------------- the Voice-Yes step ----------------
+   The chain STOPS here and asks through the standing ux39Ask
+   flow, armed with the clause's own standing plan. On YES,
+   ux39ResolveConfirm fires that plan through the standing door
+   itself (act1FireMac) before this runner wakes — the chain
+   then marks the step and continues. On NO/silence, the chain
+   dies at this step with its report. */
+async function ux55RunGated(chain, step) {
+  step.status = "asking";
+  ux55PaintChain(chain);
+  const plan = step.plan;
+  if (!plan || !plan.items || !plan.items.length) {
+    return { ok: false, why: "ask-nofire", line: ux55T("ux55_ask_nofire") };
+  }
+  const waiter = new Promise(res => { chain.askWaiter = res; });
+  let armed = false;
+  try { armed = (typeof ux39ArmConfirm === "function") ? ux39ArmConfirm(plan, step.clause, { ux55Chain: chain.id }) : false; } catch { armed = false; }
+  if (!armed) { chain.askWaiter = null; return { ok: false, why: "ask-busy", line: ux55T("ux55_ask_busy") }; }
+  ux55Log("ask", step.clause.slice(0, 50));
+  const yes = await waiter;
+  chain.askWaiter = null;
+  if (ux55State.stopRequested) return { ok: false, why: "stopped", line: ux55T("ux55_stopped_byou") };
+  if (!yes) return { ok: false, why: "said-no", line: ux55T("ux55_said_no") };
+  step.firedByConfirm = true;
+  step.evidence = "confirmed";
+  return { ok: true };
+}
+function ux55OnAskResolved(yes) {
+  const chain = ux55State.current;
+  if (chain && chain.askWaiter) { const w = chain.askWaiter; chain.askWaiter = null; w(!!yes); }
+}
+
+/* ---------------- the runner ---------------- */
+function ux55BuildChain(dec) {
+  const chain = {
+    id: ++ux55State.seq, text: dec.text, fp: ux55Norm(dec.text),
+    steps: [], recoveries: 0, firstRecoveryStep: 0, candidates: [],
+    currentHost: "", currentUrl: "", lastRead: "",
+    status: "running", startedAt: Date.now(), endedAt: 0, summary: "", askWaiter: null,
+  };
+  chain.steps = dec.steps.map((s, i) => {
+    const st = Object.assign({}, s, { idx: i, status: "pending", startedAt: 0, endedAt: 0 });
+    st.pick = ux55PickLane(st);
+    st.lane = st.pick.lane;
+    st.fp = chain.fp + "#" + i + ":" + st.type + ":" + ux55Norm(st.app || st.host || st.section || st.target || st.clause || "");
+    return st;
+  });
+  return chain;
+}
+function ux55PlanLine(chain) {
+  const frags = [];
+  chain.steps.forEach((s, i) => {
+    if (s.type === "open_app") frags.push(ux55T("ux55_say_open", { x: s.app }));
+    else if (s.type === "navigate") frags.push(s.host);
+    else if (s.type === "go_section") frags.push(s.sectionRaw || s.section);
+    else if (s.type === "find_target") {
+      const nx = chain.steps[i + 1];
+      if (!(nx && nx.type === "play_media")) frags.push(s.featured ? ux55T("ux55_step_find_featured") : ux55T("ux55_step_find_named", { x: s.target }));
+    } else if (s.type === "play_media") {
+      const pv = chain.steps[i - 1];
+      const tt = pv && pv.type === "find_target" ? pv.target : "";
+      frags.push(tt ? ux55T("ux55_say_play_named", { x: tt }) : ux55T("ux55_say_play_featured"));
+    } else if (s.type === "read_back") frags.push(ux55T("ux55_say_read"));
+    else if (s.type === "gated") frags.push(s.clause);
+  });
+  return frags.join(" — ") + ".";
+}
+function ux55SummaryDone(chain) {
+  const receipts = [];
+  const play = chain.steps.find(s => s.type === "play_media" && s.status === "done");
+  if (play) {
+    const ft = chain.steps[play.idx - 1];
+    receipts.push(ux55T(ft && ft.featured ? "ux55_receipt_playing" : "ux55_receipt_playing_named", { x: play.resolvedTitle || "" }));
+    if (play.note === "muted") receipts.push(ux55T("ux55_receipt_muted"));
+  }
+  if (chain.recoveries > 0 && chain.firstRecoveryStep) receipts.push(ux55T("ux55_receipt_wall", { n: chain.firstRecoveryStep }));
+  if (!receipts.length) return ux55T("ux55_done_plain");
+  return ux55T("ux55_done", { x: receipts.join("; ") });
+}
+function ux55Run(dec) {
+  const chain = ux55BuildChain(dec);
+  ux55State.byId.set(chain.id, chain);
+  ux55State.current = chain;
+  ux55State.last = chain;
+  ux55State.busy = true;
+  ux55State.stopRequested = false;
+  ux55State.prints.set(chain.fp, { at: Date.now(), chainId: chain.id });
+  chain.donePromise = ux55RunChain(chain);
+  return chain;
+}
+async function ux55RunChain(chain) {
+  ux55PaintChain(chain);
+  ux55Speak(ux55PlanLine(chain));
+  try { ux55Prepare(chain, 0, ""); } catch { /* prep stands */ }
+  for (let i = 0; i < chain.steps.length; i++) {
+    const step = chain.steps[i];
+    if (ux55State.stopRequested) return ux55StopChain(chain, i, "stopped", ux55T("ux55_stopped_byou"));
+    step.status = "running";
+    step.startedAt = Date.now();
+    ux55PaintChain(chain);
+    /* B5: prepare the NEXT step while this one executes */
+    if (chain.steps[i + 1]) { try { ux55Prepare(chain, i + 1, chain.lastRead); } catch { /* prep stands */ } }
+    let r = null;
+    if (step.type === "gated") r = await ux55RunGated(chain, step);
+    else r = await ux55ExecStep(chain, step);
+    if (!r || !r.ok) {
+      if (ux55State.stopRequested) return ux55StopChain(chain, i, "stopped", ux55T("ux55_stopped_byou"));
+      return ux55StopChain(chain, i, (r && r.why) || "failed", (r && r.line) || "");
+    }
+    step.status = "done";
+    step.endedAt = Date.now();
+    if (step.type === "navigate") chain.currentHost = step.host;
+    ux55PaintChain(chain);
+  }
+  return ux55FinishChain(chain);
+}
+function ux55FinishChain(chain) {
+  chain.status = "done";
+  chain.endedAt = Date.now();
+  ux55State.busy = false;
+  ux55State.current = null;
+  ux55State.last = chain;
+  ux55State.prints.set(chain.fp, { at: Date.now(), chainId: chain.id });
+  try {
+    if (typeof ux6RegisterReport === "function") {
+      ux6RegisterReport({ items: chain.steps.filter(s => s.status === "done").map(s => ({ step: { intent: ux55StepLabel(chain, s) } })) });
+    }
+  } catch { /* the report stands */ }
+  if (chain.steps.some(s => s.status === "done" && s.undo)) {
+    try { act1State.undoStack.push({ kind: "ux55chain", chainId: chain.id, label: chain.text, ts: Date.now() }); } catch { /* the stack stands */ }
+  }
+  ux55RecordCandidate(chain);
+  chain.summary = ux55SummaryDone(chain);
+  ux55PaintChain(chain);
+  ux55Speak(chain.summary);
+  ux55Log("done", chain.text.slice(0, 50));
+  return { status: "done", chain };
+}
+function ux55StopChain(chain, idx, why, line) {
+  chain.status = "stopped";
+  chain.endedAt = Date.now();
+  chain.stopIdx = idx;
+  chain.stopWhy = why;
+  const st = chain.steps[idx];
+  if (st && st.status !== "done") st.status = why === "said-no" ? "refused" : "stopped";
+  ux55State.busy = false;
+  ux55State.current = null;
+  ux55State.last = chain;
+  const landed = chain.steps.slice(0, idx).filter(s => s.status === "done").map(s => ux55StepLabel(chain, s));
+  let summary = ux55T("ux55_stopped", { n: idx + 1, x: line || "" });
+  if (landed.length) summary += " " + ux55T("ux55_landed", { x: landed.join(", ") });
+  chain.summary = summary;
+  ux55PaintChain(chain);
+  if (!ux55State.silentStop) ux55Speak(summary);
+  ux55State.silentStop = false;
+  ux55State.stopRequested = false;
+  ux55Log("stopped", why + " @" + (idx + 1));
+  return { status: "stopped", why, chain };
+}
+function ux55RequestStop(silent) {
+  if (!ux55State.busy) return;
+  ux55State.stopRequested = true;
+  if (silent) ux55State.silentStop = true;
+  const chain = ux55State.current;
+  if (chain && chain.askWaiter) { const w = chain.askWaiter; chain.askWaiter = null; w(false); }
+  ux55Log("stop", silent ? "voice" : "button");
+}
+
+/* ---------------- reverse-UNDO ---------------- */
+async function ux55UndoChain(chainId) {
+  const chain = ux55State.byId.get(chainId) || ux55State.last;
+  if (!chain) return { undone: [], kept: [], line: "" };
+  const undone = [];
+  const kept = [];
+  let playedMedia = false;
+  let openedApp = false;
+  for (let i = chain.steps.length - 1; i >= 0; i--) {
+    const s = chain.steps[i];
+    if (s.status !== "done") continue;
+    if (s.type === "play_media") playedMedia = true;
+    if (s.type === "open_app") openedApp = true;
+    if (s.undo) {
+      const r = await ux55SendStepT(s.undo.action, s.undo.params);
+      if (r.status === "done") undone.push(ux55StepLabel(chain, s));
+    }
+  }
+  if (openedApp) kept.push(ux55T("ux55_unwind_apps"));
+  if (playedMedia) kept.push(ux55T("ux55_unwind_history"));
+  let line = undone.length ? ux55T("ux55_undone", { x: undone.join(", ") }) : ux55T("ux55_undone_none");
+  if (kept.length) line += " " + ux55T("ux55_cant_unwind", { x: kept.join("; ") });
+  ux55Speak(line);
+  chain.undone = true;
+  ux55Log("undo", String(chain.id));
+  return { undone, kept, line };
+}
+
+/* ---------------- teach-back candidates (B7 hook) ----------------
+   ux55's OWN store: a clean chain lands here as a candidate,
+   shaped like the recipe it could become. Never auto-promoted;
+   ux38's notebook keeps its own laws (3-step cap, validated
+   DOs) untouched. */
+const UX55_CAND_LS = "ad_ux55_candidates";
+function ux55Candidates() {
+  try { return JSON.parse(localStorage.getItem(UX55_CAND_LS) || "[]"); } catch { return []; }
+}
+function ux55RecordCandidate(chain) {
+  try {
+    const list = ux55Candidates();
+    list.push({
+      trigger: chain.text, at: Date.now(), status: "candidate",
+      steps: chain.steps.map(s => ({ type: s.type, label: ux55StepLabel(chain, s), target: s.app || s.host || s.section || s.target || "" })),
+    });
+    while (list.length > 20) list.shift();
+    localStorage.setItem(UX55_CAND_LS, JSON.stringify(list));
+    ux55Log("candidate", chain.text.slice(0, 50));
+  } catch { /* the store stands */ }
+}
+
+/* ---------------- ordinals: "the second one" ---------------- */
+const UX55_ORDINALS = { first: 1, primero: 1, primeira: 1, primeiro: 1, second: 2, segundo: 2, segunda: 2, third: 3, tercero: 3, terceiro: 3, terceira: 3, fourth: 4, cuarto: 4, quarto: 4, quinta: 5, quinto: 5, fifth: 5 };
+const UX55_ORDNUMS = { one: 1, um: 1, uno: 1, two: 2, dois: 2, dos: 2, three: 3, tres: 3, four: 4, cuatro: 4, quatro: 4, five: 5, cinco: 5 };
+function ux55ParseOrdinal(text) {
+  const n = ux55Norm(text);
+  let m = n.match(/^(?:the\s+|el\s+|la\s+|o\s+|a\s+)?(first|second|third|fourth|fifth|primero|primera|primeiro|primeira|segundo|segunda|tercero|terceira|terceiro|cuarto|quarto|quinto|quinta)(?:\s+(?:one|video))?$/);
+  if (m) return UX55_ORDINALS[m[1]] || 0;
+  m = n.match(/^(?:number|numero)\s+(one|two|three|four|five|um|dois|tres|cuatro|quatro|cinco|uno|dos)$/);
+  if (m) return UX55_ORDNUMS[m[1]] || 0;
+  return 0;
+}
+function ux55PlayOrdinal(chain, n) {
+  const title = chain.candidates[n - 1];
+  if (!title) return null;
+  const keep = chain.candidates.slice();
+  const next = ux55Run({ text: chain.text, steps: [
+    { type: "find_target", clause: chain.text, target: title, featured: false, preResolved: title, preIdx: n - 1 },
+    { type: "play_media", clause: chain.text },
+  ] });
+  if (next) next.candidates = keep;
+  ux55Log("ordinal", n + " -> " + title);
+  return next;
+}
+
+/* ---------------- the claim + the standing wraps ---------------- */
+function ux55TryClaim(rawText, opts, userOnText) {
+  const text = String(rawText || "");
+  if (!text.trim()) return false;
+  try { if (typeof ux39Ask !== "undefined" && ux39Ask && ux39Ask.pending) return false; } catch { /* guard stands */ }
+  try { if (window.__ux38 && window.__ux38.state && window.__ux38.state.pending) return false; } catch { /* guard stands */ }
+  if (/\b(learn this|aprende esto|aprende isso)\b/i.test(text)) return false;
+  const ord = ux55ParseOrdinal(text);
+  if (ord) {
+    const last = ux55State.last;
+    if (last && last.candidates && last.candidates.length >= ord && !ux55State.busy) {
+      if (userOnText) { try { userOnText(text); } catch { /* the bar stands */ } }
+      ux55PlayOrdinal(last, ord);
+      return true;
+    }
+    if (last && last.candidates && last.candidates.length) return false;
+  }
+  let dec = null;
+  try { dec = ux55Decompose(text); } catch { dec = null; }
+  if (!dec || dec.never) return false;
+  /* the YouTube chain is ux43's — it gets first refusal */
+  try { if (window.__ux43 && typeof window.__ux43.parse === "function" && window.__ux43.parse(text)) return false; } catch { /* the guard stands */ }
+  if (userOnText) { try { userOnText(text); } catch { /* the bar stands */ } }
+  if (ux55State.busy) { ux55Speak(ux55T("ux55_busy")); return true; }
+  const fp = ux55Norm(dec.text);
+  const prev = ux55State.prints.get(fp);
+  if (prev && Date.now() - prev.at < ux55Cfg.idemMs) {
+    const prevChain = ux55State.byId.get(prev.chainId);
+    if (prevChain) ux55PaintChain(prevChain, { already: true });
+    ux55Speak(ux55T("ux51_lock_done_already"));
+    ux55Log("already", dec.text.slice(0, 60));
+    return true;
+  }
+  ux55Run(dec);
+  return true;
+}
+function ux55RunText(text) {
+  const dec = ux55Decompose(text);
+  if (!dec || dec.never) return null;
+  return ux55Run(dec);
+}
+/* the claim rides OUTSIDE the standing router: chain-shaped
+   words are the runner's; everything else delegates untouched */
+try {
+  const _ux55Act1OnText = act1OnText;
+  act1OnText = function (text, opts, userOnText) {
+    let claimed = false;
+    try { claimed = ux55TryClaim(text, opts, userOnText); } catch { claimed = false; }
+    if (claimed) return;
+    return _ux55Act1OnText.apply(this, arguments);
+  };
+  try { window.act1OnText = act1OnText; } catch { /* the binding stands */ }
+} catch { /* the standing router stands */ }
+/* STOP stops a running chain too (the flag; the standing stop
+   keeps its own speech, so the chain's summary stays painted) */
+try {
+  const _ux55DoStop = act1DoStop;
+  act1DoStop = function (opts) {
+    try { if (ux55State.busy) ux55RequestStop(true); } catch { /* the stop stands */ }
+    return _ux55DoStop.apply(this, arguments);
+  };
+} catch { /* the standing stop stands */ }
+/* the standing UNDO pops chain records into the reverse unwind */
+try {
+  const _ux55DoUndo = act1DoUndo;
+  act1DoUndo = function (opts) {
+    try {
+      const top = act1State.undoStack[act1State.undoStack.length - 1];
+      if (top && top.kind === "ux55chain") {
+        act1State.undoStack.pop();
+        ux55UndoChain(top.chainId);
+        return true;
+      }
+    } catch { /* delegate below */ }
+    return _ux55DoUndo.apply(this, arguments);
+  };
+} catch { /* the standing undo stands */ }
+/* the ask's resolution wakes a parked chain (either channel:
+   voice or the box — both land in ux39ResolveConfirm) */
+try {
+  const _ux55ResolveConfirm = ux39ResolveConfirm;
+  ux39ResolveConfirm = function (yes, via) {
+    let mine = false;
+    try {
+      const a = (typeof ux39Ask !== "undefined" && ux39Ask) ? ux39Ask.pending : null;
+      mine = !!(a && a.ctx && a.ctx.ux55Chain);
+    } catch { mine = false; }
+    const r = _ux55ResolveConfirm.apply(this, arguments);
+    if (mine) { try { ux55OnAskResolved(!!yes); } catch { /* the chain stands */ } }
+    return r;
+  };
+} catch { /* the standing resolve stands */ }
+
+window.__ux55 = {
+  version: "ux55",
+  decompose: ux55Decompose,
+  run: ux55RunText,
+  undo: (id) => ux55UndoChain(id),
+  candidates: ux55Candidates,
+  state: ux55State,
+  cfg: ux55Cfg,
+  pickLane: ux55PickLane,
+  prepare: ux55Prepare,
+  wallScan: ux55WallScan,
+  parseMedia: ux55ParseMedia,
+  parseCandidates: ux55ParseCandidates,
+  log: ux55State.log,
+  test: {
+    setSendStep: (f) => { ux55State.sendStep = f || null; },
+    expirePrints: () => { ux55State.prints.clear(); },
+    paintDemo: ux55PaintDemo,
+    claim: ux55TryClaim,
+    buildChain: ux55BuildChain,
+  },
+};
+})();
