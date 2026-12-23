@@ -74800,3 +74800,950 @@ try { ux53BuildSettingsCard(); } catch { /* the card stands */ }
 try { ux53PaintAll(); } catch { /* paint stands */ }
 })();
 
+
+
+/* =====================================================================
+   ux54_ — THE CHAT MODULE (Rodrigo's order via Crazy Ideas,
+   2026-12-23 ~04:16 EST, building on ux53). TEST COPY ONLY.
+
+   A new door named CHAT — in the Modules sheet (the module box)
+   and as a sixth door on Home A's job row (the Slim Core screen,
+   the six-door row his approved C design already carries) — opens
+   a REAL CHAT SCREEN of its own: type OR speak, Rod answers
+   SPOKEN (Charlie — the standing voice chain; this module adds no
+   voice of its own), and chat commands EXECUTE inside the app
+   under the standing laws. It mirrors the clone's two-engine test:
+
+   · TWO ENGINES, NAMED BY HIM: "Free" (the current stack —
+     rod5Route and everything under it, $0) and "Muse Meta" (the
+     ux53 lane). A visible switch on the chat's face; the COST
+     METER rides beside it per engine: Free shows $0, Muse Meta
+     shows the ux53 meter's own line (real cents from the API's
+     returned usage — a call whose usage never came back reads
+     NOT MEASURED, never an invented number). Commands are
+     classified FIRST by the shared One-Command Lock
+     (__ux51.lock.classify) and committed through it
+     (__ux51.lock.commit: dedupe, correction-cut, fingerprint +
+     idempotency, Voice-Yes holds ride the standing ux39 ask) —
+     presets fire at $0 on BOTH engines and never reach Meta.
+   · THE CAMERA IS PLUGGED IN: "Rod, what do you see?" / "Rod,
+     read this" (EN/ES/PT) takes the CURRENT camera view from the
+     app's EXISTING eyes — the ux47 Camera Wall tiles (front /
+     back / computer), Double Vision's live eye, the phone cells'
+     own <video>, the Watch overlay's computer eye — grabbed off
+     the live element with a canvas (no new camera stack, no new
+     capture). The frame PAINTS in the thread, so what Rod was
+     shown is never a secret. The reading rides the Muse lane
+     (brain.call with the frame as an image part, metered like
+     any brain call) when Muse Meta is the engine; on Free the
+     frame paints with the honest line that Free can't study a
+     picture yet — a view is NEVER described that wasn't read.
+     Honest branches, all spoken: no eye open → says so and
+     offers the door to open the eyes; eye live but its stream
+     can't be lifted out of its tile (a cross-origin photo-rhythm
+     img taints the canvas) → says exactly that, names the eye,
+     and points at the phone camera eye. ICU PRIVACY LAW
+     UNCHANGED: the frame is lifted only from a view he already
+     opened, it is painted only in this thread on this phone,
+     and in Personal it never leaves the device at all (below).
+   · TWO VOICE MODES, HIS SPEC, ONE MIC BUTTON:
+     TAP = a voice message: tap once, the standing ear takes the
+     message (ear1Start — ux49's budgets, zero-level verdict and
+     lane honesty ride inside it); tap again (or the ear's own
+     endpointing) ends it; the words land as a sent message and
+     Rod answers spoken.
+     PRESS AND HOLD = LIVE: holding past ~0.4 s opens the river
+     for the picked engine (Free → ux51's Gemini river; Muse
+     Meta → ux53's Muse river), and LETTING GO closes it
+     cleanly — the river's own close, plus an after-line in this
+     thread. The rivers keep their own surfaces and honesty
+     labels; this module only opens and closes the door.
+   · THE FACE STAYS THE FRONT DOOR: Rod's floating face
+     (#rod1-big, z 65) and the Modules dock (#ux20-dock, z 80)
+     are NOT duplicated, moved or hidden by this module — the
+     chat overlay sits at z 60, UNDER both, so the face floats
+     OVER the chat exactly as it floats over everything else,
+     and the chat's layout carries bottom room so its composer
+     never hides behind the dock. The chat has NO face of its
+     own in its header — one face, one door.
+   · THE SALAD DOOR: a slim card on the chat for his Salad GPU
+     lane — the muscle door for heavy seeing/rendering. It ships
+     DARK and honest: it reads the only live signals the tree
+     offers (a lane-alive flag at localStorage ad_salad_lane, or
+     a window.__salad handle) and otherwise says "not connected
+     yet" — it NEVER fakes a live status, makes NO Salad API
+     call, and holds NO key. What it carries is a routing flag
+     (ad_ux54_salad): when the lane reports alive, the door
+     lights by itself (repaint on open + a slow watcher) and the
+     flag says heavy work may route there. Status + flag only —
+     the lane itself is built elsewhere, on his word.
+   · THE 18+ WALL — BUILT, NOT JUST NOTED: ux53 gave the Muse
+     lane no route from Personal surfaces; ux54 makes the rule
+     explicit in the ENGINE ROUTER and tests it. While the
+     Personal / adult side is up (ux54WallOpen: the ux53 wall
+     signal, the Personal gate, or the adult screen active):
+     the effective engine is FORCED to Free (the stored pick is
+     untouched — it is simply not honored on that side), the
+     Muse Meta switch shows the wall on its face ("Muse Meta
+     is off in Personal — business account rules"), LIVE mode
+     refuses BOTH rivers (both are commercial APIs), and a
+     camera frame is painted locally with the line that in
+     Personal the picture never leaves this phone — no frame
+     and no text from Personal ever enters a commercial API
+     call from this module. The enforcement point is
+     ux54Engine() + the three gates in ux54Send / ux54CamAnswer
+     / ux54StartLive — every route consults them, none bypasses.
+
+   RULES THAT DO NOT MOVE: NO-PRESS + after-report/UNDO ·
+   Voice-Yes classes stop and ask · presets $0 first on both
+   engines · EN/ES/PT for every new string · the demand law (no
+   mic capture before his tap: the ear and the rivers start only
+   inside his press on this module's mic) · ux49–ux53 behavior
+   untouched — this block only adds.
+   ===================================================================== */
+(() => {
+"use strict";
+
+/* ---------------- strings (EN/ES/PT) ---------------- */
+try {
+  Object.assign(I18N.en, {
+    ux54_title: "CHAT",
+    ux54_sub: "Talk to Rod — type or speak",
+    ux54_ph: "Type or talk…",
+    ux54_send: "Send",
+    ux54_ready: "Ready",
+    ux54_listening_s: "LISTENING",
+    ux54_speaking_s: "SPEAKING",
+    ux54_thinking_s: "THINKING",
+    ux54_live_s: "LIVE",
+    ux54_engine_free: "Free",
+    ux54_engine_muse: "Muse Meta",
+    ux54_free_line: "Free · $0 — presets and the standing stack",
+    ux54_thinking: "Rod is thinking…",
+    ux54_noanswer: "Rod answered out loud — nothing landed in writing this time.",
+    ux54_preset_mark: "⚡ preset — $0",
+    ux54_notmeasured: "not measured",
+    ux54_held: "Rod is asking first — answer yes or no.",
+    ux54_muse_down: "The Muse lane didn't answer — it said so in its own log. Free still works.",
+    ux54_need_key: "Muse Meta needs your Meta key first — it's in Settings, saved once. Free works right now.",
+    ux54_wall_line: "Muse Meta is off in Personal — business account rules. Free (local lanes) only on this side.",
+    ux54_mic_hint: "Tap = voice message · hold = live talk",
+    ux54_take_on: "Listening — tap the mic again to send it.",
+    ux54_live_ended: "Live talk ended.",
+    ux54_eye_front: "front camera",
+    ux54_eye_back: "back camera",
+    ux54_eye_computer: "computer",
+    ux54_cam_none: "No eye is open right now, so I can't see anything. Open the eyes and ask me again.",
+    ux54_cam_open_btn: "Open the eyes",
+    ux54_cam_stuck: "The {eye} eye is on, but I can't lift its picture into the chat — that tile's stream can't be copied out. The phone camera eye can.",
+    ux54_cam_free: "Here is what the {eye} eye sees. On Free I can't study a picture yet — switch to Muse Meta and I'll read it for you.",
+    ux54_cam_wall: "In Personal this picture stays on this phone — no cloud eye ever sees it. Here is the frame, on this screen only.",
+    ux54_cam_seeing: "Looking through the {eye} eye…",
+    ux54_cam_down: "The Muse eye couldn't read that picture — Meta refused it or the answer came back in a shape I don't trust. Nothing was guessed.",
+    ux54_salad_t: "Salad GPU lane",
+    ux54_salad_off: "Salad lane: not connected yet — this door lights by itself when the lane reports alive.",
+    ux54_salad_on: "Salad lane: ALIVE — heavy seeing and rendering can route here.",
+    ux54_salad_flag: "Route heavy seeing/rendering to Salad when it's alive",
+    ux54_mod_sub: "Free vs Muse Meta — with the camera plugged in",
+  });
+  Object.assign(I18N.es, {
+    ux54_title: "CHAT",
+    ux54_sub: "Habla con Rod — escribe o habla",
+    ux54_ph: "Escribe o habla…",
+    ux54_send: "Enviar",
+    ux54_ready: "Listo",
+    ux54_listening_s: "ESCUCHANDO",
+    ux54_speaking_s: "HABLANDO",
+    ux54_thinking_s: "PENSANDO",
+    ux54_live_s: "EN VIVO",
+    ux54_engine_free: "Free",
+    ux54_engine_muse: "Muse Meta",
+    ux54_free_line: "Free · $0 — los presets y el sistema de siempre",
+    ux54_thinking: "Rod está pensando…",
+    ux54_noanswer: "Rod respondió en voz alta — esta vez no quedó nada por escrito.",
+    ux54_preset_mark: "⚡ preset — $0",
+    ux54_notmeasured: "no medido",
+    ux54_held: "Rod está preguntando primero — responde sí o no.",
+    ux54_muse_down: "La vía Muse no respondió — quedó dicho en su propio registro. Free sigue funcionando.",
+    ux54_need_key: "Muse Meta necesita primero tu clave de Meta — está en Ajustes, se guarda una vez. Free funciona ahora mismo.",
+    ux54_wall_line: "Muse Meta está apagado en Personal — reglas de la cuenta del negocio. Aquí solo Free (vías locales).",
+    ux54_mic_hint: "Toca = mensaje de voz · mantén = charla en vivo",
+    ux54_take_on: "Escuchando — toca el micrófono otra vez para enviarlo.",
+    ux54_live_ended: "Charla en vivo terminada.",
+    ux54_eye_front: "cámara frontal",
+    ux54_eye_back: "cámara trasera",
+    ux54_eye_computer: "computadora",
+    ux54_cam_none: "Ningún ojo está abierto ahora, así que no puedo ver nada. Abre los ojos y pregúntame otra vez.",
+    ux54_cam_open_btn: "Abrir los ojos",
+    ux54_cam_stuck: "El ojo de la {eye} está encendido, pero no puedo traer su imagen al chat — el flujo de ese mosaico no se puede copiar. El ojo de la cámara del teléfono sí.",
+    ux54_cam_free: "Esto es lo que ve el ojo de la {eye}. En Free aún no puedo estudiar una imagen — cambia a Muse Meta y te la leo.",
+    ux54_cam_wall: "En Personal esta imagen se queda en este teléfono — ningún ojo de la nube la ve jamás. Aquí está el cuadro, solo en esta pantalla.",
+    ux54_cam_seeing: "Mirando por el ojo de la {eye}…",
+    ux54_cam_down: "El ojo Muse no pudo leer esa imagen — Meta la rechazó o la respuesta volvió en una forma que no confío. No se adivinó nada.",
+    ux54_salad_t: "Vía GPU de Salad",
+    ux54_salad_off: "Vía Salad: aún no conectada — esta puerta se enciende sola cuando la vía se reporta viva.",
+    ux54_salad_on: "Vía Salad: VIVA — la visión y el render pesados pueden ir por aquí.",
+    ux54_salad_flag: "Enviar la visión/render pesados a Salad cuando esté viva",
+    ux54_mod_sub: "Free vs Muse Meta — con la cámara conectada",
+  });
+  Object.assign(I18N.pt, {
+    ux54_title: "CHAT",
+    ux54_sub: "Fale com o Rod — digite ou fale",
+    ux54_ph: "Digite ou fale…",
+    ux54_send: "Enviar",
+    ux54_ready: "Pronto",
+    ux54_listening_s: "OUVINDO",
+    ux54_speaking_s: "FALANDO",
+    ux54_thinking_s: "PENSANDO",
+    ux54_live_s: "AO VIVO",
+    ux54_engine_free: "Free",
+    ux54_engine_muse: "Muse Meta",
+    ux54_free_line: "Free · $0 — os presets e o sistema de sempre",
+    ux54_thinking: "Rod está pensando…",
+    ux54_noanswer: "O Rod respondeu em voz alta — desta vez nada ficou por escrito.",
+    ux54_preset_mark: "⚡ preset — $0",
+    ux54_notmeasured: "não medido",
+    ux54_held: "O Rod está perguntando primeiro — responda sim ou não.",
+    ux54_muse_down: "A via Muse não respondeu — ficou dito no registro dela. O Free continua funcionando.",
+    ux54_need_key: "O Muse Meta precisa primeiro da sua chave da Meta — fica em Ajustes, salva uma vez. O Free funciona agora mesmo.",
+    ux54_wall_line: "O Muse Meta fica desligado no Pessoal — regras da conta do negócio. Aqui só o Free (vias locais).",
+    ux54_mic_hint: "Toque = mensagem de voz · segure = conversa ao vivo",
+    ux54_take_on: "Ouvindo — toque no microfone de novo para enviar.",
+    ux54_live_ended: "Conversa ao vivo encerrada.",
+    ux54_eye_front: "câmera frontal",
+    ux54_eye_back: "câmera traseira",
+    ux54_eye_computer: "computador",
+    ux54_cam_none: "Nenhum olho está aberto agora, então não consigo ver nada. Abra os olhos e pergunte de novo.",
+    ux54_cam_open_btn: "Abrir os olhos",
+    ux54_cam_stuck: "O olho da {eye} está ligado, mas não consigo trazer a imagem dele para o chat — o fluxo daquele mosaico não pode ser copiado. O olho da câmera do telefone pode.",
+    ux54_cam_free: "Isto é o que o olho da {eye} vê. No Free eu ainda não consigo estudar uma imagem — troque para o Muse Meta que eu leio para você.",
+    ux54_cam_wall: "No Pessoal esta imagem fica neste telefone — nenhum olho da nuvem a vê, nunca. Aqui está o quadro, só nesta tela.",
+    ux54_cam_seeing: "Olhando pelo olho da {eye}…",
+    ux54_cam_down: "O olho Muse não conseguiu ler essa imagem — a Meta recusou ou a resposta voltou num formato em que não confio. Nada foi adivinhado.",
+    ux54_salad_t: "Via GPU da Salad",
+    ux54_salad_off: "Via Salad: ainda não conectada — esta porta acende sozinha quando a via se reportar viva.",
+    ux54_salad_on: "Via Salad: VIVA — a visão e a renderização pesadas podem passar por aqui.",
+    ux54_salad_flag: "Enviar visão/renderização pesada para a Salad quando estiver viva",
+    ux54_mod_sub: "Free vs Muse Meta — com a câmera conectada",
+  });
+} catch { /* strings stand */ }
+function ux54T(k) { try { return t(k); } catch { return k; } }
+function ux54Fill(k, eye) { return ux54T(k).replace("{eye}", ux54T("ux54_eye_" + eye)); }
+
+/* ---------------- state ---------------- */
+const UX54_ENGINE_LS = "ad_ux54_engine";
+const UX54_SALAD_LS = "ad_ux54_salad";
+const ux54 = {
+  open: false, built: false,
+  pending: null,          /* the Free-capture pending bubble (ux29 pattern) */
+  speaking: 0,            /* live ezSpeak lines (the tap below counts) */
+  take: false,            /* a voice-message take is running */
+  press: null,            /* { at, live } while the mic is pressed */
+  live: null,             /* { engine, at } while a river is held open */
+  log: [],
+};
+function ux54Log(kind, note) {
+  try {
+    ux54.log.push({ at: new Date().toISOString(), kind: String(kind || ""), note: String(note || "").slice(0, 80) });
+    if (ux54.log.length > 60) ux54.log.splice(0, ux54.log.length - 60);
+  } catch { /* the log is a courtesy */ }
+}
+
+/* ---------------- THE WALL + THE ENGINE ROUTER ----------------
+   The enforcement point of the 18+ architecture: every route in
+   this module asks ux54Engine() (never the raw stored pick), and
+   the send / camera / live gates re-check ux54WallOpen() at the
+   door. While Personal is up the Muse lane is unreachable from
+   here — no text, no frame, no river. */
+function ux54WallOpen() {
+  try { if (window.__ux53 && window.__ux53.wall && window.__ux53.wall.open()) return true; } catch { /* next witness */ }
+  try { if (typeof tf1PersonalOpen === "function" && tf1PersonalOpen()) return true; } catch { /* next witness */ }
+  try {
+    const ad = document.getElementById("screen-adult");
+    if (ad && ad.classList.contains("active")) return true;
+  } catch { /* the wall check stands down, never blocks the public side */ }
+  return false;
+}
+function ux54Pick() {
+  try { return localStorage.getItem(UX54_ENGINE_LS) === "muse" ? "muse" : "free"; } catch { return "free"; }
+}
+function ux54Engine() {
+  if (ux54WallOpen()) return "free";           /* THE WALL: the pick is not honored on the Personal side */
+  return ux54Pick();
+}
+function ux54SetEngine(e) {
+  if (e === "muse" && ux54WallOpen()) { ux54Log("wall", "muse pick refused in Personal"); ux54PaintEngine(); return; }
+  try {
+    if (e === "muse") localStorage.setItem(UX54_ENGINE_LS, "muse");
+    else localStorage.removeItem(UX54_ENGINE_LS);
+  } catch { /* storage stands */ }
+  ux54Log("engine", ux54Pick());
+  ux54PaintEngine();
+}
+function ux54MuseKey() {
+  try { return (window.__ux53 && window.__ux53.key && window.__ux53.key.get()) || ""; } catch { return ""; }
+}
+
+/* ---------------- the Salad door (status + routing flag only) ---------------- */
+function ux54SaladAlive() {
+  try { if (localStorage.getItem("ad_salad_lane") === "alive") return true; } catch { /* next witness */ }
+  try { if (window.__salad && window.__salad.alive) return true; } catch { /* no handle */ }
+  return false;
+}
+function ux54SaladFlag() {
+  try { return localStorage.getItem(UX54_SALAD_LS) === "1"; } catch { return false; }
+}
+function ux54PaintSalad() {
+  const card = document.getElementById("ux54-salad");
+  if (!card) return;
+  const alive = ux54SaladAlive();
+  card.classList.toggle("on", alive);
+  const line = document.getElementById("ux54-salad-line");
+  if (line) line.textContent = ux54T(alive ? "ux54_salad_on" : "ux54_salad_off");
+  const flag = document.getElementById("ux54-salad-flag");
+  if (flag) flag.checked = ux54SaladFlag();
+}
+
+/* ---------------- DOM ---------------- */
+function ux54Els() {
+  return {
+    root: document.getElementById("ux54-chat"),
+    msgs: document.getElementById("ux54-msgs"),
+    status: document.getElementById("ux54-status"),
+    input: document.getElementById("ux54-input"),
+    mic: document.getElementById("ux54-mic"),
+    think: document.getElementById("ux54-think"),
+    engFree: document.getElementById("ux54-eng-free"),
+    engMuse: document.getElementById("ux54-eng-muse"),
+    meter: document.getElementById("ux54-meter"),
+    wall: document.getElementById("ux54-wall"),
+  };
+}
+function ux54Build() {
+  if (ux54.built || document.getElementById("ux54-chat")) { ux54.built = true; return; }
+  const root = document.createElement("div");
+  root.id = "ux54-chat";
+  root.className = "hidden";
+  root.innerHTML = `
+  <header class="ux54-head">
+    <button type="button" class="ux54-hbtn" id="ux54-back" aria-label="Back">${ic("back")}</button>
+    <div class="ux54-id"><strong>Rod · <span data-ux54-i="ux54_title"></span></strong><span class="ux54-status" id="ux54-status"><i></i><span data-ux54-i="ux54_ready"></span></span></div>
+    <span class="ux54-head-sub" data-ux54-i="ux54_sub"></span>
+  </header>
+  <div class="ux54-engbar">
+    <div class="ux54-engrow" role="group" aria-label="Engine">
+      <button type="button" class="ux54-eng" id="ux54-eng-free"></button>
+      <button type="button" class="ux54-eng" id="ux54-eng-muse"></button>
+    </div>
+    <div class="ux54-meter" id="ux54-meter"></div>
+    <div class="ux54-wall hidden" id="ux54-wall"></div>
+  </div>
+  <div class="ux54-salad" id="ux54-salad">
+    <div class="ux54-salad-top"><span class="ux54-salad-dot"></span><strong data-ux54-i="ux54_salad_t"></strong></div>
+    <p class="ux54-salad-line" id="ux54-salad-line"></p>
+    <label class="ux54-salad-flagrow"><input type="checkbox" id="ux54-salad-flag"> <span data-ux54-i="ux54_salad_flag"></span></label>
+  </div>
+  <div class="ux54-msgs" id="ux54-msgs"></div>
+  <div class="ux54-think hidden" id="ux54-think"><i></i><i></i><i></i><span data-ux54-i="ux54_thinking"></span></div>
+  <div class="ux54-composer">
+    <div class="ux54-typebox">
+      <input type="text" id="ux54-input" autocomplete="off">
+      <button type="button" class="ux54-send" id="ux54-send" aria-label="Send">${ic("up")}</button>
+    </div>
+    <button type="button" class="ux54-mic" id="ux54-mic" aria-label="Talk">${ic("mic")}</button>
+  </div>
+  <p class="ux54-mic-hint" data-ux54-i="ux54_mic_hint"></p>`;
+  document.body.appendChild(root);
+  ux54.built = true;
+  const E = ux54Els();
+  E.input.placeholder = ux54T("ux54_ph");
+  document.getElementById("ux54-back").addEventListener("click", ux54ChatClose);
+  document.getElementById("ux54-eng-free").addEventListener("click", () => ux54SetEngine("free"));
+  document.getElementById("ux54-eng-muse").addEventListener("click", () => ux54SetEngine("muse"));
+  document.getElementById("ux54-salad-flag").addEventListener("change", (ev) => {
+    try {
+      if (ev.target.checked) localStorage.setItem(UX54_SALAD_LS, "1");
+      else localStorage.removeItem(UX54_SALAD_LS);
+    } catch { /* storage stands */ }
+    ux54Log("salad-flag", ev.target.checked ? "on" : "off");
+  });
+  const send = () => { const v = E.input.value.trim(); if (v) { E.input.value = ""; ux54Send(v); } };
+  document.getElementById("ux54-send").addEventListener("click", send);
+  E.input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); send(); } });
+  /* THE MIC — one button, two modes (his spec):
+     a quick TAP toggles the voice-message take; a PRESS AND HOLD
+     past the threshold opens the LIVE river until release. */
+  E.mic.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    if (ux54.press) return;
+    ux54.press = { at: Date.now(), live: false, timer: 0 };
+    ux54.press.timer = setTimeout(() => {
+      if (ux54.press && !ux54.press.live) { ux54.press.live = true; ux54StartLive(); }
+    }, 420);
+  });
+  const pressEnd = (e) => {
+    if (e) e.preventDefault();
+    const p = ux54.press;
+    if (!p) return;
+    ux54.press = null;
+    try { clearTimeout(p.timer); } catch { /* timer stands */ }
+    if (p.live) { ux54StopLive(); return; }
+    if (Date.now() - p.at < 420) ux54TapToggle();
+  };
+  E.mic.addEventListener("pointerup", pressEnd);
+  E.mic.addEventListener("pointercancel", pressEnd);
+  E.mic.addEventListener("pointerleave", pressEnd);
+  ux54PaintTexts();
+  ux54PaintEngine();
+  ux54PaintSalad();
+}
+function ux54PaintTexts() {
+  document.querySelectorAll("#ux54-chat [data-ux54-i]").forEach(el => { el.textContent = ux54T(el.dataset.ux54I); });
+  const inp = document.getElementById("ux54-input");
+  if (inp) inp.placeholder = ux54T("ux54_ph");
+}
+function ux54SetStatus(kind) {
+  const E = ux54Els();
+  if (!E.status) return;
+  const label = E.status.querySelector("span");
+  const key = kind === "listening" ? "ux54_listening_s" : kind === "speaking" ? "ux54_speaking_s"
+    : kind === "thinking" ? "ux54_thinking_s" : kind === "live" ? "ux54_live_s" : "ux54_ready";
+  if (label) label.textContent = ux54T(key);
+  E.status.classList.toggle("on", kind === "listening" || kind === "speaking" || kind === "live");
+}
+function ux54PaintEngine() {
+  const E = ux54Els();
+  if (!E.engFree) return;
+  const wall = ux54WallOpen();
+  const eng = ux54Engine();
+  E.engFree.textContent = ux54T("ux54_engine_free");
+  E.engMuse.textContent = ux54T("ux54_engine_muse");
+  E.engFree.classList.toggle("on", eng === "free");
+  E.engMuse.classList.toggle("on", eng === "muse");
+  E.engMuse.classList.toggle("walled", wall);
+  E.engMuse.setAttribute("aria-disabled", wall ? "true" : "false");
+  if (E.wall) {
+    E.wall.classList.toggle("hidden", !wall);
+    if (wall) E.wall.textContent = ux54T("ux54_wall_line");
+  }
+  if (E.meter) {
+    if (eng === "muse" && !wall) {
+      let line = "";
+      try { line = (window.__ux53 && window.__ux53.cost && window.__ux53.cost.line()) || ""; } catch { line = ""; }
+      E.meter.textContent = "Muse Meta · " + line;
+    } else {
+      E.meter.textContent = ux54T("ux54_free_line");
+    }
+  }
+}
+
+/* ---------------- open / close ---------------- */
+let ux54WatchTimer = 0;
+function ux54ChatOpen() {
+  ux54Build();
+  try { if (typeof ux29ChatClose === "function") ux29ChatClose(); } catch { /* Chat B stands */ }
+  const E = ux54Els();
+  ux54.open = true;
+  if (E.root) E.root.classList.remove("hidden");
+  document.body.classList.add("ux54-open");
+  ux54PaintTexts();
+  ux54PaintEngine();
+  ux54PaintSalad();
+  ux54SetStatus("ready");
+  /* the wall + the Salad door are re-read while the chat is up:
+     Personal opening (or the lane reporting alive) repaints the
+     face honestly, without a reopen */
+  try { clearInterval(ux54WatchTimer); } catch { /* timer stands */ }
+  ux54WatchTimer = setInterval(() => {
+    if (!ux54.open) { try { clearInterval(ux54WatchTimer); } catch { /* spent */ } return; }
+    ux54PaintEngine();
+    ux54PaintSalad();
+  }, 1500);
+  ux54Log("open", ux54Engine());
+}
+function ux54ChatClose() {
+  const E = ux54Els();
+  ux54.open = false;
+  if (E.root) E.root.classList.add("hidden");
+  document.body.classList.remove("ux54-open");
+  if (ux54.live) ux54StopLive();
+  if (ux54.take) { try { if (typeof ear1Stop === "function") ear1Stop(false); } catch { /* ear stands */ } ux54.take = false; }
+  try { clearInterval(ux54WatchTimer); } catch { /* timer stands */ }
+}
+
+/* ---------------- thread ---------------- */
+function ux54Line(who, text) {
+  const E = ux54Els();
+  if (!E.msgs || !text) return null;
+  const d = document.createElement("div");
+  d.className = "ux54-msg " + (who === "me" ? "me" : "rod");
+  const p = document.createElement("p");
+  p.textContent = text;
+  d.appendChild(p);
+  const tm = document.createElement("time");
+  tm.textContent = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  d.appendChild(tm);
+  E.msgs.appendChild(d);
+  E.msgs.scrollTop = E.msgs.scrollHeight;
+  return d;
+}
+function ux54Mark(text) {
+  const E = ux54Els();
+  if (!E.msgs || !text) return;
+  const el = document.createElement("div");
+  el.className = "ux54-mark";
+  el.textContent = text;
+  E.msgs.appendChild(el);
+  E.msgs.scrollTop = E.msgs.scrollHeight;
+}
+function ux54Speak(text) {
+  try { const p = ezSpeak(text); if (p && p.catch) p.catch(() => { /* speech stands */ }); } catch { /* speech stands */ }
+}
+function ux54Say(text) { ux54Line("rod", text); ux54Speak(text); }
+
+/* ---------------- classification (the shared lock) ---------------- */
+function ux54Classify(text) {
+  try {
+    if (window.__ux51 && window.__ux51.lock && window.__ux51.lock.classify) return window.__ux51.lock.classify(text);
+  } catch { /* classify stands */ }
+  return null;
+}
+function ux54IsCommand(info) {
+  return !!info && (info.cls === 0 || info.cls === 1 || info.cls === 2 || info.cls === 3 || info.clean);
+}
+
+/* ---------------- the camera, plugged in ---------------- */
+const UX54_CAM_ASK = [
+  /what do you see/i, /what can you see/i, /read (this|that|it)\b/i, /look at (this|that)\b/i,
+  /describe (this|what you see)\b/i, /what'?s (in front|on the screen)\b/i,
+  /qué ves/i, /que ves/i, /lee esto/i, /léelo/i, /leelo/i, /mira esto/i, /describe esto/i,
+  /o que (você|voce) (vê|ve)\b/i, /leia isto/i, /lê isto/i, /le isto/i, /olha isto/i, /descreva isto/i,
+];
+function ux54IsCamAsk(text) {
+  const s = String(text || "");
+  return UX54_CAM_ASK.some(re => re.test(s));
+}
+function ux54CurrentEye() {
+  let s = null;
+  try { s = (window.__ux47 && window.__ux47.state) || null; } catch { s = null; }
+  if (s && s.on) {
+    if (s.main && s.on[s.main]) return s.main;
+    for (const e of ["front", "back", "computer"]) if (s.on[e]) return e;
+    if (s.dv && s.dv.on && s.dv.eye) return s.dv.eye;
+  }
+  try {
+    const ov = document.getElementById("wt1-overlay");
+    if (ov && !ov.classList.contains("hidden")) return "computer";
+  } catch { /* no witness */ }
+  return null;
+}
+function ux54GrabEl(el) {
+  try {
+    if (!el) return null;
+    const w = el.videoWidth || el.naturalWidth || 0;
+    const h = el.videoHeight || el.naturalHeight || 0;
+    if (!w || !h) return null;
+    const scale = Math.min(1, 640 / w);
+    const cv = document.createElement("canvas");
+    cv.width = Math.max(2, Math.round(w * scale));
+    cv.height = Math.max(2, Math.round(h * scale));
+    const cx = cv.getContext("2d");
+    cx.drawImage(el, 0, 0, cv.width, cv.height);
+    return cv.toDataURL("image/jpeg", 0.82);   /* throws on a tainted stream — caught by the caller */
+  } catch { return null; }
+}
+/* Sourcing, in order: the ux47 phone cell's own <video> (a local
+   stream — always liftable), then whatever element the wall tile
+   is showing for that eye (river <video> or photo-rhythm <img>),
+   then the Watch overlay's media for the computer eye. A live eye
+   whose picture cannot be lifted returns liftable:false — the
+   chat says so instead of describing a view it never held. */
+function ux54GrabFrame() {
+  const eye = ux54CurrentEye();
+  if (!eye) return { live: false, liftable: false, eye: null, url: null };
+  let s = null;
+  try { s = (window.__ux47 && window.__ux47.state) || null; } catch { s = null; }
+  if (s && s.phone && s.phone[eye] && s.phone[eye].stream && s.phone[eye].video) {
+    const u = ux54GrabEl(s.phone[eye].video);
+    if (u) return { live: true, liftable: true, eye, url: u };
+  }
+  const holder = document.querySelector('[data-ux47-tile="' + eye + '"] [data-ux47-media]');
+  if (holder) {
+    const v = holder.querySelector("video");
+    if (v) { const u = ux54GrabEl(v); if (u) return { live: true, liftable: true, eye, url: u }; }
+    const im = holder.querySelector("img");
+    if (im) { const u = ux54GrabEl(im); if (u) return { live: true, liftable: true, eye, url: u }; }
+    return { live: true, liftable: false, eye, url: null };
+  }
+  if (eye === "computer") {
+    const ov = document.getElementById("wt1-overlay");
+    if (ov) {
+      const v = ov.querySelector("video");
+      if (v) { const u = ux54GrabEl(v); if (u) return { live: true, liftable: true, eye, url: u }; }
+      const im = ov.querySelector("img");
+      if (im) { const u = ux54GrabEl(im); if (u) return { live: true, liftable: true, eye, url: u }; }
+    }
+  }
+  return { live: true, liftable: false, eye, url: null };
+}
+function ux54PaintFrame(url, eye) {
+  const E = ux54Els();
+  if (!E.msgs || !url) return;
+  const d = document.createElement("div");
+  d.className = "ux54-msg rod";
+  const im = document.createElement("img");
+  im.className = "ux54-frame";
+  im.src = url;
+  im.alt = ux54T("ux54_eye_" + eye);
+  d.appendChild(im);
+  E.msgs.appendChild(d);
+  E.msgs.scrollTop = E.msgs.scrollHeight;
+}
+async function ux54CamAnswer(text) {
+  const g = ux54GrabFrame();
+  if (!g.live) {
+    ux54Say(ux54T("ux54_cam_none"));
+    const E = ux54Els();
+    if (E.msgs) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "ux54-cam-open";
+      b.textContent = ux54T("ux54_cam_open_btn");
+      b.addEventListener("click", () => {
+        ux54ChatClose();
+        try { if (typeof ux29SetMode === "function") ux29SetMode("see"); } catch { /* mode stands */ }
+        try { go("home"); } catch { /* nav stands */ }
+      });
+      E.msgs.appendChild(b);
+      E.msgs.scrollTop = E.msgs.scrollHeight;
+    }
+    ux54Log("cam", "no-eye");
+    return { status: "no-eye" };
+  }
+  if (!g.liftable) {
+    ux54Say(ux54Fill("ux54_cam_stuck", g.eye));
+    ux54Log("cam", "not-liftable:" + g.eye);
+    return { status: "not-liftable", eye: g.eye };
+  }
+  ux54PaintFrame(g.url, g.eye);
+  /* THE WALL for frames: in Personal the picture is painted on
+     this phone only — it never enters any API call. */
+  if (ux54WallOpen()) {
+    ux54Say(ux54T("ux54_cam_wall"));
+    ux54Log("cam", "personal-local:" + g.eye);
+    return { status: "personal-local", eye: g.eye };
+  }
+  if (ux54Engine() !== "muse") {
+    ux54Say(ux54Fill("ux54_cam_free", g.eye));
+    ux54Log("cam", "free-frame:" + g.eye);
+    return { status: "free-frame", eye: g.eye };
+  }
+  if (!ux54MuseKey()) {
+    ux54Say(ux54T("ux54_need_key"));
+    ux54Log("cam", "no-key");
+    return { status: "no-key", eye: g.eye };
+  }
+  ux54Line("rod", ux54Fill("ux54_cam_seeing", g.eye));
+  ux54SetStatus("thinking");
+  try {
+    const msgs = [
+      { role: "system", content: "You are Rod, the voice of the EZBot app. Rodrigo is showing you what one of his cameras sees. Answer in his language (English, Spanish or Portuguese), short and spoken — two sentences at most. Describe only what is actually in the picture; if you cannot make something out, say so plainly." },
+      { role: "user", content: [
+        { type: "text", text: String(text || "") },
+        { type: "image_url", image_url: { url: g.url } },
+      ] },
+    ];
+    const r = await window.__ux53.brain.call(window.__ux53.cfg.models.ember, msgs);
+    /* metered like any brain call: the API's returned usage x
+       the prices on the ux53 price book (its public cfg); usage
+       that never came back records NOT MEASURED, never a guess */
+    let cost = null;
+    try {
+      const u = (r && r.usage) || null;
+      const pr = window.__ux53.cfg.price.ember;
+      const pin = u && (u.prompt_tokens != null ? u.prompt_tokens : u.input_tokens);
+      const pout = u && (u.completion_tokens != null ? u.completion_tokens : u.output_tokens);
+      if (u && pin != null && pout != null) cost = (Number(pin) / 1e6) * pr.inPerMtok + (Number(pout) / 1e6) * pr.outPerMtok;
+    } catch { cost = null; }
+    try { window.__ux53.cost.record("brain", cost, "ember-vision"); } catch { /* meter stands */ }
+    const answer = String((r && r.text) || "").trim();
+    if (!answer) throw new Error("empty vision answer");
+    ux54Line("rod", answer);
+    ux54Mark("Muse Meta · Ember · " + (cost == null ? ux54T("ux54_notmeasured") : "$" + cost.toFixed(4)));
+    ux54Speak(answer);
+    ux54PaintEngine();
+    ux54SetStatus("ready");
+    ux54Log("cam", "muse-read:" + g.eye);
+    return { status: "muse-read", eye: g.eye, cost };
+  } catch (e) {
+    ux54Say(ux54T("ux54_cam_down"));
+    ux54SetStatus("ready");
+    ux54Log("cam", "muse-down:" + String((e && (e.code || e.message)) || e).slice(0, 50));
+    return { status: "muse-down", eye: g.eye };
+  }
+}
+
+/* ---------------- the Free capture (ux29's pattern, this thread) ---------------- */
+function ux54FinalizePending(text) {
+  const p = ux54.pending;
+  if (!p || p.done) return;
+  p.done = true;
+  const E = ux54Els();
+  if (E.think) E.think.classList.add("hidden");
+  const finalText = String(text || "").trim();
+  if (finalText) {
+    const pEl = p.el.querySelector("p");
+    if (pEl) pEl.textContent = finalText;
+    p.el.classList.remove("ux54-pending");
+  } else if (p.el.parentElement) {
+    p.el.remove();
+  }
+  ux54.pending = null;
+  ux54SetStatus("ready");
+  if (E.msgs) E.msgs.scrollTop = E.msgs.scrollHeight;
+}
+function ux54CaptureTick() {
+  const p = ux54.pending;
+  if (!p) return;
+  try {
+    const box = document.getElementById("cr2-answer");
+    const idle = typeof cr2State !== "undefined" && cr2State.streamDone && !cr2State.talking;
+    if (box && idle && box.textContent && box.textContent.trim()) { ux54FinalizePending(box.textContent.trim()); return; }
+  } catch { /* cr2 stands */ }
+  if (p.lines.length) {
+    const quiet = Date.now() - p.lastLineAt;
+    const busy = ux54.speaking > (p.baseSpeak || 0);
+    if (quiet > 900 && (!busy || quiet > 2500)) { ux54FinalizePending(p.lines.join(" ")); return; }
+  }
+  if (Date.now() - p.at > 30000) {
+    ux54FinalizePending(p.lines.length ? p.lines.join(" ") : ux54T("ux54_noanswer"));
+    return;
+  }
+  setTimeout(ux54CaptureTick, 250);
+}
+function ux54FreeTalk(text) {
+  const E = ux54Els();
+  const rodEl = ux54Line("rod", "…");
+  if (rodEl) rodEl.classList.add("ux54-pending");
+  if (E.think) E.think.classList.remove("hidden");
+  ux54.pending = { el: rodEl, lines: [], at: Date.now(), lastLineAt: 0, done: false, baseSpeak: ux54.speaking };
+  ux54SetStatus("thinking");
+  try { if (!document.getElementById("cr2-answer") && typeof cr2MountTalk === "function") cr2MountTalk(); } catch { /* the mount stands */ }
+  try { rod5Route(text); } catch { /* the route stands */ }
+  ux54CaptureTick();
+}
+
+/* ---------------- SEND — the one door ---------------- */
+async function ux54Send(raw) {
+  const text = String(raw == null ? "" : raw).trim();
+  if (!text) return { status: "empty" };
+  ux54Line("me", text);
+  if (ux54IsCamAsk(text)) return ux54CamAnswer(text);
+  const info = ux54Classify(text);
+  if (ux54IsCommand(info)) {
+    /* presets + commands: the shared lock commits — $0 on BOTH
+       engines, Voice-Yes holds ride the standing ask, a repeat
+       inside the idempotency window answers "already done" */
+    let r = null;
+    try { r = window.__ux51.lock.commit(text, { ctx: {} }); } catch { r = null; }
+    if (r && r.status === "held") { ux54Say(ux54T("ux54_held")); return { status: "held" }; }
+    ux54Mark(ux54T("ux54_preset_mark"));
+    ux54Log("cmd", (r && r.status) || "fired");
+    return { status: (r && r.status) || "fired" };
+  }
+  /* talk — the engine router decides, and the WALL rides it */
+  if (ux54Engine() === "muse") {
+    if (!ux54MuseKey()) { ux54Say(ux54T("ux54_need_key")); return { status: "no-key" }; }
+    ux54SetStatus("thinking");
+    let r = null;
+    try { r = await window.__ux53.brain.ask(text); } catch { r = null; }
+    if (r && r.text) {
+      ux54Line("rod", r.text);
+      const modelName = r.model === "spark" ? "Spark" : "Ember";
+      ux54Mark("Muse Meta · " + modelName + (r.escalated ? " ↑" : "") + " · "
+        + (r.cost == null ? ux54T("ux54_notmeasured") : "$" + Number(r.cost).toFixed(4)));
+      ux54Speak(r.text);
+      ux54PaintEngine();
+      ux54SetStatus("ready");
+      ux54Log("talk", "muse:" + r.model);
+      return { status: "muse", cost: r.cost };
+    }
+    ux54Say(ux54T("ux54_muse_down"));
+    ux54SetStatus("ready");
+    return { status: "muse-down" };
+  }
+  ux54FreeTalk(text);
+  return { status: "free" };
+}
+
+/* ---------------- voice modes ---------------- */
+/* TAP — the voice message: the standing ear takes it (ux49's
+   budgets and honesty ride inside ear1), the words land as a
+   sent message, Rod answers spoken. */
+function ux54TapToggle() {
+  const E = ux54Els();
+  if (ux54.take) {
+    try { if (typeof ear1Stop === "function") ear1Stop(false); } catch { /* ear stands */ }
+    return;
+  }
+  ux54.take = true;
+  if (E.mic) E.mic.classList.add("on");
+  ux54SetStatus("listening");
+  ux54Line("rod", ux54T("ux54_take_on"));
+  try {
+    ear1Start({
+      input: E.input, hint: E.status,
+      onText: (txt) => {
+        ux54.take = false;
+        if (E.mic) E.mic.classList.remove("on");
+        ux54SetStatus("ready");
+        if (txt && String(txt).trim()) ux54Send(String(txt).trim());
+      },
+    });
+  } catch { ux54.take = false; if (E.mic) E.mic.classList.remove("on"); ux54SetStatus("ready"); }
+}
+/* HOLD — LIVE: the river for the picked engine, open only while
+   held. Both rivers are commercial APIs, so the WALL refuses
+   this door in Personal before either is touched. */
+function ux54StartLive() {
+  if (ux54.live) return;
+  if (ux54WallOpen()) { ux54Say(ux54T("ux54_wall_line")); ux54Log("live", "walled"); return; }
+  const eng = ux54Engine();
+  if (eng === "muse") {
+    if (!ux54MuseKey()) { ux54Say(ux54T("ux54_need_key")); return; }
+    ux54.live = { engine: "muse", at: Date.now() };
+    try { window.__ux53.river.open(); } catch { /* the river says why */ }
+  } else {
+    ux54.live = { engine: "free", at: Date.now() };
+    try { window.__ux51.river.open(); } catch { /* the river says why */ }
+  }
+  const E = ux54Els();
+  if (E.mic) E.mic.classList.add("live");
+  ux54SetStatus("live");
+  ux54Log("live", "open:" + eng);
+}
+function ux54StopLive() {
+  const lv = ux54.live;
+  if (!lv) return;
+  ux54.live = null;
+  try {
+    if (lv.engine === "muse") window.__ux53.river.close();
+    else window.__ux51.river.close();
+  } catch { /* the river stands */ }
+  const E = ux54Els();
+  if (E.mic) E.mic.classList.remove("live");
+  const secs = Math.max(1, Math.round((Date.now() - lv.at) / 1000));
+  ux54Line("rod", ux54T("ux54_live_ended") + " (" + secs + "s)");
+  ux54SetStatus("ready");
+  ux54Log("live", "closed:" + lv.engine);
+}
+
+/* ---------------- the spoken-line tap (ux29's pattern) ----------------
+   Rod's spoken lines feed this thread's pending Free answer —
+   only while THIS chat is open and ITS send is waiting. */
+function ux54SpeakTap(text) {
+  const line = String(text || "").trim();
+  ux54.speaking++;
+  if (line && ux54.open && ux54.pending && !ux54.pending.done) {
+    ux54.pending.lines.push(line);
+    ux54.pending.lastLineAt = Date.now();
+  }
+  if (ux54.open && ux54.pending) ux54SetStatus("speaking");
+  return { end() { ux54.speaking = Math.max(0, ux54.speaking - 1); } };
+}
+try {
+  const _ux54EzSpeak = ezSpeak;
+  ezSpeak = function (text, after) {
+    let rec = null;
+    try { rec = ux54SpeakTap(text); } catch { /* tap stands */ }
+    const done = () => {
+      if (rec) { try { rec.end(); } catch { /* tap stands */ } }
+      if (after) after();
+    };
+    return _ux54EzSpeak(text, done);
+  };
+  window.ezSpeak = ezSpeak;
+} catch { /* the voice chain stands */ }
+
+/* ---------------- the doors in ---------------- */
+/* (1) the Modules sheet — the module box: a CHAT tile rides at
+   the head of the sheet the standing opener built (list or grid). */
+function ux54InjectModuleRow() {
+  const body = document.getElementById("sheet-body");
+  if (!body || body.querySelector("[data-ux54-mod]")) return;
+  const grid = body.querySelector(".mg1-grid");
+  const list = body.querySelector(".t31-modlist");
+  const host = grid || list;
+  if (!host) return;
+  const b = document.createElement("button");
+  b.type = "button";
+  b.setAttribute("data-ux54-mod", "1");
+  if (grid) {
+    b.className = "mg1-tile ux54-mod-tile";
+    b.innerHTML = `<span class="mg1-tile-ic">${ic("chat")}</span><span class="mg1-tile-lb">${esc(ux54T("ux54_title"))}</span>`;
+  } else {
+    b.className = "t31-mod ux54-mod-row";
+    b.innerHTML = `<span class="t31-mod-ic">${ic("chat")}</span><span class="t31-mod-tx"><strong>${esc(ux54T("ux54_title"))}</strong><small>${esc(ux54T("ux54_mod_sub"))}</small></span>${ic("chevR")}`;
+  }
+  b.addEventListener("click", () => {
+    try { closeSheet(); } catch { /* sheet stands */ }
+    ux54ChatOpen();
+  });
+  host.insertBefore(b, host.firstChild);
+}
+try {
+  const _ux54OpenModules = hm1OpenModules;
+  hm1OpenModules = function () {
+    const r = _ux54OpenModules.apply(this, arguments);
+    try { ux54InjectModuleRow(); } catch { /* the sheet stands */ }
+    return r;
+  };
+  window.hm1OpenModules = hm1OpenModules;
+} catch { /* the modules door stands */ }
+/* (2) Home A's job row — the Slim Core screen gains its sixth
+   door (the six-door row of his approved C design). The row is
+   re-checked on a slow tick: a Home re-render can never strand
+   the door. */
+function ux54EnsureJobDoor() {
+  const jobs = document.querySelector(".ux29-jobs");
+  if (!jobs || jobs.querySelector("[data-ux54-job]")) return;
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "ux29-job ux54-job";
+  b.setAttribute("data-ux54-job", "chat");
+  b.innerHTML = `${ic("chat")}<strong>${esc(ux54T("ux54_title"))}</strong><small>${esc(ux54T("ux54_engine_muse"))}</small>`;
+  b.addEventListener("click", () => ux54ChatOpen());
+  jobs.appendChild(b);
+}
+try { ux54EnsureJobDoor(); } catch { /* the door builds on open */ }
+setInterval(() => { try { ux54EnsureJobDoor(); } catch { /* the tick stands */ } }, 4000);
+
+/* ---------------- language repaint ---------------- */
+try {
+  const _ux54ApplyLang = applyLang;
+  applyLang = function () {
+    const r = _ux54ApplyLang.apply(this, arguments);
+    try { if (ux54.built) { ux54PaintTexts(); ux54PaintEngine(); ux54PaintSalad(); } } catch { /* paint stands */ }
+    try { ux54EnsureJobDoor(); } catch { /* door stands */ }
+    return r;
+  };
+} catch { /* language stands */ }
+
+/* ---------------- exports ---------------- */
+window.__ux54 = {
+  version: "ux54",
+  open: ux54ChatOpen,
+  close: ux54ChatClose,
+  send: ux54Send,
+  engine: ux54Engine,
+  pick: ux54Pick,
+  setEngine: ux54SetEngine,
+  wall: { open: ux54WallOpen },
+  salad: { alive: ux54SaladAlive, flag: ux54SaladFlag, paint: ux54PaintSalad },
+  cam: { isAsk: ux54IsCamAsk, eye: ux54CurrentEye, grab: ux54GrabFrame, ask: ux54CamAnswer },
+  state: ux54,
+  log: ux54.log,
+  test: { tapToggle: ux54TapToggle, startLive: ux54StartLive, stopLive: ux54StopLive, build: ux54Build },
+};
+try { ux54EnsureJobDoor(); } catch { /* the door stands */ }
+})();

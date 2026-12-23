@@ -4268,3 +4268,71 @@ input,select,textarea{max-width:100%;font-size:16px}
 .ux53-mark{align-self:center;font-size:11px;font-weight:700;color:#ffe9a8;background:rgba(124,92,255,.22);border:1px solid rgba(255,220,130,.35);border-radius:999px;padding:3px 11px}
 .ux53-cost-line{margin-top:10px;font-size:12.5px;font-weight:700;color:#9fe8b1}
 .ux53-note{font-size:12px;line-height:1.45;color:#b9aed6;margin-top:8px}
+
+
+/* ==================== ux54_ — THE CHAT MODULE ====================
+   The chat overlay sits at z-index 60 — UNDER Rod's floating face
+   (#rod1-big, z 65) and the Modules dock (#ux20-dock, z 80): the
+   face floats OVER this chat like it floats over everything else,
+   and the overlay's bottom padding keeps the composer clear of
+   the dock. Universal Fit: inset 0, min(…) widths, inner scroll
+   only in the message thread; the composer input is 16px. */
+#ux54-chat{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:var(--bg);background-image:var(--bg-grad);
+  padding-bottom:calc(96px + env(safe-area-inset-bottom,0px));box-sizing:border-box}
+#ux54-chat.hidden{display:none}
+.ux54-head{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 8px;border-bottom:1px solid rgba(140,110,255,.18)}
+.ux54-hbtn{appearance:none;border:1px solid rgba(168,140,255,.4);background:rgba(124,92,255,.12);color:#e6dcff;border-radius:50%;width:38px;height:38px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.ux54-hbtn svg{width:19px;height:19px}
+.ux54-id{display:flex;flex-direction:column;gap:1px;min-width:0}
+.ux54-id strong{font-size:16.5px;color:#f3efff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ux54-status{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:650;color:#9d8fd0;letter-spacing:.04em}
+.ux54-status i{width:7px;height:7px;border-radius:50%;background:#5b4a8a;flex:0 0 auto}
+.ux54-status.on{color:#cdbffa}
+.ux54-status.on i{background:#a78bfa;box-shadow:0 0 8px rgba(167,139,250,.8)}
+.ux54-head-sub{margin-left:auto;font-size:11.5px;color:#9d8fd0;text-align:right;max-width:38%}
+.ux54-engbar{padding:8px 14px 6px;border-bottom:1px solid rgba(140,110,255,.18);display:flex;flex-direction:column;gap:5px}
+.ux54-engrow{display:flex;gap:8px}
+.ux54-eng{flex:1 1 0;appearance:none;border:1px solid rgba(168,140,255,.45);background:rgba(124,92,255,.10);color:#d9ceff;border-radius:999px;font-size:13.5px;font-weight:750;padding:8px 10px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ux54-eng.on{background:rgba(124,92,255,.5);color:#fff;border-color:rgba(196,181,253,.8)}
+.ux54-eng.walled{opacity:.45}
+.ux54-meter{font-size:11.5px;color:#9d8fd0;line-height:1.35}
+.ux54-wall{font-size:12px;line-height:1.4;color:#ffd9a0;background:rgba(146,96,10,.16);border:1px solid rgba(255,190,90,.35);border-radius:10px;padding:7px 10px}
+.ux54-wall.hidden{display:none}
+.ux54-salad{margin:8px 14px 0;border:1px solid rgba(140,110,255,.22);border-radius:14px;padding:9px 12px;display:flex;flex-direction:column;gap:4px;background:rgba(20,12,44,.35)}
+.ux54-salad-top{display:flex;align-items:center;gap:8px;font-size:13px;color:#e6dcff}
+.ux54-salad-dot{width:8px;height:8px;border-radius:50%;background:#5b4a8a;flex:0 0 auto}
+.ux54-salad.on .ux54-salad-dot{background:#4ade80;box-shadow:0 0 9px rgba(74,222,128,.85)}
+.ux54-salad-line{margin:0;font-size:12px;line-height:1.4;color:#b7a8e8}
+.ux54-salad-flagrow{display:flex;align-items:flex-start;gap:8px;font-size:12px;line-height:1.35;color:#d9ceff;cursor:pointer}
+.ux54-salad-flagrow input{width:18px;height:18px;flex:0 0 auto;margin:0;accent-color:#7c5cff}
+.ux54-msgs{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:9px;padding:14px 14px 8px;min-height:0}
+.ux54-msg{max-width:82%;align-self:flex-start}
+.ux54-msg p{margin:0;padding:11px 15px;border-radius:19px;font-size:15px;line-height:1.38;background:#f4f0ff;color:#17102b;
+  border-bottom-left-radius:7px;box-shadow:0 4px 14px rgba(4,0,12,.35);white-space:pre-wrap;word-break:break-word}
+.ux54-msg.me{align-self:flex-end}
+.ux54-msg.me p{background:linear-gradient(180deg,#8b5cf6,#6d28d9);color:#fff;border-bottom-left-radius:19px;border-bottom-right-radius:7px}
+.ux54-msg time{display:block;font-size:10.5px;color:#9d8fd0;margin-top:3px;padding:0 6px}
+.ux54-msg.me time{text-align:right}
+.ux54-msg.ux54-pending p{opacity:.55}
+.ux54-frame{display:block;max-width:100%;height:auto;border-radius:14px;border:1px solid rgba(196,181,253,.4)}
+.ux54-mark{align-self:center;font-size:11px;font-weight:650;color:#cdbffa;background:rgba(124,92,255,.14);border:1px solid rgba(168,140,255,.3);border-radius:999px;padding:3px 11px;max-width:94%;text-align:center}
+.ux54-cam-open{align-self:flex-start;appearance:none;border:1px solid rgba(168,140,255,.55);background:rgba(124,92,255,.18);color:#e6dcff;border-radius:999px;font-size:13px;font-weight:700;padding:8px 16px;cursor:pointer}
+.ux54-think{display:flex;align-items:center;gap:5px;padding:2px 18px 6px;font-size:12.5px;color:#cdbffa}
+.ux54-think.hidden{display:none}
+.ux54-think i{width:6px;height:6px;border-radius:50%;background:#a78bfa;animation:ux54Blink 1.1s infinite}
+.ux54-think i:nth-child(2){animation-delay:.18s}
+.ux54-think i:nth-child(3){animation-delay:.36s}
+@keyframes ux54Blink{0%,100%{opacity:.25}50%{opacity:1}}
+.ux54-composer{display:flex;align-items:flex-end;gap:9px;padding:8px 14px 2px}
+.ux54-typebox{flex:1 1 auto;display:flex;align-items:center;gap:6px;background:rgba(244,240,255,.97);border-radius:999px;padding:5px 6px 5px 16px;min-width:0}
+.ux54-typebox input{flex:1 1 auto;min-width:0;border:0;background:none;outline:none;font-size:16px;color:#17102b}
+.ux54-send{appearance:none;border:0;background:linear-gradient(180deg,#8b5cf6,#6d28d9);color:#fff;border-radius:50%;width:36px;height:36px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.ux54-send svg{width:17px;height:17px}
+.ux54-mic{appearance:none;border:1px solid rgba(196,181,253,.7);background:linear-gradient(180deg,#8b5cf6,#6d28d9);color:#fff;border-radius:50%;width:52px;height:52px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:none;box-shadow:0 6px 18px rgba(76,29,149,.5)}
+.ux54-mic svg{width:23px;height:23px}
+.ux54-mic.on{background:linear-gradient(180deg,#ef4444,#b91c1c);border-color:rgba(254,202,202,.8)}
+.ux54-mic.live{background:linear-gradient(180deg,#ef4444,#b91c1c);border-color:rgba(254,202,202,.8);animation:ux54Pulse 1.2s infinite}
+@keyframes ux54Pulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.45)}50%{box-shadow:0 0 0 12px rgba(239,68,68,0)}}
+.ux54-mic-hint{margin:0;padding:3px 18px 0;font-size:11px;color:#9d8fd0;text-align:center}
+/* the sixth door on Home A's job row (his approved six-door row) */
+.ux29-jobs:has(.ux54-job){grid-template-columns:repeat(6,1fr)}
