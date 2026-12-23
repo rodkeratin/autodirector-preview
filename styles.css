@@ -4071,3 +4071,13 @@ body.ux41-rod-quiet #ux19-body{opacity:0!important;visibility:hidden!important;p
 .ux47-river{font-size:11px;line-height:1.4;color:#c4b5fd;margin:8px 0 0}
 .ux47-line{font-size:12px;line-height:1.4;color:#fde68a;margin:4px 0 0}
 .ux47-line:empty{display:none}
+
+/* ux48 — THE BIG MIC (the command card's one big voice door) */
+.ux48-bigmic{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:76px;margin-top:12px;border-radius:16px;border:2px solid var(--cyan,#a78bfa);background:var(--surface2);color:var(--text);font-size:17px;font-weight:700;cursor:pointer}
+.ux48-bigmic .ic{width:30px;height:30px}
+.ux48-bigmic .ux48-mic{display:flex;align-items:center}
+.ux48-dot{width:14px;height:14px;border-radius:50%;background:#5b5470;flex:none}
+.ux48-bigmic.ux48-on{border-color:#e5484d;background:rgba(229,72,77,.12)}
+.ux48-bigmic.ux48-on .ux48-dot{background:#e5484d;box-shadow:0 0 12px #e5484d;animation:ezPulse .8s ease-in-out infinite}
+.ux48-bigmic.ux48-working{opacity:.75}
+.ux48-heard{margin-top:8px;font-weight:600}

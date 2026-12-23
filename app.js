@@ -70634,3 +70634,374 @@ window.__ux45 = {
     paint: ux47Paint,
   };
 })();
+
+/* =====================================================================
+   ux48_ — THE BIG MIC (Rodrigo's order, 2026-12-22 21:37 EST: "make
+   a button for the voice command that I can press click it and then
+   it's going to turn it on it's going to leave the light and
+   whatever I say is going to command exactly the way I say — open
+   this, close that, go there, write this. I don't want to text.
+   I want to talk."). TEST COPY ONLY. $0.
+
+   WHAT'S NEW: one BIG microphone button on the Watch command card
+   (#wt4-cmd — the "Comande seu Mac" panel, the one from his photo
+   that had NO mic door of its own): full width, at least 76px
+   tall, with an ON light (pulsing red dot + red ring) while a
+   take is live. One press starts the take; a second press stops
+   it; ~1.5s of silence after speech stops it on its own (the
+   ux48 watcher — a backstop under act1a_'s 700ms endpointing,
+   which keeps precedence where it runs); a ~30s cap ends any
+   take (ear1State.maxMs, the ear's own test seam, restored on
+   settle). The heard words paint on the card's own line —
+   "Rod heard: …" plus the ear that served — and the take is an
+   ordinary ezListen options take on #wt4-input, so act1_
+   classifies it and every Mac fire still funnels through
+   ex1ConfirmExecute (the ux46 gate included). Voice-Yes,
+   SAFE_HOSTS and the Mac's ask-first classify rules are
+   untouched. The spoken after-report is the standing one
+   (act1_'s echo + the batch speaker + the Charlie pack) —
+   ux48 adds NO new voice (one voice per flow).
+
+   THE EAR LANES, investigated 2026-12-22 (no lane invented):
+   (a) Web Speech — EXISTS as ux10_'s web lane, gated by the
+       session SR verdict (the vc1_/ux31 probe family): where
+       the probe passes it serves before recording; where the
+       probe retired it (iOS standalone), takes fall to the
+       record ear, exactly as before.
+   (b) Groq with the owner's saved key — the key VALUE never
+       lives on this device (the badge law: ad_last4_* markers
+       only); a key saved on the Settings shelf is stored in
+       the server provider_keys vault, so the only road to it
+       is the server wire. In this house (b) and (c) are one
+       wire, and this block says so rather than faking two.
+   (c) THE SERVER WIRE EXISTS: the deployed ez-ear edge
+       function (Groq Whisper) reads provider_keys server-side
+       and is already the record ear's transcription call
+       (ear1CallEar, routed by ux10_ — in Auto: Mac whisper,
+       then Web Speech, then Groq via ez-ear, then the
+       on-phone engine). ux48 changes NO routing; the heard
+       line names the lane that actually served.
+   (d) NO LANE: the button still records; when the take
+       settles with no words, the card's line carries the
+       plain reason the ear itself painted (no Groq key /
+       mic denied / no words / silent window) — and if the
+       hint is somehow still the idle line, ux48_nolane names
+       the free Groq key as the one missing wire. A transcript
+       is NEVER faked, and nothing reaches the Mac without
+       one.
+
+   iOS: the recorder's mime pick already prefers audio/mp4
+   first (ear1Start's pick list) — the mime the clip actually
+   carries is the mime ez-ear is told. Mic denial lands on
+   ear1_denied, mirrored onto this card's line, EN/ES/PT.
+
+   TALK DOOR: not mirrored — Chat B already has its own big
+   mic and the ux31 ear; a second button there is not free
+   (it would fork the ux39 one-button law). The panel was
+   the door with no visible mic; it has one now.
+
+   THE ux39 NOTE, plainly: the One Button law's sweeper
+   (UX39_BANNED) kills the card's small mic (#wt4-mic) on
+   sight — that is why his photo shows no mic at all. This
+   button is the owner's own exception, ordered by name
+   tonight for this card only; it is not on the banned list
+   and the sweeper leaves it standing. Rod's face stays the
+   TALK door's only button, exactly as locked.
+
+   STATE DRIVING: the light + the silence watch + the settle
+   ride THREE drivers, so no single timer owns the truth —
+   the ear's own 100ms tick (wrapped below; it already runs
+   for every record take), the ear's finish door (every
+   take's end passes it), and a plain 120ms interval as the
+   backstop for the web lane and the never-started case.
+   ===================================================================== */
+const UX48_CAP_MS = 30000;      /* the big-mic take cap (~30s) */
+const UX48_SILENCE_MS = 1500;   /* silence after speech that ends a big-mic take */
+const I18N_UX48 = {
+  en: {
+    ux48_bigmic: "Tap and talk — command the Mac",
+    ux48_listening: "Listening — speak now… tap again to stop",
+    ux48_heard: "Rod heard:",
+    ux48_lane_mac: "Mac ear",
+    ux48_lane_web: "Web Speech ear",
+    ux48_lane_groq: "Groq ear",
+    ux48_lane_local: "on-phone ear",
+    ux48_lane_deepgram: "Deepgram ear",
+    ux48_nolane: "Rod couldn't write that down — the missing wire is your free Groq key: save it in Settings (the Groq card) and this ear works. Nothing was sent to the Mac.",
+  },
+  es: {
+    ux48_bigmic: "Toca y habla — ordena a la Mac",
+    ux48_listening: "Escuchando — habla ahora… toca otra vez para parar",
+    ux48_heard: "Rod escuchó:",
+    ux48_lane_mac: "oído de la Mac",
+    ux48_lane_web: "oído Web Speech",
+    ux48_lane_groq: "oído Groq",
+    ux48_lane_local: "oído del teléfono",
+    ux48_lane_deepgram: "oído Deepgram",
+    ux48_nolane: "Rod no pudo escribir eso — el cable que falta es tu clave gratuita de Groq: guárdala en Ajustes (la tarjeta de Groq) y este oído funciona. Nada se envió a la Mac.",
+  },
+  pt: {
+    ux48_bigmic: "Toque e fale — comande o Mac",
+    ux48_listening: "Ouvindo — fale agora… toque de novo para parar",
+    ux48_heard: "O Rod ouviu:",
+    ux48_lane_mac: "ouvido do Mac",
+    ux48_lane_web: "ouvido Web Speech",
+    ux48_lane_groq: "ouvido do Groq",
+    ux48_lane_local: "ouvido do telefone",
+    ux48_lane_deepgram: "ouvido Deepgram",
+    ux48_nolane: "O Rod não conseguiu escrever isso — o fio que falta é a sua chave gratuita do Groq: salve em Ajustes (o cartão do Groq) e este ouvido funciona. Nada foi enviado ao Mac.",
+  },
+};
+for (const L of Object.keys(I18N_UX48)) { if (I18N[L]) Object.assign(I18N[L], I18N_UX48[L]); }
+
+const ux48State = {
+  take: null,              /* { startedAt, gotText, auto, sawLive } while a big-mic take is live */
+  watch: 0,                /* the state-light interval id */
+  silenceMs: UX48_SILENCE_MS, /* tests may shrink it */
+  capMs: UX48_CAP_MS,         /* tests may shrink it */
+  startWindowMs: 8000,        /* the never-started settle window (tests may shrink it) */
+  lastHeard: "",
+  lastLane: "",
+  lastAuto: null,             /* how the last take ended: "silence" | "cap" | null */
+  ticks: 0,                   /* ear2-style diagnostics: drive steps taken */
+};
+function ux48WebLive() {
+  try { return !!(window.__ux10 && window.__ux10.state && window.__ux10.state.web); } catch { return false; }
+}
+function ux48TakeLive() {
+  try { return (typeof ear1State !== "undefined" && ear1State.mode !== "idle") || ux48WebLive(); } catch { return ux48WebLive(); }
+}
+function ux48LaneKey() {
+  try {
+    const ux = window.__ux10;
+    if (!ux || !ux.state) return "";
+    let lane = ux.state.activeLane || "";
+    if (!lane && ux.state.takeLane) lane = ux.state.takeLane === "auto-groq" ? "groq" : ux.state.takeLane;
+    return lane && I18N_UX48.en["ux48_lane_" + lane] ? "ux48_lane_" + lane : "";
+  } catch { return ""; }
+}
+function ux48Els() {
+  return {
+    btn: document.getElementById("ux48-bigmic"),
+    label: document.querySelector("#ux48-bigmic .ux48-label"),
+    heard: document.getElementById("ux48-heard"),
+  };
+}
+/* the button's face: idle / ON (recording) / working (the ear
+   is writing the words down) — read from the ear's own state,
+   never from a ux48 guess */
+function ux48Paint() {
+  const { btn, label } = ux48Els();
+  if (!btn) return;
+  let mode = "idle";
+  try { if (typeof ear1State !== "undefined") mode = ear1State.mode; } catch { /* web-only below */ }
+  if (mode === "idle" && ux48WebLive()) mode = "recording";
+  btn.classList.toggle("ux48-on", mode === "recording");
+  btn.classList.toggle("ux48-working", mode === "working");
+  if (label) label.textContent = mode === "recording" ? t("ux48_listening")
+    : mode === "working" ? t("ear1_working") : t("ux48_bigmic");
+  /* remember the serving lane while it is still named — the
+     web lane clears its name before it delivers (ux10WebClose
+     runs ahead of onText), so the heard line reads it here */
+  const tk = ux48State.take;
+  if (tk && mode !== "idle") { const lk = ux48LaneKey(); if (lk) tk.laneSeen = lk; }
+}
+function ux48PaintHeard() {
+  const { heard } = ux48Els();
+  if (!heard) return;
+  if (!ux48State.lastHeard) { heard.textContent = ""; return; }
+  const lk = ux48State.lastLane;
+  heard.textContent = t("ux48_heard") + " " + ux48State.lastHeard + (lk ? " · " + t(lk) : "");
+}
+/* the take delivered words: record them on the card's own line
+   (act1_ still classifies + fires through the standing doors —
+   this runs as the take's user onText, which act1OnText calls
+   first), and keep the card's typed-text memory in sync the
+   same way the small mic's sync does */
+function ux48OnText(text) {
+  const tk = ux48State.take;
+  if (tk) tk.gotText = true;
+  ux48State.lastHeard = String(text || "");
+  ux48State.lastLane = ux48LaneKey() || (tk && tk.laneSeen) || "";
+  ux48PaintHeard();
+  const inp = document.getElementById("wt4-input");
+  if (inp && typeof wt4State !== "undefined") {
+    wt4State.text = inp.value;
+    if (wt4State.planShown && typeof wt4RenderPlan === "function") wt4RenderPlan();
+  }
+}
+/* the take is over: restore the ear's standing cap, stop the
+   light watcher, and — if no words ever landed — put the
+   ear's own plain reason on the card's line (the hint the ear
+   painted; ux48_nolane only when the hint never moved) */
+function ux48Settle(silent) {
+  const tk = ux48State.take;
+  if (tk) ux48State.lastAuto = tk.auto || null;
+  ux48State.take = null;
+  if (ux48State.watch) { clearInterval(ux48State.watch); ux48State.watch = 0; }
+  try { if (typeof ear1State !== "undefined") ear1State.maxMs = EAR1_MAX_MS; } catch { /* the cap is a courtesy */ }
+  if (!silent && tk && !tk.gotText) {
+    const { heard } = ux48Els();
+    const hint = document.getElementById("wt4-hint");
+    const hintTxt = hint ? String(hint.textContent || "").trim() : "";
+    if (heard) heard.textContent = (hintTxt && hintTxt !== t("wt4_kbd")) ? hintTxt : t("ux48_nolane");
+  }
+  ux48Paint();
+}
+/* one drive step: paint the light, run the silence watch,
+   settle a take that has ended. Idempotent — it is called by
+   every driver (the ear's tick, the finish door, the plain
+   interval backstop) and overlapping calls are harmless. */
+function ux48Drive() {
+  ux48State.ticks++;
+  const tk = ux48State.take;
+  if (!tk) return;
+  const live = ux48TakeLive();
+  if (live) tk.sawLive = true;
+  try { if (typeof ear1State !== "undefined" && ear1State.capHit && !tk.auto) tk.auto = "cap"; } catch { /* the record stands without it */ }
+  /* silence auto-stop: speech was heard (the ear's own meter
+     says so) and has now been quiet for silenceMs — end the
+     take through the ordinary stop door */
+  try {
+    if (typeof ear1State !== "undefined" && ear1State.mode === "recording"
+      && ear1State.lastLoudAt > ear1State.startedAt
+      && performance.now() - ear1State.lastLoudAt >= ux48State.silenceMs) {
+      tk.auto = "silence";
+      ear1Stop(false);
+    }
+  } catch { /* the ear's own endpointing still stands */ }
+  if (!live) {
+    if (tk.sawLive) { ux48Settle(false); return; }
+    /* never started (a denied mic paints its line and the
+       mode never leaves idle): give the ask its window, then
+       settle with the reason the ear painted */
+    if (performance.now() - tk.startedAt > ux48State.startWindowMs) { ux48Settle(false); return; }
+  }
+  ux48Paint();
+}
+function ux48StartWatch() {
+  if (ux48State.watch) clearInterval(ux48State.watch);
+  ux48State.watch = setInterval(() => { try { ux48Drive(); } catch { /* the other drivers still stand */ } }, 120);
+}
+/* a take's end is announced a breath after the ear's finish
+   door closes — deferred so the ear's own synchronous paints
+   (the hint's reason, a streaming lane's delivery) land first */
+function ux48SettleSoon() {
+  setTimeout(() => {
+    try {
+      if (!ux48State.take) return;
+      if (ux48TakeLive()) return;
+      if (!ux48State.take.sawLive) ux48State.take.sawLive = true; /* it lived — the finish door proves it */
+      ux48Settle(false);
+    } catch { /* the interval backstop still stands */ }
+  }, 0);
+}
+/* ONE press: start a take — or, with any take live on this
+   card (the big mic is the card's mic door now), stop it */
+function ux48Press() {
+  if (ux48TakeLive() || ux48State.take) {
+    if (ux48WebLive()) { try { ux10WebStop(true); } catch { /* the web take stands on its own */ } }
+    else if (typeof ear1State !== "undefined" && ear1State.mode === "recording") { try { ear1Stop(false); } catch { /* ditto */ } }
+    /* mode "working": the clip is already with the ear — the
+       press changes nothing and the light says so */
+    return;
+  }
+  const inp = document.getElementById("wt4-input");
+  const hint = document.getElementById("wt4-hint");
+  if (!inp) return;
+  ux48State.take = { startedAt: performance.now(), gotText: false, auto: null, sawLive: false, laneSeen: "" };
+  ux48State.lastHeard = ""; /* a new take has heard nothing yet */
+  ux48State.lastLane = "";
+  ux48PaintHeard();
+  try { ear1State.maxMs = ux48State.capMs; } catch { /* the ear's standing cap still applies */ }
+  ezListen({ input: inp, hint: hint || null, onText: ux48OnText });
+  ux48StartWatch();
+  ux48Paint();
+  /* the light goes ON with the press itself — the ear is
+     being woken; the drivers repaint from the ear's real
+     state from the first tick on, and a refused mic puts
+     the light out at settle */
+  const els0 = ux48Els();
+  if (els0.btn) els0.btn.classList.add("ux48-on");
+  if (els0.label) els0.label.textContent = t("ux48_listening");
+}
+/* mount: the button + its heard line join the command card,
+   right under the title, above the typed row */
+function ux48Mount() {
+  const card = document.getElementById("wt4-cmd");
+  if (!card || card.querySelector("#ux48-bigmic")) return;
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.id = "ux48-bigmic";
+  btn.className = "ux48-bigmic";
+  btn.innerHTML = `<span class="ux48-dot"></span><span class="ux48-mic">${ic("mic")}</span><span class="ux48-label">${esc(t("ux48_bigmic"))}</span>`;
+  btn.addEventListener("click", () => ux48Press());
+  const heard = document.createElement("p");
+  heard.className = "hint ux48-heard";
+  heard.id = "ux48-heard";
+  const row = card.querySelector(".wt4-row");
+  if (row) { card.insertBefore(btn, row); card.insertBefore(heard, row); }
+  else { card.appendChild(btn); card.appendChild(heard); }
+  ux48Paint();
+  ux48PaintHeard();
+}
+/* wraps (house pattern): the button mounts with the command
+   card; closing the Watch puts the light out */
+const _ux48MountCmd = wt4MountCmd;
+wt4MountCmd = function () {
+  const r = _ux48MountCmd.apply(this, arguments);
+  try { ux48Mount(); } catch { /* the card stands on its own */ }
+  return r;
+};
+try { window.wt4MountCmd = wt4MountCmd; } catch { /* binding stands */ }
+const _ux48CloseWatch = wt1CloseWatch;
+wt1CloseWatch = function () {
+  const r = _ux48CloseWatch.apply(this, arguments);
+  try { ux48Settle(true); } catch { /* the close stands */ }
+  return r;
+};
+try { window.wt1CloseWatch = wt1CloseWatch; } catch { /* binding stands */ }
+/* driver 1: the ear's own 100ms tick — it already runs for
+   every record take (the cap and the silence verdict ride
+   it), so the light and the silence watch ride it too */
+if (typeof ear1Tick === "function") {
+  const _ux48Ear1Tick = ear1Tick;
+  ear1Tick = function () {
+    const r = _ux48Ear1Tick.apply(this, arguments);
+    try { if (ux48State.take) ux48Drive(); } catch { /* the tick stands on its own */ }
+    return r;
+  };
+}
+/* driver 2: the finish door — every record take's end (and
+   every streaming take's end, via cr1StopTake) passes it */
+if (typeof ear1Finish === "function") {
+  const _ux48Ear1Finish = ear1Finish;
+  ear1Finish = function () {
+    const r = _ux48Ear1Finish.apply(this, arguments);
+    try { if (ux48State.take) ux48SettleSoon(); } catch { /* the finish stands on its own */ }
+    return r;
+  };
+  try { window.ear1Finish = ear1Finish; } catch { /* binding stands */ }
+}
+/* driver 2b: the web lane's own close — its takes never pass
+   the record ear's finish door */
+if (typeof ux10WebClose === "function") {
+  const _ux48WebClose = ux10WebClose;
+  ux10WebClose = function () {
+    const r = _ux48WebClose.apply(this, arguments);
+    try { if (ux48State.take) ux48SettleSoon(); } catch { /* the close stands on its own */ }
+    return r;
+  };
+}
+
+window.__ux48 = {
+  version: "ux48",
+  state: ux48State,
+  press: ux48Press,
+  mount: ux48Mount,
+  paint: ux48Paint,
+  drive: ux48Drive,
+  settle: ux48Settle,
+  laneKey: ux48LaneKey,
+  onText: ux48OnText,
+};
