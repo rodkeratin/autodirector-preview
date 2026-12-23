@@ -77073,3 +77073,418 @@ window.__ux55 = {
   },
 };
 })();
+
+/* =====================================================================
+   ux56_ — THE C "COMMAND DECK" RESKIN + MOJO DOOR (Rodrigo approved
+   the C design for the WHOLE app 2026-12-22 22:30 EST; the set was
+   approved 2026-12-23 00:43 with ONE correction: the face is never
+   a dead avatar). TEST COPY ONLY.
+
+   A RESKIN, not a rebuild: the C skin itself lives in the ux56_
+   section of styles.css (theme variables carry it into DAY and
+   NIGHT). This block adds only what skin alone cannot:
+   1. A Settings Day/Night switch on the standing theme wire
+      (applyTheme — the same wire the header sun/moon flips).
+   2. THE SIX-DOOR C BAR (TALK · SEE · MAKE · MOJO · COACH · KEEP)
+      fixed above the standing dock — a cosmetic navigation layer;
+      every door routes to the EXISTING screen/flow. The CHAT door
+      is not here: ux54's door stays exactly where it was built
+      (Home's job row + the Modules sheet). MOJO does NOT join the
+      job row: a seventh job wraps Home A's row to two lines and
+      breaks its one-screen geometry (proven in the ux56 harness —
+      the mini-stage restore click and the jobs-height law both
+      fail); the bar is MOJO's ordered home, per the spec ("MOJO
+      is a BOTTOM TAB").
+   3. FACE = THE MIC, WITH VISIBLE STATE: a slow poller reads the
+      app's OWN state — rod5's listening/speaking flags, the ear's
+      mode, the open eyes (Camera Wall / ICU / SEE mode / Watch) —
+      and stamps ONE state class on every interactive Rod face
+      (idle blink · listening rings · looking eye-light + beam ·
+      speaking · got-it double-flash). No parallel state system:
+      the poller only READS. Rings outside, eye light + soft purple
+      flood inside — the approved motion recipe; sparkles/dust are
+      banned and appear nowhere.
+   4. THE MOJO SCREEN (screen-mojo, built in index.html): the Skit
+      Factory's five blocks — TODAY'S TANK (reads the ux40 shelf
+      live; Viggle + Kaggle ride the spec's standing figures,
+      labeled as the daily tank — never an invented live number) ·
+      CAST (Rodrigo the Presenter first, then Rod; bible/LoRA state
+      stated honestly) · SCRIPT (type or dictate via the standing
+      ear; Rod reads it back before anything renders) · MAKE IT
+      (one button: read-back, then the job queues to the Preview
+      Board law as "awaiting preview" — nothing renders from here;
+      the paid Muse door stays LOCKED with its price and the
+      Jan 1, 2027 change date printed on it) · TODAY'S VIDEOS
+      (today's queued jobs + seconds used/left).
+      NO-PRESS: "Rod, make a video…" / "mojo" in a spoken or typed
+      command opens MOJO — claimed in an act1OnText wrap that
+      delegates everything else untouched.
+   ===================================================================== */
+window.__ux56 = { version: "ux56" };
+
+const I18N_UX56 = {
+en: {
+  ux56_talk: "TALK", ux56_see: "SEE", ux56_make: "MAKE", ux56_mojo: "MOJO", ux56_coach: "COACH", ux56_keep: "KEEP",
+  ux56_mode_t: "Look — Day / Night", ux56_mode_day: "Day", ux56_mode_night: "Night",
+  ux56_mode_d: "The whole app wears the C look in both modes — light by day, night-violet after dark.",
+  ux56_tank_t: "TODAY'S TANK", ux56_tank_d: "The free lanes' fuel for today, in seconds of video. Resets at midnight.",
+  ux56_tank_reset: "Resets in {h}h {m}m", ux56_tank_standing: "daily tank",
+  ux56_tank_total: "Today's honest total: ≈2 min finished TALKING + ≈40 s finished ACTION + ≈2.5 min practice drafts — 2–4 finished talk-led skits.",
+  ux56_cast_t: "CAST", ux56_cast_d: "Character Bibles + LoRAs. The Bible is the identity law — same face, every frame.",
+  ux56_cast_presenter: "Rodrigo — the Presenter", ux56_cast_presenter_d: "4D Max · slim, sharp face · built body · black mandarin suit · the logo as 3D embroidery on the chest.",
+  ux56_cast_rod: "Rod", ux56_cast_rod_d: "Your host. Bible built from the locked Rod face.",
+  ux56_bible_ready: "Bible: ready", ux56_lora_no: "LoRA: not trained yet", ux56_lora_d: "Training runs once on Kaggle (free GPU) — not started.",
+  ux56_script_t: "SCRIPT", ux56_script_d: "Type it or dictate it. Rod reads it back before anything renders.",
+  ux56_script_ph: "Write the skit — who says what…",
+  ux56_dictate: "Dictate", ux56_readback: "Read it back",
+  ux56_make_t: "MAKE IT", ux56_make_d: "Talking beats ride the free lanes (Kaggle + MuseTalk, $0); action beats go down the free waterfall, cheapest first. Preview Board before any final.",
+  ux56_make_btn: "MAKE IT — read back + queue",
+  ux56_make_empty: "Write or dictate the script first — then Rod reads it back and queues it.",
+  ux56_make_queued: "Queued for preview. Nothing renders until you approve it on the Preview Board.",
+  ux56_muse_t: "Muse Video 2 — finals door (fal)", ux56_muse_price: "$0.04/s until midnight PT Jan 1, 2027 — then $0.08/s",
+  ux56_muse_btn: "Locked — your tap only",
+  ux56_vids_t: "TODAY'S VIDEOS", ux56_vids_empty: "Nothing made yet today. The first proof is Rod's salon-doorway skit — it lands here.",
+  ux56_vids_used: "Used today: {u}s · Left: ≈2 min talking + ≈40 s action (the tank above)",
+  ux56_status_preview: "awaiting preview", ux56_open_line: "MOJO is open — the skit factory. Tank, cast, script, make it.",
+},
+es: {
+  ux56_talk: "HABLAR", ux56_see: "VER", ux56_make: "CREAR", ux56_mojo: "MOJO", ux56_coach: "COACH", ux56_keep: "GUARDAR",
+  ux56_mode_t: "Aspecto — Día / Noche", ux56_mode_day: "Día", ux56_mode_night: "Noche",
+  ux56_mode_d: "Toda la app lleva el look C en ambos modos — claro de día, violeta nocturno de noche.",
+  ux56_tank_t: "TANQUE DE HOY", ux56_tank_d: "El combustible de hoy de los carriles gratis, en segundos de video. Se reinicia a medianoche.",
+  ux56_tank_reset: "Se reinicia en {h}h {m}m", ux56_tank_standing: "tanque diario",
+  ux56_tank_total: "Total honesto de hoy: ≈2 min de DIÁLOGO terminado + ≈40 s de ACCIÓN terminada + ≈2.5 min de borradores — 2–4 skits terminados con diálogo.",
+  ux56_cast_t: "ELENCO", ux56_cast_d: "Biblias de personaje + LoRAs. La Biblia es la ley de identidad — la misma cara, en cada cuadro.",
+  ux56_cast_presenter: "Rodrigo — el Presentador", ux56_cast_presenter_d: "4D Max · cara fina y definida · cuerpo trabajado · traje negro de cuello mandarín · el logo como bordado 3D en el pecho.",
+  ux56_cast_rod: "Rod", ux56_cast_rod_d: "Tu anfitrión. Biblia construida desde la cara bloqueada de Rod.",
+  ux56_bible_ready: "Biblia: lista", ux56_lora_no: "LoRA: aún no entrenado", ux56_lora_d: "El entrenamiento corre una vez en Kaggle (GPU gratis) — no empezado.",
+  ux56_script_t: "GUIÓN", ux56_script_d: "Escríbelo o díctalo. Rod lo lee en voz alta antes de renderizar nada.",
+  ux56_script_ph: "Escribe el skit — quién dice qué…",
+  ux56_dictate: "Dictar", ux56_readback: "Leerlo en voz alta",
+  ux56_make_t: "HAZLO", ux56_make_d: "Los momentos de diálogo van por los carriles gratis (Kaggle + MuseTalk, $0); la acción baja por la cascada gratis, lo más barato primero. Tablero de vista previa antes de cualquier final.",
+  ux56_make_btn: "HAZLO — leer + poner en cola",
+  ux56_make_empty: "Primero escribe o dicta el guión — luego Rod lo lee y lo pone en cola.",
+  ux56_make_queued: "En cola para vista previa. Nada se renderiza hasta que lo apruebes en el tablero.",
+  ux56_muse_t: "Muse Video 2 — puerta de finales (fal)", ux56_muse_price: "$0.04/s hasta la medianoche PT del 1 de enero de 2027 — luego $0.08/s",
+  ux56_muse_btn: "Bloqueado — solo tu toque",
+  ux56_vids_t: "VIDEOS DE HOY", ux56_vids_empty: "Nada hecho hoy todavía. La primera prueba es el skit de Rod en la puerta del salón — llega aquí.",
+  ux56_vids_used: "Usado hoy: {u}s · Queda: ≈2 min de diálogo + ≈40 s de acción (el tanque de arriba)",
+  ux56_status_preview: "esperando vista previa", ux56_open_line: "MOJO está abierto — la fábrica de skits. Tanque, elenco, guión, hazlo.",
+},
+pt: {
+  ux56_talk: "FALAR", ux56_see: "VER", ux56_make: "CRIAR", ux56_mojo: "MOJO", ux56_coach: "COACH", ux56_keep: "GUARDAR",
+  ux56_mode_t: "Visual — Dia / Noite", ux56_mode_day: "Dia", ux56_mode_night: "Noite",
+  ux56_mode_d: "O app inteiro usa o look C nos dois modos — claro de dia, violeta noturno à noite.",
+  ux56_tank_t: "TANQUE DE HOJE", ux56_tank_d: "O combustível de hoje das pistas grátis, em segundos de vídeo. Renova à meia-noite.",
+  ux56_tank_reset: "Renova em {h}h {m}m", ux56_tank_standing: "tanque diário",
+  ux56_tank_total: "Total honesto de hoje: ≈2 min de FALA finalizada + ≈40 s de AÇÃO finalizada + ≈2,5 min de rascunhos — 2–4 skits finalizados com fala.",
+  ux56_cast_t: "ELENCO", ux56_cast_d: "Bíblias de personagem + LoRAs. A Bíblia é a lei da identidade — o mesmo rosto, em cada quadro.",
+  ux56_cast_presenter: "Rodrigo — o Apresentador", ux56_cast_presenter_d: "4D Max · rosto fino e marcado · corpo construído · terno preto de gola mandarim · o logo como bordado 3D no peito.",
+  ux56_cast_rod: "Rod", ux56_cast_rod_d: "Seu anfitrião. Bíblia construída a partir do rosto travado do Rod.",
+  ux56_bible_ready: "Bíblia: pronta", ux56_lora_no: "LoRA: ainda não treinado", ux56_lora_d: "O treino roda uma vez no Kaggle (GPU grátis) — não começou.",
+  ux56_script_t: "ROTEIRO", ux56_script_d: "Digite ou dite. O Rod lê em voz alta antes de renderizar qualquer coisa.",
+  ux56_script_ph: "Escreva o skit — quem diz o quê…",
+  ux56_dictate: "Ditar", ux56_readback: "Ler em voz alta",
+  ux56_make_t: "FAZER", ux56_make_d: "As falas vão pelas pistas grátis (Kaggle + MuseTalk, $0); a ação desce pela cachoeira grátis, o mais barato primeiro. Quadro de prévia antes de qualquer final.",
+  ux56_make_btn: "FAZER — ler + enfileirar",
+  ux56_make_empty: "Primeiro escreva ou dite o roteiro — depois o Rod lê e enfileira.",
+  ux56_make_queued: "Na fila para prévia. Nada renderiza até você aprovar no quadro de prévia.",
+  ux56_muse_t: "Muse Video 2 — porta de finais (fal)", ux56_muse_price: "$0.04/s até a meia-noite PT de 1º de janeiro de 2027 — depois $0.08/s",
+  ux56_muse_btn: "Travado — só o seu toque",
+  ux56_vids_t: "VÍDEOS DE HOJE", ux56_vids_empty: "Nada feito hoje ainda. A primeira prova é o skit do Rod na porta do salão — chega aqui.",
+  ux56_vids_used: "Usado hoje: {u}s · Restam: ≈2 min de fala + ≈40 s de ação (o tanque acima)",
+  ux56_status_preview: "aguardando prévia", ux56_open_line: "MOJO aberto — a fábrica de skits. Tanque, elenco, roteiro, fazer.",
+},
+};
+const ux56T = (k) => (I18N_UX56[LANG] && I18N_UX56[LANG][k]) || I18N_UX56.en[k] || k;
+
+/* ---------------- 1 · Settings Day/Night switch ---------------- */
+function ux56PaintMode() {
+  const dark = document.documentElement.dataset.theme === "dark";
+  const title = document.getElementById("ux56-mode-title");
+  if (title) title.textContent = ux56T("ux56_mode_t");
+  const note = document.getElementById("ux56-mode-note");
+  if (note) note.textContent = ux56T("ux56_mode_d");
+  const day = document.getElementById("ux56-mode-day"), night = document.getElementById("ux56-mode-night");
+  if (day) { day.textContent = ux56T("ux56_mode_day"); day.classList.toggle("active", !dark); }
+  if (night) { night.textContent = ux56T("ux56_mode_night"); night.classList.toggle("active", dark); }
+}
+(function ux56ModeWire() {
+  const day = document.getElementById("ux56-mode-day"), night = document.getElementById("ux56-mode-night");
+  if (day) day.addEventListener("click", () => { try { applyTheme("day"); } catch { /* theme wire stands */ } ux56PaintMode(); });
+  if (night) night.addEventListener("click", () => { try { applyTheme("dark"); } catch { /* theme wire stands */ } ux56PaintMode(); });
+  /* the header sun/moon flips the same attribute — keep the card honest */
+  new MutationObserver(() => ux56PaintMode()).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  ux56PaintMode();
+})();
+
+/* ---------------- 2 · the six-door C bar ---------------- */
+const UX56_DOORS = [
+  ["talk", "mic", "ux56_talk"], ["see", "aperture", "ux56_see"], ["make", "clapper", "ux56_make"],
+  ["mojo", "play", "ux56_mojo"], ["coach", "spark", "ux56_coach"], ["keep", "lock", "ux56_keep"],
+];
+function ux56DoorTap(door) {
+  if (door === "talk") { try { ux29ChatOpen(); } catch { /* chat stands */ } return; }
+  if (door === "see") { try { go("home"); } catch { /* nav stands */ } try { ux29SetMode("see"); } catch { /* mode stands */ } return; }
+  if (door === "make") { try { ux19OpenPanel(); return; } catch { /* panel stands */ } try { hm1OpenModules(); } catch { /* sheet stands */ } return; }
+  if (door === "mojo") { try { go("mojo"); } catch { /* nav stands */ } ux56RenderMojo(); return; }
+  if (door === "coach") { try { go("coach"); } catch { /* nav stands */ } return; }
+  if (door === "keep") { try { go("tf1"); } catch { /* nav stands */ } return; }
+}
+function ux56BuildDoors() {
+  if (document.getElementById("ux56-doors")) return;
+  const nav = document.createElement("nav");
+  nav.id = "ux56-doors";
+  nav.setAttribute("aria-label", "Command Deck");
+  nav.innerHTML = UX56_DOORS.map(d =>
+    `<button type="button" class="ux56-door" data-ux56-door="${d[0]}">${ic(d[1])}<span data-ux56-i="${d[2]}"></span></button>`).join("");
+  document.body.appendChild(nav);
+  nav.querySelectorAll("[data-ux56-door]").forEach(b => b.addEventListener("click", () => ux56DoorTap(b.dataset.ux56Door)));
+  ux56PaintDoors();
+}
+function ux56PaintDoors() {
+  document.querySelectorAll("#ux56-doors [data-ux56-i]").forEach(el => { el.textContent = ux56T(el.dataset.ux56I); });
+  let active = "";
+  try {
+    if (currentScreen === "mojo") active = "mojo";
+    else if (currentScreen === "coach") active = "coach";
+    else if (currentScreen === "tf1") active = "keep";
+    else if (document.body.classList.contains("ux29-m-see")) active = "see";
+    else if (document.getElementById("ux29-chat") && !document.getElementById("ux29-chat").classList.contains("hidden")) active = "talk";
+  } catch { /* highlight is cosmetic */ }
+  document.querySelectorAll("#ux56-doors .ux56-door").forEach(b => b.classList.toggle("active", b.dataset.ux56Door === active));
+}
+/* ---------------- 3 · FACE = THE MIC, WITH VISIBLE STATE ----------------
+   The poller READS the app's own state only:
+   · listening — rod5's take flag, the ear's mode, or any standing
+     mic button wearing .listening
+   · speaking  — rod5's ezSpeak flag
+   · looking   — an eye is open: the Camera Wall in the DOM, the ICU
+     screen active, SEE mode on Home, or the Watch overlay open
+   · got-it    — the falling edge of listening (he finished, Rod
+     took it): a double ring flash, ~1.2 s
+   · idle      — otherwise: the ~5 s blink rides the CSS. */
+const UX56_FACE_SEL = "#rod1-big, #ux29-stage-face, #ux29-chat-face, #ux25-wtalk, #hm1-mic";
+let ux56FaceWas = "idle", ux56GotItUntil = 0;
+function ux56ReadState() {
+  try {
+    const r5 = window.__rod5 && window.__rod5.state;
+    if (r5 && r5.listening) return "listening";
+    const e1 = window.__ear1 && window.__ear1.state;
+    if (e1 && e1.mode && e1.mode !== "idle") return "listening";
+    const chip = document.getElementById("ux29-listen");
+  if (chip && chip.classList.contains("listening")) return "listening";
+    if (document.getElementById("ux47-wall")) return "looking";
+    const icu = document.getElementById("screen-icu2");
+    if (icu && icu.classList.contains("active")) return "looking";
+    if (document.body.classList.contains("ux29-m-see")) return "looking";
+    const wt = document.getElementById("wt1-overlay");
+    if (wt && !wt.classList.contains("hidden")) return "looking";
+    if (r5 && r5.speaking) return "speaking";
+  } catch { /* a missed read is just idle */ }
+  return "idle";
+}
+let UX56_LAST_FACE_STATE = "idle";
+let UX56_WAS_LISTENING = false;
+let UX56_GOTIT_UNTIL = 0;
+let UX56_FACES = [];
+function ux56ResolveFaces() {
+  UX56_FACES = [];
+  document.querySelectorAll(UX56_FACE_SEL).forEach(el => {
+    el.classList.add("ux56-face");
+    /* a positioned anchor for the eye/beam spans — ONLY where the
+       face is static; absolute/fixed faces keep their own ux's
+       geometry exactly (a relative stage face falls into flow and
+       drags the stage row with it — proven in the harness) */
+    try { if (getComputedStyle(el).position === "static") el.style.position = "relative"; } catch { /* anchor is a bonus */ }
+    if (el.id !== "rod1-big" && el.id !== "hm1-mic" && !el.querySelector(".ux56-eye")) {
+      const eye = document.createElement("span"); eye.className = "ux56-eye"; eye.setAttribute("aria-hidden", "true");
+      const beam = document.createElement("span"); beam.className = "ux56-beam"; beam.setAttribute("aria-hidden", "true");
+      el.appendChild(eye); el.appendChild(beam);
+    }
+    UX56_FACES.push(el);
+  });
+}
+
+function ux56FaceTick() {
+  /* CHEAP BY LAW: this tick shares the main thread with rod5's
+     settle timers and the av1 wake guard — an early heavy version
+     (per-tick querySelectorAll + getComputedStyle on every face)
+     delayed those timers past the guard's 900ms and the designed
+     dead-ear Command panel opened over Rod mid-drag (U9 harness,
+     proven by bisection 2026-12-23). So: faces are resolved ONCE
+     (and re-resolved only when one goes missing), the position
+     anchor is set once per face, and a tick is only flag reads +
+     class toggles. */
+  if (!UX56_FACES.length || UX56_FACES.some(el => !el.isConnected)) ux56ResolveFaces();
+  const st = ux56ReadState();
+  if (st === "listening" && UX56_LAST_FACE_STATE !== "listening") UX56_WAS_LISTENING = true;
+  let eff = st;
+  if (UX56_WAS_LISTENING && st !== "listening") { eff = "gotit"; UX56_GOTIT_UNTIL = Date.now() + 1200; UX56_WAS_LISTENING = false; }
+  else if (st !== "gotit" && UX56_GOTIT_UNTIL > Date.now() && st === "idle") eff = "gotit";
+  UX56_LAST_FACE_STATE = st;
+  const cls = "ux56-fs-" + eff;
+  for (const el of UX56_FACES) {
+    if (!el.classList.contains(cls)) {
+      el.classList.remove("ux56-fs-idle", "ux56-fs-listening", "ux56-fs-looking", "ux56-fs-speaking", "ux56-fs-gotit");
+      el.classList.add(cls);
+    }
+  }
+}
+
+/* ---------------- 4 · MOJO ---------------- */
+const UX56_JOBS_KEY = "ad_ux56_mojo_jobs";
+function ux56Jobs() {
+  try { const v = JSON.parse(localStorage.getItem(UX56_JOBS_KEY) || "[]"); return Array.isArray(v) ? v : []; }
+  catch { return []; }
+}
+function ux56JobsSave(list) { try { localStorage.setItem(UX56_JOBS_KEY, JSON.stringify((list || []).slice(0, 30))); } catch { /* quota */ } }
+function ux56TankRows() {
+  /* reads the ux40 shelf live; figures the shelf does not carry
+     (Viggle, Kaggle) ride the spec's standing daily tank, labeled */
+  const pools = (window.__ux40 && window.__ux40.pools) || [];
+  const rows = [];
+  const byId = (id) => pools.find(p => p.id === id);
+  const flow = byId("flow"), dr = byId("dreamina"), px = byId("pixverse");
+  if (flow) rows.push({ name: "Flow", val: flow.amount + " → ≈40s", pct: 100, live: true });
+  if (dr) rows.push({ name: "Dreamina", val: dr.amount + " → ≈24s", pct: 100, live: true });
+  if (px) rows.push({ name: "PixVerse", val: px.amount + " → ≈5s", pct: 100, live: true });
+  rows.push({ name: "Viggle", val: "5 credits/day → ≈75s · " + ux56T("ux56_tank_standing"), pct: 100, live: false });
+  rows.push({ name: "Kaggle", val: "30 GPU-h/week → ≈2+ min/day · " + ux56T("ux56_tank_standing"), pct: 100, live: false });
+  return rows;
+}
+function ux56RenderMojo() {
+  const mount = document.getElementById("ux56-mojo-mount");
+  if (!mount) return;
+  const title = document.getElementById("ux56-mojo-title");
+  if (title) title.textContent = ux56T("ux56_mojo");
+  const now = new Date();
+  const mid = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
+  const mins = Math.max(0, Math.round((mid - now) / 60000));
+  const reset = ux56T("ux56_tank_reset").replace("{h}", Math.floor(mins / 60)).replace("{m}", mins % 60);
+  const rows = ux56TankRows().map(r => `
+    <div class="ux56-tank-row"><span class="ux56-tank-name">${r.name}</span>
+      <span class="ux56-tank-meter"><i style="width:${r.pct}%"></i></span>
+      <span class="ux56-tank-val">${r.val}</span></div>`).join("");
+  const today = ux56Jobs().filter(j => new Date(j.ts).toDateString() === now.toDateString());
+  const used = today.reduce((a, j) => a + (j.secs || 0), 0);
+  const vids = today.length ? today.map(j => `
+    <div class="ux56-vid-row">${(j.script || "").slice(0, 90)}
+      <small>${new Date(j.ts).toLocaleTimeString()} · ${ux56T("ux56_status_preview")} · ${j.secs || 0}s</small></div>`).join("")
+    : `<p class="ux56-empty">${ux56T("ux56_vids_empty")}</p>`;
+  mount.innerHTML = `
+  <div class="ux56-mblock" id="ux56-mojo-tank">
+    <h2>${ux56T("ux56_tank_t")}</h2><p class="ux56-msub">${ux56T("ux56_tank_d")} · ${reset}</p>
+    ${rows}<p class="ux56-tank-total">${ux56T("ux56_tank_total")}</p>
+  </div>
+  <div class="ux56-mblock" id="ux56-mojo-cast">
+    <h2>${ux56T("ux56_cast_t")}</h2><p class="ux56-msub">${ux56T("ux56_cast_d")}</p>
+    <div class="ux56-cast-card"><img src="rod-circle-face.png" alt="" draggable="false">
+      <div><strong>${ux56T("ux56_cast_presenter")}</strong><p>${ux56T("ux56_cast_presenter_d")}</p>
+      <span class="ux56-pill">${ux56T("ux56_bible_ready")}</span><span class="ux56-pill off">${ux56T("ux56_lora_no")}</span>
+      <p>${ux56T("ux56_lora_d")}</p></div></div>
+    <div class="ux56-cast-card"><img src="rod-circle-face.png" alt="" draggable="false">
+      <div><strong>${ux56T("ux56_cast_rod")}</strong><p>${ux56T("ux56_cast_rod_d")}</p>
+      <span class="ux56-pill">${ux56T("ux56_bible_ready")}</span><span class="ux56-pill off">${ux56T("ux56_lora_no")}</span>
+      <p>${ux56T("ux56_lora_d")}</p></div></div>
+  </div>
+  <div class="ux56-mblock" id="ux56-mojo-script">
+    <h2>${ux56T("ux56_script_t")}</h2><p class="ux56-msub">${ux56T("ux56_script_d")}</p>
+    <textarea id="ux56-script" rows="5" placeholder="${ux56T("ux56_script_ph")}"></textarea>
+    <div class="ux56-mrow">
+      <button type="button" class="btn btn-ghost" id="ux56-dictate">${ux56T("ux56_dictate")}</button>
+      <button type="button" class="btn btn-ghost" id="ux56-readback">${ux56T("ux56_readback")}</button>
+    </div>
+  </div>
+  <div class="ux56-mblock" id="ux56-mojo-make">
+    <h2>${ux56T("ux56_make_t")}</h2><p class="ux56-msub">${ux56T("ux56_make_d")}</p>
+    <div class="ux56-mrow"><button type="button" class="btn btn-gold big" id="ux56-make-btn">${ux56T("ux56_make_btn")}</button></div>
+    <p class="ux56-empty" id="ux56-make-line"></p>
+    <div class="ux56-muse-door"><strong>${ux56T("ux56_muse_t")}</strong><br>${ux56T("ux56_muse_price")}
+      <button type="button" class="btn btn-ghost" disabled>${ux56T("ux56_muse_btn")}</button></div>
+  </div>
+  <div class="ux56-mblock" id="ux56-mojo-vids">
+    <h2>${ux56T("ux56_vids_t")}</h2>${vids}
+    <p class="ux56-msub">${ux56T("ux56_vids_used").replace("{u}", used)}</p>
+  </div>`;
+  const ta = document.getElementById("ux56-script");
+  const dictate = document.getElementById("ux56-dictate");
+  if (dictate) dictate.addEventListener("click", () => {
+    try { ear1Start({ input: ta, onText: (txt) => { if (ta && txt) ta.value = txt; } }); }
+    catch { /* the ear says its own no */ }
+  });
+  const readback = document.getElementById("ux56-readback");
+  if (readback) readback.addEventListener("click", () => ux56Readback());
+  const make = document.getElementById("ux56-make-btn");
+  if (make) make.addEventListener("click", () => ux56MakeIt());
+}
+function ux56ScriptText() {
+  const ta = document.getElementById("ux56-script");
+  return ta ? ta.value.trim() : "";
+}
+function ux56Readback() {
+  const txt = ux56ScriptText();
+  if (!txt) { const l = document.getElementById("ux56-make-line"); if (l) l.textContent = ux56T("ux56_make_empty"); return false; }
+  try { ezSpeak(txt); } catch { /* voice stands */ }
+  return true;
+}
+function ux56MakeIt() {
+  const txt = ux56ScriptText();
+  const line = document.getElementById("ux56-make-line");
+  if (!txt) { if (line) line.textContent = ux56T("ux56_make_empty"); return null; }
+  /* READ-BACK law: Rod reads the script back BEFORE anything is queued */
+  try { ezSpeak(txt); } catch { /* voice stands */ }
+  const job = { id: "mj" + Date.now().toString(36), ts: Date.now(), script: txt, secs: 0, status: "preview" };
+  const list = ux56Jobs(); list.unshift(job); ux56JobsSave(list);
+  if (line) line.textContent = ux56T("ux56_make_queued");
+  ux56RenderMojo();
+  const ta2 = document.getElementById("ux56-script");
+  if (ta2) ta2.value = txt;
+  const line2 = document.getElementById("ux56-make-line");
+  if (line2) line2.textContent = ux56T("ux56_make_queued");
+  return job;
+}
+/* NO-PRESS: "make a video" / "mojo" rides the standing text road —
+   claimed here, everything else delegates untouched. */
+function ux56MojoMatch(text) {
+  const s = " " + String(text || "").toLowerCase() + " ";
+  if (/\bmojo\b/.test(s)) return true;
+  return /\b(make|create|haz|hacer|fa[çc]a|faz|cria|crea)\b[^.]{0,40}\b(video|skit|v[ií]deo)\b/.test(s);
+}
+(function ux56WrapText() {
+  if (typeof act1OnText !== "function" || act1OnText.__ux56) return;
+  const orig = act1OnText;
+  const wrapped = function (text, opts, userOnText) {
+    if (ux56MojoMatch(text)) {
+      ux56DoorTap("mojo");
+      try { ezSpeak(ux56T("ux56_open_line")); } catch { /* voice stands */ }
+      return;
+    }
+    return orig.apply(this, arguments);
+  };
+  wrapped.__ux56 = true;
+  act1OnText = wrapped;
+})();
+
+/* ---------------- boot + slow tick ---------------- */
+function ux56Boot() {
+  ux56BuildDoors();
+  ux56PaintMode();
+  if (currentScreen === "mojo") ux56RenderMojo();
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ux56Boot);
+else ux56Boot();
+setInterval(() => { ux56FaceTick(); ux56PaintDoors(); }, 400);
+
+window.__ux56 = {
+  version: "ux56",
+  doors: () => [...document.querySelectorAll("#ux56-doors .ux56-door")].map(b => b.dataset.ux56Door),
+  doorTap: ux56DoorTap,
+  faceState: ux56ReadState,
+  mojoMatch: ux56MojoMatch,
+  renderMojo: ux56RenderMojo,
+  makeIt: ux56MakeIt,
+  tankRows: ux56TankRows,
+  jobs: ux56Jobs,
+  paintMode: ux56PaintMode,
+};

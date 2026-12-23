@@ -4374,3 +4374,150 @@ input,select,textarea{max-width:100%;font-size:16px}
 @media (min-width:700px){
   #ux55-chain{max-width:560px}
 }
+
+/* ================= ux56_ — THE C "COMMAND DECK" RESKIN + MOJO =================
+   Rodrigo approved the C design for the WHOLE app (2026-12-22
+   22:30 EST) and the set (2026-12-23 00:43) with ONE correction:
+   the face is never a dead avatar — it visibly carries its state
+   on every screen. This section is SKIN ONLY: C's language
+   (EasyBeautyAI purple, rounded cards, big readable type, clean
+   spacing, glowing rings) laid over the standing surfaces via the
+   app's own theme variables, so DAY (white/light) and NIGHT
+   (night-violet) both wear it. No id/class renamed, no layout
+   geometry a prior ux check measures is changed — radius, glow,
+   spacing and type only. Where a surface's structure carries its
+   behavior (Watch overlays, camera wall tiles, river bars), only
+   its skin is restyled. */
+
+/* ---- C language on the standing surfaces ---- */
+.card,.t35-card,.muse1-pcard,.rod6-card,.ux29-stage,.ux47-tile,.ux54-salad,.ux55-chain-c{border-radius:22px}
+.sheet{border-radius:26px 26px 0 0}
+.btn{border-radius:999px}
+.screen-title{font-size:23px;letter-spacing:.01em}
+.section-title{letter-spacing:.02em}
+.tabbar{box-shadow:var(--dock-shadow),0 0 18px var(--accent-glow)}
+.card{box-shadow:var(--card-shadow)}
+input,select,textarea{border-radius:14px}
+body{padding-bottom:196px} /* room for the standing dock + the ux56 six-door bar above it */
+
+/* ---- the six-door C bar: TALK · SEE · MAKE · MOJO · COACH · KEEP ----
+   A cosmetic navigation layer in C's language, fixed directly
+   above the standing tabbar (the dock keeps its own doors —
+   Modules / More / ICU live there and behavior law forbids
+   removing working doors). The CHAT door is NOT here: it stays
+   exactly where ux54 put it (job row + Modules sheet). */
+#ux56-doors{
+  position:fixed;left:12px;right:12px;bottom:calc(94px + env(safe-area-inset-bottom));z-index:19;
+  display:flex;align-items:stretch;gap:2px;padding:6px;
+  border-radius:999px;background:var(--glass);border:1px solid var(--border);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  box-shadow:var(--dock-shadow),0 0 16px var(--accent-glow);
+}
+.ux56-door{
+  flex:1 1 0;min-width:0;background:none;border:0;color:var(--muted);cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  min-height:52px;padding:5px 1px;border-radius:999px;font-family:inherit;
+}
+.ux56-door svg{width:21px;height:21px}
+.ux56-door span{font-size:9.5px;font-weight:700;letter-spacing:.06em;white-space:nowrap}
+.ux56-door.active{color:var(--cta-text);background:var(--cta-bg);box-shadow:0 6px 16px rgba(10,14,20,.3),0 0 16px var(--accent-glow),inset 0 1px 2px rgba(255,255,255,.7)}
+@media (min-width:700px){
+  #ux56-doors{left:50%;right:auto;transform:translateX(-50%);width:min(680px,calc(100vw - 24px))}
+}
+
+/* ---- FACE = THE MIC, WITH VISIBLE STATE (his correction, law) ----
+   The ux56 poller reads the app's OWN state (rod5 listening /
+   speaking, the ear, the eyes) and stamps ONE state class on every
+   interactive Rod face: idle / listening / looking / speaking /
+   got-it. Rings live OUTSIDE the face, the eye light + soft purple
+   flood INSIDE it — the approved motion recipe. Sparkles/dust are
+   banned and appear nowhere here. */
+/* NOTE: no position here — several faces are position:absolute by
+   their own ux (the stage face), and making them relative pulls
+   them into flow and moves the stage row (proven in the harness).
+   The poller sets position:relative INLINE only on faces whose
+   computed position is static. */
+.ux56-face .ux56-eye{
+  position:absolute;left:40.2%;top:48.7%;width:15%;height:15%;margin:-7.5% 0 0 -7.5%;
+  border-radius:50%;pointer-events:none;opacity:0;z-index:3;
+  background:radial-gradient(circle,rgba(216,180,254,.95) 0%,rgba(167,139,250,.55) 42%,rgba(167,139,250,0) 72%);
+  transition:opacity .25s ease;
+}
+.ux56-face .ux56-beam{
+  position:absolute;left:40.2%;top:48.7%;width:150%;height:64%;pointer-events:none;opacity:0;z-index:2;
+  transform-origin:0 50%;transform:rotate(24deg);
+  background:linear-gradient(90deg,rgba(167,139,250,.34),rgba(167,139,250,0) 78%);
+  clip-path:polygon(0 38%,100% 0,100% 100%,0 62%);
+  transition:opacity .25s ease;
+}
+.ux56-fs-idle img{animation:ux56blink 5s ease-in-out infinite}
+@keyframes ux56blink{0%,91%,100%{filter:brightness(1)}94.5%{filter:brightness(.5)}98%{filter:brightness(1)}}
+.ux56-fs-listening::before,.ux56-fs-listening::after,
+.ux56-fs-gotit::before,.ux56-fs-gotit::after{
+  content:"";position:absolute;inset:-7%;border-radius:50%;pointer-events:none;z-index:4;
+  border:2px solid var(--accent);opacity:0;animation:ux56ringpulse 1.7s ease-out infinite;
+}
+.ux56-fs-listening::after,.ux56-fs-gotit::after{animation-delay:.55s}
+.ux56-fs-gotit::before,.ux56-fs-gotit::after{animation-duration:.55s;animation-iteration-count:2}
+@keyframes ux56ringpulse{0%{transform:scale(.92);opacity:.85}100%{transform:scale(1.28);opacity:0}}
+.ux56-fs-listening .ux56-eye,.ux56-fs-speaking .ux56-eye{opacity:1}
+.ux56-fs-looking .ux56-eye{opacity:1}
+.ux56-fs-looking .ux56-beam{opacity:.8}
+.ux56-fs-looking{box-shadow:0 0 0 2px var(--accent),0 0 26px var(--accent-glow)}
+.ux56-fs-speaking img{filter:brightness(1.07)}
+#rod1-big.ux56-fs-listening{filter:drop-shadow(0 0 14px var(--accent-glow))}
+#rod1-big.ux56-fs-looking{filter:drop-shadow(0 0 20px var(--accent-glow))}
+
+/* ---- Settings Day/Night switch (ux56) ---- */
+.ux56-mode-row{display:flex;gap:8px;margin:8px 0}
+.ux56-mode-btn{
+  flex:1;min-height:48px;border-radius:999px;cursor:pointer;font-family:inherit;
+  font-size:16px;font-weight:700;background:var(--input-bg);color:var(--text);
+  border:1px solid var(--border);
+}
+.ux56-mode-btn.active{background:var(--cta-bg);color:var(--cta-text);box-shadow:0 0 14px var(--accent-glow)}
+
+/* ---- MOJO screen ---- */
+.ux56-mblock{
+  background:var(--surface);border:1px solid var(--border);border-radius:22px;
+  box-shadow:var(--card-shadow);padding:16px;margin:0 0 14px;
+}
+.ux56-mblock h2{font-family:'Syne',sans-serif;font-size:18px;margin:0 0 4px;color:var(--text)}
+.ux56-mblock .ux56-msub{color:var(--muted);font-size:13.5px;margin:0 0 10px;line-height:1.4}
+.ux56-tank-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--border)}
+.ux56-tank-row:first-of-type{border-top:0}
+.ux56-tank-name{flex:0 0 86px;font-weight:700;font-size:14.5px;color:var(--text)}
+.ux56-tank-meter{flex:1;height:10px;border-radius:999px;background:var(--input-bg);border:1px solid var(--border);overflow:hidden}
+.ux56-tank-meter i{display:block;height:100%;border-radius:999px;background:var(--cta-bg)}
+.ux56-tank-val{flex:0 1 auto;font-size:13px;color:var(--muted);text-align:right;line-height:1.3}
+.ux56-tank-total{margin:10px 0 0;font-size:14.5px;line-height:1.45;color:var(--text)}
+.ux56-cast-card{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--border)}
+.ux56-cast-card:first-of-type{border-top:0}
+.ux56-cast-card img{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:0 0 auto;border:2px solid var(--accent)}
+.ux56-cast-card strong{font-size:16px;color:var(--text)}
+.ux56-cast-card p{margin:3px 0 0;font-size:13.5px;color:var(--muted);line-height:1.4}
+.ux56-pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;border:1px solid var(--border);color:var(--accent-text);margin:4px 4px 0 0}
+.ux56-pill.off{color:var(--muted)}
+#ux56-script{
+  width:100%;min-height:110px;font-size:16px;line-height:1.45;padding:12px;
+  background:var(--input-bg);color:var(--text);border:1px solid var(--border);
+}
+.ux56-mrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ux56-mrow .btn{flex:1;min-height:50px}
+.ux56-muse-door{
+  border:1px dashed var(--border);border-radius:18px;padding:12px;margin-top:12px;
+  color:var(--muted);font-size:14px;line-height:1.45;
+}
+.ux56-muse-door strong{color:var(--text)}
+.ux56-muse-door .btn{width:100%;margin-top:8px;min-height:48px;opacity:.65}
+.ux56-vid-row{padding:8px 0;border-top:1px solid var(--border);font-size:14px;color:var(--text);line-height:1.4}
+.ux56-vid-row:first-of-type{border-top:0}
+.ux56-vid-row small{display:block;color:var(--muted);font-size:12.5px}
+.ux56-empty{color:var(--muted);font-size:14px;line-height:1.45;margin:4px 0}
+@media (min-width:700px){
+  .ux56-mblock{max-width:680px;margin-left:auto;margin-right:auto}
+}
+/* ux56_: on Home A the job row IS the deck (TALK·SEE·MAKE·MOJO·
+   COACH·KEEP·CHAT all live there) — the fixed C bar stands down
+   so it never covers the row; everywhere else it rides. */
+body.ux29-on-home.ux29-m-home #ux56-doors{display:none}
