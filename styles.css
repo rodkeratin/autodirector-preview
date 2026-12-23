@@ -4122,3 +4122,37 @@ body.ux41-rod-quiet #ux19-body{opacity:0!important;visibility:hidden!important;p
 .ux50-tile-ctl{position:absolute;right:6px;bottom:26px;display:flex;gap:6px;z-index:3}
 .ux50-tile-ctl.hidden{display:none}
 .ux50-tile-ctl .ux50-btn{font-size:9px;padding:3px 8px;background:rgba(10,1,20,.72)}
+
+/* =====================================================================
+   ux51 — THE VOICE RIVER + THE ONE-COMMAND LOCK. The river bar rides
+   inside Chat B between the header and the thread; the lock card
+   floats over any surface (below the confirm sheets); the transcript
+   marker is a small centered pill. EasyBeautyAI purple throughout.
+   ===================================================================== */
+.ux51-bar{padding:8px 14px 6px;border-bottom:1px solid rgba(140,110,255,.18);display:flex;flex-direction:column;gap:5px}
+.ux51-bar-top{display:flex;align-items:center;gap:10px}
+.ux51-river-btn{appearance:none;border:1px solid rgba(168,140,255,.55);background:rgba(124,92,255,.14);color:#e6dcff;border-radius:999px;font-size:12.5px;font-weight:700;padding:7px 14px;cursor:pointer;white-space:nowrap}
+.ux51-river-btn.on{background:rgba(124,92,255,.5);color:#fff}
+.ux51-bar-meta{display:flex;flex-direction:column;gap:1px;min-width:0}
+.ux51-river-voice{font-size:11.5px;font-weight:650;color:#cdbffa}
+.ux51-river-count{font-size:11px;color:#9d8fd0}
+.ux51-river-status{font-size:12px;color:#e6dcff;min-height:0}
+.ux51-river-status:empty{display:none}
+.ux51-keyrow{margin-top:4px}
+.ux51-keyrow.hidden{display:none}
+.ux51-key-t{font-size:13px;font-weight:700;color:#e6dcff}
+.ux51-key-h{font-size:12px;line-height:1.45;color:#b9aed6;margin:4px 0 8px}
+.ux51-key-row{display:flex;gap:8px}
+.ux51-key-row input{flex:1;min-width:0;background:rgba(255,255,255,.06);border:1px solid rgba(168,140,255,.4);border-radius:10px;color:#fff;font-size:13px;padding:8px 10px}
+.ux51-key-save{appearance:none;border:1px solid rgba(168,140,255,.55);background:rgba(124,92,255,.35);color:#fff;border-radius:10px;font-size:12.5px;font-weight:700;padding:8px 13px;cursor:pointer;white-space:nowrap}
+.ux51-key-state{font-size:11.5px;color:#9fe8b1;margin-top:6px}
+.ux51-key-state:empty{display:none}
+.ux51-settings-card .ux51-key-clear{margin-top:8px;appearance:none;border:1px solid rgba(255,255,255,.18);background:transparent;color:#b9aed6;border-radius:10px;font-size:12px;padding:6px 12px;cursor:pointer}
+.ux51-mark{align-self:center;font-size:11px;font-weight:700;color:#ffe9a8;background:rgba(124,92,255,.22);border:1px solid rgba(255,220,130,.35);border-radius:999px;padding:3px 11px}
+#ux29-chat-face.ux51-river-on{box-shadow:0 0 0 2px rgba(140,110,255,.85),0 0 22px rgba(124,92,255,.55)}
+#ux51-lock{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);z-index:115;background:linear-gradient(160deg,#2a1650,#1b0f38);border:1px solid rgba(196,181,253,.45);border-radius:16px;padding:10px 14px;color:#f3efff;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .25s ease,transform .25s ease;box-shadow:0 12px 32px rgba(10,4,32,.45)}
+#ux51-lock.show{opacity:1;transform:none}
+.ux51-lock-t{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#c4b5fd;font-weight:700}
+.ux51-lock-h{font-size:12px;color:#bdb2e8;margin-top:2px}
+.ux51-lock-c{font-size:16px;font-weight:650;margin-top:2px}
+.ux51-lock-l{font-size:11.5px;color:#a99bd8;margin-top:2px}
