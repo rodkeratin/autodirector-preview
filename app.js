@@ -43278,15 +43278,26 @@ function ear1Lang2() {
    caller can map it to plain words. */
 async function ear1CallEar(audioB64, mime) {
   const s = session();
-  const res = await fetch(`${CONFIG.SUPABASE_URL}/functions/v1/ez-ear`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "apikey": CONFIG.SUPABASE_ANON_KEY,
-      ...(s ? { "Authorization": `Bearer ${s.access_token}` } : {}),
-    },
-    body: JSON.stringify({ audio_base64: audioB64, mime: mime, lang: ear1Lang2() }),
-  });
+  /* ux49_: this lane carries a HARD budget (20s) — an AbortController
+     fires on time and the abort surfaces as code "timeout", so the
+     chain falls through instead of pending forever (RC-1) */
+  const ctl = ux49AbortAfter(ux49Budget("groq"));
+  let res;
+  try {
+    res = await fetch(`${CONFIG.SUPABASE_URL}/functions/v1/ez-ear`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": CONFIG.SUPABASE_ANON_KEY,
+        ...(s ? { "Authorization": `Bearer ${s.access_token}` } : {}),
+      },
+      body: JSON.stringify({ audio_base64: audioB64, mime: mime, lang: ear1Lang2() }),
+      ...(ctl ? { signal: ctl.signal } : {}),
+    });
+  } catch (e) {
+    if (ctl && ctl.signal && ctl.signal.aborted) { const er = new Error("ez-ear lane timeout"); er.code = "timeout"; throw er; }
+    throw e;
+  }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const err = new Error(data.error || ("HTTP " + res.status));
@@ -43308,6 +43319,15 @@ const ear1State = {
   silenceMs: EAR2_SILENCE_MS, /* the verdict window (tests may shrink it) */
   peakRms: 0, gumCalls: 0, trackMuted: false, acState: "",
   silentAbort: false, env: ear2Env(),
+  /* ux49_ — THE MIC FIX state: the latest sampled level (the
+     button's meter + the verdicts read it), the recorder's own
+     chunk sizes (a second "heard something" signal that does not
+     depend on the analyser), the can't-hear verdict flag, the
+     waking-context flag, and the working-phase clock the 100s
+     watchdog watches */
+  lastRms: 0, chunkSizes: [], chunkHeardAt: 0,
+  cantHear: false, acWaking: false,
+  workStartedAt: 0, takeSeq: 0, ux49Armed: false,
 };
 window.__ear1 = { state: ear1State, env: ear2Env };
 
@@ -43370,8 +43390,54 @@ function ear1Finish() {
   const st = ear1State;
   st.mode = "idle";
   st.target = null;
+  st.ux49Armed = false; /* ux49_: the can't-hear verdict's arm dies with the take */
   const els = ear1Els();
   if (els.panel) els.panel.hidden = true;
+}
+
+/* ux49_: ONE level sampler for the whole ear. ear1Draw paints
+   from it, and — the RC-3 fix — ear1Tick samples from it too, so
+   endpointing and the verdicts no longer depend on the panel's
+   canvas existing or on a rAF loop surviving. It also keeps the
+   latest RMS on the state, where the BIG MIC's meter reads it. */
+function ear1SampleLevel() {
+  const st = ear1State;
+  if (!st.an) return st.lastRms || 0;
+  try {
+    const data = new Uint8Array(st.an.fftSize);
+    st.an.getByteTimeDomainData(data);
+    let sum = 0;
+    for (let i = 0; i < data.length; i += 16) { const v = (data[i] - 128) / 128; sum += v * v; }
+    const rms = Math.sqrt(sum / Math.max(1, Math.floor(data.length / 16)));
+    st.lastRms = rms;
+    if (rms > st.peakRms) st.peakRms = rms;
+    st.acState = st.ac ? st.ac.state : "";
+    if (rms > 0.02) st.lastLoudAt = performance.now();
+    return rms;
+  } catch { return st.lastRms || 0; }
+}
+
+/* ux49_: is this take the Watch command card's? */
+function ear1IsWt4(target) {
+  return !!(target && target.input && target.input.id === "wt4-input");
+}
+/* ux49_: paint a settle reason — onto the LIVE hint node when the
+   take belongs to the command card, because wt1RenderWatch may
+   have rebuilt the overlay mid-take and detached the captured
+   node (RC-5) */
+function ear1PaintReason(target, line) {
+  let hint = target && target.hint;
+  if (ear1IsWt4(target)) {
+    const live = document.getElementById("wt4-hint");
+    if (live) hint = live;
+  }
+  if (hint) hint.textContent = line;
+}
+/* ux49_: the can't-hear line is also SPOKEN on the command-card
+   surface — the standing speaker, one voice per flow */
+function ear1SpeakReason(target, line) {
+  if (!ear1IsWt4(target)) return;
+  try { ezSpeak(line); } catch { /* voice is a bonus, never a blocker */ }
 }
 
 /* the waveform: a real AnalyserNode on the same stream the
@@ -43392,6 +43458,7 @@ function ear1Draw() {
     for (let i = 0; i < data.length; i += 16) { const v = (data[i] - 128) / 128; sum += v * v; }
     const rms = Math.sqrt(sum / Math.max(1, Math.floor(data.length / 16)));
     if (rms > st.peakRms) st.peakRms = rms; /* ear2_: the meter's memory, for the diagnostics */
+    st.lastRms = rms; /* ux49_: the latest level, for the button meter */
     st.acState = st.ac ? st.ac.state : ""; /* ear2_ */
     const now = performance.now();
     if (rms > 0.02) {
@@ -43425,6 +43492,27 @@ function ear1Tick() {
   const el = performance.now() - st.startedAt;
   const els = ear1Els();
   if (els.timer) els.timer.textContent = ear1Fmt(el);
+  /* ux49_: the tick samples the level itself (RC-3) — the
+     endpointing signals no longer ride solely on the panel's
+     draw loop. Chunk corroboration folds in the same way: sizes
+     that varied like speech count as "heard", even when the
+     analyser reads flat. */
+  ear1SampleLevel();
+  if (st.chunkHeardAt > st.lastLoudAt) st.lastLoudAt = st.chunkHeardAt;
+  /* ux49_: a context that woke late swaps the waking line back
+     to the listening line the moment it truly runs */
+  if (st.acWaking && st.ac && st.ac.state === "running") {
+    st.acWaking = false;
+    ear1SetStatus(t("ear1_listening"));
+  }
+  /* ux49_: the zero-level verdict — at the can't-hear mark, a
+     take whose measured peak never rose AND whose chunk sizes
+     never varied is a mic the app cannot hear (a silent HFP
+     route is the classic): stop it, discard the clip UNSENT,
+     and say so out loud. It fires BEFORE ear2's window verdict
+     because it is the more specific truth. */
+  if (st.ux49Armed && !st.cantHear && el >= ux49Budget("cantHear") && st.chunkHeardAt <= st.startedAt
+    && (st.peakRms < 0.005 || st.trackMuted)) { ear2CantHearStop(); return; }
   /* ear2_: the silence verdict — LEVELS are the judge: a take
      that has heard nothing at all inside the verdict window is
      a blocked window, not a quiet user. A take that heard ANY
@@ -43445,6 +43533,19 @@ function ear2SilenceStop() {
   try { st.rec.stop(); } catch { ear1HandleStopped(); }
 }
 
+/* ux49_: convict a ZERO-LEVEL take — the measured peak never
+   rose and the chunk sizes never varied, so the clip is a
+   silent route (the AirPods HFP shape), not a quiet user. The
+   take dies UNSENT on the cancelled path, which paints AND
+   speaks the can't-hear line (ear1HandleStopped). */
+function ear2CantHearStop() {
+  const st = ear1State;
+  if (st.mode !== "recording") return;
+  st.cantHear = true;
+  st.cancelled = true;
+  try { st.rec.stop(); } catch { ear1HandleStopped(); }
+}
+
 /* the recorder stopped (STOP tap, the cap, or a cancel): pack
    the clip and hand it to the one transcription call — or, if
    the Watch was closed mid-note, throw it away UNSENT. */
@@ -43452,6 +43553,7 @@ function ear1HandleStopped() {
   const st = ear1State;
   const wasCancelled = st.cancelled;
   const wasSilent = st.silentAbort; /* ear2_ */
+  const wasCantHear = st.cantHear;  /* ux49_ */
   const target0 = st.target;        /* ear2_: ear1Finish clears st.target */
   const wasCap = st.capHit;
   const blob = new Blob(st.chunks, { type: st.mime || "audio/webm" });
@@ -43460,19 +43562,45 @@ function ear1HandleStopped() {
   ear1StopHardware();
   if (wasCancelled) {
     ear1Finish();
+    /* ux49_: a zero-level take says can't-hear — painted on the
+       live hint and spoken on the command card. The clip was
+       discarded unsent, by design. */
+    if (wasCantHear && target0) {
+      ear1PaintReason(target0, t("ux49_canthear"));
+      ear1SpeakReason(target0, t("ux49_canthear"));
+    }
     /* ear2_: a convicted-silent take explains itself in plain
-       words — the clip was discarded unsent, by design */
-    if (wasSilent && target0 && target0.hint) target0.hint.textContent = t("ear2_silence");
+       words — the clip was discarded unsent, by design.
+       ux49_: on the command-card surface the Brave/Safari text
+       is wrong advice (his is the Home-Screen app), so the
+       can't-hear line replaces it there; ear2's window text
+       survives only when the window really is a webview. */
+    else if (wasSilent && target0) {
+      const line = (ear1IsWt4(target0) && st.env !== "webview") ? t("ux49_canthear") : t("ear2_silence");
+      ear1PaintReason(target0, line);
+      if (line === t("ux49_canthear")) ear1SpeakReason(target0, line);
+    }
     return;
   }
   st.mode = "working";
+  st.workStartedAt = performance.now(); /* ux49_: the watchdog's clock */
+  st.takeSeq++;
   ear1SetStatus(t("ear1_working") + (wasCap ? " " + t("ear1_cap") : ""));
   ear1OnStopped(blob, mime);
 }
 
 async function ear1OnStopped(blob, mime) {
   const st = ear1State;
-  const target = st.target;
+  /* ux49_: deliver to the LIVE command-card nodes, not only the
+     captured ones — wt1RenderWatch may have rebuilt the overlay
+     mid-take and detached them (RC-5). Other surfaces keep their
+     captured target exactly as before. */
+  let target = st.target;
+  if (ear1IsWt4(target)) {
+    const li = document.getElementById("wt4-input");
+    const lh = document.getElementById("wt4-hint");
+    if (li || lh) target = { input: li || target.input, hint: lh || target.hint, onText: target.onText };
+  }
   try {
     const dataUrl = await new Promise((resolve, reject) => {
       const fr = new FileReader();
@@ -43484,8 +43612,15 @@ async function ear1OnStopped(blob, mime) {
     const out = await ear1CallEar(audioB64, mime);
     const text = String((out && out.text) || "").trim();
     if (!text) {
+      /* ux49_: empty words from a clip whose measured peak was
+         ~0 (and whose chunks never varied) is the can't-hear
+         truth, not "no words — move closer" */
+      const zeroLevel = st.peakRms < 0.005 && st.chunkHeardAt <= st.startedAt;
       ear1Finish();
-      if (target && target.hint) target.hint.textContent = t("ear1_nowords");
+      if (target && zeroLevel) {
+        ear1PaintReason(target, t("ux49_canthear"));
+        ear1SpeakReason(target, t("ux49_canthear"));
+      } else if (target && target.hint) target.hint.textContent = t("ear1_nowords");
       return;
     }
     if (target && target.input) {
@@ -43539,6 +43674,14 @@ function ear1Start(opts) {
   st.target = target;
   st.silentAbort = false; /* ear2_: per-take verdict state */
   st.peakRms = 0;
+  /* ux49_: per-take fix state — level memory, the chunk-size
+     signal, the can't-hear flag, the waking flag */
+  st.lastRms = 0;
+  st.chunkSizes = [];
+  st.chunkHeardAt = 0;
+  st.cantHear = false;
+  st.acWaking = false;
+  st.ux49Armed = false;
   /* ear2_: the hearing context is born HERE, inside the tap
      gesture and BEFORE the mic request — a context created
      inside the getUserMedia promise can stay suspended on iOS
@@ -43570,13 +43713,41 @@ function ear1Start(opts) {
     st.rec = rec;
     st.mime = rec.mimeType || pick || "audio/webm";
     st.chunks = [];
-    rec.addEventListener("dataavailable", (e) => { if (e.data && e.data.size) st.chunks.push(e.data); });
+    rec.addEventListener("dataavailable", (e) => {
+      if (e.data && e.data.size) {
+        st.chunks.push(e.data);
+        /* ux49_: chunk-size corroboration — the recorder's own
+           sizes are a second "heard something" signal that does
+           not depend on the analyser: speech makes them vary,
+           a silent route keeps them near-constant (RC-3) */
+        st.chunkSizes.push(e.data.size);
+        if (st.chunkSizes.length > 8) st.chunkSizes.shift();
+        if (st.chunkSizes.length >= 3) {
+          const mx = Math.max.apply(null, st.chunkSizes);
+          const mn = Math.min.apply(null, st.chunkSizes);
+          const mean = st.chunkSizes.reduce((a, b) => a + b, 0) / st.chunkSizes.length;
+          if (mx - mn > Math.max(24, mean * 0.35)) st.chunkHeardAt = performance.now();
+        }
+      }
+    });
     rec.addEventListener("stop", ear1HandleStopped);
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (AC && !st.ac) st.ac = new AC(); /* ear2_: reuse the gesture-born context when it exists */
       if (st.ac) {
         if (st.ac.resume) st.ac.resume();
+        /* ux49_: a route change (AirPods HFP is the classic) can
+           suspend the context mid-take — re-resume on every
+           statechange while this context serves a take */
+        if (!st.ac.__ux49Watch) {
+          try {
+            st.ac.__ux49Watch = true;
+            const acRef = st.ac;
+            acRef.addEventListener("statechange", () => {
+              try { if (ear1State.ac === acRef && ear1State.mode === "recording" && acRef.state !== "running") acRef.resume(); } catch { /* best effort */ }
+            });
+          } catch { /* the listener is a bonus */ }
+        }
         const src = st.ac.createMediaStreamSource(stream);
         st.an = st.ac.createAnalyser();
         st.an.fftSize = 2048;
@@ -43584,6 +43755,7 @@ function ear1Start(opts) {
       }
     } catch { st.an = null; /* the panel still shows timer + dot */ }
     st.mode = "recording";
+    st.ux49Armed = true; /* ux49_: the can't-hear verdict arms only on a take this ear started */
     st.capHit = false;
     st.cancelled = false;
     st.quietShown = false;
@@ -43593,6 +43765,10 @@ function ear1Start(opts) {
     if (els.panel) els.panel.hidden = false;
     if (els.timer) els.timer.textContent = "0:00";
     ear1SetStatus(t("ear1_listening"));
+    /* ux49_: if the hearing context is not actually running, the
+       panel says "waking" instead of pretending to listen — the
+       tick swaps the line back the moment the context runs */
+    if (st.ac && st.ac.state !== "running") { st.acWaking = true; ear1SetStatus(t("ux49_waking")); }
     try { rec.start(250); } catch { ear1Cancel(); return; }
     st.tick = setInterval(ear1Tick, 100);
     ear1Draw();
@@ -43602,6 +43778,16 @@ function ear1Start(opts) {
     if (target.hint) target.hint.textContent = t("ear1_denied");
   });
 }
+
+/* ux49_: a backgrounded page can come back to a suspended
+   hearing context (route changes while the app was away) —
+   when the page is visible again mid-take, wake it */
+document.addEventListener("visibilitychange", () => {
+  try {
+    const st = ear1State;
+    if (!document.hidden && st.mode === "recording" && st.ac && st.ac.state !== "running") st.ac.resume();
+  } catch { /* best effort */ }
+});
 
 /* the re-point: an options object runs THE EAR; a plain callback
    keeps the orb's own ear, captured here before the name moves */
@@ -54469,6 +54655,13 @@ function ux10MacConfigured() {
     const token = (typeof eye1Tok === "function") ? eye1Tok() : "";
     if (!base || !token) return false;
     if (typeof ux9MacLive === "function" && !ux9MacLive()) return false;
+    /* ux49_: when the agent (v1.7.6+) reports its ear in the
+       /cursor.json caps, the Mac lane may only be named when the
+       ear is actually installed — the chip tells the truth BEFORE
+       he records, not after he waits. An old agent reports no
+       ear block at all and this gate stands down. */
+    const caps = (typeof eye1State !== "undefined") ? eye1State.caps : null;
+    if (caps && caps.ear && typeof caps.ear.installed === "boolean" && !caps.ear.installed) return false;
     return true;
   } catch { return false; }
 }
@@ -54609,15 +54802,26 @@ window.wt4MountCmd = wt4MountCmd;
 async function ux10MacTranscribe(audioB64, mime) {
   const bytes = Uint8Array.from(atob(String(audioB64 || "")), c => c.charCodeAt(0));
   const blob = new Blob([bytes], { type: mime || "audio/webm" });
-  if (typeof ux10State.macPost === "function") return ux10State.macPost(blob, mime, ear1Lang2());
+  /* ux49_: the Mac lane carries a HARD 45s budget (the known
+     ~31s whisper + convert + tailnet) — a stall throws code
+     "timeout" and the chain falls through (RC-1) */
+  if (typeof ux10State.macPost === "function") return ux49Race(ux10State.macPost(blob, mime, ear1Lang2()), ux49Budget("mac"), "timeout");
   const base = (typeof wt1Tailnet === "function") ? wt1Tailnet() : "";
   const token = (typeof eye1Tok === "function") ? eye1Tok() : "";
   if (!base || !token) { const e = new Error("the Mac door isn't configured"); e.code = "mac_down"; throw e; }
-  const res = await fetch(`${base}/transcribe?token=${encodeURIComponent(token)}&lang=${ear1Lang2()}`, {
+  const ctl = ux49AbortAfter(ux49Budget("mac"));
+  let res;
+  try {
+    res = await fetch(`${base}/transcribe?token=${encodeURIComponent(token)}&lang=${ear1Lang2()}`, {
     method: "POST",
     headers: { "Content-Type": mime || "audio/webm" },
     body: blob,
-  });
+      ...(ctl ? { signal: ctl.signal } : {}),
+    });
+  } catch (e) {
+    if (ctl && ctl.signal && ctl.signal.aborted) { const er = new Error("Mac lane timeout"); er.code = "timeout"; throw er; }
+    throw e;
+  }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const e = new Error(data.error || ("HTTP " + res.status));
@@ -54646,7 +54850,12 @@ async function ux10LoadTf() {
     load.catch(() => { if (ux10State.tfLoading === load) ux10State.tfLoading = null; });
     ux10State.tfLoading = load;
   }
-  return ux10State.tfLoading;
+  /* ux49_: the load carries a HARD 60s budget — a first-run model
+     download that stalls throws code "local_timeout" and the take
+     settles honestly instead of pending forever (RC-2). The load
+     itself keeps running in the background; if it lands, the
+     pipe is warm for the next take. */
+  return ux49Race(ux10State.tfLoading, ux49Budget("tfLoad"), "local_timeout");
 }
 async function ux10Decode16k(blob) {
   const buf = await blob.arrayBuffer();
@@ -54668,12 +54877,16 @@ async function ux10Decode16k(blob) {
 async function ux10LocalTranscribe(audioB64, mime) {
   const bytes = Uint8Array.from(atob(String(audioB64 || "")), c => c.charCodeAt(0));
   const blob = new Blob([bytes], { type: mime || "audio/webm" });
-  if (typeof ux10State.tfTranscribe === "function") return ux10State.tfTranscribe(blob, ear1Lang2());
+  /* ux49_: the transcribe step carries a HARD 45s budget (the
+     load has its own 60s budget inside ux10LoadTf) */
+  if (typeof ux10State.tfTranscribe === "function") return ux49Race(ux10State.tfTranscribe(blob, ear1Lang2()), ux49Budget("local"), "local_timeout");
   try {
     const pipe = await ux10LoadTf();
-    const audio = await ux10Decode16k(blob);
-    const langName = { en: "english", es: "spanish", pt: "portuguese" }[ear1Lang2()] || "english";
-    const out = await pipe(audio, { language: langName, task: "transcribe" });
+    const out = await ux49Race((async () => {
+      const audio = await ux10Decode16k(blob);
+      const langName = { en: "english", es: "spanish", pt: "portuguese" }[ear1Lang2()] || "english";
+      return pipe(audio, { language: langName, task: "transcribe" });
+    })(), ux49Budget("local"), "local_timeout");
     return { text: String((out && out.text) || "") };
   } catch (e) {
     if (e && !e.code) { try { e.code = "local_failed"; } catch { /* frozen error */ } }
@@ -71004,4 +71217,429 @@ window.__ux48 = {
   settle: ux48Settle,
   laneKey: ux48LaneKey,
   onText: ux48OnText,
+};
+
+/* =====================================================================
+   ux49_ — THE MIC FIX (the silence hunt, 2026-12-22 night: Rodrigo's
+   real-iPhone BIG MIC test produced NO response at all — the take
+   started, the light was on, and nothing ever came back, on the
+   phone mic and on AirPods). TEST COPY ONLY. $0.
+
+   THE HUNT'S VERDICT (code evidence; the full report lives in
+   research_notes/ezbot-bigmic-silence-hunt-20261222/report.md):
+   RC-1 the transcription chain had NO timeout anywhere — one stall
+        and the finish door never ran: no heard line, no execution,
+        no speech, forever. The Mac lane is legally slow (agent-side
+        whisper runs ~31s on his Mac and is allowed far more).
+   RC-2 in Auto, a Mac-lane failure fell through to the on-phone
+        engine — a silent first-run model download, minutes long,
+        instead of an honest line.
+   RC-3 endpointing rode ONE fragile signal (the draw loop's
+        lastLoudAt); a flat signal or a noisy one broke it both ways.
+   RC-4 a zero-level AirPods clip was never detected as zero-level;
+        the app had no "I can't hear you" state at all.
+   RC-5 overlay re-renders could detach the take's target nodes
+        mid-take, so delivery painted into invisible nodes.
+
+   WHAT LANDED, in the hunt's order (the ear-side edits ride with
+   ear1_ / ux10_ above; this block carries the helpers, the surface
+   faces, and the audit):
+   1. HARD PER-LANE BUDGETS + AUTOMATIC FALLBACK. Mac 45s, the
+      server ear 20s, the on-phone load 60s, its run 45s — abort
+      signals inside the lane doors, races at the test seams. A
+      timeout throws and the standing chain falls to the next lane;
+      every hop is recorded in the take's lane trail. A 100s
+      WATCHDOG armed in the stopped-take door force-settles any
+      take still "working" with the honest timeout line. NO BRANCH
+      ENDS IN SILENCE — every take ends in a heard line, an
+      execution, or a plain reason on the card itself.
+   2. A THINKING FACE on the button while the ear works: the lane
+      named, the seconds counting up, the sent line pre-painted on
+      the card, and a plain-words repaint when a lane falls through.
+   3. A LIVE VOICE METER inside the button: five segments driven
+      by the ear's real sampled level, with a visible flat state.
+   4. THE CAN'T-HEAR VERDICT (ear-side): zero level + unvarying
+      chunk sizes at the mark = stop, discard unsent, paint AND
+      speak the can't-hear line; on this card it replaces the
+      Brave/Safari text (which survives only in a true webview).
+      The tick samples the level itself now, chunk sizes
+      corroborate "heard", and the hearing context re-resumes on
+      statechange and on the page becoming visible again.
+   5. A STILL-LISTENING ESCAPE LABEL at ~12s of unbroken take:
+      "tap to send it, or keep talking (stops at 0:30)".
+   6. GUARANTEED SETTLE PAINT: delivery re-queries the LIVE card
+      nodes (ear-side), this block self-heals the card's line from
+      state after any re-render, and every big-mic take writes an
+      audit record (lane trail with per-lane ms, peak level,
+      context state, outcome) that the panel keeps.
+   7. THE AGENT'S EAR STATUS, app side only: when the agent
+      (v1.7.6+) reports its ear in the caps poll, the Mac lane may
+      only be named when that ear is installed (the gate rides in
+      ux10MacConfigured above; ux49MacEarStatus reads the block
+      when present). The agent itself is NOT modified tonight —
+      that half ships as a file at the next sitting.
+
+   RULES THAT DID NOT MOVE: every Mac fire still funnels through
+   the standing confirm door; Voice-Yes, the host allowlist and
+   the Mac's ask-first rules untouched; one voice per flow (the
+   standing speaker only); the ux39 sweeper exception for this
+   button stands; TALK is not mirrored; no transcript is faked;
+   every new string in EN/ES/PT.
+   ===================================================================== */
+const I18N_UX49 = {
+  en: {
+    ux49_thinking: "Rod is thinking — {lane} · {n}s",
+    ux49_sent: "Sent to the {lane}…",
+    ux49_lane_working: "the ear",
+    ux49_hop: "{from} didn't answer — trying the {to}…",
+    ux49_canthear: "I can't hear you — check your mic or AirPods, then tap and talk again.",
+    ux49_waking: "Waking the mic…",
+    ux49_still: "Still listening — tap to send it, or keep talking (stops at 0:30)",
+    ux49_timeout: "That took too long — the ear didn't answer in time, so nothing was sent to the Mac. Tap and try once more.",
+  },
+  es: {
+    ux49_thinking: "Rod está pensando — {lane} · {n}s",
+    ux49_sent: "Enviado al {lane}…",
+    ux49_lane_working: "el oído",
+    ux49_hop: "El {from} no respondió — probando el {to}…",
+    ux49_canthear: "No te escucho — revisa tu micrófono o tus AirPods y toca para hablar otra vez.",
+    ux49_waking: "Despertando el micrófono…",
+    ux49_still: "Sigo escuchando — toca para enviarlo, o sigue hablando (se detiene en 0:30)",
+    ux49_timeout: "Eso tardó demasiado — el oído no respondió a tiempo, así que nada se envió a la Mac. Toca e inténtalo otra vez.",
+  },
+  pt: {
+    ux49_thinking: "O Rod está pensando — {lane} · {n}s",
+    ux49_sent: "Enviado para o {lane}…",
+    ux49_lane_working: "o ouvido",
+    ux49_hop: "O {from} não respondeu — tentando o {to}…",
+    ux49_canthear: "Não consigo te ouvir — verifique seu microfone ou AirPods e toque para falar de novo.",
+    ux49_waking: "Acordando o microfone…",
+    ux49_still: "Ainda ouvindo — toque para enviar, ou continue falando (para em 0:30)",
+    ux49_timeout: "Isso demorou demais — o ouvido não respondeu a tempo, então nada foi enviado ao Mac. Toque e tente de novo.",
+  },
+};
+for (const L of Object.keys(I18N_UX49)) { if (I18N[L]) Object.assign(I18N[L], I18N_UX49[L]); }
+
+const ux49State = {
+  budgets: { mac: 45000, groq: 20000, tfLoad: 60000, local: 45000, watchdog: 100000, cantHear: 2500, still: 12000 },
+  log: [],               /* one audit record per big-mic take */
+  current: null,         /* the open audit record */
+  trail: [],             /* the in-flight take's lane trail */
+  trailClock: null,      /* { lane, since } — the lane being timed */
+  curLane: "",           /* the lane the chain is on right now */
+  lastReason: "",        /* the last settled reason line (heal source) */
+  lastOutcome: "",       /* watchdog / verdict outcome, when one fired */
+  ticks: 0,
+};
+
+/* the budget book: the state's numbers win (tests shrink them),
+   the spec's numbers are the defaults */
+function ux49Budget(key) {
+  const d = { mac: 45000, groq: 20000, tfLoad: 60000, local: 45000, watchdog: 100000, cantHear: 2500, still: 12000 };
+  try {
+    const s = window.__ux49 && window.__ux49.state;
+    const v = s && s.budgets && s.budgets[key];
+    if (typeof v === "number" && v > 0) return v;
+  } catch { /* the defaults stand */ }
+  return d[key];
+}
+/* a promise that cannot pend forever: rejects with the given
+   code when the budget runs out; the wrapped work may settle
+   later in the background and is simply ignored */
+function ux49Race(promise, ms, code) {
+  return new Promise((resolve, reject) => {
+    let done = false;
+    const to = setTimeout(() => {
+      if (done) return;
+      done = true;
+      const e = new Error("lane timeout");
+      e.code = code || "timeout";
+      reject(e);
+    }, ms);
+    Promise.resolve(promise).then(
+      (v) => { if (!done) { done = true; clearTimeout(to); resolve(v); } },
+      (e) => { if (!done) { done = true; clearTimeout(to); reject(e); } });
+  });
+}
+/* an abort controller that fires itself when the budget runs
+   out (null where the engine has none) */
+function ux49AbortAfter(ms) {
+  try {
+    const c = new AbortController();
+    setTimeout(() => { try { c.abort(); } catch { /* already settled */ } }, ms);
+    return c;
+  } catch { return null; }
+}
+
+/* step 7, the read side: the agent's ear block from the caps
+   poll, or null when the agent is too old to report one */
+function ux49MacEarStatus() {
+  try {
+    const caps = (typeof eye1State !== "undefined") ? eye1State.caps : null;
+    return (caps && caps.ear && typeof caps.ear === "object") ? caps.ear : null;
+  } catch { return null; }
+}
+
+/* ----- the lane trail: every fallthrough note also lands here,
+   timed, so the audit and the hop repaint read facts ----- */
+function ux49LaneName(lane) {
+  if (!lane) return "";
+  const key = "ux48_lane_" + lane;
+  return (typeof I18N_UX48 !== "undefined" && I18N_UX48.en && I18N_UX48.en[key]) ? t(key) : "";
+}
+function ux49Trail(lane, why) {
+  const now = performance.now();
+  const clock = ux49State.trailClock;
+  const ms = clock ? Math.max(0, Math.round(now - clock.since)) : 0;
+  ux49State.trail.push({ lane: lane || "", why: why || "", ms });
+  const next = { mac: "groq", groq: "local", local: "groq", web: "groq" }[lane] || "groq";
+  ux49State.trailClock = { lane: next, since: now };
+  ux49State.curLane = next;
+  /* the ACTIVE lane follows the hop, so the chip and the heard
+     line name the ear that is actually serving — not the one
+     that fell */
+  try {
+    const ux = window.__ux10;
+    if (ux && ux.state) { ux.state.activeLane = next; if (typeof ux10ChipPaint === "function") ux10ChipPaint(); }
+  } catch { /* the trail stands without it */ }
+  /* the hop is owner-facing: the card's line says who fell and
+     who is trying now, in plain words */
+  try {
+    let mode = "idle";
+    try { mode = ear1State.mode; } catch { /* no ear state */ }
+    if (typeof ux48State !== "undefined" && ux48State.take && mode === "working") {
+      const { heard } = ux48Els();
+      if (heard) heard.textContent = t("ux49_hop")
+        .replace("{from}", ux49LaneName(lane) || String(lane || ""))
+        .replace("{to}", ux49LaneName(next) || next);
+    }
+  } catch { /* the trail stands without the paint */ }
+}
+if (typeof ux10NoteFall === "function") {
+  const _ux49NoteFall = ux10NoteFall;
+  ux10NoteFall = function (lane, why) {
+    try { ux49Trail(lane, why); } catch { /* the note stands on its own */ }
+    return _ux49NoteFall.apply(this, arguments);
+  };
+}
+
+/* ----- the watchdog: armed when a take enters "working"; if
+   the take is STILL working when the budget runs out, it
+   force-settles with the honest timeout line ----- */
+function ux49ArmWatchdog() {
+  const st = (typeof ear1State !== "undefined") ? ear1State : null;
+  if (!st || st.mode !== "working") return;
+  const seq = st.takeSeq;
+  ux49State.trail = [];
+  let lane = "";
+  try {
+    const ux = window.__ux10;
+    lane = (ux && ux.state && (ux.state.takeLane || ux.state.activeLane)) || "";
+  } catch { /* no router */ }
+  if (lane === "auto-groq") lane = "groq";
+  ux49State.curLane = lane || "groq";
+  ux49State.trailClock = { lane: ux49State.curLane, since: performance.now() };
+  const t0 = st.workStartedAt || performance.now();
+  const wait = Math.max(50, ux49Budget("watchdog") - (performance.now() - t0));
+  setTimeout(() => { try { ux49WatchdogFire(seq); } catch { /* never break the ear */ } }, wait);
+}
+function ux49WatchdogFire(seq) {
+  const st = (typeof ear1State !== "undefined") ? ear1State : null;
+  if (!st || st.mode !== "working" || st.takeSeq !== seq) return;
+  const line = t("ux49_timeout");
+  ux49State.lastReason = line;
+  ux49State.lastOutcome = "timeout";
+  /* paint the LIVE hint first — the standing settle doors copy
+     it onto the card's own line */
+  try { const lh = document.getElementById("wt4-hint"); if (lh) lh.textContent = line; } catch { /* the finish below still lands */ }
+  if (st.target && st.target.hint) { try { st.target.hint.textContent = line; } catch { /* a detached node */ } }
+  try { ear1Finish(); } catch { /* the paint above already landed */ }
+  ux49Heal();
+}
+if (typeof ear1OnStopped === "function") {
+  const _ux49OnStopped = ear1OnStopped;
+  ear1OnStopped = function (blob, mime) {
+    const r = _ux49OnStopped.apply(this, arguments);
+    try { ux49ArmWatchdog(); } catch { /* the take stands on its own */ }
+    return r;
+  };
+}
+
+/* ----- the audit: one record per big-mic take, closed at the
+   take's settle, kept on window.__ux49.log ----- */
+function ux49AuditOpen() {
+  ux49State.current = { at: Date.now(), trail: [], peakRms: 0, acState: "", outcome: null };
+  ux49State.lastOutcome = "";
+  ux49State.lastReason = "";
+  ux49State.trail = [];
+  ux49State.trailClock = null;
+  ux49State.curLane = "";
+}
+function ux49AuditClose(silent, gotText) {
+  const rec = ux49State.current;
+  if (!rec) return;
+  ux49State.current = null;
+  const st = (typeof ear1State !== "undefined") ? ear1State : null;
+  rec.peakRms = st ? Math.round((st.peakRms || 0) * 1000) / 1000 : 0;
+  rec.acState = st ? (st.acState || "") : "";
+  const trail = ux49State.trail.slice();
+  if (gotText && ux49State.trailClock) {
+    trail.push({ lane: ux49State.curLane || "", ms: Math.max(0, Math.round(performance.now() - ux49State.trailClock.since)), outcome: "heard" });
+  }
+  rec.trail = trail;
+  rec.outcome = ux49State.lastOutcome
+    || (gotText ? "heard" : (st && st.cantHear ? "canthear" : (silent ? "closed" : "reason")));
+  ux49State.log.push(rec);
+}
+
+/* ----- the self-heal: after any re-render, the card's line is
+   re-painted from state — a fresh node starts empty and would
+   otherwise swallow the take's ending (RC-5) ----- */
+function ux49Heal() {
+  if (typeof ux48State === "undefined") return;
+  if (ux48State.take) return; /* a live take owns its line — never paint a past take's ending into it */
+  const { heard } = ux48Els();
+  if (!heard) return;
+  if (ux48State.lastHeard) {
+    if (!heard.textContent || !heard.textContent.includes(ux48State.lastHeard)) ux48PaintHeard();
+    return;
+  }
+  if (ux49State.lastReason && !heard.textContent.trim()) heard.textContent = ux49State.lastReason;
+}
+
+/* ----- the meter + the still-listening label + the heal,
+   riding the ux48 drive (which already runs while a take is
+   live, from three drivers) ----- */
+function ux49PaintMeter() {
+  const btn = document.getElementById("ux48-bigmic");
+  if (!btn) return;
+  const meter = btn.querySelector(".ux49-meter");
+  if (!meter) return;
+  const st = (typeof ear1State !== "undefined") ? ear1State : null;
+  const rec = !!(st && st.mode === "recording");
+  const rms = rec ? (st.lastRms || 0) : 0;
+  const lit = !rec ? 0 : rms < 0.005 ? 0 : rms < 0.03 ? 1 : rms < 0.08 ? 2 : rms < 0.15 ? 3 : rms < 0.25 ? 4 : 5;
+  const segs = meter.children;
+  for (let i = 0; i < segs.length; i++) segs[i].classList.toggle("on", i < lit);
+  const flat = rec && (performance.now() - st.startedAt > 1000) && (st.peakRms || 0) < 0.005;
+  meter.classList.toggle("flat", !!flat);
+}
+function ux49PaintStill() {
+  const st = (typeof ear1State !== "undefined") ? ear1State : null;
+  if (!st || st.mode !== "recording" || typeof ux48State === "undefined" || !ux48State.take) return;
+  if (performance.now() - st.startedAt < ux49Budget("still")) return;
+  const { label } = ux48Els();
+  if (label) label.textContent = t("ux49_still");
+}
+function ux49Drive() {
+  ux49State.ticks++;
+  try { ux49PaintMeter(); } catch { /* the meter is a courtesy */ }
+  try { ux49PaintStill(); } catch { /* ditto */ }
+  try { if (typeof ux48State !== "undefined" && !ux48State.take) ux49Heal(); } catch { /* ditto */ }
+}
+
+/* ----- the thinking face, over the ux48 paint ----- */
+function ux49PaintThinking() {
+  let mode = "idle";
+  try { if (typeof ear1State !== "undefined") mode = ear1State.mode; } catch { /* the web lane paints below */ }
+  const { btn, label, heard } = ux48Els();
+  if (!btn) return;
+  btn.classList.toggle("ux49-thinking", mode === "working");
+  if (mode !== "working") return;
+  let laneName = ux49LaneName(ux49State.curLane);
+  if (!laneName) { const lk = ux48LaneKey(); if (lk) laneName = t(lk); }
+  if (!laneName) laneName = t("ux49_lane_working");
+  const since = (typeof ear1State !== "undefined" && ear1State.workStartedAt) || performance.now();
+  const n = Math.max(0, Math.floor((performance.now() - since) / 1000));
+  if (label) label.textContent = t("ux49_thinking").replace("{lane}", laneName).replace("{n}", String(n));
+  const tk = (typeof ux48State !== "undefined") ? ux48State.take : null;
+  if (heard && tk && !tk.ux49SentPainted) {
+    tk.ux49SentPainted = true;
+    heard.textContent = t("ux49_sent").replace("{lane}", laneName);
+  }
+}
+
+/* ----- wraps (house pattern) ----- */
+if (typeof ux48Mount === "function") {
+  const _ux49Mount = ux48Mount;
+  ux48Mount = function () {
+    const r = _ux49Mount.apply(this, arguments);
+    try {
+      const btn = document.getElementById("ux48-bigmic");
+      if (btn && !btn.querySelector(".ux49-meter")) {
+        const m = document.createElement("span");
+        m.className = "ux49-meter";
+        m.setAttribute("aria-hidden", "true");
+        m.innerHTML = "<i></i><i></i><i></i><i></i><i></i>";
+        btn.appendChild(m);
+      }
+    } catch { /* the button stands on its own */ }
+    return r;
+  };
+}
+if (typeof ux48Press === "function") {
+  const _ux49Press = ux48Press;
+  ux48Press = function () {
+    let starting = false;
+    try { starting = !ux48TakeLive() && !(typeof ux48State !== "undefined" && ux48State.take); } catch { /* the press decides */ }
+    const r = _ux49Press.apply(this, arguments);
+    try { if (starting && typeof ux48State !== "undefined" && ux48State.take) ux49AuditOpen(); } catch { /* the press stands */ }
+    return r;
+  };
+}
+if (typeof ux48Paint === "function") {
+  const _ux49Paint = ux48Paint;
+  ux48Paint = function () {
+    const r = _ux49Paint.apply(this, arguments);
+    try { ux49PaintThinking(); } catch { /* the paint stands */ }
+    return r;
+  };
+}
+if (typeof ux48Drive === "function") {
+  const _ux49Drive = ux48Drive;
+  ux48Drive = function () {
+    const r = _ux49Drive.apply(this, arguments);
+    try { ux49Drive(); } catch { /* the drive stands */ }
+    return r;
+  };
+}
+if (typeof ux48Settle === "function") {
+  const _ux49Settle = ux48Settle;
+  ux48Settle = function (silent) {
+    let gotText = false;
+    try { gotText = !!(typeof ux48State !== "undefined" && ux48State.take && ux48State.take.gotText); } catch { /* read what we can */ }
+    const r = _ux49Settle.apply(this, arguments);
+    try { ux49AuditClose(silent, gotText); } catch { /* the settle stands */ }
+    try {
+      const h = ux48Els().heard;
+      if (h && !(typeof ux48State !== "undefined" && ux48State.lastHeard) && h.textContent.trim()) ux49State.lastReason = h.textContent.trim();
+    } catch { /* ditto */ }
+    setTimeout(() => { try { ux49Heal(); } catch { /* ditto */ } }, 350);
+    setTimeout(() => { try { ux49Heal(); } catch { /* ditto */ } }, 1200);
+    return r;
+  };
+}
+/* the ux48 exports re-point at the wrapped doors, so a caller
+   of the exports gets the fixed behavior too */
+try {
+  if (window.__ux48) {
+    window.__ux48.mount = ux48Mount;
+    window.__ux48.press = ux48Press;
+    window.__ux48.paint = ux48Paint;
+    window.__ux48.drive = ux48Drive;
+    window.__ux48.settle = ux48Settle;
+  }
+} catch { /* the exports stand as they were */ }
+
+window.__ux49 = {
+  version: "ux49",
+  state: ux49State,
+  log: ux49State.log,
+  budget: ux49Budget,
+  race: ux49Race,
+  abortAfter: ux49AbortAfter,
+  macEarStatus: ux49MacEarStatus,
+  trail: ux49Trail,
+  heal: ux49Heal,
+  watchdogFire: ux49WatchdogFire,
 };
