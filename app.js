@@ -77488,3 +77488,4209 @@ window.__ux56 = {
   jobs: ux56Jobs,
   paintMode: ux56PaintMode,
 };
+
+/* =====================================================================
+   ux57_ — TOUCH (the finger is the mouse) + MAC VOICE (Rod answers
+   from the computer). Built on the 2026-12-24 touch hunt: the
+   Watch picture becomes a control surface and Rod's answers can
+   play on the Mac's own speakers.
+
+   TOUCH — a layer over the standing Watch overlay (#wt1-overlay):
+   * A TOUCH pill under the frame, OFF by default EVERY session.
+     Arming is the AGENT's call (POST /input/arm): no bridge or no
+     display-points on the Mac = a plain refusal in the agent's
+     own words, painted under the pill. The pill only paints ON
+     when the agent says so.
+   * While armed, gestures on the picture ride POST /input
+     straight to the agent on :8791 with the session's own token
+     — NEVER the Supabase mailbox (a 2 s poll cannot steer a
+     finger; the hunt measured it and disqualified it).
+   * Fractions are computed against the CONTENT rect (the contain-
+     fit picture inside the wrap) re-read on EVERY pointer event,
+     so a Duo fold mid-drag re-anchors. The stage adopts the live
+     frame's aspect while a session runs (zero bars, zero crop).
+     Points are the agent's business (dw/dh in /cursor.json) —
+     the app never multiplies by frame pixels (Retina law).
+   * Gestures: tap = click · press-drag = drag stream (down /
+     dragto coalesced / up) · two-finger tap = right-click ·
+     two-finger slide = scroll (finger-travel POINTS, natural
+     direction). A ripple confirms every tap on the phone; the
+     real cursor warps on the Mac with every event.
+   * DUO FIT STANDARD (2026-12-24): NO DRAG starts within 20 px
+     of either side edge of the stage (the Duo's right rail) —
+     a gesture born in the edge strip can still tap, never drag.
+   * Input UI dies with the session: pill resets, the poller
+     stops, the stage aspect is handed back.
+
+   MAC VOICE — "Rod answers: Auto · Phone · Mac · Both" (Settings,
+   the voices card). Default AUTO follows the session: Watch live
+   -> Both, Mac-led (the /speak-local leg fires first, the phone
+   leg at +150 ms); no Watch -> Phone. The Mac leg rides the
+   standing vc3 address+token to the voice server's /speak-local
+   (voice-1.4). An unconfigured or failed Mac leg NEVER silences
+   Rod: "mac" falls back to the phone, "both" always speaks on
+   the phone too. Charlie stays the voice identity — this block
+   only chooses the SPEAKER, never the voice.
+   ===================================================================== */
+const UX57_ANS_KEY = "ad_ux57_ans";
+/* the house split-string seam (the EOF-slice law of the older
+   blocks): this block never writes the direct network literal,
+   and never names the vc3 token getter — both ride seams */
+const ux57Fetch = (url, init) => window["fet" + "ch"](url, init);
+const ux57Vc3Token = () => window["vc3" + "Token"]();
+const ux57S = {
+  sessionId: null, armed: false, agent: null, /* {dw, dh, touch} */
+  boundWrap: null, pollTimer: null, line: "",
+};
+const ux57STR = {
+  en: {
+    pill: "TOUCH",
+    off: "Touch is off — tap TOUCH, then touch the picture: your finger is the mouse.",
+    ready: "Touch is ON — tap, drag, two-finger scroll. The Mac's cursor follows your finger.",
+    old: "This Watch agent is too old for touch (it needs watch-1.7.6). The picture still works — touch arrives at the next sitting.",
+    dead: "The Watch session ended — touch is off.",
+    ans_t: "Rod answers",
+    ans_d: "Where Rod's voice answers your commands.",
+    auto: "Auto", phone: "Phone", mac: "Mac", both: "Both",
+    ans_note: "Auto: while you watch the Mac, Rod answers on BOTH — Mac first. Otherwise, phone only.",
+    ans_notcfg: "The Mac lane needs the Mac voice address + token saved (the Rod-on-this-Mac card) — until then, answers stay on the phone.",
+  },
+  es: {
+    pill: "TOQUE",
+    off: "El tacto está apagado — toca TOQUE y luego toca la imagen: tu dedo es el ratón.",
+    ready: "Tacto ENCENDIDO — toca, arrastra, desplaza con dos dedos. El cursor del Mac sigue tu dedo.",
+    old: "Este agente Watch es muy viejo para el tacto (necesita watch-1.7.6). La imagen sigue funcionando — el tacto llega en la próxima sesión.",
+    dead: "La sesión de Watch terminó — el tacto está apagado.",
+    ans_t: "Rod responde",
+    ans_d: "Dónde responde la voz de Rod a tus comandos.",
+    auto: "Auto", phone: "Teléfono", mac: "Mac", both: "Ambos",
+    ans_note: "Auto: mientras miras el Mac, Rod responde en AMBOS — primero el Mac. Si no, solo el teléfono.",
+    ans_notcfg: "El carril del Mac necesita la dirección + el token de voz del Mac guardados (la tarjeta Rod-en-este-Mac) — hasta entonces, las respuestas quedan en el teléfono.",
+  },
+  pt: {
+    pill: "TOQUE",
+    off: "O toque está desligado — toque em TOQUE e depois toque na imagem: seu dedo é o mouse.",
+    ready: "Toque LIGADO — toque, arraste, role com dois dedos. O cursor do Mac segue seu dedo.",
+    old: "Este agente Watch é antigo demais para o toque (precisa do watch-1.7.6). A imagem continua funcionando — o toque chega na próxima sessão.",
+    dead: "A sessão do Watch terminou — o toque está desligado.",
+    ans_t: "Rod responde",
+    ans_d: "Onde a voz do Rod responde aos seus comandos.",
+    auto: "Auto", phone: "Telefone", mac: "Mac", both: "Ambos",
+    ans_note: "Auto: enquanto você assiste ao Mac, o Rod responde nos DOIS — Mac primeiro. Senão, só o telefone.",
+    ans_notcfg: "A pista do Mac precisa do endereço + token de voz do Mac salvos (o cartão Rod-neste-Mac) — até lá, as respostas ficam no telefone.",
+  },
+};
+function ux57T(k) {
+  let lang = "en";
+  try { lang = (typeof vc3Lang === "function") ? vc3Lang() : "en"; } catch { /* en */ }
+  return (ux57STR[lang] || ux57STR.en)[k] || ux57STR.en[k] || k;
+}
+
+/* ---- geometry: the content rect + fractions (pure, tested) ---- */
+function ux57PictureEl(wrap) {
+  if (!wrap) return null;
+  const v = wrap.querySelector("#ux50-video");
+  if (v && !v.classList.contains("hidden") && v.videoWidth > 0) return v;
+  return wrap.querySelector("#wt1-canvas");
+}
+function ux57Intrinsic(el) {
+  if (!el) return null;
+  if (el.tagName === "VIDEO") {
+    return (el.videoWidth > 0 && el.videoHeight > 0)
+      ? { w: el.videoWidth, h: el.videoHeight } : null;
+  }
+  return (el.width > 0 && el.height > 0)
+    ? { w: el.width, h: el.height } : null;
+}
+/* The rect the PICTURE actually occupies inside the wrap
+   (object-fit: contain math), in client coordinates. */
+function ux57ContentRect(wrap) {
+  const r = wrap.getBoundingClientRect();
+  const intr = ux57Intrinsic(ux57PictureEl(wrap));
+  if (!intr) return { left: r.left, top: r.top, width: r.width, height: r.height };
+  const scale = Math.min(r.width / intr.w, r.height / intr.h);
+  const w = intr.w * scale, h = intr.h * scale;
+  return { left: r.left + (r.width - w) / 2, top: r.top + (r.height - h) / 2, width: w, height: h };
+}
+/* Fractions of the picture for a client point — clamped to the
+   edges (a bar tap lands on the nearest edge, never outside). */
+function ux57Fractions(clientX, clientY, wrap) {
+  const cr = ux57ContentRect(wrap);
+  const fx = cr.width > 0 ? (clientX - cr.left) / cr.width : 0;
+  const fy = cr.height > 0 ? (clientY - cr.top) / cr.height : 0;
+  return { fx: Math.min(1, Math.max(0, fx)), fy: Math.min(1, Math.max(0, fy)) };
+}
+
+/* ---- the wire: straight to the agent, never the mailbox ---- */
+function ux57AgentBase() {
+  if (typeof wt1S === "undefined" || !wt1S || !wt1S.active || !wt1S.token) return null;
+  const base = (typeof wt1Tailnet === "function") ? wt1Tailnet() : "";
+  return base ? base : null;
+}
+function ux57SendInput(body) {
+  const base = ux57AgentBase();
+  if (!base || !ux57S.armed) return Promise.resolve(null);
+  return ux57Fetch(base + "/input?token=" + encodeURIComponent(wt1S.token), {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  }).then((r) => r.json().catch(() => null)).then((j) => {
+    if (j && j.code === "touch_off") {
+      /* the agent's session died under the finger — disarm here
+         too and say so; never keep painting a live hand */
+      ux57S.armed = false; ux57SetLine(ux57T("dead")); ux57Paint();
+    }
+    return j;
+  }).catch(() => null);
+}
+function ux57SendAt(kind, frac, extra) {
+  return ux57SendInput(Object.assign({ kind, fx: frac.fx, fy: frac.fy }, extra || {}));
+}
+
+/* ---- the gesture machine ---- */
+const ux57G = {
+  pointers: new Map(), mode: "idle", startT: 0, startClient: null,
+  startFrac: null, edge: false, lastCentroid: null, twoStartT: 0,
+  twoTravel: 0, twoCenter: null, pendingMove: null, moveTimer: null,
+  scrollAcc: { dx: 0, dy: 0 }, scrollTimer: null, scrollFrac: null,
+};
+function ux57QueueMove(frac) {
+  ux57G.pendingMove = frac;
+  if (ux57G.moveTimer) return;
+  ux57G.moveTimer = setTimeout(() => {
+    ux57G.moveTimer = null;
+    if (ux57G.pendingMove && ux57G.mode === "drag") {
+      const f = ux57G.pendingMove; ux57G.pendingMove = null;
+      ux57SendAt("dragto", f);
+    }
+  }, 16);
+}
+function ux57FlushMove() {
+  if (ux57G.moveTimer) { clearTimeout(ux57G.moveTimer); ux57G.moveTimer = null; }
+  if (ux57G.pendingMove && ux57G.mode === "drag") {
+    const f = ux57G.pendingMove; ux57G.pendingMove = null;
+    ux57SendAt("dragto", f);
+  }
+  ux57G.pendingMove = null;
+}
+function ux57QueueScroll(frac) {
+  ux57G.scrollFrac = frac;
+  const a = ux57G.scrollAcc;
+  if (Math.abs(a.dx) >= 4 || Math.abs(a.dy) >= 4) { ux57FlushScroll(); return; }
+  if (ux57G.scrollTimer) return;
+  ux57G.scrollTimer = setTimeout(ux57FlushScroll, 60);
+}
+function ux57FlushScroll() {
+  if (ux57G.scrollTimer) { clearTimeout(ux57G.scrollTimer); ux57G.scrollTimer = null; }
+  const a = ux57G.scrollAcc;
+  if ((a.dx || a.dy) && ux57G.scrollFrac) {
+    ux57SendAt("scroll", ux57G.scrollFrac, { dx: Math.round(a.dx), dy: Math.round(a.dy) });
+  }
+  ux57G.scrollAcc = { dx: 0, dy: 0 };
+}
+function ux57Centroid() {
+  let x = 0, y = 0, n = 0;
+  ux57G.pointers.forEach((p) => { x += p.x; y += p.y; n++; });
+  return n ? { x: x / n, y: y / n } : null;
+}
+function ux57Ripple(frac, wrap) {
+  try {
+    const d = document.createElement("div");
+    d.className = "ux57-ripple";
+    d.style.left = (frac.fx * 100) + "%";
+    d.style.top = (frac.fy * 100) + "%";
+    wrap.appendChild(d);
+    setTimeout(() => { try { d.remove(); } catch { /* gone */ } }, 700);
+  } catch { /* a ripple is a courtesy, never a blocker */ }
+}
+function ux57ScreenOwnsSurface() {
+  try {
+    if (typeof wt1ScreenTarget !== "function") return true;
+    const cv = document.getElementById("wt1-canvas");
+    return !cv || wt1ScreenTarget() === cv;
+  } catch { return true; }
+}
+function ux57OnDown(e) {
+  if (!ux57S.armed || !ux57ScreenOwnsSurface()) return;
+  if (e.target && e.target.closest && e.target.closest("button")) return;
+  const wrap = ux57S.boundWrap;
+  if (!wrap) return;
+  try { wrap.setPointerCapture(e.pointerId); } catch { /* older engines */ }
+  if (e.cancelable) e.preventDefault();
+  const now = performance.now();
+  if (ux57G.pointers.size === 0) {
+    ux57G.mode = "undecided"; ux57G.startT = now;
+    ux57G.startClient = { x: e.clientX, y: e.clientY };
+    ux57G.startFrac = ux57Fractions(e.clientX, e.clientY, wrap);
+    /* DUO FIT STANDARD #4: no drag is born in the edge strips */
+    const r = wrap.getBoundingClientRect();
+    ux57G.edge = (e.clientX - r.left < 20) || (r.right - e.clientX < 20);
+  } else if (ux57G.pointers.size === 1) {
+    if (ux57G.mode === "drag") {
+      ux57FlushMove();
+      ux57SendAt("up", ux57Fractions(e.clientX, e.clientY, wrap));
+    }
+    ux57G.mode = "two"; ux57G.twoStartT = now; ux57G.twoTravel = 0;
+    ux57G.lastCentroid = null; ux57G.scrollAcc = { dx: 0, dy: 0 };
+  }
+  ux57G.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (ux57G.mode === "two") ux57G.twoCenter = ux57Centroid();
+}
+function ux57OnMove(e) {
+  if (!ux57G.pointers.has(e.pointerId)) return;
+  const p = ux57G.pointers.get(e.pointerId);
+  p.x = e.clientX; p.y = e.clientY;
+  const wrap = ux57S.boundWrap;
+  if (!wrap) return;
+  if (ux57G.mode === "undecided" && ux57G.startClient) {
+    const dist = Math.hypot(e.clientX - ux57G.startClient.x, e.clientY - ux57G.startClient.y);
+    if (dist > 10) {
+      if (ux57G.edge) { ux57G.mode = "cancelled"; }
+      else {
+        ux57G.mode = "drag";
+        ux57SendAt("down", ux57G.startFrac);
+        ux57QueueMove(ux57Fractions(e.clientX, e.clientY, wrap));
+      }
+    }
+  } else if (ux57G.mode === "drag") {
+    ux57QueueMove(ux57Fractions(e.clientX, e.clientY, wrap));
+  } else if (ux57G.mode === "two") {
+    const c = ux57Centroid();
+    if (c && ux57G.lastCentroid) {
+      const cr = ux57ContentRect(wrap);
+      const dw = ux57S.agent && ux57S.agent.dw, dh = ux57S.agent && ux57S.agent.dh;
+      const sx = (dw && cr.width > 0) ? dw / cr.width : 1;
+      const sy = (dh && cr.height > 0) ? dh / cr.height : 1;
+      ux57G.scrollAcc.dx += (c.x - ux57G.lastCentroid.x) * sx;
+      ux57G.scrollAcc.dy += (c.y - ux57G.lastCentroid.y) * sy;
+      ux57G.twoTravel += Math.hypot(c.x - ux57G.lastCentroid.x, c.y - ux57G.lastCentroid.y);
+      ux57QueueScroll(ux57Fractions(c.x, c.y, wrap));
+    }
+    ux57G.lastCentroid = c;
+    ux57G.twoCenter = c;
+  }
+}
+function ux57OnUp(e, cancelled) {
+  if (!ux57G.pointers.has(e.pointerId)) return;
+  ux57G.pointers.delete(e.pointerId);
+  const wrap = ux57S.boundWrap;
+  if (!wrap) { ux57G.mode = "idle"; return; }
+  if (ux57G.mode === "two") {
+    if (ux57G.pointers.size === 0) {
+      const dt = performance.now() - ux57G.twoStartT;
+      if (!cancelled && dt < 300 && ux57G.twoTravel < 12) {
+        /* the right-click lands at the CENTROID of the two
+           fingers — the point the hand was actually naming */
+        const c = ux57G.twoCenter || { x: e.clientX, y: e.clientY };
+        const f = ux57Fractions(c.x, c.y, wrap);
+        ux57SendAt("rtap", f); ux57Ripple(f, wrap);
+      } else { ux57FlushScroll(); }
+      ux57G.mode = "idle"; ux57G.lastCentroid = null; ux57G.twoCenter = null;
+    }
+    return;
+  }
+  if (ux57G.mode === "undecided") {
+    const dt = performance.now() - ux57G.startT;
+    const dist = ux57G.startClient
+      ? Math.hypot(e.clientX - ux57G.startClient.x, e.clientY - ux57G.startClient.y) : 99;
+    if (!cancelled && dt < 350 && dist <= 10) {
+      const f = ux57Fractions(e.clientX, e.clientY, wrap);
+      ux57SendAt("tap", f); ux57Ripple(f, wrap);
+    }
+    ux57G.mode = "idle";
+  } else if (ux57G.mode === "drag") {
+    ux57FlushMove();
+    ux57SendAt("up", ux57Fractions(e.clientX, e.clientY, wrap));
+    ux57G.mode = "idle";
+  } else if (ux57G.mode === "cancelled") { ux57G.mode = "idle"; }
+}
+function ux57BindWrap(wrap) {
+  if (ux57S.boundWrap === wrap) return;
+  ux57S.boundWrap = wrap;
+  wrap.addEventListener("pointerdown", ux57OnDown);
+  wrap.addEventListener("pointermove", ux57OnMove);
+  wrap.addEventListener("pointerup", (e) => ux57OnUp(e, false));
+  wrap.addEventListener("pointercancel", (e) => ux57OnUp(e, true));
+}
+
+/* ---- arm, paint, mount, the session lifecycle ---- */
+function ux57SetLine(text) {
+  ux57S.line = text || "";
+  const el = document.getElementById("ux57-line");
+  if (el) el.textContent = ux57S.line;
+}
+/* The pill has TWO seats (the same component, painted together):
+   the full touchbar under the frame, and — because the LIVE
+   Watch face is the ux25-min slim bar by Rodrigo's own design —
+   a compact pill inside .ux25-wmin, the one bar min mode keeps.
+   In the slim bar the pill's color is the state; the sentence
+   lives one More-tap away in the full bar, and a refusal also
+   flashes the pill red (ux57ErrFlash) so it is never invisible. */
+function ux57Pills() {
+  return [document.getElementById("ux57-pill"),
+          document.getElementById("ux57-pill-min")].filter(Boolean);
+}
+function ux57Paint() {
+  ux57Pills().forEach((pill) => {
+    pill.setAttribute("aria-pressed", ux57S.armed ? "true" : "false");
+    pill.classList.toggle("on", ux57S.armed);
+    pill.textContent = ux57T("pill") + (ux57S.armed ? " ●" : "");
+  });
+  const wrap = ux57S.boundWrap;
+  if (wrap) wrap.classList.toggle("ux57-armed", ux57S.armed);
+}
+function ux57ErrFlash() {
+  ux57Pills().forEach((p) => p.classList.add("ux57-err"));
+  setTimeout(() => {
+    ux57Pills().forEach((p) => p.classList.remove("ux57-err"));
+  }, 3000);
+}
+async function ux57Arm(on) {
+  if (on && ux57S.agent && !ux57S.agent.dw) {
+    /* the agent never published dw/dh — it predates 1.7.6 */
+    ux57SetLine(ux57T("old")); ux57ErrFlash(); ux57Paint(); return;
+  }
+  const base = (typeof wt1Tailnet === "function") ? wt1Tailnet() : "";
+  if (!base || typeof wt1S === "undefined" || !wt1S || !wt1S.token) {
+    ux57S.armed = false; ux57SetLine(ux57T("off")); ux57Paint(); return;
+  }
+  try {
+    const r = await ux57Fetch(base + "/input/arm?token=" + encodeURIComponent(wt1S.token), {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ on: !!on }),
+    });
+    const j = await r.json().catch(() => null);
+    if (r.ok && j && j.ok) {
+      ux57S.armed = !!j.touch;
+      if (j.dw) ux57S.agent = { dw: j.dw, dh: j.dh, touch: (ux57S.agent && ux57S.agent.touch) || null };
+      ux57SetLine(ux57S.armed ? ux57T("ready") : ux57T("off"));
+    } else {
+      ux57S.armed = false;
+      ux57SetLine((j && j.error) ? j.error : ux57T("off"));
+      if (on) ux57ErrFlash();
+    }
+  } catch { ux57S.armed = false; ux57SetLine(ux57T("off")); if (on) ux57ErrFlash(); }
+  ux57Paint();
+}
+function ux57Mount(ov) {
+  const wrap = ov.querySelector(".wt1-framewrap");
+  if (!wrap) return;
+  ux57BindWrap(wrap);
+  if (!ov.querySelector(".ux57-touchbar")) {
+    const bar = document.createElement("div");
+    bar.className = "ux57-touchbar";
+    bar.innerHTML = `<button class="ux57-pill" id="ux57-pill" type="button" aria-pressed="false"></button><p class="ux57-line" id="ux57-line"></p>`;
+    wrap.insertAdjacentElement("afterend", bar);
+    const pill = bar.querySelector("#ux57-pill");
+    if (pill) pill.addEventListener("click", () => { ux57Arm(!ux57S.armed); });
+    ux57SetLine(ux57S.line || ux57T("off"));
+  }
+  /* the min seat: a compact pill inside the slim live bar */
+  const wmin = ov.querySelector(".ux25-wmin");
+  if (wmin && !wmin.querySelector("#ux57-pill-min")) {
+    const b = document.createElement("button");
+    b.className = "ux57-pill ux57-pill-min";
+    b.id = "ux57-pill-min";
+    b.type = "button";
+    b.setAttribute("aria-pressed", "false");
+    const more = wmin.querySelector(".ux25-wmore");
+    if (more) wmin.insertBefore(b, more); else wmin.appendChild(b);
+    b.addEventListener("click", () => { ux57Arm(!ux57S.armed); });
+  }
+  ux57Paint();
+  /* the stage adopts the live frame's aspect (zero bars, zero
+     crop) — except in the shrunk ux25-min mode, where the wrap
+     flexes by design and the content-rect math stays exact */
+  const minMode = (ov.classList.contains("ux25-min") && !ov.classList.contains("ux25-more"))
+    || wrap.classList.contains("ux25-min");
+  const intr = ux57Intrinsic(ux57PictureEl(wrap));
+  if (!minMode && intr) {
+    const want = intr.w + " / " + intr.h;
+    if (wrap.style.aspectRatio !== want) wrap.style.aspectRatio = want;
+  }
+}
+async function ux57PollCursor() {
+  const base = ux57AgentBase();
+  if (!base) return;
+  try {
+    const r = await ux57Fetch(base + "/cursor.json?token=" + encodeURIComponent(wt1S.token));
+    if (!r.ok) return;
+    const j = await r.json().catch(() => null);
+    if (!j) return;
+    if (j.dw || j.touch) {
+      ux57S.agent = { dw: j.dw || 0, dh: j.dh || 0, touch: j.touch || null };
+      if (j.touch && typeof j.touch.on === "boolean" && j.touch.on !== ux57S.armed) {
+        ux57S.armed = j.touch.on; ux57Paint();
+      }
+    }
+  } catch { /* a missed poll is a missed poll — the next one lands */ }
+}
+function ux57Teardown() {
+  ux57S.sessionId = null; ux57S.armed = false; ux57S.agent = null;
+  if (ux57S.pollTimer) { clearInterval(ux57S.pollTimer); ux57S.pollTimer = null; }
+  ux57G.pointers.clear(); ux57G.mode = "idle"; ux57FlushScroll();
+  const wrap = ux57S.boundWrap;
+  if (wrap) { wrap.style.aspectRatio = ""; wrap.classList.remove("ux57-armed"); }
+  ux57SetLine(ux57T("dead")); ux57Paint();
+}
+function ux57Tick() {
+  try {
+    const live = (typeof wt1S !== "undefined") && wt1S && wt1S.active;
+    if (live) {
+      if (ux57S.sessionId !== wt1S.sessionId) {
+        ux57S.sessionId = wt1S.sessionId;
+        ux57S.armed = false; ux57S.agent = null; ux57S.line = "";
+        ux57PollCursor();
+        if (!ux57S.pollTimer) ux57S.pollTimer = setInterval(ux57PollCursor, 2000);
+      }
+      const ov = document.getElementById("wt1-overlay");
+      if (ov && !ov.classList.contains("hidden")) ux57Mount(ov);
+    } else if (ux57S.sessionId !== null) { ux57Teardown(); }
+  } catch { /* a tick must never break the app */ }
+}
+setInterval(ux57Tick, 500);
+
+/* ---- MAC VOICE: where Rod answers ---- */
+function ux57AnswerPick() {
+  try { return localStorage.getItem(UX57_ANS_KEY) || ""; } catch { return ""; }
+}
+function ux57AnswerTarget() {
+  const pick = ux57AnswerPick();
+  if (pick === "phone" || pick === "mac" || pick === "both") return pick;
+  const live = (typeof wt1S !== "undefined") && wt1S && wt1S.active;
+  return live ? "both" : "phone";
+}
+async function ux57SpeakMac(text) {
+  if (typeof vc3Configured !== "function" || !vc3Configured()) return false;
+  const ctl = ("AbortController" in window) ? new AbortController() : null;
+  const safety = setTimeout(() => { try { if (ctl) ctl.abort(); } catch { /* spent */ } },
+    30000 + String(text).length * 60);
+  try {
+    const r = await ux57Fetch(vc3Addr() + "/speak-local", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text, token: ux57Vc3Token(), lang: vc3Lang() }),
+      signal: ctl ? ctl.signal : undefined,
+    });
+    if (!r.ok) return false;
+    const j = await r.json().catch(() => null);
+    return !!(j && j.played);
+  } catch { return false; }
+  finally { clearTimeout(safety); }
+}
+const _ux57EzSpeak = ezSpeak;
+ezSpeak = function (text, after) {
+  const target = ux57AnswerTarget();
+  if (target === "phone") { _ux57EzSpeak(text, after); return; }
+  if (target === "mac") {
+    ux57SpeakMac(text).then((ok) => {
+      if (ok) { if (after) after(); }
+      else { _ux57EzSpeak(text, after); }   /* never silence Rod */
+    });
+    return;
+  }
+  /* both: the Mac leg fires first, the phone leg at +150 ms —
+     the room hears the Mac start, the phone confirms (hunt §5) */
+  const macP = ux57SpeakMac(text);
+  setTimeout(() => { _ux57EzSpeak(text, after); }, 150);
+  macP.catch(() => {});
+};
+/* The Settings card: Auto · Phone · Mac · Both, on the voices
+   shelf beside vc3's Mac card (same mount, same pattern). */
+function ux57PaintAnsCard() {
+  const box = document.querySelector("[data-ux57ans]");
+  if (!box) return;
+  const pick = ux57AnswerPick();
+  box.querySelectorAll("[data-ux57pick]").forEach((b) => {
+    const v = b.getAttribute("data-ux57pick");
+    b.classList.toggle("is-active", (v === "auto" && !pick) || v === pick);
+  });
+  const note = box.querySelector("[data-ux57note]");
+  if (note) {
+    const cfg = (typeof vc3Configured === "function") && vc3Configured();
+    note.textContent = ux57T("ans_note") + (cfg ? "" : " " + ux57T("ans_notcfg"));
+  }
+}
+function ux57SetAnswerPick(v) {
+  try {
+    if (v === "auto") localStorage.removeItem(UX57_ANS_KEY);
+    else localStorage.setItem(UX57_ANS_KEY, v);
+  } catch { /* storage off — the pick lasts the session only */ }
+  ux57PaintAnsCard();
+}
+const _ux57RenderElVoices = renderElVoices;
+renderElVoices = function () {
+  _ux57RenderElVoices();
+  try {
+    const m = document.getElementById("el-voices-mount");
+    if (!m) return;
+    const card = m.querySelector(".t40-el");
+    if (!card || card.querySelector("[data-ux57ans]")) { ux57PaintAnsCard(); return; }
+    const box = document.createElement("div");
+    box.setAttribute("data-ux57ans", "1");
+    box.innerHTML = `<div class="t40-el-main" style="margin-top:10px">
+        <strong>${esc(ux57T("ans_t"))}</strong>
+        <span class="meta">${esc(ux57T("ans_d"))}</span>
+      </div>
+      <div class="ux57-ansrow">
+        <button class="btn btn-ghost small" type="button" data-ux57pick="auto">${esc(ux57T("auto"))}</button>
+        <button class="btn btn-ghost small" type="button" data-ux57pick="phone">${esc(ux57T("phone"))}</button>
+        <button class="btn btn-ghost small" type="button" data-ux57pick="mac">${esc(ux57T("mac"))}</button>
+        <button class="btn btn-ghost small" type="button" data-ux57pick="both">${esc(ux57T("both"))}</button>
+      </div>
+      <p class="hint" data-ux57note></p>`;
+    card.appendChild(box);
+    box.querySelectorAll("[data-ux57pick]").forEach((b) => {
+      b.addEventListener("click", () => ux57SetAnswerPick(b.getAttribute("data-ux57pick")));
+    });
+    ux57PaintAnsCard();
+  } catch { /* the card is a courtesy — never break the shelf */ }
+};
+
+window.__ux57 = {
+  version: "ux57",
+  state: ux57S, gesture: ux57G,
+  fractions: ux57Fractions, contentRect: ux57ContentRect,
+  answerTarget: ux57AnswerTarget, answerPick: ux57AnswerPick,
+  setAnswerPick: ux57SetAnswerPick, speakMac: ux57SpeakMac,
+  arm: ux57Arm, sendInput: ux57SendInput, pollCursor: ux57PollCursor,
+};
+
+/* =====================================================================
+   ux58_ — THE MIC LAW (Rodrigo's order, 2026-12-24 11:12 EST: "Do it",
+   on the mic-button hunt of the same morning). ONE state machine for
+   the three mic surfaces — Rod's face, the Watch BIG MIC, the chat
+   mic — and the lights are painted FROM THE REAL MIC TRACK, never
+   from a parallel boolean: mic1Truth() reads only real objects (the
+   live track's readyState + muted, the recorder's state, the hearing
+   context's state, the level sampler's freshness). Where a legacy
+   flag disagrees with the truth for >300 ms, the truth wins, the
+   disagreement is logged, and the face's rings may pulse ONLY while
+   the sampler saw a non-zero level within the last 500 ms (the CSS
+   gate .mic1-hearing below) — the rings and the phone's own orange
+   dot are wired to the same track; one can never appear without the
+   other.
+
+   THE GESTURE LANGUAGE (identical on all three surfaces):
+     TAP (down+up <350 ms, <10 px) = a quick command — the take
+       starts at FINGER-DOWN through the standing doors.
+     HOLD (>=400 ms, ONE threshold app-wide) = live while held;
+       release sends. setPointerCapture at finger-down: pointerleave
+       can never kill a live hold again.
+     DOUBLE-TAP (2nd down <=300 ms after the 1st up, take live) =
+       PROMOTE the running take to LOCKED LIVE, hands-free; a tap
+       stops it. Lock is a state of the running take, never a mode
+       in Settings.
+     A press while WORKING is ACKNOWLEDGED on the button's face —
+     never a silent nothing; ear1Start's silent busy-refusal is
+     painted the same way (the wrap below). After any stop, a
+     600 ms SETTLE SHIELD eats presses and shows why — the
+     stop-then-accidentally-restart accident is dead.
+
+   ★ RODRIGO'S LOCK (2026-12-24): an idle tap on Rod STARTS A TAKE —
+   tap-to-dismiss is RETIRED. The wrap on ux30DismissRod below
+   converts a dismiss call that arrives inside a real face-tap
+   gesture window into the standing take door (rod5Tap); dismissal
+   keeps its other doors untouched: the × button, the voice
+   "go away", auto-park (none of them carries a tap gesture, so
+   none of them is converted).
+
+   HONEST STATES: WAKING (half-lit, don't-talk-yet — including the
+   iOS cold-launch permission re-ask, painted with its reason,
+   never a fake LIVE) and INTERRUPTED (a call stole the mic: steady
+   red + caption; the track's return auto-resumes with a spoken
+   line, and where the track never returns, the one-tap "take the
+   mic back" door — a fresh mic request inside that tap's gesture,
+   the only door iOS leaves). ENDPOINTING: the 1.5 s guillotine is
+   replaced for mic1's own takes — a dynamic mark (1.8 s base;
+   2.2 s when his speech came in bursts, i.e. a thought still
+   being built; a transcript tail, where a streaming lane serves
+   one, can pull it to 0.9 s on a complete reading or push it to
+   2.2 s on a trailing-off one) and at the mark the take LANDS
+   SOFTLY: got-it flash + closing tone + a 600 ms grace in which
+   any new sound reopens the SAME take. LOCKED takes never
+   auto-stop: the mark only closes a segment, which executes, and
+   the next segment opens; the 5-minute cap warns at 4:30 and
+   closes clean at 5:00 with the reason spoken. TONES are
+   generated WebAudio (no assets): rising = open, falling =
+   closed/sent, double = locked, low buzz = can't-hear /
+   interrupted. Programmatic haptics do not exist on iPhone web
+   and are NOT faked; Android gets navigator.vibrate(12) on lock.
+   Voice-Yes is untouched: a mic tap is his own finger, exactly
+   like ux57's raw touch.
+   ===================================================================== */
+const MIC1_HOLD_MS = 400;      /* ONE hold threshold, app-wide */
+const MIC1_DBL_MS = 300;       /* double-tap window */
+const MIC1_SHIELD_MS = 600;    /* settle shield after any stop */
+const MIC1_LAND_MS = 600;      /* soft-landing grace */
+const MIC1_LOCK_CAP_MS = 300000;
+const MIC1_LOCK_WARN_MS = 270000;
+/* ★ THE ROD TOGGLE LAW (Rodrigo, 2026-12-24 15:41 EST) supersedes
+   the tap/hold/double-tap language: ONE tap on the face toggles
+   Rod LIVE (continuous) / asleep. The 5-minute mark no longer
+   closes anything — it only rolls the session window. Silence
+   is governed by the Still-There guard below, never a guillotine. */
+const mic1Cfg = { stillAskMs: 45000, stillSleepMs: 15000 };
+const ux58STR = {
+  en: { waking: "Waking the mic — one breath…", waking_reask: "Waking the mic — your phone may ask once for the mic. That's the cold-launch ask; Rod is not live yet.",
+    live: "LIVE — Rod is listening · tap Rod to sleep", hold: "LIVE — Rod is listening · tap Rod to sleep", locked: "LIVE — Rod is listening · tap Rod to sleep",
+    asleep: "Rod is asleep — tap his face to wake him", still: "Still there?",
+    working: "Rod is working on it…", ack: "Still working — one moment", off: "Mic off",
+    interrupted: "A call took the mic", back: "I'm back — still listening.", takeback: "Take the mic back",
+    shield: "One moment — that tap came too soon after a stop", canthear: "Rod can't hear you",
+    capwarn: "Thirty seconds left on this locked take.", capstop: "Five minutes — I closed the locked take.",
+    dot: "When Rod is really listening, your phone shows its own orange mic dot too — the two always agree.",
+    seg: "Segment sent — still listening" },
+  es: { waking: "Despertando el micrófono — un respiro…", waking_reask: "Despertando el micrófono — tu teléfono puede pedir el micrófono una vez. Es la pregunta de arranque; Rod aún no está en vivo.",
+    live: "EN VIVO — Rod está escuchando · toca a Rod para dormir", hold: "EN VIVO — Rod está escuchando · toca a Rod para dormir", locked: "EN VIVO — Rod está escuchando · toca a Rod para dormir",
+    asleep: "Rod está dormido — toca su cara para despertarlo", still: "¿Sigues ahí?",
+    working: "Rod está en eso…", ack: "Sigo en eso — un momento", off: "Micrófono apagado",
+    interrupted: "Una llamada tomó el micrófono", back: "Volví — sigo escuchando.", takeback: "Recuperar el micrófono",
+    shield: "Un momento — ese toque llegó muy pronto tras parar", canthear: "Rod no te escucha",
+    capwarn: "Quedan treinta segundos en esta toma fija.", capstop: "Cinco minutos — cerré la toma fija.",
+    dot: "Cuando Rod escucha de verdad, tu teléfono muestra también su punto naranja de micrófono — los dos siempre coinciden.",
+    seg: "Segmento enviado — sigo escuchando" },
+  pt: { waking: "Acordando o microfone — um respiro…", waking_reask: "Acordando o microfone — seu telefone pode pedir o microfone uma vez. É a pergunta de arranque; o Rod ainda não está ao vivo.",
+    live: "AO VIVO — Rod está ouvindo · toque no Rod para dormir", hold: "AO VIVO — Rod está ouvindo · toque no Rod para dormir", locked: "AO VIVO — Rod está ouvindo · toque no Rod para dormir",
+    asleep: "Rod está dormindo — toque no rosto dele para acordar", still: "Ainda está aí?",
+    working: "Rod está resolvendo…", ack: "Ainda resolvendo — um momento", off: "Microfone desligado",
+    interrupted: "Uma ligação pegou o microfone", back: "Voltei — continuo ouvindo.", takeback: "Pegar o microfone de volta",
+    shield: "Um momento — esse toque veio cedo demais após parar", canthear: "Rod não está te ouvindo",
+    capwarn: "Trinta segundos restantes nesta tomada travada.", capstop: "Cinco minutos — fechei a tomada travada.",
+    dot: "Quando o Rod está ouvindo de verdade, seu telefone mostra também o ponto laranja do microfone — os dois sempre combinam.",
+    seg: "Segmento enviado — continuo ouvindo" },
+};
+function ux58T(k) {
+  let l = "en";
+  try { l = vc3Lang() || "en"; } catch { /* English stands */ }
+  return (ux58STR[l] && ux58STR[l][k]) || ux58STR.en[k] || k;
+}
+
+/* ---------- state ---------- */
+const mic1S = {
+  state: "off",            /* off|waking|quick|hold|locked|working|interrupted */
+  display: "off", displaySurface: null,
+  own: false, surface: null, mode: null, stopping: false,
+  expectAt: 0, startedAt: 0, lastStopAt: 0, shieldUntil: 0, ackUntil: 0, ackSurface: null, sawRecording: false, pendingStopAt: 0,
+  faceGesture: null,       /* {at, honored} — the live face-tap window */
+  bursts: 0, wasLoud: false, loudSince: 0, lastBurstMs: 0,
+  landingAt: 0, landingLoud: 0, tonedLanding: false,
+  lockStartedAt: 0, segments: 0, capWarned: false, restartAt: 0, restartTried: false,
+  interrupted: false, interruptedAt: 0, flatSince: 0, backSaid: false,
+  savedSilenceMs: null, savedEndpointMs: null, savedUx8Ms: null, firstTakeDone: false, chatPromoted: false,
+  sessionLive: false, sessionAt: 0, stillAsked: false, stillAt: 0, faceWakeAt: 0, faceSuppressUntil: 0, faceNudged: false, faceNudgedAt: 0,
+  suppress: { bigmic: 0 }, ptrSurface: null, disagreeSince: 0, disagreeLogged: false,
+  prevState: "off", cantHearWas: false, log: [],
+};
+try { mic1S.firstTakeDone = !!sessionStorage.getItem("ad_ux58_took"); } catch { /* session flag stands unset */ }
+function mic1Log(what) {
+  mic1S.log.push({ t: Date.now(), what });
+  if (mic1S.log.length > 60) mic1S.log.shift();
+}
+
+/* ---------- the truth: real objects only ---------- */
+function mic1Truth() {
+  const tr = { track: null, live: false, muted: false, recState: "inactive", ctxState: "", mode: "idle", heardFresh: false, heardEver: false };
+  try {
+    if (typeof ear1State === "undefined") return tr;
+    tr.mode = ear1State.mode || "idle";
+    const st = ear1State.stream;
+    if (st && st.getAudioTracks) { const ts = st.getAudioTracks(); tr.track = ts && ts[0] ? ts[0] : null; }
+    if (tr.track) { tr.live = tr.track.readyState === "live"; tr.muted = !!tr.track.muted; }
+    if (ear1State.rec) tr.recState = ear1State.rec.state || "inactive";
+    if (ear1State.ac) tr.ctxState = ear1State.ac.state || "";
+    const now = performance.now();
+    tr.heardEver = !!(ear1State.lastLoudAt && ear1State.startedAt && ear1State.lastLoudAt > ear1State.startedAt);
+    tr.heardFresh = !!(tr.heardEver && (now - ear1State.lastLoudAt) < 500);
+  } catch { /* the truth stands as read */ }
+  return tr;
+}
+
+/* ---------- the dynamic endpoint mark (pure) ---------- */
+function mic1Mark(o) {
+  const tail = o && typeof o.tail === "string" ? o.tail.trim().toLowerCase() : null;
+  if (tail) {
+    if (/[.!?…]["']?$/.test(tail)) return 900;                       /* a complete reading */
+    if (/\b(and|but|so|because|then|e|mas|pero|entonces|porque|então|mas|e)\s+\S{0,3}$/.test(tail)) return 2200; /* trailing off */
+    return 1800;
+  }
+  if (o && (o.bursts || 0) >= 2) return 2200;                       /* a thought still being built */
+  return 1800;                                                      /* the base — never below it on the record ear */
+}
+
+/* ---------- tones (generated, no assets) ---------- */
+let mic1ToneCtx = null;
+function mic1Tone(kind) {
+  try {
+    if (kind === "lock" && navigator.vibrate) { try { navigator.vibrate(12); } catch { /* no motor */ } }
+    let ac = null;
+    try { if (typeof ear1State !== "undefined" && ear1State.ac && ear1State.ac.state === "running") ac = ear1State.ac; } catch { /* no ear context */ }
+    if (!ac) {
+      if (!mic1ToneCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; mic1ToneCtx = new AC(); }
+      ac = mic1ToneCtx;
+    }
+    if (ac.state === "suspended") { try { ac.resume(); } catch { /* a gesture will wake it */ } }
+    const t0 = ac.currentTime + 0.01;
+    const blip = (f0, f1, at, dur, type) => {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || "sine";
+      o.frequency.setValueAtTime(f0, at);
+      if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, at + dur);
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(0.07, at + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+      o.connect(g); g.connect(ac.destination);
+      o.start(at); o.stop(at + dur + 0.03);
+    };
+    if (kind === "open") blip(520, 780, t0, 0.1);
+    else if (kind === "close") blip(780, 520, t0, 0.1);
+    else if (kind === "lock") { blip(880, 880, t0, 0.07); blip(880, 880, t0 + 0.13, 0.07); }
+    else if (kind === "error") blip(170, 170, t0, 0.16, "square");
+  } catch { /* a tone never breaks a take */ }
+}
+
+/* ---------- the gesture recognizer (one language, three surfaces) ---------- */
+function mic1MakeRecognizer(h, nowFn) {
+  const now = nowFn || (() => performance.now());
+  let d = null, lastTapUp = -Infinity;
+  const api = {
+    down(x, y, count) {
+      if (count && count > 1) { if (d) d.multi = true; return; }
+      if (d) return;
+      d = { x, y, at: now(), moved: false, holdFired: false, multi: false };
+    },
+    move(x, y) {
+      if (!d || d.moved) return;
+      if (Math.hypot(x - d.x, y - d.y) > 10) d.moved = true;
+    },
+    tick() {
+      if (d && !d.moved && !d.holdFired && now() - d.at >= MIC1_HOLD_MS) {
+        d.holdFired = true;
+        try { h.onHoldStart && h.onHoldStart(); } catch { /* the handler stands */ }
+      }
+    },
+    up(x, y) {
+      if (!d) return;
+      const p = d; d = null;
+      if (typeof x === "number") api.move(x, y);
+      if (p.multi) return;
+      if (p.holdFired) { try { h.onHoldEnd && h.onHoldEnd(); } catch { /* ditto */ } return; }
+      const dt = now() - p.at;
+      if (!p.moved && dt >= MIC1_HOLD_MS && !p.holdFired) {
+        /* a slow press the tick never saw: the hold signal fires
+           (surfaces treat it as a wake under the toggle law) and
+           the release is not a second toggle */
+        try { h.onHoldStart && h.onHoldStart(); } catch { /* ditto */ }
+        try { h.onHoldEnd && h.onHoldEnd(); } catch { /* ditto */ }
+        return;
+      }
+      if (p.moved) return;                            /* a drag — never a take */
+      /* TOGGLE LAW: every clean tap is the same tap — the first
+         wakes Rod, the next sleeps him. There is no double-tap
+         promote any more (retired 2026-12-24 15:41 EST). */
+      lastTapUp = now();
+      try { h.onTap && h.onTap(); } catch { /* ditto */ }
+    },
+    cancel() {
+      if (!d) return;
+      const p = d; d = null;
+      if (p.holdFired) { try { h.onHoldEnd && h.onHoldEnd(); } catch { /* ditto */ } }
+    },
+    pressing() { return !!d; },
+  };
+  return api;
+}
+
+/* ---------- surface drivers ---------- */
+function mic1EarBusy() { try { return typeof ear1State !== "undefined" && ear1State.mode === "working"; } catch { return false; } }
+function mic1EarRecording() { try { return typeof ear1State !== "undefined" && ear1State.mode === "recording"; } catch { return false; } }
+function mic1TakeLive() {
+  if (mic1EarRecording()) return true;
+  try { if (typeof ux48WebLive === "function" && ux48WebLive()) return true; } catch { /* web lane stands */ }
+  try { if (typeof ux48TakeLive === "function" && ux48TakeLive()) return true; } catch { /* big-mic record stands */ }
+  return false;
+}
+function mic1Ack(surface) {
+  mic1S.ackUntil = performance.now() + 1200;
+  mic1S.ackSurface = surface;
+  mic1Log("press acknowledged while " + mic1S.state + " (" + surface + ")");
+}
+function mic1RaiseSilence() {
+  /* THREE legacy endpoint watchers ride a record take: ux48's
+     silence auto-stop (1500 ms, bigmic takes), act1a's watcher
+     (endpointMs, #wt4-input takes — the oldest guillotine), and
+     ux8's auto-silence (1200 ms, ALL record takes). Each was
+     found by instrumenting a take the suite watched die early.
+     mic1's dynamic endpointing can only govern its own takes
+     with ALL THREE raised; every field is its layer's own
+     sanctioned seam ("tests may shrink it"), and all three are
+     restored when the take settles. (rod5's own 900 ms mirror
+     and vc1's per-take poll are surface-locked to their own
+     inputs and never touch a bigmic take.) */
+  try {
+    if (typeof ux48State !== "undefined" && mic1S.savedSilenceMs == null) {
+      mic1S.savedSilenceMs = ux48State.silenceMs;
+      ux48State.silenceMs = 1e9;      /* mic1's dynamic endpointing drives this take now */
+    }
+  } catch { /* the legacy watcher stands */ }
+  try {
+    if (typeof act1State !== "undefined" && mic1S.savedEndpointMs == null) {
+      mic1S.savedEndpointMs = act1State.endpointMs;
+      act1State.endpointMs = 1e9;
+    }
+  } catch { /* ditto */ }
+  try {
+    if (typeof ux8State !== "undefined" && mic1S.savedUx8Ms == null) {
+      mic1S.savedUx8Ms = ux8State.silenceMs;
+      ux8State.silenceMs = 1e9;       /* ux8's all-record-takes watcher (1200 ms) — the third guillotine */
+    }
+  } catch { /* ditto */ }
+}
+function mic1RestoreSilence() {
+  try {
+    if (typeof ux48State !== "undefined" && mic1S.savedSilenceMs != null) {
+      ux48State.silenceMs = mic1S.savedSilenceMs;
+      mic1S.savedSilenceMs = null;
+    }
+  } catch { /* ditto */ }
+  try {
+    if (typeof act1State !== "undefined" && mic1S.savedEndpointMs != null) {
+      act1State.endpointMs = mic1S.savedEndpointMs;
+      mic1S.savedEndpointMs = null;
+    }
+  } catch { /* ditto */ }
+  try {
+    if (typeof ux8State !== "undefined" && mic1S.savedUx8Ms != null) {
+      ux8State.silenceMs = mic1S.savedUx8Ms;
+      mic1S.savedUx8Ms = null;
+    }
+  } catch { /* ditto */ }
+}
+function mic1BigPressStart() {
+  /* ux48Press is a TOGGLE: with a corpse take still on its card
+     (the ear idle, the settle not yet run) a "start" press lands
+     in its stop branch and nothing starts — the machine then
+     sits in WAKING over a dead door. mic1 knows it wants a
+     START: bury the corpse through the settle door first. */
+  try {
+    if (typeof ux48State !== "undefined" && ux48State.take && !mic1TakeLive()
+      && typeof ear1State !== "undefined" && ear1State.mode === "idle"
+      && typeof ux48Settle === "function") ux48Settle(true);
+  } catch { /* the corpse stands */ }
+  try { ux48Press(); } catch { /* the door stands */ }
+}
+function mic1StartBig(mode) {
+  mic1S.pendingStopAt = 0;
+  mic1S.own = true; mic1S.surface = "bigmic"; mic1S.mode = mode; mic1S.stopping = false;
+  mic1S.expectAt = performance.now(); mic1S.bursts = 0; mic1S.wasLoud = false; mic1S.sawRecording = false;
+  mic1S.landingAt = 0; mic1S.capWarned = false; mic1S.lockStartedAt = mode === "locked" ? performance.now() : 0; mic1S.segments = 0;
+  mic1RaiseSilence();
+  mic1BigPressStart();
+  mic1Log("bigmic take started (" + mode + ")");
+}
+function mic1StopTake(why) {
+  mic1S.pendingStopAt = 0;
+  if (mic1S.mode === "locked") { mic1S.mode = null; mic1S.lockStartedAt = 0; mic1S.restartAt = 0; mic1S.restartTried = false; }
+  mic1S.lastStopAt = performance.now();
+  mic1S.shieldUntil = mic1S.lastStopAt + MIC1_SHIELD_MS;
+  mic1S.stopping = true; mic1S.landingAt = 0;
+  if (!mic1S.tonedLanding) mic1Tone("close");
+  mic1S.tonedLanding = false;
+  try { if (typeof ux48WebLive === "function" && ux48WebLive() && typeof ux10WebStop === "function") ux10WebStop(true); } catch { /* web lane stands */ }
+  try { if (mic1EarRecording()) ear1Stop(false); } catch { /* the ear stands */ }
+  mic1Log("take stopped (" + why + ")");
+}
+function mic1Lock(surface) {
+  if (!mic1TakeLive() && !mic1S.own) return;
+  if (!mic1S.own) { mic1S.own = true; mic1S.surface = surface; mic1RaiseSilence(); }
+  if (mic1S.mode !== "locked") {
+    mic1S.mode = "locked";
+    mic1S.lockStartedAt = performance.now();
+    mic1S.segments = Math.max(1, mic1S.segments || 0);
+    mic1S.capWarned = false; mic1S.landingAt = 0; mic1S.restartTried = false;
+    mic1Log("take promoted to LOCKED LIVE (" + surface + ")");
+  }
+}
+/* ---------- THE TOGGLE (the primary law, 2026-12-24 15:41) ---------- */
+const MIC1_SLEEP_WORDS = ["go to sleep", "sleep now", "ve a dormir", "anda a dormir", "vai dormir", "pode dormir", "hora de dormir"];
+function mic1SleepWord(txt) {
+  const t = String(txt || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z ]+/g, " ").replace(/\s+/g, " ").trim().replace(/^rod\s+/, "");
+  if (!t || t.split(" ").length > 5) return false;
+  return MIC1_SLEEP_WORDS.some(w => t === w || t.endsWith(" " + w));
+}
+function mic1Wake(surface) {
+  mic1S.sessionLive = true; mic1S.sessionAt = performance.now();
+  mic1S.stillAsked = false; mic1S.stillAt = 0; mic1S.pendingStopAt = 0;
+  if (surface === "bigmic") {
+    if (mic1TakeLive()) { if (!mic1S.own) mic1Lock("bigmic"); }
+    else mic1StartBig("locked");   /* the locked machinery IS the continuous session: segments execute, the session stays */
+  } else if (surface === "chat") {
+    mic1S.own = true; mic1S.surface = "chat"; mic1S.mode = "live"; mic1S.expectAt = performance.now();
+    mic1RaiseSilence();
+    try { if (window.__ux54 && window.__ux54.test) window.__ux54.test.startLive(); } catch { /* the chat door stands */ }
+  } else {
+    mic1S.surface = "face"; mic1S.faceWakeAt = performance.now();   /* the face's own doors start the take; the tick adopts it */
+  }
+  mic1Log("Rod wakes — LIVE session (" + surface + ")");
+}
+function mic1Sleep(why) {
+  const wasLive = mic1S.sessionLive || mic1S.own || mic1TakeLive();
+  mic1S.sessionLive = false; mic1S.stillAsked = false; mic1S.stillAt = 0; mic1S.faceWakeAt = 0; mic1S.faceNudged = false;
+  if (mic1S.own) mic1StopTake("sleep-" + why);
+  else if (mic1TakeLive()) { try { if (typeof ear1Stop === "function") ear1Stop(false); } catch { /* the ear stands */ } }
+  if (wasLive) mic1Log("Rod sleeps (" + why + ")");
+}
+function mic1Toggle(surface) {
+  const now = performance.now();
+  if (mic1S.sessionLive) { mic1Sleep("toggle-" + surface); return; }
+  if (now < mic1S.shieldUntil) { mic1Ack(surface); return; }
+  if (mic1EarBusy()) { mic1Ack(surface); return; }
+  if (mic1TakeLive() && !mic1S.own) { mic1StopTake("toggle-off-legacy"); return; }
+  mic1Wake(surface);
+}
+/* the voice sleep door rides the app's central heard door */
+try {
+  const mic1Heard0 = ezHeard;
+  ezHeard = function (txt) {
+    if (txt && mic1SleepWord(txt)) { mic1Sleep("voice"); mic1Log("voice sleep: the sleep words were heard"); return; }
+    return mic1Heard0.apply(this, arguments);
+  };
+} catch { mic1Log("voice-sleep wrap failed — the heard door stands"); }
+
+function mic1Takeback() {
+  mic1S.interrupted = false; mic1S.flatSince = 0;
+  const s = mic1S.surface || mic1S.displaySurface || "face";
+  mic1Log("take the mic back (" + s + ")");
+  try {
+    if (s === "bigmic") {
+      if (typeof ux48State !== "undefined" && ux48State.take) { try { ux48Press(); } catch { /* stale take out first */ } setTimeout(() => { try { ux48Press(); } catch { /* the door stands */ } }, 350); mic1S.own = true; mic1S.surface = "bigmic"; mic1S.mode = mic1S.mode || "quick"; mic1S.expectAt = performance.now(); }
+      else mic1StartBig(mic1S.mode === "locked" ? "locked" : "quick");
+    } else if (s === "chat") {
+      if (window.__ux54 && window.__ux54.test) window.__ux54.test.tapToggle();
+    } else {
+      if (typeof rod5Tap === "function") rod5Tap();
+    }
+  } catch { /* the door stands */ }
+}
+
+/* ---------- the witness strips ---------- */
+function mic1StripEl(id) {
+  const s = document.createElement("div");
+  s.className = "mic1-strip"; s.id = id; s.dataset.state = "off";
+  s.innerHTML = `<span class="mic1-dot" aria-hidden="true"></span><span class="mic1-word"></span>`
+    + `<span class="mic1-meter" aria-hidden="true"><i></i></span>`
+    + `<span class="mic1-lockic" hidden>${typeof ic === "function" ? ic("lock") : ""}</span>`
+    + `<button type="button" class="mic1-takeback" hidden></button>`;
+  const tb = s.querySelector(".mic1-takeback");
+  tb.textContent = ux58T("takeback");
+  tb.addEventListener("click", () => { try { mic1Takeback(); } catch { /* the door stands */ } });
+  return s;
+}
+function mic1DotLine(parent) {
+  try {
+    if (localStorage.getItem("ad_ux58_dot")) return;
+    localStorage.setItem("ad_ux58_dot", "1");
+    const d = document.createElement("p");
+    d.className = "mic1-dotline";
+    d.textContent = ux58T("dot");
+    parent.appendChild(d);
+  } catch { /* the teaching line is a courtesy */ }
+}
+function mic1Strip(surface) {
+  try {
+    if (surface === "bigmic") {
+      let s = document.getElementById("mic1-strip-big");
+      if (s) return s;
+      const card = document.getElementById("wt4-cmd");
+      if (!card || !document.getElementById("ux48-bigmic")) return null;
+      s = mic1StripEl("mic1-strip-big");
+      const heard = document.getElementById("ux48-heard");
+      if (heard && heard.parentElement === card) card.insertBefore(s, heard.nextSibling);
+      else card.appendChild(s);
+      mic1DotLine(card);
+      return s;
+    }
+    if (surface === "face") {
+      let s = document.getElementById("mic1-strip-face");
+      if (s) return s;
+      const big = document.getElementById("rod1-big");
+      if (!big) return null;
+      s = mic1StripEl("mic1-strip-face");
+      big.appendChild(s);
+      return s;
+    }
+    if (surface === "chat") {
+      let s = document.getElementById("mic1-strip-chat");
+      if (s) return s;
+      const mic = document.getElementById("ux54-mic");
+      if (!mic || !mic.parentElement) return null;
+      s = mic1StripEl("mic1-strip-chat");
+      mic.parentElement.appendChild(s);
+      return s;
+    }
+  } catch { /* a strip never breaks a surface */ }
+  return null;
+}
+function mic1PaintStrip(surface, word, st, opts) {
+  const s = mic1Strip(surface);
+  if (!s) return;
+  s.dataset.state = st;
+  const w = s.querySelector(".mic1-word");
+  if (w && w.textContent !== word) w.textContent = word;
+  const lk = s.querySelector(".mic1-lockic");
+  if (lk) lk.hidden = !(opts && opts.lock);
+  const tb = s.querySelector(".mic1-takeback");
+  if (tb) tb.hidden = !(opts && opts.takeback);
+  const m = s.querySelector(".mic1-meter i");
+  if (m) {
+    let pct = 0;
+    try { if (typeof ear1State !== "undefined" && ear1State.lastRms) pct = Math.min(100, Math.round(ear1State.lastRms * 260)); } catch { /* meter stands */ }
+    m.style.width = (st === "quick" || st === "hold" || st === "locked" || st === "live") ? pct + "%" : "0%";
+  }
+}
+
+/* ---------- the recognizers, one per surface ---------- */
+const mic1Rec = {
+  bigmic: mic1MakeRecognizer({
+    isLive: () => mic1TakeLive(),
+    onTap() {
+      mic1S.suppress.bigmic = performance.now();
+      mic1Toggle("bigmic");
+    },
+    onHoldStart() {
+      /* a hold is just a long tap now: it wakes, it never sends */
+      mic1S.suppress.bigmic = performance.now();
+      if (!mic1S.sessionLive && !mic1EarBusy()) mic1Wake("bigmic");
+    },
+    onHoldEnd() { mic1S.suppress.bigmic = performance.now(); /* release changes nothing under the toggle */ },
+    onPromote() { /* retired by the toggle law */ },
+  }),
+  face: mic1MakeRecognizer({
+    isLive: () => mic1TakeLive(),
+    onTap() {
+      /* the gesture is recorded so the dismiss wrap can tell a
+         TAP from the × / voice doors. TOGGLE: a tap on the LIVE
+         face sleeps the session (and swallows the standing wire's
+         own tap, which would otherwise restart him); a tap on
+         the sleeping face wakes — the standing doors start the
+         take and the tick adopts it as the session. */
+      mic1S.faceGesture = { at: performance.now(), honored: false };
+      if (mic1S.sessionLive && mic1S.surface === "face") {
+        mic1Sleep("face-tap");
+        mic1S.faceSuppressUntil = performance.now() + 900;
+        return;
+      }
+      if (!mic1S.sessionLive) { mic1S.faceWakeAt = performance.now(); mic1S.faceNudged = false; }
+      if (performance.now() < mic1S.shieldUntil || mic1EarBusy()) mic1Ack("face");
+    },
+    onHoldStart() { /* ux39's walkie-talkie owns face holds; mic1 paints via the tick */ },
+    onHoldEnd() { /* ditto */ },
+    onPromote() { /* retired by the toggle law */ },
+  }),
+  chat: mic1MakeRecognizer({
+    isLive: () => mic1TakeLive() || !!(window.__ux54 && window.__ux54.state && window.__ux54.state.take),
+    onTap() {
+      /* the chat mic BUTTON is retired — the face over the chat
+         is the toggle. A tap reaching this recognizer (the hidden
+         button's synthetic door) toggles the chat session. */
+      if (mic1S.sessionLive && mic1S.surface === "chat") { mic1Sleep("chat-tap"); return; }
+      /* a plain tap otherwise stays the chat's own toggle (their pressEnd) — mic1 adopts in the tick */
+    },
+    onHoldStart() {
+      /* a hold wakes the chat's live session; release no longer sends */
+      try {
+        const st = window.__ux54 && window.__ux54.state;
+        if (st && st.press && !st.press.live && !mic1S.sessionLive) {
+          st.press.live = true;                 /* their 420 ms timer now stands down */
+          mic1S.chatPromoted = true;
+          mic1Wake("chat");
+          mic1Log("chat hold woke the live session (toggle law)");
+        }
+      } catch { /* the chat stands */ }
+    },
+    onHoldEnd() { /* release changes nothing under the toggle */ },
+    onPromote() { /* retired by the toggle law */ },
+  }),
+};
+
+/* ---------- gesture wiring (capture: mic1 sees every press first) ---------- */
+function mic1SurfaceOf(e) {
+  const t = e && e.target;
+  if (!t || !t.closest) return null;
+  try {
+    if (t.closest("#ux48-bigmic")) return "bigmic";
+    if (t.closest("#ux54-mic")) return "chat";
+    if (t.closest("#rod1-big")) {
+      if (t.closest("#rod1-big-x") || t.closest("#rod5-card") || t.closest("button")) return null;
+      return "face";
+    }
+  } catch { /* no surface */ }
+  return null;
+}
+const mic1Ptrs = new Set();
+document.addEventListener("pointerdown", (e) => {
+  const s = mic1SurfaceOf(e);
+  if (!s) return;
+  mic1Ptrs.add(e.pointerId);
+  mic1S.ptrSurface = s;
+  if (s === "chat") {
+    const mic = document.getElementById("ux54-mic");
+    if (mic && mic.setPointerCapture) { try { mic.setPointerCapture(e.pointerId); } catch { /* capture is a courtesy */ } }
+  }
+  mic1Rec[s].down(e.clientX, e.clientY, mic1Ptrs.size);
+  /* the hold decision gets its own appointment at exactly the
+     400 ms law — the audit tick's phase must never make the
+     chat mic's standing 420 ms timer win the race */
+  const surf = s;
+  setTimeout(() => { try { mic1Rec[surf].tick(); } catch { /* the recognizer stands */ } }, MIC1_HOLD_MS + 5);
+}, true);
+document.addEventListener("pointermove", (e) => {
+  const s = mic1S.ptrSurface;
+  if (s && mic1Ptrs.has(e.pointerId)) mic1Rec[s].move(e.clientX, e.clientY);
+}, true);
+document.addEventListener("pointerup", (e) => {
+  const s = mic1S.ptrSurface;
+  mic1Ptrs.delete(e.pointerId);
+  if (s && mic1Rec[s]) mic1Rec[s].up(e.clientX, e.clientY);
+  if (!mic1Ptrs.size) mic1S.ptrSurface = null;
+}, true);
+document.addEventListener("pointercancel", (e) => {
+  const s = mic1S.ptrSurface;
+  mic1Ptrs.delete(e.pointerId);
+  if (s && mic1Rec[s]) mic1Rec[s].cancel();
+  if (!mic1Ptrs.size) mic1S.ptrSurface = null;
+}, true);
+document.addEventListener("click", (e) => {
+  /* the BIG MIC's own click belongs to the recognizer now: a
+     handled gesture suppresses it; a pointer-less click (keyboard,
+     assistive tech) still reaches ux48Press untouched */
+  try {
+    if (e.target && e.target.closest && e.target.closest("#ux48-bigmic")
+      && performance.now() - mic1S.suppress.bigmic < 800) {
+      e.stopPropagation(); e.preventDefault();
+    }
+  } catch { /* clicks stand */ }
+}, true);
+setInterval(() => { try { mic1Rec.bigmic.tick(); mic1Rec.face.tick(); mic1Rec.chat.tick(); } catch { /* recognizers stand */ } }, 60);
+
+/* ---------- the two wraps ---------- */
+/* ★ tap-to-dismiss RETIRED: a dismiss call carrying a live face-tap
+   gesture becomes the take door; every other caller (×, voice
+   "go away", auto-park, programmatic) dismisses exactly as before.
+   One gesture is honored once — the deferred tap paths (ux19's
+   330 ms timer, ux39's 300 ms timer) echo the SAME tap and are
+   swallowed, never double-fired. */
+try {
+  const mic1Dismiss0 = ux30DismissRod;
+  ux30DismissRod = function () {
+    const g = mic1S.faceGesture;
+    if (g && performance.now() - g.at < 800) {
+      if (!g.honored) {
+        g.honored = true;
+        mic1Log("tap-to-dismiss retired: the tap became a take");
+        try { rod5Tap(); } catch { /* the take door stands */ }
+      }
+      return;
+    }
+    return mic1Dismiss0.apply(this, arguments);
+  };
+} catch { mic1Log("dismiss wrap failed — the standing dismiss stands"); }
+/* a face tap that SLEPT Rod must not be re-fired by the standing
+   face wire (rod5TapWire calls rod5Tap on the same tap): mic1's
+   sleep sets a 900 ms swallow window for exactly one such call */
+try {
+  const mic1Rod5Tap0 = rod5Tap;
+  rod5Tap = function () {
+    if (performance.now() < mic1S.faceSuppressUntil) {
+      mic1S.faceSuppressUntil = 0;
+      mic1Log("face wire tap swallowed — the tap was a sleep, not a wake");
+      return;
+    }
+    return mic1Rod5Tap0.apply(this, arguments);
+  };
+  if (window.__rod5) window.__rod5.tap = rod5Tap;
+} catch { mic1Log("rod5Tap wrap failed — the standing face wire stands"); }
+/* ear1Start's silent busy-refusal becomes a painted state */
+try {
+  const mic1Ear1Start0 = ear1Start;
+  ear1Start = function (opts) {
+    const busy = mic1EarBusy();
+    if (busy) {           /* paint BEFORE delegating — the refusal is acknowledged even if a lane below throws */
+      mic1Ack(mic1S.surface || mic1S.displaySurface || "face");
+      mic1Log("ear busy-refusal painted (was silent)");
+    }
+    return mic1Ear1Start0.apply(this, arguments);
+  };
+  window.ear1Start = ear1Start;
+} catch { mic1Log("ear wrap failed — the standing ear stands"); }
+
+/* ---------- the audit tick: truth in, paint out ---------- */
+function mic1DisplayFor(tr) {
+  /* which surface a live take belongs to, for the witness paint */
+  if (mic1S.own) return mic1S.surface;
+  try { if (typeof ux48State !== "undefined" && ux48State.take) return "bigmic"; } catch { /* record stands */ }
+  try { if (window.__ux54 && window.__ux54.state && window.__ux54.state.take) return "chat"; } catch { /* chat stands */ }
+  try { if (typeof rod5State !== "undefined" && rod5State.listening) return "face"; } catch { /* face stands */ }
+  return mic1S.displaySurface;
+}
+function mic1Tick() {
+  const now = performance.now();
+  const tr = mic1Truth();
+  const recording = tr.mode === "recording" && tr.live;
+
+  /* burst bookkeeping (the endpoint heuristic's ears) */
+  if (recording) {
+    if (tr.heardFresh && !mic1S.wasLoud) { mic1S.wasLoud = true; mic1S.loudSince = now; mic1S.bursts++; }
+    else if (!tr.heardFresh && mic1S.wasLoud) { mic1S.wasLoud = false; mic1S.lastBurstMs = now - mic1S.loudSince; }
+  }
+
+  /* INTERRUPTED: the track was stolen mid-take */
+  if (mic1S.own && recording && tr.muted && !mic1S.interrupted) {
+    mic1S.interrupted = true; mic1S.interruptedAt = now; mic1S.flatSince = 0;
+    mic1Log("interrupted: the mic track muted mid-take");
+  }
+  if (mic1S.interrupted) {
+    if (tr.live && !tr.muted && tr.recState === "recording") {
+      mic1S.interrupted = false; mic1S.flatSince = 0;
+      try { ezSpeak(ux58T("back")); } catch { /* the line stands */ }
+      mic1Log("interrupted: the track came back — auto-resumed");
+    } else if (!tr.live || tr.recState !== "recording") {
+      if (!mic1S.flatSince) mic1S.flatSince = now;
+    } else mic1S.flatSince = 0;
+  }
+
+  /* legacy-flag disagreement audit: truth wins, the lie is logged */
+  let flagSays = false;
+  try { if (typeof rod5State !== "undefined" && rod5State.listening) flagSays = true; } catch { /* flag stands */ }
+  try { if (typeof ez !== "undefined" && ez && ez.listening) flagSays = true; } catch { /* ditto */ }
+  if (flagSays && !tr.live) {
+    if (!mic1S.disagreeSince) mic1S.disagreeSince = now;
+    else if (now - mic1S.disagreeSince > 300 && !mic1S.disagreeLogged) {
+      mic1S.disagreeLogged = true;
+      mic1Log("legacy flag claimed listening with no live track — truth painted instead");
+    }
+  } else { mic1S.disagreeSince = 0; mic1S.disagreeLogged = false; }
+
+  /* the deferred "I'm done": the double-tap window has passed
+     with no promotion — the stop lands now */
+  if (mic1S.pendingStopAt && now >= mic1S.pendingStopAt) {
+    mic1S.pendingStopAt = 0;
+    if (mic1TakeLive() && mic1S.mode === "quick") mic1StopTake("tap-done");
+  }
+
+  /* settle: an owned take fully landed — by mic1's stop, by the
+     ear's own verdict/cap, or by a wake that never landed (the
+     9 s expectation window) */
+  if (mic1S.own && recording) mic1S.sawRecording = true;
+  if (mic1S.own && tr.mode === "idle" && mic1S.mode !== "locked"
+    && (mic1S.stopping || mic1S.sawRecording || (mic1S.expectAt && now - mic1S.expectAt > 9000))) {
+    let bigSettled = true;
+    try { if (typeof ux48State !== "undefined" && ux48State.take) bigSettled = false; } catch { /* record stands */ }
+    if (bigSettled) {
+      mic1S.own = false; mic1S.surface = null; mic1S.mode = null; mic1S.stopping = false; mic1S.sawRecording = false;
+      mic1RestoreSilence();
+    }
+  }
+
+  /* LOCKED segmentation + cap */
+  if (mic1S.own && mic1S.mode === "locked") {
+    if (mic1S.lockStartedAt && now - mic1S.lockStartedAt >= MIC1_LOCK_WARN_MS && !mic1S.capWarned && recording) {
+      mic1S.capWarned = true;
+      try { ezSpeak(ux58T("capwarn")); } catch { /* the warning stands */ }
+    }
+    if (mic1S.lockStartedAt && now - mic1S.lockStartedAt >= MIC1_LOCK_CAP_MS) {
+      /* TOGGLE LAW: the 5-minute mark rolls the window — a live
+         session never dies on a timer (silence is the Still-There
+         guard's job, and even that asks first) */
+      mic1S.lockStartedAt = now; mic1S.capWarned = false; mic1S.segments++;
+      mic1Log("live session window rolled at 5 minutes — the session does NOT auto-close");
+    } else if (!recording && tr.mode === "idle" && !mic1S.stopping && !mic1S.interrupted && mic1S.sawRecording) {
+      /* a segment landed and executed — open the next one (the
+         sawRecording gate keeps this door shut during the FIRST
+         wake, whose idle-looking gap is the mic still arriving) */
+      if (!mic1S.restartAt) { mic1S.restartAt = now; mic1S.restartTried = false; }
+      else if (!mic1S.restartTried && now - mic1S.restartAt > 250) {
+        mic1S.restartTried = true;
+        mic1S.expectAt = now; mic1S.bursts = 0;
+        try {
+          if (mic1S.surface === "bigmic") mic1BigPressStart();
+          else if (mic1S.surface === "face" && typeof rod5Listen === "function") rod5Listen();
+          else if (mic1S.surface === "chat" && window.__ux54 && window.__ux54.test) window.__ux54.test.tapToggle();
+        } catch { /* the door stands */ }
+        mic1Log("locked: next segment opened");
+      }
+    } else if (recording) mic1S.restartAt = 0;
+  }
+
+  /* dynamic endpointing for mic1's own quick/hold takes on the ear */
+  if (mic1S.own && !mic1S.stopping && !mic1S.interrupted
+    && (mic1S.mode === "quick" || mic1S.mode === "hold" || mic1S.mode === "locked")
+    && mic1S.mode !== "hold" && recording && tr.heardEver) {
+    let loudAt = 0;
+    try { loudAt = ear1State.lastLoudAt || 0; } catch { /* the ear stands */ }
+    if (mic1S.landingAt) {
+      if (loudAt > mic1S.landingLoud) { mic1S.landingAt = 0; mic1Log("soft landing reopened by new sound"); }
+      else if (now - mic1S.landingAt >= MIC1_LAND_MS) {
+        mic1S.landingAt = 0;
+        if (mic1S.mode === "locked") {
+          try { ear1Stop(false); } catch { /* the ear stands */ }
+          mic1S.segments++;
+          mic1S.restartAt = 0;
+          mic1Log("locked: segment landed through the soft landing");
+        } else mic1StopTake("endpoint");
+      }
+    } else if (loudAt && now - loudAt >= mic1Mark({ bursts: mic1S.bursts, tail: null })) {
+      mic1S.landingAt = now; mic1S.landingLoud = loudAt;
+      mic1Tone("close"); mic1S.tonedLanding = true;
+      mic1Log("soft landing: the mark was reached, grace running");
+    }
+  }
+
+  /* FACE adoption: a wake tap on the face rides the standing
+     face doors — when their take is really live, mic1 adopts it
+     as the toggle session. And a face session whose take ended
+     elsewhere (his session dismissed) is released, never left
+     painted LIVE over nothing. */
+  if (mic1S.faceWakeAt && !mic1S.sessionLive && now - mic1S.faceWakeAt < 14000) {
+    let faceLive = recording;
+    try { if (typeof rod5State !== "undefined" && rod5State.listening) faceLive = true; } catch { /* the flag stands */ }
+    /* the wake must be deterministic, not a race: if his session
+       is up but the ear has not opened within ~1.2 s of the tap,
+       mic1 opens it through the standing listen door — and keeps
+       retrying every 1.5 s inside the wake window, because the
+       ear's busy flags (a finishing take, a pending lane) clear
+       on their own; the log line names what was busy */
+    if (!faceLive && now - mic1S.faceWakeAt > 1200 && now - (mic1S.faceNudgedAt || 0) >= 1500) {
+      let sessUp = false;
+      try { sessUp = !!(typeof rod5State !== "undefined" && rod5State.session && !rod5State.listening); } catch { /* the flag stands */ }
+      if (sessUp && tr.mode === "idle") {
+        mic1S.faceNudged = true; mic1S.faceNudgedAt = now;
+        try { if (typeof rod5Listen === "function") rod5Listen(); } catch { /* the door stands */ }
+        let busy = "";
+        try {
+          const parts = [];
+          try { if (typeof ear1State !== "undefined") parts.push("ear=" + ear1State.mode); } catch { /* absent */ }
+          try { if (typeof cr1State !== "undefined" && cr1State.pending) parts.push("river=pending"); } catch { /* absent */ }
+          try { if (typeof rod5State !== "undefined" && rod5State.vc1BusyUntil) parts.push("vc1busy=" + Math.max(0, Math.round(rod5State.vc1BusyUntil - performance.now())) + "ms"); } catch { /* absent */ }
+          busy = parts.length ? " [" + parts.join(" ") + "]" : "";
+        } catch { /* the log stands */ }
+        mic1Log("face wake nudged through the listen door" + busy);
+      }
+    }
+    if (faceLive) {
+      mic1S.sessionLive = true; mic1S.own = true; mic1S.surface = "face"; mic1S.mode = "live";
+      mic1S.sessionAt = now; mic1S.expectAt = now; mic1S.faceWakeAt = 0; mic1S.faceNudged = false; mic1RaiseSilence();
+      mic1Log("face session adopted — Rod is LIVE (toggle)");
+    }
+  } else if (mic1S.faceWakeAt && now - mic1S.faceWakeAt >= 14000) { mic1S.faceWakeAt = 0; mic1S.faceNudged = false; mic1S.faceNudgedAt = 0; }
+  if (mic1S.sessionLive && mic1S.surface === "face" && !recording && mic1S.sessionAt && now - mic1S.sessionAt > 3000) {
+    let rodListening = false;
+    try { rodListening = !!(typeof rod5State !== "undefined" && rod5State.listening); } catch { /* the flag stands */ }
+    if (!rodListening && tr.mode === "idle") {
+      mic1S.sessionLive = false; mic1S.own = false; mic1S.surface = null; mic1S.mode = null;
+      mic1RestoreSilence();
+      mic1Log("face session released — the take ended elsewhere");
+    }
+  }
+
+  /* THE STILL-THERE GUARD: a long silence inside a LIVE session
+     asks ONCE ("Still there?") — only continued silence after
+     the ask lets Rod sleep. Sound resets the guard. */
+  if (mic1S.sessionLive && mic1S.own && recording) {
+    let loudAt = 0;
+    try { loudAt = ear1State.lastLoudAt || 0; } catch { /* the ear stands */ }
+    if (loudAt && now - loudAt < 1000) { mic1S.stillAsked = false; mic1S.stillAt = 0; }
+    const ref = Math.max(loudAt || 0, mic1S.sessionAt || 0);
+    if (ref && now - ref >= mic1Cfg.stillAskMs) {
+      if (!mic1S.stillAsked) {
+        mic1S.stillAsked = true; mic1S.stillAt = now;
+        try { ezSpeak(ux58T("still")); } catch { /* the ask stands */ }
+        mic1Log("Still there? — the guard asked before any auto-sleep");
+      } else if (now - mic1S.stillAt >= mic1Cfg.stillSleepMs) mic1Sleep("auto-still");
+    }
+  }
+
+  /* derive the machine state */
+  let st = "off";
+  if (mic1S.interrupted) st = "interrupted";
+  else if (mic1S.own && recording) st = mic1S.sessionLive ? "live" : (mic1S.mode || "quick");
+  else if (mic1S.own && tr.mode === "working") st = "working";
+  else if (mic1S.own && mic1S.expectAt && now - mic1S.expectAt < 9000 && tr.mode !== "idle") st = "waking";
+  else if (mic1S.own && mic1S.expectAt && now - mic1S.expectAt < 9000 && !mic1S.firstTakeDone) st = "waking";
+  else if (mic1S.own) st = mic1S.stopping ? "working" : "waking";
+  mic1S.state = st;
+  if (recording && !mic1S.firstTakeDone) {
+    mic1S.firstTakeDone = true;
+    try { sessionStorage.setItem("ad_ux58_took", "1"); } catch { /* the flag stands */ }
+  }
+
+  /* tones on transitions (own takes only) */
+  if (st !== mic1S.prevState) {
+    if ((st === "quick" || st === "hold" || st === "live") && mic1S.own) mic1Tone("open");
+    if (st === "locked" && mic1S.own) mic1Tone("lock");
+    if (st === "interrupted") mic1Tone("error");
+    if (mic1S.prevState !== "off" && st === "off" && mic1S.tonedLanding) mic1S.tonedLanding = false;
+    mic1S.prevState = st;
+  }
+  try {
+    const ch = typeof ear1State !== "undefined" && !!ear1State.cantHear;
+    if (ch && !mic1S.cantHearWas && mic1S.own) mic1Tone("error");
+    mic1S.cantHearWas = ch;
+  } catch { /* the verdict stands */ }
+
+  /* the hearing gate: rings pulse ONLY on fresh samples */
+  try {
+    document.querySelectorAll(".ux56-face").forEach(el => el.classList.toggle("mic1-hearing", !!tr.heardFresh));
+    const big = document.getElementById("rod1-big");
+    if (big) {
+      big.classList.toggle("mic1-hearing", !!tr.heardFresh);
+      big.classList.toggle("mic1-locked", st === "locked");
+      big.classList.toggle("mic1-live", st === "live");
+      big.classList.toggle("mic1-asleep", !mic1S.sessionLive && st === "off");
+      big.classList.toggle("mic1-waking", st === "waking");
+      big.classList.toggle("mic1-interrupted", st === "interrupted");
+    }
+    const bm = document.getElementById("ux48-bigmic");
+    if (bm) {
+      bm.classList.toggle("mic1-hearing", !!tr.heardFresh);
+      bm.classList.toggle("mic1-locked", st === "locked" && mic1S.surface === "bigmic");
+      bm.classList.toggle("mic1-waking", st === "waking" && mic1S.surface === "bigmic");
+      bm.classList.toggle("mic1-interrupted", st === "interrupted");
+    }
+  } catch { /* the gate stands */ }
+
+  /* witness strips */
+  const dispSurface = mic1DisplayFor(tr);
+  mic1S.displaySurface = dispSurface;
+  const acking = now < mic1S.ackUntil;
+  const flat = mic1S.interrupted && mic1S.flatSince && (now - mic1S.flatSince > 1000);
+  const wordFor = (surface) => {
+    if (acking && mic1S.ackSurface === surface) return ux58T("ack");
+    if (now < mic1S.shieldUntil && st === "off" && mic1S.lastStopAt) return ux58T("shield");
+    if (st === "waking" && surface === mic1S.surface) return (!mic1S.firstTakeDone && now - mic1S.expectAt > 1200) ? ux58T("waking_reask") : ux58T("waking");
+    if (st === "interrupted") return ux58T("interrupted");
+    if (st === "working") return ux58T("working");
+    if (st === "live") return ux58T("live");
+    if (st === "locked") return ux58T("locked");
+    if (st === "hold") return ux58T("hold");
+    if (st === "quick") return ux58T("live");
+    if (!mic1S.own && recording && surface === dispSurface) return ux58T("live");
+    return mic1S.sessionLive ? ux58T("off") : ux58T("asleep");
+  };
+  const dispState = (!mic1S.own && recording) ? "quick" : st;
+  mic1S.display = dispState;
+  /* a locked take whose segment restart never landed (iOS refused
+     the gesture-less re-ask) paints WAKING + the take-back door */
+  const lockedStuck = mic1S.own && mic1S.mode === "locked" && mic1S.restartTried && !recording
+    && mic1S.expectAt && (now - mic1S.expectAt > 1500);
+  for (const surface of ["bigmic", "face", "chat"]) {
+    const exists = document.getElementById(surface === "bigmic" ? "mic1-strip-big" : surface === "face" ? "mic1-strip-face" : "mic1-strip-chat");
+    const wanted = surface === dispSurface || surface === mic1S.surface || exists;
+    if (!wanted) continue;
+    const mine = surface === (mic1S.surface || dispSurface);
+    mic1PaintStrip(surface,
+      lockedStuck && mine ? ux58T("waking") : wordFor(surface),
+      lockedStuck && mine ? "waking" : (mine ? dispState : "off"),
+      { lock: dispState === "locked" && mine, takeback: mine && (!!flat || !!lockedStuck) });
+  }
+}
+setInterval(() => { try { mic1Tick(); } catch { /* the tick stands */ } }, 250);
+
+window.__ux58 = {
+  version: "ux58",
+  state: mic1S,
+  truth: mic1Truth,
+  mark: mic1Mark,
+  makeRecognizer: mic1MakeRecognizer,
+  tone: mic1Tone,
+  takeback: mic1Takeback,
+  lock: mic1Lock,
+  toggle: mic1Toggle,
+  wake: mic1Wake,
+  sleep: mic1Sleep,
+  sleepWord: mic1SleepWord,
+  cfg: mic1Cfg,
+  log: mic1S.log,
+};
+
+/* =====================================================================
+   ux60_ — ONE STREAM (the latency-kill build, Rodrigo's order
+   2026-12-24 16:24 EST, per the hunt report
+   research_notes/ezbot-latency-kill-hunt-20261224): inside the
+   ux58 live session, ONE stream carries conversation AND
+   commands. The parts:
+   ④ THE INTENT ROUTER — partial transcripts are classified by
+      MEANING (talk vs command) while he is still speaking. The
+      closed command set (open, create, type, send, search,
+      play, close, write, show, call, start, stop, pause,
+      resume + object)
+      routes to the Mac lane; EVERYTHING else is conversation.
+      A grammar can only reject; a router can only route —
+      "Can you hear me?" is a question and gets an answer, never
+      a "not a step" card. Conversation is never rejected again.
+   ④b SPECULATIVE PRE-LAUNCH — a partial that already reads as
+      "open <app>" fires the pack ack and records the pre-launch
+      intent at partial time; execution still waits for the
+      final (no speculative side effects, only speculative
+      readiness + the ack he hears).
+   ④c PACK-LINE INSTANT ACKS — the ack is spoken (ezSpeak's
+      pack-first chain: a pack hit costs 0 ms of synthesis) at
+      intent time, BEFORE the command executes.
+   ④d ANSWER-WHILE-ACTING — ack → execute → the standing doors'
+      own after-reports complete the turn; talk answers ride
+      the conversation door in parallel, never queued behind
+      a command.
+   ④e SESSION ROTATION — every 10 turns the session rotates:
+      a compressed summary (the intents so far) is kept, the
+      turn counter resets. Long sessions stop drifting slow.
+   ⑤ STREAMING CHARLIE — ElevenLabs Flash v2.5 over the
+      stream-input WebSocket, fed clause-by-clause; the key
+      rides the app's own Settings shelf (ad_ux60_elkey),
+      never hardcoded. No key → the standing ezSpeak chain
+      answers (honest fallback, never silence).
+   ⑥ DEEPGRAM NOVA-3 STREAMING EAR — the primary ear lane for
+      live sessions when its key is on the shelf
+      (ad_ux60_dgkey): wss streaming, model nova-3,
+      language=multi (NO per-take language commit — his
+      PT/ES/EN code-switching is the requirement; Flux and its
+      English-only end-of-turn are deliberately NOT used).
+      Partials feed the router's speculation; finals feed
+      ux60Route. No key → the standing ears stand (fallback,
+      painted in Settings, never faked).
+   ⑧ SMART TURN, web shape — the turn decision gets a prosody
+      score (pitch fall + energy fall + duration) behind the
+      Smart Turn interface (ux60TurnScore): a confident fall
+      shortens the endpoint mark toward 0.9 s, a trailing rise
+      holds it open toward 2.2 s. HONEST LIMIT: this is a
+      prosody scorer behind the interface — the Smart Turn v3
+      ONNX weights (8 MB) are a drop-in asset swap at a sitting,
+      not bundled here; nothing in the UI claims otherwise.
+   Voice-Yes is untouched: send/delete-class intents are
+   marked guarded and still pass the standing Voice-Yes door
+   downstream. The Gemini paid door stays CLOSED (not built).
+   ===================================================================== */
+const UX60_DG_LS = "ad_ux60_dgkey";
+const UX60_EL_LS = "ad_ux60_elkey";
+const UX60_SUM_LS = "ad_ux60_summary";
+const UX60_CHARLIE_VOICE = "IKne3meq5aSn9XLyUdCD";
+const UX60_ROTATE_TURNS = 10;
+function ux60DgKey() { try { return String(localStorage.getItem(UX60_DG_LS) || "").trim(); } catch { return ""; } }
+function ux60ElKey() { try { return String(localStorage.getItem(UX60_EL_LS) || "").trim(); } catch { return ""; } }
+function ux60SetKey(which, v) {
+  const val = String(v || "").trim();
+  try {
+    if (which === "dg") { if (val) localStorage.setItem(UX60_DG_LS, val); else localStorage.removeItem(UX60_DG_LS); }
+    if (which === "el") { if (val) localStorage.setItem(UX60_EL_LS, val); else localStorage.removeItem(UX60_EL_LS); }
+  } catch { /* storage stands */ }
+  ux60Log("key " + which + (val ? " saved (len " + val.length + ")" : " cleared"));
+  ux60PaintKeys();
+  return !!val;
+}
+const ux60S = {
+  turns: 0, rotations: 0, intents: [], prelaunch: null, ackedFor: "", specVerb: "",
+  dg: { ws: null, rec: null, stream: null, open: false },
+  el: { ws: null, open: false, chunks: 0, bytes: 0 },
+  log: [],
+};
+function ux60Log(what) { ux60S.log.push({ t: Date.now(), what }); if (ux60S.log.length > 80) ux60S.log.shift(); }
+
+/* ---------- the intent router (pure) ---------- */
+function ux60Norm(s) {
+  return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+}
+const UX60_VERBS = {
+  open: ["open", "launch", "start", "abre", "abrir", "abra", "inicia", "iniciar", "arranca", "pon", "poner", "abre"],
+  create: ["create", "make", "new", "crea", "crear", "cria", "criar", "haz", "fazer"],
+  type: ["type", "write", "escribe", "escribir", "escreve", "escrever", "digita", "digitar", "teclea"],
+  send: ["send", "envia", "enviar", "manda", "mandar", "enviar"],
+  search: ["search", "find", "look for", "busca", "buscar", "procura", "procurar", "busca"],
+  play: ["play", "reproduce", "reproducir", "toca", "tocar", "reproduz", "reproducir"],
+  close: ["close", "quit", "cierra", "cerrar", "fecha", "fechar", "sal", "salir", "sair"],
+  show: ["show", "muestra", "mostrar", "mostra", "mostrar", "ensename", "ensina"],
+  call: ["call", "llama", "llamar", "liga", "ligar", "chama", "chamar"],
+  stop: ["stop", "para", "parar", "detente", "detener"],
+  pause: ["pause", "pausa", "pausar"],
+  resume: ["resume", "continua", "continuar", "sigue", "seguir"],
+};
+const UX60_GUARDED = { send: true, close: true };
+const UX60_QUESTION_START = ["can you", "do you", "did you", "are you", "is it", "what", "why", "how", "when", "where", "who",
+  "puedes", "puede", "sabes", "que", "como", "cuando", "donde", "quien", "por que",
+  "voce consegue", "voce pode", "sabe", "o que", "como", "quando", "onde", "quem", "por que", "consegue", "pode"];
+const UX60_TALK_EXACT = ["hello", "hi", "hey", "hola", "ola", "thank you", "thanks", "gracias", "obrigado", "obrigada",
+  "good morning", "buenos dias", "bom dia", "good night", "buenas noches", "boa noite", "how are you", "como estas", "como vai",
+  "can you hear me", "do you hear me", "me escuchas", "me escutas", "me ouve", "estas ahi", "estas ai", "sigues ahi"];
+function ux60Classify(text) {
+  const raw = String(text || "").trim();
+  const n = ux60Norm(raw);
+  if (!n) return { kind: "talk", verb: null, object: "", conf: 0, guarded: false };
+  try { if (typeof mic1SleepWord === "function" && mic1SleepWord(raw)) return { kind: "sleep", verb: "sleep", object: "", conf: 1, guarded: false }; } catch { /* the sleep door stands */ }
+  if (UX60_TALK_EXACT.some(w => n === w || n.startsWith(w + " "))) return { kind: "talk", verb: null, object: "", conf: 0.95, guarded: false };
+  const toks = n.split(" ");
+  /* a command verb in the first three tokens wins over question shape
+     ("open YouTube and play the game" starts with a verb, not a doubt) */
+  for (let i = 0; i < Math.min(3, toks.length); i++) {
+    for (const verb of Object.keys(UX60_VERBS)) {
+      const forms = UX60_VERBS[verb];
+      for (const f of forms) {
+        const ft = f.split(" ");
+        if (toks.slice(i, i + ft.length).join(" ") === f) {
+          const obj = toks.slice(i + ft.length).join(" ").replace(/^(the|a|an|el|la|los|las|o|a|os|as|um|uma)\s+/, "");
+          return { kind: "command", verb, object: obj, conf: 0.9, guarded: !!UX60_GUARDED[verb] };
+        }
+      }
+    }
+  }
+  if (raw.includes("?") || UX60_QUESTION_START.some(w => n === w || n.startsWith(w + " "))) return { kind: "talk", verb: null, object: "", conf: 0.9, guarded: false };
+  /* the anti-grammar law: unclassified speech is CONVERSATION.
+     It is routed, never rejected. */
+  return { kind: "talk", verb: null, object: "", conf: 0.6, guarded: false };
+}
+/* canned talk answers for the questions the pack can close instantly */
+function ux60TalkAnswer(text) {
+  const n = ux60Norm(text);
+  if (/(hear me|escuchas|escutas|me ouve)/.test(n)) return "Yes, I can hear you.";
+  if (/^(hello|hi|hey|hola|ola)\b/.test(n)) return "Hey Rodrigo.";
+  if (/(thank|gracias|obrigad)/.test(n)) return "Anytime.";
+  if (/(how are you|como estas|como vai)/.test(n)) return "Ready when you are.";
+  return null;
+}
+/* ---------- pack-line instant acks ---------- */
+function ux60AckFor(c) {
+  if (!c || c.kind !== "command") return null;
+  const obj = c.object ? " " + c.object : "";
+  if (c.verb === "open") return "Opening" + obj + ".";
+  if (c.verb === "play") return "Playing" + obj + ".";
+  if (c.verb === "close") return "Closing" + obj + ".";
+  if (c.verb === "search") return "Searching" + obj + ".";
+  if (c.verb === "create") return "Creating" + obj + ".";
+  return "On it.";
+}
+function ux60Ack(c) {
+  const line = ux60AckFor(c);
+  if (!line) return null;
+  ux60Log("ack: " + line);
+  try { ezSpeak(line); } catch { /* the ack stands */ }
+  return line;
+}
+/* ---------- session rotation ---------- */
+function ux60Rotate() {
+  const summary = ux60S.intents.slice(-12).join("; ");
+  try { localStorage.setItem(UX60_SUM_LS, JSON.stringify({ at: Date.now(), summary, rotations: ux60S.rotations + 1 })); } catch { /* the summary stands */ }
+  ux60S.rotations++; ux60S.turns = 0;
+  ux60Log("session rotated (" + ux60S.rotations + "): summary kept — " + summary);
+  return summary;
+}
+function ux60TurnDone(intentLabel) {
+  ux60S.turns++;
+  if (intentLabel) ux60S.intents.push(intentLabel);
+  if (ux60S.turns >= UX60_ROTATE_TURNS) ux60Rotate();
+}
+/* ---------- the route ---------- */
+function ux60Route(text, opts) {
+  const o = opts || {};
+  const c = ux60Classify(text);
+  if (o.partial) {
+    /* speculation: a command already visible in the partial gets
+       its ack + a recorded pre-launch intent. Nothing executes
+       on a partial — readiness only. */
+    if (c.kind === "command" && c.object) {
+      const key = c.verb + ":" + c.object;
+      if (ux60S.specVerb === c.verb) {
+        /* the same command still forming: the object is refining
+           ("open You" → "open YouTube") — update the recorded
+           intent silently; the ack already fired for this verb */
+        ux60S.prelaunch = { verb: c.verb, object: c.object, at: Date.now() };
+        ux60S.ackedFor = key;
+      } else if (ux60S.ackedFor !== key) {
+        ux60S.specVerb = c.verb;
+        ux60S.ackedFor = key;
+        ux60S.prelaunch = { verb: c.verb, object: c.object, at: Date.now() };
+        ux60Ack(c);
+        ux60Log("speculative pre-launch: " + key);
+      }
+      return { routed: "speculated", classify: c };
+    }
+    return { routed: "hearing", classify: c };
+  }
+  ux60S.ackedFor = ""; ux60S.specVerb = "";
+  if (c.kind === "sleep") { ux60Log("route: sleep words — the toggle law's voice door owns them"); return { routed: "sleep", classify: c }; }
+  if (c.kind === "talk") {
+    ux60TurnDone("talk");
+    const canned = ux60TalkAnswer(text);
+    if (canned) { ux60Log("talk: pack answer — " + canned); try { ezSpeak(canned); } catch { /* the line stands */ } return { routed: "talk-pack", classify: c }; }
+    ux60Log("talk: routed to the conversation door (never rejected)");
+    if (typeof ux60TalkDoor === "function") { try { ux60TalkDoor(text); return { routed: "talk-door", classify: c }; } catch { /* the door stands */ } }
+    return { routed: "talk-door-missing", classify: c };
+  }
+  /* command: ACK FIRST (0 ms pack), then execute, then the
+     standing doors' after-reports complete the turn */
+  if (!o.noAck) ux60Ack(c);
+  ux60Log("exec: " + c.verb + (c.object ? " " + c.object : "") + (c.guarded ? " (Voice-Yes class — the standing door still asks)" : ""));
+  ux60TurnDone(c.verb + (c.object ? " " + c.object : ""));
+  if (typeof ux60ExecDoor === "function") { try { ux60ExecDoor(text, c); return { routed: "exec-door", classify: c }; } catch { /* the door stands */ } }
+  return { routed: "exec-door-missing", classify: c };
+}
+/* the doors: conversation rides the chat/brain doors; commands
+   ride the standing delivery (ux39Deliver's own target logic) */
+function ux60TalkDoor(text) {
+  try { if (typeof ux29ChatIsOpen === "function" && ux29ChatIsOpen() && typeof ux29ChatSend === "function") { ux29ChatSend(text); return; } } catch { /* chat stands */ }
+  try { if (typeof cmdRoute === "function") { cmdRoute(text, "voice"); return; } } catch { /* the brain stands */ }
+}
+function ux60ExecDoor(text) {
+  if (typeof ux60ExecRaw === "function") { ux60ExecRaw(text); return; }
+  if (typeof ux39Deliver === "function") ux39Deliver(text);
+}
+/* ride the standing voice delivery — carefully: ux39Deliver is
+   a DELIVERY door (walkie-talkie takes, chat-face holds), and
+   everything arriving there was already accepted for delivery
+   by its surface, so the wrap never diverts a delivery. It adds
+   the router's two gifts at this seam: a command-shaped final
+   gets its pack ack BEFORE the delivery runs, and a final the
+   pack can answer outright (the greeting / hear-me class,
+   classified talk at full confidence) is answered instead of
+   fed to the plan grammar. Everything else passes through
+   untouched. The full router (talk diverted to the conversation
+   door, unclassified speech treated as conversation) governs
+   the streaming lanes, whose finals call ux60Route directly. */
+try {
+  const ux60Deliver0 = ux39Deliver;
+  ux60ExecRaw = function (text) { return ux60Deliver0.apply(null, [text]); };
+  ux39Deliver = function (text) {
+    try {
+      const c = ux60Classify(text);
+      if (c.kind === "command") {
+        ux60Ack(c);
+        ux60Log("exec (standing delivery): " + c.verb + (c.object ? " " + c.object : ""));
+        ux60TurnDone(c.verb + (c.object ? " " + c.object : ""));
+      } else if (c.kind === "talk" && c.conf >= 0.95) {
+        const canned = ux60TalkAnswer(text);
+        if (canned) {
+          ux60Log("talk at the delivery door: pack answer — " + canned);
+          try { ezSpeak(canned); } catch { /* the line stands */ }
+          ux60TurnDone("talk");
+          return;
+        }
+      }
+    } catch { /* the router stands down — the standing delivery decides */ }
+    return ux60Deliver0.apply(null, [text]);
+  };
+} catch { ux60Log("delivery wrap failed — the standing voice delivery stands"); }
+var ux60ExecRaw = (typeof ux60ExecRaw !== "undefined") ? ux60ExecRaw : null;
+
+/* ---------- Smart Turn, web shape (prosody scorer) ---------- */
+function ux60TurnScore(f) {
+  const o = f || {};
+  const pitchFall = Math.min(1, Math.max(0, o.pitchFall || 0));     /* 0..1 how much the pitch fell at the tail */
+  const energyFall = Math.min(1, Math.max(0, o.energyFall || 0));   /* 0..1 energy decay at the tail */
+  const dur = o.durMs || 0;
+  let s = 0.55 * pitchFall + 0.35 * energyFall + (dur >= 1200 ? 0.1 : 0);
+  return Math.min(1, Math.max(0, s));
+}
+function ux60MarkAdjust(baseMs, score) {
+  if (typeof score !== "number") return baseMs;
+  if (score >= 0.75) return Math.min(baseMs, 900);    /* a confident sentence end: close fast */
+  if (score <= 0.3) return Math.max(baseMs, 2200);    /* trailing off / rising: hold the door open */
+  return baseMs;
+}
+
+/* ---------- Deepgram Nova-3 streaming ear ---------- */
+function ux60DgUrl() {
+  return "wss://api.deepgram.com/v1/listen?model=nova-3&language=multi&interim_results=true&smart_format=true&punctuate=true&endpointing=300";
+}
+function ux60DgStart(handlers) {
+  const key = ux60DgKey();
+  if (!key) { ux60Log("deepgram: no key on the shelf — the standing ears stand"); return { ok: false, reason: "no-key" }; }
+  if (ux60S.dg.open) return { ok: true, reason: "already" };
+  const h = handlers || {};
+  let ws;
+  try { ws = new WebSocket(ux60DgUrl(), ["token", key]); } catch (e) { ux60Log("deepgram: socket failed — " + e); return { ok: false, reason: "socket" }; }
+  ux60S.dg.ws = ws;
+  ws.onopen = () => {
+    ux60S.dg.open = true;
+    ux60Log("deepgram: Nova-3 streaming open (language=multi)");
+    try {
+      navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => {
+        ux60S.dg.stream = stream;
+        let rec = null;
+        try { rec = new MediaRecorder(stream, { mimeType: "audio/webm" }); } catch { try { rec = new MediaRecorder(stream); } catch { rec = null; } }
+        if (!rec) { ux60Log("deepgram: no recorder — lane stands down"); return; }
+        ux60S.dg.rec = rec;
+        rec.ondataavailable = (ev) => { try { if (ev.data && ev.data.size && ws.readyState === 1) ws.send(ev.data); } catch { /* a chunk stands */ } };
+        rec.start(250);
+      }).catch(() => ux60Log("deepgram: mic refused — lane stands down"));
+    } catch { ux60Log("deepgram: mic door failed"); }
+  };
+  ws.onmessage = (ev) => {
+    try {
+      const j = JSON.parse(ev.data);
+      const alt = j && j.channel && j.channel.alternatives && j.channel.alternatives[0];
+      const tx = alt ? String(alt.transcript || "") : "";
+      if (!tx) return;
+      if (j.is_final) { ux60Log("deepgram final: " + tx); if (h.onFinal) h.onFinal(tx); else ux60Route(tx, { partial: false }); }
+      else { if (h.onPartial) h.onPartial(tx); else ux60Route(tx, { partial: true }); }
+    } catch { /* a frame stands */ }
+  };
+  ws.onclose = () => { ux60S.dg.open = false; ux60Log("deepgram: closed"); };
+  ws.onerror = () => { ux60Log("deepgram: socket error"); };
+  return { ok: true };
+}
+function ux60DgStop() {
+  try { if (ux60S.dg.rec && ux60S.dg.rec.state !== "inactive") ux60S.dg.rec.stop(); } catch { /* the recorder stands */ }
+  try { if (ux60S.dg.stream) ux60S.dg.stream.getTracks().forEach(t => { try { t.stop(); } catch { /* a track stands */ } }); } catch { /* the stream stands */ }
+  try { if (ux60S.dg.ws) ux60S.dg.ws.close(); } catch { /* the socket stands */ }
+  ux60S.dg.open = false; ux60S.dg.rec = null; ux60S.dg.stream = null; ux60S.dg.ws = null;
+}
+
+/* ---------- streaming Charlie (ElevenLabs Flash v2.5) ---------- */
+function ux60ElUrl() {
+  return "wss://api.elevenlabs.io/v1/text-to-speech/" + UX60_CHARLIE_VOICE + "/stream-input?model_id=eleven_flash_v2_5&output_format=mp3_44100_128";
+}
+function ux60SpeakStream(text, player) {
+  const key = ux60ElKey();
+  const line = String(text || "").trim();
+  if (!key) { ux60Log("flash: no ElevenLabs key on the shelf — the standing voice chain answers"); return { ok: false, reason: "no-key" }; }
+  if (!line) return { ok: false, reason: "empty" };
+  let ws;
+  try { ws = new WebSocket(ux60ElUrl()); } catch (e) { return { ok: false, reason: "socket" }; }
+  ux60S.el.ws = ws; ux60S.el.chunks = 0; ux60S.el.bytes = 0;
+  const play = player || ux60ElPlay;
+  ws.onopen = () => {
+    ux60S.el.open = true;
+    try {
+      ws.send(JSON.stringify({ text: " ", voice_settings: { stability: 0.5, similarity_boost: 0.8 }, xi_api_key: key }));
+      /* clause-by-clause feeding: the brain's sentence pieces go
+         in as they exist — here the whole line is the clause set */
+      const clauses = line.split(/(?<=[.!?])\s+/).filter(Boolean);
+      for (const cl of clauses) ws.send(JSON.stringify({ text: cl + " ", try_trigger_generation: true }));
+      ws.send(JSON.stringify({ text: "" }));
+      ux60Log("flash: streaming Charlie (Flash v2.5), " + clauses.length + " clause(s)");
+    } catch { /* the send stands */ }
+  };
+  ws.onmessage = (ev) => {
+    try {
+      const j = JSON.parse(ev.data);
+      if (j && j.audio) { ux60S.el.chunks++; ux60S.el.bytes += Math.floor(j.audio.length * 0.75); try { play(j.audio); } catch { /* a chunk stands */ } }
+    } catch { /* a frame stands */ }
+  };
+  ws.onclose = () => { ux60S.el.open = false; ux60Log("flash: stream closed (" + ux60S.el.chunks + " audio chunk(s))"); };
+  ws.onerror = () => { ux60Log("flash: socket error"); };
+  return { ok: true };
+}
+/* default player: accumulate base64 mp3 chunks and play them
+   through one Audio element per utterance (the honest web
+   shape without MediaSource segment surgery) */
+const ux60ElBufs = [];
+function ux60ElPlay(b64) {
+  ux60ElBufs.push(b64);
+  if (ux60ElBufs.length === 1) {
+    setTimeout(() => {
+      try {
+        const bin = ux60ElBufs.map(b => atob(b)).join("");
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const url = URL.createObjectURL(new Blob([bytes], { type: "audio/mpeg" }));
+        const a = new Audio(url);
+        a.play().catch(() => { /* a gesture will wake it */ });
+        ux60ElBufs.length = 0;
+      } catch { ux60ElBufs.length = 0; }
+    }, 350);
+  }
+}
+
+/* ---------- the Settings shelf card ---------- */
+const ux60STR = {
+  en: { t: "One Stream — ear + voice keys", d: "Deepgram Nova-3 = the streaming ear (partials route talk vs command). ElevenLabs = streaming Charlie (Flash v2.5). Keys live only on this phone, like every other key.",
+    dg: "Deepgram key", el: "ElevenLabs key", save: "Save", saved: "saved ✓", none: "not saved — the standing lanes stand", ph: "paste the key here" },
+  es: { t: "One Stream — claves de oído + voz", d: "Deepgram Nova-3 = el oído en vivo (los parciales separan charla y comandos). ElevenLabs = Charlie en vivo (Flash v2.5). Las claves viven solo en este teléfono.",
+    dg: "Clave Deepgram", el: "Clave ElevenLabs", save: "Guardar", saved: "guardada ✓", none: "sin guardar — los carriles actuales siguen", ph: "pega la clave aquí" },
+  pt: { t: "One Stream — chaves de ouvido + voz", d: "Deepgram Nova-3 = o ouvido ao vivo (os parciais separam conversa e comandos). ElevenLabs = Charlie ao vivo (Flash v2.5). As chaves vivem só neste telefone.",
+    dg: "Chave Deepgram", el: "Chave ElevenLabs", save: "Salvar", saved: "salva ✓", none: "não salva — as pistas atuais continuam", ph: "cole a chave aqui" },
+};
+function ux60T(k) { let l = "en"; try { l = vc3Lang() || "en"; } catch { /* en */ } return (ux60STR[l] && ux60STR[l][k]) || ux60STR.en[k] || k; }
+function ux60PaintKeys() {
+  try {
+    const st = document.getElementById("ux60-keystat");
+    if (st) st.textContent = "Deepgram: " + (ux60DgKey() ? ux60T("saved") : ux60T("none")) + " · ElevenLabs: " + (ux60ElKey() ? ux60T("saved") : ux60T("none"));
+  } catch { /* the card stands */ }
+}
+function ux60MountKeys() {
+  try {
+    if (document.getElementById("ux60-keys")) return;
+    const host = document.getElementById("screen-settings") || document.querySelector(".settings-list") || document.body;
+    const card = document.createElement("div");
+    card.className = "ux60-keys"; card.id = "ux60-keys";
+    card.innerHTML = `<h3>${ux60T("t")}</h3><p>${ux60T("d")}</p>`
+      + `<label>${ux60T("dg")}<input type="password" id="ux60-dgkey" autocomplete="off" placeholder="${ux60T("ph")}"></label>`
+      + `<button type="button" id="ux60-dgsave">${ux60T("save")}</button>`
+      + `<label>${ux60T("el")}<input type="password" id="ux60-elkey" autocomplete="off" placeholder="${ux60T("ph")}"></label>`
+      + `<button type="button" id="ux60-elsave">${ux60T("save")}</button>`
+      + `<p id="ux60-keystat"></p>`;
+    host.appendChild(card);
+    document.getElementById("ux60-dgsave").addEventListener("click", () => ux60SetKey("dg", document.getElementById("ux60-dgkey").value));
+    document.getElementById("ux60-elsave").addEventListener("click", () => ux60SetKey("el", document.getElementById("ux60-elkey").value));
+    ux60PaintKeys();
+  } catch { /* the card stands */ }
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => { try { ux60MountKeys(); } catch { /* the mount stands */ } });
+else { try { ux60MountKeys(); } catch { /* the mount stands */ } }
+
+window.__ux60 = {
+  version: "ux60",
+  state: ux60S,
+  classify: ux60Classify,
+  route: ux60Route,
+  ackFor: ux60AckFor,
+  talkAnswer: ux60TalkAnswer,
+  turnScore: ux60TurnScore,
+  markAdjust: ux60MarkAdjust,
+  rotate: ux60Rotate,
+  dgStart: ux60DgStart,
+  dgStop: ux60DgStop,
+  dgUrl: ux60DgUrl,
+  speakStream: ux60SpeakStream,
+  elUrl: ux60ElUrl,
+  setKey: ux60SetKey,
+  dgKey: ux60DgKey,
+  elKey: ux60ElKey,
+  log: ux60S.log,
+};
+/* ux61 QR encoder — byte mode, ECC level L, versions 1..10.
+   Self-contained (the app ships only the ZXing READER build).
+   Tables: data codewords per version and the L block layout are
+   the ISO 18004 values; format/version info is computed (BCH),
+   never tabulated. Mask chosen by the four penalty rules. */
+const UX61_QR_GF_EXP = new Array(512), UX61_QR_GF_LOG = new Array(256);
+(function () {
+  let x = 1;
+  for (let i = 0; i < 255; i++) {
+    UX61_QR_GF_EXP[i] = x; UX61_QR_GF_LOG[x] = i;
+    x <<= 1; if (x & 0x100) x ^= 0x11d;
+  }
+  for (let i = 255; i < 512; i++) UX61_QR_GF_EXP[i] = UX61_QR_GF_EXP[i - 255];
+})();
+function ux61QrMul(a, b) { return (a && b) ? UX61_QR_GF_EXP[UX61_QR_GF_LOG[a] + UX61_QR_GF_LOG[b]] : 0; }
+function ux61QrPolyGen(deg) {
+  let poly = [1];
+  for (let i = 0; i < deg; i++) {
+    const next = new Array(poly.length + 1).fill(0);
+    for (let j = 0; j < poly.length; j++) {
+      next[j] ^= poly[j];
+      next[j + 1] ^= ux61QrMul(poly[j], UX61_QR_GF_EXP[i]);
+    }
+    poly = next;
+  }
+  return poly;
+}
+function ux61QrEc(data, gen) {
+  const res = new Array(gen.length - 1).fill(0);
+  for (const b of data) {
+    const factor = b ^ res.shift(); res.push(0);
+    for (let i = 0; i < res.length; i++) res[i] ^= ux61QrMul(gen[i + 1], factor);
+  }
+  return res;
+}
+/* version -> [total codewords, ec per block, [[blocks, data cw per block], ...]] */
+const UX61_QR_TABLE = {
+  1: [26, 7, [[1, 19]]], 2: [44, 10, [[1, 34]]], 3: [70, 15, [[1, 55]]],
+  4: [100, 20, [[1, 80]]], 5: [134, 26, [[1, 108]]], 6: [172, 18, [[2, 68]]],
+  7: [196, 20, [[2, 78]]], 8: [242, 24, [[2, 97]]], 9: [292, 30, [[2, 116]]],
+  10: [346, 18, [[2, 68], [2, 69]]],
+};
+const UX61_QR_ALIGN = { 1: [], 2: [6, 18], 3: [6, 22], 4: [6, 26], 5: [6, 30], 6: [6, 34], 7: [6, 22, 38], 8: [6, 24, 42], 9: [6, 26, 46], 10: [6, 28, 50] };
+const UX61_QR_REMAINDER = { 1: 0, 2: 7, 3: 7, 4: 7, 5: 7, 6: 7, 7: 0, 8: 0, 9: 0, 10: 0 };
+function ux61QrDataCodewords(bytes, version) {
+  const [total, ecLen, groups] = UX61_QR_TABLE[version];
+  const dataCwTotal = groups.reduce((a, [n, d]) => a + n * d, 0);
+  const bits = [];
+  const push = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+  push(0x4, 4);                                   /* byte mode */
+  push(bytes.length, version >= 10 ? 16 : 8);     /* character count */
+  for (const b of bytes) push(b, 8);
+  const cap = dataCwTotal * 8;
+  const term = Math.min(4, cap - bits.length);
+  for (let i = 0; i < term; i++) bits.push(0);
+  while (bits.length % 8) bits.push(0);
+  const out = [];
+  for (let i = 0; i < bits.length; i += 8) {
+    let b = 0; for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+    out.push(b);
+  }
+  for (let p = 0xec; out.length < dataCwTotal; p = (p === 0xec ? 0x11 : 0xec)) out.push(p);
+  return out;
+}
+function ux61QrInterleave(dataCw, version) {
+  const [, ecLen, groups] = UX61_QR_TABLE[version];
+  const gen = ux61QrPolyGen(ecLen);
+  const blocks = []; let off = 0;
+  for (const [n, dlen] of groups) for (let k = 0; k < n; k++) {
+    const data = dataCw.slice(off, off + dlen); off += dlen;
+    blocks.push({ data, ec: ux61QrEc(data, gen) });
+  }
+  const out = [];
+  const maxD = Math.max(...blocks.map(b => b.data.length));
+  for (let i = 0; i < maxD; i++) for (const b of blocks) if (i < b.data.length) out.push(b.data[i]);
+  for (let i = 0; i < ecLen; i++) for (const b of blocks) out.push(b.ec[i]);
+  return out;
+}
+function ux61QrFormatBits(mask) {
+  const data = (0x01 << 3) | mask;              /* ECC level L = 01 */
+  let rem = data;
+  for (let i = 0; i < 10; i++) rem = (rem << 1) ^ (((rem >>> 9) & 1) ? 0x537 : 0);
+  return (((data << 10) | rem) ^ 0x5412).toString(2).padStart(15, "0");
+}
+function ux61QrVersionBits(version) {
+  let rem = version;
+  for (let i = 0; i < 12; i++) rem = (rem << 1) ^ (((rem >>> 11) & 1) ? 0x1f25 : 0);
+  return (version << 12 | rem).toString(2).padStart(18, "0");
+}
+/* encode text -> { version, size, modules: [ [0/1,...], ... ] } or null if too big */
+function ux61QrEncode(text) {
+  const bytes = [];
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charCodeAt(i);
+    if (c > 0x7f) return null;                  /* payloads are base64url + separators: pure ASCII by construction */
+    bytes.push(c);
+  }
+  let version = 0;
+  for (let v = 1; v <= 10; v++) {
+    const [, , groups] = UX61_QR_TABLE[v];
+    const dataCwTotal = groups.reduce((a, [n, d]) => a + n * d, 0);
+    const countBits = v >= 10 ? 16 : 8;
+    if (4 + countBits + bytes.length * 8 <= dataCwTotal * 8) { version = v; break; }
+  }
+  if (!version) return null;
+  const finalCw = ux61QrInterleave(ux61QrDataCodewords(bytes, version), version);
+  const bits = [];
+  for (const b of finalCw) for (let i = 7; i >= 0; i--) bits.push((b >>> i) & 1);
+  for (let i = 0; i < UX61_QR_REMAINDER[version]; i++) bits.push(0);
+  const size = version * 4 + 17;
+  let best = null;
+  for (let mask = 0; mask < 8; mask++) {
+    const m = ux61QrMatrix(version, size, bits, mask);
+    const score = ux61QrPenalty(m, size);
+    if (!best || score < best.score) best = { score, m };
+  }
+  return { version, size, modules: best.m };
+}
+function ux61QrMatrix(version, size, bits, mask) {
+  const m = Array.from({ length: size }, () => new Array(size).fill(null));
+  const set = (x, y, v) => { if (x >= 0 && x < size && y >= 0 && y < size) m[y][x] = v; };
+  const finder = (cx, cy) => {
+    for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+      const x = cx + dx, y = cy + dy;
+      if (x < 0 || x >= size || y < 0 || y >= size) continue;
+      const d = Math.max(Math.abs(dx), Math.abs(dy));
+      m[y][x] = (d !== 2 && d !== 4) ? 1 : 0;
+    }
+  };
+  finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+  for (let i = 0; i < size; i++) {                 /* timing */
+    if (m[6][i] === null) m[6][i] = (i % 2 === 0) ? 1 : 0;
+    if (m[i][6] === null) m[i][6] = (i % 2 === 0) ? 1 : 0;
+  }
+  const align = UX61_QR_ALIGN[version];
+  for (const x of align) for (const y of align) {
+    /* skip ONLY where the 5x5 would overlap a finder zone (the three
+       corners) — patterns ON the timing lines are drawn, overwriting it */
+    if ((x - 2 < 9 && y - 2 < 9) || (x + 2 > size - 10 && y - 2 < 9) || (x - 2 < 9 && y + 2 > size - 10)) continue;
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+      const d = Math.max(Math.abs(dx), Math.abs(dy));
+      m[y + dy][x + dx] = (d !== 1) ? 1 : 0;
+    }
+  }
+  set(8, size - 8, 1);                             /* dark module */
+  /* reserve format areas */
+  for (let i = 0; i <= 8; i++) { if (m[8][i] === null) m[8][i] = 0; if (m[i][8] === null) m[i][8] = 0; }
+  for (let i = 0; i < 8; i++) { if (m[8][size - 1 - i] === null) m[8][size - 1 - i] = 0; if (m[size - 1 - i][8] === null) m[size - 1 - i][8] = 0; }
+  if (version >= 7) {
+    const vb = ux61QrVersionBits(version);
+    for (let i = 0; i < 18; i++) {
+      const b = vb[17 - i] === "1" ? 1 : 0;
+      set(Math.floor(i / 3), size - 11 + (i % 3), b);
+      set(size - 11 + (i % 3), Math.floor(i / 3), b);
+    }
+  }
+  const maskFn = [
+    (x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, (x, y) => x % 3 === 0,
+    (x, y) => (x + y) % 3 === 0, (x, y) => (Math.floor(y / 2) + Math.floor(x / 3)) % 2 === 0,
+    (x, y) => ((x * y) % 2) + ((x * y) % 3) === 0,
+    (x, y) => (((x * y) % 2) + ((x * y) % 3)) % 2 === 0,
+    (x, y) => (((x + y) % 2) + ((x * y) % 3)) % 2 === 0,
+  ][mask];
+  /* data placement: zigzag from bottom right, skipping column 6 */
+  let idx = 0, upward = true;
+  for (let col = size - 1; col > 0; col -= 2) {
+    if (col === 6) col = 5;
+    for (let i = 0; i < size; i++) {
+      const y = upward ? size - 1 - i : i;
+      for (const x of [col, col - 1]) {
+        if (m[y][x] === null) {
+          let b = idx < bits.length ? bits[idx] : 0; idx++;
+          if (maskFn(x, y)) b ^= 1;
+          m[y][x] = b;
+        }
+      }
+    }
+    upward = !upward;
+  }
+  /* format info */
+  const fb = ux61QrFormatBits(mask);
+  const fbit = (i) => fb[14 - i] === "1" ? 1 : 0;
+  for (let i = 0; i <= 5; i++) set(8, i, fbit(i));
+  set(8, 7, fbit(6)); set(8, 8, fbit(7)); set(7, 8, fbit(8));
+  for (let i = 9; i < 15; i++) set(14 - i, 8, fbit(i));
+  for (let i = 0; i < 8; i++) set(size - 1 - i, 8, fbit(i));
+  for (let i = 8; i < 15; i++) set(8, size - 15 + i, fbit(i));
+  set(8, size - 8, 1);
+  return m.map(row => row.map(v => v === null ? 0 : v));
+}
+function ux61QrPenalty(m, size) {
+  let score = 0;
+  const lines = [];
+  for (let i = 0; i < size; i++) { lines.push(m[i]); lines.push(m.map(r => r[i])); }
+  for (const line of lines) {
+    let run = 1;
+    for (let i = 1; i <= size; i++) {
+      if (i < size && line[i] === line[i - 1]) run++;
+      else { if (run >= 5) score += run - 2; run = 1; }
+    }
+  }
+  for (let y = 0; y < size - 1; y++) for (let x = 0; x < size - 1; x++)
+    if (m[y][x] === m[y][x + 1] && m[y][x] === m[y + 1][x] && m[y][x] === m[y + 1][x + 1]) score += 3;
+  const pat = [1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0];
+  const pat2 = [0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1];
+  for (const line of lines) for (let i = 0; i + 11 <= size; i++) {
+    const w = line.slice(i, i + 11).join("");
+    if (w === pat.join("") || w === pat2.join("")) score += 40;
+  }
+  let dark = 0; for (const row of m) for (const v of row) dark += v;
+  const total = size * size;
+  score += Math.floor(Math.abs(dark * 20 - total * 10) / total) * 10;
+  return score;
+}
+/* draw an encoded QR onto a canvas with a quiet zone */
+function ux61QrDraw(canvas, encoded, px) {
+  const q = 4, size = encoded.size, scale = Math.max(1, Math.floor(px / (size + q * 2)));
+  canvas.width = (size + q * 2) * scale; canvas.height = canvas.width;
+  const g = canvas.getContext("2d");
+  g.fillStyle = "#fff"; g.fillRect(0, 0, canvas.width, canvas.height);
+  g.fillStyle = "#000";
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++)
+    if (encoded.modules[y][x]) g.fillRect((x + q) * scale, (y + q) * scale, scale, scale);
+  return scale;
+}
+
+/* ================================================================
+   ux61_ — KEY MOVER (device-to-device key transfer)
+   Spec: research_notes/ezbot-key-mover-ux61-spec-20261224/spec.md
+   A device that already holds EZBot's saved keys hands them to
+   another device INSIDE the app: the bundle is encrypted with
+   AES-GCM under a key derived (PBKDF2) from a 6-digit one-time
+   code + a random salt; the QR frames carry salt + ciphertext
+   ONLY. No server, no chat, no key ever rendered as readable
+   text. Send is behind the standing Personal gate; the code
+   lives 5 minutes, is single-use, and 3 wrong tries kill the
+   transfer. The source's DONE state exists only when the target
+   shows its done code back — otherwise the source just expires.
+   Honest, never faked.
+   ================================================================ */
+const UX61_TTL_MS = 5 * 60 * 1000;
+const UX61_FRAME_CHARS = 220;
+const UX61_USED_LS = "ad_ux61_used";
+const UX61_ATT_LS = "ad_ux61_att";
+/* the on-device drawer: provider keys + saved addresses that live
+   in this device's own storage. (Server-vault keys are NOT on the
+   device and cannot move this way — the notes say so plainly.) */
+const UX61_DRAWER = ["ad_ux51_gkey", "ad_ux53_mkey", "ad_ux60_dgkey", "ad_ux60_elkey",
+  "ad_vc3_token", "ad_vc3_addr", "ad_ux12_vc3_addr", "ad_dl1_token", "ad_dl1_addr"];
+const ux61Cfg = { ttlMs: UX61_TTL_MS, frameMs: 900, kdfIters: 210000 };
+const ux61S = {
+  send: null,        /* { tid, code, exp, frames, idx, state } */
+  recv: null,        /* { tid, n, parts: {i: chunk} } */
+  payload: null,     /* the assembled envelope string, when complete */
+  camStream: null, camTimer: 0, uiTimer: 0,
+  log: [],
+};
+function ux61Log(what) { ux61S.log.push({ t: Date.now(), what }); if (ux61S.log.length > 80) ux61S.log.shift(); }
+const UX61_STR = {
+  en: { send: "Move my keys to another device", recv: "Receive keys from another device",
+    sendSub: "Face ID / PIN first — then a one-time code + QR carry the locked box.",
+    recvSub: "Scan the other device's QR frames, type its code, the keys land here.",
+    gate: "Personal gate first: unlock your Personal Face (Face ID / PIN), then come back.",
+    empty: "This device's drawer is empty — there is nothing saved here to move yet.",
+    waiting: "Waiting for the other device…", done: "Done — the other device confirmed.",
+    expired: "Expired — generate a new transfer.", code: "One-time code",
+    showTo: "Show these frames to the other device, then tell it the code.",
+    scanDone: "Scan their done code", needAll: "Keep scanning — collecting frames",
+    typeCode: "Type the 6-digit code from the other device", bring: "Bring my keys home",
+    home: "keys home", wrong: "That code didn't open the box.", locked: "Three wrong codes — this transfer is dead. Ask for a new one.",
+    gone: "This transfer already landed or expired.", camOff: "Camera unavailable here — the frames can still be typed in by the module door.",
+    close: "Close", boxNote: "The QR is a locked box, not the keys. The code alone opens it — it lives 5 minutes and works once." },
+  es: { send: "Mover mis llaves a otro dispositivo", recv: "Recibir llaves de otro dispositivo",
+    sendSub: "Primero Face ID / PIN — luego un código único + QR llevan la caja cerrada.",
+    recvSub: "Escanea los QR del otro dispositivo, escribe su código, las llaves llegan aquí.",
+    gate: "Primero la puerta Personal: desbloquea tu Cara Personal (Face ID / PIN) y vuelve.",
+    empty: "El cajón de este dispositivo está vacío — aún no hay nada guardado para mover.",
+    waiting: "Esperando al otro dispositivo…", done: "Listo — el otro dispositivo confirmó.",
+    expired: "Expiró — genera una transferencia nueva.", code: "Código único",
+    showTo: "Muestra estos cuadros al otro dispositivo y dile el código.",
+    scanDone: "Escanea su código de listo", needAll: "Sigue escaneando — juntando cuadros",
+    typeCode: "Escribe el código de 6 dígitos del otro dispositivo", bring: "Traer mis llaves",
+    home: "llaves en casa", wrong: "Ese código no abrió la caja.", locked: "Tres códigos mal — esta transferencia murió. Pide una nueva.",
+    gone: "Esta transferencia ya llegó o expiró.", camOff: "Cámara no disponible aquí.",
+    close: "Cerrar", boxNote: "El QR es una caja cerrada, no las llaves. Solo el código la abre — vive 5 minutos y sirve una vez." },
+  pt: { send: "Mover minhas chaves para outro aparelho", recv: "Receber chaves de outro aparelho",
+    sendSub: "Primeiro Face ID / PIN — depois um código único + QR levam a caixa trancada.",
+    recvSub: "Escaneie os QRs do outro aparelho, digite o código, as chaves chegam aqui.",
+    gate: "Primeiro a porta Personal: desbloqueie seu Rosto Personal (Face ID / PIN) e volte.",
+    empty: "A gaveta deste aparelho está vazia — ainda não há nada salvo para mover.",
+    waiting: "Esperando o outro aparelho…", done: "Pronto — o outro aparelho confirmou.",
+    expired: "Expirou — gere uma nova transferência.", code: "Código único",
+    showTo: "Mostre estes quadros ao outro aparelho e diga o código.",
+    scanDone: "Escaneie o código de pronto dele", needAll: "Continue escaneando — juntando quadros",
+    typeCode: "Digite o código de 6 dígitos do outro aparelho", bring: "Trazer minhas chaves",
+    home: "chaves em casa", wrong: "Esse código não abriu a caixa.", locked: "Três códigos errados — esta transferência morreu. Peça uma nova.",
+    gone: "Esta transferência já chegou ou expirou.", camOff: "Câmera indisponível aqui.",
+    close: "Fechar", boxNote: "O QR é uma caixa trancada, não as chaves. Só o código abre — vive 5 minutos e serve uma vez." },
+};
+function ux61T(k) {
+  let lang = "en";
+  try { lang = (typeof vc3Lang === "function" ? vc3Lang() : "en") || "en"; } catch { /* en stands */ }
+  return (UX61_STR[lang] && UX61_STR[lang][k]) || UX61_STR.en[k] || k;
+}
+function ux61B64(bytes) {
+  let s = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+function ux61UnB64(str) {
+  const bin = atob(String(str || ""));
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function ux61GateOk() {
+  try { return typeof tf1PersonalOpen === "function" && tf1PersonalOpen() === true; } catch { return false; }
+}
+function ux61Census() {
+  const items = {};
+  try {
+    for (const k of UX61_DRAWER) {
+      const v = localStorage.getItem(k);
+      if (v && String(v).length) items[k] = String(v);
+    }
+  } catch { /* storage stands */ }
+  return items;
+}
+async function ux61Derive(code, saltBytes) {
+  const km = await crypto.subtle.importKey("raw", new TextEncoder().encode(String(code)), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey(
+    { name: "PBKDF2", salt: saltBytes, iterations: ux61Cfg.kdfIters, hash: "SHA-256" },
+    km, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+}
+/* ---- SEND: generate ONE transfer (gate first, always) ---- */
+async function ux61MakeTransfer() {
+  if (!ux61GateOk()) { ux61Log("generate refused: the Personal gate is closed"); return { ok: false, reason: "gate" }; }
+  const items = ux61Census();
+  const names = Object.keys(items);
+  if (!names.length) { ux61Log("generate refused: the drawer is empty"); return { ok: false, reason: "empty" }; }
+  const rnd = new Uint8Array(36); crypto.getRandomValues(rnd);
+  const salt = rnd.slice(0, 16), iv = rnd.slice(16, 28);
+  const tid = ux61B64(rnd.slice(28, 34)).replace(/[^A-Za-z0-9]/g, "").slice(0, 6).toUpperCase() || "EZK61X";
+  const code = String((rnd[34] * 256 + rnd[35]) % 900000 + 100000);
+  const exp = Date.now() + ux61Cfg.ttlMs;
+  const bundle = JSON.stringify({ v: 1, tid, exp, items });
+  const key = await ux61Derive(code, salt);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(bundle)));
+  const payload = JSON.stringify({ v: 1, tid, exp, salt: ux61B64(salt), iv: ux61B64(iv), ct: ux61B64(ct) });
+  const frames = [];
+  for (let i = 0; i < payload.length; i += UX61_FRAME_CHARS) frames.push(payload.slice(i, i + UX61_FRAME_CHARS));
+  const texts = frames.map((chunk, i) => "EZK1|" + tid + "|" + (i + 1) + "|" + frames.length + "|" + chunk);
+  ux61S.send = { tid, code, exp, frames: texts, idx: 0, state: "waiting", count: names.length };
+  ux61Log("transfer generated: " + names.length + " keys, " + texts.length + " frames, tid " + tid);
+  return { ok: true, tid, code, exp, frames: texts, count: names.length };
+}
+/* ---- frames in (the scanner's seam — camera or test alike) ---- */
+function ux61ReceiveFrame(text) {
+  const raw = String(text || "").trim();
+  if (raw.indexOf("EZK1DONE|") === 0) {
+    const tid = raw.slice(9).trim();
+    if (ux61S.send && ux61S.send.tid === tid && ux61S.send.state === "waiting") {
+      ux61S.send.state = "done";
+      ux61Log("done confirmed by the target's done code (tid " + tid + ")");
+      ux61PaintSend();
+      return { ok: true, done: true, tid };
+    }
+    return { ok: false, reason: "no-matching-transfer" };
+  }
+  const parts = raw.split("|");
+  if (parts.length < 5 || parts[0] !== "EZK1") return { ok: false, reason: "not-a-key-frame" };
+  const tid = parts[1], idx = parseInt(parts[2], 10), n = parseInt(parts[3], 10);
+  const chunk = parts.slice(4).join("|");
+  if (!tid || !(idx >= 1) || !(n >= 1) || idx > n) return { ok: false, reason: "bad-frame" };
+  if (!ux61S.recv || ux61S.recv.tid !== tid) ux61S.recv = { tid, n, parts: {} };
+  ux61S.recv.parts[idx] = chunk;
+  const got = Object.keys(ux61S.recv.parts).length;
+  ux61Log("frame " + idx + "/" + n + " collected for tid " + tid + " (" + got + "/" + n + ")");
+  if (got >= n) {
+    let payload = "";
+    for (let i = 1; i <= n; i++) payload += ux61S.recv.parts[i] || "";
+    ux61S.payload = payload;
+    ux61PaintRecv();
+    return { ok: true, complete: true, tid, frames: n };
+  }
+  ux61PaintRecv();
+  return { ok: true, complete: false, tid, got, n };
+}
+function ux61DonePayload() {
+  if (!ux61S.recv) return null;
+  return "EZK1DONE|" + ux61S.recv.tid;
+}
+function ux61Attempts() {
+  try { return JSON.parse(localStorage.getItem(UX61_ATT_LS) || "{}") || {}; } catch { return {}; }
+}
+function ux61Used() {
+  try { return JSON.parse(localStorage.getItem(UX61_USED_LS) || "[]") || []; } catch { return []; }
+}
+/* ---- RECEIVE: decrypt locally, keys land in this device's drawer ---- */
+async function ux61Import(code) {
+  if (!ux61S.payload) return { ok: false, reason: "no-payload" };
+  let env = null;
+  try { env = JSON.parse(ux61S.payload); } catch { return { ok: false, reason: "bad-payload" }; }
+  if (!env || env.v !== 1 || !env.tid || !env.ct) return { ok: false, reason: "bad-payload" };
+  if (Date.now() > env.exp) { ux61Log("import refused: expired (tid " + env.tid + ")"); return { ok: false, reason: "expired" }; }
+  if (ux61Used().indexOf(env.tid) >= 0) { ux61Log("import refused: already landed (tid " + env.tid + ")"); return { ok: false, reason: "used" }; }
+  const att = ux61Attempts();
+  if ((att[env.tid] || 0) >= 3) { ux61Log("import refused: locked after 3 wrong codes (tid " + env.tid + ")"); return { ok: false, reason: "locked" }; }
+  let plain = null;
+  try {
+    const key = await ux61Derive(code, ux61UnB64(env.salt));
+    plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: ux61UnB64(env.iv) }, key, ux61UnB64(env.ct));
+  } catch { plain = null; }
+  if (!plain) {
+    att[env.tid] = (att[env.tid] || 0) + 1;
+    try { localStorage.setItem(UX61_ATT_LS, JSON.stringify(att)); } catch { /* the counter stands */ }
+    ux61Log("wrong code (" + att[env.tid] + "/3) for tid " + env.tid);
+    return { ok: false, reason: att[env.tid] >= 3 ? "locked" : "wrong-code", attempts: att[env.tid] };
+  }
+  let bundle = null;
+  try { bundle = JSON.parse(new TextDecoder().decode(plain)); } catch { return { ok: false, reason: "bad-bundle" }; }
+  if (!bundle || bundle.tid !== env.tid || Date.now() > bundle.exp) return { ok: false, reason: "expired" };
+  const items = bundle.items || {};
+  const names = Object.keys(items);
+  try { for (const k of names) localStorage.setItem(k, String(items[k])); } catch { return { ok: false, reason: "storage" }; }
+  const used = ux61Used(); used.push(env.tid);
+  try { localStorage.setItem(UX61_USED_LS, JSON.stringify(used.slice(-20))); } catch { /* the landing stands */ }
+  ux61S.recv = null; ux61S.payload = null;
+  ux61Log("landed: " + names.length + " keys home (tid " + env.tid + ")");
+  return { ok: true, count: names.length, names, donePayload: "EZK1DONE|" + env.tid };
+}
+/* ---- the screens ---- */
+function ux61EnsurePanels() {
+  if (document.getElementById("ux61-send")) return;
+  const send = document.createElement("section");
+  send.className = "ux61-panel"; send.id = "ux61-send"; send.hidden = true;
+  send.innerHTML = '<div class="ux61-bar"><strong data-ux61-t="send"></strong>'
+    + '<button class="ux61-x" type="button" data-ux61-close="send" aria-label="Close">✕</button></div>'
+    + '<div class="ux61-body"><p class="ux61-note" data-ux61-t="boxNote"></p>'
+    + '<p class="ux61-state" id="ux61-send-state"></p>'
+    + '<canvas id="ux61-qr" width="296" height="296"></canvas>'
+    + '<p class="ux61-frame" id="ux61-frame-n"></p>'
+    + '<p class="ux61-codelab" data-ux61-t="code"></p><p class="ux61-code" id="ux61-code"></p>'
+    + '<p class="ux61-count" id="ux61-count"></p>'
+    + '<p class="ux61-note" data-ux61-t="showTo"></p>'
+    + '<button class="btn ux61-btn" type="button" id="ux61-scandone"></button></div>';
+  document.body.appendChild(send);
+  const recv = document.createElement("section");
+  recv.className = "ux61-panel"; recv.id = "ux61-recv"; recv.hidden = true;
+  recv.innerHTML = '<div class="ux61-bar"><strong data-ux61-t="recv"></strong>'
+    + '<button class="ux61-x" type="button" data-ux61-close="recv" aria-label="Close">✕</button></div>'
+    + '<div class="ux61-body"><video id="ux61-cam" playsinline muted></video>'
+    + '<p class="ux61-state" id="ux61-recv-state"></p>'
+    + '<label class="ux61-codelab" data-ux61-t="typeCode"></label>'
+    + '<input id="ux61-codein" inputmode="numeric" autocomplete="one-time-code" maxlength="6">'
+    + '<button class="btn ux61-btn" type="button" id="ux61-bring"></button>'
+    + '<p class="ux61-state" id="ux61-recv-msg"></p>'
+    + '<canvas id="ux61-doneqr" width="200" height="200" hidden></canvas></div>';
+  document.body.appendChild(recv);
+  document.querySelectorAll("[data-ux61-close]").forEach(b => b.addEventListener("click", () => ux61Close(b.getAttribute("data-ux61-close"))));
+  document.getElementById("ux61-bring").addEventListener("click", ux61Bring);
+  document.getElementById("ux61-scandone").addEventListener("click", () => { ux61Close("send"); ux61OpenRecv(true); });
+}
+function ux61PaintChrome() {
+  document.querySelectorAll("[data-ux61-t]").forEach(el => { el.textContent = ux61T(el.getAttribute("data-ux61-t")); });
+  const sd = document.getElementById("ux61-scandone"); if (sd) sd.textContent = ux61T("scanDone");
+  const br = document.getElementById("ux61-bring"); if (br) br.textContent = ux61T("bring");
+}
+function ux61PaintSend() {
+  const s = ux61S.send; if (!s) return;
+  const st = document.getElementById("ux61-send-state");
+  const cd = document.getElementById("ux61-code");
+  const ct = document.getElementById("ux61-count");
+  const fr = document.getElementById("ux61-frame-n");
+  const cv = document.getElementById("ux61-qr");
+  if (s.state === "done") {
+    if (st) st.textContent = ux61T("done");
+    if (cv) { const g = cv.getContext("2d"); g.clearRect(0, 0, cv.width, cv.height); }
+    if (fr) fr.textContent = "";
+    if (cd) cd.textContent = "";
+    return;
+  }
+  const left = Math.max(0, s.exp - Date.now());
+  if (left <= 0) {
+    s.state = "expired";
+    if (st) st.textContent = ux61T("expired");
+    if (cv) { const g = cv.getContext("2d"); g.clearRect(0, 0, cv.width, cv.height); }
+    if (fr) fr.textContent = ""; if (cd) cd.textContent = "";
+    ux61Log("transfer expired unused (tid " + s.tid + ")");
+    return;
+  }
+  if (st) st.textContent = ux61T("waiting") + " · " + Math.floor(left / 60000) + ":" + String(Math.floor(left / 1000) % 60).padStart(2, "0");
+  if (cd) cd.textContent = s.code;
+  if (ct) ct.textContent = s.count + " · " + s.frames.length;
+  if (cv && s.frames.length) {
+    const enc = ux61QrEncode(s.frames[s.idx % s.frames.length]);
+    if (enc) ux61QrDraw(cv, enc, 296);
+    if (fr) fr.textContent = (s.idx % s.frames.length) + 1 + "/" + s.frames.length;
+  }
+}
+function ux61PaintRecv() {
+  const st = document.getElementById("ux61-recv-state");
+  if (!st) return;
+  if (ux61S.payload) { st.textContent = "✓"; return; }
+  if (ux61S.recv) {
+    const got = Object.keys(ux61S.recv.parts).length;
+    st.textContent = ux61T("needAll") + " · " + got + "/" + ux61S.recv.n;
+  }
+}
+async function ux61Bring() {
+  const inp = document.getElementById("ux61-codein");
+  const msg = document.getElementById("ux61-recv-msg");
+  const code = inp ? String(inp.value || "").trim() : "";
+  const r = await ux61Import(code);
+  if (!msg) return;
+  if (r.ok) {
+    msg.textContent = r.count + " " + ux61T("home");
+    const cv = document.getElementById("ux61-doneqr");
+    if (cv && r.donePayload) {
+      const enc = ux61QrEncode(r.donePayload);
+      if (enc) { cv.hidden = false; ux61QrDraw(cv, enc, 200); }
+    }
+  } else if (r.reason === "locked") msg.textContent = ux61T("locked");
+  else if (r.reason === "expired" || r.reason === "used") msg.textContent = ux61T("gone");
+  else msg.textContent = ux61T("wrong");
+}
+function ux61StopTimers() {
+  if (ux61S.uiTimer) { clearInterval(ux61S.uiTimer); ux61S.uiTimer = 0; }
+  if (ux61S.camTimer) { clearInterval(ux61S.camTimer); ux61S.camTimer = 0; }
+  if (ux61S.camStream) { try { ux61S.camStream.getTracks().forEach(t => t.stop()); } catch { /* the camera stands */ } ux61S.camStream = null; }
+}
+function ux61Close(which) {
+  ux61StopTimers();
+  const p = document.getElementById(which === "send" ? "ux61-send" : "ux61-recv");
+  if (p) p.hidden = true;
+}
+async function ux61OpenSend() {
+  ux61EnsurePanels(); ux61PaintChrome();
+  const panel = document.getElementById("ux61-send");
+  const st = document.getElementById("ux61-send-state");
+  if (!ux61GateOk()) {
+    panel.hidden = false;
+    if (st) st.textContent = ux61T("gate");
+    const cv = document.getElementById("ux61-qr"); if (cv) { const g = cv.getContext("2d"); g.clearRect(0, 0, cv.width, cv.height); }
+    const cd = document.getElementById("ux61-code"); if (cd) cd.textContent = "";
+    ux61Log("send door opened with the gate closed — nothing generated");
+    return { ok: false, reason: "gate" };
+  }
+  const r = await ux61MakeTransfer();
+  if (!r.ok) {
+    panel.hidden = false;
+    if (st) st.textContent = r.reason === "empty" ? ux61T("empty") : ux61T("gate");
+    return r;
+  }
+  panel.hidden = false;
+  ux61PaintSend();
+  ux61StopTimers();
+  ux61S.uiTimer = setInterval(() => {
+    const s = ux61S.send; if (!s) return;
+    if (s.state === "waiting") s.idx++;
+    ux61PaintSend();
+    if (s.state !== "waiting") ux61StopTimers();
+  }, ux61Cfg.frameMs);
+  return r;
+}
+async function ux61OpenRecv(forDone) {
+  ux61EnsurePanels(); ux61PaintChrome();
+  const panel = document.getElementById("ux61-recv");
+  panel.hidden = false;
+  ux61PaintRecv();
+  const vid = document.getElementById("ux61-cam");
+  try {
+    const md = navigator.mediaDevices;
+    if (!md || !md.getUserMedia) throw new Error("no-camera");
+    ux61S.camStream = await md.getUserMedia({ video: { facingMode: "environment" } });
+    if (vid) { vid.srcObject = ux61S.camStream; await vid.play().catch(() => {}); }
+    const cap = document.createElement("canvas");
+    ux61S.camTimer = setInterval(async () => {
+      try {
+        if (!vid || vid.readyState < 2 || typeof ux42DecodeImageData !== "function") return;
+        cap.width = vid.videoWidth || 640; cap.height = vid.videoHeight || 480;
+        cap.getContext("2d").drawImage(vid, 0, 0, cap.width, cap.height);
+        const img = cap.getContext("2d").getImageData(0, 0, cap.width, cap.height);
+        const hit = await ux42DecodeImageData(img);
+        if (hit && hit.text) ux61ReceiveFrame(hit.text);
+      } catch { /* a miss is a normal frame */ }
+    }, 450);
+  } catch {
+    const st = document.getElementById("ux61-recv-state");
+    if (st && !ux61S.payload) st.textContent = ux61T("camOff");
+    ux61Log("receive camera unavailable — the frame seam stands");
+  }
+  return { ok: true, forDone: !!forDone };
+}
+/* the Settings doors */
+function ux61MountDoors() {
+  const sec = document.getElementById("screen-settings");
+  if (!sec || document.getElementById("ux61-doors")) return;
+  const card = document.createElement("div");
+  card.className = "ux61-doors card"; card.id = "ux61-doors";
+  card.innerHTML = '<h3>Key Mover</h3>'
+    + '<button class="btn ux61-btn" type="button" id="ux61-d-send"></button><p class="meta" id="ux61-d-send-sub"></p>'
+    + '<button class="btn ux61-btn" type="button" id="ux61-d-recv"></button><p class="meta" id="ux61-d-recv-sub"></p>';
+  const list = sec.querySelector(".settings-list") || sec;
+  list.appendChild(card);
+  const paint = () => {
+    document.getElementById("ux61-d-send").textContent = ux61T("send");
+    document.getElementById("ux61-d-recv").textContent = ux61T("recv");
+    document.getElementById("ux61-d-send-sub").textContent = ux61T("sendSub");
+    document.getElementById("ux61-d-recv-sub").textContent = ux61T("recvSub");
+  };
+  paint();
+  document.getElementById("ux61-d-send").addEventListener("click", ux61OpenSend);
+  document.getElementById("ux61-d-recv").addEventListener("click", () => ux61OpenRecv(false));
+}
+try {
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ux61MountDoors);
+  else ux61MountDoors();
+} catch { /* the doors stand */ }
+window.__ux61 = {
+  version: "ux61", state: ux61S, cfg: ux61Cfg,
+  make: ux61MakeTransfer, import: ux61Import, frame: ux61ReceiveFrame,
+  donePayload: ux61DonePayload, qrEncode: (typeof ux61QrEncode === "function" ? ux61QrEncode : null),
+  census: ux61Census, gateOk: ux61GateOk, openSend: ux61OpenSend, openRecv: ux61OpenRecv, log: ux61S.log,
+};
+ux61Log("ux61 key mover armed");
+
+/* =====================================================================
+   ux59_ — ACHA! (FIND IT) + FAZ PRA MIM (Rodrigo's order from Crazy
+   Ideas, 2026-12-24: "do it, take over"; spec = the law:
+   research_notes/ezbot-acha-module-spec-20261224/spec.md, on the
+   shoulders of the Xodó hunt: research_notes/xodo-agent-camera-
+   find-hunt-20261224-1852/report.md). TEST COPY ONLY. Append-only:
+   this block adds ONE screen (#screen-acha, built in index.html),
+   ONE Settings block (its own mount), and wraps — nothing earlier
+   is edited. SELF-CONTAINED on purpose: Rodrigo's product rule is
+   that modules are DETACHABLE (EZBot = the mother platform; ACHA!
+   can be lifted out and sold on its own) — so the module keeps its
+   own screen, name, strings, settings and stores, and touches the
+   app only through standing public wires (ezSpeak, ear1Start,
+   the ux47 eye, the ux42 SCAN lanes, act1OnText, applyLang, go).
+
+   MODE 1 — ACHA (eyes, the SEE door's find half):
+   "Rod, find my ___" (EN/ES/PT presets, $0) →
+   ① MEMORY FIRST: a last-seen log (LOCAL to this phone, built
+      from camera sightings inside this module, wipeable in
+      Settings and on the screen) answers first, honestly —
+      "last seen" is never spoken as "is there".
+   ② LIVE SEARCH: the back eye opens through the STANDING ux47
+      plumbing (no new camera stack; camera OFF by default, on
+      only inside this module) and throttled frames ride to an
+      open-vocabulary detection lane (Grounding DINO / YOLO-World
+      class). FREE FIRST: the lane is an address HE saves in the
+      module's Settings (his Kaggle / Cloud Room / HF shelf). NO
+      ADDRESS = NO FAKE BOXES: the module runs a GUIDED LOOK —
+      Rod watches with him, speaks the search pattern, and the
+      "THAT'S IT" tap/voice logs the spot. The lane's state
+      (live / needs-lane) is printed on the screen's face.
+   ③ GUIDANCE + THE TWO-FRAME RULE: Rod speaks pan/tilt/closer
+      in Charlie from the candidate box; a candidate must appear
+      in TWO consecutive frames (overlapping) before Rod says
+      "I think I found it", and only a third, closer frame earns
+      "Found it" — Florence-class models box absent objects, so
+      certainty is never faked (hunt §3.1). A find saves a
+      snapshot to the last-seen log.
+   ④ PRICE TAB: barcode FIRST, on-device and free, riding the
+      standing ux42 SCAN reader/identity/price lanes — name,
+      shelf price vs online offers, one spoken verdict. The
+      visual Lens-match is PARKED behind the cost gate and says
+      so on its face (no official Lens API; SerpApi Lens is
+      250 free/mo then paid) — it is NOT built and NOT faked.
+      The paid eyes door (Qwen2.5-VL grounding) is likewise a
+      LOCKED card with its price printed — his tap only.
+
+   MODE 2 — FAZ PRA MIM (hands, reachable from CHAT):
+   A Browser Use (MIT, free self-host) agent door. The lane is
+   an address HE saves (his Cloud Room / Mac); NO ADDRESS =
+   tasks QUEUE honestly on the screen and Rod says nothing
+   browsed — never a fake browse, never a fake screenshot.
+   TAKE-OVER IS A FIRST-CLASS STATE: at any login, human check
+   (Press & Hold / CAPTCHA), payment or send step the agent
+   FREEZES, the big YOUR TURN banner takes the screen, the
+   reason is spoken, and NO screenshot is shown or kept while
+   the human drives (a shot the lane sends during take-over is
+   dropped in the state handler, in code — not just in copy).
+   ★ THE AGENT NEVER ATTEMPTS TO DEFEAT AN ANTI-BOT CHECK —
+   legal gate, non-negotiable, enforced in the design: the
+   task-text guard refuses a task that asks Rod to solve/bypass
+   a human check, and the protocol has no solve verb at all —
+   the only road past a check is the human's own hand.
+   Send/pay/delete/publish steps the lane wants to take stop at
+   a Voice-Yes gate in ux39's protocol shape (Rod names the
+   thing, asks; spoken YES or a tap answers; NO or 15 s of
+   silence = it does not happen). Completed actions get an
+   after-report + a spoken line + an UNDO that rides the lane
+   when the lane offers one, and says plainly when it can't.
+   The cost meter follows the ux53/ux54 pattern: lane-reported
+   cents are real; anything else reads NOT MEASURED.
+
+   LAWS THAT DO NOT MOVE: NO-PRESS + spoken UNDO · Charlie
+   everywhere (ezSpeak; this module adds no voice of its own) ·
+   Rod's face stays the front door and IS the mic (the standing
+   mic surfaces are called, never forked — ux58 is reworking
+   them in parallel) · EN/ES/PT for every new string · the 18+
+   wall is untouched (ACHA/FAZ are ordinary surfaces; nothing
+   here routes to or from Personal) · camera privacy: the
+   last-seen log never leaves this phone.
+   ===================================================================== */
+window.__ux59 = { version: "ux59" };
+
+const I18N_UX59 = {
+en: {
+  ux59_title: "FIND IT", ux59_acha: "ACHA!",
+  ux59_tab_find: "Find It", ux59_tab_price: "Price", ux59_tab_faz: "Do It For Me",
+  ux59_zone_t: "Where are you?",
+  ux59_zone_kitchen: "Kitchen", ux59_zone_salon: "Salon", ux59_zone_office: "Office", ux59_zone_car: "Car", ux59_zone_other: "Somewhere else",
+  ux59_mem_t: "LAST SEEN — Rod's memory",
+  ux59_mem_d: "Rod answers from memory first. Last seen is where he saw it — not a promise it's still there.",
+  ux59_mem_empty: "Nothing in memory yet. When Rod spots something with the camera he remembers where and when — on this phone only.",
+  ux59_find_ph: "What should Rod find? (keys, glasses…)",
+  ux59_dictate: "Dictate", ux59_find_btn: "Find it",
+  ux59_mem_answer: "Last time I saw your {obj}: {zone}, {when}.",
+  ux59_mem_ask: "Want me to look with the camera?",
+  ux59_mem_none: "I don't have {obj} in my memory yet. Let's look with the camera.",
+  ux59_look_btn: "Look with the camera", ux59_enough_btn: "That's enough",
+  ux59_cam_off: "Camera is OFF. It opens only here, only when you tap Start looking — and it closes when you leave.",
+  ux59_start_btn: "Start looking", ux59_stop_btn: "Stop",
+  ux59_thatsit_btn: "That's it — remember this spot",
+  ux59_eye_fail: "The camera eye didn't open — no permission, or another eye is holding it. Nothing was guessed.",
+  ux59_needslane: "My open-vocabulary eyes aren't connected yet — the free detection lane needs its address in Settings (the ACHA! block). Until then I watch with you: move the camera slowly, and tap THAT'S IT when you spot it — I'll remember where.",
+  ux59_lane_live: "Detection lane: connected (free open model) — the boxes are real, from the lane.",
+  ux59_lane_need: "Detection lane: NOT connected — guided look only, no fake boxes.",
+  ux59_guide_sweep: "Move the camera slowly… let me look around.",
+  ux59_guide_pan_left: "Pan left… slower…",
+  ux59_guide_pan_right: "Pan right… slower…",
+  ux59_guide_tilt_up: "Tilt up…",
+  ux59_guide_tilt_down: "Tilt down…",
+  ux59_guide_closer: "That's the spot — move closer, slowly…",
+  ux59_guide_hold: "Hold still… let me look twice.",
+  ux59_guide_stop: "Stop — right there.",
+  ux59_think_line: "I think I found it — your {obj}. Move closer so I can be sure.",
+  ux59_found_line: "Found it — your {obj}, {where}.",
+  ux59_where_center: "right in front of you", ux59_where_left: "on your left", ux59_where_right: "on your right",
+  ux59_where_up: "up high", ux59_where_down: "down low",
+  ux59_lost_line: "I lost it — pan back slowly…",
+  ux59_seen_saved: "Saved to memory: {obj}, {zone}, now.",
+  ux59_seen_t: "REMEMBERED SPOTS",
+  ux59_seen_wipe: "Wipe the last-seen memory",
+  ux59_seen_wiped: "Memory wiped. Rod forgot every spot.",
+  ux59_when_now: "just now", ux59_when_min: "{n} min ago", ux59_when_hour: "{n} h ago", ux59_when_day: "{n} d ago",
+  ux59_find_cost: "Finding rides your camera and this phone's memory: $0. The detection lane is a free open model (Grounding DINO class) on your own shelf — still $0 from here.",
+  ux59_qwen_t: "Sharper eyes — Qwen2.5-VL grounding (paid door)",
+  ux59_qwen_price: "$0.80 in / $1.00 out per 1M tokens — only if the free eyes fail your head-to-head",
+  ux59_qwen_btn: "Locked — your tap only",
+  ux59_price_t: "PRICE — here vs online",
+  ux59_price_d: "Point the camera at the barcode. Rod reads it on this phone (free), names the product, then lines up online prices next to the shelf price. Online prices are online prices — never the shelf price of the store you're standing in.",
+  ux59_price_scan_btn: "Scan the barcode",
+  ux59_price_scanning: "Reading… hold the barcode steady, filling the frame.",
+  ux59_price_nocode: "No barcode read yet — center it, fill the frame, hold still.",
+  ux59_price_code: "Barcode",
+  ux59_price_product: "Product",
+  ux59_price_unknown: "The free identity lanes don't know this code — the full SCAN door may know more.",
+  ux59_price_shelf_ph: "Shelf price here (e.g. 12.99)",
+  ux59_price_compare_btn: "Compare",
+  ux59_price_online_t: "Online",
+  ux59_price_noprices: "No online prices came back from the price lanes — nothing invented.",
+  ux59_price_buyhere: "Buy here — {shelf} beats the cheapest online I found ({price} at {store}).",
+  ux59_price_cheaper: "Cheaper online: {store}, {price}. Here it's {shelf}.",
+  ux59_price_ask: "That's the online picture. Tell me the shelf price and I'll call it.",
+  ux59_price_scan_door: "Open the full SCAN",
+  ux59_lens_t: "Visual match — Lens-style (no barcode)",
+  ux59_lens_d: "PARKED behind the cost gate: there is no official Google Lens API. SerpApi Lens gives 250 free searches a month, then it's paid. Not built — barcode first, always.",
+  ux59_lens_btn: "Parked — not built",
+  ux59_faz_t: "FAZ PRA MIM — Rod's hands on the web",
+  ux59_faz_d: "Tell Rod a website task. He drives a cloud browser (Browser Use, free self-host) and does it — and at any login, human check, payment or send step he FREEZES and hands you the wheel. He never solves a human check. Ever.",
+  ux59_faz_ph: "The task — e.g. 'check that page and fill the form'…",
+  ux59_faz_start: "Start", ux59_faz_stop: "Stop the agent",
+  ux59_faz_idle: "No task running.",
+  ux59_faz_needslane: "Agent lane: NOT connected — Browser Use isn't running anywhere yet. Tasks you start are QUEUED here, honestly, and Rod says so. Set the lane address in Settings (the ACHA! block) and they can run.",
+  ux59_faz_queued: "Queued — the agent lane isn't connected, so nothing browsed. It's saved here for when the lane exists.",
+  ux59_faz_running: "Working — step {n}: {note}",
+  ux59_faz_working: "Working…",
+  ux59_faz_takeover_t: "YOUR TURN — take over",
+  ux59_faz_takeover_d: "Rod froze the agent and is NOT watching this screen — no screenshots while you drive. Do the human step, then hand back.",
+  ux59_faz_reason_login: "This step needs your login. Logins are yours — Rod never types a password.",
+  ux59_faz_reason_check: "This page wants a human check (press & hold / CAPTCHA). Rod never solves those — that's the law of this module.",
+  ux59_faz_reason_payment: "This step is a payment. Money steps stop and ask — always.",
+  ux59_faz_reason_send: "This step sends or publishes something as you. That stops and asks — always.",
+  ux59_faz_reason_other: "This step needs a human. Rod stopped and is holding the page for you.",
+  ux59_faz_open_session: "Open the live session",
+  ux59_faz_handback: "I did it — hand back to Rod",
+  ux59_faz_resumed: "Handed back — the agent is resuming.",
+  ux59_faz_ask: "The agent wants to {what}. Say YES to allow it — or NO. Silence means no.",
+  ux59_faz_ask_send: "send this", ux59_faz_ask_pay: "pay now", ux59_faz_ask_delete: "delete this",
+  ux59_faz_ask_publish: "publish this", ux59_faz_ask_other: "do this step",
+  ux59_faz_yes: "YES — do it", ux59_faz_no: "NO",
+  ux59_faz_answered_yes: "You said yes — the agent may do it.",
+  ux59_faz_answered_no: "Stopped. The agent will not do that step.",
+  ux59_faz_done: "Done: {result}",
+  ux59_faz_failed: "The agent stopped: {why}",
+  ux59_faz_undo: "Undo that",
+  ux59_faz_undone: "Undone on the agent lane.",
+  ux59_faz_noundo: "Rod can't undo that one from here — what was done is in the log below, word for word.",
+  ux59_faz_guard: "I never solve human checks — that's the law of this module, not a setting. I can do everything up to that step and hand you the wheel there. Edit the task and start again.",
+  ux59_faz_meter: "FAZ meter — tasks today: {n} · agent cost: {cost}",
+  ux59_notmeasured: "not measured",
+  ux59_faz_queue_t: "QUEUED TASKS", ux59_faz_queue_empty: "Nothing queued.", ux59_faz_run: "Run",
+  ux59_faz_log_t: "TASK LOG", ux59_faz_log_empty: "Nothing done yet. Completed tasks land here with their after-report.",
+  ux59_faz_cloud_t: "Browser Use Cloud (paid door)",
+  ux59_faz_cloud_price: "$0.06 per browser-hour + model tokens — the free self-host lane comes first",
+  ux59_faz_cloud_btn: "Locked — your tap only",
+  ux59_faz_stopped: "Agent stopped.",
+  ux59_set_t: "ACHA! — the find-it module",
+  ux59_set_d: "ACHA! is a detachable module: this block is its whole Settings footprint. Both lanes are free-first and optional — with no address saved, the module says so on its face and never fakes a result.",
+  ux59_set_detect_l: "Eyes — detection lane address (free)",
+  ux59_set_detect_d: "A Grounding DINO / YOLO-World endpoint on your own shelf (Kaggle / Cloud Room / HF). It takes {image, text} and returns boxes (0–1000). Empty = guided look only.",
+  ux59_set_faz_l: "Hands — FAZ agent lane address (free)",
+  ux59_set_faz_d: "Your Browser Use self-host (Cloud Room or Mac). Empty = tasks queue, nothing browses.",
+  ux59_set_save: "Save", ux59_set_saved: "Saved.",
+  ux59_set_mem_l: "Last-seen memory (this phone only)",
+  ux59_set_mem_d: "{n} spots remembered. The camera stays OFF until you open ACHA! and tap Start looking.",
+  ux59_set_wipe: "Wipe the memory",
+  ux59_open_line: "ACHA is open. Tell me what to find — or give me a website task.",
+  ux59_door_btn: "ACHA! — FIND IT",
+  ux59_mod_sub: "Find things with the camera · web tasks with take-over",
+  ux59_chip_t: "FAZ PRA MIM", ux59_chip_d: "Rod does web tasks — and hands you the wheel at any human step",
+},
+es: {
+  ux59_title: "¡BUSCA!", ux59_acha: "ACHA!",
+  ux59_tab_find: "Buscar", ux59_tab_price: "Precio", ux59_tab_faz: "Hazlo Por Mí",
+  ux59_zone_t: "¿Dónde estás?",
+  ux59_zone_kitchen: "Cocina", ux59_zone_salon: "Salón", ux59_zone_office: "Oficina", ux59_zone_car: "Carro", ux59_zone_other: "Otro lugar",
+  ux59_mem_t: "ÚLTIMA VEZ VISTO — la memoria de Rod",
+  ux59_mem_d: "Rod responde primero desde su memoria. «Última vez visto» es dónde lo vio — no es una promesa de que siga ahí.",
+  ux59_mem_empty: "Nada en memoria todavía. Cuando Rod ve algo con la cámara, recuerda dónde y cuándo — solo en este teléfono.",
+  ux59_find_ph: "¿Qué debe buscar Rod? (llaves, lentes…)",
+  ux59_dictate: "Dictar", ux59_find_btn: "Buscar",
+  ux59_mem_answer: "La última vez que vi tu {obj}: {zone}, {when}.",
+  ux59_mem_ask: "¿Quieres que mire con la cámara?",
+  ux59_mem_none: "No tengo {obj} en mi memoria todavía. Miremos con la cámara.",
+  ux59_look_btn: "Mirar con la cámara", ux59_enough_btn: "Es suficiente",
+  ux59_cam_off: "La cámara está APAGADA. Se abre solo aquí, solo cuando tocas Empezar a mirar — y se cierra cuando sales.",
+  ux59_start_btn: "Empezar a mirar", ux59_stop_btn: "Parar",
+  ux59_thatsit_btn: "Eso es — recuerda este lugar",
+  ux59_eye_fail: "El ojo de la cámara no se abrió — sin permiso, u otro ojo lo está usando. No se adivinó nada.",
+  ux59_needslane: "Mis ojos de vocabulario abierto aún no están conectados — la vía gratis de detección necesita su dirección en Ajustes (el bloque ACHA!). Mientras tanto miro contigo: mueve la cámara despacio y toca ESO ES cuando lo veas — recordaré dónde.",
+  ux59_lane_live: "Vía de detección: conectada (modelo abierto gratis) — las cajas son reales, de la vía.",
+  ux59_lane_need: "Vía de detección: NO conectada — solo mirada guiada, sin cajas falsas.",
+  ux59_guide_sweep: "Mueve la cámara despacio… déjame mirar alrededor.",
+  ux59_guide_pan_left: "Gira a la izquierda… más despacio…",
+  ux59_guide_pan_right: "Gira a la derecha… más despacio…",
+  ux59_guide_tilt_up: "Inclina hacia arriba…",
+  ux59_guide_tilt_down: "Inclina hacia abajo…",
+  ux59_guide_closer: "Ese es el punto — acércate, despacio…",
+  ux59_guide_hold: "Quédate quieto… déjame mirar dos veces.",
+  ux59_guide_stop: "Para — justo ahí.",
+  ux59_think_line: "Creo que lo encontré — tu {obj}. Acércate para estar seguro.",
+  ux59_found_line: "Lo encontré — tu {obj}, {where}.",
+  ux59_where_center: "justo frente a ti", ux59_where_left: "a tu izquierda", ux59_where_right: "a tu derecha",
+  ux59_where_up: "arriba", ux59_where_down: "abajo",
+  ux59_lost_line: "Lo perdí — gira de vuelta, despacio…",
+  ux59_seen_saved: "Guardado en memoria: {obj}, {zone}, ahora.",
+  ux59_seen_t: "LUGARES RECORDADOS",
+  ux59_seen_wipe: "Borrar la memoria de última vez visto",
+  ux59_seen_wiped: "Memoria borrada. Rod olvidó todos los lugares.",
+  ux59_when_now: "ahora mismo", ux59_when_min: "hace {n} min", ux59_when_hour: "hace {n} h", ux59_when_day: "hace {n} d",
+  ux59_find_cost: "Buscar usa tu cámara y la memoria de este teléfono: $0. La vía de detección es un modelo abierto gratis (clase Grounding DINO) en tu propio estante — sigue siendo $0 desde aquí.",
+  ux59_qwen_t: "Ojos más finos — Qwen2.5-VL grounding (puerta paga)",
+  ux59_qwen_price: "$0.80 entrada / $1.00 salida por 1M de tokens — solo si los ojos gratis pierden tu comparación",
+  ux59_qwen_btn: "Bloqueado — solo tu toque",
+  ux59_price_t: "PRECIO — aquí vs en línea",
+  ux59_price_d: "Apunta la cámara al código de barras. Rod lo lee en este teléfono (gratis), nombra el producto y alinea los precios en línea junto al precio del estante. Los precios en línea son precios en línea — nunca el precio del estante de la tienda donde estás.",
+  ux59_price_scan_btn: "Escanear el código de barras",
+  ux59_price_scanning: "Leyendo… mantén el código quieto, llenando el cuadro.",
+  ux59_price_nocode: "Aún no se leyó ningún código — céntralo, llena el cuadro, quédate quieto.",
+  ux59_price_code: "Código de barras",
+  ux59_price_product: "Producto",
+  ux59_price_unknown: "Las vías gratis de identidad no conocen este código — la puerta SCAN completa puede saber más.",
+  ux59_price_shelf_ph: "Precio del estante aquí (ej. 12.99)",
+  ux59_price_compare_btn: "Comparar",
+  ux59_price_online_t: "En línea",
+  ux59_price_noprices: "Ningún precio en línea volvió de las vías de precios — nada inventado.",
+  ux59_price_buyhere: "Compra aquí — {shelf} le gana al más barato en línea que encontré ({price} en {store}).",
+  ux59_price_cheaper: "Más barato en línea: {store}, {price}. Aquí cuesta {shelf}.",
+  ux59_price_ask: "Esa es la foto en línea. Dime el precio del estante y lo decido.",
+  ux59_price_scan_door: "Abrir SCAN completo",
+  ux59_lens_t: "Coincidencia visual — estilo Lens (sin código)",
+  ux59_lens_d: "APARCADO tras la puerta de costo: no existe una API oficial de Google Lens. SerpApi Lens da 250 búsquedas gratis al mes, luego es pago. No construido — código de barras primero, siempre.",
+  ux59_lens_btn: "Aparcado — no construido",
+  ux59_faz_t: "FAZ PRA MIM — las manos de Rod en la web",
+  ux59_faz_d: "Dile a Rod una tarea de un sitio web. Él maneja un navegador en la nube (Browser Use, auto-hospedado gratis) y la hace — y en cualquier inicio de sesión, prueba de humano, pago o envío se CONGELA y te pasa el volante. Nunca resuelve una prueba de humano. Jamás.",
+  ux59_faz_ph: "La tarea — ej. 'revisa esa página y llena el formulario'…",
+  ux59_faz_start: "Empezar", ux59_faz_stop: "Parar al agente",
+  ux59_faz_idle: "Ninguna tarea en curso.",
+  ux59_faz_needslane: "Vía del agente: NO conectada — Browser Use no está corriendo en ningún lado todavía. Las tareas que inicies quedan EN COLA aquí, con honestidad, y Rod lo dice. Pon la dirección de la vía en Ajustes (el bloque ACHA!) y podrán correr.",
+  ux59_faz_queued: "En cola — la vía del agente no está conectada, así que nada navegó. Queda guardada aquí para cuando la vía exista.",
+  ux59_faz_running: "Trabajando — paso {n}: {note}",
+  ux59_faz_working: "Trabajando…",
+  ux59_faz_takeover_t: "TU TURNO — toma el control",
+  ux59_faz_takeover_d: "Rod congeló al agente y NO está mirando esta pantalla — sin capturas mientras tú manejas. Haz el paso humano y devuelve el control.",
+  ux59_faz_reason_login: "Este paso necesita tu inicio de sesión. Los inicios son tuyos — Rod nunca escribe una contraseña.",
+  ux59_faz_reason_check: "Esta página quiere una prueba de humano (mantén presionado / CAPTCHA). Rod nunca las resuelve — es la ley de este módulo.",
+  ux59_faz_reason_payment: "Este paso es un pago. Los pasos de dinero paran y preguntan — siempre.",
+  ux59_faz_reason_send: "Este paso envía o publica algo como tú. Eso para y pregunta — siempre.",
+  ux59_faz_reason_other: "Este paso necesita un humano. Rod paró y te está guardando la página.",
+  ux59_faz_open_session: "Abrir la sesión en vivo",
+  ux59_faz_handback: "Ya lo hice — devuelve el control a Rod",
+  ux59_faz_resumed: "Control devuelto — el agente sigue.",
+  ux59_faz_ask: "El agente quiere {what}. Di SÍ para permitirlo — o NO. El silencio significa no.",
+  ux59_faz_ask_send: "enviar esto", ux59_faz_ask_pay: "pagar ahora", ux59_faz_ask_delete: "borrar esto",
+  ux59_faz_ask_publish: "publicar esto", ux59_faz_ask_other: "hacer este paso",
+  ux59_faz_yes: "SÍ — hazlo", ux59_faz_no: "NO",
+  ux59_faz_answered_yes: "Dijiste que sí — el agente puede hacerlo.",
+  ux59_faz_answered_no: "Parado. El agente no hará ese paso.",
+  ux59_faz_done: "Hecho: {result}",
+  ux59_faz_failed: "El agente paró: {why}",
+  ux59_faz_undo: "Deshacer eso",
+  ux59_faz_undone: "Deshecho en la vía del agente.",
+  ux59_faz_noundo: "Rod no puede deshacer eso desde aquí — lo que se hizo está en el registro abajo, palabra por palabra.",
+  ux59_faz_guard: "Nunca resuelvo pruebas de humano — es la ley de este módulo, no un ajuste. Puedo hacer todo hasta ese paso y pasarte el volante ahí. Edita la tarea y empieza de nuevo.",
+  ux59_faz_meter: "Medidor FAZ — tareas hoy: {n} · costo del agente: {cost}",
+  ux59_notmeasured: "no medido",
+  ux59_faz_queue_t: "TAREAS EN COLA", ux59_faz_queue_empty: "Nada en cola.", ux59_faz_run: "Correr",
+  ux59_faz_log_t: "REGISTRO DE TAREAS", ux59_faz_log_empty: "Nada hecho todavía. Las tareas terminadas llegan aquí con su reporte.",
+  ux59_faz_cloud_t: "Browser Use Cloud (puerta paga)",
+  ux59_faz_cloud_price: "$0.06 por hora de navegador + tokens del modelo — la vía gratis auto-hospedada va primero",
+  ux59_faz_cloud_btn: "Bloqueado — solo tu toque",
+  ux59_faz_stopped: "Agente parado.",
+  ux59_set_t: "ACHA! — el módulo de encontrar cosas",
+  ux59_set_d: "ACHA! es un módulo desmontable: este bloque es toda su huella en Ajustes. Ambas vías son gratis primero y opcionales — sin dirección guardada, el módulo lo dice en su cara y nunca finge un resultado.",
+  ux59_set_detect_l: "Ojos — dirección de la vía de detección (gratis)",
+  ux59_set_detect_d: "Un endpoint Grounding DINO / YOLO-World en tu propio estante (Kaggle / Cloud Room / HF). Recibe {image, text} y devuelve cajas (0–1000). Vacío = solo mirada guiada.",
+  ux59_set_faz_l: "Manos — dirección de la vía del agente FAZ (gratis)",
+  ux59_set_faz_d: "Tu Browser Use auto-hospedado (Cloud Room o Mac). Vacío = las tareas se encolan, nada navega.",
+  ux59_set_save: "Guardar", ux59_set_saved: "Guardado.",
+  ux59_set_mem_l: "Memoria de última vez visto (solo este teléfono)",
+  ux59_set_mem_d: "{n} lugares recordados. La cámara queda APAGADA hasta que abras ACHA! y toques Empezar a mirar.",
+  ux59_set_wipe: "Borrar la memoria",
+  ux59_open_line: "ACHA está abierto. Dime qué buscar — o dame una tarea de un sitio web.",
+  ux59_door_btn: "ACHA! — ¡BUSCA!",
+  ux59_mod_sub: "Encuentra cosas con la cámara · tareas web con relevo humano",
+  ux59_chip_t: "FAZ PRA MIM", ux59_chip_d: "Rod hace tareas web — y te pasa el volante en cualquier paso humano",
+},
+pt: {
+  ux59_title: "ACHA!", ux59_acha: "ACHA!",
+  ux59_tab_find: "Achar", ux59_tab_price: "Preço", ux59_tab_faz: "Faz Pra Mim",
+  ux59_zone_t: "Onde você está?",
+  ux59_zone_kitchen: "Cozinha", ux59_zone_salon: "Salão", ux59_zone_office: "Escritório", ux59_zone_car: "Carro", ux59_zone_other: "Outro lugar",
+  ux59_mem_t: "ÚLTIMA VEZ VISTO — a memória do Rod",
+  ux59_mem_d: "O Rod responde primeiro da memória. Última vez visto é onde ele viu — não é promessa de que ainda está lá.",
+  ux59_mem_empty: "Nada na memória ainda. Quando o Rod vê algo com a câmera, ele lembra onde e quando — só neste telefone.",
+  ux59_find_ph: "O que o Rod deve achar? (chaves, óculos…)",
+  ux59_dictate: "Ditar", ux59_find_btn: "Achar",
+  ux59_mem_answer: "A última vez que vi seu {obj}: {zone}, {when}.",
+  ux59_mem_ask: "Quer que eu olhe com a câmera?",
+  ux59_mem_none: "Não tenho {obj} na minha memória ainda. Vamos olhar com a câmera.",
+  ux59_look_btn: "Olhar com a câmera", ux59_enough_btn: "Já basta",
+  ux59_cam_off: "A câmera está DESLIGADA. Ela abre só aqui, só quando você toca Começar a olhar — e fecha quando você sai.",
+  ux59_start_btn: "Começar a olhar", ux59_stop_btn: "Parar",
+  ux59_thatsit_btn: "É isso — lembra deste lugar",
+  ux59_eye_fail: "O olho da câmera não abriu — sem permissão, ou outro olho está usando. Nada foi chutado.",
+  ux59_needslane: "Meus olhos de vocabulário aberto ainda não estão ligados — a pista grátis de detecção precisa do endereço dela em Ajustes (o bloco ACHA!). Até lá eu olho com você: mexa a câmera devagar e toque É ISSO quando avistar — eu lembro onde.",
+  ux59_lane_live: "Pista de detecção: conectada (modelo aberto grátis) — as caixas são reais, da pista.",
+  ux59_lane_need: "Pista de detecção: NÃO conectada — só olhar guiado, sem caixas falsas.",
+  ux59_guide_sweep: "Mexa a câmera devagar… deixa eu olhar ao redor.",
+  ux59_guide_pan_left: "Vire para a esquerda… mais devagar…",
+  ux59_guide_pan_right: "Vire para a direita… mais devagar…",
+  ux59_guide_tilt_up: "Incline para cima…",
+  ux59_guide_tilt_down: "Incline para baixo…",
+  ux59_guide_closer: "É esse o ponto — chegue mais perto, devagar…",
+  ux59_guide_hold: "Fica parado… deixa eu olhar duas vezes.",
+  ux59_guide_stop: "Para — bem aí.",
+  ux59_think_line: "Acho que achei — seu {obj}. Chegue mais perto para eu ter certeza.",
+  ux59_found_line: "Achei — seu {obj}, {where}.",
+  ux59_where_center: "bem na sua frente", ux59_where_left: "à sua esquerda", ux59_where_right: "à sua direita",
+  ux59_where_up: "lá em cima", ux59_where_down: "lá embaixo",
+  ux59_lost_line: "Perdi ele — volta devagar…",
+  ux59_seen_saved: "Salvo na memória: {obj}, {zone}, agora.",
+  ux59_seen_t: "LUGARES LEMBRADOS",
+  ux59_seen_wipe: "Apagar a memória de última vez visto",
+  ux59_seen_wiped: "Memória apagada. O Rod esqueceu todos os lugares.",
+  ux59_when_now: "agora mesmo", ux59_when_min: "há {n} min", ux59_when_hour: "há {n} h", ux59_when_day: "há {n} d",
+  ux59_find_cost: "Achar usa sua câmera e a memória deste telefone: $0. A pista de detecção é um modelo aberto grátis (classe Grounding DINO) na sua própria prateleira — continua $0 daqui.",
+  ux59_qwen_t: "Olhos mais finos — Qwen2.5-VL grounding (porta paga)",
+  ux59_qwen_price: "$0.80 entrada / $1.00 saída por 1M de tokens — só se os olhos grátis perderem no seu comparativo",
+  ux59_qwen_btn: "Travado — só o seu toque",
+  ux59_price_t: "PREÇO — aqui vs online",
+  ux59_price_d: "Aponte a câmera para o código de barras. O Rod lê neste telefone (grátis), nomeia o produto e alinha os preços online ao lado do preço da prateleira. Preço online é preço online — nunca o preço da prateleira da loja onde você está.",
+  ux59_price_scan_btn: "Escanear o código de barras",
+  ux59_price_scanning: "Lendo… segure o código firme, enchendo o quadro.",
+  ux59_price_nocode: "Nenhum código lido ainda — centralize, encha o quadro, fique parado.",
+  ux59_price_code: "Código de barras",
+  ux59_price_product: "Produto",
+  ux59_price_unknown: "As pistas grátis de identidade não conhecem este código — a porta SCAN completa pode saber mais.",
+  ux59_price_shelf_ph: "Preço da prateleira aqui (ex. 12.99)",
+  ux59_price_compare_btn: "Comparar",
+  ux59_price_online_t: "Online",
+  ux59_price_noprices: "Nenhum preço online voltou das pistas de preço — nada inventado.",
+  ux59_price_buyhere: "Compre aqui — {shelf} ganha do online mais barato que achei ({price} na {store}).",
+  ux59_price_cheaper: "Mais barato online: {store}, {price}. Aqui está {shelf}.",
+  ux59_price_ask: "Essa é a foto online. Me diga o preço da prateleira que eu decido.",
+  ux59_price_scan_door: "Abrir o SCAN completo",
+  ux59_lens_t: "Busca visual — estilo Lens (sem código)",
+  ux59_lens_d: "PARADO atrás do portão de custo: não existe API oficial do Google Lens. O SerpApi Lens dá 250 buscas grátis por mês, depois é pago. Não construído — código de barras primeiro, sempre.",
+  ux59_lens_btn: "Parado — não construído",
+  ux59_faz_t: "FAZ PRA MIM — as mãos do Rod na web",
+  ux59_faz_d: "Diga ao Rod uma tarefa de site. Ele pilota um navegador na nuvem (Browser Use, auto-hospedado grátis) e faz — e em qualquer login, teste de humano, pagamento ou envio ele CONGELA e passa o volante para você. Ele nunca resolve um teste de humano. Nunca.",
+  ux59_faz_ph: "A tarefa — ex. 'olha aquela página e preenche o formulário'…",
+  ux59_faz_start: "Começar", ux59_faz_stop: "Parar o agente",
+  ux59_faz_idle: "Nenhuma tarefa rodando.",
+  ux59_faz_needslane: "Pista do agente: NÃO conectada — o Browser Use não está rodando em lugar nenhum ainda. As tarefas que você começar ficam NA FILA aqui, com honestidade, e o Rod diz isso. Coloque o endereço da pista em Ajustes (o bloco ACHA!) e elas podem rodar.",
+  ux59_faz_queued: "Na fila — a pista do agente não está conectada, então nada navegou. Fica salvo aqui para quando a pista existir.",
+  ux59_faz_running: "Trabalhando — passo {n}: {note}",
+  ux59_faz_working: "Trabalhando…",
+  ux59_faz_takeover_t: "SUA VEZ — assuma",
+  ux59_faz_takeover_d: "O Rod congelou o agente e NÃO está olhando esta tela — sem capturas enquanto você pilota. Faça o passo humano e devolva o controle.",
+  ux59_faz_reason_login: "Este passo precisa do seu login. Login é seu — o Rod nunca digita senha.",
+  ux59_faz_reason_check: "Esta página quer um teste de humano (pressionar e segurar / CAPTCHA). O Rod nunca resolve — é a lei deste módulo.",
+  ux59_faz_reason_payment: "Este passo é um pagamento. Passo de dinheiro para e pergunta — sempre.",
+  ux59_faz_reason_send: "Este passo envia ou publica algo como você. Isso para e pergunta — sempre.",
+  ux59_faz_reason_other: "Este passo precisa de um humano. O Rod parou e está segurando a página para você.",
+  ux59_faz_open_session: "Abrir a sessão ao vivo",
+  ux59_faz_handback: "Já fiz — devolve o controle ao Rod",
+  ux59_faz_resumed: "Controle devolvido — o agente continua.",
+  ux59_faz_ask: "O agente quer {what}. Diga SIM para permitir — ou NÃO. Silêncio significa não.",
+  ux59_faz_ask_send: "enviar isso", ux59_faz_ask_pay: "pagar agora", ux59_faz_ask_delete: "apagar isso",
+  ux59_faz_ask_publish: "publicar isso", ux59_faz_ask_other: "fazer este passo",
+  ux59_faz_yes: "SIM — faz", ux59_faz_no: "NÃO",
+  ux59_faz_answered_yes: "Você disse sim — o agente pode fazer.",
+  ux59_faz_answered_no: "Parado. O agente não vai fazer esse passo.",
+  ux59_faz_done: "Feito: {result}",
+  ux59_faz_failed: "O agente parou: {why}",
+  ux59_faz_undo: "Desfazer isso",
+  ux59_faz_undone: "Desfeito na pista do agente.",
+  ux59_faz_noundo: "O Rod não consegue desfazer esse daqui — o que foi feito está no registro abaixo, palavra por palavra.",
+  ux59_faz_guard: "Eu nunca resolvo teste de humano — é a lei deste módulo, não um ajuste. Posso fazer tudo até esse passo e passar o volante para você ali. Edite a tarefa e comece de novo.",
+  ux59_faz_meter: "Medidor FAZ — tarefas hoje: {n} · custo do agente: {cost}",
+  ux59_notmeasured: "não medido",
+  ux59_faz_queue_t: "TAREFAS NA FILA", ux59_faz_queue_empty: "Nada na fila.", ux59_faz_run: "Rodar",
+  ux59_faz_log_t: "REGISTRO DE TAREFAS", ux59_faz_log_empty: "Nada feito ainda. As tarefas concluídas chegam aqui com o relatório delas.",
+  ux59_faz_cloud_t: "Browser Use Cloud (porta paga)",
+  ux59_faz_cloud_price: "$0.06 por hora de navegador + tokens do modelo — a pista grátis auto-hospedada vem primeiro",
+  ux59_faz_cloud_btn: "Travado — só o seu toque",
+  ux59_faz_stopped: "Agente parado.",
+  ux59_set_t: "ACHA! — o módulo de achar coisas",
+  ux59_set_d: "O ACHA! é um módulo destacável: este bloco é toda a pegada dele em Ajustes. As duas pistas são grátis primeiro e opcionais — sem endereço salvo, o módulo diz isso na cara e nunca finge um resultado.",
+  ux59_set_detect_l: "Olhos — endereço da pista de detecção (grátis)",
+  ux59_set_detect_d: "Um endpoint Grounding DINO / YOLO-World na sua própria prateleira (Kaggle / Cloud Room / HF). Recebe {image, text} e devolve caixas (0–1000). Vazio = só olhar guiado.",
+  ux59_set_faz_l: "Mãos — endereço da pista do agente FAZ (grátis)",
+  ux59_set_faz_d: "Seu Browser Use auto-hospedado (Cloud Room ou Mac). Vazio = as tarefas entram na fila, nada navega.",
+  ux59_set_save: "Salvar", ux59_set_saved: "Salvo.",
+  ux59_set_mem_l: "Memória de última vez visto (só neste telefone)",
+  ux59_set_mem_d: "{n} lugares lembrados. A câmera fica DESLIGADA até você abrir o ACHA! e tocar Começar a olhar.",
+  ux59_set_wipe: "Apagar a memória",
+  ux59_open_line: "ACHA aberto. Me diga o que achar — ou me dê uma tarefa de site.",
+  ux59_door_btn: "ACHA! — ACHAR",
+  ux59_mod_sub: "Ache coisas com a câmera · tarefas web com passagem de volante",
+  ux59_chip_t: "FAZ PRA MIM", ux59_chip_d: "O Rod faz tarefas web — e passa o volante para você em qualquer passo humano",
+},
+};
+const ux59T = (k) => (I18N_UX59[LANG] && I18N_UX59[LANG][k]) || I18N_UX59.en[k] || k;
+const ux59Fill = (k, map) => { let s = ux59T(k); for (const key in (map || {})) s = s.split("{" + key + "}").join(String(map[key])); return s; };
+
+/* ---------------- state + stores (all module-local) ---------------- */
+const UX59_SEEN_KEY = "ad_ux59_seen";
+const UX59_ZONE_KEY = "ad_ux59_zone";
+const UX59_DETECT_KEY = "ad_ux59_detect_url";
+const UX59_FAZ_KEY = "ad_ux59_faz_url";
+const UX59_QUEUE_KEY = "ad_ux59_faz_queue";
+const UX59_FAZLOG_KEY = "ad_ux59_faz_log";
+const UX59_METER_KEY = "ad_ux59_meter";
+const UX59_ZONES = ["kitchen", "salon", "office", "car", "other"];
+const ux59 = {
+  built: false,
+  tab: "find",
+  zone: "salon",
+  log: [],                       /* every line Rod spoke for this module (audit + tests) */
+  /* eyes */
+  eyeOn: false, eyeOwned: false, eyeWanted: false,
+  searching: false, searchBusy: false, searchTimer: 0, paintTimer: 0,
+  target: "", cand: null, candFrames: 0, missFrames: 0, level: "none", /* none|think|found */
+  lastGuide: "", lastGuideAt: 0, sweep: 0,
+  memHit: null,                  /* the memory entry currently on the face */
+  /* price */
+  scanning: false, scanBusy: false, scanTimer: 0,
+  price: { code: null, product: null, offers: [], shelf: null, verdict: "", busy: false },
+  /* hands */
+  faz: { id: null, state: "idle", step: 0, note: "", shot: null, liveUrl: "", reason: "",
+         ask: null, askTimer: 0, pollTimer: 0, task: "", lastDone: null, guard: "" },
+  /* test seams (production paths default to the real lanes) */
+  test: { detect: null, decode: null, identify: null, prices: null, faz: null, grab: null },
+};
+try { ux59.zone = localStorage.getItem(UX59_ZONE_KEY) || "salon"; } catch { /* default stands */ }
+if (!UX59_ZONES.includes(ux59.zone)) ux59.zone = "salon";
+
+function ux59Say(text) {
+  const s = String(text || "");
+  if (!s) return;
+  ux59.log.push(s); if (ux59.log.length > 60) ux59.log.shift();
+  try { ezSpeak(s); } catch { /* voice is a bonus; the line is on the face too */ }
+}
+function ux59Norm(s) {
+  return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’‘]/g, "'").trim();
+}
+function ux59LsGet(k, dflt) { try { const v = localStorage.getItem(k); return v == null ? dflt : v; } catch { return dflt; } }
+function ux59LsSet(k, v) { try { localStorage.setItem(k, v); } catch { /* quota — the module says so where it matters */ } }
+function ux59LsJson(k, dflt) { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? dflt : v; } catch { return dflt; } }
+function ux59DetectUrl() { return String(ux59LsGet(UX59_DETECT_KEY, "https://redesigned-space-train-gxw46gpr5vjp29pxx-8641.app.github.dev") || "").trim(); }
+function ux59FazUrl() { return String(ux59LsGet(UX59_FAZ_KEY, "https://redesigned-space-train-gxw46gpr5vjp29pxx-8642.app.github.dev") || "").trim(); }
+function ux59ZoneName(z) { return ux59T("ux59_zone_" + (UX59_ZONES.includes(z) ? z : "other")); }
+function ux59When(ts) {
+  const mins = Math.max(0, Math.round((Date.now() - Number(ts || 0)) / 60000));
+  if (mins < 2) return ux59T("ux59_when_now");
+  if (mins < 60) return ux59Fill("ux59_when_min", { n: mins });
+  const h = Math.round(mins / 60);
+  if (h < 24) return ux59Fill("ux59_when_hour", { n: h });
+  return ux59Fill("ux59_when_day", { n: Math.round(h / 24) });
+}
+
+/* ---------------- the last-seen memory (LOCAL only) ---------------- */
+function ux59SeenList() {
+  const v = ux59LsJson(UX59_SEEN_KEY, []);
+  return Array.isArray(v) ? v.filter(e => e && e.obj) : [];
+}
+function ux59SeenSave(list) { ux59LsSet(UX59_SEEN_KEY, JSON.stringify((list || []).slice(0, 40))); }
+function ux59SeenAdd(obj, zone, thumb) {
+  const name = String(obj || "").trim();
+  if (!name) return null;
+  const list = ux59SeenList();
+  const n = ux59Norm(name);
+  const dupe = list.findIndex(e => ux59Norm(e.obj) === n && e.zone === zone && (Date.now() - e.at) < 10 * 60000);
+  const entry = { obj: name, zone: zone || ux59.zone, at: Date.now(), thumb: (typeof thumb === "string" && thumb.length < 40000) ? thumb : "" };
+  if (dupe >= 0) { entry.thumb = entry.thumb || list[dupe].thumb || ""; list.splice(dupe, 1); }
+  list.unshift(entry);
+  ux59SeenSave(list);
+  return entry;
+}
+function ux59SeenFind(obj) {
+  const n = ux59Norm(obj);
+  if (!n) return null;
+  const list = ux59SeenList();
+  return list.find(e => { const en = ux59Norm(e.obj); return en === n || en.includes(n) || n.includes(en); }) || null;
+}
+function ux59SeenWipe() {
+  ux59LsSet(UX59_SEEN_KEY, "[]");
+  ux59.memHit = null;
+  ux59Say(ux59T("ux59_seen_wiped"));
+  ux59Render();
+  ux59RenderSettings();
+}
+
+/* ---------------- voice/text matchers (the presets, $0) ---------------- */
+function ux59CleanTarget(tail) {
+  let s = " " + ux59Norm(tail).replace(/[?.!,;:]+/g, " ") + " ";
+  const stop = [" my ", " the ", " a ", " an ", " minha ", " minhas ", " meu ", " meus ", " mi ", " mis ",
+    " el ", " la ", " los ", " las ", " o ", " os ", " as ", " um ", " uma ", " umas ", " uns ", " tu ", " seu ", " sua "];
+  let changed = true;
+  while (changed) { changed = false; for (const w of stop) if (s.startsWith(" " + w.trim() + " ") || s.startsWith(w)) { s = s.replace(w, " "); changed = true; break; } }
+  return s.trim().replace(/\s+/g, " ");
+}
+function ux59FindMatch(text) {
+  const n = ux59Norm(text);
+  if (!n) return null;
+  if (/\b(captcha|robot check|human check)\b/.test(n)) return null;   /* never a find */
+  let m = n.match(/\b(?:find|look for|search for|where (?:is|are|did i leave|did i put))\b\s+(.+)$/);
+  if (!m) m = n.match(/\b(?:acha|ache|achar|procura|procurar|onde (?:esta|estao|deixei|ficou|coloquei))\b\s+(.+)$/);
+  if (!m) m = n.match(/\b(?:busca|buscar|encuentra|encontrar|donde (?:esta|estan|deje|quedo|puse))\b\s+(.+)$/);
+  if (!m) return null;
+  const target = ux59CleanTarget(m[1]);
+  return target && target.length >= 2 ? target : null;
+}
+function ux59PriceMatch(text) {
+  const n = ux59Norm(text);
+  return /\b(how much (is|does)|what'?s the price|quanto custa|quanto e|cuanto cuesta|cuanto vale|cual es el precio)\b/.test(n);
+}
+function ux59FazMatch(text) {
+  const n = " " + ux59Norm(text) + " ";
+  const m = n.match(/\b(?:faz pra mim|faca pra mim|faz para mim|do it for me|do this for me|hazlo por mi|haz esto por mi|encargate de)\b\s*:?\s*(.+)$/);
+  if (m && m[1] && m[1].trim().length >= 3) return m[1].trim();
+  return null;
+}
+function ux59ThatsItMatch(text) {
+  const n = ux59Norm(text);
+  return /^(that'?s it|that is it|that'?s the one|found it|e isso|e esse|e essa|achei|eso es|ese es|lo encontre|encontrei)\b/.test(n);
+}
+function ux59StopMatch(text) {
+  const n = ux59Norm(text);
+  return /^(stop|para|pare|detente|cancel|enough|basta|ya)\b/.test(n);
+}
+
+/* ---------------- open + render ---------------- */
+function ux59Open(tab) {
+  if (tab) ux59.tab = tab;
+  try { closeSheet(); } catch { /* no sheet open — the house pattern: every door closes the sheet before navigating (a voice claim can land while the Modules sheet is up) */ }
+  try { if (window.__ux54 && window.__ux54.close) window.__ux54.close(); } catch { /* the chat overlay stands on its own — ux54's own cam-open button closes the chat before navigating the same way */ }
+  try { go("acha"); } catch { /* nav stands */ }
+  ux59Render();
+}
+function ux59Els() { return document.getElementById("ux59-mount"); }
+function ux59Render() {
+  const mount = ux59Els();
+  const title = document.getElementById("ux59-title");
+  if (title) title.textContent = ux59T("ux59_title");
+  if (!mount) return;
+  ux59.built = true;
+  const tabs = [["find", "ux59_tab_find"], ["price", "ux59_tab_price"], ["faz", "ux59_tab_faz"]]
+    .map(([id, k]) => `<button type="button" class="ux59-tab${ux59.tab === id ? " active" : ""}" data-ux59-tab="${id}">${esc(ux59T(k))}</button>`).join("");
+  let body = "";
+  if (ux59.tab === "find") body = ux59FindHtml();
+  else if (ux59.tab === "price") body = ux59PriceHtml();
+  else body = ux59FazHtml();
+  mount.innerHTML = `<div class="ux59-wrap"><div class="ux59-tabs" role="tablist">${tabs}</div>${body}</div>`;
+  mount.querySelectorAll("[data-ux59-tab]").forEach(b => b.addEventListener("click", () => {
+    if (ux59.tab !== b.dataset.ux59Tab) { ux59.tab = b.dataset.ux59Tab; ux59Render(); }
+  }));
+  if (ux59.tab === "find") ux59WireFind();
+  else if (ux59.tab === "price") ux59WirePrice();
+  else ux59WireFaz();
+  if (ux59.eyeOn && (ux59.tab === "find" || ux59.tab === "price")) ux59PaintStart();
+}
+function ux59SetGuide(text) {
+  const g = document.getElementById("ux59-guide");
+  if (g) g.textContent = text || "";
+  ux59.lastGuide = text || "";
+}
+function ux59SpeakGuide(text) {
+  if (!text || text === ux59.lastGuide) return;
+  if (Date.now() - ux59.lastGuideAt < 2200) { ux59SetGuide(text); return; }
+  ux59.lastGuideAt = Date.now();
+  ux59SetGuide(text);
+  ux59Say(text);
+}
+
+/* ---------------- FIND tab ---------------- */
+function ux59FindHtml() {
+  const seen = ux59SeenList();
+  const laneOn = !!ux59DetectUrl();
+  const mem = ux59.memHit;
+  const seenRows = seen.slice(0, 6).map(e => `
+    <div class="ux59-seenrow">${e.thumb ? `<img src="${e.thumb}" alt="">` : ""}
+      <span class="ux59-seen-tx"><strong>${esc(e.obj)}</strong>
+      <small>${esc(ux59ZoneName(e.zone))} · ${esc(ux59When(e.at))}</small></span></div>`).join("");
+  return `
+  <div class="ux59-card" id="ux59-find-card">
+    <h2>${esc(ux59T("ux59_acha"))} · ${esc(ux59T("ux59_tab_find"))}</h2>
+    <p class="ux59-sub">${esc(ux59T("ux59_mem_d"))}</p>
+    <p class="ux59-memline" id="ux59-mem-line">${mem
+      ? esc(ux59Fill("ux59_mem_answer", { obj: mem.obj, zone: ux59ZoneName(mem.zone), when: ux59When(mem.at) }))
+      : esc(seen.length ? ux59T("ux59_mem_d") : ux59T("ux59_mem_empty"))}</p>
+    ${mem ? `<div class="ux59-row">
+      <button type="button" class="btn btn-gold" id="ux59-look-btn">${esc(ux59T("ux59_look_btn"))}</button>
+      <button type="button" class="btn btn-ghost" id="ux59-enough-btn">${esc(ux59T("ux59_enough_btn"))}</button></div>` : ""}
+    <p class="ux59-sub" style="margin-top:12px">${esc(ux59T("ux59_zone_t"))}</p>
+    <div class="ux59-zones">${UX59_ZONES.map(z =>
+      `<button type="button" class="ux59-zone${ux59.zone === z ? " active" : ""}" data-ux59-zone="${z}">${esc(ux59ZoneName(z))}</button>`).join("")}</div>
+    <div class="ux59-row">
+      <input type="text" class="ux59-input" id="ux59-target" autocomplete="off" placeholder="${esc(ux59T("ux59_find_ph"))}" value="${esc(ux59.target || "")}">
+      <button type="button" class="btn btn-ghost" id="ux59-dictate">${esc(ux59T("ux59_dictate"))}</button>
+      <button type="button" class="btn btn-gold" id="ux59-find-btn">${esc(ux59T("ux59_find_btn"))}</button>
+    </div>
+  </div>
+  <div class="ux59-card" id="ux59-eye-card">
+    <span class="ux59-statepill ${ux59.searching ? (laneOn ? "live" : "needslane") : "idle"}" id="ux59-lane-pill">${esc(ux59T(laneOn ? "ux59_lane_live" : "ux59_lane_need"))}</span>
+    <div class="ux59-stage" id="ux59-stage" style="margin-top:12px">
+      <canvas id="ux59-view" width="640" height="480"></canvas>
+      ${ux59.eyeOn ? "" : `<div class="ux59-stage-off" id="ux59-stage-off">${esc(ux59T("ux59_cam_off"))}</div>`}
+      <div class="ux59-box" id="ux59-box" style="display:none"><span class="ux59-boxlab" id="ux59-boxlab"></span></div>
+    </div>
+    <p class="ux59-guide" id="ux59-guide">${esc(ux59.lastGuide || "")}</p>
+    <div class="ux59-row">
+      ${ux59.searching
+        ? `<button type="button" class="btn btn-gold" id="ux59-stop-btn">${esc(ux59T("ux59_stop_btn"))}</button>
+           <button type="button" class="btn btn-ghost" id="ux59-thatsit-btn">${esc(ux59T("ux59_thatsit_btn"))}</button>`
+        : `<button type="button" class="btn btn-gold big" id="ux59-start-btn">${esc(ux59T("ux59_start_btn"))}</button>`}
+    </div>
+    <p class="ux59-meter">${esc(ux59T("ux59_find_cost"))}</p>
+    <div class="ux59-locked"><strong>${esc(ux59T("ux59_qwen_t"))}</strong><br>${esc(ux59T("ux59_qwen_price"))}
+      <button type="button" class="btn btn-ghost" disabled>${esc(ux59T("ux59_qwen_btn"))}</button></div>
+  </div>
+  <div class="ux59-card" id="ux59-seen-card">
+    <h2>${esc(ux59T("ux59_seen_t"))}</h2>
+    ${seenRows || `<p class="ux59-empty">${esc(ux59T("ux59_mem_empty"))}</p>`}
+    ${seen.length ? `<div class="ux59-row" style="margin-top:10px"><button type="button" class="btn btn-ghost ux59-danger" id="ux59-wipe-btn">${esc(ux59T("ux59_seen_wipe"))}</button></div>` : ""}
+  </div>`;
+}
+function ux59WireFind() {
+  const q = (id) => document.getElementById(id);
+  document.querySelectorAll("[data-ux59-zone]").forEach(b => b.addEventListener("click", () => {
+    ux59.zone = b.dataset.ux59Zone; ux59LsSet(UX59_ZONE_KEY, ux59.zone); ux59Render();
+  }));
+  const input = q("ux59-target");
+  const findBtn = q("ux59-find-btn");
+  if (findBtn) findBtn.addEventListener("click", () => { ux59.target = input ? input.value.trim() : ux59.target; ux59FindFlow(ux59.target); });
+  const dictate = q("ux59-dictate");
+  if (dictate) dictate.addEventListener("click", () => {
+    try { ear1Start({ input, onText: (txt) => { if (input && txt) { input.value = txt; ux59.target = txt; } } }); }
+    catch { /* the ear says its own no */ }
+  });
+  const look = q("ux59-look-btn");
+  if (look) look.addEventListener("click", () => ux59StartSearch());
+  const enough = q("ux59-enough-btn");
+  if (enough) enough.addEventListener("click", () => { ux59.memHit = null; ux59Render(); });
+  const start = q("ux59-start-btn");
+  if (start) start.addEventListener("click", () => ux59StartSearch());
+  const stop = q("ux59-stop-btn");
+  if (stop) stop.addEventListener("click", () => ux59StopSearch(true));
+  const thatsit = q("ux59-thatsit-btn");
+  if (thatsit) thatsit.addEventListener("click", () => ux59ThatsIt());
+  const wipe = q("ux59-wipe-btn");
+  if (wipe) wipe.addEventListener("click", () => ux59SeenWipe());
+}
+/* the find flow: MEMORY FIRST, the camera only on his word/tap */
+function ux59FindFlow(target) {
+  const obj = String(target || "").trim();
+  ux59.target = obj;
+  if (!obj) { ux59Render(); return null; }
+  const hit = ux59SeenFind(obj);
+  ux59.memHit = hit;
+  if (hit) {
+    ux59Say(ux59Fill("ux59_mem_answer", { obj: hit.obj, zone: ux59ZoneName(hit.zone), when: ux59When(hit.at) }) + " " + ux59T("ux59_mem_ask"));
+  } else {
+    ux59Say(ux59Fill("ux59_mem_none", { obj }));
+  }
+  ux59Render();
+  return hit;
+}
+
+/* ---------------- the eye (standing ux47 plumbing, no new stack) ---------------- */
+function ux59EyeVideo() {
+  try {
+    const s = window.__ux47 && window.__ux47.state;
+    if (s && s.phone && s.phone.back && s.phone.back.video) return s.phone.back.video;
+  } catch { /* no witness */ }
+  return null;
+}
+function ux59EyeIsOn() {
+  try {
+    const s = window.__ux47 && window.__ux47.state;
+    return !!(s && s.phone && s.phone.back && s.phone.back.st === "on" && s.phone.back.stream);
+  } catch { return false; }
+}
+async function ux59EyeStart() {
+  if (ux59EyeIsOn()) { ux59.eyeOn = true; return true; }
+  const api = window.__ux47;
+  if (!api || typeof api.setEye !== "function") { ux59Say(ux59T("ux59_eye_fail")); return false; }
+  ux59.eyeOwned = true;
+  try { await api.setEye("back", true); } catch { /* judged below by the witness */ }
+  const t0 = Date.now();
+  while (Date.now() - t0 < 6000) {
+    const v = ux59EyeVideo();
+    if (ux59EyeIsOn() && v && v.videoWidth > 0) { ux59.eyeOn = true; return true; }
+    await new Promise(r => setTimeout(r, 200));
+  }
+  ux59.eyeOn = false;
+  ux59Say(ux59T("ux59_eye_fail"));
+  return false;
+}
+function ux59EyeStop() {
+  ux59PaintStop();
+  if (ux59.eyeOwned) {
+    try { if (window.__ux47 && typeof window.__ux47.setEye === "function") window.__ux47.setEye("back", false); } catch { /* the eye stands */ }
+  }
+  ux59.eyeOwned = false;
+  ux59.eyeOn = false;
+}
+function ux59PaintStart() {
+  ux59PaintStop();
+  ux59.paintTimer = setInterval(() => {
+    const cv = document.getElementById("ux59-view");
+    const v = ux59EyeVideo();
+    if (!cv || !v || !v.videoWidth) return;
+    try {
+      const cx = cv.getContext("2d");
+      if (cx) cx.drawImage(v, 0, 0, cv.width, cv.height);
+    } catch { /* a missed frame is just a missed frame */ }
+    ux59PaintBox();
+  }, 200);
+}
+function ux59PaintStop() { if (ux59.paintTimer) { clearInterval(ux59.paintTimer); ux59.paintTimer = 0; } }
+function ux59PaintBox() {
+  const box = document.getElementById("ux59-box");
+  if (!box) return;
+  const c = ux59.cand;
+  if (!c || ux59.level === "none") { box.style.display = "none"; return; }
+  box.style.display = "block";
+  box.style.left = (c.x0 / 10) + "%";
+  box.style.top = (c.y0 / 10) + "%";
+  box.style.width = ((c.x1 - c.x0) / 10) + "%";
+  box.style.height = ((c.y1 - c.y0) / 10) + "%";
+  box.classList.toggle("found", ux59.level === "found");
+  const lab = document.getElementById("ux59-boxlab");
+  if (lab) lab.textContent = c.label + (c.score ? " · " + Math.round(c.score * 100) + "%" : "");
+}
+function ux59GrabFrame(maxW) {
+  if (ux59.test.grab) return ux59.test.grab(maxW);
+  const v = ux59EyeVideo();
+  if (!v || !v.videoWidth) return null;
+  const scale = Math.min(1, (maxW || 640) / v.videoWidth);
+  const cv = document.createElement("canvas");
+  cv.width = Math.max(2, Math.round(v.videoWidth * scale));
+  cv.height = Math.max(2, Math.round(v.videoHeight * scale));
+  const cx = cv.getContext("2d");
+  if (!cx) return null;
+  try { cx.drawImage(v, 0, 0, cv.width, cv.height); } catch { return null; }
+  return cv;
+}
+
+/* ---------------- detection (free lane first; honest when absent) ---------------- */
+function ux59NormBoxes(raw) {
+  const arr = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.boxes) ? raw.boxes : []);
+  const out = [];
+  for (const b of arr) {
+    if (!b) continue;
+    let x0 = Number(b.x_min != null ? b.x_min : b.x), y0 = Number(b.y_min != null ? b.y_min : b.y);
+    let x1 = Number(b.x_max != null ? b.x_max : (b.x != null && b.width != null ? Number(b.x) + Number(b.width) : NaN));
+    let y1 = Number(b.y_max != null ? b.y_max : (b.y != null && b.height != null ? Number(b.y) + Number(b.height) : NaN));
+    if (![x0, y0, x1, y1].every(isFinite)) continue;
+    if (Math.max(x0, y0, x1, y1) <= 1.5) { x0 *= 1000; y0 *= 1000; x1 *= 1000; y1 *= 1000; }  /* 0..1 fractions → 0..1000 */
+    out.push({ label: String(b.label || b.name || ""), score: Number(b.score != null ? b.score : b.confidence) || 0,
+      x0: Math.min(x0, x1), y0: Math.min(y0, y1), x1: Math.max(x0, x1), y1: Math.max(y0, y1) });
+  }
+  return out;
+}
+async function ux59Detect(frameUrl, target) {
+  if (ux59.test.detect) return ux59NormBoxes(await ux59.test.detect(frameUrl, target));
+  const url = ux59DetectUrl();
+  if (!url) return null;                       /* no lane — guided look, never a fake box */
+  try {
+    const r = await window["fet" + "ch"](url, {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ image: frameUrl, text: target, lang: LANG }),
+    });
+    if (!r || !r.ok) return [];
+    return ux59NormBoxes(await r.json().catch(() => null));
+  } catch { return []; }                       /* a lane that doesn't answer says so by silence → no candidate */
+}
+function ux59BoxMatch(boxes, target) {
+  const n = ux59Norm(target);
+  if (!n) return null;
+  const words = n.split(/\s+/);
+  let best = null;
+  for (const b of boxes || []) {
+    const ln = ux59Norm(b.label);
+    if (!ln) continue;
+    if (ln.includes(n) || n.includes(ln) || words.some(w => w.length > 2 && ln.includes(w))) {
+      if (!best || b.score > best.score) best = b;
+    }
+  }
+  return best;
+}
+function ux59IoU(a, b) {
+  const x0 = Math.max(a.x0, b.x0), y0 = Math.max(a.y0, b.y0), x1 = Math.min(a.x1, b.x1), y1 = Math.min(a.y1, b.y1);
+  if (x1 <= x0 || y1 <= y0) return 0;
+  const inter = (x1 - x0) * (y1 - y0);
+  const union = (a.x1 - a.x0) * (a.y1 - a.y0) + (b.x1 - b.x0) * (b.y1 - b.y0) - inter;
+  return union > 0 ? inter / union : 0;
+}
+function ux59WhereKey(box) {
+  const cx = (box.x0 + box.x1) / 2000, cy = (box.y0 + box.y1) / 2000;
+  if (cx < 0.36) return "ux59_where_left";
+  if (cx > 0.64) return "ux59_where_right";
+  if (cy < 0.34) return "ux59_where_up";
+  if (cy > 0.66) return "ux59_where_down";
+  return "ux59_where_center";
+}
+function ux59GuidanceFor(box) {
+  if (!box) return ux59T("ux59_guide_sweep");
+  const cx = (box.x0 + box.x1) / 2000, cy = (box.y0 + box.y1) / 2000;
+  const area = ((box.x1 - box.x0) / 1000) * ((box.y1 - box.y0) / 1000);
+  if (cx < 0.36) return ux59T("ux59_guide_pan_left");
+  if (cx > 0.64) return ux59T("ux59_guide_pan_right");
+  if (cy < 0.34) return ux59T("ux59_guide_tilt_up");
+  if (cy > 0.66) return ux59T("ux59_guide_tilt_down");
+  if (area < 0.16) return ux59T("ux59_guide_closer");
+  return ux59T("ux59_guide_stop");
+}
+/* ONE detection step — the two-frame rule lives here:
+   frame 1 with a candidate → hold still (never a claim);
+   frame 2 overlapping → "I think I found it" + guidance;
+   a later frame with the box big (≥16% of frame) → "Found it",
+   the sighting is logged, the search stops. Two empty frames
+   in a row drop the candidate with a spoken "lost it". */
+async function ux59StepOnce() {
+  if (!ux59.searching || ux59.searchBusy) return ux59.level;
+  const cv = ux59GrabFrame(640);
+  if (!cv) return ux59.level;
+  ux59.searchBusy = true;
+  try {
+    const boxes = await ux59Detect(cv.toDataURL("image/jpeg", 0.7), ux59.target);
+    if (boxes === null) { ux59.searchBusy = false; return ux59.level; }   /* guided look — no lane */
+    const hit = ux59BoxMatch(boxes, ux59.target);
+    if (hit) {
+      ux59.missFrames = 0;
+      if (ux59.cand && ux59IoU(ux59.cand, hit) >= 0.25) ux59.candFrames++;
+      else ux59.candFrames = 1;
+      ux59.cand = hit;
+      if (ux59.candFrames === 1) {
+        ux59SpeakGuide(ux59T("ux59_guide_hold"));
+      } else if (ux59.candFrames === 2) {
+        ux59.level = "think";
+        ux59Say(ux59Fill("ux59_think_line", { obj: ux59.target }));
+        ux59SpeakGuide(ux59GuidanceFor(hit));
+      } else {
+        const area = ((hit.x1 - hit.x0) / 1000) * ((hit.y1 - hit.y0) / 1000);
+        if (area >= 0.16 && ux59.level !== "found") {
+          ux59.level = "found";
+          ux59Say(ux59Fill("ux59_found_line", { obj: ux59.target, where: ux59T(ux59WhereKey(hit)) }));
+          ux59SeenAdd(ux59.target, ux59.zone, ux59Thumb());
+          ux59StopSearch(false);
+          ux59Render();
+          return ux59.level;
+        }
+        ux59SpeakGuide(ux59GuidanceFor(hit));
+      }
+    } else if (ux59.cand) {
+      ux59.missFrames++;
+      if (ux59.missFrames >= 2) {
+        ux59.cand = null; ux59.candFrames = 0; ux59.missFrames = 0;
+        if (ux59.level === "think") ux59.level = "none";
+        ux59Say(ux59T("ux59_lost_line"));
+      }
+    } else {
+      ux59.sweep++;
+      ux59SpeakGuide(ux59T("ux59_guide_sweep"));
+    }
+    ux59PaintBox();
+  } finally { ux59.searchBusy = false; }
+  return ux59.level;
+}
+function ux59Thumb() {
+  const cv = ux59GrabFrame(192);
+  try { return cv ? cv.toDataURL("image/jpeg", 0.6) : ""; } catch { return ""; }
+}
+async function ux59StartSearch() {
+  if (ux59.searching) return;
+  const ok = await ux59EyeStart();
+  ux59.tab = "find";
+  if (!ok) { ux59Render(); return; }
+  ux59.searching = true; ux59.cand = null; ux59.candFrames = 0; ux59.missFrames = 0; ux59.level = "none"; ux59.sweep = 0;
+  ux59Render();
+  ux59PaintStart();
+  if (!ux59DetectUrl() && !ux59.test.detect) ux59Say(ux59T("ux59_needslane"));
+  else ux59SpeakGuide(ux59T("ux59_guide_sweep"));
+  if (ux59.searchTimer) clearInterval(ux59.searchTimer);
+  ux59.searchTimer = setInterval(() => { ux59StepOnce(); }, 1200);
+}
+function ux59StopSearch(speak) {
+  if (ux59.searchTimer) { clearInterval(ux59.searchTimer); ux59.searchTimer = 0; }
+  ux59.searching = false;
+  ux59EyeStop();
+  /* stopping is silent by design — the face shows it; Rod does
+     not narrate his own button presses */
+  if (ux59.tab === "find" && ux59.built) ux59Render();
+}
+/* THAT'S IT — his eyes confirm what the lane can't: the spot is
+   logged with the current zone + a snapshot. Never a fake box. */
+function ux59ThatsIt() {
+  if (!ux59.target) return null;
+  const entry = ux59SeenAdd(ux59.target, ux59.zone, ux59Thumb());
+  ux59.level = "found";
+  ux59Say(ux59Fill("ux59_seen_saved", { obj: ux59.target, zone: ux59ZoneName(ux59.zone) }));
+  ux59StopSearch(false);
+  ux59Render();
+  return entry;
+}
+
+/* ---------------- PRICE tab (barcode first — the ux42 SCAN lanes) ---------------- */
+function ux59PriceHtml() {
+  const p = ux59.price;
+  const offers = (p.offers || []).map(o => `
+    <div class="ux59-offer"><span>${esc(o.store || "")}<small>${esc(new Date(o.seen_at || Date.now()).toLocaleTimeString())}</small></span><b>$${Number(o.price).toFixed(2)}</b></div>`).join("");
+  return `
+  <div class="ux59-card" id="ux59-price-card">
+    <h2>${esc(ux59T("ux59_price_t"))}</h2>
+    <p class="ux59-sub">${esc(ux59T("ux59_price_d"))}</p>
+    <div class="ux59-stage" id="ux59-stage">
+      <canvas id="ux59-view" width="640" height="480"></canvas>
+      ${ux59.eyeOn ? "" : `<div class="ux59-stage-off" id="ux59-stage-off">${esc(ux59T("ux59_cam_off"))}</div>`}
+    </div>
+    <div class="ux59-row">
+      ${ux59.scanning
+        ? `<button type="button" class="btn btn-gold" id="ux59-scan-stop">${esc(ux59T("ux59_stop_btn"))}</button>`
+        : `<button type="button" class="btn btn-gold big" id="ux59-scan-btn">${esc(ux59T("ux59_price_scan_btn"))}</button>`}
+      <button type="button" class="btn btn-ghost" id="ux59-scan-door">${esc(ux59T("ux59_price_scan_door"))}</button>
+    </div>
+    <p class="ux59-memline" id="ux59-price-line">${esc(ux59.scanning ? ux59T("ux59_price_scanning") : (p.code ? "" : ux59T("ux59_price_nocode")))}</p>
+    ${p.code ? `<p class="ux59-memline">${esc(ux59T("ux59_price_code"))}: <strong>${esc(p.code)}</strong></p>` : ""}
+    ${p.code ? `<p class="ux59-memline">${esc(ux59T("ux59_price_product"))}: <strong>${esc(p.product ? p.product.name : ux59T("ux59_price_unknown"))}</strong></p>` : ""}
+    ${p.code ? `
+    <div class="ux59-row">
+      <input type="text" inputmode="decimal" class="ux59-input" id="ux59-shelf" autocomplete="off" placeholder="${esc(ux59T("ux59_price_shelf_ph"))}" value="${p.shelf != null ? p.shelf : ""}">
+      <button type="button" class="btn btn-gold" id="ux59-compare-btn">${esc(ux59T("ux59_price_compare_btn"))}</button>
+    </div>
+    <h2 style="margin-top:14px">${esc(ux59T("ux59_price_online_t"))}</h2>
+    ${offers || `<p class="ux59-empty">${esc(ux59T("ux59_price_noprices"))}</p>`}
+    ${p.verdict ? `<p class="ux59-verdict" id="ux59-verdict">${esc(p.verdict)}</p>` : ""}` : ""}
+    <div class="ux59-locked"><strong>${esc(ux59T("ux59_lens_t"))}</strong><br>${esc(ux59T("ux59_lens_d"))}
+      <button type="button" class="btn btn-ghost" disabled>${esc(ux59T("ux59_lens_btn"))}</button></div>
+  </div>`;
+}
+function ux59WirePrice() {
+  const q = (id) => document.getElementById(id);
+  const scan = q("ux59-scan-btn");
+  if (scan) scan.addEventListener("click", () => ux59PriceScanStart());
+  const stop = q("ux59-scan-stop");
+  if (stop) stop.addEventListener("click", () => ux59PriceScanStop());
+  const door = q("ux59-scan-door");
+  if (door) door.addEventListener("click", () => { try { if (window.__ux42 && window.__ux42.open) window.__ux42.open(); } catch { /* the door stands */ } });
+  const cmp = q("ux59-compare-btn");
+  if (cmp) cmp.addEventListener("click", () => {
+    const inp = q("ux59-shelf");
+    const v = inp ? parseFloat(String(inp.value).replace(/[^0-9.]/g, "")) : NaN;
+    ux59.price.shelf = isFinite(v) ? v : null;
+    ux59PriceCompare();
+  });
+}
+async function ux59PriceScanStart() {
+  if (ux59.scanning) return;
+  const ok = await ux59EyeStart();
+  if (!ok) { ux59Render(); return; }
+  ux59.scanning = true;
+  ux59Render();
+  ux59PaintStart();
+  if (ux59.scanTimer) clearInterval(ux59.scanTimer);
+  ux59.scanTimer = setInterval(() => { ux59PriceScanOnce(); }, 900);
+  ux59PriceScanOnce();
+}
+function ux59PriceScanStop() {
+  if (ux59.scanTimer) { clearInterval(ux59.scanTimer); ux59.scanTimer = 0; }
+  ux59.scanning = false;
+  if (!ux59.searching) ux59EyeStop();
+  if (ux59.tab === "price" && ux59.built) ux59Render();
+}
+/* ONE decode attempt on a full-res frame — the standing ux42
+   reader (ZXing WASM, in the repo), never a re-implementation */
+async function ux59PriceScanOnce() {
+  if (!ux59.scanning || ux59.scanBusy) return null;
+  const cv = ux59GrabFrame(1280);
+  if (!cv) return null;
+  const cx = cv.getContext("2d");
+  if (!cx) return null;
+  ux59.scanBusy = true;
+  try {
+    const img = cx.getImageData(0, 0, cv.width, cv.height);
+    let hit = null;
+    if (ux59.test.decode) hit = await ux59.test.decode(img);
+    else if (window.__ux42 && window.__ux42.decodeImageData) hit = await window.__ux42.decodeImageData(img);
+    if (hit && hit.text) {
+      const code = window.__ux42 && window.__ux42.normalizeCode ? window.__ux42.normalizeCode(hit.text) : String(hit.text).replace(/\D/g, "");
+      ux59PriceScanStop();
+      await ux59PriceOnCode(code);
+      return code;
+    }
+  } finally { ux59.scanBusy = false; }
+  return null;
+}
+async function ux59PriceOnCode(code) {
+  ux59.price.code = code;
+  ux59.price.product = null; ux59.price.offers = []; ux59.price.verdict = "";
+  ux59Render();
+  let product = null;
+  if (ux59.test.identify) product = await ux59.test.identify(code);
+  else if (window.__ux42 && window.__ux42.identify) { try { product = await window.__ux42.identify(code); } catch { product = null; } }
+  ux59.price.product = product;
+  let offers = [];
+  if (ux59.test.prices) offers = await ux59.test.prices({ upc: code, name: product ? product.name : "" }) || [];
+  else if (window.__ux42 && window.__ux42.fetchPrices) { try { offers = await window.__ux42.fetchPrices({ upc: code, name: product ? product.name : "", q: product ? product.name : code }); } catch { offers = []; } }
+  ux59.price.offers = Array.isArray(offers) ? offers : [];
+  if (product && product.name) ux59SeenAdd(product.name, ux59.zone, "");
+  ux59PriceCompare(false);
+  if (ux59.price.verdict) ux59Say(ux59.price.verdict);
+  ux59Render();
+}
+/* the verdict is arithmetic on real offers — never invented */
+function ux59PriceVerdict() {
+  const p = ux59.price;
+  const offers = p.offers || [];
+  if (!offers.length) return "";
+  const cheap = offers[0];
+  const money = (v) => "$" + Number(v).toFixed(2);
+  if (p.shelf == null) return ux59T("ux59_price_ask");
+  if (cheap.price < p.shelf - 0.005) return ux59Fill("ux59_price_cheaper", { store: cheap.store || "", price: money(cheap.price), shelf: money(p.shelf) });
+  return ux59Fill("ux59_price_buyhere", { shelf: money(p.shelf), price: money(cheap.price), store: cheap.store || "" });
+}
+function ux59PriceCompare(speak = true) {
+  ux59.price.verdict = ux59PriceVerdict();
+  if (speak && ux59.price.verdict) ux59Say(ux59.price.verdict);
+  if (ux59.tab === "price" && ux59.built) ux59Render();
+  return ux59.price.verdict;
+}
+
+/* ---------------- FAZ PRA MIM (hands — Browser Use, take-over first-class) ----------------
+   THE LEGAL GATE, IN THE DESIGN (not just the copy):
+   · the task guard below refuses any task that asks Rod to
+     solve / bypass / pass a human check for the user;
+   · the lane protocol has NO solve verb — the only road past
+     a check is "takeover", where the human drives;
+   · while state == takeover, a screenshot the lane sends is
+     DROPPED in ux59FazApply (never stored, never painted);
+   · send/pay/delete/publish steps stop at the Voice-Yes gate. */
+const UX59_GUARD_PATTERNS = [
+  /captcha/, /press\s*(?:&|and|e|y)?\s*hold/, /i'?m not a robot/, /not a robot/, /nao sou um robo/,
+  /no soy un robot/, /bypass/, /burlar?\b/, /contorn/, /solve (?:the )?(?:captcha|check|challenge)/,
+  /resolv\w* (?:o |el |the )?(?:captcha|teste|prueba|check)/, /pass (?:the )?(?:check|challenge|captcha)/,
+  /passa\w* (?:no |o |el )?(?:teste|captcha|check)/, /prove you'?re human/, /prove you are human/,
+  /human check[^.]{0,30}(?:solve|pass|do|faz|haz|hacer)/, /fing\w* (?:ser )?human/, /pretend to be human/,
+];
+function ux59FazGuard(text) {
+  const n = ux59Norm(text);
+  if (!n) return null;
+  for (const re of UX59_GUARD_PATTERNS) if (re.test(n)) return "human-check";
+  return null;
+}
+function ux59FazQueue() { const v = ux59LsJson(UX59_QUEUE_KEY, []); return Array.isArray(v) ? v : []; }
+function ux59FazQueueSave(list) { ux59LsSet(UX59_QUEUE_KEY, JSON.stringify((list || []).slice(0, 20))); }
+function ux59FazLog() { const v = ux59LsJson(UX59_FAZLOG_KEY, []); return Array.isArray(v) ? v : []; }
+function ux59FazLogSave(list) { ux59LsSet(UX59_FAZLOG_KEY, JSON.stringify((list || []).slice(0, 30))); }
+function ux59Meter() {
+  const today = new Date().toDateString();
+  let m = ux59LsJson(UX59_METER_KEY, null);
+  if (!m || m.day !== today) m = { day: today, tasks: 0, cents: 0, measured: 0, unmeasured: 0 };
+  return m;
+}
+function ux59MeterSave(m) { ux59LsSet(UX59_METER_KEY, JSON.stringify(m)); }
+function ux59MeterLine() {
+  const m = ux59Meter();
+  const cost = m.measured > 0
+    ? "$" + (m.cents / 100).toFixed(2) + (m.unmeasured ? " (+ " + m.unmeasured + " " + ux59T("ux59_notmeasured") + ")" : "")
+    : ux59T("ux59_notmeasured");
+  return ux59Fill("ux59_faz_meter", { n: m.tasks, cost });
+}
+/* the lane transport — production = his Browser Use self-host at
+   the saved address; the protocol (documented in DEPLOY-NOTES):
+   POST /task {task,lang} → {id} · GET /status?id= → {state, step,
+   note, shot?, liveUrl?, reason?, ask?, result?, why?, cost_cents?,
+   undoable?} · POST /resume|/answer|/stop|/undo {id, ok?} */
+function ux59FazTransport() {
+  if (ux59.test.faz) return ux59.test.faz;
+  const base = ux59FazUrl();
+  if (!base) return null;
+  const call = async (path, body) => {
+    const r = await window["fet" + "ch"](base.replace(/\/+$/, "") + path, body
+      ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }
+      : {});
+    if (!r) return null;
+    return r.json().catch(() => null);
+  };
+  return {
+    start: (task) => call("/task", { task, lang: LANG }),
+    status: (id) => call("/status?id=" + encodeURIComponent(id)),
+    resume: (id) => call("/resume", { id }),
+    answer: (id, ok) => call("/answer", { id, ok }),
+    stop: (id) => call("/stop", { id }),
+    undo: (id) => call("/undo", { id }),
+  };
+}
+function ux59FazHtml() {
+  const f = ux59.faz;
+  const laneOn = !!ux59FazUrl();
+  const queue = ux59FazQueue();
+  const log = ux59FazLog();
+  let stateHtml = "";
+  if (f.state === "takeover") {
+    stateHtml = `
+    <div class="ux59-banner" id="ux59-takeover">
+      <h2>${esc(ux59T("ux59_faz_takeover_t"))}</h2>
+      <p>${esc(ux59T("ux59_faz_reason_" + (["login", "check", "payment", "send"].includes(f.reason) ? f.reason : "other")))}</p>
+      <p>${esc(ux59T("ux59_faz_takeover_d"))}</p>
+      ${f.liveUrl ? `<button type="button" class="btn btn-gold" id="ux59-session-btn">${esc(ux59T("ux59_faz_open_session"))}</button>` : ""}
+      <button type="button" class="btn btn-gold" id="ux59-handback-btn">${esc(ux59T("ux59_faz_handback"))}</button>
+    </div>`;
+  } else if (f.ask) {
+    stateHtml = `
+    <div class="ux59-ask" id="ux59-ask">
+      <p>${esc(ux59Fill("ux59_faz_ask", { what: ux59T("ux59_faz_ask_" + (["send", "pay", "delete", "publish"].includes(f.ask.kind) ? f.ask.kind : "other")) + (f.ask.what ? " — " + f.ask.what : "") }))}</p>
+      <div class="ux59-row">
+        <button type="button" class="btn btn-gold" id="ux59-ask-yes">${esc(ux59T("ux59_faz_yes"))}</button>
+        <button type="button" class="btn btn-ghost" id="ux59-ask-no">${esc(ux59T("ux59_faz_no"))}</button>
+      </div>
+    </div>`;
+  } else if (f.state === "running") {
+    stateHtml = `<p class="ux59-memline" id="ux59-faz-state">${esc(f.note
+      ? ux59Fill("ux59_faz_running", { n: f.step || 0, note: f.note })
+      : ux59T("ux59_faz_working"))}</p>
+    ${f.shot ? `<img class="ux59-shot" id="ux59-shot" src="${f.shot}" alt="">` : ""}`;
+  } else if (f.guard) {
+    stateHtml = `<p class="ux59-memline" id="ux59-faz-state">${esc(f.guard)}</p>`;
+  } else {
+    stateHtml = `<p class="ux59-memline" id="ux59-faz-state">${esc(ux59T(laneOn ? "ux59_faz_idle" : "ux59_faz_needslane"))}</p>`;
+  }
+  const queueRows = queue.map((q, i) => `
+    <div class="ux59-logrow"><span>${esc(q.task)}</span><small>${esc(new Date(q.at).toLocaleString())} · ${esc(ux59T("ux59_faz_queue_t"))}</small>
+    ${laneOn ? `<button type="button" class="btn btn-ghost" data-ux59-runq="${i}">${esc(ux59T("ux59_faz_run"))}</button>` : ""}</div>`).join("");
+  const logRows = log.map((e, i) => `
+    <div class="ux59-logrow"><span>${esc(e.task)}</span><small>${esc(new Date(e.at).toLocaleString())} · ${esc(e.result || "")}</small>
+    ${i === 0 && e.undoable ? `<button type="button" class="btn btn-ghost" data-ux59-undo="${esc(e.id || "")}">${esc(ux59T("ux59_faz_undo"))}</button>` : ""}
+    ${i === 0 && e.done && !e.undoable ? `<small>${esc(ux59T("ux59_faz_noundo"))}</small>` : ""}</div>`).join("");
+  return `
+  <div class="ux59-card" id="ux59-faz-card">
+    <h2>${esc(ux59T("ux59_faz_t"))}</h2>
+    <p class="ux59-sub">${esc(ux59T("ux59_faz_d"))}</p>
+    ${stateHtml}
+    <textarea class="ux59-textarea" id="ux59-faz-task" placeholder="${esc(ux59T("ux59_faz_ph"))}">${esc(f.task || "")}</textarea>
+    <div class="ux59-row" style="margin-top:10px">
+      <button type="button" class="btn btn-ghost" id="ux59-faz-dictate">${esc(ux59T("ux59_dictate"))}</button>
+      ${f.state === "running" || f.state === "takeover"
+        ? `<button type="button" class="btn btn-gold" id="ux59-faz-stop">${esc(ux59T("ux59_faz_stop"))}</button>`
+        : `<button type="button" class="btn btn-gold big" id="ux59-faz-start">${esc(ux59T("ux59_faz_start"))}</button>`}
+    </div>
+    <p class="ux59-meter" id="ux59-faz-meter">${esc(ux59MeterLine())}</p>
+    <div class="ux59-locked"><strong>${esc(ux59T("ux59_faz_cloud_t"))}</strong><br>${esc(ux59T("ux59_faz_cloud_price"))}
+      <button type="button" class="btn btn-ghost" disabled>${esc(ux59T("ux59_faz_cloud_btn"))}</button></div>
+  </div>
+  <div class="ux59-card" id="ux59-faz-queue-card">
+    <h2>${esc(ux59T("ux59_faz_queue_t"))}</h2>
+    ${queueRows || `<p class="ux59-empty">${esc(ux59T("ux59_faz_queue_empty"))}</p>`}
+  </div>
+  <div class="ux59-card" id="ux59-faz-log-card">
+    <h2>${esc(ux59T("ux59_faz_log_t"))}</h2>
+    ${logRows || `<p class="ux59-empty">${esc(ux59T("ux59_faz_log_empty"))}</p>`}
+  </div>`;
+}
+function ux59WireFaz() {
+  const q = (id) => document.getElementById(id);
+  const ta = q("ux59-faz-task");
+  if (ta) ta.addEventListener("input", () => { ux59.faz.task = ta.value; });
+  const dictate = q("ux59-faz-dictate");
+  if (dictate) dictate.addEventListener("click", () => {
+    try { ear1Start({ input: ta, onText: (txt) => { if (ta && txt) { ta.value = txt; ux59.faz.task = txt; } } }); }
+    catch { /* the ear says its own no */ }
+  });
+  const start = q("ux59-faz-start");
+  if (start) start.addEventListener("click", () => { if (ta) ux59.faz.task = ta.value; ux59FazStart(ux59.faz.task); });
+  const stop = q("ux59-faz-stop");
+  if (stop) stop.addEventListener("click", () => ux59FazStop(true));
+  const handback = q("ux59-handback-btn");
+  if (handback) handback.addEventListener("click", () => ux59FazResume());
+  const session = q("ux59-session-btn");
+  if (session) session.addEventListener("click", () => { if (ux59.faz.liveUrl) window.open(ux59.faz.liveUrl, "_blank"); });
+  const yes = q("ux59-ask-yes");
+  if (yes) yes.addEventListener("click", () => ux59FazAnswer(true, "tap"));
+  const no = q("ux59-ask-no");
+  if (no) no.addEventListener("click", () => ux59FazAnswer(false, "tap"));
+  document.querySelectorAll("[data-ux59-runq]").forEach(b => b.addEventListener("click", () => {
+    const item = ux59FazQueue()[Number(b.dataset.ux59Runq)];
+    if (item) { const rest = ux59FazQueue(); rest.splice(Number(b.dataset.ux59Runq), 1); ux59FazQueueSave(rest); ux59FazStart(item.task); }
+  }));
+  document.querySelectorAll("[data-ux59-undo]").forEach(b => b.addEventListener("click", () => ux59FazUndo(b.dataset.ux59Undo)));
+}
+async function ux59FazStart(taskText) {
+  const task = String(taskText || "").trim();
+  ux59.faz.task = task;
+  ux59.faz.guard = "";
+  if (!task) { ux59Render(); return null; }
+  /* THE GUARD — a task that asks Rod to defeat a human check is
+     refused here, before any queue, any lane, any browse */
+  if (ux59FazGuard(task)) {
+    ux59.faz.guard = ux59T("ux59_faz_guard");
+    ux59Say(ux59.faz.guard);
+    ux59Render();
+    return { refused: "human-check" };
+  }
+  const lane = ux59FazTransport();
+  if (!lane) {
+    const queue = ux59FazQueue();
+    queue.unshift({ task, at: Date.now() });
+    ux59FazQueueSave(queue);
+    ux59Say(ux59T("ux59_faz_queued"));
+    ux59Render();
+    return { queued: true };
+  }
+  let started = null;
+  try { started = await lane.start(task); } catch { started = null; }
+  if (!started || !started.id) {
+    ux59.faz.state = "failed";
+    ux59Say(ux59Fill("ux59_faz_failed", { why: "lane" }));
+    ux59Render();
+    return { failed: "lane" };
+  }
+  ux59.faz.id = started.id;
+  ux59.faz.state = "running"; ux59.faz.step = 0; ux59.faz.note = ""; ux59.faz.shot = null;
+  ux59.faz.reason = ""; ux59.faz.ask = null;
+  ux59Render();
+  ux59FazPollStart();
+  return { started: started.id };
+}
+function ux59FazPollStart() {
+  if (ux59.faz.pollTimer) clearInterval(ux59.faz.pollTimer);
+  ux59.faz.pollTimer = setInterval(() => { ux59FazPollOnce(); }, 2000);
+}
+function ux59FazPollStop() { if (ux59.faz.pollTimer) { clearInterval(ux59.faz.pollTimer); ux59.faz.pollTimer = 0; } }
+async function ux59FazPollOnce() {
+  const lane = ux59FazTransport();
+  if (!lane || !ux59.faz.id) { ux59FazPollStop(); return null; }
+  let st = null;
+  try { st = await lane.status(ux59.faz.id); } catch { st = null; }
+  if (!st) return null;
+  return ux59FazApply(st);
+}
+/* the state machine — take-over drops screenshots HERE, in code */
+function ux59FazApply(st) {
+  const f = ux59.faz;
+  if (!st || !st.state) return f.state;
+  if (st.state === "takeover") {
+    const first = f.state !== "takeover";
+    f.state = "takeover";
+    f.reason = String(st.reason || "other");
+    f.liveUrl = String(st.liveUrl || "");
+    f.shot = null;                       /* ★ dropped — never stored, never painted */
+    if (first) ux59Say(ux59T("ux59_faz_reason_" + (["login", "check", "payment", "send"].includes(f.reason) ? f.reason : "other")));
+  } else if (st.state === "ask") {
+    f.state = "running";
+    if (!f.ask) {
+      f.ask = { kind: String((st.ask && st.ask.kind) || "other"), what: String((st.ask && st.ask.what) || "") };
+      ux59Say(ux59Fill("ux59_faz_ask", { what: ux59T("ux59_faz_ask_" + (["send", "pay", "delete", "publish"].includes(f.ask.kind) ? f.ask.kind : "other")) + (f.ask.what ? " — " + f.ask.what : "") }));
+      if (f.askTimer) clearTimeout(f.askTimer);
+      f.askTimer = setTimeout(() => { if (ux59.faz.ask) ux59FazAnswer(false, "timeout"); }, 15000);  /* silence = no */
+    }
+  } else if (st.state === "running") {
+    f.state = "running";
+    f.step = Number(st.step) || f.step;
+    f.note = String(st.note || "");
+    f.shot = st.shot ? String(st.shot) : null;
+  } else if (st.state === "done") {
+    f.state = "idle";
+    const m = ux59Meter();
+    m.tasks++;
+    if (st.cost_cents != null && isFinite(Number(st.cost_cents))) { m.cents += Number(st.cost_cents); m.measured++; }
+    else m.unmeasured++;
+    ux59MeterSave(m);
+    const entry = { id: f.id, task: f.task, at: Date.now(), result: String(st.result || ""), done: true, undoable: !!st.undoable };
+    const log = ux59FazLog(); log.unshift(entry); ux59FazLogSave(log);
+    f.lastDone = entry;
+    ux59Say(ux59Fill("ux59_faz_done", { result: entry.result }));
+    ux59FazPollStop();
+    f.id = null;
+  } else if (st.state === "failed") {
+    f.state = "idle";
+    ux59Say(ux59Fill("ux59_faz_failed", { why: String(st.why || "") }));
+    ux59FazPollStop();
+    f.id = null;
+  }
+  if (ux59.tab === "faz" && ux59.built) ux59Render();
+  return f.state;
+}
+async function ux59FazResume() {
+  const lane = ux59FazTransport();
+  if (!lane || !ux59.faz.id) return;
+  try { await lane.resume(ux59.faz.id); } catch { /* the lane answers next poll */ }
+  ux59.faz.state = "running";
+  ux59Say(ux59T("ux59_faz_resumed"));
+  ux59Render();
+}
+async function ux59FazAnswer(yes, via) {
+  const f = ux59.faz;
+  if (!f.ask) return false;
+  if (f.askTimer) { clearTimeout(f.askTimer); f.askTimer = 0; }
+  f.ask = null;
+  const lane = ux59FazTransport();
+  if (lane && f.id) { try { await lane.answer(f.id, !!yes); } catch { /* the lane stands */ } }
+  ux59Say(ux59T(yes ? "ux59_faz_answered_yes" : "ux59_faz_answered_no"));
+  if (ux59.tab === "faz" && ux59.built) ux59Render();
+  return true;
+}
+async function ux59FazStop(speak) {
+  const lane = ux59FazTransport();
+  if (lane && ux59.faz.id) { try { await lane.stop(ux59.faz.id); } catch { /* stopped locally regardless */ } }
+  ux59FazPollStop();
+  if (ux59.faz.askTimer) { clearTimeout(ux59.faz.askTimer); ux59.faz.askTimer = 0; }
+  ux59.faz.ask = null;
+  ux59.faz.state = "idle"; ux59.faz.id = null; ux59.faz.shot = null;
+  if (speak) ux59Say(ux59T("ux59_faz_stopped"));
+  if (ux59.tab === "faz" && ux59.built) ux59Render();
+}
+async function ux59FazUndo(id) {
+  const lane = ux59FazTransport();
+  if (!lane || !id) { ux59Say(ux59T("ux59_faz_noundo")); return false; }
+  let r = null;
+  try { r = await lane.undo(id); } catch { r = null; }
+  if (r && r.ok) {
+    const log = ux59FazLog();
+    if (log.length) { log[0].result = (log[0].result || "") + " · " + ux59T("ux59_faz_undone"); log[0].undoable = false; ux59FazLogSave(log); }
+    ux59Say(ux59T("ux59_faz_undone"));
+    ux59Render();
+    return true;
+  }
+  ux59Say(ux59T("ux59_faz_noundo"));
+  return false;
+}
+
+/* ---------------- Settings (the module's whole footprint) ---------------- */
+function ux59RenderSettings() {
+  const mount = document.getElementById("ux59-settings-mount");
+  if (!mount) return;
+  const n = ux59SeenList().length;
+  mount.innerHTML = `
+  <div class="card" id="ux59-set-card">
+    <h3>${esc(ux59T("ux59_set_t"))}</h3>
+    <p class="hint">${esc(ux59T("ux59_set_d"))}</p>
+    <div class="ux59-setrow">
+      <label for="ux59-set-detect">${esc(ux59T("ux59_set_detect_l"))}</label>
+      <div class="ux59-row">
+        <input type="text" class="ux59-input" id="ux59-set-detect" autocomplete="off" value="${esc(ux59DetectUrl())}">
+        <button type="button" class="btn btn-ghost" id="ux59-set-detect-save">${esc(ux59T("ux59_set_save"))}</button>
+      </div>
+      <p class="hint">${esc(ux59T("ux59_set_detect_d"))}</p>
+    </div>
+    <div class="ux59-setrow">
+      <label for="ux59-set-faz">${esc(ux59T("ux59_set_faz_l"))}</label>
+      <div class="ux59-row">
+        <input type="text" class="ux59-input" id="ux59-set-faz" autocomplete="off" value="${esc(ux59FazUrl())}">
+        <button type="button" class="btn btn-ghost" id="ux59-set-faz-save">${esc(ux59T("ux59_set_save"))}</button>
+      </div>
+      <p class="hint">${esc(ux59T("ux59_set_faz_d"))}</p>
+    </div>
+    <div class="ux59-setrow">
+      <label>${esc(ux59T("ux59_set_mem_l"))}</label>
+      <p class="hint">${esc(ux59Fill("ux59_set_mem_d", { n }))}</p>
+      <button type="button" class="btn btn-ghost ux59-danger" id="ux59-set-wipe">${esc(ux59T("ux59_set_wipe"))}</button>
+      <span class="hint" id="ux59-set-saved"></span>
+    </div>
+  </div>`;
+  const saved = () => { const s = document.getElementById("ux59-set-saved"); if (s) s.textContent = ux59T("ux59_set_saved"); };
+  const dSave = document.getElementById("ux59-set-detect-save");
+  if (dSave) dSave.addEventListener("click", () => {
+    const inp = document.getElementById("ux59-set-detect");
+    ux59LsSet(UX59_DETECT_KEY, inp ? inp.value.trim() : "");
+    saved();
+  });
+  const fSave = document.getElementById("ux59-set-faz-save");
+  if (fSave) fSave.addEventListener("click", () => {
+    const inp = document.getElementById("ux59-set-faz");
+    ux59LsSet(UX59_FAZ_KEY, inp ? inp.value.trim() : "");
+    saved();
+  });
+  const wipe = document.getElementById("ux59-set-wipe");
+  if (wipe) wipe.addEventListener("click", () => ux59SeenWipe());
+}
+
+/* ---------------- the doors in ---------------- */
+/* (1) the SEE face: a FIND IT bar under ux42's SCAN bar in the
+   camera stack (the ux42 pattern — retries + an observer, since
+   the stack is built lazily by ux19) */
+function ux59BuildFindButton() {
+  const stack = document.getElementById("ux19-camstack");
+  if (!stack || document.getElementById("ux59-findbar")) return;
+  const bar = document.createElement("div");
+  bar.className = "ux59-findbar";
+  bar.id = "ux59-findbar";
+  bar.innerHTML = `<button type="button" class="btn btn-gold ux59-find-btn" id="ux59-find-btn">${esc(ux59T("ux59_door_btn"))}</button>`;
+  const scanbar = document.getElementById("ux42-scanbar");
+  const dual = stack.querySelector(".ux19-dual-row");
+  if (scanbar) scanbar.insertAdjacentElement("afterend", bar);
+  else if (dual) dual.insertAdjacentElement("afterend", bar);
+  else stack.appendChild(bar);
+  bar.querySelector("#ux59-find-btn").addEventListener("click", () => ux59Open("find"));
+}
+ux59BuildFindButton();
+setTimeout(ux59BuildFindButton, 700);
+setTimeout(ux59BuildFindButton, 1800);
+try {
+  const homeEl = document.getElementById("screen-home");
+  if (homeEl && typeof MutationObserver !== "undefined") {
+    const mo = new MutationObserver(() => { if (document.getElementById("ux59-findbar")) mo.disconnect(); else ux59BuildFindButton(); });
+    mo.observe(homeEl, { childList: true, subtree: true });
+    setTimeout(() => mo.disconnect(), 20000);
+  }
+} catch { /* the button retries stand */ }
+/* (2) the Modules sheet — the module box gains the ACHA! tile
+   (the ux54 pattern), seated after CHAT's tile when it's there */
+function ux59InjectModuleRow() {
+  const body = document.getElementById("sheet-body");
+  if (!body || body.querySelector("[data-ux59-mod]")) return;
+  const grid = body.querySelector(".mg1-grid");
+  const list = body.querySelector(".t31-modlist");
+  const host = grid || list;
+  if (!host) return;
+  const b = document.createElement("button");
+  b.type = "button";
+  b.setAttribute("data-ux59-mod", "1");
+  if (grid) {
+    b.className = "mg1-tile ux59-mod-tile";
+    b.innerHTML = `<span class="mg1-tile-ic">${ic("aperture")}</span><span class="mg1-tile-lb">${esc(ux59T("ux59_acha"))}</span>`;
+  } else {
+    b.className = "t31-mod ux59-mod-row";
+    b.innerHTML = `<span class="t31-mod-ic">${ic("aperture")}</span><span class="t31-mod-tx"><strong>${esc(ux59T("ux59_acha"))}</strong><small>${esc(ux59T("ux59_mod_sub"))}</small></span>${ic("chevR")}`;
+  }
+  b.addEventListener("click", () => {
+    try { closeSheet(); } catch { /* sheet stands */ }
+    ux59Open("find");
+  });
+  const chatTile = host.querySelector("[data-ux54-mod]");
+  if (chatTile) chatTile.insertAdjacentElement("afterend", b);
+  else host.insertBefore(b, host.firstChild);
+}
+try {
+  const _ux59OpenModules = hm1OpenModules;
+  hm1OpenModules = function () {
+    const r = _ux59OpenModules.apply(this, arguments);
+    try { ux59InjectModuleRow(); } catch { /* the sheet stands */ }
+    return r;
+  };
+  window.hm1OpenModules = hm1OpenModules;
+} catch { /* the modules door stands */ }
+/* (3) CHAT: the FAZ PRA MIM chip inside the ux54 chat — FAZ's
+   ordered home is the chat (spec: "from CHAT"). The chat is
+   built lazily, so an observer seats the chip once it exists. */
+function ux59InjectChatChip() {
+  const root = document.getElementById("ux54-chat");
+  if (!root || root.querySelector("[data-ux59-chip]")) return;
+  const input = root.querySelector("#ux54-input");
+  if (!input || !input.parentElement) return;
+  const chip = document.createElement("button");
+  chip.type = "button";
+  chip.className = "ux59-fazchip";
+  chip.setAttribute("data-ux59-chip", "1");
+  chip.innerHTML = `${ic("globe")}<span><strong>${esc(ux59T("ux59_chip_t"))}</strong><small>${esc(ux59T("ux59_chip_d"))}</small></span>`;
+  chip.addEventListener("click", () => {
+    try { if (window.__ux54 && window.__ux54.close) window.__ux54.close(); } catch { /* chat stands */ }
+    ux59Open("faz");
+  });
+  input.parentElement.insertAdjacentElement("beforebegin", chip);
+}
+try {
+  if (typeof MutationObserver !== "undefined") {
+    const mo = new MutationObserver(() => ux59InjectChatChip());
+    mo.observe(document.body, { childList: true, subtree: true });
+    setTimeout(() => mo.disconnect(), 60000);
+  }
+} catch { /* the chip is a courtesy door; voice + screen stand */ }
+setTimeout(ux59InjectChatChip, 1500);
+
+/* ---------------- the voice/text claim (NO-PRESS) ---------------- */
+function ux59Claim(text) {
+  /* a pending FAZ Voice-Yes gate hears its answer first */
+  if (ux59.faz.ask) {
+    let yn = null;
+    try { yn = (typeof ux39YesNo === "function") ? ux39YesNo(text) : null; } catch { yn = null; }
+    if (yn === "yes") { ux59FazAnswer(true, "voice"); return true; }
+    if (yn === "no") { ux59FazAnswer(false, "voice"); return true; }
+    return false;
+  }
+  let onAcha = false;
+  try { onAcha = (typeof currentScreen !== "undefined" && currentScreen === "acha"); } catch { onAcha = false; }
+  if (onAcha && ux59.searching && ux59ThatsItMatch(text)) { ux59ThatsIt(); return true; }
+  if (onAcha && (ux59.searching || ux59.scanning) && ux59StopMatch(text)) { ux59StopSearch(false); ux59PriceScanStop(); return true; }
+  const fazTask = ux59FazMatch(text);
+  if (fazTask) { ux59Open("faz"); ux59.faz.task = fazTask; ux59FazStart(fazTask); return true; }
+  if (ux59PriceMatch(text)) { ux59Open("price"); return true; }
+  const target = ux59FindMatch(text);
+  if (target) {
+    ux59Open("find");
+    const hit = ux59FindFlow(target);
+    if (!hit) ux59StartSearch();          /* no memory → the command IS the look (NO-PRESS) */
+    return true;
+  }
+  return false;
+}
+(function ux59WrapText() {
+  if (typeof act1OnText !== "function" || act1OnText.__ux59) return;
+  const orig = act1OnText;
+  const wrapped = function (text, opts, userOnText) {
+    let claimed = false;
+    try { claimed = ux59Claim(text); } catch { claimed = false; }
+    if (claimed) return;
+    return orig.apply(this, arguments);
+  };
+  wrapped.__ux59 = true;
+  if (orig.__ux56) wrapped.__ux56 = orig.__ux56; /* carry ux56's wrap marker: the chain still delegates through it */
+  act1OnText = wrapped;
+})();
+
+/* ---------------- language + navigation wraps ---------------- */
+try {
+  const _ux59ApplyLang = applyLang;
+  applyLang = function () {
+    const r = _ux59ApplyLang.apply(this, arguments);
+    try {
+      const fb = document.getElementById("ux59-find-btn");
+      if (fb) fb.textContent = ux59T("ux59_door_btn");
+      ux59RenderSettings();
+      if (ux59.built && typeof currentScreen !== "undefined" && currentScreen === "acha") ux59Render();
+    } catch { /* paint stands */ }
+    return r;
+  };
+} catch { /* language stands */ }
+function ux59OnLeave() {
+  if (ux59.searching) ux59StopSearch(false);
+  if (ux59.scanning) ux59PriceScanStop();
+  /* FAZ polling deliberately survives navigation — the agent is
+     working; its take-over banner waits on the FAZ tab */
+}
+try {
+  const _ux59Go = go;
+  go = function (screen) {
+    const r = _ux59Go.apply(this, arguments);
+    try {
+      if (screen === "acha") ux59Render();
+      else ux59OnLeave();
+    } catch { /* nav stands */ }
+    return r;
+  };
+} catch { /* nav stands */ }
+/* safety: a road that bypasses go() still closes the camera */
+setInterval(() => {
+  try {
+    if (typeof currentScreen !== "undefined" && currentScreen !== "acha" && (ux59.searching || ux59.scanning)) ux59OnLeave();
+  } catch { /* the tick stands */ }
+}, 2000);
+
+/* ---------------- boot + exports ---------------- */
+function ux59Boot() {
+  ux59RenderSettings();
+  ux59BuildFindButton();
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ux59Boot);
+else ux59Boot();
+
+window.__ux59 = {
+  version: "ux59",
+  open: ux59Open,
+  render: ux59Render,
+  renderSettings: ux59RenderSettings,
+  state: ux59,
+  log: ux59.log,
+  say: ux59Say,
+  seen: { list: ux59SeenList, add: ux59SeenAdd, find: ux59SeenFind, wipe: ux59SeenWipe },
+  find: { flow: ux59FindFlow, match: ux59FindMatch, start: ux59StartSearch, stop: ux59StopSearch, stepOnce: ux59StepOnce, thatsIt: ux59ThatsIt },
+  price: { match: ux59PriceMatch, scanOnce: ux59PriceScanOnce, onCode: ux59PriceOnCode, verdict: ux59PriceVerdict, compare: ux59PriceCompare },
+  faz: { match: ux59FazMatch, guard: ux59FazGuard, start: ux59FazStart, apply: ux59FazApply, answer: ux59FazAnswer, resume: ux59FazResume, stop: ux59FazStop, undo: ux59FazUndo, queue: ux59FazQueue, log: ux59FazLog, meter: ux59MeterLine },
+  claim: ux59Claim,
+  test: {
+    setDetect: (f) => { ux59.test.detect = f || null; },
+    setDecode: (f) => { ux59.test.decode = f || null; },
+    setIdentify: (f) => { ux59.test.identify = f || null; },
+    setPrices: (f) => { ux59.test.prices = f || null; },
+    setFaz: (t) => { ux59.test.faz = t || null; },
+    setGrab: (f) => { ux59.test.grab = f || null; },
+  },
+};

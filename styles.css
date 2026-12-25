@@ -4521,3 +4521,183 @@ body{padding-bottom:196px} /* room for the standing dock + the ux56 six-door bar
    COACH·KEEP·CHAT all live there) — the fixed C bar stands down
    so it never covers the row; everywhere else it rides. */
 body.ux29-on-home.ux29-m-home #ux56-doors{display:none}
+
+/* ux57_ — TOUCH + MAC VOICE. Duo Fit Standard (2026-12-24):
+   the touch bar's content keeps max(design, safe-area) padding,
+   the trailing side keeps the right-rail clearance, the pill is
+   a 48px primary target, and the stage never scrolls a drag. */
+.ux57-touchbar{display:flex;align-items:center;gap:10px;margin-top:10px;padding:8px max(20px, env(safe-area-inset-right)) 8px max(10px, env(safe-area-inset-left))}
+.ux57-pill{min-height:48px;min-width:104px;padding:10px 20px;border-radius:999px;border:1px solid var(--border);background:var(--surface2, var(--surface));color:var(--text);font-size:16px;font-weight:700;letter-spacing:.06em;cursor:pointer;flex:none}
+.ux57-pill.on{background:var(--acc);color:var(--on-acc, #fff);border-color:transparent}
+.ux57-line{flex:1 1 auto;min-width:0;font-size:14px;line-height:1.35;color:var(--muted);margin:0}
+.wt1-framewrap.ux57-armed, .wt1-framewrap.ux57-armed canvas, .wt1-framewrap.ux57-armed video{touch-action:none}
+.ux57-ripple{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border:2px solid var(--acc);border-radius:50%;pointer-events:none;z-index:5;animation:ux57rip .6s ease-out forwards}
+@keyframes ux57rip{from{transform:scale(.35);opacity:.95}to{transform:scale(1.5);opacity:0}}
+.ux57-ansrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.ux57-ansrow .btn{min-height:44px;padding:8px 16px}
+.ux57-ansrow .btn.is-active{background:var(--acc);color:var(--on-acc, #fff);border-color:transparent}
+.ux57-pill-min{min-width:0;min-height:44px;padding:8px 14px;font-size:14px}
+.ux57-pill.ux57-err{border-color:#e5484d;color:#e5484d}
+
+/* ===== ux58_ THE MIC LAW — witness strips + the truth gate =====
+   THE GATE (the law, enforced at the paint layer): ux56's rings
+   may pulse ONLY while mic1 holds fresh-sample truth (.mic1-
+   hearing, toggled from the real track every 250 ms). A legacy
+   flag claiming "listening" over a dead track paints NO rings. */
+.ux56-face.ux56-fs-listening:not(.mic1-hearing)::before,
+.ux56-face.ux56-fs-listening:not(.mic1-hearing)::after{animation:none!important;opacity:0!important}
+.ux56-face.ux56-fs-listening:not(.mic1-hearing) .ux56-eye{opacity:.22}
+#rod1-big.mic1-waking{filter:brightness(.72) saturate(.8)}
+#rod1-big.mic1-interrupted{filter:drop-shadow(0 0 16px rgba(220,60,60,.55))}
+#ux48-bigmic.mic1-waking{opacity:.72}
+#ux48-bigmic.mic1-interrupted{box-shadow:0 0 0 2px #dc3c3c,0 0 18px rgba(220,60,60,.5)}
+.mic1-strip{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  margin:8px 0 2px;padding:7px 10px;border-radius:12px;
+  background:var(--surface2);border:1px solid var(--border);
+  color:var(--ink);font-size:12.5px;font-weight:600;line-height:1.3;
+  max-width:100%;box-sizing:border-box;
+}
+.mic1-strip .mic1-dot{width:10px;height:10px;border-radius:50%;background:var(--ink3);flex:none}
+.mic1-strip[data-state="quick"] .mic1-dot,.mic1-strip[data-state="hold"] .mic1-dot{background:#3ecf6f;box-shadow:0 0 8px rgba(62,207,111,.8)}
+.mic1-strip[data-state="locked"] .mic1-dot{background:#3ecf6f;box-shadow:0 0 10px rgba(62,207,111,.95)}
+.mic1-strip[data-state="waking"] .mic1-dot{background:#e8b93e;animation:mic1half 1.1s ease-in-out infinite}
+.mic1-strip[data-state="working"] .mic1-dot{background:#8f7ff5}
+.mic1-strip[data-state="interrupted"] .mic1-dot{background:#dc3c3c;box-shadow:0 0 8px rgba(220,60,60,.8)}
+@keyframes mic1half{0%,100%{opacity:.35}50%{opacity:1}}
+.mic1-strip .mic1-word{flex:1 1 auto;min-width:0}
+.mic1-strip .mic1-meter{flex:none;width:64px;height:6px;border-radius:3px;background:var(--border);overflow:hidden}
+.mic1-strip .mic1-meter i{display:block;height:100%;width:0;background:var(--accent);border-radius:3px;transition:width .18s ease}
+.mic1-strip .mic1-lockic{flex:none;display:inline-flex;color:var(--accent)}
+.mic1-strip .mic1-lockic svg{width:15px;height:15px}
+.mic1-strip .mic1-takeback{
+  flex:none;min-height:44px;padding:8px 14px;border-radius:10px;cursor:pointer;
+  border:1px solid #dc3c3c;background:transparent;color:#dc3c3c;font-weight:700;font-size:13px;
+}
+#mic1-strip-face{
+  position:absolute;left:50%;transform:translateX(-50%);bottom:6px;z-index:6;
+  width:max-content;max-width:calc(100% - 16px);margin:0;
+  padding-right:max(10px,env(safe-area-inset-right));
+}
+.mic1-dotline{font-size:11.5px;color:var(--ink3);line-height:1.45;margin:6px 2px 0}
+
+/* ==== ux58 AMENDMENT — THE ROD TOGGLE LAW (2026-12-24 15:41 EST) ====
+   The separate mic buttons are RETIRED as controls: Rod's floating
+   face is the one toggle on every surface. The buttons stay in the
+   DOM (their doors are the harness's and the legacy flows'), but
+   no finger ever needs them again. */
+#ux48-bigmic{display:none!important}
+#ux54-mic{display:none!important}
+/* the face WEARS its state: dim + quiet asleep, ringed LIVE */
+#rod1-big.mic1-asleep img{filter:brightness(.55) saturate(.6);opacity:.85}
+#rod1-big.mic1-live{box-shadow:0 0 0 3px rgba(229,72,77,.5),0 0 24px rgba(229,72,77,.35)}
+.mic1-strip[data-state="live"] .mic1-dot{background:#e5484d;box-shadow:0 0 10px #e5484d;animation:ezPulse .9s ease-in-out infinite}
+
+/* ==== ux60 ONE STREAM — Settings shelf card ==== */
+.ux60-keys{margin:14px 0;padding:14px;border:1px solid var(--line,rgba(167,139,250,.35));border-radius:14px;background:var(--surface2,rgba(255,255,255,.04))}
+.ux60-keys h3{margin:0 0 6px;font-size:15px}
+.ux60-keys p{margin:0 0 10px;font-size:12.5px;opacity:.85}
+.ux60-keys label{display:block;font-size:12.5px;margin:10px 0 4px}
+.ux60-keys input{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line,rgba(167,139,250,.35));background:transparent;color:inherit;padding:8px 10px;box-sizing:border-box}
+.ux60-keys button{min-height:44px;min-width:88px;border-radius:10px;border:1px solid var(--line,rgba(167,139,250,.5));background:transparent;color:inherit;font-weight:700;cursor:pointer;margin-top:6px}
+
+/* ux61_ — KEY MOVER */
+.ux61-panel{position:fixed;inset:0;z-index:1200;background:var(--bg,#0a0114);overflow:auto;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.ux61-panel[hidden]{display:none!important}
+.ux61-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+.ux61-x{min-width:44px;min-height:44px;border-radius:12px;font-size:18px}
+.ux61-body{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.ux61-body canvas{background:#fff;border-radius:8px;max-width:86vw;height:auto}
+.ux61-body video{width:min(86vw,420px);aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:#000}
+.ux61-code{font-size:44px;font-weight:700;letter-spacing:8px;margin:0}
+.ux61-codelab{font-size:13px;opacity:.75;margin:0}
+.ux61-state{font-size:16px;min-height:22px;margin:4px 0}
+.ux61-note{font-size:13px;opacity:.75;max-width:46ch}
+.ux61-frame{font-size:13px;opacity:.75;margin:0}
+.ux61-count{font-size:13px;opacity:.75;margin:0}
+.ux61-btn{min-height:48px;padding:10px 18px;border-radius:12px}
+#ux61-codein{font-size:28px;letter-spacing:6px;text-align:center;width:220px;min-height:52px;border-radius:12px}
+.ux61-doors .ux61-btn{width:100%;margin-top:8px}
+
+/* ================= ux59_ — ACHA! (FIND IT) + FAZ PRA MIM =================
+   The module's whole skin. Self-contained on purpose (detachable):
+   every rule is .ux59-scoped, nothing renames or restyles an
+   earlier ux's element. Fit law (Universal Fit + Duo standard):
+   in-flow layout only (no fixed bars of its own), the tab row
+   scrolls instead of shrinking, every tap target ≥44px (48px
+   primary), the camera stage is width:100% with a capped height,
+   and nothing in this section can push past the viewport edge. */
+.ux59-wrap{width:100%;max-width:680px;margin:0 auto}
+.ux59-tabs{display:flex;gap:8px;overflow-x:auto;flex:none;padding:4px 2px 10px;scrollbar-width:none}
+.ux59-tabs::-webkit-scrollbar{display:none}
+.ux59-tab{flex:none;min-height:48px;padding:10px 18px;border-radius:999px;border:1px solid var(--line,#3a2d5e);
+  background:var(--card,#17112b);color:var(--ink,#f2eefc);font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap}
+.ux59-tab.active{background:var(--brand,#7b3ff2);border-color:var(--brand,#7b3ff2);color:#fff}
+.ux59-card{border:1px solid var(--line,#3a2d5e);border-radius:22px;padding:14px;margin:0 0 14px;background:var(--card,#17112b)}
+.ux59-card h2{margin:0 0 6px;font-size:19px}
+.ux59-sub{opacity:.78;font-size:14px;margin:0 0 10px;line-height:1.45}
+.ux59-statepill{display:inline-block;padding:4px 12px;border-radius:999px;font-size:12.5px;font-weight:800;letter-spacing:.06em;
+  border:1px solid var(--line,#3a2d5e);text-transform:uppercase}
+.ux59-statepill.live{background:#1d5c38;color:#d8ffe9;border-color:#2e8b57}
+.ux59-statepill.needslane{background:#5c4a1d;color:#ffedbe;border-color:#8b722e}
+.ux59-statepill.think{background:#5c4a1d;color:#ffedbe;border-color:#8b722e}
+.ux59-statepill.found{background:#1d5c38;color:#d8ffe9;border-color:#2e8b57}
+.ux59-statepill.idle{opacity:.75}
+.ux59-zones{display:flex;gap:8px;overflow-x:auto;flex:none;padding:2px 2px 10px;scrollbar-width:none}
+.ux59-zones::-webkit-scrollbar{display:none}
+.ux59-zone{flex:none;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line,#3a2d5e);
+  background:transparent;color:var(--ink,#f2eefc);font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.ux59-zone.active{background:var(--brand,#7b3ff2);border-color:var(--brand,#7b3ff2);color:#fff}
+.ux59-row{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
+.ux59-row .btn{min-height:48px}
+.ux59-input{flex:1 1 180px;min-height:48px;font-size:16px;padding:10px 14px;border-radius:14px;
+  border:1px solid var(--line,#3a2d5e);background:var(--bg,#0d0a18);color:var(--ink,#f2eefc);max-width:100%}
+.ux59-textarea{width:100%;min-height:96px;font-size:16px;padding:12px 14px;border-radius:14px;resize:vertical;
+  border:1px solid var(--line,#3a2d5e);background:var(--bg,#0d0a18);color:var(--ink,#f2eefc);max-width:100%}
+.ux59-stage{position:relative;width:100%;aspect-ratio:4/3;max-height:54dvh;border-radius:18px;overflow:hidden;
+  background:#000;margin:0 0 10px}
+.ux59-stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ux59-stage-off{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;
+  color:#cfc6ee;padding:20px;font-size:15px;line-height:1.5}
+.ux59-box{position:absolute;border:3px solid #ffb02e;border-radius:10px;pointer-events:none;transition:left .25s,top .25s,width .25s,height .25s}
+.ux59-box.found{border-color:#37d67a}
+.ux59-boxlab{position:absolute;left:0;top:-30px;background:#ffb02e;color:#191104;font-size:12.5px;font-weight:800;
+  padding:3px 9px;border-radius:8px;white-space:nowrap;max-width:100%}
+.ux59-box.found .ux59-boxlab{background:#37d67a;color:#06130b}
+.ux59-guide{font-size:21px;font-weight:700;line-height:1.35;margin:6px 0 12px;min-height:28px}
+.ux59-memline{font-size:16.5px;line-height:1.5;margin:0 0 10px}
+.ux59-seenrow{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line,#3a2d5e)}
+.ux59-seenrow img{width:52px;height:52px;object-fit:cover;border-radius:10px;flex:none}
+.ux59-seenrow .ux59-seen-tx{flex:1;min-width:0}
+.ux59-seenrow strong{display:block;font-size:15.5px;overflow-wrap:anywhere}
+.ux59-seenrow small{opacity:.72;font-size:13px}
+.ux59-offer{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line,#3a2d5e);font-size:15.5px}
+.ux59-offer b{white-space:nowrap}
+.ux59-offer small{display:block;opacity:.7;font-size:12.5px}
+.ux59-verdict{font-size:17px;font-weight:700;line-height:1.45;margin:10px 0 4px}
+.ux59-locked{border:1px dashed var(--line,#3a2d5e);border-radius:16px;padding:12px;margin-top:12px}
+.ux59-locked .btn{width:100%;margin-top:8px;min-height:48px}
+.ux59-meter{font-size:14px;opacity:.85;margin:8px 0 0;line-height:1.5}
+.ux59-banner{border-radius:18px;padding:18px 16px;margin:0 0 14px;background:#8c1d18;color:#fff;
+  border:2px solid #ff7a6e;text-align:center}
+.ux59-banner h2{margin:0 0 6px;font-size:23px;letter-spacing:.02em}
+.ux59-banner p{margin:0 0 12px;font-size:15.5px;line-height:1.45}
+.ux59-banner .btn{min-height:52px;width:100%;margin-top:8px;font-size:16.5px}
+.ux59-ask{border-radius:18px;padding:16px;margin:0 0 14px;background:#5c4a1d;color:#fff7e0;border:2px solid #ffb02e}
+.ux59-ask p{font-size:16.5px;line-height:1.5;margin:0 0 12px}
+.ux59-logrow{padding:9px 0;border-top:1px solid var(--line,#3a2d5e);font-size:14.5px;line-height:1.5}
+.ux59-logrow small{display:block;opacity:.7;font-size:12.5px}
+.ux59-shot{width:100%;border-radius:14px;display:block;margin-top:10px}
+.ux59-empty{opacity:.75;font-size:14.5px;line-height:1.5}
+.ux59-setrow{margin:0 0 12px}
+.ux59-setrow label{display:block;font-weight:700;font-size:15px;margin:0 0 6px}
+.ux59-danger{border-color:#8c1d18!important;color:#ff9d94!important}
+/* the SEE-face door (rides under ux42's SCAN bar in the camstack) */
+.ux59-findbar{padding:8px 10px 2px}
+.ux59-find-btn{width:100%;min-height:52px;font-size:16.5px}
+/* the CHAT door chip for FAZ PRA MIM (injected into the ux54 chat) */
+.ux59-fazchip{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;text-align:left;
+  padding:10px 14px;border-radius:14px;border:1px solid var(--line,#3a2d5e);background:var(--card,#17112b);
+  color:var(--ink,#f2eefc);font-size:14.5px;cursor:pointer;margin:0 0 8px}
+.ux59-fazchip strong{font-size:15px}
+.ux59-fazchip small{display:block;opacity:.75}
