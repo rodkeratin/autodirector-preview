@@ -82738,3 +82738,407 @@ window.__ux62 = {
     setCu: (t) => { ux62Test.cu = t || null; },
   },
 };
+
+/* =====================================================================
+   ux63_ — THE PICTURE WEARS ITS HANDS (the Watch picture can never
+   be watched without its hands). TEST COPY only.
+
+   THE BUG (2026-12-25, the sitting): Rodrigo watched the agent's
+   BARE stream view — the picture outside this app's shell, where no
+   touch layer exists — and tapped a dead picture for minutes while
+   every counter on the Mac said the session was fine. The stream
+   was alive; the hands simply were not in that room. And inside the
+   app, the ONLY sign of the armed hand was the pill in the bar —
+   the picture itself said nothing.
+
+   THE FIX, six parts, all riding the standing ux57 wires:
+
+   1) THE STATE LIVES ON THE PICTURE. While the Watch overlay is
+      up, the framewrap itself carries the truth: armed = a purple
+      armed border + a "TOUCH ON" badge pinned inside the frame's
+      top corner; live-but-unarmed = a "TOUCH OFF — tap to arm"
+      chip pinned on the picture that arms on tap (ux57Arm(true)).
+      The badge never eats a tap (pointer-events: none); the chip
+      is a <button>, which the gesture layer already steps around —
+      its tap is its own, and it arms. Neither sits in the 20 px
+      edge strips (Duo Fit): the badge keeps max(24px, safe-area)
+      from the left edge, the chip keeps 24 px on both sides.
+
+   2) RETURN RE-CHECKS. Coming back — the tab visible again
+      (visibilitychange) or the Watch overlay re-opened — re-runs
+      ux57PollCursor() AT ONCE: the agent's touch truth is adopted
+      into ux57S.armed and the picture repaints from it. A live
+      session with the hand off re-offers the chip on the picture
+      itself. No modal, no sound, no dead picture shown in silence.
+
+   3) NO SILENT GATE. ux57OnDown returns in silence when the eye
+      is on the room camera (ux57ScreenOwnsSurface() false) — the
+      tap dies and nothing anywhere says why. This block listens
+      on the capture phase for exactly that case (session live,
+      hand armed, tap on the picture, surface NOT the Mac screen)
+      and paints the reason on the touch line — at most once per
+      10 s, and it NEVER sends anything itself: the gesture layer
+      keeps sole ownership of the wire.
+
+   4) THE SEND PATH HEALS ITSELF (Suspect A, confirmed the same
+      sitting: the old session's sends died silently under an
+      armed-painting pill; a fresh session sent fine). Two
+      consecutive failed sends — gated or refused — re-ask the
+      agent, repaint the truth, and a dead session says so on the
+      line instead of wearing an armed picture. At most one heal
+      per 10 s; a good send resets the count.
+
+   5) PIN THE PICTURE (Addition 2, Rodrigo live from his phone:
+      "when I click on the screen it pops up and down... every
+      time I double click the screen zooms and when I touch it
+      I cannot touch it anymore"). While the overlay is up: the
+      wrap + picture compute touch-action:none (no double-tap
+      zoom, no drag turned into a scroll), the overlay refuses
+      overscroll bounce and the slim face never scrolls, the
+      wrap swallows gesturestart/dblclick, and the canvas sits
+      in the locked absolute box the video already had — frame
+      changes never re-layout the surface. Still, fixed, no
+      bounce, no flicker.
+
+   6) ONE-BUTTON FULL-SCREEN PIN (Addition 3): a FULL SCREEN
+      button (touch bar + slim-bar seat, EN/ES/PT) pins the
+      picture to the whole viewport — one class (ux63-fs), the
+      bars collapse to chip rows over the bottom corners, the
+      Item-5 pin rules hold in that state, the arm state is
+      never touched, and the same button (EXIT FULL SCREEN)
+      restores the prior layout exactly.
+
+   SPLIT VIEW: the slim bar and the touch bar WRAP instead of
+   clipping — at 344 px and below, TOUCH and STOP stay reachable
+   on their own row rather than sliding off the right edge
+   (Universal Fit; the frame gives up height before a control
+   gives up reachability).
+   ===================================================================== */
+const ux63S = {
+  lastGateAt: 0, gateCount: 0, wasHidden: true,
+  sendFails: 0, healCount: 0, lastHealAt: 0, fs: false,
+};
+const ux63STR = {
+  en: {
+    on: "TOUCH ON",
+    off: "TOUCH OFF — tap to arm",
+    gate: "Showing the room camera — touch works on the Mac screen view.",
+    dead: "Session ended — start Watch again.",
+    fs_enter: "FULL SCREEN",
+    fs_exit: "EXIT FULL SCREEN",
+  },
+  es: {
+    on: "TOQUE ACTIVO",
+    off: "TOQUE APAGADO — toca para activar",
+    gate: "Mostrando la cámara de la sala — el tacto funciona en la vista de la pantalla del Mac.",
+    dead: "La sesión terminó — inicia Watch de nuevo.",
+    fs_enter: "PANTALLA COMPLETA",
+    fs_exit: "SALIR DE PANTALLA COMPLETA",
+  },
+  pt: {
+    on: "TOQUE ATIVO",
+    off: "TOQUE DESLIGADO — toque para ativar",
+    gate: "Mostrando a câmera da sala — o toque funciona na vista da tela do Mac.",
+    dead: "A sessão terminou — inicie o Watch de novo.",
+    fs_enter: "TELA CHEIA",
+    fs_exit: "SAIR DA TELA CHEIA",
+  },
+};
+function ux63T(k) {
+  let lang = "en";
+  try { lang = (typeof vc3Lang === "function") ? vc3Lang() : "en"; } catch { /* en */ }
+  return (ux63STR[lang] || ux63STR.en)[k] || ux63STR.en[k] || k;
+}
+
+/* ---- the on-picture state (badge + chip) ---- */
+function ux63Wrap() {
+  const ov = document.getElementById("wt1-overlay");
+  if (!ov) return null;
+  return ov.querySelector(".wt1-framewrap");
+}
+/* wt1RenderWatch rebuilds the overlay's innerHTML on every state
+   change, so the badge/chip are ENSURED against the live wrap on
+   every paint — never cached, never assumed. */
+function ux63Ensure(wrap) {
+  /* PIN THE PICTURE (Addition 2): the residual zoom paths die
+     at the wrap — iOS's gesturestart (pinch) and the dblclick
+     are preventDefaulted HERE, scoped to this wrap only; the
+     CSS half (touch-action:none + the locked box) rides the
+     ux63 section of styles.css. Bound once per wrap node. */
+  if (!wrap.dataset.ux63Pin) {
+    wrap.dataset.ux63Pin = "1";
+    const stop = (e) => { e.preventDefault(); };
+    wrap.addEventListener("gesturestart", stop);
+    wrap.addEventListener("dblclick", stop);
+  }
+  let badge = wrap.querySelector("#ux63-badge");
+  if (!badge) {
+    badge = document.createElement("div");
+    badge.id = "ux63-badge";
+    badge.className = "ux63-badge";
+    badge.setAttribute("aria-hidden", "true");
+    badge.hidden = true;
+    wrap.appendChild(badge);
+  }
+  let chip = wrap.querySelector("#ux63-chip");
+  if (!chip) {
+    chip = document.createElement("button");
+    chip.type = "button";
+    chip.id = "ux63-chip";
+    chip.className = "ux63-chip";
+    chip.hidden = true;
+    chip.addEventListener("click", (e) => {
+      e.stopPropagation();
+      try { ux57Arm(true); } catch { /* the pill tells the story */ }
+    });
+    wrap.appendChild(chip);
+  }
+  return { badge, chip };
+}
+function ux63Live() {
+  return (typeof wt1S !== "undefined") && !!wt1S && !!wt1S.active;
+}
+function ux63PaintBadge() {
+  const wrap = ux63Wrap();
+  if (!wrap) return;
+  const live = ux63Live();
+  const armed = live && (typeof ux57S !== "undefined") && !!ux57S && !!ux57S.armed;
+  const els = ux63Ensure(wrap);
+  wrap.classList.toggle("ux63-armed", armed);
+  if (armed) {
+    els.badge.textContent = ux63T("on");
+    els.badge.hidden = false;
+    els.chip.hidden = true;
+  } else if (live) {
+    els.badge.hidden = true;
+    els.chip.textContent = ux63T("off");
+    els.chip.hidden = false;
+  } else {
+    els.badge.hidden = true;
+    els.chip.hidden = true;
+  }
+}
+
+/* ---- the return re-check: ask the agent, adopt its truth ---- */
+let ux63RecheckBusy = false;
+async function ux63Recheck() {
+  if (ux63RecheckBusy) return;
+  ux63RecheckBusy = true;
+  try {
+    if (typeof ux57PollCursor === "function") await ux57PollCursor();
+  } catch { /* a missed poll is a missed poll — the 2 s poll stands */ }
+  ux63RecheckBusy = false;
+  try { ux63PaintBadge(); } catch { /* paint stands */ }
+}
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) ux63Recheck();
+});
+
+/* ---- the gate that speaks: a swallowed tap says why ---- */
+function ux63GateNotice() {
+  const now = Date.now();
+  if (now - ux63S.lastGateAt < 10000) return;
+  ux63S.lastGateAt = now;
+  ux63S.gateCount++;
+  try { ux57SetLine(ux63T("gate")); } catch { /* the line stands */ }
+}
+document.addEventListener("pointerdown", (e) => {
+  try {
+    if (!ux63Live()) return;
+    if (!((typeof ux57S !== "undefined") && ux57S && ux57S.armed)) return;
+    const t = e.target;
+    if (!t || !t.closest) return;
+    if (!t.closest("#wt1-overlay .wt1-framewrap")) return;
+    if (t.closest("button")) return;   /* the chip + chrome keep their own taps */
+    if (typeof ux57ScreenOwnsSurface === "function" && ux57ScreenOwnsSurface()) return;
+    ux63GateNotice();
+  } catch { /* a notice must never break a tap */ }
+}, true);
+
+/* ---- the send-failure self-heal (Suspect A, CONFIRMED at the
+   2026-12-25 sitting by the agent's own counters: in the old
+   session the phone's send path died SILENTLY while the pill kept
+   painting armed — inputs froze, the picture lied). A send counts
+   as failed when it never leaves (gated: no agent address, or the
+   hand not armed — ux57SendInput resolves null without a POST)
+   or when the POST's answer is anything but {ok:true} (a refusal,
+   a touch_off, a network death swallowed to null). Two in a row
+   while the overlay is live = the heal: re-ask the agent
+   (ux57PollCursor adopts its truth), repaint the picture and the
+   line with the TRUE state, and when the session is dead on this
+   phone (no wire, or wt1S inactive) say so plainly and take the
+   armed paint OFF — never leave an armed-looking picture over a
+   dead wire. Any {ok:true} answer resets the count. The heal
+   fires at most once per 10 s — no loop, ever. Observed by
+   WRAPPING ux57SendInput (ux57SendAt rides it); the ux57 block
+   itself is untouched. ---- */
+function ux63NoteSendOk() { ux63S.sendFails = 0; }
+function ux63NoteSendFail() {
+  ux63S.sendFails++;
+  if (ux63S.sendFails >= 2) ux63Heal();
+}
+async function ux63Heal() {
+  const ov = document.getElementById("wt1-overlay");
+  if (!ov || ov.classList.contains("hidden")) return;
+  const now = Date.now();
+  if (now - ux63S.lastHealAt < 10000) return;   /* no loop */
+  ux63S.lastHealAt = now;
+  ux63S.sendFails = 0;
+  ux63S.healCount++;
+  let base = null;
+  try { base = (typeof ux57AgentBase === "function") ? ux57AgentBase() : null; } catch { /* no wire */ }
+  if (!base || !ux63Live()) {
+    /* the truth: this phone holds no live wire to the agent —
+       take the armed paint off and say it plainly */
+    try { if (typeof ux57S !== "undefined" && ux57S) ux57S.armed = false; } catch { /* state */ }
+    try { ux57SetLine(ux63T("dead")); } catch { /* the line stands */ }
+    try { ux63PaintBadge(); } catch { /* paint stands */ }
+    return;
+  }
+  try { if (typeof ux57PollCursor === "function") await ux57PollCursor(); } catch { /* the next poll stands */ }
+  try { ux57SetLine(ux57T((typeof ux57S !== "undefined" && ux57S && ux57S.armed) ? "ready" : "off")); } catch { /* the line stands */ }
+  try { ux63PaintBadge(); } catch { /* paint stands */ }
+}
+try {
+  const _ux63SendInput = ux57SendInput;
+  ux57SendInput = function (body) {
+    let gated = false;
+    try {
+      gated = !ux57AgentBase()
+        || !((typeof ux57S !== "undefined") && ux57S && ux57S.armed);
+    } catch { gated = false; }
+    const p = _ux63SendInput.apply(this, arguments);
+    if (gated) { ux63NoteSendFail(); return p; }
+    return Promise.resolve(p).then((j) => {
+      if (j && j.ok === true) ux63NoteSendOk();
+      else ux63NoteSendFail();
+      return j;
+    });
+  };
+  /* the __ux57 export captured the ORIGINAL sendInput reference
+     when the ux57 block ran — re-point it at the wrapped wire,
+     so the public seam is the healed seam too */
+  try { if (window.__ux57) window.__ux57.sendInput = ux57SendInput; } catch { /* the export stands */ }
+} catch { /* the wire stands */ }
+
+/* ---- ONE-BUTTON FULL-SCREEN PIN (Addition 3, Rodrigo: "one
+   button to zoom to the whole screen and pin on the whole
+   screen as well, so it can be unmovable"; EBai's enhancement,
+   included: the arm state is never touched — entering armed
+   stays armed, entering unarmed keeps the chip on the picture).
+   The button has TWO seats like the ux57 pill (the touch bar +
+   the slim bar), painted together. The pinned state is ONE
+   class on the overlay (ux63-fs) — the CSS does the rest, and
+   removing the class restores the prior layout exactly, since
+   nothing inline is ever written. Closing the overlay exits
+   the pin (the tick notices). ---- */
+function ux63PaintFs() {
+  const label = ux63T(ux63S.fs ? "fs_exit" : "fs_enter");
+  ["ux63-fs-btn", "ux63-fs-btn-min"].forEach((id) => {
+    const b = document.getElementById(id);
+    if (b) {
+      b.textContent = label;
+      b.setAttribute("aria-pressed", ux63S.fs ? "true" : "false");
+    }
+  });
+}
+function ux63EnsureFs(ov) {
+  if (!ov) return;
+  const bar = ov.querySelector(".ux57-touchbar");
+  if (bar && !bar.querySelector("#ux63-fs-btn")) {
+    const b = document.createElement("button");
+    b.type = "button"; b.id = "ux63-fs-btn"; b.className = "ux63-fs-btn";
+    b.addEventListener("click", () => { ux63ToggleFs(); });
+    bar.appendChild(b);
+  }
+  const wmin = ov.querySelector(".ux25-wmin");
+  if (wmin && !wmin.querySelector("#ux63-fs-btn-min")) {
+    const b = document.createElement("button");
+    b.type = "button"; b.id = "ux63-fs-btn-min";
+    b.className = "ux63-fs-btn ux63-fs-btn-min";
+    b.addEventListener("click", () => { ux63ToggleFs(); });
+    const more = wmin.querySelector(".ux25-wmore");
+    if (more) wmin.insertBefore(b, more); else wmin.appendChild(b);
+  }
+  ux63PaintFs();
+}
+function ux63ToggleFs(force) {
+  const ov = document.getElementById("wt1-overlay");
+  if (!ov) return;
+  const on = (typeof force === "boolean") ? force : !ux63S.fs;
+  ux63S.fs = on;
+  ov.classList.toggle("ux63-fs", on);
+  ux63PaintFs();
+  try { ux63PaintBadge(); } catch { /* paint stands */ }
+}
+
+/* ---- the tick: paint the picture, watch for the overlay's return ---- */
+function ux63Tick() {
+  try {
+    const ov = document.getElementById("wt1-overlay");
+    const vis = !!ov && !ov.classList.contains("hidden");
+    if (vis && ux63S.wasHidden) {
+      ux63S.wasHidden = false;
+      ux63Recheck();
+    } else if (!vis) {
+      ux63S.wasHidden = true;
+    }
+    if (vis) {
+      ux63EnsureFs(ov);
+      ux63PaintBadge();
+    } else if (ux63S.fs) {
+      /* the overlay closed under the pin — the pin leaves with it */
+      ux63S.fs = false;
+      if (ov) ov.classList.remove("ux63-fs");
+      ux63PaintFs();
+    }
+  } catch { /* a tick must never break the app */ }
+}
+setInterval(ux63Tick, 500);
+
+/* repaint the picture with every ux57 paint (arm/disarm/session),
+   and right after every Watch render (the wrap is rebuilt there) */
+try {
+  const _ux63Paint57 = ux57Paint;
+  ux57Paint = function () {
+    const r = _ux63Paint57.apply(this, arguments);
+    try { ux63PaintBadge(); } catch { /* paint stands */ }
+    return r;
+  };
+} catch { /* the ux57 paint stands */ }
+try {
+  const _ux63Render = wt1RenderWatch;
+  wt1RenderWatch = function () {
+    const r = _ux63Render.apply(this, arguments);
+    try { ux63PaintBadge(); } catch { /* paint stands */ }
+    try { ux63EnsureFs(document.getElementById("wt1-overlay")); } catch { /* the button stands */ }
+    return r;
+  };
+} catch { /* the render stands */ }
+try {
+  const _ux63Lang = applyLang;
+  applyLang = function () {
+    const r = _ux63Lang.apply(this, arguments);
+    try { ux63PaintBadge(); } catch { /* paint stands */ }
+    try { ux63PaintFs(); } catch { /* paint stands */ }
+    return r;
+  };
+} catch { /* language stands */ }
+
+/* ---------------- boot + exports ---------------- */
+function ux63Boot() { try { ux63PaintBadge(); } catch { /* boot stands */ } }
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ux63Boot);
+else ux63Boot();
+
+window.__ux63 = {
+  version: "ux63",
+  paint: ux63PaintBadge,
+  recheck: ux63Recheck,
+  gateNotice: ux63GateNotice,
+  heal: ux63Heal,
+  noteSendOk: ux63NoteSendOk,
+  noteSendFail: ux63NoteSendFail,
+  toggleFs: ux63ToggleFs,
+  paintFs: ux63PaintFs,
+  state: ux63S,
+};

@@ -4739,3 +4739,51 @@ body.ux29-on-home.ux29-m-home #ux56-doors{display:none}
 .ux62-duel-free{opacity:.8;font-size:13px}
 .ux62-duel.picked{border-color:#d8a94e;box-shadow:0 0 0 1px #d8a94e inset}
 .ux62-strip{margin-top:16px;border-top:1px solid var(--line,#3a2d5a);padding-top:12px}
+
+/* ===== ux63_ — THE PICTURE WEARS ITS HANDS =====
+   The armed state lives ON the frame: a purple border + the
+   TOUCH ON badge pinned inside the top corner (never in the
+   20 px edge strips — max(24px, safe-area) from the left, 10 px
+   from the top); the unarmed-live chip is centered with 24 px
+   kept on both sides and a 44 px target. Split view: the slim
+   bar and the touch bar wrap instead of clipping, so TOUCH and
+   STOP stay reachable at 344 px — the frame gives up height
+   before a control gives up reachability (Universal Fit). */
+.wt1-framewrap.ux63-armed{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc),0 0 22px rgba(124,58,237,.45)}
+.ux63-badge{position:absolute;top:10px;left:max(24px, env(safe-area-inset-left));z-index:6;pointer-events:none;background:var(--acc);color:var(--on-acc, #fff);font-size:12px;font-weight:800;letter-spacing:.09em;line-height:1.2;padding:7px 12px;border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.4);max-width:calc(100% - 48px);box-sizing:border-box}
+.ux63-chip{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:6;min-height:44px;max-width:calc(100% - 48px);box-sizing:border-box;padding:10px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(16,10,30,.92);color:#fff;font-size:14px;font-weight:700;line-height:1.25;cursor:pointer}
+.ux63-badge[hidden],.ux63-chip[hidden]{display:none!important}
+#wt1-overlay .ux25-wmin{flex-wrap:wrap}
+.ux57-touchbar{flex-wrap:wrap}
+/* PIN THE PICTURE (Addition 2, Rodrigo live from his phone:
+   "when I click on the screen it pops up and down... every
+   time I double click the screen zooms"): while the overlay
+   is up, the gesture surface refuses every browser gesture of
+   its own — touch-action:none on the wrap AND the picture
+   kills double-tap zoom and drag-to-scroll at the surface;
+   the overlay refuses overscroll bounce; the slim live face
+   never scrolls at all (its column fits by flex — the frame
+   gives up height, never a control); and the canvas joins the
+   video in the locked absolute box (inset:0 fill of the wrap)
+   so a frame-size change can never re-layout the surface. */
+#wt1-overlay{overscroll-behavior:none}
+#wt1-overlay .wt1-framewrap, #wt1-overlay .wt1-framewrap canvas, #wt1-overlay .wt1-framewrap video{touch-action:none}
+#wt1-overlay .wt1-framewrap canvas{position:absolute;inset:0;width:100%;height:100%}
+#wt1-overlay.ux25-min:not(.ux25-more){overflow:hidden}
+/* ONE-BUTTON FULL-SCREEN PIN (Addition 3): the button and its
+   slim-bar seat; in the pinned state (one class, ux63-fs) the
+   wrap takes the whole viewport (100dvh, the bars collapse
+   to chip rows over the picture's bottom corners — pinned
+   inside the safe area, never over the center — and the flow
+   STOP becomes a floating chip on the right. Removing the
+   class restores the prior layout exactly: nothing inline is
+   ever written by the pin. */
+.ux63-fs-btn{min-height:48px;padding:10px 18px;border-radius:999px;border:1px solid var(--border);background:var(--surface2, var(--surface));color:var(--text);font-size:14px;font-weight:800;letter-spacing:.05em;cursor:pointer;flex:none}
+.ux63-fs-btn-min{min-height:44px;padding:8px 14px;font-size:13px}
+#wt1-overlay.ux63-fs{overflow:hidden!important}
+#wt1-overlay.ux63-fs>*:not(.wt1-framewrap):not(.ux57-touchbar):not(.ux25-wmin):not(.wt1-stop){display:none!important}
+#wt1-overlay.ux63-fs .wt1-framewrap{position:fixed;inset:0;width:100%;height:100dvh;max-height:100dvh;aspect-ratio:auto!important;border:none;border-radius:0;z-index:95}
+#wt1-overlay.ux25-min:not(.ux25-more).ux63-fs .ux25-wmin{position:fixed;left:0;right:0;bottom:0;z-index:96;margin:0;padding:8px max(20px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));background:linear-gradient(transparent, rgba(10,6,20,.55))}
+#wt1-overlay.ux25-more.ux63-fs .ux57-touchbar, #wt1-overlay:not(.ux25-min).ux63-fs .ux57-touchbar{position:fixed;left:0;right:0;bottom:0;z-index:96;margin:0;padding:8px max(20px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));background:linear-gradient(transparent, rgba(10,6,20,.55))}
+#wt1-overlay.ux63-fs .wt1-stop{position:fixed;right:max(20px, env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom));z-index:97;width:auto;margin:0;padding:12px 20px;border-radius:999px}
+#wt1-overlay.ux63-fs #eye1-panel{display:none!important}
