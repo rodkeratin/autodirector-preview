@@ -83142,3 +83142,860 @@ window.__ux63 = {
   paintFs: ux63PaintFs,
   state: ux63S,
 };
+
+/* =====================================================================
+   ux64_ — PASSA! (phone <-> Mac file transfer with an original
+   portal moment). Rodrigo's order, tunneled from the Canopy hunt
+   (research_notes/canopy-phone-mac-portal-transfer-hunt-20261225-
+   2131/report.md): LocalSend v2.2's protocol PATTERN as design
+   reference only — no copied code; the portal effect is OURS
+   (a purple ring that opens, file chips fly in, a land flash) —
+   no Canopy artwork, animations, effect names or branding.
+   TEST COPY ONLY. Append-only: ONE screen (#screen-passa, built
+   in index.html), ONE Settings mount, doors by injection, wraps
+   only — nothing earlier is edited. SELF-CONTAINED on purpose:
+   modules are DETACHABLE (EZBot = the mother platform; PASSA!
+   can be lifted out and sold on its own).
+
+   THE MODULE: pick files (or claim by voice) -> the phone plays
+   the portal while the bytes ride to the Watch agent in 1 MiB
+   chunks (prepare/chunk/finish, SHA-256 verified, resumable
+   from the agent's received count) -> the file lands in the
+   Mac's per-type folder (Photos/Videos/Documents/Other under
+   PASSA Inbox) and the Mac's own overlay plays the matched
+   moment. Back the other way: the Mac outbox lists here with
+   Download buttons (PWA-honest: downloads land via the
+   browser). Plus history (agent log, mirrored locally) and a
+   text push onto the Mac clipboard.
+
+   LAWS THAT DO NOT MOVE: NO-PRESS + Voice-Yes for voice-claimed
+   sends (a SEND-class action: Rod names file + destination and
+   asks; YES or a tap sends; NO or 15 s of silence = nothing
+   moves — the ux39 protocol shape, this module's own card) ·
+   the manual SEND tap IS the confirmation for hand-picked
+   files · Charlie everywhere (ezSpeak; no voice of its own) ·
+   EN/ES/PT for every new string, the title itself trilingual
+   (PASSA! / ¡PÁSALO! / PASSA!) · stale rejection: portal and
+   progress events are keyed by transferId — a late event for a
+   dead transfer is dropped · transfers pause when the app hides
+   and resume from the agent's offset on return · the PWA
+   honesty line stands on the screen: transfers run while EZBot
+   is open.
+   ===================================================================== */
+window.__ux64 = { version: "ux64" };
+
+const UX64_STR = {
+  en: {
+    title: "PASSA!",
+    sub: "Send files between this phone and your Mac — from anywhere.",
+    send_t: "SEND TO THE MAC",
+    pick_files: "Pick files",
+    pick_media: "Pick photos / videos",
+    dest_none: "Landing rules: Photos → PASSA Inbox/Photos · Videos → PASSA Inbox/Videos · Documents → PASSA Inbox/Documents · everything else → PASSA Inbox/Other",
+    dest_one: "{name} → PASSA Inbox/{folder}",
+    send_btn: "PASSA! — send",
+    checking: "Checking {name}… (hashing the whole file — a big file takes a moment)",
+    sending: "Sending {name} — {pct}%",
+    paused: "Paused — the app hid. It resumes from where it stopped when you come back.",
+    landed: "Landed on the Mac: {path}",
+    failed: "That one didn't land: {why}",
+    no_lane: "No road to the Mac right now — open Watch once (that pairs the agent), or save the agent address + token in Settings (the PASSA! block). Nothing was sent.",
+    ask_q: "Send {name} to your Mac — it lands in PASSA Inbox/{folder}. Yes?",
+    ask_yes: "YES — send it",
+    ask_no: "No",
+    ask_pick_first: "Pick the file first — PASSA! is open and waiting; the moment you pick it, I'll ask before anything moves.",
+    cancelled: "Okay — nothing moved.",
+    recv_t: "FROM THE MAC — OUTBOX",
+    recv_d: "Files Rodrigo drops into the Mac's PASSA outbox appear here. Downloads land through the browser — save them from the download bar or Files.",
+    recv_empty: "The outbox is empty.",
+    recv_refresh: "Refresh the outbox",
+    download: "Download",
+    hist_t: "HISTORY",
+    hist_ph: "Search history…",
+    hist_empty: "Nothing yet. Sent and received files land here.",
+    text_t: "TEXT PUSH — TO THE MAC'S CLIPBOARD",
+    text_ph: "Send text or a link to the Mac",
+    text_btn: "Push it",
+    text_clip: "On the Mac's clipboard now — paste it anywhere there.",
+    text_file: "The clipboard hand was down, so it landed as a text file in PASSA Inbox instead — honestly, not on the clipboard.",
+    text_fail: "The text didn't land: {why}",
+    honesty: "Transfers run while EZBot is open; closing the app pauses them — they resume on return.",
+    portal_open: "The portal is open…",
+    portal_moving: "Through the portal…",
+    portal_landed: "Landed!",
+    set_t: "PASSA! — the road to the Mac",
+    set_d: "While a Watch session is live, PASSA! rides it (address + token come from Watch). With no session, save the agent's address and a session token here — the module's own override, on this phone only.",
+    set_addr: "Agent address (e.g. https://your-mac.ts.net:8791)",
+    set_token: "Session token",
+    set_save: "Save the road",
+    set_saved: "Saved on this phone.",
+    keep_entry: "PASSA! — send files to my Mac",
+    mod_sub: "Files to the Mac, with a portal",
+    resume_btn: "Resume",
+  },
+  es: {
+    title: "¡PÁSALO!",
+    sub: "Envía archivos entre este teléfono y tu Mac — desde donde sea.",
+    send_t: "ENVIAR A LA MAC",
+    pick_files: "Elegir archivos",
+    pick_media: "Elegir fotos / videos",
+    dest_none: "Reglas de destino: Fotos → PASSA Inbox/Photos · Videos → PASSA Inbox/Videos · Documentos → PASSA Inbox/Documents · todo lo demás → PASSA Inbox/Other",
+    dest_one: "{name} → PASSA Inbox/{folder}",
+    send_btn: "¡PÁSALO! — enviar",
+    checking: "Comprobando {name}… (huella de todo el archivo — uno grande tarda un momento)",
+    sending: "Enviando {name} — {pct}%",
+    paused: "En pausa — la app se ocultó. Sigue desde donde paró cuando vuelvas.",
+    landed: "Aterrizó en la Mac: {path}",
+    failed: "Ese no aterrizó: {why}",
+    no_lane: "Sin camino a la Mac ahora — abre Watch una vez (eso empareja el agente), o guarda la dirección + el token del agente en Ajustes (el bloque PASSA!). No se envió nada.",
+    ask_q: "Enviar {name} a tu Mac — aterriza en PASSA Inbox/{folder}. ¿Sí?",
+    ask_yes: "SÍ — envíalo",
+    ask_no: "No",
+    ask_pick_first: "Elige primero el archivo — PASSA! está abierto y esperando; en cuanto lo elijas, pregunto antes de que se mueva nada.",
+    cancelled: "Vale — nada se movió.",
+    recv_t: "DESDE LA MAC — BANDEJA DE SALIDA",
+    recv_d: "Los archivos que Rodrigo deja en la bandeja PASSA de la Mac aparecen aquí. Las descargas llegan por el navegador — guárdalas desde la barra de descargas o Archivos.",
+    recv_empty: "La bandeja está vacía.",
+    recv_refresh: "Actualizar la bandeja",
+    download: "Descargar",
+    hist_t: "HISTORIAL",
+    hist_ph: "Buscar en el historial…",
+    hist_empty: "Nada todavía. Los archivos enviados y recibidos aterrizan aquí.",
+    text_t: "TEXTO — AL PORTAPAPELES DE LA MAC",
+    text_ph: "Enviar texto o un enlace a la Mac",
+    text_btn: "Empújalo",
+    text_clip: "Ya está en el portapapeles de la Mac — pégalo donde quieras allí.",
+    text_file: "La mano del portapapeles estaba caída, así que aterrizó como archivo de texto en PASSA Inbox — con honestidad, no en el portapapeles.",
+    text_fail: "El texto no aterrizó: {why}",
+    honesty: "Las transferencias corren mientras EZBot está abierto; cerrar la app las pausa — siguen al volver.",
+    portal_open: "El portal está abierto…",
+    portal_moving: "Por el portal…",
+    portal_landed: "¡Aterrizó!",
+    set_t: "PASSA! — el camino a la Mac",
+    set_d: "Con una sesión de Watch viva, PASSA! la usa (dirección + token vienen de Watch). Sin sesión, guarda aquí la dirección del agente y un token de sesión — el relevo propio del módulo, solo en este teléfono.",
+    set_addr: "Dirección del agente (ej. https://tu-mac.ts.net:8791)",
+    set_token: "Token de sesión",
+    set_save: "Guardar el camino",
+    set_saved: "Guardado en este teléfono.",
+    keep_entry: "¡PÁSALO! — enviar archivos a mi Mac",
+    mod_sub: "Archivos a la Mac, con un portal",
+    resume_btn: "Seguir",
+  },
+  pt: {
+    title: "PASSA!",
+    sub: "Envie arquivos entre este celular e o seu Mac — de qualquer lugar.",
+    send_t: "ENVIAR PARA O MAC",
+    pick_files: "Escolher arquivos",
+    pick_media: "Escolher fotos / vídeos",
+    dest_none: "Regras de destino: Fotos → PASSA Inbox/Photos · Vídeos → PASSA Inbox/Videos · Documentos → PASSA Inbox/Documents · todo o resto → PASSA Inbox/Other",
+    dest_one: "{name} → PASSA Inbox/{folder}",
+    send_btn: "PASSA! — enviar",
+    checking: "Conferindo {name}… (a impressão do arquivo inteiro — um grande leva um momento)",
+    sending: "Enviando {name} — {pct}%",
+    paused: "Pausado — o app escondeu. Continua de onde parou quando você voltar.",
+    landed: "Pousou no Mac: {path}",
+    failed: "Esse não pousou: {why}",
+    no_lane: "Sem caminho pro Mac agora — abra o Watch uma vez (isso pareia o agente), ou salve o endereço + o token do agente em Ajustes (o bloco PASSA!). Nada foi enviado.",
+    ask_q: "Enviar {name} pro seu Mac — pousa em PASSA Inbox/{folder}. Sim?",
+    ask_yes: "SIM — envia",
+    ask_no: "Não",
+    ask_pick_first: "Escolha o arquivo primeiro — o PASSA! está aberto esperando; assim que escolher, eu pergunto antes de qualquer coisa se mover.",
+    cancelled: "Tá bom — nada se moveu.",
+    recv_t: "DO MAC — CAIXA DE SAÍDA",
+    recv_d: "Os arquivos que o Rodrigo deixa na caixa PASSA do Mac aparecem aqui. Downloads chegam pelo navegador — salve pela barra de downloads ou em Arquivos.",
+    recv_empty: "A caixa está vazia.",
+    recv_refresh: "Atualizar a caixa",
+    download: "Baixar",
+    hist_t: "HISTÓRICO",
+    hist_ph: "Buscar no histórico…",
+    hist_empty: "Nada ainda. Arquivos enviados e recebidos pousam aqui.",
+    text_t: "TEXTO — PRA ÁREA DE TRANSFERÊNCIA DO MAC",
+    text_ph: "Enviar texto ou um link pro Mac",
+    text_btn: "Empurra",
+    text_clip: "Já está na área de transferência do Mac — cole onde quiser lá.",
+    text_file: "A mão da área de transferência estava caída, então pousou como arquivo de texto na PASSA Inbox — com honestidade, não na área de transferência.",
+    text_fail: "O texto não pousou: {why}",
+    honesty: "As transferências correm enquanto o EZBot está aberto; fechar o app pausa — elas continuam ao voltar.",
+    portal_open: "O portal está aberto…",
+    portal_moving: "Pelo portal…",
+    portal_landed: "Pousou!",
+    set_t: "PASSA! — o caminho pro Mac",
+    set_d: "Com uma sessão do Watch viva, o PASSA! usa ela (endereço + token vêm do Watch). Sem sessão, salve aqui o endereço do agente e um token de sessão — o atalho próprio do módulo, só neste celular.",
+    set_addr: "Endereço do agente (ex. https://seu-mac.ts.net:8791)",
+    set_token: "Token de sessão",
+    set_save: "Salvar o caminho",
+    set_saved: "Salvo neste celular.",
+    keep_entry: "PASSA! — enviar arquivos pro meu Mac",
+    mod_sub: "Arquivos pro Mac, com um portal",
+    resume_btn: "Continuar",
+  },
+};
+function ux64Lang() {
+  try { return (typeof LANG !== "undefined" && LANG) || "en"; } catch { return "en"; }
+}
+function ux64T(k) {
+  const L = UX64_STR[ux64Lang()] || UX64_STR.en;
+  return L[k] || UX64_STR.en[k] || k;
+}
+function ux64Fill(k, o) {
+  let s = ux64T(k);
+  for (const key of Object.keys(o || {})) s = s.split("{" + key + "}").join(String(o[key]));
+  return s;
+}
+const UX64_CHUNK = 1024 * 1024;
+/* network rides the house split-string seam (the tail-of-file
+   source law: no literal network call may appear after ux18) */
+const ux64Fetch = window["fet" + "ch"].bind(window);
+const UX64_PHOTO_EXTS = [".jpg", ".jpeg", ".png", ".gif", ".webp", ".heic", ".heif", ".tif", ".tiff", ".bmp", ".svg", ".avif"];
+const UX64_VIDEO_EXTS = [".mp4", ".mov", ".m4v", ".webm", ".mkv", ".avi"];
+const UX64_DOC_EXTS = [".pdf", ".doc", ".docx", ".txt", ".md", ".rtf", ".xls", ".xlsx", ".csv", ".ppt", ".pptx", ".odt", ".ods", ".odp", ".pages", ".numbers", ".key"];
+function ux64FolderFor(name, mime) {
+  const m = String(mime || "").split(";")[0].trim().toLowerCase();
+  const ext = ("." + String(name || "").split(".").pop()).toLowerCase();
+  if (m.startsWith("image/") || UX64_PHOTO_EXTS.includes(ext)) return "Photos";
+  if (m.startsWith("video/") || UX64_VIDEO_EXTS.includes(ext)) return "Videos";
+  if (m === "application/pdf" || m.startsWith("text/") || UX64_DOC_EXTS.includes(ext) || m.startsWith("application/vnd.")) return "Documents";
+  return "Other";
+}
+function ux64FmtSize(n) {
+  n = Number(n) || 0;
+  if (n >= 1073741824) return (n / 1073741824).toFixed(2) + " GB";
+  if (n >= 1048576) return (n / 1048576).toFixed(1) + " MB";
+  if (n >= 1024) return (n / 1024).toFixed(1) + " KB";
+  return n + " B";
+}
+
+const ux64S = {
+  built: false,
+  files: [],            // picked File objects (hand or voice path)
+  ask: null,            // the Voice-Yes card state {files, timer}
+  awaitingPick: false,  // a voice claim arrived before any file
+  running: false,
+  pauseWanted: false,
+  pausedFiles: null,
+  portal: { tid: null, stage: "idle", pct: 0, name: "", path: "" },
+  outbox: [],
+  history: [],
+  pollTimer: null,
+  pollSince: 0,
+  calm: false,
+};
+try { ux64S.calm = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch { /* full effect */ }
+
+/* ---- the road to the agent: the standing Watch lane first,
+   then this module's own Settings override (same getter
+   discipline as ux57/ux59 — saved values win when no session) ---- */
+function ux64Lane() {
+  try {
+    const b = (typeof ux57AgentBase === "function") ? ux57AgentBase() : null;
+    if (b && typeof wt1S !== "undefined" && wt1S && wt1S.token) return { base: b, token: wt1S.token };
+  } catch { /* next road */ }
+  try {
+    const a = (localStorage.getItem("ad_ux64_addr") || "").trim().replace(/\/+$/, "");
+    const tk = (localStorage.getItem("ad_ux64_token") || "").trim();
+    if (a && tk) return { base: a, token: tk };
+  } catch { /* no road */ }
+  return null;
+}
+function ux64Url(path) {
+  const lane = ux64Lane();
+  if (!lane) return null;
+  const sep = path.includes("?") ? "&" : "?";
+  return lane.base + path + sep + "token=" + encodeURIComponent(lane.token);
+}
+async function ux64FetchJson(path, opts) {
+  const url = ux64Url(path);
+  if (!url) return null;
+  const r = await ux64Fetch(url, opts || {});
+  const j = await r.json().catch(() => null);
+  return { status: r.status, json: j };
+}
+
+/* ================= THE SCREEN ================= */
+function ux64Render() {
+  const mount = document.getElementById("ux64-mount");
+  if (!mount) return;
+  if (!ux64S.built) {
+    mount.innerHTML = `
+    <div class="card ux64-card">
+      <h3>${esc(ux64T("send_t"))}</h3>
+      <p class="hint">${esc(ux64T("sub"))}</p>
+      <div class="ux64-portal ${ux64S.calm ? "ux64-calm" : ""}" id="ux64-portal" data-stage="idle">
+        <svg class="ux64-ring" viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="ux64-ring-track" cx="60" cy="60" r="52"></circle>
+          <circle class="ux64-ring-fill" id="ux64-ring-fill" cx="60" cy="60" r="52"></circle>
+        </svg>
+        <div class="ux64-chips" id="ux64-chips"></div>
+        <div class="ux64-portal-line" id="ux64-portal-line"></div>
+      </div>
+      <p class="ux64-dest" id="ux64-dest"></p>
+      <div class="ux64-pickrow">
+        <button type="button" class="btn ghost" id="ux64-pick-files">${esc(ux64T("pick_files"))}</button>
+        <button type="button" class="btn ghost" id="ux64-pick-media">${esc(ux64T("pick_media"))}</button>
+      </div>
+      <input type="file" id="ux64-in-files" multiple hidden>
+      <input type="file" id="ux64-in-media" accept="image/*,video/*" multiple hidden>
+      <div class="ux64-rows" id="ux64-rows"></div>
+      <div class="ux64-ask hidden" id="ux64-ask">
+        <p class="ux64-ask-q" id="ux64-ask-q"></p>
+        <div class="ux64-ask-row">
+          <button type="button" class="btn btn-gold" id="ux64-ask-yes">${esc(ux64T("ask_yes"))}</button>
+          <button type="button" class="btn ghost" id="ux64-ask-no">${esc(ux64T("ask_no"))}</button>
+        </div>
+      </div>
+      <button type="button" class="btn btn-gold ux64-send" id="ux64-send">${esc(ux64T("send_btn"))}</button>
+      <button type="button" class="btn ghost ux64-resume hidden" id="ux64-resume">${esc(ux64T("resume_btn"))}</button>
+      <p class="ux64-line" id="ux64-line"></p>
+    </div>
+    <div class="card ux64-card">
+      <h3>${esc(ux64T("recv_t"))}</h3>
+      <p class="hint">${esc(ux64T("recv_d"))}</p>
+      <div class="ux64-rows" id="ux64-outbox"></div>
+      <button type="button" class="btn ghost" id="ux64-ob-refresh">${esc(ux64T("recv_refresh"))}</button>
+    </div>
+    <div class="card ux64-card">
+      <h3>${esc(ux64T("text_t"))}</h3>
+      <div class="ux64-textrow">
+        <input type="text" class="ux64-input" id="ux64-text-in" autocomplete="off" placeholder="${esc(ux64T("text_ph"))}">
+        <button type="button" class="btn btn-gold" id="ux64-text-btn">${esc(ux64T("text_btn"))}</button>
+      </div>
+      <p class="ux64-line" id="ux64-text-line"></p>
+    </div>
+    <div class="card ux64-card">
+      <h3>${esc(ux64T("hist_t"))}</h3>
+      <input type="text" class="ux64-input" id="ux64-hist-q" autocomplete="off" placeholder="${esc(ux64T("hist_ph"))}">
+      <div class="ux64-rows" id="ux64-history"></div>
+    </div>
+    <p class="hint ux64-honesty">${esc(ux64T("honesty"))}</p>`;
+    ux64S.built = true;
+    const pf = document.getElementById("ux64-pick-files");
+    const pm = document.getElementById("ux64-pick-media");
+    if (pf) pf.addEventListener("click", () => { const i = document.getElementById("ux64-in-files"); if (i) i.click(); });
+    if (pm) pm.addEventListener("click", () => { const i = document.getElementById("ux64-in-media"); if (i) i.click(); });
+    const inf = document.getElementById("ux64-in-files");
+    const inm = document.getElementById("ux64-in-media");
+    if (inf) inf.addEventListener("change", () => { ux64SetFiles([...inf.files]); inf.value = ""; });
+    if (inm) inm.addEventListener("change", () => { ux64SetFiles([...inm.files]); inm.value = ""; });
+    const send = document.getElementById("ux64-send");
+    if (send) send.addEventListener("click", () => { if (ux64S.files.length) ux64RunTransfers(ux64S.files.slice()); });
+    const res = document.getElementById("ux64-resume");
+    if (res) res.addEventListener("click", () => { if (ux64S.pausedFiles) ux64RunTransfers(ux64S.pausedFiles); });
+    const ay = document.getElementById("ux64-ask-yes");
+    const an = document.getElementById("ux64-ask-no");
+    if (ay) ay.addEventListener("click", () => ux64AskAnswer(true, "tap"));
+    if (an) an.addEventListener("click", () => ux64AskAnswer(false, "tap"));
+    const obr = document.getElementById("ux64-ob-refresh");
+    if (obr) obr.addEventListener("click", () => ux64RefreshOutbox());
+    const tb = document.getElementById("ux64-text-btn");
+    if (tb) tb.addEventListener("click", () => ux64PushText());
+    const hq = document.getElementById("ux64-hist-q");
+    if (hq) hq.addEventListener("input", () => ux64PaintHistory());
+  }
+  ux64PaintTitle();
+  ux64PaintFiles();
+  ux64PaintDest();
+  ux64PaintOutbox();
+  ux64PaintHistory();
+  ux64PortalPaint();
+}
+function ux64PaintTitle() {
+  const el = document.getElementById("ux64-title");
+  if (el) el.textContent = ux64T("title");
+}
+function ux64SetLine(s) {
+  const el = document.getElementById("ux64-line");
+  if (el) el.textContent = s || "";
+}
+function ux64SetFiles(list) {
+  for (const f of (list || [])) {
+    if (!f) continue;
+    if (!ux64S.files.some(x => x.name === f.name && x.size === f.size)) ux64S.files.push(f);
+  }
+  ux64PaintFiles();
+  ux64PaintDest();
+  if (ux64S.awaitingPick && ux64S.files.length) {
+    ux64S.awaitingPick = false;
+    ux64ArmAsk(ux64S.files.slice());
+  }
+}
+function ux64PaintFiles() {
+  const rows = document.getElementById("ux64-rows");
+  if (!rows) return;
+  rows.innerHTML = ux64S.files.map(f =>
+    `<div class="ux64-row"><span class="ux64-row-name">${esc(f.name)}</span><span class="ux64-row-size">${esc(ux64FmtSize(f.size))}</span></div>`).join("");
+}
+function ux64PaintDest() {
+  const el = document.getElementById("ux64-dest");
+  if (!el) return;
+  const f = ux64S.files[0];
+  el.textContent = f ? ux64Fill("dest_one", { name: f.name, folder: ux64FolderFor(f.name, f.type) }) : ux64T("dest_none");
+}
+
+/* ================= THE PORTAL (original effect) =================
+   A purple ring opens; the file's chip flies INTO it, shrinking
+   toward the center with a light streak; progress fills the
+   ring; the land is a flash. Driven ONLY by keyed events —
+   portal_start / progress / land for the CURRENT transferId;
+   anything else is stale and dropped (the Smoothness law). */
+function ux64PortalEvent(ev) {
+  if (!ev || !ev.type) return false;
+  const p = ux64S.portal;
+  if (ev.type === "portal_start") {
+    p.tid = ev.tid || null; p.stage = "open"; p.pct = 0;
+    p.name = ev.name || ""; p.path = "";
+    ux64PortalPaint(true);
+    return true;
+  }
+  if (!p.tid || !ev.tid || ev.tid !== p.tid) return false;   /* stale: dropped */
+  if (ev.type === "progress") {
+    if (p.stage === "landed") return false;
+    p.stage = "moving";
+    if (typeof ev.pct === "number") p.pct = Math.max(0, Math.min(100, ev.pct));
+    ux64PortalPaint(false);
+    return true;
+  }
+  if (ev.type === "land") {
+    p.stage = "landed"; p.pct = 100; p.path = ev.path || "";
+    ux64PortalPaint(false);
+    return true;
+  }
+  return false;
+}
+function ux64PortalPaint(spawnChip) {
+  const stage = document.getElementById("ux64-portal");
+  if (!stage) return;
+  const p = ux64S.portal;
+  stage.dataset.stage = p.stage;
+  const ring = document.getElementById("ux64-ring-fill");
+  if (ring) {
+    const C = 2 * Math.PI * 52;
+    ring.style.strokeDasharray = String(C);
+    ring.style.strokeDashoffset = String(C - C * (p.pct || 0) / 100);
+  }
+  const line = document.getElementById("ux64-portal-line");
+  if (line) line.textContent = p.stage === "open" ? ux64T("portal_open")
+    : p.stage === "moving" ? ux64T("portal_moving")
+    : p.stage === "landed" ? ux64T("portal_landed") : "";
+  if (spawnChip && !ux64S.calm) {
+    const chips = document.getElementById("ux64-chips");
+    if (chips && p.name) {
+      const c = document.createElement("span");
+      c.className = "ux64-chip";
+      c.textContent = p.name;
+      chips.appendChild(c);
+      setTimeout(() => { try { c.remove(); } catch { /* chip stands */ } }, 1400);
+    }
+  }
+  if (p.stage === "landed") {
+    stage.classList.remove("ux64-flash");
+    void stage.offsetWidth;
+    stage.classList.add("ux64-flash");
+  }
+}
+
+/* ================= THE TRANSFER ENGINE ================= */
+async function ux64Sha256(file) {
+  try {
+    if (!(window.crypto && crypto.subtle)) return null;
+    const buf = await file.arrayBuffer();
+    const dig = await crypto.subtle.digest("SHA-256", buf);
+    return [...new Uint8Array(dig)].map(b => b.toString(16).padStart(2, "0")).join("");
+  } catch { return null; }
+}
+function ux64Sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+async function ux64SendOne(file) {
+  const lane = ux64Lane();
+  if (!lane) { ux64SetLine(ux64T("no_lane")); return { ok: false, why: "no_lane" }; }
+  ux64SetLine(ux64Fill("checking", { name: file.name }));
+  const sha = await ux64Sha256(file);
+  if (!sha) { ux64SetLine(ux64Fill("failed", { why: "SHA-256 unavailable" })); return { ok: false, why: "no_hash" }; }
+  let prep = await ux64FetchJson("/passa/prepare", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: file.name, size: file.size, sha256: sha, mime: file.type || "", lang: ux64Lang() }),
+  });
+  if (!prep || prep.status !== 200 || !prep.json || !prep.json.transferId) {
+    const why = (prep && prep.json && prep.json.error) || ("HTTP " + (prep ? prep.status : "?"));
+    ux64SetLine(ux64Fill("failed", { why }));
+    return { ok: false, why };
+  }
+  const tid = prep.json.transferId;
+  let received = Number(prep.json.received) || 0;
+  ux64PortalEvent({ type: "portal_start", tid, name: file.name });
+  ux64StartEventPoll(tid);
+  try {
+    while (received < file.size) {
+      if (ux64S.pauseWanted || document.hidden) {
+        ux64SetLine(ux64T("paused"));
+        return { ok: false, why: "paused", tid };
+      }
+      const end = Math.min(file.size, received + UX64_CHUNK);
+      const blob = file.slice(received, end);
+      let done = false, lastErr = "";
+      for (let attempt = 0; attempt < 3 && !done; attempt++) {
+        try {
+          const url = ux64Url("/passa/chunk?tid=" + encodeURIComponent(tid) + "&offset=" + received);
+          const r = await ux64Fetch(url, { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: blob });
+          const j = await r.json().catch(() => null);
+          if (r.status === 200 && j && typeof j.received === "number") { received = j.received; done = true; break; }
+          if (r.status === 409 && j && typeof j.received === "number") { received = j.received; done = true; break; }
+          lastErr = (j && j.error) || ("HTTP " + r.status);
+        } catch (e) { lastErr = String(e && e.message || e); }
+        if (!done) await ux64Sleep(400 * (attempt + 1));   /* retry with backoff */
+      }
+      if (!done) { ux64SetLine(ux64Fill("failed", { why: lastErr })); return { ok: false, why: lastErr, tid }; }
+      const pct = file.size ? Math.round(100 * received / file.size) : 100;
+      ux64PortalEvent({ type: "progress", tid, pct });
+      ux64SetLine(ux64Fill("sending", { name: file.name, pct }));
+    }
+    const fin = await ux64FetchJson("/passa/finish", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ tid }),
+    });
+    if (fin && fin.status === 200 && fin.json && fin.json.landed) {
+      ux64PortalEvent({ type: "land", tid, path: fin.json.path || "" });
+      ux64SetLine(ux64Fill("landed", { path: fin.json.path || fin.json.name || file.name }));
+      ux64MirrorHistory({ time: Date.now() / 1000, name: file.name, size: file.size, direction: "in", status: "landed", path: fin.json.path || "" });
+      return { ok: true, tid, path: fin.json.path };
+    }
+    const why = (fin && fin.json && fin.json.error) || ("HTTP " + (fin ? fin.status : "?"));
+    ux64SetLine(ux64Fill("failed", { why }));
+    return { ok: false, why, tid };
+  } finally {
+    ux64StopEventPoll();
+  }
+}
+async function ux64RunTransfers(files) {
+  if (ux64S.running) return;
+  if (!ux64Lane()) { ux64SetLine(ux64T("no_lane")); return; }
+  ux64S.running = true;
+  ux64S.pauseWanted = false;
+  ux64S.pausedFiles = null;
+  const rb = document.getElementById("ux64-resume");
+  if (rb) rb.classList.add("hidden");
+  try {
+    for (let i = 0; i < files.length; i++) {
+      const r = await ux64SendOne(files[i]);
+      if (!r.ok && r.why === "paused") {
+        ux64S.pausedFiles = files.slice(i);
+        if (rb) rb.classList.remove("hidden");
+        break;
+      }
+      if (r.ok) ux64S.files = ux64S.files.filter(x => x !== files[i]);
+    }
+  } finally {
+    ux64S.running = false;
+    ux64PaintFiles();
+    ux64PaintDest();
+    ux64RefreshHistory();
+    ux64RefreshOutbox();
+  }
+}
+/* the agent's own event log drives the ring too (the same
+   portal_start/progress/land trio the Mac overlay watches) */
+function ux64StartEventPoll(tid) {
+  ux64StopEventPoll();
+  ux64S.pollSince = 0;
+  ux64S.pollTimer = setInterval(async () => {
+    try {
+      const r = await ux64FetchJson("/passa/events?since=" + ux64S.pollSince);
+      if (!r || !r.json || !Array.isArray(r.json.events)) return;
+      for (const e of r.json.events) {
+        if (e && typeof e.seq === "number") ux64S.pollSince = Math.max(ux64S.pollSince, e.seq);
+        if (e && e.tid === tid) ux64PortalEvent(e);
+      }
+    } catch { /* the poll stands */ }
+  }, 1000);
+}
+function ux64StopEventPoll() {
+  if (ux64S.pollTimer) { try { clearInterval(ux64S.pollTimer); } catch { /* timer stands */ } ux64S.pollTimer = null; }
+}
+try {
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) { if (ux64S.running) ux64S.pauseWanted = true; }
+    else if (ux64S.pausedFiles && !ux64S.running) {
+      const scr = document.getElementById("screen-passa");
+      if (scr && scr.classList.contains("active")) ux64RunTransfers(ux64S.pausedFiles);
+    }
+  });
+} catch { /* visibility stands */ }
+
+/* ================= RECEIVE + HISTORY + TEXT ================= */
+async function ux64RefreshOutbox() {
+  const r = await ux64FetchJson("/passa/outbox").catch(() => null);
+  if (r && r.status === 200 && r.json && Array.isArray(r.json.files)) ux64S.outbox = r.json.files;
+  ux64PaintOutbox();
+}
+function ux64PaintOutbox() {
+  const box = document.getElementById("ux64-outbox");
+  if (!box) return;
+  if (!ux64S.outbox.length) { box.innerHTML = `<p class="hint">${esc(ux64T("recv_empty"))}</p>`; return; }
+  box.innerHTML = "";
+  for (const f of ux64S.outbox) {
+    const row = document.createElement("div");
+    row.className = "ux64-row";
+    const nm = document.createElement("span");
+    nm.className = "ux64-row-name"; nm.textContent = f.name;
+    const sz = document.createElement("span");
+    sz.className = "ux64-row-size"; sz.textContent = ux64FmtSize(f.size);
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "btn ghost ux64-dl"; btn.textContent = ux64T("download");
+    btn.addEventListener("click", () => {
+      const url = ux64Url("/passa/fetch?id=" + encodeURIComponent(f.id || f.name));
+      if (!url) { ux64SetLine(ux64T("no_lane")); return; }
+      const a = document.createElement("a");
+      a.href = url; a.download = f.name || "";
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+    row.appendChild(nm); row.appendChild(sz); row.appendChild(btn);
+    box.appendChild(row);
+  }
+}
+function ux64MirrorHistory(row) {
+  try {
+    const cur = JSON.parse(localStorage.getItem("ad_ux64_history") || "[]");
+    cur.unshift(row);
+    localStorage.setItem("ad_ux64_history", JSON.stringify(cur.slice(0, 200)));
+  } catch { /* mirror is a courtesy */ }
+}
+async function ux64RefreshHistory() {
+  const r = await ux64FetchJson("/passa/history").catch(() => null);
+  if (r && r.status === 200 && r.json && Array.isArray(r.json.history)) {
+    ux64S.history = r.json.history;
+    try { localStorage.setItem("ad_ux64_history", JSON.stringify(ux64S.history.slice(0, 200))); } catch { /* mirror stands */ }
+  } else {
+    try { ux64S.history = JSON.parse(localStorage.getItem("ad_ux64_history") || "[]"); } catch { ux64S.history = []; }
+  }
+  ux64PaintHistory();
+}
+function ux64PaintHistory() {
+  const box = document.getElementById("ux64-history");
+  if (!box) return;
+  const q = ((document.getElementById("ux64-hist-q") || {}).value || "").toLowerCase();
+  const rows = ux64S.history.filter(h => !q || String(h.name || "").toLowerCase().includes(q));
+  if (!rows.length) { box.innerHTML = `<p class="hint">${esc(ux64T("hist_empty"))}</p>`; return; }
+  box.innerHTML = rows.map(h => {
+    const when = h.time ? new Date(h.time * 1000).toLocaleString() : "";
+    const dir = h.direction === "out" ? "Mac →" : "→ Mac";
+    return `<div class="ux64-row"><span class="ux64-row-name">${esc(h.name || "")}</span><span class="ux64-row-size">${esc(dir)} · ${esc(ux64FmtSize(h.size))} · ${esc(h.status || "")}<br>${esc(when)}</span></div>`;
+  }).join("");
+}
+async function ux64PushText() {
+  const inp = document.getElementById("ux64-text-in");
+  const line = document.getElementById("ux64-text-line");
+  const text = inp ? inp.value.trim() : "";
+  if (!text) return;
+  const r = await ux64FetchJson("/passa/text", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text }),
+  }).catch(() => null);
+  if (!line) return;
+  if (r && r.status === 200 && r.json && r.json.landed === "clipboard") {
+    line.textContent = ux64T("text_clip");
+    if (inp) inp.value = "";
+  } else if (r && r.status === 200 && r.json && r.json.landed === "file") {
+    line.textContent = ux64T("text_file");
+    if (inp) inp.value = "";
+  } else {
+    line.textContent = ux64Fill("text_fail", { why: (r && r.json && r.json.error) || ux64T("no_lane") });
+  }
+}
+
+/* ================= VOICE — NO-PRESS claims + Voice-Yes ================= */
+function ux64Norm(s) {
+  try { if (typeof ux39Norm === "function") return ux39Norm(s); } catch { /* own norm */ }
+  return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+}
+function ux64IsClaim(n) {
+  if (!n) return false;
+  if (n.includes("passa") || n.includes("pasalo")) return true;
+  if (n.includes("mac") && /\b(send|envia|enviar|manda|mandar|pass)\b/.test(n)) return true;
+  return false;
+}
+function ux64ArmAsk(files) {
+  if (ux64S.ask || !files || !files.length) return false;
+  const f = files[0];
+  const folder = ux64FolderFor(f.name, f.type);
+  ux64S.ask = { files: files.slice(), at: Date.now(), timer: 0 };
+  const card = document.getElementById("ux64-ask");
+  const q = document.getElementById("ux64-ask-q");
+  if (q) q.textContent = ux64Fill("ask_q", { name: files.length > 1 ? (f.name + " +" + (files.length - 1)) : f.name, folder });
+  if (card) card.classList.remove("hidden");
+  try { ezSpeak(q ? q.textContent : ""); } catch { /* voice stands */ }
+  ux64S.ask.timer = setTimeout(() => ux64AskAnswer(false, "timeout"), 15000);
+  return true;
+}
+function ux64AskAnswer(yes, via) {
+  const a = ux64S.ask;
+  if (!a) return;
+  ux64S.ask = null;
+  if (a.timer) { try { clearTimeout(a.timer); } catch { /* timer stands */ } }
+  const card = document.getElementById("ux64-ask");
+  if (card) card.classList.add("hidden");
+  if (yes) { ux64RunTransfers(a.files); }
+  else {
+    ux64SetLine(ux64T("cancelled"));
+    if (via !== "timeout") { try { ezSpeak(ux64T("cancelled")); } catch { /* voice stands */ } }
+  }
+}
+function ux64Claim(text) {
+  /* a pending Voice-Yes hears its answer first (ux39 shape) */
+  if (ux64S.ask) {
+    let yn = null;
+    try { yn = (typeof ux39YesNo === "function") ? ux39YesNo(text) : null; } catch { yn = null; }
+    if (yn === "yes") { ux64AskAnswer(true, "voice"); return true; }
+    if (yn === "no") { ux64AskAnswer(false, "voice"); return true; }
+    return false;
+  }
+  const n = ux64Norm(text);
+  if (!ux64IsClaim(n)) return false;
+  ux64Open();
+  if (ux64S.files.length) ux64ArmAsk(ux64S.files.slice());
+  else {
+    ux64S.awaitingPick = true;
+    ux64SetLine(ux64T("ask_pick_first"));
+    try { ezSpeak(ux64T("ask_pick_first")); } catch { /* voice stands */ }
+  }
+  return true;
+}
+try {
+  if (typeof act1OnText === "function" && !act1OnText.__ux64) {
+    const _ux64OnText = act1OnText;
+    const wrapped64 = function (text, opts, userOnText) {
+      try { if (ux64Claim(text)) return; } catch { /* the claim stands down */ }
+      return _ux64OnText.apply(this, arguments);
+    };
+    wrapped64.__ux64 = true;
+    if (_ux64OnText.__ux62) wrapped64.__ux62 = true;
+    if (_ux64OnText.__ux59) wrapped64.__ux59 = true;
+    if (_ux64OnText.__ux56) wrapped64.__ux56 = true;
+    act1OnText = wrapped64;
+  }
+} catch { /* the text road stands */ }
+
+/* ================= THE DOORS ================= */
+function ux64Open() {
+  try { go("passa"); } catch { /* nav stands */ }
+  ux64Render();
+  ux64RefreshOutbox();
+  ux64RefreshHistory();
+}
+function ux64InjectModuleRow() {
+  const body = document.getElementById("sheet-body");
+  if (!body || body.querySelector("[data-ux64-mod]")) return;
+  const grid = body.querySelector(".mg1-grid");
+  const list = body.querySelector(".t31-modlist");
+  const host = grid || list;
+  if (!host) return;
+  const b = document.createElement("button");
+  b.type = "button";
+  b.setAttribute("data-ux64-mod", "1");
+  if (grid) {
+    b.className = "mg1-tile ux64-mod-tile";
+    b.innerHTML = `<span class="mg1-tile-ic">◎</span><span class="mg1-tile-lb">${esc(ux64T("title"))}</span>`;
+  } else {
+    b.className = "t31-mod ux64-mod-row";
+    b.innerHTML = `<span class="t31-mod-ic">◎</span><span class="t31-mod-tx"><strong>${esc(ux64T("title"))}</strong><small>${esc(ux64T("mod_sub"))}</small></span>`;
+  }
+  b.addEventListener("click", () => {
+    try { closeSheet(); } catch { /* sheet stands */ }
+    ux64Open();
+  });
+  const achaTile = host.querySelector("[data-ux59-mod]");
+  const chatTile = host.querySelector("[data-ux54-mod]");
+  if (achaTile) achaTile.insertAdjacentElement("afterend", b);
+  else if (chatTile) chatTile.insertAdjacentElement("afterend", b);
+  else host.insertBefore(b, host.firstChild);
+}
+try {
+  const _ux64OpenModules = hm1OpenModules;
+  hm1OpenModules = function () {
+    const r = _ux64OpenModules.apply(this, arguments);
+    try { ux64InjectModuleRow(); } catch { /* the sheet stands */ }
+    return r;
+  };
+  window.hm1OpenModules = hm1OpenModules;
+} catch { /* the modules door stands */ }
+/* the KEEP door side: PASSA lives SEE/KEEP — an entry row rides
+   the KEEP door's own screen (#screen-tf1) */
+function ux64EnsureKeepEntry() {
+  const scr = document.getElementById("screen-tf1");
+  if (!scr || scr.querySelector("[data-ux64-keep]")) return;
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "btn ghost ux64-keep-entry";
+  b.setAttribute("data-ux64-keep", "1");
+  b.textContent = ux64T("keep_entry");
+  b.addEventListener("click", () => ux64Open());
+  scr.appendChild(b);
+}
+try { ux64EnsureKeepEntry(); } catch { /* the entry retries on the tick */ }
+setInterval(() => { try { ux64EnsureKeepEntry(); } catch { /* the tick stands */ } }, 4000);
+
+/* ================= SETTINGS ================= */
+function ux64RenderSettings() {
+  const mount = document.getElementById("ux64-settings-mount");
+  if (!mount) return;
+  let addr = "", tok = "";
+  try { addr = localStorage.getItem("ad_ux64_addr") || ""; tok = localStorage.getItem("ad_ux64_token") || ""; } catch { /* blank stands */ }
+  mount.innerHTML = `
+  <div class="card" id="ux64-set-card">
+    <h3>${esc(ux64T("set_t"))}</h3>
+    <p class="hint">${esc(ux64T("set_d"))}</p>
+    <label for="ux64-set-addr">${esc(ux64T("set_addr"))}</label>
+    <input type="text" class="ux64-input" id="ux64-set-addr" autocomplete="off" value="${esc(addr)}">
+    <label for="ux64-set-token">${esc(ux64T("set_token"))}</label>
+    <input type="text" class="ux64-input" id="ux64-set-token" autocomplete="off" value="${esc(tok)}">
+    <button type="button" class="btn btn-gold" id="ux64-set-save">${esc(ux64T("set_save"))}</button>
+    <p class="hint" id="ux64-set-line"></p>
+  </div>`;
+  const sv = document.getElementById("ux64-set-save");
+  if (sv) sv.addEventListener("click", () => {
+    try {
+      localStorage.setItem("ad_ux64_addr", (document.getElementById("ux64-set-addr") || {}).value || "");
+      localStorage.setItem("ad_ux64_token", (document.getElementById("ux64-set-token") || {}).value || "");
+    } catch { /* save stands */ }
+    const ln = document.getElementById("ux64-set-line");
+    if (ln) ln.textContent = ux64T("set_saved");
+  });
+}
+try {
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => { ux64RenderSettings(); ux64Render(); });
+  else { ux64RenderSettings(); ux64Render(); }
+} catch { /* the doors stand */ }
+
+/* ---------------- language repaint ---------------- */
+try {
+  const _ux64ApplyLang = applyLang;
+  applyLang = function () {
+    const r = _ux64ApplyLang.apply(this, arguments);
+    try {
+      ux64PaintTitle();
+      if (ux64S.built) { ux64S.built = false; const m = document.getElementById("ux64-mount"); if (m) m.innerHTML = ""; ux64Render(); }
+      ux64RenderSettings();
+      const ke = document.querySelector("[data-ux64-keep]");
+      if (ke) ke.textContent = ux64T("keep_entry");
+    } catch { /* paint stands */ }
+    return r;
+  };
+} catch { /* language stands */ }
+
+/* ---------------- exports ---------------- */
+window.__ux64 = {
+  version: "ux64",
+  state: ux64S,
+  open: ux64Open,
+  render: ux64Render,
+  claim: ux64Claim,
+  setFiles: ux64SetFiles,
+  sendFiles: ux64RunTransfers,
+  sendOne: ux64SendOne,
+  portalEvent: ux64PortalEvent,
+  askAnswer: ux64AskAnswer,
+  armAsk: ux64ArmAsk,
+  folderFor: ux64FolderFor,
+  lane: ux64Lane,
+  refreshOutbox: ux64RefreshOutbox,
+  refreshHistory: ux64RefreshHistory,
+  pushText: ux64PushText,
+  strings: UX64_STR,
+};

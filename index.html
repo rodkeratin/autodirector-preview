@@ -83,7 +83,7 @@ try{var ux19Saved=localStorage.getItem("ad_theme");window.__ux19SysTheme=!ux19Sa
 <script type="importmap">
 { "imports": { "onnxruntime-web/wasm": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/esm/ort.wasm.min.js" } }
 </script>
-<link rel="stylesheet" href="styles.css?v=ux63">
+<link rel="stylesheet" href="styles.css?v=ux64">
 </head>
 <body>
 
@@ -947,6 +947,16 @@ try{var ux19Saved=localStorage.getItem("ad_theme");window.__ux19SysTheme=!ux19Sa
     <div class="ux30-nav-row"><button type="button" class="btn ghost" data-nav="home"><span data-i18n="back_home">Back to Home</span></button></div>
   </section>
 
+  <!-- ux64_: PASSA! — phone <-> Mac file transfer with an original
+       portal moment. The screen is a shell; ux64Render() fills the
+       mount. The module is detachable: this section + the mount in
+       Settings are its whole index.html footprint. -->
+  <section class="screen" id="screen-passa">
+    <h1 class="screen-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M12 3v13"/><path d="m7.5 11.5 4.5 4.5 4.5-4.5"/><path d="M4 20.5h16"/></svg> <span id="ux64-title">PASSA!</span></h1>
+    <div id="ux64-mount"></div>
+    <div class="ux30-nav-row"><button type="button" class="btn ghost" data-nav="home"><span data-i18n="back_home">Back to Home</span></button></div>
+  </section>
+
 
   <section class="screen" id="screen-settings">
     <h1 class="screen-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 19.5 7.5v9L12 20.8 4.5 16.5v-9L12 3.2Z"/><circle cx="12" cy="12" r="3.1"/></svg> <span data-i18n="nav_settings">Settings</span></h1>
@@ -972,6 +982,12 @@ try{var ux19Saved=localStorage.getItem("ad_theme");window.__ux19SysTheme=!ux19Sa
          Settings footprint. -->
     <div id="ux59-settings-mount"></div>
     <div id="ux62-settings-mount"></div>
+    <!-- ux64_: the PASSA! module's own settings block (the agent
+         address + session-token override for transfers when no
+         Watch session is live). Filled by ux64RenderSettings().
+         The module is detachable: this block is its whole
+         Settings footprint. -->
+    <div id="ux64-settings-mount"></div>
 
 
     <h2 class="section-title" data-i18n="free_mode">FREE MODE — $0 route</h2>
@@ -1119,7 +1135,7 @@ try{var ux19Saved=localStorage.getItem("ad_theme");window.__ux19SysTheme=!ux19Sa
 </nav>
 
 <script src="radar-feed.js?v=keys1"></script>
-<script src="app.js?v=ux63"></script>
+<script src="app.js?v=ux64"></script>
 <div id="ez-menu" class="hidden" role="menu">
   <button type="button" id="ez-menu-help" data-i18n="ez_menu_help">How to move Rod</button>
   <button type="button" id="ez-menu-type" data-i18n="ez_menu_type">Type instead</button>

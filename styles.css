@@ -4787,3 +4787,55 @@ body.ux29-on-home.ux29-m-home #ux56-doors{display:none}
 #wt1-overlay.ux25-more.ux63-fs .ux57-touchbar, #wt1-overlay:not(.ux25-min).ux63-fs .ux57-touchbar{position:fixed;left:0;right:0;bottom:0;z-index:96;margin:0;padding:8px max(20px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));background:linear-gradient(transparent, rgba(10,6,20,.55))}
 #wt1-overlay.ux63-fs .wt1-stop{position:fixed;right:max(20px, env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom));z-index:97;width:auto;margin:0;padding:12px 20px;border-radius:999px}
 #wt1-overlay.ux63-fs #eye1-panel{display:none!important}
+
+/* =====================================================================
+   ux64_ — PASSA! (phone <-> Mac file transfer). ONE appended section.
+   The portal is an ORIGINAL effect: a purple ring that opens, the
+   file chip flies INTO it shrinking toward the center with a light
+   streak, progress fills the ring, the land is a flash. Reduced
+   motion gets the calm fade (the .ux64-calm posture: no chip
+   flight, no flash — the ring still fills). Day/night ride the
+   standing theme vars; every control is a >=44px target; the
+   screen rides the standing .screen safe-area padding.
+   ===================================================================== */
+.ux64-card h3{letter-spacing:.04em}
+.ux64-portal{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 10px 6px}
+.ux64-ring{width:132px;height:132px;transform:rotate(-90deg)}
+.ux64-ring-track{fill:none;stroke:var(--border);stroke-width:7}
+.ux64-ring-fill{fill:none;stroke:#8b5cf6;stroke-width:7;stroke-linecap:round;transition:stroke-dashoffset .25s linear}
+.ux64-portal[data-stage="open"] .ux64-ring-fill{stroke:#a78bfa}
+.ux64-portal[data-stage="landed"] .ux64-ring-fill{stroke:#7c3aed}
+.ux64-chips{position:absolute;top:44px;left:50%;transform:translateX(-50%);pointer-events:none;max-width:80%}
+.ux64-chip{display:inline-block;background:var(--surface2, var(--surface));border:1px solid #8b5cf6;color:var(--text);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px;animation:ux64-flyin 1.3s ease-in forwards}
+@keyframes ux64-flyin{0%{transform:scale(1.9) translateY(-16px);opacity:0;box-shadow:0 0 0 0 rgba(139,92,246,0)}25%{opacity:1}70%{box-shadow:-18px 0 24px -6px rgba(167,139,250,.85)}100%{transform:scale(.25) translateY(10px);opacity:0}}
+.ux64-portal.ux64-flash .ux64-ring{animation:ux64-landflash .8s ease-out}
+@keyframes ux64-landflash{0%{filter:drop-shadow(0 0 0 rgba(139,92,246,.9))}100%{filter:drop-shadow(0 0 26px rgba(139,92,246,0))}}
+.ux64-portal.ux64-calm .ux64-chip{animation:none}
+.ux64-portal.ux64-calm .ux64-ring{animation:none!important}
+.ux64-portal-line{min-height:20px;font-weight:700;color:#8b5cf6}
+.ux64-dest{font-size:14px;font-weight:600;margin:8px 0;word-break:break-word}
+.ux64-pickrow{display:flex;gap:8px;flex-wrap:wrap}
+.ux64-pickrow .btn{min-height:44px;flex:1 1 140px}
+.ux64-rows{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.ux64-row{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface2, var(--surface))}
+.ux64-row-name{flex:1 1 auto;font-weight:600;word-break:break-all}
+.ux64-row-size{flex:none;color:var(--muted, var(--text));font-size:13px;text-align:right}
+.ux64-send{width:100%;min-height:52px;font-size:17px;font-weight:800;margin-top:6px}
+.ux64-resume{width:100%;min-height:48px;margin-top:8px}
+.ux64-ask{border:2px solid #8b5cf6;border-radius:12px;padding:12px;margin:10px 0;background:var(--surface2, var(--surface))}
+.ux64-ask.hidden{display:none}
+.ux64-ask-q{font-size:16px;font-weight:700;margin:0 0 10px}
+.ux64-ask-row{display:flex;gap:8px;flex-wrap:wrap}
+.ux64-ask-row .btn{min-height:48px;flex:1 1 130px}
+.ux64-line{min-height:20px;font-size:14px;margin:8px 0 0}
+.ux64-textrow{display:flex;gap:8px;flex-wrap:wrap}
+.ux64-input{flex:1 1 200px;min-height:48px;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:16px;box-sizing:border-box;width:100%}
+.ux64-textrow .btn{min-height:48px}
+.ux64-dl{min-height:44px;padding:8px 16px;flex:none}
+.ux64-honesty{margin:10px 2px}
+.ux64-keep-entry{width:calc(100% - 24px);margin:12px;min-height:48px}
+.ux64-mod-tile .mg1-tile-ic,.ux64-mod-row .t31-mod-ic{color:#8b5cf6}
+#set-ux64 label{display:block;margin-top:10px}
+#ux64-set-card label{display:block;margin-top:10px;font-weight:600}
+#ux64-set-card .ux64-input{margin:6px 0}
+#ux64-set-save{min-height:48px;margin-top:10px;width:100%}
