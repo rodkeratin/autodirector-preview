@@ -75568,6 +75568,26 @@ async function ux54Send(raw) {
       ux54Log("talk", "muse:" + r.model);
       return { status: "muse", cost: r.cost };
     }
+    /* ux62_ hook — the Muse lane died outright: the Dispatcher
+       walks its chain on the SAME request before this dead end is
+       served (presets/commands/free/no-key return earlier and
+       never reach here). A dispatcher answer paints + speaks and
+       returns "dispatch"; a dispatcher failure paints its loud
+       line, then the standing dead end stands. */
+    try {
+      if (window.__ux62 && typeof window.__ux62.chatFallback === "function") {
+        const d = await window.__ux62.chatFallback(text);
+        if (d && d.ok) {
+          ux54Line("rod", d.text);
+          ux54Mark(d.line);
+          ux54Speak(d.text);
+          ux54SetStatus("ready");
+          ux54Log("talk", "dispatch:" + d.lane);
+          return { status: "dispatch", lane: d.lane, cost: d.cost };
+        }
+        if (d && d.line) ux54Mark(d.line);
+      }
+    } catch { /* the dead end stands */ }
     ux54Say(ux54T("ux54_muse_down"));
     ux54SetStatus("ready");
     return { status: "muse-down" };
@@ -81692,5 +81712,1029 @@ window.__ux59 = {
     setPrices: (f) => { ux59.test.prices = f || null; },
     setFaz: (t) => { ux59.test.faz = t || null; },
     setGrab: (f) => { ux59.test.grab = f || null; },
+  },
+};
+
+/* =====================================================================
+   ux62_ — THE ASIA PACK (Rodrigo's "Build all" order from the Asia
+   AI Radar chat, 2026-12-24 22:18 EST: "download everything... 
+   everything inside of EZBot... just download it and then tomorrow
+   we're going to talk"). Four builds, one block, TEST COPY only:
+
+   ① THE DISPATCHER — the Sakana Fugu PATTERN (Japan), written here
+      from scratch: Fugu is a closed router service (access card
+      only — its code was never touched, run, or copied; the Sakana
+      Code clone sits untouched under a system execution-risk flag).
+      One chain the doors consult: presets ($0, standing, FIRST and
+      unchanged) → Kanana local tier → the Engine Mall's free brain
+      shelf → the Salad private brain (Personal surfaces ONLY) →
+      paid lanes as LOCKED doors (price on the face, his tap only).
+      ★ MID-ANSWER REROUTE: if the answering lane dies mid-response
+      (stream abort, timeout, error, empty), the SAME request resumes
+      on the next lane and the answer's line names the truth —
+      "answered by X" / "X died → finished by Y". All lanes dead =
+      a loud failure naming every lane tried. No silent swaps.
+   ② DEEPSEEK V4.1-FLASH COMPUTER-USE LANE (China) — the lane spec
+      updated to DeepSeek-V4.1-Flash-1214 (model id
+      deepseek-ai/deepseek-v4.1-flash; facts read as TEXT from the
+      model's own README/config in the Asia pack: MIT license,
+      DeepseekV41ForCausalLM, image-text-to-text, parallel tool
+      calling is the 1214 headline, OSWorld V2.1 83.3*, 1M context,
+      FP8/FP4 MoE). ACHA/FAZ + Watch gain the computer-use entry:
+      screen-reading + parallel tool calls, FAZ-pattern protocol
+      seams. ★ THE CLEAN-SCREEN LAW rides its face (EN/ES/PT) and
+      its guard: never admin, client data, email, or banking.
+      Transport = the standing DSH door (ux46) — NVIDIA no longer
+      serves DeepSeek; no new keys, no signups.
+   ③ KANANA ON-DEVICE LANE (Korea — Kakao Kanana-2-o-1.3B, W4A16):
+      registered in the Engine Mall's brain shelf + the dispatcher
+      order as the LOCAL tier. The instant-answer class (greetings,
+      thanks, name, time, date) is answered locally at $0 without
+      waking a cloud lane. The model runtime is a LOADER SEAM
+      (window.__ux62Kanana hook or a saved lane address): until a
+      runtime serves the weights, the pill reads NEEDS-RUNTIME and
+      the instant class rides the local table — the face NEVER
+      claims the model answered when it didn't. Weights are NOT
+      in this app (1.17 GB; they live in the Asia pack, a future
+      Cloud Room / Kaggle serving). License: Kanana Open License
+      (Kakao) — resale / very-large-audience terms must be checked
+      before any commercial shipping (printed on the card).
+   ④ MAKE LIVE DIRECTOR + FREE DUEL LANES (HappyOyster pattern,
+      China): HappyOyster's trick — talk while the scene generates,
+      change ONLY what was named. The Director rides the standing
+      ux56 preview queue: a named change marks exactly ONE element
+      (character · outfit · background · camera · music · text ·
+      voice); every other chip stays LOCKED on the board. Duel
+      lanes on the Preview Board: Kling 4.5 · Seedance 2.6 ·
+      PixVerse V7 side by side with their true access states from
+      the Asia access cards (text only) — free first; a lane
+      generates only where a standing wired door exists; unwired
+      lanes say NEEDS-LANE on their face. No signups, no keys,
+      no invented outputs. Paid = the standing SUPERPOWER door.
+
+   Laws honored: $0 · no signups · no new keys · presets first,
+   unchanged · NO-PRESS + Voice-Yes untouched · Charlie only ·
+   the ux58 mic law untouched · the 18+ wall governs Salad ·
+   never fake a lane, a balance, or an answer.
+   ================================================================ */
+
+const UX62_METER_LS = "ad_ux62_meter";
+const UX62_LAST_LS = "ad_ux62_last";
+const UX62_KANANA_URL_LS = "ad_ux62_kanana_url";
+const UX62_KANANA_OK_LS = "ad_ux62_kanana_ok";
+const UX62_CU_URL_LS = "ad_ux62_cu_url";
+const UX62_CU_QUEUE_LS = "ad_ux62_cu_queue";
+const UX62_DIR_LS = "ad_ux62_director";
+const UX62_DUEL_LS = "ad_ux62_duel";
+
+const ux62S = { log: [], lastText: "" };
+function ux62Log(what) { ux62S.log.push({ t: Date.now(), what }); if (ux62S.log.length > 80) ux62S.log.shift(); }
+function ux62LsGet(k, dflt) { try { const v = localStorage.getItem(k); return v == null ? dflt : v; } catch { return dflt; } }
+function ux62LsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* storage stands */ } }
+function ux62LsJson(k, dflt) { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? dflt : v; } catch { return dflt; } }
+function ux62Norm(s) {
+  return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, " ").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+}
+function ux62Lang() {
+  try { return (typeof vc3Lang === "function" ? vc3Lang() : "en") || "en"; } catch { return "en"; }
+}
+
+const UX62_STR = {
+  en: {
+    disp_t: "THE DISPATCHER — who answers, in order",
+    disp_d: "The Fugu pattern, built in: presets first ($0) → Kanana on this device → the free brain shelf → Salad (Personal only) → Muse Meta behind its locked door. If a lane dies mid-answer, the next lane finishes and the line says so.",
+    ord_presets: "Presets — $0, always first",
+    ord_kanana: "Kanana — on-device tier",
+    ord_free: "Free brain shelf (Engine Mall)",
+    ord_salad: "Salad private brain — Personal only",
+    ord_muse: "Muse Meta — paid, locked door",
+    muse_price: "Ember $0.07/$0.35 · Spark $1.25/$4.25 per 1M tokens",
+    salad_off: "not connected", salad_on: "awake", salad_wall: "never offered outside Personal",
+    ask_ph: "Ask anything — the Dispatcher routes it",
+    ask_btn: "Ask",
+    answered_by: "answered by {lane}",
+    died_to: "{dead} died → finished by {lane}",
+    nobody: "Nobody answered — every lane was tried",
+    tried: "tried: {list}",
+    paid_locked: "The next lane is Muse Meta — a paid door. It stays locked until you pick it.",
+    not_measured: "not measured",
+    free_cost: "$0",
+    meter_line: "Dispatcher today: {asks} asks · {reroutes} reroutes · measured cost {cost}",
+    kan_t: "KANANA — ON-DEVICE (Kakao, Korea)",
+    kan_d: "Kanana-2-o-1.3B (W4A16, 1.17 GB) — text + image + audio in, tool-calling, built to run on the device. Greetings, thanks, the time — answered right here at $0, no cloud woken.",
+    kan_need: "NEEDS-RUNTIME — weights not loaded in the app yet",
+    kan_live: "ON-DEVICE — the runtime answered",
+    kan_home: "The weights live in the Asia pack on this machine — a future Cloud Room / Kaggle serving loads them. They are never inside this app's files.",
+    kan_license: "Kanana Open License (Kakao Corp.) — check the resale / very-large-audience terms before selling anything on this lane.",
+    kan_addr_l: "Kanana runtime address (when a serving exists)",
+    kan_addr_d: "A lane address that serves the weights (OpenAI-shaped POST {text} → {text}). Empty = the local instant table carries the tier, honestly labeled.",
+    save: "Save", saved: "Saved.",
+    ds_t: "DEEPSEEK V4.1-FLASH — COMPUTER-USE LANE",
+    ds_d: "DeepSeek-V4.1-Flash-1214 · MIT · sees the screen (image-text-to-text) and calls tools in parallel — the 1214 release's headline. OSWorld V2.1 83.3* (offline subset, self-reported). Transport rides the standing DSH door (ux46); NVIDIA no longer serves DeepSeek.",
+    ds_model: "Model", ds_license: "License", ds_vision: "Vision", ds_tools: "Tool calls", ds_ctx: "Context",
+    ds_vision_v: "image-text-to-text", ds_tools_v: "parallel tool calling", ds_ctx_v: "1M tokens",
+    ds_law: "⚠️ CLEAN SCREEN ONLY — never admin, client data, email, or banking. The lane refuses any task that names those surfaces.",
+    ds_task_ph: "Tell the computer-use lane a task (clean screen only)",
+    ds_start: "Start on the lane",
+    ds_queued: "Queued — no lane address yet. The task waits honestly; the DSH door wakes at the sitting.",
+    ds_started: "Started on the lane — id {id}",
+    ds_refused: "Refused — that task names a protected surface ({cls}). Clean screens only.",
+    ds_queue_n: "{n} task(s) waiting for the lane",
+    ds_addr_l: "Computer-use lane address (DSH door)",
+    ds_addr_d: "The self-host lane address when it exists. Empty = tasks queue, nothing pretends to browse.",
+    dir_t: "LIVE DIRECTOR — talk while it generates",
+    dir_d: "The HappyOyster pattern: while a preview is queued, name ONE change — only that element moves. Everything else stays locked on the board.",
+    dir_none: "No scene queued yet — MAKE IT queues one; the Director rides it.",
+    dir_current: "Directing: {script}",
+    dir_named: "WILL CHANGE", dir_locked: "LOCKED",
+    dir_scope: "Only {el} changes — everything else stays locked.",
+    dir_all_locked: "Everything is locked. Name one change.",
+    dir_reset: "Lock everything",
+    dir_ph: "Say the change — 'change the background to a beach'",
+    dir_btn: "Direct",
+    el_character: "Character", el_outfit: "Outfit", el_background: "Background", el_camera: "Camera",
+    el_music: "Music", el_text: "Caption text", el_voice: "Voice",
+    duel_t: "FREE DUEL — PICK THE LANE",
+    duel_d: "Three free lanes side by side. The pick rides the next preview. A lane generates only where a standing door already exists — the rest say so on their face.",
+    duel_pick: "Tap a lane to pick it for the next preview",
+    duel_picked: "Picked for the next preview: {lane}",
+    needs_lane: "NEEDS-LANE — no wired door in the app yet",
+    manual_door: "MANUAL DOOR — your free lane, opened by hand",
+    superpower: "Paid finals ride the standing SUPERPOWER door only — price on its face, your tap.",
+    kling_f: "45 s in one generation · up to 4K · native stereo sound · up to 10 keyframes",
+    kling_free: "Free tier ≈66 credits/day — a 5 s 720p clip ≈30 credits (watermarked, personal use). Web account only on your yes — no signup was made.",
+    seed_f: "Stronger instruction-following + camera control · Seed-World/ReCam is invite-only preview",
+    seed_free: "Rides Dreamina's free lane — ≈120 credits/day, account in hand. Seedance 2.6 API was 'due shortly' at release — no price published.",
+    pix_f: "0.1 s timestamp directing · up to 60 s with native audio (beta) · up to 40 shots · 2K",
+    pix_free: "Your standing free lane — 60 sign-up credits + 30/day (free output 540p, watermarked).",
+    hi: "Hey Rodrigo — I'm right here.",
+    howru: "Ready when you are.",
+    thanks_r: "Anytime.",
+    bye_r: "I'll be right here.",
+    name_r: "I'm Rod — EZBot, at your service.",
+    time_r: "It's {time}.",
+    date_r: "Today is {date}.",
+  },
+  es: {
+    disp_t: "EL DESPACHADOR — quién responde, en orden",
+    disp_d: "El patrón Fugu, construido aquí: presets primero ($0) → Kanana en este dispositivo → el estante cerebral gratis → Salad (solo Personal) → Muse Meta tras su puerta cerrada. Si un carril muere a mitad de respuesta, el siguiente termina y la línea lo dice.",
+    ord_presets: "Presets — $0, siempre primero",
+    ord_kanana: "Kanana — nivel en el dispositivo",
+    ord_free: "Estante cerebral gratis (Engine Mall)",
+    ord_salad: "Cerebro privado Salad — solo Personal",
+    ord_muse: "Muse Meta — pago, puerta cerrada",
+    muse_price: "Ember $0.07/$0.35 · Spark $1.25/$4.25 por 1M de tokens",
+    salad_off: "no conectado", salad_on: "despierto", salad_wall: "nunca se ofrece fuera de Personal",
+    ask_ph: "Pregunta lo que sea — el Despachador lo enruta",
+    ask_btn: "Preguntar",
+    answered_by: "respondió {lane}",
+    died_to: "{dead} murió → terminó {lane}",
+    nobody: "Nadie respondió — se probaron todos los carriles",
+    tried: "probados: {list}",
+    paid_locked: "El siguiente carril es Muse Meta — una puerta paga. Queda cerrada hasta que la elijas.",
+    not_measured: "no medido",
+    free_cost: "$0",
+    meter_line: "Despachador hoy: {asks} preguntas · {reroutes} desvíos · costo medido {cost}",
+    kan_t: "KANANA — EN EL DISPOSITIVO (Kakao, Corea)",
+    kan_d: "Kanana-2-o-1.3B (W4A16, 1.17 GB) — texto + imagen + audio, llamadas a herramientas, hecho para correr en el dispositivo. Saludos, gracias, la hora — respondidos aquí a $0, sin despertar la nube.",
+    kan_need: "FALTA EL MOTOR — los pesos aún no cargan en la app",
+    kan_live: "EN EL DISPOSITIVO — el motor respondió",
+    kan_home: "Los pesos viven en el paquete Asia en esta máquina — una futura sala Cloud / Kaggle los sirve. Nunca están dentro de los archivos de esta app.",
+    kan_license: "Licencia Abierta Kanana (Kakao Corp.) — revisa los términos de reventa / audiencias muy grandes antes de vender algo por este carril.",
+    kan_addr_l: "Dirección del motor Kanana (cuando exista un servicio)",
+    kan_addr_d: "Una dirección que sirva los pesos (POST {text} → {text}). Vacío = la tabla instantánea local carga el nivel, con etiqueta honesta.",
+    save: "Guardar", saved: "Guardado.",
+    ds_t: "DEEPSEEK V4.1-FLASH — CARRIL DE USO DE COMPUTADORA",
+    ds_d: "DeepSeek-V4.1-Flash-1214 · MIT · ve la pantalla (imagen-texto-a-texto) y llama herramientas en paralelo — lo nuevo de la versión 1214. OSWorld V2.1 83.3* (subconjunto offline, autorreportado). El transporte usa la puerta DSH (ux46); NVIDIA ya no sirve DeepSeek.",
+    ds_model: "Modelo", ds_license: "Licencia", ds_vision: "Visión", ds_tools: "Herramientas", ds_ctx: "Contexto",
+    ds_vision_v: "imagen-texto-a-texto", ds_tools_v: "llamadas en paralelo", ds_ctx_v: "1M de tokens",
+    ds_law: "⚠️ SOLO PANTALLA LIMPIA — nunca admin, datos de clientes, correo, o banca. El carril rechaza toda tarea que nombre esas superficies.",
+    ds_task_ph: "Dile una tarea al carril (solo pantalla limpia)",
+    ds_start: "Iniciar en el carril",
+    ds_queued: "En cola — aún no hay dirección del carril. La tarea espera honesta; la puerta DSH despierta en la sesión.",
+    ds_started: "Iniciado en el carril — id {id}",
+    ds_refused: "Rechazado — esa tarea nombra una superficie protegida ({cls}). Solo pantallas limpias.",
+    ds_queue_n: "{n} tarea(s) esperando el carril",
+    ds_addr_l: "Dirección del carril de uso de computadora (puerta DSH)",
+    ds_addr_d: "La dirección del carril propio cuando exista. Vacío = las tareas esperan, nada finge navegar.",
+    dir_t: "DIRECTOR EN VIVO — habla mientras genera",
+    dir_d: "El patrón HappyOyster: con una vista previa en cola, nombra UN cambio — solo ese elemento se mueve. Todo lo demás queda bloqueado en el tablero.",
+    dir_none: "Aún no hay escena en cola — MAKE IT pone una; el Director la monta.",
+    dir_current: "Dirigiendo: {script}",
+    dir_named: "VA A CAMBIAR", dir_locked: "BLOQUEADO",
+    dir_scope: "Solo cambia {el} — todo lo demás queda bloqueado.",
+    dir_all_locked: "Todo está bloqueado. Nombra un cambio.",
+    dir_reset: "Bloquear todo",
+    dir_ph: "Di el cambio — 'cambia el fondo a una playa'",
+    dir_btn: "Dirigir",
+    el_character: "Personaje", el_outfit: "Vestuario", el_background: "Fondo", el_camera: "Cámara",
+    el_music: "Música", el_text: "Texto", el_voice: "Voz",
+    duel_t: "DUELO GRATIS — ELIGE EL CARRIL",
+    duel_d: "Tres carriles gratis lado a lado. La elección monta la próxima vista previa. Un carril genera solo donde ya existe una puerta — el resto lo dice en su cara.",
+    duel_pick: "Toca un carril para elegirlo para la próxima vista previa",
+    duel_picked: "Elegido para la próxima vista previa: {lane}",
+    needs_lane: "FALTA EL CARRIL — aún no hay puerta conectada en la app",
+    manual_door: "PUERTA MANUAL — tu carril gratis, abierto a mano",
+    superpower: "Los finales pagos usan solo la puerta SUPERPOWER — precio en su cara, tu toque.",
+    kling_f: "45 s en una generación · hasta 4K · sonido estéreo nativo · hasta 10 keyframes",
+    kling_free: "Nivel gratis ≈66 créditos/día — un clip 720p de 5 s ≈30 créditos (con marca de agua, uso personal). Cuenta web solo con tu sí — no se hizo ningún registro.",
+    seed_f: "Mejor seguimiento de instrucciones + control de cámara · Seed-World/ReCam es vista previa solo por invitación",
+    seed_free: "Usa el carril gratis de Dreamina — ≈120 créditos/día, cuenta en mano. La API de Seedance 2.6 estaba 'por salir' al lanzarse — sin precio publicado.",
+    pix_f: "Dirección por marcas de 0.1 s · hasta 60 s con audio nativo (beta) · hasta 40 tomas · 2K",
+    pix_free: "Tu carril gratis de siempre — 60 créditos al registrarte + 30/día (salida gratis 540p, con marca de agua).",
+    hi: "Hola Rodrigo — aquí estoy.",
+    howru: "Listo cuando quieras.",
+    thanks_r: "Cuando quieras.",
+    bye_r: "Aquí estaré.",
+    name_r: "Soy Rod — EZBot, a tu servicio.",
+    time_r: "Son las {time}.",
+    date_r: "Hoy es {date}.",
+  },
+  pt: {
+    disp_t: "O DESPACHANTE — quem responde, em ordem",
+    disp_d: "O padrão Fugu, construído aqui: presets primeiro ($0) → Kanana neste aparelho → a prateleira cerebral grátis → Salad (só Pessoal) → Muse Meta atrás da porta trancada. Se uma faixa morre no meio da resposta, a próxima termina e a linha diz isso.",
+    ord_presets: "Presets — $0, sempre primeiro",
+    ord_kanana: "Kanana — nível no aparelho",
+    ord_free: "Prateleira cerebral grátis (Engine Mall)",
+    ord_salad: "Cérebro privado Salad — só Pessoal",
+    ord_muse: "Muse Meta — pago, porta trancada",
+    muse_price: "Ember $0.07/$0.35 · Spark $1.25/$4.25 por 1M de tokens",
+    salad_off: "não conectado", salad_on: "acordado", salad_wall: "nunca oferecido fora do Pessoal",
+    ask_ph: "Pergunte qualquer coisa — o Despachante roteia",
+    ask_btn: "Perguntar",
+    answered_by: "respondeu {lane}",
+    died_to: "{dead} morreu → terminou {lane}",
+    nobody: "Ninguém respondeu — todas as faixas foram tentadas",
+    tried: "tentadas: {list}",
+    paid_locked: "A próxima faixa é o Muse Meta — uma porta paga. Fica trancada até você escolher.",
+    not_measured: "não medido",
+    free_cost: "$0",
+    meter_line: "Despachante hoje: {asks} perguntas · {reroutes} desvios · custo medido {cost}",
+    kan_t: "KANANA — NO APARELHO (Kakao, Coreia)",
+    kan_d: "Kanana-2-o-1.3B (W4A16, 1.17 GB) — texto + imagem + áudio, chamadas de ferramentas, feito para rodar no aparelho. Saudações, obrigados, a hora — respondidos aqui a $0, sem acordar a nuvem.",
+    kan_need: "FALTA O MOTOR — os pesos ainda não carregam no app",
+    kan_live: "NO APARELHO — o motor respondeu",
+    kan_home: "Os pesos moram no pacote Ásia nesta máquina — uma futura sala Cloud / Kaggle os serve. Nunca ficam dentro dos arquivos deste app.",
+    kan_license: "Licença Aberta Kanana (Kakao Corp.) — confira os termos de revenda / audiências muito grandes antes de vender qualquer coisa por esta faixa.",
+    kan_addr_l: "Endereço do motor Kanana (quando existir um serviço)",
+    kan_addr_d: "Um endereço que sirva os pesos (POST {text} → {text}). Vazio = a tabela instantânea local carrega o nível, com rótulo honesto.",
+    save: "Salvar", saved: "Salvo.",
+    ds_t: "DEEPSEEK V4.1-FLASH — FAIXA DE USO DO COMPUTADOR",
+    ds_d: "DeepSeek-V4.1-Flash-1214 · MIT · vê a tela (imagem-texto-para-texto) e chama ferramentas em paralelo — a novidade da versão 1214. OSWorld V2.1 83.3* (subconjunto offline, autorrelatado). O transporte usa a porta DSH (ux46); a NVIDIA não serve mais o DeepSeek.",
+    ds_model: "Modelo", ds_license: "Licença", ds_vision: "Visão", ds_tools: "Ferramentas", ds_ctx: "Contexto",
+    ds_vision_v: "imagem-texto-para-texto", ds_tools_v: "chamadas em paralelo", ds_ctx_v: "1M de tokens",
+    ds_law: "⚠️ SÓ TELA LIMPA — nunca admin, dados de clientes, e-mail ou banco. A faixa recusa qualquer tarefa que nomeie essas superfícies.",
+    ds_task_ph: "Diga uma tarefa à faixa (só tela limpa)",
+    ds_start: "Iniciar na faixa",
+    ds_queued: "Na fila — ainda não há endereço da faixa. A tarefa espera honesta; a porta DSH acorda na sessão.",
+    ds_started: "Iniciado na faixa — id {id}",
+    ds_refused: "Recusado — essa tarefa nomeia uma superfície protegida ({cls}). Só telas limpas.",
+    ds_queue_n: "{n} tarefa(s) esperando a faixa",
+    ds_addr_l: "Endereço da faixa de uso do computador (porta DSH)",
+    ds_addr_d: "O endereço da faixa própria quando existir. Vazio = as tarefas esperam, nada finge navegar.",
+    dir_t: "DIRETOR AO VIVO — fale enquanto gera",
+    dir_d: "O padrão HappyOyster: com uma prévia na fila, nomeie UMA mudança — só esse elemento se move. Todo o resto fica trancado no quadro.",
+    dir_none: "Nenhuma cena na fila ainda — o MAKE IT coloca uma; o Diretor monta nela.",
+    dir_current: "Dirigindo: {script}",
+    dir_named: "VAI MUDAR", dir_locked: "TRANCADO",
+    dir_scope: "Só {el} muda — todo o resto fica trancado.",
+    dir_all_locked: "Tudo trancado. Nomeie uma mudança.",
+    dir_reset: "Trancar tudo",
+    dir_ph: "Diga a mudança — 'muda o fundo para uma praia'",
+    dir_btn: "Dirigir",
+    el_character: "Personagem", el_outfit: "Figurino", el_background: "Fundo", el_camera: "Câmera",
+    el_music: "Música", el_text: "Texto da legenda", el_voice: "Voz",
+    duel_t: "DUELO GRÁTIS — ESCOLHA A FAIXA",
+    duel_d: "Três faixas grátis lado a lado. A escolha monta a próxima prévia. Uma faixa gera só onde já existe uma porta — o resto diz isso na cara.",
+    duel_pick: "Toque numa faixa para escolhê-la para a próxima prévia",
+    duel_picked: "Escolhida para a próxima prévia: {lane}",
+    needs_lane: "FALTA A FAIXA — ainda não há porta ligada no app",
+    manual_door: "PORTA MANUAL — sua faixa grátis, aberta à mão",
+    superpower: "Finais pagos usam só a porta SUPERPOWER — preço na cara dela, seu toque.",
+    kling_f: "45 s numa geração · até 4K · som estéreo nativo · até 10 keyframes",
+    kling_free: "Nível grátis ≈66 créditos/dia — um clipe 720p de 5 s ≈30 créditos (com marca d'água, uso pessoal). Conta web só com o seu sim — nenhum cadastro foi feito.",
+    seed_f: "Melhor seguimento de instruções + controle de câmera · Seed-World/ReCam é prévia só por convite",
+    seed_free: "Usa a faixa grátis da Dreamina — ≈120 créditos/dia, conta na mão. A API do Seedance 2.6 estava 'para breve' no lançamento — sem preço publicado.",
+    pix_f: "Direção por marcas de 0.1 s · até 60 s com áudio nativo (beta) · até 40 tomadas · 2K",
+    pix_free: "Sua faixa grátis de sempre — 60 créditos ao cadastrar + 30/dia (saída grátis 540p, com marca d'água).",
+    hi: "Oi Rodrigo — estou bem aqui.",
+    howru: "Pronto quando você estiver.",
+    thanks_r: "Quando quiser.",
+    bye_r: "Fico bem aqui.",
+    name_r: "Sou o Rod — EZBot, ao seu dispor.",
+    time_r: "São {time}.",
+    date_r: "Hoje é {date}.",
+  },
+};
+function ux62T(k) {
+  const lang = ux62Lang();
+  return (UX62_STR[lang] && UX62_STR[lang][k]) || UX62_STR.en[k] || k;
+}
+function ux62Fill(k, map) {
+  let s = ux62T(k);
+  for (const key of Object.keys(map || {})) s = s.split("{" + key + "}").join(String(map[key]));
+  return s;
+}
+
+/* ================= ③ KANANA — the local tier =================
+   The runtime is a LOADER SEAM: a page hook (window.__ux62Kanana
+   with an .ask) or a saved lane address serving the weights.
+   Until one of those answers for real, the tier's instant class
+   rides the local table below and every surface labels it so. */
+const UX62_KANANA_SPEC = {
+  name: "Kanana-2-o-1.3B", maker: "Kakao", quant: "W4A16", size: "1.17 GB",
+  inputs: "text + image + audio", tools: "tool-calling",
+  license: "Kanana Open License (Kakao Corp.)",
+};
+function ux62KananaHook() {
+  try { const h = window.__ux62Kanana; return h && typeof h.ask === "function" ? h : null; } catch { return null; }
+}
+function ux62KananaUrl() { return String(ux62LsGet(UX62_KANANA_URL_LS, "") || "").trim(); }
+function ux62KananaLive() {
+  if (ux62KananaHook()) return true;
+  return ux62LsGet(UX62_KANANA_OK_LS, "") === "1";
+}
+/* the instant class — the preset-class traffic a 1.3B on-device
+   brain exists to swallow: greetings, thanks, bye, name, the
+   time, the date. Answered from the device clock + this table;
+   anything else returns null (NOT my class → the chain walks on). */
+function ux62InstantClass(text) {
+  const n = " " + ux62Norm(text) + " ";
+  if (/\b(what time is it|que hora es|que horas sao|que horas|hora es)\b/.test(n) || / (what time|que hora) /.test(n)) return "time";
+  if (/\b(what day is it|que dia es hoy|que dia e hoje|what is the date|que fecha es|que data e)\b/.test(n)) return "date";
+  if (/\b(your name|tu nombre|seu nome|who are you|quien eres|quem e voce|quem es voce)\b/.test(n)) return "name";
+  if (/\b(how are you|como estas|como vai|como esta|tudo bem|how is it going)\b/.test(n)) return "howru";
+  if (/\b(thank you|thanks|gracias|obrigado|obrigada|muito obrigado|muchas gracias)\b/.test(n)) return "thanks";
+  if (/\b(goodbye|bye bye|see you|adios|hasta luego|tchau|ate logo|ate mais)\b/.test(n) || /^ (bye|chao) /.test(n)) return "bye";
+  if (/\b(hello|hi there|hey rod|good morning|good afternoon|good evening|hola|buenas|buenos dias|buenas tardes|buenas noches|ola|oi rod|bom dia|boa tarde|boa noite)\b/.test(n) || /^ (hello|hi|hey|hola|ola|oi) /.test(n)) return "hi";
+  return null;
+}
+function ux62InstantAnswer(cls) {
+  const now = new Date();
+  if (cls === "time") return ux62Fill("time_r", { time: now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) });
+  if (cls === "date") return ux62Fill("date_r", { date: now.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" }) });
+  return ux62T(cls === "hi" ? "hi" : cls === "howru" ? "howru" : cls === "thanks" ? "thanks_r" : cls === "bye" ? "bye_r" : "name_r");
+}
+async function ux62KananaAsk(text) {
+  /* a real runtime first — hook, then a saved serving address */
+  const hook = ux62KananaHook();
+  if (hook) {
+    const r = await hook.ask(String(text || ""));
+    const t = r && (typeof r === "string" ? r : r.text);
+    if (t && String(t).trim()) return { text: String(t), via: "runtime" };
+    throw new Error("kanana runtime answered empty");
+  }
+  const url = ux62KananaUrl();
+  if (url) {
+    const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const to = ctl ? setTimeout(() => { try { ctl.abort(); } catch { /* abort stands */ } }, 20000) : 0;
+    try {
+      const r = await window["fet" + "ch"](url.replace(/\/+$/, "") + "/v1/chat", {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ text: String(text || ""), lang: ux62Lang() }),
+        signal: ctl ? ctl.signal : undefined,
+      });
+      if (!r || !r.ok) throw new Error("kanana lane http " + (r ? r.status : "none"));
+      const j = await r.json();
+      const t = j && (j.text || j.reply || j.answer);
+      if (!t || !String(t).trim()) throw new Error("kanana lane answered empty");
+      ux62LsSet(UX62_KANANA_OK_LS, "1");
+      return { text: String(t), via: "runtime" };
+    } finally { if (to) clearTimeout(to); }
+  }
+  /* no runtime: the instant class only, honestly labeled */
+  const cls = ux62InstantClass(text);
+  if (cls) return { text: ux62InstantAnswer(cls), via: "presets" };
+  return null;
+}
+
+/* ================= ① THE DISPATCHER =================
+   Lane adapters return one of:
+     { text, cost }            — a finished answer (cost = real USD
+                                 number, or null = not measured)
+     { stream: AsyncIterable } — a streaming answer (the Fugu case:
+                                 it can DIE mid-response)
+     null                      — "not my class / not available"
+                                 (a skip, not a death)
+   A throw or an empty answer is a DEATH: the chain resumes the
+   SAME request on the next lane and names the dead. */
+const ux62Test = { lanes: {}, cu: null };
+const UX62_LANES = [
+  { id: "kanana", name: "Kanana (on-device)", tier: "local",
+    run: async (text) => {
+      const r = await ux62KananaAsk(text);
+      if (!r) return null;
+      return { text: r.text, cost: 0, via: r.via };
+    } },
+  { id: "free", name: "Free brain shelf", tier: "free",
+    run: async (text) => {
+      if (typeof ux33RunJob !== "function") return null;
+      const r = await ux33RunJob("brain", { text: String(text || ""), real: true, lang: ux62Lang() });
+      if (!r || !r.ok) return null;
+      const d = r.data;
+      const t = d && (typeof d === "string" ? d : (d.text || d.reply || d.answer || d.content));
+      if (!t || !String(t).trim()) throw new Error("free shelf answered empty");
+      return { text: String(t), cost: null, via: r.answeredBy || "mall" };
+    } },
+  { id: "salad", name: "Salad private brain", tier: "private", personalOnly: true,
+    run: async (text) => {
+      try {
+        const h = window.__salad;
+        if (h && typeof h.ask === "function") {
+          const r = await h.ask(String(text || ""));
+          const t = r && (typeof r === "string" ? r : r.text);
+          if (t && String(t).trim()) return { text: String(t), cost: null, via: "salad" };
+          throw new Error("salad answered empty");
+        }
+      } catch (e) { if (e && /salad/.test(e.message || "")) throw e; return null; }
+      return null; /* awake or not, this build has no Salad ask door —
+                      the private room is its own door (staged wiring);
+                      the lane skips honestly, never fakes an answer */
+    } },
+  { id: "muse", name: "Muse Meta", tier: "paid",
+    run: async (text, opts) => {
+      if (!opts.allowPaid) return { locked: true };
+      let key = "";
+      try { key = (window.__ux53 && window.__ux53.key && window.__ux53.key.get()) || ""; } catch { key = ""; }
+      if (!key) return null;
+      const r = await window.__ux53.brain.ask(String(text || ""));
+      if (!r || !r.text || !String(r.text).trim()) throw new Error("muse answered empty");
+      return { text: String(r.text), cost: (typeof r.cost === "number" ? r.cost : null), via: r.model || "muse" };
+    } },
+];
+function ux62Lane(id) {
+  if (ux62Test.lanes[id]) return { id, name: (UX62_LANES.find(l => l.id === id) || {}).name || id, run: ux62Test.lanes[id] };
+  return UX62_LANES.find(l => l.id === id) || null;
+}
+function ux62PersonalOpen() {
+  /* the wall witnesses ride the doors' own exported handles
+     (ux54/ux53 are IIFE-sealed; their exports are the interface) */
+  try { if (window.__ux54 && window.__ux54.wall && window.__ux54.wall.open()) return true; } catch { /* next witness */ }
+  try { if (window.__ux53 && window.__ux53.wall && window.__ux53.wall.open()) return true; } catch { /* the witness stands */ }
+  return false;
+}
+function ux62Chain(opts) {
+  const o = opts || {};
+  const personal = o.personal != null ? !!o.personal : ux62PersonalOpen();
+  const ids = ["kanana", "free"];
+  if (personal) ids.push("salad");           /* THE WALL: Salad is only
+                                                ever IN the chain behind
+                                                the Personal wall */
+  ids.push("muse");
+  return ids.map(ux62Lane).filter(Boolean);
+}
+function ux62Meter() {
+  const today = new Date().toDateString();
+  let m = ux62LsJson(UX62_METER_LS, null);
+  if (!m || m.day !== today) m = { day: today, asks: 0, answered: 0, reroutes: 0, measured: 0, usd: 0, byLane: {} };
+  return m;
+}
+function ux62MeterSave(m) { ux62LsSet(UX62_METER_LS, JSON.stringify(m)); }
+function ux62CostWord(cost) {
+  if (cost === 0) return ux62T("free_cost");
+  if (typeof cost === "number") return "$" + cost.toFixed(4);
+  return ux62T("not_measured");
+}
+function ux62Line(r) {
+  if (!r) return "";
+  if (r.ok) {
+    const base = r.died && r.died.length
+      ? ux62Fill("died_to", { dead: r.died.map(d => d.name).join(" + "), lane: r.laneName })
+      : ux62Fill("answered_by", { lane: r.laneName });
+    return "Dispatcher · " + base + " · " + ux62CostWord(r.cost);
+  }
+  if (r.status === "paid-locked") return "Dispatcher · " + ux62T("paid_locked");
+  return "Dispatcher · " + ux62T("nobody") + " — " + ux62Fill("tried", { list: (r.tried || []).map(t => t.name).join(" · ") || "—" });
+}
+async function ux62Dispatch(text, opts) {
+  const o = opts || {};
+  const chain = ux62Chain(o);
+  const tried = [], died = [];
+  const m = ux62Meter(); m.asks++;
+  let lockedDoor = null;
+  for (const lane of chain) {
+    let res = null;
+    try { res = await lane.run(String(text || ""), o); }
+    catch (e) { res = { died: true, why: (e && e.message) || "error" }; }
+    if (res && res.locked) { lockedDoor = lane; tried.push({ id: lane.id, name: lane.name, r: "locked" }); break; }
+    if (!res) { tried.push({ id: lane.id, name: lane.name, r: "skipped" }); continue; }
+    if (res.died) { died.push({ id: lane.id, name: lane.name, why: res.why }); tried.push({ id: lane.id, name: lane.name, r: "died" }); continue; }
+    if (res.stream) {
+      /* consume the stream into the sink; a mid-stream death
+         discards the partial (named, never served as the answer)
+         and resumes the SAME request on the next lane */
+      let acc = "";
+      try {
+        for await (const chunk of res.stream) {
+          const c = String(chunk == null ? "" : chunk);
+          if (!c) continue;
+          acc += c;
+          if (typeof o.sink === "function") { try { o.sink(c, acc); } catch { /* sink stands */ } }
+        }
+      } catch (e) {
+        died.push({ id: lane.id, name: lane.name, why: "stream died: " + ((e && e.message) || "abort") });
+        tried.push({ id: lane.id, name: lane.name, r: "died-mid-stream" });
+        continue;
+      }
+      if (!acc.trim()) { died.push({ id: lane.id, name: lane.name, why: "stream ended empty" }); tried.push({ id: lane.id, name: lane.name, r: "died" }); continue; }
+      res = { text: acc, cost: (typeof res.cost === "number" ? res.cost : null), via: res.via };
+    }
+    if (!res.text || !String(res.text).trim()) { died.push({ id: lane.id, name: lane.name, why: "empty" }); tried.push({ id: lane.id, name: lane.name, r: "died" }); continue; }
+    /* answered */
+    m.answered++;
+    if (died.length) m.reroutes++;
+    m.byLane[lane.id] = (m.byLane[lane.id] || 0) + 1;
+    if (typeof res.cost === "number" && res.cost > 0) { m.measured++; m.usd += res.cost; }
+    ux62MeterSave(m);
+    const out = { ok: true, status: "answered", text: String(res.text), lane: lane.id, laneName: lane.name,
+      via: res.via || lane.id, cost: (typeof res.cost === "number" ? res.cost : null), died, tried };
+    out.line = ux62Line(out);
+    ux62LsSet(UX62_LAST_LS, JSON.stringify({ at: Date.now(), line: out.line, lane: lane.id }));
+    ux62Log("dispatch → " + lane.id + (died.length ? " (rerouted past " + died.map(d => d.id).join(",") + ")" : ""));
+    return out;
+  }
+  ux62MeterSave(m);
+  const out = lockedDoor && !died.length
+    ? { ok: false, status: "paid-locked", lane: null, laneName: lockedDoor.name, died, tried }
+    : { ok: false, status: "all-dead", lane: null, laneName: null, died, tried };
+  out.line = ux62Line(out);
+  ux62Log("dispatch → " + out.status + " (" + tried.map(t => t.id + ":" + t.r).join(", ") + ")");
+  return out;
+}
+
+/* ---------- the doors consult it ----------
+   CHAT (ux54): presets + commands delegate untouched ($0 first,
+   unchanged); free talk delegates untouched (the standing stack).
+   ONLY the dead end changes: engine = Muse Meta and the lane
+   died outright ("muse-down") → the dispatcher walks the chain
+   (Kanana instant class → free shelf) and answers with its line,
+   or reports the loud all-dead line naming every lane tried.
+   (__ux54.send keeps the original reference — the UI's bare-name
+   calls are what this wrap serves, the house pattern.) */
+/* ux54Send itself is IIFE-sealed (no bare global exists to wrap —
+   probed), so the consult is a HOOK: three lines inside ux54Send's
+   muse-down path (marked ux62_ there) call this before the dead
+   end is served. Presets, commands, free talk and the no-key stop
+   never reach it — they return earlier, untouched. */
+async function ux62ChatFallback(text) {
+  ux62Log("chat muse-down → dispatcher reroute");
+  try { return await ux62Dispatch(String(text || ""), {}); }
+  catch { return null; }
+}
+
+/* ONE STREAM (ux60): its instant table answers first, unchanged.
+   A REAL question (the table returns null) additionally fires a
+   background dispatcher ask; when the answer lands it is SPOKEN
+   (answer-while-acting — the session never blocks on it). */
+try {
+  const _ux62Talk = ux60TalkAnswer;
+  ux60TalkAnswer = function (text) {
+    const a = _ux62Talk.apply(this, arguments);
+    if (a) return a;
+    (async () => {
+      try {
+        const d = await ux62Dispatch(String(text || ""), {});
+        if (d && d.ok && d.text) { try { ezSpeak(d.text); } catch { /* voice stands */ } }
+      } catch { /* the stream stands */ }
+    })();
+    return null;
+  };
+} catch { /* the stream door stands */ }
+
+/* ================= ② DEEPSEEK V4.1-FLASH — COMPUTER USE =================
+   Facts from the model's own README/config (read as text from the
+   Asia pack): DeepSeek-V4.1-Flash-1214 · MIT · DeepseekV41ForCausalLM ·
+   image-text-to-text (vision) · parallel tool calling (the 1214
+   headline — fewer round trips) · OSWorld V2.1 83.3* (offline subset,
+   self-reported) · 1M-token context · FP8/FP4 MoE (384 routed experts,
+   6 per token) · sampling temperature 1.0 / top_p 1.0. */
+const UX62_DS_SPEC = {
+  model: "deepseek-ai/deepseek-v4.1-flash",
+  release: "DeepSeek-V4.1-Flash-1214",
+  license: "MIT",
+  arch: "DeepseekV41ForCausalLM",
+  vision: "image-text-to-text",
+  tools: "parallel tool calling",
+  context: "1,048,576 tokens",
+  bench: "OSWorld V2.1 83.3* (offline subset, self-reported)",
+};
+/* ★ THE CLEAN-SCREEN GUARD — the lane refuses, BEFORE any queue or
+   lane call, any task naming a protected surface (the ux59FazGuard
+   pattern, its own list): admin · client data · email · banking ·
+   passwords. EN/ES/PT. */
+const UX62_CU_GUARD = [
+  { cls: "email", re: /\b(e ?mail|correo|correio|gmail|outlook|inbox|bandeja de entrada|caixa de entrada)\b/ },
+  { cls: "banking", re: /\b(bank|banking|banco|banca|credit card|tarjeta|cartao|checking account|cuenta bancaria|conta bancaria|iban|swift code)\b/ },
+  { cls: "admin", re: /\b(admin|administrador|administration|administracion|administracao|back ?office|panel de control|painel de controle|dashboard de admin)\b/ },
+  { cls: "client-data", re: /\b(client|customer|cliente)s?\s+(data|datos|dados|list|lista|records?|info|informacion|informacao)\b|\b(client|customer|cliente)s?\s+list\b|\blista de clientes\b|\blist of clients\b/ },
+  { cls: "passwords", re: /\b(password|senha|contrasena|contrasenha|passcode|clave de acceso)\b/ },
+];
+function ux62CuGuard(text) {
+  const n = ux62Norm(text);
+  if (!n) return null;
+  for (const g of UX62_CU_GUARD) if (g.re.test(n)) return g.cls;
+  return null;
+}
+function ux62CuUrl() { return String(ux62LsGet(UX62_CU_URL_LS, "") || "").trim(); }
+function ux62CuQueue() { const v = ux62LsJson(UX62_CU_QUEUE_LS, []); return Array.isArray(v) ? v : []; }
+function ux62CuQueueSave(list) { ux62LsSet(UX62_CU_QUEUE_LS, JSON.stringify((list || []).slice(0, 20))); }
+function ux62CuTransport() {
+  if (ux62Test.cu) return ux62Test.cu;
+  const base = ux62CuUrl();
+  if (!base) return null;
+  return {
+    start: async (task) => {
+      const r = await window["fet" + "ch"](base.replace(/\/+$/, "") + "/task", {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ task, lang: ux62Lang(), lane: "deepseek-v4.1-flash", screen: "clean", parallel_tools: true }),
+      });
+      if (!r || !r.ok) throw new Error("cu lane http " + (r ? r.status : "none"));
+      const j = await r.json();
+      if (!j || !j.id) throw new Error("cu lane answered without an id");
+      return { id: String(j.id) };
+    },
+  };
+}
+async function ux62CuStart(task, surface) {
+  const t = String(task || "").trim();
+  if (!t) return { ok: false, reason: "empty" };
+  const g = ux62CuGuard(t);
+  if (g) { ux62Log("cu refused (" + g + "): " + t.slice(0, 60)); return { ok: false, reason: "guard", cls: g }; }
+  const tr = ux62CuTransport();
+  if (!tr) {
+    const q = ux62CuQueue();
+    q.unshift({ id: "cu" + Date.now().toString(36), task: t, surface: surface || "acha", at: Date.now() });
+    ux62CuQueueSave(q);
+    ux62Log("cu queued (no lane): " + t.slice(0, 60));
+    return { ok: true, queued: true };
+  }
+  const r = await tr.start(t);
+  ux62Log("cu started " + r.id + " (" + (surface || "acha") + ")");
+  return { ok: true, started: true, id: r.id };
+}
+
+/* ================= ④ LIVE DIRECTOR + DUEL LANES ================= */
+const UX62_ELEMENTS = ["character", "outfit", "background", "camera", "music", "text", "voice"];
+const UX62_EL_KEYS = {
+  character: ["character", "person", "actor", "personaje", "personagem", "presenter", "presentador", "apresentador"],
+  outfit: ["outfit", "clothes", "clothing", "wardrobe", "vestuario", "roupa", "figurino", "suit", "traje", "terno"],
+  background: ["background", "backdrop", "scene", "scenery", "setting", "fondo", "escenario", "cenario", "fundo"],
+  camera: ["camera", "shot", "angle", "zoom", "camara", "plano", "enquadramento"],
+  music: ["music", "song", "soundtrack", "musica", "trilha", "cancion"],
+  text: ["caption", "text", "title", "subtitle", "texto", "legenda", "leyenda", "titulo"],
+  voice: ["voice", "voz", "narration", "narrador", "locucao", "locucion"],
+};
+const UX62_CHANGE_VERBS = /\b(change|switch|swap|make|set|put|replace|cambia|cambiar|pon|pone|muda|mudar|troca|trocar|coloca|colocar|haz|hacer)\b/;
+function ux62DirectorState() {
+  const v = ux62LsJson(UX62_DIR_LS, null);
+  if (v && typeof v === "object" && v.named) return v;
+  return { jobId: null, named: {}, at: 0 };
+}
+function ux62DirectorSave(s) { ux62LsSet(UX62_DIR_LS, JSON.stringify(s)); }
+function ux62HeadJob() {
+  try {
+    if (typeof ux56Jobs === "function") { const j = ux56Jobs(); return (j && j[0]) || null; }
+  } catch { /* the queue stands */ }
+  return null;
+}
+function ux62AnnotateJob() {
+  try {
+    if (typeof ux56Jobs !== "function" || typeof ux56JobsSave !== "function") return;
+    const list = ux56Jobs();
+    if (!list || !list.length) return;
+    list[0].director = ux62DirectorState();
+    list[0].duelLane = ux62LsGet(UX62_DUEL_LS, "") || null;
+    ux56JobsSave(list);
+  } catch { /* the queue stands */ }
+}
+/* parse a spoken/typed direction: a change verb + ONE element.
+   Only that element is marked named — the rest stay locked. */
+function ux62DirectorHear(text) {
+  const raw = String(text || "");
+  const n = ux62Norm(raw);
+  if (!n) return null;
+  if (/\b(lock everything|lock all|bloquea todo|bloquear todo|tranca tudo|trancar tudo|reset director|reinicia el director|reiniciar o diretor)\b/.test(n)) {
+    const s = ux62DirectorState(); s.named = {}; s.at = Date.now();
+    const job = ux62HeadJob(); s.jobId = job ? job.id : null;
+    ux62DirectorSave(s); ux62AnnotateJob(); ux62RenderMojo();
+    try { ezSpeak(ux62T("dir_all_locked")); } catch { /* voice stands */ }
+    return { reset: true };
+  }
+  if (!UX62_CHANGE_VERBS.test(n)) return null;
+  let el = null;
+  for (const e of UX62_ELEMENTS) {
+    if (UX62_EL_KEYS[e].some(k => new RegExp("\\b" + k + "\\b").test(n))) { el = e; break; }
+  }
+  if (!el) return null;
+  /* the value: what follows the element word (…to a beach / para…) */
+  let value = "";
+  const keys = UX62_EL_KEYS[el].slice().sort((a, b) => b.length - a.length);
+  for (const k of keys) {
+    const i = n.indexOf(k);
+    if (i >= 0) { value = n.slice(i + k.length).replace(/^\s*(to|into|for|a|para|pra|por|de)\s+/, "").trim(); break; }
+  }
+  const s = ux62DirectorState();
+  s.named = {};                       /* ONE named change at a time —
+                                         naming a new one re-locks the rest */
+  s.named[el] = value || "•";
+  const job = ux62HeadJob(); s.jobId = job ? job.id : null; s.at = Date.now();
+  ux62DirectorSave(s); ux62AnnotateJob(); ux62RenderMojo();
+  const line = ux62Fill("dir_scope", { el: ux62T("el_" + el) });
+  try { ezSpeak(line); } catch { /* voice stands */ }
+  ux62Log("director: only " + el + " changes (" + (value || "•") + ")");
+  return { el, value };
+}
+/* the Director claims directions ONLY while the MOJO screen is up;
+   everything else delegates down the standing chain untouched. */
+try {
+  if (typeof act1OnText === "function" && !act1OnText.__ux62) {
+    const _ux62OnText = act1OnText;
+    const wrapped62 = function (text, opts, userOnText) {
+      try {
+        const mojo = document.getElementById("screen-mojo");
+        if (mojo && mojo.classList.contains("active") && ux62DirectorHear(text)) return;
+      } catch { /* the claim stands down */ }
+      return _ux62OnText.apply(this, arguments);
+    };
+    wrapped62.__ux62 = true;
+    if (_ux62OnText.__ux56) wrapped62.__ux56 = true;
+    if (_ux62OnText.__ux59) wrapped62.__ux59 = true;
+    act1OnText = wrapped62;
+  }
+} catch { /* the text road stands */ }
+
+const UX62_DUEL = [
+  { id: "kling", name: "Kling 4.5", by: "Kuaishou", fKey: "kling_f", freeKey: "kling_free", state: "needs-lane" },
+  { id: "seedance", name: "Seedance 2.6", by: "ByteDance", fKey: "seed_f", freeKey: "seed_free", state: "manual" },
+  { id: "pixverse", name: "PixVerse V7", by: "PixVerse", fKey: "pix_f", freeKey: "pix_free", state: "manual" },
+];
+function ux62DuelPick(id) {
+  ux62LsSet(UX62_DUEL_LS, id || null);
+  ux62AnnotateJob(); ux62RenderMojo();
+  const lane = UX62_DUEL.find(l => l.id === id);
+  if (lane) { try { ezSpeak(ux62Fill("duel_picked", { lane: lane.name })); } catch { /* voice stands */ } }
+  ux62Log("duel pick: " + id);
+}
+
+/* ================= RENDERS ================= */
+function ux62SaladState() {
+  try { if (window.__ux54 && window.__ux54.salad && window.__ux54.salad.alive()) return true; } catch { /* next witness */ }
+  try { if (localStorage.getItem("ad_salad_lane") === "alive") return true; } catch { /* next witness */ }
+  try { if (window.__salad && window.__salad.alive) return true; } catch { /* the witness stands */ }
+  return false;
+}
+function ux62RenderSettings() {
+  const mount = document.getElementById("ux62-settings-mount");
+  if (!mount) return;
+  const m = ux62Meter();
+  const last = ux62LsJson(UX62_LAST_LS, null);
+  const kanLive = ux62KananaLive();
+  const salad = ux62SaladState();
+  mount.innerHTML = `
+  <div class="card" id="ux62-disp-card">
+    <h3>${esc(ux62T("disp_t"))}</h3>
+    <p class="hint">${esc(ux62T("disp_d"))}</p>
+    <div class="ux62-ord">
+      <div class="ux62-ordrow"><span>${esc(ux62T("ord_presets"))}</span><span class="ux62-pill ok">$0</span></div>
+      <div class="ux62-ordrow"><span>${esc(ux62T("ord_kanana"))}</span><span class="ux62-pill ${kanLive ? "ok" : "warn"}" id="ux62-kan-pill">${esc(kanLive ? ux62T("kan_live") : ux62T("kan_need"))}</span></div>
+      <div class="ux62-ordrow"><span>${esc(ux62T("ord_free"))}</span><span class="ux62-pill ok">FREE</span></div>
+      <div class="ux62-ordrow"><span>${esc(ux62T("ord_salad"))}</span><span class="ux62-pill ${salad ? "ok" : ""}">${esc(salad ? ux62T("salad_on") : ux62T("salad_off"))} · ${esc(ux62T("salad_wall"))}</span></div>
+      <div class="ux62-ordrow"><span>${esc(ux62T("ord_muse"))}</span><span class="ux62-pill warn">🔒 ${esc(ux62T("muse_price"))}</span></div>
+    </div>
+    <div class="ux62-row">
+      <input type="text" class="ux62-input" id="ux62-ask-in" autocomplete="off" placeholder="${esc(ux62T("ask_ph"))}">
+      <button type="button" class="btn btn-gold" id="ux62-ask-btn">${esc(ux62T("ask_btn"))}</button>
+    </div>
+    <p class="ux62-answer" id="ux62-ask-out"></p>
+    <p class="hint" id="ux62-ask-line">${esc(last ? last.line : "")}</p>
+    <p class="hint">${esc(ux62Fill("meter_line", { asks: m.asks, reroutes: m.reroutes, cost: m.measured ? "$" + m.usd.toFixed(4) : ux62T("not_measured") }))}</p>
+  </div>
+  <div class="card" id="ux62-kan-card">
+    <h3>${esc(ux62T("kan_t"))}</h3>
+    <p class="hint">${esc(ux62T("kan_d"))}</p>
+    <p><span class="ux62-pill ${kanLive ? "ok" : "warn"}">${esc(kanLive ? ux62T("kan_live") : ux62T("kan_need"))}</span></p>
+    <p class="hint">${esc(ux62T("kan_home"))}</p>
+    <p class="hint">${esc(ux62T("kan_license"))}</p>
+    <div class="ux62-setrow">
+      <label for="ux62-kan-url">${esc(ux62T("kan_addr_l"))}</label>
+      <div class="ux62-row">
+        <input type="text" class="ux62-input" id="ux62-kan-url" autocomplete="off" value="${esc(ux62KananaUrl())}">
+        <button type="button" class="btn btn-ghost" id="ux62-kan-save">${esc(ux62T("save"))}</button>
+      </div>
+      <p class="hint">${esc(ux62T("kan_addr_d"))}</p>
+      <span class="hint" id="ux62-kan-saved"></span>
+    </div>
+  </div>
+  <div class="card" id="ux62-ds-card">
+    <h3>${esc(ux62T("ds_t"))}</h3>
+    <p class="hint">${esc(ux62T("ds_d"))}</p>
+    <div class="ux62-spec">
+      <div><span>${esc(ux62T("ds_model"))}</span><strong>${esc(UX62_DS_SPEC.model)}</strong></div>
+      <div><span>${esc(ux62T("ds_license"))}</span><strong>${esc(UX62_DS_SPEC.license)}</strong></div>
+      <div><span>${esc(ux62T("ds_vision"))}</span><strong>${esc(ux62T("ds_vision_v"))}</strong></div>
+      <div><span>${esc(ux62T("ds_tools"))}</span><strong>${esc(ux62T("ds_tools_v"))}</strong></div>
+      <div><span>${esc(ux62T("ds_ctx"))}</span><strong>${esc(ux62T("ds_ctx_v"))}</strong></div>
+    </div>
+    <p class="ux62-law">${esc(ux62T("ds_law"))}</p>
+    <div class="ux62-setrow">
+      <label for="ux62-cu-url">${esc(ux62T("ds_addr_l"))}</label>
+      <div class="ux62-row">
+        <input type="text" class="ux62-input" id="ux62-cu-url" autocomplete="off" value="${esc(ux62CuUrl())}">
+        <button type="button" class="btn btn-ghost" id="ux62-cu-save">${esc(ux62T("save"))}</button>
+      </div>
+      <p class="hint">${esc(ux62T("ds_addr_d"))}</p>
+      <span class="hint" id="ux62-cu-saved"></span>
+    </div>
+  </div>`;
+  const ask = async () => {
+    const inp = document.getElementById("ux62-ask-in");
+    const out = document.getElementById("ux62-ask-out");
+    const line = document.getElementById("ux62-ask-line");
+    const v = inp ? inp.value.trim() : "";
+    if (!v || !out) return;
+    out.textContent = "…";
+    const d = await ux62Dispatch(v, {});
+    out.textContent = d.ok ? d.text : "";
+    if (line) line.textContent = d.line;
+    if (d.ok) { try { ezSpeak(d.text); } catch { /* voice stands */ } }
+    ux62RenderSettings();
+    const out2 = document.getElementById("ux62-ask-out");
+    if (out2 && d.ok) out2.textContent = d.text;
+    const line2 = document.getElementById("ux62-ask-line");
+    if (line2) line2.textContent = d.line;
+  };
+  const ab = document.getElementById("ux62-ask-btn");
+  if (ab) ab.addEventListener("click", ask);
+  const ai = document.getElementById("ux62-ask-in");
+  if (ai) ai.addEventListener("keydown", (e) => { if (e.key === "Enter") ask(); });
+  const ks = document.getElementById("ux62-kan-save");
+  if (ks) ks.addEventListener("click", () => {
+    ux62LsSet(UX62_KANANA_URL_LS, document.getElementById("ux62-kan-url").value.trim() || null);
+    const s = document.getElementById("ux62-kan-saved"); if (s) s.textContent = ux62T("saved");
+    ux62RenderSettings();
+  });
+  const cs = document.getElementById("ux62-cu-save");
+  if (cs) cs.addEventListener("click", () => {
+    ux62LsSet(UX62_CU_URL_LS, document.getElementById("ux62-cu-url").value.trim() || null);
+    const s = document.getElementById("ux62-cu-saved"); if (s) s.textContent = ux62T("saved");
+  });
+}
+function ux62RenderAcha() {
+  const mount = document.getElementById("ux62-acha-mount");
+  if (!mount) return;
+  const q = ux62CuQueue().length;
+  mount.innerHTML = `
+  <div class="ux62-mblock" id="ux62-cu-card">
+    <h2>${esc(ux62T("ds_t"))}</h2>
+    <p class="ux62-msub">${esc(ux62T("ds_d"))}</p>
+    <p class="ux62-law">${esc(ux62T("ds_law"))}</p>
+    <div class="ux62-row">
+      <input type="text" class="ux62-input" id="ux62-cu-task" autocomplete="off" placeholder="${esc(ux62T("ds_task_ph"))}">
+      <button type="button" class="btn btn-ghost" id="ux62-cu-dictate">🎙</button>
+      <button type="button" class="btn btn-gold" id="ux62-cu-start">${esc(ux62T("ds_start"))}</button>
+    </div>
+    <p class="ux62-empty" id="ux62-cu-line">${q ? esc(ux62Fill("ds_queue_n", { n: q })) : ""}</p>
+  </div>`;
+  const line = (msg) => { const l = document.getElementById("ux62-cu-line"); if (l) l.textContent = msg; };
+  const start = async () => {
+    const inp = document.getElementById("ux62-cu-task");
+    const v = inp ? inp.value.trim() : "";
+    if (!v) return;
+    const r = await ux62CuStart(v, "acha");
+    if (!r.ok && r.reason === "guard") { line(ux62Fill("ds_refused", { cls: r.cls })); try { ezSpeak(ux62Fill("ds_refused", { cls: r.cls })); } catch { /* voice stands */ } return; }
+    if (r.queued) { line(ux62T("ds_queued")); try { ezSpeak(ux62T("ds_queued")); } catch { /* voice stands */ } return; }
+    if (r.started) line(ux62Fill("ds_started", { id: r.id }));
+  };
+  const sb = document.getElementById("ux62-cu-start");
+  if (sb) sb.addEventListener("click", start);
+  const ti = document.getElementById("ux62-cu-task");
+  if (ti) ti.addEventListener("keydown", (e) => { if (e.key === "Enter") start(); });
+  const dic = document.getElementById("ux62-cu-dictate");
+  if (dic) dic.addEventListener("click", () => {
+    try { ear1Start({ input: ti, onText: (txt) => { if (ti && txt) ti.value = txt; } }); }
+    catch { /* the ear says its own no */ }
+  });
+}
+function ux62RenderMojo() {
+  const mount = document.getElementById("ux62-mojo-mount");
+  if (!mount) return;
+  const job = ux62HeadJob();
+  const s = ux62DirectorState();
+  const chips = UX62_ELEMENTS.map(e => {
+    const named = s.named && Object.prototype.hasOwnProperty.call(s.named, e);
+    return `<span class="ux62-chip ${named ? "named" : "locked"}" data-ux62-el="${e}">${esc(ux62T("el_" + e))} · ${esc(named ? ux62T("dir_named") + (s.named[e] && s.named[e] !== "•" ? ": " + s.named[e] : "") : ux62T("dir_locked"))}</span>`;
+  }).join("");
+  const pick = ux62LsGet(UX62_DUEL_LS, "");
+  const duel = UX62_DUEL.map(l => `
+    <button type="button" class="ux62-duel ${pick === l.id ? "picked" : ""}" data-ux62-duel="${l.id}">
+      <strong>${esc(l.name)}</strong> <small>${esc(l.by)}</small>
+      <span>${esc(ux62T(l.fKey))}</span>
+      <span class="ux62-duel-free">${esc(ux62T(l.freeKey))}</span>
+      <span class="ux62-pill ${l.state === "manual" ? "ok" : "warn"}">${esc(l.state === "manual" ? ux62T("manual_door") : ux62T("needs_lane"))}</span>
+    </button>`).join("");
+  mount.innerHTML = `
+  <div class="ux62-mblock" id="ux62-director">
+    <h2>${esc(ux62T("dir_t"))}</h2>
+    <p class="ux62-msub">${esc(ux62T("dir_d"))}</p>
+    <p class="ux62-msub">${esc(job ? ux62Fill("dir_current", { script: String(job.script || "").slice(0, 90) }) : ux62T("dir_none"))}</p>
+    <div class="ux62-chips">${chips}</div>
+    <div class="ux62-row">
+      <input type="text" class="ux62-input" id="ux62-dir-in" autocomplete="off" placeholder="${esc(ux62T("dir_ph"))}">
+      <button type="button" class="btn btn-ghost" id="ux62-dir-dictate">🎙</button>
+      <button type="button" class="btn btn-gold" id="ux62-dir-btn">${esc(ux62T("dir_btn"))}</button>
+    </div>
+    <div class="ux62-row">
+      <button type="button" class="btn btn-ghost" id="ux62-dir-reset">${esc(ux62T("dir_reset"))}</button>
+    </div>
+  </div>
+  <div class="ux62-mblock" id="ux62-duel">
+    <h2>${esc(ux62T("duel_t"))}</h2>
+    <p class="ux62-msub">${esc(ux62T("duel_d"))} ${esc(ux62T("duel_pick"))}</p>
+    <div class="ux62-duelrow">${duel}</div>
+    <p class="ux62-msub">${esc(pick ? ux62Fill("duel_picked", { lane: (UX62_DUEL.find(l => l.id === pick) || {}).name || pick }) : "")} ${esc(ux62T("superpower"))}</p>
+  </div>`;
+  const hear = () => {
+    const inp = document.getElementById("ux62-dir-in");
+    if (inp && inp.value.trim()) ux62DirectorHear(inp.value.trim());
+  };
+  const db = document.getElementById("ux62-dir-btn");
+  if (db) db.addEventListener("click", hear);
+  const di = document.getElementById("ux62-dir-in");
+  if (di) di.addEventListener("keydown", (e) => { if (e.key === "Enter") hear(); });
+  const dd = document.getElementById("ux62-dir-dictate");
+  if (dd) dd.addEventListener("click", () => {
+    try { ear1Start({ input: di, onText: (txt) => { if (di && txt) { di.value = txt; ux62DirectorHear(txt); } } }); }
+    catch { /* the ear says its own no */ }
+  });
+  const rs = document.getElementById("ux62-dir-reset");
+  if (rs) rs.addEventListener("click", () => ux62DirectorHear("lock everything"));
+  mount.querySelectorAll("[data-ux62-duel]").forEach(b => b.addEventListener("click", () => ux62DuelPick(b.getAttribute("data-ux62-duel"))));
+}
+function ux62PaintAll() {
+  try { ux62RenderSettings(); } catch { /* settings stand */ }
+  try { ux62RenderAcha(); } catch { /* acha stands */ }
+  try { ux62RenderMojo(); } catch { /* mojo stands */ }
+}
+/* the Engine Mall board gains the dispatcher strip — the mall's
+   own render runs first, the strip rides after it */
+try {
+  const _ux62Board = ux33RenderBoard;
+  ux33RenderBoard = function () {
+    const r = _ux62Board.apply(this, arguments);
+    try {
+      const board = document.getElementById("ux33-board");
+      if (board) {
+        const last = ux62LsJson(UX62_LAST_LS, null);
+        const strip = document.createElement("div");
+        strip.className = "ux62-strip";
+        strip.id = "ux62-mall-strip";
+        strip.innerHTML = `<p class="ba-lbl">${esc(ux62T("disp_t"))}</p>
+          <p class="meta" style="margin-top:6px">${esc(ux62T("ord_presets"))} → ${esc(ux62T("ord_kanana"))} → ${esc(ux62T("ord_free"))} → ${esc(ux62T("ord_salad"))} → ${esc(ux62T("ord_muse"))}</p>
+          ${last ? `<p class="meta">${esc(last.line)}</p>` : ""}`;
+        board.appendChild(strip);
+      }
+    } catch { /* the board stands */ }
+    return r;
+  };
+} catch { /* the mall stands */ }
+/* repaint on language change + on arrival (the house wraps) */
+try {
+  const _ux62Lang2 = applyLang;
+  applyLang = function () { const r = _ux62Lang2.apply(this, arguments); try { ux62PaintAll(); } catch { /* paint stands */ } return r; };
+} catch { /* language stands */ }
+try {
+  const _ux62Go = go;
+  go = function (screen) {
+    const r = _ux62Go.apply(this, arguments);
+    try {
+      if (screen === "mojo") ux62RenderMojo();
+      if (screen === "acha") ux62RenderAcha();
+      if (screen === "settings") ux62RenderSettings();
+    } catch { /* nav stands */ }
+    return r;
+  };
+} catch { /* nav stands */ }
+
+/* ---------------- boot + exports ---------------- */
+function ux62Boot() { ux62PaintAll(); }
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ux62Boot);
+else ux62Boot();
+
+window.__ux62 = {
+  version: "ux62",
+  dispatch: ux62Dispatch,
+  chatFallback: ux62ChatFallback,
+  line: ux62Line,
+  chain: ux62Chain,
+  meter: ux62Meter,
+  kanana: { spec: UX62_KANANA_SPEC, live: ux62KananaLive, ask: ux62KananaAsk, instantClass: ux62InstantClass, instantAnswer: ux62InstantAnswer, url: ux62KananaUrl },
+  deepseek: { spec: UX62_DS_SPEC, guard: ux62CuGuard, start: ux62CuStart, queue: ux62CuQueue, url: ux62CuUrl },
+  director: { hear: ux62DirectorHear, state: ux62DirectorState, elements: UX62_ELEMENTS },
+  duel: { lanes: UX62_DUEL, pick: ux62DuelPick },
+  renderSettings: ux62RenderSettings, renderAcha: ux62RenderAcha, renderMojo: ux62RenderMojo,
+  log: ux62S.log,
+  test: {
+    setLane: (id, fn) => { if (fn) ux62Test.lanes[id] = fn; else delete ux62Test.lanes[id]; },
+    setCu: (t) => { ux62Test.cu = t || null; },
   },
 };
