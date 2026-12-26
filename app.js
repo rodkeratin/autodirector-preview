@@ -71823,6 +71823,25 @@ window.__ux49 = {
         if (/^https?:\/\/\S+$/.test(v)) return v;
       }
     } catch { /* caps are a courtesy */ }
+    /* ux66_ hook — THE DERIVED BASE: agent 1.9.0 advertises the
+       river only when the EZ_RIVER_WHEP env reached the agent
+       process; that env is fragile (one logout and it is gone)
+       while the publisher itself runs on. Newer agents say so in
+       caps (river.running, with whep possibly ""): when the
+       publisher is RUNNING but no base was advertised, derive
+       the standard address from the tailnet host the app already
+       knows — same scheme + host, port 8889. A non-empty
+       advertised whep still wins (above); no caps.river at all =
+       nothing changes. */
+    try {
+      const c2 = (typeof eye1State !== "undefined" && eye1State) ? eye1State.caps : null;
+      if (c2 && c2.river && c2.river.running === true
+          && !(typeof c2.river.whep === "string" && c2.river.whep.trim())) {
+        const tb = (typeof wt1Tailnet === "function") ? wt1Tailnet() : "";
+        const m = /^(https?):\/\/([^\/:?#]+)(?::\d+)?/.exec(String(tb || "").trim());
+        if (m) return m[1] + "://" + m[2] + ":8889";
+      }
+    } catch { /* derivation is a courtesy */ }
     try {
       const v = (localStorage.getItem(UX50_RIVER_KEY) || "").trim().replace(/\/+$/, "");
       if (/^https?:\/\/\S+$/.test(v)) return v;
@@ -84192,4 +84211,547 @@ window.__ux65 = {
   settleMs: UX65_SETTLE_MS,
   onSpeakEnd: ux65OnSpeakEnd,
   rebuildNow: ux65RebuildNow,
+};
+
+/* ================================================================
+   ux66_ — THE MORNING PACKAGE (Rodrigo's order, 2026-12-26)
+   Five fixes in one block, all appended + named surgical hooks
+   (the ux62/ux65 pattern — nothing above is rewritten):
+
+   1. HYBRID ROUTING — Rodrigo's Hybrid Brain Law (2026-12-26)
+      lands in the lanes the chat + the ux62 Dispatcher share:
+      presets ($0, first, untouched) → Kanana instant class ($0)
+      → Engine Mall free brain shelf ($0) → NEW DeepSeek V4
+      Flash lane → Muse Meta (ux53: Ember 1.1 trivial / Spark
+      1.3 escalation). One routing function (ux66Route) is
+      consulted by the dispatcher's chain (a wrapped ux62Chain
+      splices the DeepSeek lane in after the free shelf, and the
+      Muse lane is wrapped so a Flash death or a hard-class job
+      escalates to Spark 1.3 exactly once — the ux53 pattern)
+      and by the chat send path's brain choice (the ux62
+      chatFallback the chat already consults on Muse death is
+      re-pointed at ux66Route). DeepSeek rules, sealed:
+      · key slot in the One Stream / keys Settings area,
+        storage key ad_ux66_dskey, on-phone only, NEVER
+        hardcoded; no key → the lane reads NEEDS-KEY in the
+        dispatcher truth line and routing skips it silently.
+      · commands / public data ONLY: the ux62 clean-screen
+        guard classes decide; a guarded prompt NEVER routes
+        to DeepSeek — it falls through to Meta.
+      · cache-first: the system prefix per lane is ONE
+        byte-stable constant (below); the conversation and the
+        request ride after it, never inside it.
+      · the retired upper tier of the Meta catalogue is never
+        named or used here; the ux53 allowlist stands.
+      Brain Connect / Autopilot: untouched — still SHADOW.
+   2. PASSA CONNECT-DOOR — the PASSA screen paints a connected
+      line when ux64Lane() resolves; when it does not, ONE big
+      CONNECT TO MY MAC button (≥52px) runs the standing Watch
+      connect seam (wt1StartWatch — the wt1 doorbell flow, no
+      second connect path), then polls the lane up to ~10 s and
+      repaints. The manual address+token boxes move behind a
+      collapsed "Manual road" expander in PASSA Settings (still
+      functional, still the override). A NO-PRESS voice claim
+      "connect" on the PASSA screen runs the same button path.
+   3. RIVER DERIVED BASE — the one in-place hook, inside
+      ux50RiverBase above (marked ux66_ hook).
+   4. RIVER STATUS LINE — one plain-words line in the Watch
+      overlay's status area, painted on the standing
+      wt1TickPaint / wt1RenderWatch cadence, from the ux50
+      surface for path "screen".
+   5. TOUCH BRIDGE LINE — on the Watch touch bar: the cursor
+      caps' touch.bridge paints FULL (hammerspoon) or BASIC
+      (osascript); missing/other paints nothing.
+   Every new string EN/ES/PT. Duo Fit: the suite's fit walk
+   covers PASSA, the Watch overlay and Settings.
+   ================================================================ */
+const UX66_DS_KEY_LS = "ad_ux66_dskey";
+const UX66_DS_URL = "https://api.deepseek.com/v1/chat/completions";
+/* The hybrid hunt report (research_notes/hybrid-max-output-
+   hunt-20261226-0530/report.md) names this lane "DeepSeek V4.1
+   Flash" and prices it, but publishes no exact API model
+   string — so the lane rides the documented public id below.
+   It lives in this ONE constant: when the exact V4 Flash id is
+   confirmed, rename it here and nowhere else. */
+const UX66_DS_MODEL = "deepseek-chat";
+/* Off-peak US$ per Mtok (the hunt report: peak $0.30 in /
+   $1.20 out, half off-peak, and US working hours are entirely
+   off-peak; a cache-hit input token bills at $0.003/Mtok). */
+const UX66_DS_PRICE = { inMiss: 0.15, inHit: 0.003, out: 0.60 };
+/* CACHE-FIRST: one byte-stable system prefix per lane. No
+   timestamps, no per-call data — the request rides after it. */
+const UX66_DS_PREFIX = "You are Rod, the voice brain inside EZBot, Rodrigo Silva's assistant. Answer in the language Rodrigo used (English, Spanish or Portuguese). Be brief and direct unless he asks for depth. This lane carries commands and public information only.";
+const UX66_META_PREFIX = "You are Rod, the voice brain inside EZBot, Rodrigo Silva's assistant. Answer in the language Rodrigo used (English, Spanish or Portuguese). Be brief and direct unless he asks for depth.";
+const UX66_DS_REFUSAL = /i (?:can'?t|cannot|won'?t|am unable)|as an ai|no puedo|no me es posible|n[ãa]o (?:posso|consigo)/i;
+const UX66_HARD_RE = /step by step|in detail|compare|analy[sz]e|research|strategy|plan|paso a paso|en detalle|compara|analiza|investiga|estrategia|passo a passo|em detalhes|comparar|analisar|pesquisar|estrat[ée]gia/i;
+const ux66S = { dsState: "idle", dsAt: 0, dsCls: "normal", connecting: false, poll: null, log: [] };
+function ux66Log(what) { try { ux66S.log.push({ at: Date.now(), what: String(what) }); if (ux66S.log.length > 80) ux66S.log.shift(); } catch { /* log is a courtesy */ } }
+const UX66_STR = {
+  dsLive:      { en: "DeepSeek: live", es: "DeepSeek: activo", pt: "DeepSeek: ativo" },
+  dsNeedKey:   { en: "DeepSeek: NEEDS-KEY", es: "DeepSeek: FALTA LA CLAVE", pt: "DeepSeek: FALTA A CHAVE" },
+  dsGuarded:   { en: "DeepSeek: guarded-skip", es: "DeepSeek: salto protegido", pt: "DeepSeek: salto protegido" },
+  dsRowNote:   { en: "executor · commands + public data only", es: "ejecutor · solo comandos y datos públicos", pt: "executor · só comandos e dados públicos" },
+  dsKeyLabel:  { en: "DeepSeek key (V4 Flash lane — commands + public data only)", es: "Clave de DeepSeek (carril V4 Flash — solo comandos y datos públicos)", pt: "Chave do DeepSeek (faixa V4 Flash — só comandos e dados públicos)" },
+  dsKeyPh:     { en: "paste the DeepSeek key — stays on this phone", es: "pega la clave de DeepSeek — queda en este teléfono", pt: "cole a chave do DeepSeek — fica neste telefone" },
+  dsKeySave:   { en: "Save", es: "Guardar", pt: "Salvar" },
+  dsKeySaved:  { en: "DeepSeek key saved on this phone ✓", es: "Clave de DeepSeek guardada en este teléfono ✓", pt: "Chave do DeepSeek salva neste telefone ✓" },
+  dsKeyNone:   { en: "No DeepSeek key yet — the Flash lane reads NEEDS-KEY and routing skips to Meta.", es: "Aún no hay clave de DeepSeek — el carril Flash marca FALTA LA CLAVE y el enrutado salta a Meta.", pt: "Ainda não há chave do DeepSeek — a faixa Flash marca FALTA A CHAVE e o roteamento pula para o Meta." },
+  connTo:      { en: "Connected to your Mac", es: "Conectado a tu Mac", pt: "Conectado ao seu Mac" },
+  connBtn:     { en: "CONNECT TO MY MAC", es: "CONECTAR A MI MAC", pt: "CONECTAR AO MEU MAC" },
+  connWait:    { en: "Connecting to your Mac…", es: "Conectando a tu Mac…", pt: "Conectando ao seu Mac…" },
+  connFail:    { en: "Couldn't connect yet — check the Mac is awake, then tap again.", es: "Aún no se pudo conectar — revisa que la Mac esté despierta y toca de nuevo.", pt: "Ainda não conectou — veja se o Mac está acordado e toque de novo." },
+  connOkSpeak: { en: "Connected to your Mac.", es: "Conectado a tu Mac.", pt: "Conectado ao seu Mac." },
+  manualRoad:  { en: "Manual road (address + token)", es: "Ruta manual (dirección + token)", pt: "Caminho manual (endereço + token)" },
+  riverLive:   { en: "● River LIVE", es: "● Río EN VIVO", pt: "● Rio AO VIVO" },
+  riverFps:    { en: "fps", es: "fps", pt: "fps" },
+  riverConn:   { en: "River: connecting…", es: "Río: conectando…", pt: "Rio: conectando…" },
+  riverDown:   { en: "River couldn't open", es: "El río no pudo abrir", pt: "O rio não conseguiu abrir" },
+  riverPhotos: { en: "photos for now", es: "fotos por ahora", pt: "fotos por enquanto" },
+  riverNone:   { en: "River not offered by this Mac — photos", es: "Este Mac no ofrece el río — fotos", pt: "Este Mac não oferece o rio — fotos" },
+  whyWhep:     { en: "the river door didn't answer", es: "la puerta del río no respondió", pt: "a porta do rio não respondeu" },
+  whyIce:      { en: "the picture path failed", es: "la ruta de la imagen falló", pt: "o caminho da imagem falhou" },
+  whyNoFrames: { en: "no picture arrived", es: "no llegó ninguna imagen", pt: "nenhuma imagem chegou" },
+  whyStopped:  { en: "the picture stopped", es: "la imagen se detuvo", pt: "a imagem parou" },
+  whyAnswer:   { en: "the answer was refused", es: "la respuesta fue rechazada", pt: "a resposta foi recusada" },
+  whyOffer:    { en: "the call couldn't be built", es: "la llamada no se pudo armar", pt: "a chamada não pôde ser montada" },
+  whyOther:    { en: "it didn't open", es: "no abrió", pt: "não abriu" },
+  bridgeFull:  { en: "Touch: FULL — drag, scroll and right-click work", es: "Toque: COMPLETO — arrastrar, desplazar y clic derecho funcionan", pt: "Toque: COMPLETO — arrastar, rolar e clique direito funcionam" },
+  bridgeBasic: { en: "Touch: BASIC — taps + keys only (drag/scroll limited)", es: "Toque: BÁSICO — solo toques y teclas (arrastrar/desplazar limitado)", pt: "Toque: BÁSICO — só toques e teclas (arrastar/rolar limitado)" },
+};
+function ux66T(k) { const e = UX66_STR[k]; if (!e) return k; const l = (typeof vc3Lang === "function") ? vc3Lang() : "en"; return e[l] || e.en; }
+function ux66DsKeyGet() { try { return (localStorage.getItem(UX66_DS_KEY_LS) || "").trim(); } catch { return ""; } }
+function ux66DsKeySet(v) { try { const s = String(v || "").trim(); if (s) localStorage.setItem(UX66_DS_KEY_LS, s); else localStorage.removeItem(UX66_DS_KEY_LS); } catch { /* private mode */ } }
+function ux66Classify(text) {
+  const raw = String(text || "");
+  const norm = (typeof ux62Norm === "function") ? ux62Norm(raw) : raw.toLowerCase();
+  if (raw.length >= 700 || raw.includes("```") || (norm.match(new RegExp(UX66_HARD_RE.source, "g")) || []).length >= 2) return "hard";
+  const words = norm.split(/\s+/).filter(Boolean).length;
+  if (raw.length <= 60 && words <= 9 && !raw.includes("?") && !UX66_HARD_RE.test(norm)) return "trivial";
+  return "normal";
+}
+function ux66Guard(text) { return (typeof ux62CuGuard === "function") ? ux62CuGuard(text) : null; }
+function ux66DsCost(usage) {
+  if (!usage) return null;
+  try {
+    const miss = Number(usage.prompt_cache_miss_tokens != null ? usage.prompt_cache_miss_tokens : (usage.prompt_tokens || 0));
+    const hit = Number(usage.prompt_cache_hit_tokens || 0);
+    const out = Number(usage.completion_tokens || 0);
+    if (!miss && !hit && !out) return null;
+    return (miss * UX66_DS_PRICE.inMiss + hit * UX66_DS_PRICE.inHit + out * UX66_DS_PRICE.out) / 1e6;
+  } catch { return null; }
+}
+const ux66Test = { dsFetch: null, passaConnect: null,
+  setDsFetch(fn) { ux66Test.dsFetch = (typeof fn === "function") ? fn : null; },
+  setPassaConnect(fn) { ux66Test.passaConnect = (typeof fn === "function") ? fn : null; } };
+async function ux66DsCall(text) {
+  const key = ux66DsKeyGet();
+  if (!key) throw new Error("deepseek: no key");
+  const body = { model: UX66_DS_MODEL, temperature: 0.3, stream: false,
+    messages: [ { role: "system", content: UX66_DS_PREFIX }, { role: "user", content: String(text || "") } ] };
+  const doFetch = ux66Test.dsFetch || ((u, o) => window["fet" + "ch"](u, o));   /* the house split-string seam — the literal never appears in any block */
+  const ctl = ("AbortController" in window) ? new AbortController() : null;
+  const to = ctl ? setTimeout(() => { try { ctl.abort(); } catch { /* noop */ } }, 30000) : null;
+  let r;
+  try {
+    r = await doFetch(UX66_DS_URL, { method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
+      body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined });
+  } finally { if (to) clearTimeout(to); }
+  if (!r || !r.ok) throw new Error("deepseek http " + (r ? r.status : "none"));
+  const j = await r.json();
+  const out = (j && j.choices && j.choices[0] && j.choices[0].message && typeof j.choices[0].message.content === "string") ? j.choices[0].message.content.trim() : "";
+  if (!out) throw new Error("deepseek: empty answer");
+  if (out.length < 220 && UX66_DS_REFUSAL.test(out)) throw new Error("deepseek: refusal-shaped answer");
+  return { text: out, cost: ux66DsCost(j && j.usage), usage: (j && j.usage) || null };
+}
+function ux66NoteDs(state, cls) { ux66S.dsState = state; ux66S.dsAt = Date.now(); if (cls) ux66S.dsCls = cls; ux66Log("ds:" + state + (cls ? ":" + cls : "")); }
+async function ux66DsLaneRun(text, opts) {
+  const o = opts || {};
+  if (o.personal) { ux66NoteDs("personal"); return null; }            /* the personal wall stays shut on this lane too */
+  const cls = o.__ux66Cls || ux66Classify(text);
+  const guarded = ux66Guard(text);
+  if (guarded) { ux66NoteDs("guard", cls); if (cls === "hard") o.__ux66Spark = true; return null; }
+  if (!ux66DsKeyGet()) { ux66NoteDs("needkey", cls); if (cls === "hard") o.__ux66Spark = true; return null; }
+  if (cls === "trivial") { ux66NoteDs("trivial", cls); return null; }  /* trivial jobs are Ember's, on the Meta lane */
+  let r;
+  try { r = await ux66DsCall(text); }
+  catch (e) { o.__ux66Spark = true; ux66NoteDs("dead", cls); throw e; }  /* Flash error/empty/refusal → Spark once, on the Meta lane */
+  ux66NoteDs("live", cls);
+  return { text: r.text, cost: r.cost, via: "deepseek:" + UX66_DS_MODEL };
+}
+async function ux66SparkOnce(text) {
+  const api = window.__ux53;
+  if (!api || !api.brain || typeof api.brain.call !== "function") throw new Error("spark: brain seam missing");
+  const sparkId = api.cfg.models.spark;                                /* brain.call asserts the Standard tier itself */
+  const r = await api.brain.call(sparkId, [ { role: "system", content: UX66_META_PREFIX }, { role: "user", content: String(text || "") } ]);
+  const out = (r && typeof r.text === "string") ? r.text.trim() : "";
+  if (!out) throw new Error("spark: empty answer");
+  let cost = null;
+  try { cost = api.test.costTokens("spark", r.usage); if (cost != null) api.cost.record("brain", cost, "spark-ux66-escalation"); } catch { /* meter is a courtesy */ }
+  return { text: out, cost, via: "spark-escalated" };
+}
+/* — the chain splice + the Muse-lane wrap + the one routing
+     function every caller consults — */
+const ux66OrigChain = (typeof ux62Chain === "function") ? ux62Chain : null;
+const ux66OrigDispatch = (typeof ux62Dispatch === "function") ? ux62Dispatch : null;
+const ux66OrigLine = (typeof ux62Line === "function") ? ux62Line : null;
+try {
+  if (typeof UX62_LANES !== "undefined" && Array.isArray(UX62_LANES) && !UX62_LANES.some(l => l && l.id === "deepseek")) {
+    UX62_LANES.push({ id: "deepseek", name: "DeepSeek V4 Flash", tier: "executor", run: ux66DsLaneRun });
+  }
+} catch { /* the lane list is the dispatcher's own */ }
+try {
+  const museLane = (typeof ux62Lane === "function") ? ux62Lane("muse") : null;
+  if (museLane && typeof museLane.run === "function" && !museLane.run.__ux66) {
+    const origRun = museLane.run;
+    const wrapped = async function (text, opts) {
+      const o = opts || {};
+      if (o.__ux66Spark) {
+        if (!o.allowPaid) return { locked: true };
+        const api = window.__ux53;
+        if (!api || !api.key || !api.key.get()) return null;
+        return await ux66SparkOnce(text);                              /* Spark exactly once; Ember is never tried on this path */
+      }
+      return origRun(text, opts);
+    };
+    wrapped.__ux66 = true;
+    museLane.run = wrapped;
+  }
+} catch { /* the wrap is additive; the original lane stands */ }
+if (ux66OrigChain) {
+  ux62Chain = function (opts) {
+    const base = ux66OrigChain(opts || {});
+    try {
+      const ds = (typeof ux62Lane === "function") ? ux62Lane("deepseek") : null;
+      if (ds && !base.some(l => l && l.id === "deepseek")) {
+        const fi = base.findIndex(l => l && l.id === "free");
+        base.splice(fi >= 0 ? fi + 1 : base.length, 0, ds);
+      }
+    } catch { /* the base chain stands */ }
+    return base;
+  };
+}
+async function ux66Route(text, opts) {
+  const o = Object.assign({}, opts || {});
+  o.__ux66Cls = ux66Classify(text);
+  o.__ux66Spark = (o.__ux66Cls === "hard");
+  ux66S.dsState = "idle"; ux66S.dsCls = o.__ux66Cls;
+  if (!ux66OrigDispatch) return null;
+  const r = await ux66OrigDispatch(text, o);
+  if (r && typeof r === "object") { try { r.ux66 = { cls: o.__ux66Cls, ds: ux66S.dsState, spark: !!o.__ux66Spark }; } catch { /* annotation is a courtesy */ } }
+  return r;
+}
+if (ux66OrigDispatch) {
+  ux62Dispatch = function (text, opts) { return ux66Route(text, opts); };
+}
+async function ux66ChatFallback(text) {
+  try { const r = await ux66Route(text, {}); return (r && r.ok) ? r : null; }
+  catch { return null; }
+}
+try { if (window.__ux62) window.__ux62.chatFallback = ux66ChatFallback; } catch { /* export is a courtesy */ }
+if (ux66OrigLine) {
+  ux62Line = function (r) {
+    let line = ux66OrigLine(r);
+    try {
+      if (ux66S.dsAt && (Date.now() - ux66S.dsAt) < 15000) {
+        const st = ux66S.dsState;
+        if (st === "live") line += " · " + ux66T("dsLive");
+        else if (st === "needkey") line += " · " + ux66T("dsNeedKey");
+        else if (st === "guard") line += " · " + ux66T("dsGuarded");
+        if (st === "live" || st === "needkey" || st === "guard") ux66S.dsAt = 0;   /* consume once — never leak into an unrelated line */
+      }
+    } catch { /* the original line stands */ }
+    return line;
+  };
+}
+/* — the Dispatcher card gains the DeepSeek order row — */
+const ux66OrigRender62 = (typeof ux62RenderSettings === "function") ? ux62RenderSettings : null;
+if (ux66OrigRender62) {
+  ux62RenderSettings = function () {
+    ux66OrigRender62();
+    try {
+      const ord = document.querySelector("#ux62-settings-mount .ux62-ord");
+      if (!ord || document.getElementById("ux66-ds-row")) return;
+      const rows = [...ord.querySelectorAll(".ux62-ordrow")];
+      const freeRow = rows.find(rw => /Engine Mall/i.test(rw.textContent || ""));
+      const row = document.createElement("div");
+      row.className = "ux62-ordrow"; row.id = "ux66-ds-row";
+      const keyed = !!ux66DsKeyGet();
+      const pill = (ux66S.dsState === "guard") ? ("warn · " + ux66T("dsGuarded"))
+        : (!keyed ? ("warn · " + ux66T("dsNeedKey")) : ("ok · " + UX66_DS_MODEL));
+      row.innerHTML = "<span>DeepSeek V4 Flash</span><span class=\"ux62-pill\" id=\"ux66-ds-pill\">" + pill + "</span>";
+      const note = document.createElement("div");
+      note.className = "ux62-note"; note.textContent = ux66T("dsRowNote");
+      if (freeRow && freeRow.nextSibling) { ord.insertBefore(row, freeRow.nextSibling); ord.insertBefore(note, row.nextSibling); }
+      else { ord.appendChild(row); ord.appendChild(note); }
+    } catch { /* the card stands without the row */ }
+  };
+}
+/* — the DeepSeek key slot, inside the One Stream keys card — */
+function ux66DsStatPaint() {
+  const st = document.getElementById("ux66-dsstat");
+  if (st) st.textContent = ux66DsKeyGet() ? ux66T("dsKeySaved") : ux66T("dsKeyNone");
+}
+function ux66MountDsKey() {
+  try {
+    if (document.getElementById("ux66-dskey")) { ux66DsStatPaint(); return; }
+    const card = document.getElementById("ux60-keys");
+    const host = card || document.getElementById("screen-settings") || document.body;
+    if (!host) return;
+    const row = document.createElement("div");
+    row.className = "ux66-dsrow"; row.id = "ux66-dskey-row";
+    row.innerHTML = "<label for=\"ux66-dskey\">" + esc(ux66T("dsKeyLabel")) + "</label>"
+      + "<input id=\"ux66-dskey\" type=\"password\" autocomplete=\"off\" placeholder=\"" + esc(ux66T("dsKeyPh")) + "\">"
+      + "<button type=\"button\" class=\"btn btn-ghost\" id=\"ux66-dssave\">" + esc(ux66T("dsKeySave")) + "</button>"
+      + "<p class=\"ux60-keystat\" id=\"ux66-dsstat\"></p>";
+    if (card) card.appendChild(row); else { row.classList.add("ux60-keys"); host.appendChild(row); }
+    const save = document.getElementById("ux66-dssave");
+    if (save) save.addEventListener("click", () => {
+      const inp = document.getElementById("ux66-dskey");
+      ux66DsKeySet(inp ? inp.value : "");
+      if (inp) inp.value = "";
+      ux66DsStatPaint(); ux66Log("dskey:" + (ux66DsKeyGet() ? "saved" : "cleared"));
+      try { if (typeof ux62RenderSettings === "function") ux62RenderSettings(); } catch { /* repaint is a courtesy */ }
+    });
+    ux66DsStatPaint();
+  } catch { /* the slot is additive */ }
+}
+
+/* ================================================================
+   ux66_ item 2 — THE PASSA CONNECT-DOOR. The diagnosis (booked):
+   PASSA's Settings boxes demand a per-session token Rodrigo can
+   never pre-save, so every walk-in starts disconnected. The
+   door: when the lane already resolves, the screen SAYS so;
+   when it does not, ONE big button runs the standing Watch
+   connect seam (wt1StartWatch — the wt1 doorbell flow; no
+   second connect path is built here) and then polls the lane
+   for up to ~10 s before repainting. The Watch session token
+   the connect mints is exactly what ux64Lane() road 1 reads.
+   ================================================================ */
+function ux66PassaHost(base) { return String(base || "").replace(/^https?:\/\//, "").replace(/\/+$/, ""); }
+function ux66PassaPaint() {
+  try {
+    const mount = document.getElementById("ux64-mount");
+    if (!mount) return;
+    const dest = document.getElementById("ux64-dest");
+    let zone = document.getElementById("ux66-passa-conn");
+    if (!zone) {
+      zone = document.createElement("div");
+      zone.className = "ux66-conn"; zone.id = "ux66-passa-conn";
+      zone.innerHTML = "<p class=\"ux66-conn-line\" id=\"ux66-conn-line\"></p>"
+        + "<button type=\"button\" class=\"btn btn-gold ux66-connect\" id=\"ux66-connect\"></button>"
+        + "<p class=\"ux66-conn-fail\" id=\"ux66-conn-fail\" hidden></p>";
+      if (dest && dest.parentNode) dest.parentNode.insertBefore(zone, dest.nextSibling);
+      else mount.appendChild(zone);
+      const btn = document.getElementById("ux66-connect");
+      if (btn) btn.addEventListener("click", () => { ux66PassaConnect(); });
+    }
+    const line = document.getElementById("ux66-conn-line");
+    const btn = document.getElementById("ux66-connect");
+    const fail = document.getElementById("ux66-conn-fail");
+    const lane = (typeof ux64Lane === "function") ? ux64Lane() : null;
+    if (btn) btn.textContent = ux66T("connBtn");
+    if (lane) {
+      if (line) line.innerHTML = "🟢 " + esc(ux66T("connTo")) + " — <span>" + esc(ux66PassaHost(lane.base)) + "</span>";
+      if (btn) btn.hidden = true;
+      if (fail) fail.hidden = true;
+    } else if (ux66S.connecting) {
+      if (line) line.textContent = ux66T("connWait");
+      if (btn) btn.hidden = false;
+      if (fail) fail.hidden = true;
+    } else {
+      if (line) line.textContent = "";
+      if (btn) btn.hidden = false;
+    }
+  } catch { /* the door is additive; PASSA stands without it */ }
+}
+async function ux66PassaConnect() {
+  if (ux66S.connecting) return false;
+  const lane0 = (typeof ux64Lane === "function") ? ux64Lane() : null;
+  if (lane0) { ux66PassaPaint(); return true; }
+  ux66S.connecting = true; ux66PassaPaint(); ux66Log("passa:connect-start");
+  try {
+    if (ux66Test.passaConnect) await ux66Test.passaConnect();
+    else if (typeof wt1StartWatch === "function") await wt1StartWatch();   /* THE standing seam — the wt1 doorbell flow */
+  } catch { /* the poll below is the verdict either way */ }
+  const t0 = Date.now();
+  const found = await new Promise(res => {
+    const iv = setInterval(() => {
+      let lane = null;
+      try { lane = (typeof ux64Lane === "function") ? ux64Lane() : null; } catch { /* keep polling */ }
+      if (lane) { clearInterval(iv); res(true); }
+      else if (Date.now() - t0 > 10000) { clearInterval(iv); res(false); }
+    }, 500);
+    ux66S.poll = iv;
+  });
+  ux66S.connecting = false; ux66S.poll = null;
+  try { if (typeof ux64Render === "function") ux64Render(); } catch { /* repaint is a courtesy */ }
+  ux66PassaPaint();
+  const fail = document.getElementById("ux66-conn-fail");
+  if (found) {
+    ux66Log("passa:connected");
+    try { ezSpeak(ux66T("connOkSpeak")); } catch { /* voice is a courtesy */ }
+  } else {
+    if (fail) { fail.textContent = ux66T("connFail"); fail.hidden = false; }
+    ux66Log("passa:connect-failed");
+  }
+  return found;
+}
+const ux66OrigRender64 = (typeof ux64Render === "function") ? ux64Render : null;
+if (ux66OrigRender64) {
+  ux64Render = function () { const r = ux66OrigRender64(); ux66PassaPaint(); return r; };
+}
+const ux66OrigRenderSet64 = (typeof ux64RenderSettings === "function") ? ux64RenderSettings : null;
+if (ux66OrigRenderSet64) {
+  ux64RenderSettings = function () {
+    const r = ux66OrigRenderSet64();
+    try {
+      const card = document.getElementById("ux64-set-card");
+      if (card && !card.querySelector(".ux66-manual")) {
+        const kids = [...card.children];
+        const keep = kids.filter(el => el.tagName === "H3" || (el.tagName === "P" && !el.id));
+        const rest = kids.filter(el => !keep.includes(el));
+        if (rest.length) {
+          const det = document.createElement("details");
+          det.className = "ux66-manual";
+          const sum = document.createElement("summary");
+          sum.textContent = ux66T("manualRoad");
+          det.appendChild(sum);
+          rest.forEach(el => det.appendChild(el));       /* moving nodes keeps their listeners — the save button still saves */
+          card.appendChild(det);
+        }
+      }
+    } catch { /* the flat card stands without the expander */ }
+    return r;
+  };
+}
+/* the NO-PRESS voice claim: "connect" on the PASSA screen (or a
+   claim that names PASSA / the Mac) runs the same button path.
+   Connecting moves nothing — no Voice-Yes, send-class rules
+   untouched. */
+function ux66PassaConnectClaim(text) {
+  const norm = (typeof ux62Norm === "function") ? ux62Norm(text) : String(text || "").toLowerCase();
+  if (!/\b(connect|conecta|conectar|conecte|ligar|liga|link)\b/.test(norm)) return false;
+  const scr = document.getElementById("screen-passa");
+  const onPassa = !!(scr && scr.classList.contains("active"));
+  if (!onPassa && !/\b(passa|pasalo|mac)\b/.test(norm)) return false;
+  if (!onPassa && typeof ux64Open === "function") { try { ux64Open(); } catch { /* the claim still runs */ } }
+  ux66PassaConnect();
+  return true;
+}
+if (typeof act1OnText === "function" && !act1OnText.__ux66) {
+  const ux66PrevAct = act1OnText;
+  const ux66ActWrap = function (text, meta) {
+    let claimed = false;
+    try { claimed = ux66PassaConnectClaim(text); } catch { claimed = false; }
+    if (claimed) return;
+    return ux66PrevAct.apply(this, arguments);   /* ALL arguments ride — the third is the caller's own onText (the big mic's take paints through it) */
+  };
+  ux66ActWrap.__ux66 = true;
+  ux66ActWrap.__ux64 = ux66PrevAct.__ux64; ux66ActWrap.__ux62 = ux66PrevAct.__ux62;
+  ux66ActWrap.__ux59 = ux66PrevAct.__ux59; ux66ActWrap.__ux56 = ux66PrevAct.__ux56;
+  act1OnText = ux66ActWrap;
+}
+
+/* ================================================================
+   ux66_ items 4 + 5 — THE WATCH LINES. Both ride the standing
+   paint cadence (wt1TickPaint every second + wt1RenderWatch),
+   wrapped additively; neither creates state it only reads.
+   ================================================================ */
+const UX66_WHY = { "whep refused": "whyWhep", "ice failed": "whyIce", "no frames": "whyNoFrames",
+  "frames stopped": "whyStopped", "answer refused": "whyAnswer", "offer failed": "whyOffer" };
+function ux66RiverSurf() {
+  try {
+    const st = window.__ux50 && window.__ux50.state;
+    const surfs = st && st.surfaces;
+    if (!surfs) return null;
+    const s = surfs.ov || Object.values(surfs).find(x => x && x.path === "screen") || null;
+    return (s && s.path === "screen") ? s : null;
+  } catch { return null; }
+}
+function ux66WatchOpen() {
+  const ov = document.getElementById("wt1-overlay");
+  return !!(ov && !ov.hidden && (typeof wt1S === "undefined" || !wt1S || wt1S.active));
+}
+function ux66RiverLinePaint() {
+  try {
+    const ov = document.getElementById("wt1-overlay");
+    const status = ov ? ov.querySelector(".wt1-status") : null;
+    let el = document.getElementById("ux66-river-line");
+    const surf = ux66WatchOpen() ? ux66RiverSurf() : null;
+    if (!status || !surf) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement("span"); el.className = "ux66-river-line"; el.id = "ux66-river-line"; status.appendChild(el); }
+    let txt = "";
+    if (surf.state === "live") {
+      txt = ux66T("riverLive") + ((typeof surf.fps === "number" && surf.fps > 0) ? " · " + Math.round(surf.fps) + " " + ux66T("riverFps") : "");
+    } else if (surf.state === "connecting") {
+      txt = ux66T("riverConn");
+    } else if (surf.state === "down") {
+      txt = ux66T("riverDown") + " — " + ux66T(UX66_WHY[surf.downWhy] || "whyOther") + " — " + ux66T("riverPhotos");
+    } else {
+      const base = (window.__ux50 && window.__ux50.state && window.__ux50.state.base) || "";
+      txt = base ? ux66T("riverConn") : ux66T("riverNone");
+    }
+    if (el.textContent !== txt) el.textContent = txt;
+  } catch { /* the line is a courtesy */ }
+}
+function ux66BridgeKind() {
+  try {
+    const c = (typeof eye1State !== "undefined" && eye1State) ? eye1State.caps : null;
+    const b = c && c.touch && c.touch.bridge;
+    if (typeof b === "string" && b) return b;
+    const a = window.__ux57 && window.__ux57.state && window.__ux57.state.agent;
+    const b2 = a && a.touch && a.touch.bridge;
+    return (typeof b2 === "string" && b2) ? b2 : "";
+  } catch { return ""; }
+}
+function ux66BridgePaint() {
+  try {
+    const ov = document.getElementById("wt1-overlay");
+    const bar = (ov && !ov.hidden) ? ov.querySelector(".ux57-touchbar") : null;
+    let el = document.getElementById("ux66-bridge-line");
+    const kind = bar ? ux66BridgeKind() : "";
+    const key = (kind === "hammerspoon") ? "bridgeFull" : ((kind === "osascript") ? "bridgeBasic" : null);
+    if (!bar || !key) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement("span"); el.className = "ux66-bridge-line"; el.id = "ux66-bridge-line"; bar.appendChild(el); }
+    const txt = ux66T(key);
+    if (el.textContent !== txt) el.textContent = txt;
+  } catch { /* the line is a courtesy */ }
+}
+function ux66WatchPaint() { ux66RiverLinePaint(); ux66BridgePaint(); }
+const ux66OrigTickPaint = (typeof wt1TickPaint === "function") ? wt1TickPaint : null;
+if (ux66OrigTickPaint) wt1TickPaint = function () { const r = ux66OrigTickPaint(); ux66WatchPaint(); return r; };
+const ux66OrigRenderWatch = (typeof wt1RenderWatch === "function") ? wt1RenderWatch : null;
+if (ux66OrigRenderWatch) wt1RenderWatch = function () { const r = ux66OrigRenderWatch(); ux66WatchPaint(); return r; };
+
+/* language repaints: the keys slot + the PASSA door follow the
+   standing applyLang repaint (ux64's own wrap runs first —
+   this wrap was installed after it). */
+if (typeof applyLang === "function" && !applyLang.__ux66) {
+  const ux66PrevLang = applyLang;
+  const ux66LangWrap = function () {
+    const r = ux66PrevLang.apply(this, arguments);
+    try { ux66MountDsKey(); } catch { /* additive */ }
+    try { ux66PassaPaint(); } catch { /* additive */ }
+    return r;
+  };
+  ux66LangWrap.__ux66 = true;
+  applyLang = ux66LangWrap;
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => { try { ux66MountDsKey(); } catch { /* additive */ } });
+else { try { ux66MountDsKey(); } catch { /* additive */ } }
+ux66Log("ux66 armed: hybrid routing + passa door + watch lines");
+window.__ux66 = {
+  version: "ux66",
+  route: ux66Route, classify: ux66Classify, guard: ux66Guard,
+  dsKey: { get: ux66DsKeyGet, set: ux66DsKeySet },
+  dsCall: ux66DsCall,
+  dsState: () => ({ state: ux66S.dsState, cls: ux66S.dsCls }),
+  prefixes: { deepseek: UX66_DS_PREFIX, meta: UX66_META_PREFIX },
+  chain: (opts) => (typeof ux62Chain === "function" ? ux62Chain(opts || {}) : []),
+  sparkOnce: ux66SparkOnce,
+  passaConnect: ux66PassaConnect, passaPaint: ux66PassaPaint, passaClaim: ux66PassaConnectClaim,
+  riverLine: ux66RiverLinePaint, bridgeLine: ux66BridgePaint, bridgeKind: ux66BridgeKind,
+  log: ux66S.log,
+  test: ux66Test,
 };

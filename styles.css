@@ -4839,3 +4839,19 @@ body.ux29-on-home.ux29-m-home #ux56-doors{display:none}
 #ux64-set-card label{display:block;margin-top:10px;font-weight:600}
 #ux64-set-card .ux64-input{margin:6px 0}
 #ux64-set-save{min-height:48px;margin-top:10px;width:100%}
+
+/* ux66_ — THE MORNING PACKAGE (Rodrigo's order, 2026-12-26) ———
+   The PASSA connect door (one big button, the standing Watch
+   seam), the DeepSeek key row inside the One Stream keys card,
+   the Watch river + touch-bridge status lines, and the PASSA
+   Settings manual-road expander. */
+.ux66-conn{margin-top:6px}
+.ux66-conn-line{margin:4px 0;font-size:13.5px;font-weight:700;color:var(--ink)}
+.ux66-conn-line span{color:var(--gold-d);font-weight:800}
+.ux66-connect{min-height:52px;width:100%;font-size:16px;font-weight:800;margin-top:6px}
+.ux66-conn-fail{margin:6px 0 0;font-size:13px;color:#c0392b;font-weight:700}
+.ux66-river-line{display:block;margin-top:3px;font-size:12.5px;font-weight:700;color:var(--gold-d)}
+.ux66-bridge-line{font-size:12px;font-weight:700;color:var(--muted);margin-left:8px}
+.ux66-manual{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+.ux66-manual summary{cursor:pointer;font-size:13px;font-weight:800;color:var(--gold-d);padding:6px 0;min-height:44px}
+.ux66-dsrow{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}
