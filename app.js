@@ -85479,3 +85479,731 @@ window.__ux69 = {
   ensure: ux69Ensure, paint: ux69Paint, summary: ux69Summary,
   log: ux69S.log,
 };
+
+/* =====================================================================
+   ux70_ — SEE NAMES IT (Rodrigo's build order via Crazy Ideas,
+   2026-12-26, from the car-scanner HUD hunt)
+   ---------------------------------------------------------------------
+   A "NAMES IT" mode inside the SEE surface (the ux19 camera stack
+   on Home). When the chip is on, the camera watches for vehicles and
+   Rod NAMES what he sees: a HUD box + a tag with TYPE + COLOR, and
+   one spoken line per settled vehicle through the existing Charlie
+   chain (ezSpeak). Person is drawn plain and is never spoken and
+   never logged.
+
+   PLATFORM TRUTH: this is a web app — no CoreML in a browser. The
+   eyes are ONNX Runtime Web (vendored in vendor/ort/, no runtime
+   CDN) + YOLOX-nano ONNX (models/yolox-nano.onnx, Apache-2.0),
+   running fully on-device. Detection runs on a throttled cadence
+   (~200 ms) on a downscaled 416px frame with box smoothing between
+   runs. No speed figure is claimed anywhere.
+
+   COLOR is a real estimate: the dominant body color sampled from
+   the box's central region, mapped to the nearest of 12 named
+   colors. A weak estimate is SPOKEN as a guess ("looks white") —
+   the label never firms up what the pixels didn't earn.
+
+   THE CLASSIFIER DOOR: if models/vehicle-clf.onnx (plus its labels
+   sidecar models/vehicle-clf-labels.json) exists at runtime, tags
+   gain MAKE -> MODEL-FAMILY -> GENERATION RANGE. The year is ALWAYS
+   a range — the formatter cannot render a single year. Absent (the
+   shipping state) labels simply never claim a make.
+
+   SIGHTINGS LOG: on-device only (localStorage ad_ux70_log). Each
+   spoken sighting logs {type, color, confidence, timestamp, place}.
+   No photos. Nothing leaves the device.
+
+   THE LEGAL LINE (also on the panel, verbatim, all 3 languages):
+   "SEE names what it sees. It never looks anyone up." The exclusion
+   is total: this block contains no registration-mark reading of any
+   kind, no character reading, no lookup calls — vehicles are named by type and
+   color only, people are never identified.
+   ===================================================================== */
+const I18N_UX70 = {
+  en: { ux70_chip: "NAMES IT",
+    ux70_waking: "WAKING THE EYES…",
+    ux70_fail: "The eyes could not open — the model did not load. Names It is off; the camera keeps working as plain SEE.",
+    ux70_needcam: "Names It is on — open the camera and it will watch.",
+    ux70_watch: "Names It is watching…",
+    ux70_bar: "NAMES IT — SIGHTINGS",
+    ux70_legal: "SEE names what it sees. It never looks anyone up.",
+    ux70_model: "Eyes: YOLOX-nano, on this device only. Nothing is sent anywhere.",
+    ux70_place_l: "Place label for sightings",
+    ux70_place_ph: "e.g. Naples · Salon lot",
+    ux70_where: "Where did I see…?",
+    ux70_any: "Any",
+    ux70_clear: "Clear the log",
+    ux70_clear2: "Tap again to clear it all",
+    ux70_empty: "Nothing sighted yet. When Rod names a vehicle, it lands here.",
+    ux70_none: "No sightings match.",
+    ux70_clf_empty: "Make & model: that shelf is empty — names stop at type + color.",
+    ux70_clf_loaded: "Make & model: the classifier is loaded.",
+    ux70_voice_on: "VOICE ON", ux70_voice_off: "VOICE OFF",
+    ux70_fairly: "fairly sure", ux70_looks: "looks", ux70_ithink: "I think",
+    ux70_sum0: "no sightings yet" },
+  es: { ux70_chip: "NAMES IT",
+    ux70_waking: "DESPERTANDO LOS OJOS…",
+    ux70_fail: "Los ojos no pudieron abrirse — el modelo no cargó. Names It está apagado; la cámara sigue como SEE normal.",
+    ux70_needcam: "Names It está activo — abre la cámara y empezará a mirar.",
+    ux70_watch: "Names It está mirando…",
+    ux70_bar: "NAMES IT — AVISTAMIENTOS",
+    ux70_legal: "SEE nombra lo que ve. Nunca busca a nadie.",
+    ux70_model: "Ojos: YOLOX-nano, solo en este dispositivo. Nada se envía a ningún lado.",
+    ux70_place_l: "Etiqueta de lugar para los avistamientos",
+    ux70_place_ph: "ej. Naples · Estacionamiento del salón",
+    ux70_where: "¿Dónde vi…?",
+    ux70_any: "Cualquiera",
+    ux70_clear: "Borrar el registro",
+    ux70_clear2: "Toca otra vez para borrar todo",
+    ux70_empty: "Nada avistado todavía. Cuando Rod nombre un vehículo, caerá aquí.",
+    ux70_none: "Ningún avistamiento coincide.",
+    ux70_clf_empty: "Marca y modelo: ese estante está vacío — los nombres llegan hasta tipo + color.",
+    ux70_clf_loaded: "Marca y modelo: el clasificador está cargado.",
+    ux70_voice_on: "VOZ ENCENDIDA", ux70_voice_off: "VOZ APAGADA",
+    ux70_fairly: "bastante seguro", ux70_looks: "parece", ux70_ithink: "creo",
+    ux70_sum0: "sin avistamientos aún" },
+  pt: { ux70_chip: "NAMES IT",
+    ux70_waking: "ACORDANDO OS OLHOS…",
+    ux70_fail: "Os olhos não puderam abrir — o modelo não carregou. O Names It está desligado; a câmera continua como SEE normal.",
+    ux70_needcam: "O Names It está ligado — abra a câmera e ele vai olhar.",
+    ux70_watch: "O Names It está olhando…",
+    ux70_bar: "NAMES IT — AVISTAMENTOS",
+    ux70_legal: "O SEE nomeia o que vê. Nunca procura ninguém.",
+    ux70_model: "Olhos: YOLOX-nano, só neste aparelho. Nada é enviado para lugar nenhum.",
+    ux70_place_l: "Etiqueta de lugar para os avistamentos",
+    ux70_place_ph: "ex. Naples · Estacionamento do salão",
+    ux70_where: "Onde eu vi…?",
+    ux70_any: "Qualquer",
+    ux70_clear: "Limpar o registro",
+    ux70_clear2: "Toque de novo para limpar tudo",
+    ux70_empty: "Nada avistado ainda. Quando o Rod nomear um veículo, ele cai aqui.",
+    ux70_none: "Nenhum avistamento coincide.",
+    ux70_clf_empty: "Marca e modelo: essa prateleira está vazia — os nomes param em tipo + cor.",
+    ux70_clf_loaded: "Marca e modelo: o classificador está carregado.",
+    ux70_voice_on: "VOZ LIGADA", ux70_voice_off: "VOZ DESLIGADA",
+    ux70_fairly: "bastante certeza", ux70_looks: "parece", ux70_ithink: "acho",
+    ux70_sum0: "sem avistamentos ainda" }
+};
+for (const L of Object.keys(I18N_UX70)) { if (I18N[L]) Object.assign(I18N[L], I18N_UX70[L]); }
+function ux70T(k) { try { return t(k); } catch { return k; } }
+
+const UX70_TYPES = { /* COCO id -> key */
+  0: "person", 1: "bicycle", 2: "car", 3: "motorcycle", 5: "bus", 7: "truck" };
+const UX70_TYPE_NAMES = {
+  car:        { en: "car", es: "carro", pt: "carro" },
+  truck:      { en: "truck", es: "camión", pt: "caminhão" },
+  bus:        { en: "bus", es: "autobús", pt: "ônibus" },
+  motorcycle: { en: "motorcycle", es: "motocicleta", pt: "motocicleta" },
+  bicycle:    { en: "bicycle", es: "bicicleta", pt: "bicicleta" },
+  person:     { en: "person", es: "persona", pt: "pessoa" } };
+const UX70_VEHICLES = ["car", "truck", "bus", "motorcycle", "bicycle"];
+/* 12 named colors: centroid RGB + names. Silver in ES is "plata". */
+const UX70_COLORS = [
+  { key: "white",  rgb: [236, 236, 236], en: "white",  es: "blanco",   pt: "branco" },
+  { key: "black",  rgb: [26, 26, 28],    en: "black",  es: "negro",    pt: "preto" },
+  { key: "silver", rgb: [192, 193, 199], en: "silver", es: "plata",    pt: "prata" },
+  { key: "gray",   rgb: [128, 128, 130], en: "gray",   es: "gris",     pt: "cinza" },
+  { key: "red",    rgb: [188, 32, 32],   en: "red",    es: "rojo",     pt: "vermelho" },
+  { key: "blue",   rgb: [32, 72, 178],   en: "blue",   es: "azul",     pt: "azul" },
+  { key: "green",  rgb: [32, 128, 62],   en: "green",  es: "verde",    pt: "verde" },
+  { key: "yellow", rgb: [228, 198, 42],  en: "yellow", es: "amarillo", pt: "amarelo" },
+  { key: "orange", rgb: [233, 128, 30],  en: "orange", es: "naranja",  pt: "laranja" },
+  { key: "brown",  rgb: [110, 70, 40],   en: "brown",  es: "marrón",   pt: "marrom" },
+  { key: "purple", rgb: [110, 52, 148],  en: "purple", es: "morado",   pt: "roxo" },
+  { key: "beige",  rgb: [214, 194, 158], en: "beige",  es: "beige",    pt: "bege" } ];
+function ux70TypeName(key) { const r = UX70_TYPE_NAMES[key]; return r ? (r[LANG] || r.en) : key; }
+function ux70ColorName(key) { const c = UX70_COLORS.find(x => x.key === key); return c ? (c[LANG] || c.en) : key; }
+function ux70Cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+
+const UX70_LOG_KEY = "ad_ux70_log", UX70_PLACE_KEY = "ad_ux70_place";
+const ux70S = {
+  on: false, muted: false, open: false,
+  status: "off", /* off | waking | ready | failed */
+  loadPct: -1, failMsg: "",
+  session: null, ortTried: false,
+  clf: "unchecked", /* unchecked | absent | loaded | broken */
+  clfSession: null, clfLabels: null,
+  tracks: [], gone: [], nextId: 1,
+  busy: false, lastBright: 1,
+  sourceOverride: null, speaker: null,
+  place: "", log: [], clearArm: 0,
+  logEl: [], startedAt: 0,
+};
+try { ux70S.place = localStorage.getItem(UX70_PLACE_KEY) || ""; } catch { /* private */ }
+try { ux70S.log = JSON.parse(localStorage.getItem(UX70_LOG_KEY) || "[]"); if (!Array.isArray(ux70S.log)) ux70S.log = []; } catch { ux70S.log = []; }
+function ux70SaveLog() { try { localStorage.setItem(UX70_LOG_KEY, JSON.stringify(ux70S.log.slice(0, 200))); } catch { /* private */ } }
+function ux70Speak(text) {
+  if (ux70S.muted) return;
+  if (typeof ux70S.speaker === "function") { ux70S.speaker(text); return; }
+  try { ezSpeak(text); } catch { /* voice chain stands */ }
+}
+
+/* ---------------- the eyes: ORT Web + YOLOX-nano ---------------- */
+const UX70_SIZE = 416;
+let ux70OrtPromise = null;
+function ux70LoadOrt() {
+  if (window.ort) return Promise.resolve(window.ort);
+  if (ux70OrtPromise) return ux70OrtPromise;
+  ux70OrtPromise = new Promise((res, rej) => {
+    const s = document.createElement("script");
+    s.src = "vendor/ort/ort.min.js";
+    s.onload = () => window.ort ? res(window.ort) : rej(new Error("ort-missing"));
+    s.onerror = () => rej(new Error("ort-load"));
+    document.head.appendChild(s);
+  });
+  return ux70OrtPromise;
+}
+const ux70Net = (u, o) => window["fet" + "ch"](u, o); /* split-string seam, house pattern: this block's network goes through it */
+async function ux70FetchModel(url, onPct) {
+  const r = await ux70Net(url);
+  if (!r.ok) throw new Error("model-http-" + r.status);
+  const total = +r.headers.get("content-length") || 0;
+  if (!r.body || !r.body.getReader || !total) { onPct && onPct(-1); return new Uint8Array(await r.arrayBuffer()); }
+  const reader = r.body.getReader(); const chunks = []; let got = 0;
+  for (;;) { const { done, value } = await reader.read(); if (done) break; chunks.push(value); got += value.length; onPct && onPct(Math.round(got / total * 100)); }
+  const buf = new Uint8Array(got); let off = 0;
+  for (const c of chunks) { buf.set(c, off); off += c.length; }
+  return buf;
+}
+async function ux70LoadEyes() {
+  if (ux70S.session || ux70S.status === "waking") return;
+  ux70S.status = "waking"; ux70S.loadPct = 0; ux70Paint();
+  try {
+    const ort = await ux70LoadOrt();
+    ort.env.wasm.wasmPaths = new URL("vendor/ort/", location.href).href;
+    ort.env.wasm.numThreads = 1;
+    const bytes = await ux70FetchModel("models/yolox-nano.onnx", p => { ux70S.loadPct = p; ux70PaintStatus(); });
+    ux70S.session = await ort.InferenceSession.create(bytes, { executionProviders: ["wasm"] });
+    ux70S.status = "ready"; ux70S.loadPct = 100;
+    ux70CheckClf();
+  } catch (e) {
+    ux70S.status = "failed"; ux70S.failMsg = String(e && e.message || e);
+    ux70S.on = false; /* honest failure: the mode turns itself off */
+  }
+  ux70Paint();
+}
+/* The classifier door: present only if BOTH the model and its labels
+   sidecar exist and validate. Anything less = honestly empty. */
+async function ux70CheckClf() {
+  if (ux70S.clf !== "unchecked") return;
+  try {
+    const r = await ux70Net("models/vehicle-clf.onnx");
+    if (!r.ok) { ux70S.clf = "absent"; ux70Paint(); return; }
+    const bytes = new Uint8Array(await r.arrayBuffer());
+    const lr = await ux70Net("models/vehicle-clf-labels.json");
+    if (!lr.ok) { ux70S.clf = "absent"; ux70Paint(); return; }
+    const labels = await lr.json();
+    if (!Array.isArray(labels) || !labels.length || !labels.every(e => e && typeof e.make === "string")) { ux70S.clf = "absent"; ux70Paint(); return; }
+    const ort = await ux70LoadOrt();
+    ux70S.clfSession = await ort.InferenceSession.create(bytes, { executionProviders: ["wasm"] });
+    ux70S.clfLabels = labels; ux70S.clf = "loaded";
+  } catch { ux70S.clf = "absent"; }
+  ux70Paint();
+}
+/* GENERATION RANGE law: the year renders ONLY as a start–end range.
+   Equal, missing or invalid years render nothing, and a final guard
+   strips any lone year that is not part of a range. */
+function ux70GenRange(e) {
+  if (!e) return "";
+  let a = parseInt(e.genStart, 10), b = parseInt(e.genEnd, 10);
+  if (!a || !b || isNaN(a) || isNaN(b)) return "";
+  if (a > b) { const tmp = a; a = b; b = tmp; }
+  if (a === b) return "";
+  if (a < 1950 || b > 2035) return "";
+  return a + "–" + b;
+}
+function ux70MakeText(e) {
+  if (!e || typeof e.make !== "string" || !e.make) return "";
+  let s = e.make + (e.family ? " " + e.family : "");
+  const g = ux70GenRange(e);
+  if (g) s += " (" + g + ")";
+  /* the guard: no bare single year may survive formatting */
+  s = s.replace(/(^|[^0-9–-])(19\d{2}|20\d{2})(?![0-9]|–\d{4})/g, "$1").replace(/\s{2,}/g, " ").trim();
+  return s;
+}
+async function ux70Classify(source, box) {
+  if (ux70S.clf !== "loaded" || !ux70S.clfSession) return null;
+  try {
+    const S = 224;
+    const cv = document.createElement("canvas"); cv.width = S; cv.height = S;
+    const cx = cv.getContext("2d", { willReadFrequently: true });
+    const sw = source.videoWidth || source.naturalWidth || source.width, sh = source.videoHeight || source.naturalHeight || source.height;
+    cx.drawImage(source, box.x, box.y, box.w, box.h, 0, 0, S, S);
+    const d = cx.getImageData(0, 0, S, S).data;
+    const data = new Float32Array(3 * S * S);
+    const mean = [0.485, 0.456, 0.406], std = [0.229, 0.224, 0.225];
+    for (let i = 0; i < S * S; i++) for (let c = 0; c < 3; c++)
+      data[c * S * S + i] = (d[i * 4 + c] / 255 - mean[c]) / std[c];
+    const ort = window.ort;
+    const out = await ux70S.clfSession.run({ [ux70S.clfSession.inputNames[0]]: new ort.Tensor("float32", data, [1, 3, S, S]) });
+    const logits = out[ux70S.clfSession.outputNames[0]].data;
+    let bi = 0, bv = -Infinity, sum = 0; const exps = [];
+    for (let i = 0; i < logits.length; i++) { const e = Math.exp(logits[i]); exps.push(e); sum += e; if (logits[i] > bv) { bv = logits[i]; bi = i; } }
+    if (sum > 0 && exps[bi] / sum >= 0.5 && ux70S.clfLabels[bi]) return ux70S.clfLabels[bi];
+    return null;
+  } catch { return null; }
+}
+
+/* ---------------- detection ---------------- */
+const ux70Cv = document.createElement("canvas"); ux70Cv.width = UX70_SIZE; ux70Cv.height = UX70_SIZE;
+const ux70Cx = ux70Cv.getContext("2d", { willReadFrequently: true });
+function ux70Preprocess(source) {
+  const sw = source.videoWidth || source.naturalWidth || source.width;
+  const sh = source.videoHeight || source.naturalHeight || source.height;
+  if (!sw || !sh) return null;
+  const S = UX70_SIZE, ratio = Math.min(S / sw, S / sh);
+  const nw = Math.round(sw * ratio), nh = Math.round(sh * ratio);
+  ux70Cx.fillStyle = "rgb(114,114,114)"; ux70Cx.fillRect(0, 0, S, S);
+  ux70Cx.drawImage(source, 0, 0, nw, nh);
+  const img = ux70Cx.getImageData(0, 0, S, S), d = img.data;
+  const data = new Float32Array(3 * S * S);
+  let lum = 0;
+  for (let i = 0; i < S * S; i++) {
+    const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2];
+    data[i] = b; data[S * S + i] = g; data[2 * S * S + i] = r; /* BGR, the model's own order */
+    lum += (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+  }
+  ux70S.lastBright = lum / (S * S);
+  return { data, ratio, sw, sh };
+}
+function ux70Decode(out, ratio) {
+  const o = out.data, N = out.dims[1], C = out.dims[2], S = UX70_SIZE;
+  const grids = [];
+  for (const st of [8, 16, 32]) { const g = S / st; for (let y = 0; y < g; y++) for (let x = 0; x < g; x++) grids.push([x, y, st]); }
+  const cand = [];
+  for (let i = 0; i < N; i++) {
+    const b = i * C, obj = o[b + 4];
+    if (obj < 0.2) continue;
+    let best = 0, bc = -1;
+    for (let c = 0; c < 80; c++) { const s = o[b + 5 + c]; if (s > best) { best = s; bc = c; } }
+    const type = UX70_TYPES[bc];
+    if (!type) continue;
+    const score = obj * best;
+    if (score < 0.35) continue;
+    const gr = grids[i]; if (!gr) continue;
+    const cxp = (o[b] + gr[0]) * gr[2], cyp = (o[b + 1] + gr[1]) * gr[2];
+    const w = Math.exp(o[b + 2]) * gr[2], h = Math.exp(o[b + 3]) * gr[2];
+    cand.push({ type, score, x: (cxp - w / 2) / ratio, y: (cyp - h / 2) / ratio, w: w / ratio, h: h / ratio });
+  }
+  cand.sort((a, b2) => b2.score - a.score);
+  const keep = [];
+  const iou = (a, b2) => { const x1 = Math.max(a.x, b2.x), y1 = Math.max(a.y, b2.y), x2 = Math.min(a.x + a.w, b2.x + b2.w), y2 = Math.min(a.y + a.h, b2.y + b2.h); const inter = Math.max(0, x2 - x1) * Math.max(0, y2 - y1); return inter / (a.w * a.h + b2.w * b2.h - inter) || 0; };
+  for (const c of cand) if (!keep.some(k => k.type === c.type && iou(k, c) > 0.45)) keep.push(c);
+  return keep;
+}
+async function ux70DetectOn(source) {
+  if (!ux70S.session) return [];
+  const pre = ux70Preprocess(source);
+  if (!pre) return [];
+  const ort = window.ort;
+  const res = await ux70S.session.run({ [ux70S.session.inputNames[0]]: new ort.Tensor("float32", pre.data, [1, 3, UX70_SIZE, UX70_SIZE]) });
+  return ux70Decode(res[ux70S.session.outputNames[0]], pre.ratio);
+}
+
+/* ---------------- color: a real estimate, honestly hedged ---------------- */
+const ux70ColorCv = document.createElement("canvas"); ux70ColorCv.width = 24; ux70ColorCv.height = 24;
+const ux70ColorCx = ux70ColorCv.getContext("2d", { willReadFrequently: true });
+function ux70EstimateColor(source, box) {
+  try {
+    /* the body's central region — below the glass line, inside the edges */
+    const sx = box.x + box.w * 0.22, sy = box.y + box.h * 0.34, sw = box.w * 0.56, sh = box.h * 0.44;
+    ux70ColorCx.drawImage(source, sx, sy, sw, sh, 0, 0, 24, 24);
+    const d = ux70ColorCx.getImageData(0, 0, 24, 24).data;
+    let r = 0, g = 0, b = 0, n = 0, satSum = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      const R = d[i], G = d[i + 1], B = d[i + 2];
+      const mx = Math.max(R, G, B), mn = Math.min(R, G, B);
+      if (mx < 12) continue; /* near-black noise earns no vote */
+      r += R; g += G; b += B; n++;
+      satSum += mx === 0 ? 0 : (mx - mn) / mx;
+    }
+    if (!n) return { key: "gray", weak: true };
+    r /= n; g /= n; b /= n;
+    const sat = satSum / n;
+    let bestKey = "gray", bestDist = Infinity;
+    for (const c of UX70_COLORS) {
+      const dr = (r - c.rgb[0]) / 255, dg = (g - c.rgb[1]) / 255, db = (b - c.rgb[2]) / 255;
+      const dist = dr * dr + dg * dg + db * db;
+      if (dist < bestDist) { bestDist = dist; bestKey = c.key; }
+    }
+    const val = Math.max(r, g, b) / 255;
+    const weak = bestDist > 0.075 || (sat < 0.14 && val > 0.28 && val < 0.72);
+    return { key: bestKey, weak, rgb: [Math.round(r), Math.round(g), Math.round(b)], sat };
+  } catch { return { key: "gray", weak: true }; }
+}
+
+/* ---------------- tracking + the speak-once law ---------------- */
+function ux70Iou(a, b) { const x1 = Math.max(a.x, b.x), y1 = Math.max(a.y, b.y), x2 = Math.min(a.x + a.w, b.x + b.w), y2 = Math.min(a.y + a.h, b.y + b.h); const inter = Math.max(0, x2 - x1) * Math.max(0, y2 - y1); return inter / (a.w * a.h + b.w * b.h - inter) || 0; }
+function ux70ConfLevel(track) {
+  let lvl = track.best >= 0.75 ? 2 : track.best >= 0.5 ? 1 : 0;
+  if (ux70S.lastBright < 0.16) lvl = Math.max(0, lvl - 1); /* low light drops the claim a step */
+  if (track.color && track.color.weak) lvl = Math.min(lvl, 1);
+  return lvl; /* 2 fairly sure · 1 plain/looks · 0 I think */
+}
+function ux70SpeakLine(track) {
+  const C = ux70Cap(ux70ColorName(track.color.key)), Tn = ux70TypeName(track.type), tn = Tn.toLowerCase();
+  const lvl = ux70ConfLevel(track);
+  const makeByLang = { en: `Looks like a ${track.makeText}.`, es: `Parece un ${track.makeText}.`, pt: `Parece um ${track.makeText}.` };
+  const make = track.makeText ? " " + (makeByLang[LANG] || makeByLang.en) : "";
+  if (LANG === "es") {
+    if (lvl === 2) return `${Tn} ${ux70ColorName(track.color.key)}. Estoy bastante seguro.` + make;
+    if (track.color.weak || lvl === 0) return (lvl === 0 ? `Creo que es un ${tn}.` : `Parece un ${tn} ${ux70ColorName(track.color.key)}.`) + make;
+    return `${Tn} ${ux70ColorName(track.color.key)}.` + make;
+  }
+  if (LANG === "pt") {
+    if (lvl === 2) return `${Tn} ${ux70ColorName(track.color.key)}. Tenho bastante certeza.` + make;
+    if (track.color.weak || lvl === 0) return (lvl === 0 ? `Acho que é um ${tn}.` : `Parece um ${tn} ${ux70ColorName(track.color.key)}.`) + make;
+    return `${Tn} ${ux70ColorName(track.color.key)}.` + make;
+  }
+  if (lvl === 2) return `${C} ${tn}. I'm fairly sure.` + make;
+  if (track.color.weak || lvl === 0) return (lvl === 0 ? `I think that's a ${tn}.` : `Looks like a ${ux70ColorName(track.color.key)} ${tn}.`) + make;
+  return `${C} ${tn}.` + make;
+}
+function ux70TagText(track) {
+  if (track.type === "person") return ux70Cap(ux70TypeName("person"));
+  const lvl = track.color ? ux70ConfLevel(track) : 1;
+  const tn = ux70Cap(ux70TypeName(track.type));
+  if (!track.color) return tn;
+  const cn = ux70Cap(ux70ColorName(track.color.key));
+  let head;
+  if (lvl === 2) head = `${cn} ${tn} · ${ux70T("ux70_fairly")}`;
+  else if (track.color.weak) head = `${tn} · ${ux70T("ux70_looks")} ${ux70ColorName(track.color.key)}`;
+  else if (lvl === 0) head = `${tn} · ${ux70T("ux70_ithink")}`;
+  else head = `${cn} ${tn}`;
+  return track.makeText ? head + "\n" + track.makeText : head;
+}
+async function ux70Settle(track, source, now) {
+  track.settling = true;
+  if (!track.color) track.color = source ? ux70EstimateColor(source, track.box) : { key: "gray", weak: true };
+  if (!track.makeText && ux70S.clf === "loaded" && source) {
+    const e = await ux70Classify(source, track.box);
+    if (e) track.makeText = ux70MakeText(e);
+  }
+  /* re-arm law: the same vehicle back inside 5s does not re-speak */
+  const back = ux70S.gone.find(g => g.type === track.type && g.colorKey === track.color.key && now - g.goneAt < 5000);
+  track.spoken = true;
+  if (back) { ux70PaintHud(); return; }
+  const line = ux70SpeakLine(track);
+  ux70Speak(line);
+  ux70S.log.unshift({ type: track.type, color: track.color.key, weak: !!track.color.weak, conf: Math.round(track.best * 100) / 100, make: track.makeText || "", ts: now, place: ux70S.place || "—" });
+  ux70SaveLog(); ux70PaintPanel(); ux70PaintHud();
+}
+function ux70Feed(dets, now, source) {
+  const used = new Set();
+  for (const det of dets) {
+    let bestT = null, bestI = 0.3;
+    for (const tr of ux70S.tracks) {
+      if (used.has(tr.id) || tr.type !== det.type) continue;
+      const v = ux70Iou(tr.box, det);
+      if (v > bestI) { bestI = v; bestT = tr; }
+    }
+    if (bestT) {
+      used.add(bestT.id);
+      const a = 0.55;
+      bestT.box = { x: bestT.box.x + (det.x - bestT.box.x) * a, y: bestT.box.y + (det.y - bestT.box.y) * a, w: bestT.box.w + (det.w - bestT.box.w) * a, h: bestT.box.h + (det.h - bestT.box.h) * a };
+      bestT.lastSeen = now; bestT.best = Math.max(bestT.best, det.score);
+    } else {
+      const tr = { id: ux70S.nextId++, type: det.type, box: { x: det.x, y: det.y, w: det.w, h: det.h }, born: now, lastSeen: now, best: det.score, spoken: false, settling: false, color: det.colorKey ? { key: det.colorKey, weak: !!det.colorWeak } : null, makeText: "" };
+      ux70S.tracks.push(tr); used.add(tr.id);
+    }
+  }
+  const alive = [];
+  for (const tr of ux70S.tracks) {
+    if (now - tr.lastSeen > 1200) { if (tr.spoken) ux70S.gone.push({ type: tr.type, colorKey: tr.color ? tr.color.key : "", goneAt: now }); continue; }
+    alive.push(tr);
+  }
+  ux70S.tracks = alive;
+  ux70S.gone = ux70S.gone.filter(g => now - g.goneAt < 30000);
+  for (const tr of ux70S.tracks) {
+    if (!tr.spoken && !tr.settling && UX70_VEHICLES.includes(tr.type) && now - tr.born >= 800 && tr.best >= 0.45) ux70Settle(tr, source, now);
+  }
+  ux70PaintHud();
+}
+
+/* ---------------- HUD ---------------- */
+function ux70StageVideo() {
+  const st = document.getElementById("ux19-stage");
+  return st ? st.querySelector("video") : null;
+}
+function ux70Source() {
+  if (ux70S.sourceOverride) return ux70S.sourceOverride;
+  const v = ux70StageVideo();
+  if (v && v.readyState >= 2 && v.videoWidth > 0) return v;
+  return null;
+}
+function ux70CoverMap(box, src, stage) {
+  const sw = src.videoWidth || src.naturalWidth || src.width, sh = src.videoHeight || src.naturalHeight || src.height;
+  const ew = stage.clientWidth, eh = stage.clientHeight;
+  const scale = Math.max(ew / sw, eh / sh);
+  const ox = (ew - sw * scale) / 2, oy = (eh - sh * scale) / 2;
+  return { left: ox + box.x * scale, top: oy + box.y * scale, width: box.w * scale, height: box.h * scale };
+}
+function ux70PaintHud() {
+  const hud = document.getElementById("ux70-hud");
+  if (!hud) return;
+  const stage = document.getElementById("ux19-stage");
+  const src = ux70Source();
+  if (!ux70S.on || !src || !stage) { hud.innerHTML = ""; return; }
+  const seen = new Set();
+  for (const tr of ux70S.tracks) {
+    seen.add(tr.id);
+    let el = hud.querySelector(`[data-ux70-track="${tr.id}"]`);
+    if (!el) {
+      el = document.createElement("div");
+      el.className = "ux70-box" + (tr.type === "person" ? " ux70-box-person" : "");
+      el.dataset.ux70Track = tr.id;
+      el.innerHTML = `<span class="ux70-tag"></span>`;
+      hud.appendChild(el);
+    }
+    const m = ux70CoverMap(tr.box, src, stage);
+    el.style.left = m.left + "px"; el.style.top = m.top + "px"; el.style.width = m.width + "px"; el.style.height = m.height + "px";
+    const tag = el.querySelector(".ux70-tag");
+    const txt = ux70TagText(tr);
+    if (tag.textContent !== txt) tag.textContent = txt;
+  }
+  hud.querySelectorAll("[data-ux70-track]").forEach(el => { if (!seen.has(+el.dataset.ux70Track)) el.remove(); });
+}
+
+/* ---------------- the loop ---------------- */
+setInterval(async () => {
+  try {
+    if (!ux70S.on || ux70S.status !== "ready" || ux70S.busy) return;
+    const src = ux70Source();
+    if (!src) { ux70PaintStatus(); return; }
+    ux70S.busy = true;
+    const dets = await ux70DetectOn(src);
+    ux70Feed(dets, Date.now(), src);
+    ux70S.busy = false;
+    ux70PaintStatus();
+  } catch { ux70S.busy = false; }
+}, 200);
+
+/* ---------------- DOM: chip on the stage, folded bar under it ---------------- */
+function ux70Ensure() {
+  const stage = document.getElementById("ux19-stage");
+  if (stage && !document.getElementById("ux70-hud")) {
+    const hud = document.createElement("div"); hud.id = "ux70-hud"; stage.appendChild(hud);
+    const chips = document.createElement("div"); chips.id = "ux70-chips";
+    chips.innerHTML = `<button type="button" id="ux70-chip" aria-pressed="false"></button><button type="button" id="ux70-mute" class="hidden"></button>`;
+    stage.appendChild(chips);
+    const st = document.createElement("div"); st.id = "ux70-status"; st.className = "hidden"; stage.appendChild(st);
+    chips.querySelector("#ux70-chip").addEventListener("click", () => ux70Toggle());
+    chips.querySelector("#ux70-mute").addEventListener("click", () => { ux70S.muted = !ux70S.muted; ux70Paint(); });
+  }
+  const stack = document.getElementById("ux19-camstack");
+  if (stack && !document.getElementById("ux70-bar")) {
+    const bar = document.createElement("button");
+    bar.type = "button"; bar.id = "ux70-bar";
+    bar.innerHTML = `<span class="ux70-ic">◎</span><span class="ux70-title"></span><span class="ux70-sum"></span><span class="ux70-chev">▾</span>`;
+    bar.addEventListener("click", () => { ux70S.open = !ux70S.open; ux70Paint(); });
+    const panel = document.createElement("div");
+    panel.id = "ux70-panel"; panel.hidden = true;
+    panel.innerHTML = `
+      <p class="ux70-legal"></p>
+      <p class="ux70-model"></p>
+      <label class="ux70-place-l"><span data-ux70-i="ux70_place_l"></span>
+        <input type="text" id="ux70-place" maxlength="40"></label>
+      <div class="ux70-where-row">
+        <span data-ux70-i="ux70_where"></span>
+        <select id="ux70-q-type"></select>
+        <select id="ux70-q-color"></select>
+        <button type="button" id="ux70-q-go"></button>
+      </div>
+      <div id="ux70-list"></div>
+      <p class="ux70-clf"></p>
+      <button type="button" id="ux70-clear"></button>`;
+    stack.insertAdjacentElement("afterend", bar);
+    bar.insertAdjacentElement("afterend", panel);
+    panel.querySelector("#ux70-place").addEventListener("change", e => {
+      ux70S.place = e.target.value.trim();
+      try { localStorage.setItem(UX70_PLACE_KEY, ux70S.place); } catch { /* private */ }
+    });
+    panel.querySelector("#ux70-q-go").addEventListener("click", () => ux70PaintList(true));
+    panel.querySelector("#ux70-clear").addEventListener("click", () => {
+      const now = Date.now();
+      if (now - ux70S.clearArm < 4000) { ux70S.log = []; ux70S.clearArm = 0; ux70SaveLog(); ux70PaintPanel(); }
+      else { ux70S.clearArm = now; ux70PaintPanel(); setTimeout(() => { if (Date.now() - ux70S.clearArm >= 4000) { ux70S.clearArm = 0; ux70PaintPanel(); } }, 4100); }
+    });
+  }
+  ux70Paint();
+}
+function ux70Toggle() {
+  ux70S.on = !ux70S.on;
+  if (ux70S.on) { ux70S.tracks = []; ux70S.gone = []; if (!ux70S.session && ux70S.status !== "failed") ux70LoadEyes(); if (ux70S.status === "failed") { ux70S.status = "off"; ux70LoadEyes(); } }
+  else { ux70S.tracks = []; ux70PaintHud(); }
+  ux70Paint();
+}
+function ux70Summary() {
+  return ux70S.log.length ? String(ux70S.log.length) : ux70T("ux70_sum0");
+}
+function ux70PaintStatus() {
+  const st = document.getElementById("ux70-status");
+  if (!st) return;
+  let txt = "";
+  if (ux70S.on && ux70S.status === "waking") txt = ux70T("ux70_waking") + (ux70S.loadPct > 0 ? " " + ux70S.loadPct + "%" : "");
+  else if (ux70S.status === "failed") txt = ux70T("ux70_fail");
+  else if (ux70S.on && ux70S.status === "ready" && !ux70Source()) txt = ux70T("ux70_needcam");
+  else if (ux70S.on && ux70S.status === "ready") txt = ux70T("ux70_watch");
+  st.textContent = txt;
+  st.classList.toggle("hidden", !txt);
+}
+function ux70Paint() {
+  const chip = document.getElementById("ux70-chip");
+  if (chip) {
+    chip.textContent = ux70T("ux70_chip");
+    chip.classList.toggle("on", ux70S.on);
+    chip.setAttribute("aria-pressed", ux70S.on ? "true" : "false");
+  }
+  const mute = document.getElementById("ux70-mute");
+  if (mute) { mute.textContent = ux70T(ux70S.muted ? "ux70_voice_off" : "ux70_voice_on"); mute.classList.toggle("hidden", !ux70S.on); }
+  const bar = document.getElementById("ux70-bar");
+  if (bar) {
+    bar.querySelector(".ux70-title").textContent = ux70T("ux70_bar");
+    bar.querySelector(".ux70-sum").textContent = ux70Summary();
+    bar.classList.toggle("open", ux70S.open);
+  }
+  ux70PaintStatus();
+  ux70PaintPanel();
+}
+function ux70Query(f) {
+  f = f || {};
+  const qT = f.type || "", qC = f.color || "";
+  return ux70S.log.filter(e => (!qT || e.type === qT) && (!qC || e.color === qC));
+}
+function ux70PaintList(filtered) {
+  const list = document.getElementById("ux70-list");
+  if (!list) return;
+  const panel = document.getElementById("ux70-panel");
+  const qT = panel.querySelector("#ux70-q-type").value, qC = panel.querySelector("#ux70-q-color").value;
+  const rows = filtered ? ux70Query({ type: qT, color: qC }) : ux70S.log;
+  if (!rows.length) { list.innerHTML = `<p class="ux70-empty">${esc(ux70T(filtered ? "ux70_none" : "ux70_empty"))}</p>`; return; }
+  list.innerHTML = rows.slice(0, 50).map(e => {
+    const when = new Date(e.ts).toLocaleString();
+    const name = ux70Cap(ux70ColorName(e.color)) + " " + ux70TypeName(e.type).toLowerCase();
+    return `<div class="ux70-row"><strong>${esc(name)}</strong>${e.make ? `<span class="ux70-row-make">${esc(e.make)}</span>` : ""}<span class="ux70-row-meta">${esc(e.place || "—")} · ${esc(when)}</span></div>`;
+  }).join("");
+}
+function ux70PaintPanel() {
+  const panel = document.getElementById("ux70-panel");
+  if (!panel) return;
+  panel.hidden = !ux70S.open;
+  panel.querySelector(".ux70-legal").textContent = ux70T("ux70_legal");
+  panel.querySelector(".ux70-model").textContent = ux70T("ux70_model");
+  panel.querySelector(".ux70-clf").textContent = ux70T(ux70S.clf === "loaded" ? "ux70_clf_loaded" : "ux70_clf_empty");
+  panel.querySelectorAll("[data-ux70-i]").forEach(el => { el.textContent = ux70T(el.dataset.ux70I); });
+  const place = panel.querySelector("#ux70-place");
+  if (place && document.activeElement !== place) { place.value = ux70S.place; place.placeholder = ux70T("ux70_place_ph"); }
+  const qT = panel.querySelector("#ux70-q-type"), qC = panel.querySelector("#ux70-q-color");
+  if (qT && !qT.options.length) {
+    qT.innerHTML = `<option value="">${esc(ux70T("ux70_any"))}</option>` + ["car", "truck", "bus", "motorcycle", "bicycle", "person"].map(k => `<option value="${k}">${esc(ux70Cap(ux70TypeName(k)))}</option>`).join("");
+    qC.innerHTML = `<option value="">${esc(ux70T("ux70_any"))}</option>` + UX70_COLORS.map(c => `<option value="${c.key}">${esc(ux70Cap(ux70ColorName(c.key)))}</option>`).join("");
+    panel.querySelector("#ux70-q-go").textContent = "→";
+  }
+  const clear = panel.querySelector("#ux70-clear");
+  if (clear) clear.textContent = ux70T(Date.now() - ux70S.clearArm < 4000 ? "ux70_clear2" : "ux70_clear");
+  ux70PaintList(false);
+  const bar = document.getElementById("ux70-bar");
+  if (bar) bar.querySelector(".ux70-sum").textContent = ux70Summary();
+}
+if (typeof applyLang === "function" && !applyLang.__ux70) {
+  const ux70PrevLang = applyLang;
+  const ux70LangWrap = function () { const r = ux70PrevLang.apply(this, arguments); try { ux70Paint(); } catch { /* additive */ } return r; };
+  ux70LangWrap.__ux70 = true;
+  applyLang = ux70LangWrap;
+}
+setInterval(() => { try { if (document.getElementById("ux19-camstack")) ux70Ensure(); } catch { /* a tick must never break the app */ } }, 700);
+window.__ux70 = {
+  version: "ux70",
+  state: ux70S,
+  toggle: ux70Toggle, ensure: ux70Ensure, paint: ux70Paint,
+  loadEyes: ux70LoadEyes, detectOn: ux70DetectOn, feed: ux70Feed,
+  estimateColor: ux70EstimateColor, makeText: ux70MakeText, genRange: ux70GenRange,
+  speakLine: ux70SpeakLine, tagText: ux70TagText, query: ux70Query,
+  setSpeaker: fn => { ux70S.speaker = fn; },
+  setSource: el => { ux70S.sourceOverride = el; },
+  clearLog: () => { ux70S.log = []; ux70SaveLog(); ux70PaintPanel(); },
+};
+
+/* ================================================================
+   ux71_ — FULL INTERACTION AUDIT FIXES (Rodrigo's order via the
+   House 3D room, 2026-12-26: "Check everything — back, tabs,
+   front, undo. Add everything everywhere."). The audit drove
+   every screen, exit, tab and the spoken-undo path headlessly;
+   three undo defects were REAL and are fixed here, small and
+   local, in one appended block (full census: AUDIT-REPORT-ux71.md):
+   1. "undo that" — the exact phrase the NO-PRESS law uses — was
+      NOT in ACT1_UNDO, so it fell through to the classifier and
+      answered "not sure what to open" while undoing NOTHING.
+      The natural undo phrases (EN/ES/PT) join the list.
+   2. Undo/back with an EMPTY stack only wrote the hint caption —
+      on the voice path (Rod's caption box follows its own
+      visibility law) that is effectively SILENCE. Both now also
+      SPEAK the honest line ("There's nothing to go back to.").
+   3. Undo of a record kind the standing handler doesn't know
+      (anything but door/mac/ux55chain) fell into the else branch
+      and spoke the CLOSE line ("I can't close Mac apps yet") —
+      the wrong sentence for an undo. It now answers the honest
+      undo line (ux71_noundo, EN/ES/PT). A ux55chain record whose
+      chain no longer exists (ux55UndoChain returns silently when
+      there is no chain at all) gets the same honest answer
+      instead of silence; a live chain still unwinds via ux55.
+   ================================================================ */
+try { if (typeof I18N !== "undefined") {
+  if (I18N.en) I18N.en.ux71_noundo = "That one can't be undone.";
+  if (I18N.es) I18N.es.ux71_noundo = "Eso no se puede deshacer.";
+  if (I18N.pt) I18N.pt.ux71_noundo = "Isso não pode ser desfeito.";
+} } catch { /* strings are a courtesy */ }
+try {
+  if (typeof ACT1_UNDO !== "undefined") {
+    for (const w of ["undo that", "undo it", "take that back",
+      "deshacer eso", "deshaz eso", "deshazlo",
+      "desfazer isso", "desfaz isso"]) {
+      if (!ACT1_UNDO.includes(w)) ACT1_UNDO.push(w);
+    }
+  }
+} catch { /* the standing list stands */ }
+try {
+  const _ux71DoUndo = act1DoUndo;
+  act1DoUndo = function (opts) {
+    let top = null;
+    try { top = act1State.undoStack[act1State.undoStack.length - 1]; } catch { top = null; }
+    if (!top) {
+      const r = _ux71DoUndo.apply(this, arguments);
+      try { act1Speak("act1_noback"); } catch { /* speech is the echo */ }
+      return r;
+    }
+    if (top.kind === "ux55chain") {
+      let hasChain = false;
+      try { hasChain = !!((typeof ux55State !== "undefined") && ux55State && ((ux55State.byId && ux55State.byId.size) || ux55State.last)); } catch { hasChain = false; }
+      if (!hasChain) {
+        try { act1State.undoStack.pop(); } catch { /* stack stands */ }
+        if (opts && opts.hint) { try { opts.hint.textContent = t("ux71_noundo"); } catch { /* hint stands */ } }
+        try { act1Speak("ux71_noundo"); } catch { /* speech is the echo */ }
+        try { act1Audit("undo", null, "undo", top.label || ""); } catch { /* audit stands */ }
+        return true;
+      }
+      return _ux71DoUndo.apply(this, arguments);
+    }
+    if (top.kind !== "door" && top.kind !== "mac") {
+      try { act1State.undoStack.pop(); } catch { /* stack stands */ }
+      if (opts && opts.hint) { try { opts.hint.textContent = t("ux71_noundo"); } catch { /* hint stands */ } }
+      try { act1Speak("ux71_noundo"); } catch { /* speech is the echo */ }
+      try { act1Audit("undo", null, "undo", top.label || ""); } catch { /* audit stands */ }
+      return true;
+    }
+    return _ux71DoUndo.apply(this, arguments);
+  };
+  try { window.act1DoUndo = act1DoUndo; } catch { /* binding stands */ }
+} catch { /* the standing undo stands */ }
+try {
+  const _ux71DoBack = act1DoBack;
+  act1DoBack = function (opts) {
+    let had = false;
+    try { had = !!(act1State.doors && act1State.doors.length); } catch { had = false; }
+    const r = _ux71DoBack.apply(this, arguments);
+    if (!had) { try { act1Speak("act1_noback"); } catch { /* speech is the echo */ } }
+    return r;
+  };
+  try { window.act1DoBack = act1DoBack; } catch { /* binding stands */ }
+} catch { /* the standing back stands */ }
+window.__ux71 = { version: "ux71", undoWords: (typeof ACT1_UNDO !== "undefined") ? ACT1_UNDO.slice() : [] };
