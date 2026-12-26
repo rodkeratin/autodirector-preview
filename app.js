@@ -85231,3 +85231,251 @@ window.__ux68 = {
   flags: ux67Flags, collect: ux67Collect, render: ux67Render, open: ux67Open,
   dots: window.__ux67,
 };
+
+/* ================================================================
+   ux69_ — FOLDABLE STAGE (Rodrigo's FOLDABLE SCREEN LAW,
+   2026-12-26, set in the CORTA! room, applied here to EZBot):
+   the Watch stage (the Mac picture) stays CLEAN and is the
+   star; the auxiliary informational cluster that used to sit
+   in rows attached to the stage rests FOLDED as ONE slim bar
+   (icon + title + chevron) in the flow BELOW the stage. Tap
+   the bar -> the panel opens IN FLOW below the stage and the
+   stage SHRINKS to a fixed 20dvh band (the picture keeps its
+   aspect, letterboxed by the standing contain rules); the
+   open panel occupies its own band and covers ZERO pixels of
+   the stage, and Stop rides sticky at the scrollport's bottom
+   so it stays reachable with the stage fully on screen.
+   Tap the bar again, or tap the stage, -> folds back. ONE
+   panel, folded by default.
+
+   WHAT WAS FOLDED (the inventory, from the code — every
+   element that sat over the stage or in the rows directly
+   attached to it, and where it lives now):
+   · .wt1-banner — the live-session banner line (was above
+     the stage) -> panel.
+   · .wt1-status — the whole session/stat cluster (LIVE dot,
+     #wt1-fps, #wt2-badge, #wt1-since, #wt1-cap, #wt1-hb)
+     -> panel, with everything later blocks append into it:
+   · #ux66-river-line — the ux66 river status line (rides
+     inside .wt1-status) -> panel (inside the status node).
+   · #ux67-dots-entry — the ux67 DOTS entry row (rides inside
+     .wt1-status) -> panel; its click still opens Dots and
+     still does NOT stop the session (ux67HideOverlay path,
+     untouched — moving a node keeps its listeners).
+   · #ux57-line — the ux57 touch status sentence (was inside
+     .ux57-touchbar beside the pill) -> panel.
+   · #ux66-bridge-line — the ux66 touch bridge line (was
+     inside .ux57-touchbar) -> panel.
+   · the record row ([data-wt1-rec] + #wt1-rec-line) — a
+     dormant row attached under the stage -> panel.
+   · .wt1-point — the dormant point card: EXAMINED, NOT
+     folded. It sits below the start/stop controls in the
+     scroll flow (not over the stage, not in a stage-attached
+     row), and the ux25-min law measures its own display —
+     homing it into the panel broke W17's pointHidden term in
+     suite run 1, so it stays exactly where it was.
+   · #ux69-passa-entry — NEW row, born inside the panel: no
+     PASSA entry row existed on the Watch overlay (PASSA's
+     doors were the Modules tile + the KEEP entry); the fold
+     brief names a PASSA row inside the panel, so ux69 adds
+     it there in ux64's own words (keep_entry), navigating
+     exactly like the Dots row (hide overlay, session lives,
+     ux64Open()).
+   WHAT STAYED EXACTLY AS IT WAS (the stage + its direct
+   working controls, per the same law):
+   · .wt1-framewrap itself — canvas/video picture, #wt1-stale,
+     #wt1-cursor, the ux50 river surface, the ux57 touch
+     gesture layer, the ux63 TOUCH ON badge + TOUCH OFF chip
+     ON the picture (ux63's law: the picture wears its hands —
+     the chip is a working control: tap-to-arm), the ux63 pin /
+     full-screen buttons, the ux57 TOUCH pill in the touchbar
+     (a working control: tap-to-arm), the .ux25-wmin slim bar
+     + its pills, the .wt1-head (title + close), and the
+     start / cancel / stop / again buttons in the flow.
+   · Rod's face and the Home screen: untouched (his
+     keep-current lock, 2026-12-26).
+   · #eye1-panel (the room-eye switcher) is a working
+     control cluster and is NOT folded: eye1Mount anchors it
+     after .wt1-status, which would land it inside this
+     panel — ux69Ensure rescues it back out to a direct
+     overlay child immediately after the panel, every time.
+
+   STATE HONESTY: folding is a VIEW state only (ux69S.open).
+   It starts/stops nothing, re-polls nothing, and resets no
+   state machine — ux69Ensure only re-homes DOM nodes (ids,
+   listeners and paint-by-id all survive a move) and rides
+   the standing wt1RenderWatch / wt1TickPaint cadences plus
+   a light 700 ms ensure tick in the ux57/ux63 house pattern.
+   The panel's lines keep updating on their existing cadences
+   open or folded, and the folded bar carries a one-line live
+   summary (river state word + bridge kind) so a folded Watch
+   still confesses a dead river at a glance.
+   ================================================================ */
+const UX69_STR = {
+  title:  { en: "Watch details", es: "Detalles de Watch", pt: "Detalhes do Watch" },
+  rLive:  { en: "River LIVE", es: "Río EN VIVO", pt: "Rio AO VIVO" },
+  rConn:  { en: "River connecting", es: "Río conectando", pt: "Rio conectando" },
+  bFull:  { en: "Touch FULL", es: "Toque COMPLETO", pt: "Toque COMPLETO" },
+  bBasic: { en: "Touch BASIC", es: "Toque BÁSICO", pt: "Toque BÁSICO" },
+};
+function ux69T(k) { const e = UX69_STR[k]; if (!e) return k; const l = (typeof vc3Lang === "function") ? vc3Lang() : "en"; return e[l] || e.en; }
+const ux69S = { open: false, log: [] };
+function ux69Log(what) { try { ux69S.log.push({ at: Date.now(), what: String(what) }); if (ux69S.log.length > 40) ux69S.log.shift(); } catch { /* log is a courtesy */ } }
+
+function ux69Summary() {
+  const parts = [];
+  try {
+    const surf = (typeof ux66RiverSurf === "function") ? ux66RiverSurf() : null;
+    if (surf) {
+      if (surf.state === "live") parts.push(ux69T("rLive"));
+      else if (surf.state === "connecting") parts.push(ux69T("rConn"));
+      else if (surf.state === "down") {
+        const why = (typeof UX66_WHY !== "undefined" && UX66_WHY[surf.downWhy]) ? UX66_WHY[surf.downWhy] : "whyOther";
+        parts.push(ux66T("riverDown") + " — " + ux66T(why));
+      } else {
+        const base = (window.__ux50 && window.__ux50.state && window.__ux50.state.base) || "";
+        parts.push(base ? ux69T("rConn") : ux66T("riverNone"));
+      }
+    }
+  } catch { /* the river word is a courtesy */ }
+  try {
+    const kind = (typeof ux66BridgeKind === "function") ? ux66BridgeKind() : "";
+    if (kind === "hammerspoon") parts.push(ux69T("bFull"));
+    else if (kind === "osascript") parts.push(ux69T("bBasic"));
+  } catch { /* the bridge word is a courtesy */ }
+  return parts.join(" · ");
+}
+
+function ux69Paint() {
+  try {
+    const ov = document.getElementById("wt1-overlay");
+    if (!ov) return;
+    ov.classList.toggle("ux69-open", ux69S.open);
+    const bar = document.getElementById("ux69-bar");
+    const panel = document.getElementById("ux69-panel");
+    if (bar) {
+      bar.setAttribute("aria-expanded", ux69S.open ? "true" : "false");
+      const ttl = bar.querySelector(".ux69-title");
+      if (ttl && ttl.textContent !== ux69T("title")) ttl.textContent = ux69T("title");
+      const sum = bar.querySelector(".ux69-sum");
+      if (sum) { const s = ux69Summary(); if (sum.textContent !== s) sum.textContent = s; }
+    }
+    if (panel) panel.hidden = !ux69S.open;
+  } catch { /* paint is a courtesy */ }
+}
+function ux69SetOpen(v) { ux69S.open = !!v; ux69Paint(); }
+function ux69Toggle() { ux69SetOpen(!ux69S.open); }
+
+function ux69Ensure() {
+  try {
+    const ov = document.getElementById("wt1-overlay");
+    if (!ov) return;
+    const wrap = ov.querySelector(".wt1-framewrap");
+    if (!wrap) { return; }
+    /* the bar + the panel (rebuilt by every wt1RenderWatch —
+       re-ensured here on the standing cadences) */
+    let bar = document.getElementById("ux69-bar");
+    if (!bar) {
+      bar = document.createElement("button");
+      bar.type = "button";
+      bar.id = "ux69-bar";
+      bar.className = "ux69-bar";
+      bar.innerHTML = "<span class=\"ux69-ic\" aria-hidden=\"true\">≡</span>"
+        + "<span class=\"ux69-title\"></span>"
+        + "<span class=\"ux69-sum\"></span>"
+        + "<span class=\"ux69-chev\" aria-hidden=\"true\">▾</span>";
+      bar.addEventListener("click", () => { ux69Toggle(); });
+    }
+    let panel = document.getElementById("ux69-panel");
+    if (!panel) {
+      panel = document.createElement("div");
+      panel.id = "ux69-panel";
+      panel.className = "ux69-panel";
+      panel.hidden = true;
+    }
+    const anchor = ov.querySelector(".ux57-touchbar") || wrap;
+    if (bar.previousElementSibling !== anchor) anchor.insertAdjacentElement("afterend", bar);
+    if (panel.previousElementSibling !== bar) bar.insertAdjacentElement("afterend", panel);
+    /* home the inventoried cluster into the panel — moving a
+       node keeps its listeners and its id-based painters */
+    const home = (node) => { if (node && node.parentElement !== panel) panel.appendChild(node); };
+    home(ov.querySelector(".wt1-banner"));
+    home(ov.querySelector(".wt1-status"));
+    home(document.getElementById("ux57-line"));
+    home(document.getElementById("ux66-bridge-line"));
+    const recBtn = ov.querySelector("[data-wt1-rec]");
+    if (recBtn && recBtn.parentElement && recBtn.parentElement !== panel
+        && recBtn.parentElement.parentElement === ov) home(recBtn.parentElement);
+    home(document.getElementById("wt1-rec-line"));
+    /* the PASSA row — born in the panel, ux64's own words,
+       Dots-row navigation (hide the overlay, session lives) */
+    let passa = document.getElementById("ux69-passa-entry");
+    if (!passa) {
+      passa = document.createElement("button");
+      passa.type = "button";
+      passa.id = "ux69-passa-entry";
+      passa.className = "ux69-passa-entry";
+      passa.textContent = (typeof ux64T === "function") ? ux64T("keep_entry") : "PASSA!";
+      passa.addEventListener("click", () => {
+        try { if (typeof ux67HideOverlay === "function") ux67HideOverlay(); } catch { /* hide is a courtesy */ }
+        try { if (typeof ux64Open === "function") ux64Open(); } catch { /* the door stands */ }
+      });
+    }
+    home(passa);
+    /* the eye1 panel anchors itself after .wt1-status
+       (eye1Mount: anchor.after) — with the status homed, that
+       lands the room-eye panel INSIDE this panel, where the
+       folded display:none and the ux25-min child rules would
+       bury a working control. Rescue it, every ensure: the
+       eye panel sits in the overlay flow immediately after
+       this panel — a direct overlay child again, exactly as
+       the min-mode CSS expects. */
+    const eye1p = document.getElementById("eye1-panel");
+    if (eye1p && eye1p.parentElement === panel) panel.insertAdjacentElement("afterend", eye1p);
+    /* tap the stage -> fold away (view state only; the tap
+       itself rides the standing gesture layer untouched) */
+    if (!wrap.dataset.ux69Fold) {
+      wrap.dataset.ux69Fold = "1";
+      wrap.addEventListener("pointerdown", () => { if (ux69S.open) ux69SetOpen(false); });
+    }
+    ux69Paint();
+  } catch { /* the fold is additive — the Watch stands without it */ }
+}
+
+/* ride the standing cadences (wrapped last — after ux66/ux67 —
+   so the river line + the Dots entry exist before homing) */
+const ux69OrigRenderWatch = (typeof wt1RenderWatch === "function") ? wt1RenderWatch : null;
+if (ux69OrigRenderWatch) wt1RenderWatch = function () { const r = ux69OrigRenderWatch.apply(this, arguments); try { ux69Ensure(); } catch { /* additive */ } return r; };
+const ux69OrigTickPaint = (typeof wt1TickPaint === "function") ? wt1TickPaint : null;
+if (ux69OrigTickPaint) wt1TickPaint = function () { const r = ux69OrigTickPaint.apply(this, arguments); try { ux69Ensure(); } catch { /* additive */ } return r; };
+const ux69OrigOpenWatch = (typeof wt1OpenWatch === "function") ? wt1OpenWatch : null;
+if (ux69OrigOpenWatch) {
+  wt1OpenWatch = function () { const r = ux69OrigOpenWatch.apply(this, arguments); ux69S.open = false; try { ux69Ensure(); } catch { /* additive */ } return r; };
+  try { window.wt1OpenWatch = wt1OpenWatch; } catch { /* binding stands */ }
+  try { if (typeof wt2OpenWatch !== "undefined") window.wt2OpenWatch = wt1OpenWatch; } catch { /* alias stands */ }
+}
+if (typeof applyLang === "function" && !applyLang.__ux69) {
+  const ux69PrevLang = applyLang;
+  const ux69LangWrap = function () {
+    const r = ux69PrevLang.apply(this, arguments);
+    try { const p = document.getElementById("ux69-passa-entry"); if (p && typeof ux64T === "function") p.textContent = ux64T("keep_entry"); } catch { /* additive */ }
+    try { ux69Paint(); } catch { /* additive */ }
+    return r;
+  };
+  ux69LangWrap.__ux69 = true;
+  applyLang = ux69LangWrap;
+}
+setInterval(() => {
+  try {
+    const ov = document.getElementById("wt1-overlay");
+    if (ov && !ov.classList.contains("hidden")) { ux69Ensure(); }
+  } catch { /* a tick must never break the app */ }
+}, 700);
+ux69Log("ux69 armed: foldable stage");
+window.__ux69 = {
+  version: "ux69",
+  state: ux69S,
+  toggle: ux69Toggle, setOpen: ux69SetOpen,
+  ensure: ux69Ensure, paint: ux69Paint, summary: ux69Summary,
+  log: ux69S.log,
+};

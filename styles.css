@@ -4884,3 +4884,34 @@ body.ux29-on-home.ux29-m-home #ux56-doors{display:none}
 .ux67-keyrow .kval.ok{color:#27ae60}
 .ux67-keyrow .kval.no{color:#e67e22}
 .ux67-dots-entry{display:inline-flex;align-items:center;gap:6px;margin-top:6px;min-height:44px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--gold-d);font-size:12.5px;font-weight:800;cursor:pointer}
+
+/* ux69_ FOLDABLE STAGE — the slim fold bar + its panel, in the
+   flow BELOW the Watch stage (never positioned over the
+   picture). Folded = bar only. Open = the stage band shrinks
+   to a fixed 20dvh (the picture letterboxes inside it via the
+   standing contain rules), the panel opens IN FLOW under the
+   bar in its own band (zero pixels over the stage), and Stop
+   rides position:sticky at the scrollport's bottom — reachable
+   with the stage fully on screen, no scrolling the stage off.
+   (A flex-column overlay was tried first and rejected by the
+   suite: the accumulated More-view cards total ~1,750px, so
+   flex crushed the panel to 0 and pushed Stop past the fold —
+   SF2/SF7 geometry, suite run 1.) The full-screen pin
+   (ux63-fs) is excluded: its fixed stage rules stand
+   untouched, and the ux25-min child-hiding rules (higher
+   specificity + !important) keep the bar/panel hidden there. */
+.ux69-bar{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin-top:10px;padding:8px max(20px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left));box-sizing:border-box;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);font-size:14px;font-weight:800;cursor:pointer;text-align:left}
+.ux69-bar .ux69-ic{font-size:16px;color:var(--muted);flex:0 0 auto}
+.ux69-bar .ux69-title{flex:0 0 auto}
+.ux69-bar .ux69-sum{margin-left:auto;min-width:0;font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ux69-bar .ux69-chev{flex:0 0 auto;color:var(--muted);transition:transform .18s ease}
+#wt1-overlay.ux69-open .ux69-chev{transform:rotate(180deg)}
+.ux69-panel{margin-top:8px}
+.ux69-panel[hidden]{display:none!important}
+.ux69-panel .wt1-status{margin:0 0 6px}
+.ux69-panel .wt1-banner{margin-bottom:8px}
+.ux69-panel .ux57-line{margin:4px 0}
+.ux69-panel .ux66-bridge-line{display:block;margin:4px 0 0}
+.ux69-passa-entry{display:inline-flex;align-items:center;gap:6px;margin-top:8px;min-height:44px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--gold-d);font-size:12.5px;font-weight:800;cursor:pointer}
+#wt1-overlay.ux69-open:not(.ux63-fs) .wt1-framewrap{height:20dvh;min-height:0;aspect-ratio:auto}
+#wt1-overlay.ux69-open:not(.ux63-fs) .wt1-stop{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:6}
