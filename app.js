@@ -84825,6 +84825,7 @@ const UX67_STR = {
   bridgeT:     { en: "Touch bridge", es: "Puente de toque", pt: "Ponte de toque" },
   bridgeFull:  { en: "Hammerspoon — FULL (drag, scroll, right-click)", es: "Hammerspoon — COMPLETO (arrastrar, desplazar, clic derecho)", pt: "Hammerspoon — COMPLETO (arrastar, rolar, clique direito)" },
   bridgeBasic: { en: "osascript — BASIC (taps + keys only)", es: "osascript — BÁSICO (solo toques y teclas)", pt: "osascript — BÁSICO (só toques e teclas)" },
+  bridgeStale: { en: "last seen {s}s ago", es: "visto por última vez hace {s}s", pt: "visto pela última vez há {s}s" },
   touchT:      { en: "Touch", es: "Toque", pt: "Toque" },
   touchOn:     { en: "on", es: "activo", pt: "ativo" },
   touchOff:    { en: "off", es: "apagado", pt: "desligado" },
@@ -84864,6 +84865,7 @@ const UX67_STR = {
   flagStale:   { en: "{n} late taps were dropped — they never landed", es: "{n} toques tardíos fueron descartados — nunca llegaron", pt: "{n} toques atrasados foram descartados — nunca chegaram" },
   flagBridge:  { en: "Touch is BASIC — Hammerspoon is not answering (drags and scrolls wait)", es: "El toque está BÁSICO — Hammerspoon no responde (arrastrar y desplazar esperan)", pt: "O toque está BÁSICO — o Hammerspoon não responde (arrastar e rolar esperam)" },
   flagRiver:   { en: "River not offered by this Mac — photos for now", es: "Este Mac no ofrece el río — fotos por ahora", pt: "Este Mac não oferece o rio — fotos por enquanto" },
+  flagRiverDown: { en: "The river couldn't flow — {why} — photos for now", es: "El río no pudo fluir — {why} — fotos por ahora", pt: "O rio não pôde fluir — {why} — fotos por enquanto" },
   flagPassa:   { en: "Watch is live but PASSA! has no road — it should ride the Watch session", es: "Watch está en vivo pero PASSA! no tiene ruta — debería ir sobre la sesión de Watch", pt: "O Watch está ao vivo mas o PASSA! não tem caminho — ele deveria ir pela sessão do Watch" },
   calm:        { en: "All dots green — Rod is watching.", es: "Todos los puntos en verde — Rod está mirando.", pt: "Todos os pontos verdes — o Rod está olhando." },
   btnKey:      { en: "Open the key card", es: "Abrir la tarjeta de la clave", pt: "Abrir o cartão da chave" },
@@ -84954,8 +84956,18 @@ function ux67Flags(d) {
   if (!d.keys.elevenlabs) F.push({ id: "el", tx: ux67T("flagEl"), go: "stream", btn: ux67T("btnKey") });
   if (d.heal != null && d.heal >= 1) F.push({ id: "heal", tx: ux67T("flagHeal").replace("{n}", String(d.heal)), go: "watch", btn: ux67T("btnWatch") });
   if (d.stale != null && d.stale > 0) F.push({ id: "stale", tx: ux67T("flagStale").replace("{n}", String(d.stale)), go: "watch", btn: ux67T("btnWatch") });
-  if (d.bridge === "osascript") F.push({ id: "bridge", tx: ux67T("flagBridge"), go: "watch", btn: ux67T("btnWatch") });
+  /* ux68_: the bridge flag is a LIVE-truth claim, so it is gated
+     twice — a session must be live AND the caps that carried the
+     reading must be fresh (≤15 s). eye1State outlives sessions:
+     an ungated flag kept crying BASIC off a pre-fix osascript
+     reading long after the Mac flipped to hammerspoon. */
+  if (d.watchLive && d.capsAgeS != null && d.capsAgeS <= 15 && d.bridge === "osascript") F.push({ id: "bridge", tx: ux67T("flagBridge"), go: "watch", btn: ux67T("btnWatch") });
   if (d.watchLive && d.river.kind === "notoffered") F.push({ id: "river", tx: ux67T("flagRiver"), go: "watch", btn: ux67T("btnWatch") });
+  /* ux68_: the river's worst state — offered but DOWN mid-session
+     (no frames / whep refused / ice failed / frames stopped) —
+     had a row but no flag. Name it, with the plain reason the row
+     already speaks. "connecting" stays unflagged (a transient). */
+  if (d.watchLive && d.river.kind === "down") F.push({ id: "riverdown", tx: ux67T("flagRiverDown").replace("{why}", ux67T(UX67_WHY[d.river.why] || "whyOther")), go: "watch", btn: ux67T("btnWatch") });
   if (d.watchLive && !d.passa.road) F.push({ id: "passa", tx: ux67T("flagPassa"), go: "passa", btn: ux67T("btnPassa") });
   return F;
 }
@@ -85033,9 +85045,16 @@ function ux67Render() {
     if (d.capsAgeS != null && d.capsAgeS > 6) L.push({ tx: ux67T("capsAge").replace("{s}", String(d.capsAgeS)), dim: true });
     L.push({ tx: ux67T("healsL") + ": " + (d.heal != null ? String(d.heal) : ux67T("notReported")), dim: d.heal == null });
     L.push({ tx: ux67T("staleL") + ": " + (d.stale != null ? String(d.stale) : ux67T("notReported")), dim: d.stale == null });
-    if (d.bridge === "hammerspoon") L.push({ tx: ux67T("bridgeT") + ": " + ux67T("bridgeFull") });
-    else if (d.bridge === "osascript") L.push({ tx: ux67T("bridgeT") + ": " + ux67T("bridgeBasic") });
-    else L.push({ tx: ux67T("bridgeT") + ": " + ux67T("notReported"), dim: true });
+    /* ux68_: the bridge value is only as current as the caps that
+       carried it. Fresh (≤15 s) it speaks plainly; stale it carries
+       its age on its own line ("last seen {s}s ago", dimmed); with
+       no caps at all it reads "not reported" — never a stale kind
+       dressed as current truth. */
+    if ((d.bridge === "hammerspoon" || d.bridge === "osascript") && d.capsAgeS != null && d.capsAgeS <= 15) {
+      L.push({ tx: ux67T("bridgeT") + ": " + ux67T(d.bridge === "hammerspoon" ? "bridgeFull" : "bridgeBasic") });
+    } else if ((d.bridge === "hammerspoon" || d.bridge === "osascript") && d.capsAgeS != null) {
+      L.push({ tx: ux67T("bridgeT") + ": " + ux67T(d.bridge === "hammerspoon" ? "bridgeFull" : "bridgeBasic") + " — " + ux67T("bridgeStale").replace("{s}", String(d.capsAgeS)), dim: true });
+    } else L.push({ tx: ux67T("bridgeT") + ": " + ux67T("notReported"), dim: true });
     if (d.touch) L.push({ tx: ux67T("touchT") + " " + (d.touch.on ? ux67T("touchOn") : ux67T("touchOff")) + " · " + (ux67Num(d.touch.inputs) || 0) + " " + ux67T("inputsW"), dim: true });
     rows.push(ux67RowHtml(d.watchLive ? "g" : "x", ux67T("agentT"), L));
   }
@@ -85183,4 +85202,32 @@ window.__ux67 = {
   open: ux67Open, render: ux67Render, collect: ux67Collect, flags: ux67Flags,
   goTarget: ux67Go, keys: ux67Keys, riverState: ux67RiverState,
   state: ux67S, test: ux67Test, log: ux67S.log,
+};
+
+/* ================================================================
+   ux68_ — DOTS FLAGS FIX (Rodrigo's fix order via Crazy Ideas,
+   2026-12-26: "fix the CONDITIONS the flags name, root cause").
+   This build AMENDS the ux67 block above in exactly three places
+   — no other block is touched, the Home screen least of all:
+   1. ux67Flags: the bridge flag now requires a LIVE session AND
+      fresh caps (≤15 s). eye1State outlives sessions, so the
+      ungated flag cried BASIC off a stale pre-fix osascript
+      reading forever. Stale caps = no bridge flag, ever.
+   2. ux67Flags: a new "riverdown" flag — Watch live + the river
+      surface DOWN (offered but starving: no frames / whep
+      refused / ice failed / frames stopped) now NAMES itself
+      with the plain reason, propose-button → Watch. The
+      notoffered flag is unchanged; "connecting" stays silent.
+   3. ux67Render (Watch row): the bridge line is age-honest —
+      fresh caps speak plainly, stale caps append "last seen
+      {s}s ago" (dimmed), absent caps read "not reported".
+   New strings (bridgeStale, flagRiverDown) live in UX67_STR
+   with full EN/ES/PT. The four key flags, the heal/stale
+   null-silence, the PASSA flag and every navigation target are
+   exactly as ux67 shipped them.
+   ================================================================ */
+window.__ux68 = {
+  version: "ux68",
+  flags: ux67Flags, collect: ux67Collect, render: ux67Render, open: ux67Open,
+  dots: window.__ux67,
 };
