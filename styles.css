@@ -4855,3 +4855,32 @@ body.ux29-on-home.ux29-m-home #ux56-doors{display:none}
 .ux66-manual{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
 .ux66-manual summary{cursor:pointer;font-size:13px;font-weight:800;color:var(--gold-d);padding:6px 0;min-height:44px}
 .ux66-dsrow{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}
+
+/* ux67_ — DOTS WATCHER (Rodrigo's fit order, 2026-12-26) ———
+   The Dots screen rows + flags, the Modules tile, and the small
+   entry row on the Watch overlay. Everything fluid width —
+   Duo Fit: no fixed widths, rows wrap, buttons ≥44px. */
+.ux67-sub{margin:2px 0 8px;font-size:13px;color:var(--muted)}
+.ux67-age{margin:0 0 10px;font-size:12px;font-weight:700;color:var(--muted)}
+.ux67-flags{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.ux67-flag{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-left:4px solid #e67e22;border-radius:12px;padding:10px 12px;background:var(--card,#fff)}
+.ux67-flag-tx{flex:1 1 auto;font-size:13.5px;font-weight:700;color:var(--ink);min-width:0;overflow-wrap:break-word}
+.ux67-flag-btn{flex:0 0 auto;min-height:44px;padding:8px 12px;font-size:13px;font-weight:800}
+.ux67-calm{border:1px solid var(--line);border-left:4px solid #27ae60;border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:700;color:var(--ink);background:var(--card,#fff);margin-bottom:12px}
+.ux67-rows{display:flex;flex-direction:column;gap:8px}
+.ux67-row{display:flex;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card,#fff)}
+.ux67-dot{flex:0 0 auto;width:12px;height:12px;border-radius:50%;margin-top:4px;background:#b0b0b0}
+.ux67-dot.g{background:#27ae60}
+.ux67-dot.a{background:#e67e22}
+.ux67-dot.x{background:#b0b0b0}
+.ux67-row-main{flex:1 1 auto;min-width:0}
+.ux67-row-t{font-size:14px;font-weight:800;color:var(--ink);margin:0 0 2px}
+.ux67-row-l{font-size:13px;color:var(--ink);margin:1px 0;overflow-wrap:break-word}
+.ux67-row-l.dim{color:var(--muted);font-size:12.5px}
+.ux67-keyrow{display:flex;align-items:center;gap:8px;font-size:13px;margin:2px 0}
+.ux67-keyrow .ux67-dot{margin-top:0}
+.ux67-keyrow .kname{flex:1 1 auto;min-width:0;overflow-wrap:break-word;color:var(--ink);font-weight:700}
+.ux67-keyrow .kval{font-weight:800}
+.ux67-keyrow .kval.ok{color:#27ae60}
+.ux67-keyrow .kval.no{color:#e67e22}
+.ux67-dots-entry{display:inline-flex;align-items:center;gap:6px;margin-top:6px;min-height:44px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--gold-d);font-size:12.5px;font-weight:800;cursor:pointer}

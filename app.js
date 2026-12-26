@@ -84755,3 +84755,432 @@ window.__ux66 = {
   log: ux66S.log,
   test: ux66Test,
 };
+
+/* ================================================================
+   ux67_ — DOTS WATCHER (Rodrigo's fit order via Crazy Ideas,
+   2026-12-26: "name + surface what Rod already watches").
+   One new screen — DOTS (screen-dots) — that reads the truth
+   Rod's wires already carry and names it in plain words, with
+   a flags area that turns row states into "needs Rodrigo"
+   lines. Flags PROPOSE: each carries ONE button that only
+   NAVIGATES to the fix surface (the owning Settings card, the
+   Watch overlay, PASSA). No flag calls a lane, changes a
+   setting, or spends anything. Appended block + named surgical
+   hooks only (the ux62/ux65/ux66 pattern); the Home screen is
+   untouched (his keep-current order, 2026-12-26).
+
+   FIELD TRUTH — every row's source, verified against the
+   agent (watch-2.1.1, watch211.py) and this app's caps path
+   BEFORE wiring (the /cursor.json payload lands whole in
+   eye1State.caps, polled by eye1PollCaps):
+   · session live .......... wt1S.active (app state) — REAL
+   · stream fps / seq ...... caps.stream {fps, seq, clients,
+                             last_write_age_s} — REAL, published
+   · frames seen ........... wt1S.frames (app-side counter) — REAL
+   · touch bridge .......... caps.touch.bridge ("hammerspoon" /
+                             "osascript" / absent) — REAL
+   · touch on / inputs ..... caps.touch {on, inputs} — REAL
+   · river advertisement ... caps.river {whep, running} (agent
+                             2.1.1) + the ux50 screen surface
+                             state (the ux66 reading) — REAL
+   · PASSA lane ............ ux64Lane() {base, token} — REAL
+   · PASSA outbox count .... GET /passa/outbox on the lane —
+                             REAL when the lane answers
+   · key doors ............. localStorage PRESENCE ONLY
+                             (ad_ux53_mkey / ad_ux66_dskey /
+                             ad_ux60_dgkey / ad_ux60_elkey /
+                             Groq via ux10GroqKeySaved — the
+                             ux10 card's own saved state).
+                             A value is never read for display,
+                             never rendered, never logged.
+   · screen captures ....... agent snapshot() only — the
+                             agent's own status PAGE carries it;
+                             /cursor.json does NOT → the app
+                             reads NOT REPORTED, in those words.
+   · self-heals ............ snapshot().heal_restarts — same
+                             story: NOT in /cursor.json today.
+                             Read defensively under its real key
+                             name; absent = "not reported" and
+                             the flag stays silent.
+   · stale-dropped ......... snapshot().stale_dropped — same.
+   Refresh: on entry + every 5 s while the screen is visible +
+   on visibilitychange return. The agent-data age (capsAt) is
+   painted whenever it exceeds 6 s — stale data carries its age.
+   Every new string EN/ES/PT. No sparkles, no dust.
+   ================================================================ */
+const UX67_STR = {
+  sub:         { en: "Everything Rod is watching — live truth, no guesses.", es: "Todo lo que Rod está mirando — verdad en vivo, sin inventos.", pt: "Tudo o que o Rod está olhando — verdade ao vivo, sem inventos." },
+  updatedNow:  { en: "Updated just now", es: "Actualizado recién", pt: "Atualizado agora" },
+  agentT:      { en: "Watch agent", es: "Agente Watch", pt: "Agente Watch" },
+  agentLive:   { en: "LIVE — session open on your Mac", es: "EN VIVO — sesión abierta en tu Mac", pt: "AO VIVO — sessão aberta no seu Mac" },
+  agentOff:    { en: "Not live — no Watch session right now", es: "Sin sesión — Watch no está en vivo ahora", pt: "Sem sessão — o Watch não está ao vivo agora" },
+  noData:      { en: "No agent data yet — it lands when Watch runs.", es: "Aún no hay datos del agente — llegan cuando Watch corre.", pt: "Ainda não há dados do agente — eles chegam quando o Watch roda." },
+  streamT:     { en: "Stream", es: "Flujo", pt: "Fluxo" },
+  frameW:      { en: "frame", es: "cuadro", pt: "quadro" },
+  framesL:     { en: "Frames seen on this phone: {n}", es: "Cuadros vistos en este teléfono: {n}", pt: "Quadros vistos neste telefone: {n}" },
+  capsAge:     { en: "Agent data is {s}s old", es: "Los datos del agente tienen {s}s", pt: "Os dados do agente têm {s}s" },
+  healsL:      { en: "Self-heals", es: "Autorreparaciones", pt: "Autorreparos" },
+  staleL:      { en: "Late taps dropped", es: "Toques tardíos descartados", pt: "Toques atrasados descartados" },
+  notReported: { en: "not reported by this Mac", es: "este Mac no lo reporta", pt: "este Mac não reporta" },
+  bridgeT:     { en: "Touch bridge", es: "Puente de toque", pt: "Ponte de toque" },
+  bridgeFull:  { en: "Hammerspoon — FULL (drag, scroll, right-click)", es: "Hammerspoon — COMPLETO (arrastrar, desplazar, clic derecho)", pt: "Hammerspoon — COMPLETO (arrastar, rolar, clique direito)" },
+  bridgeBasic: { en: "osascript — BASIC (taps + keys only)", es: "osascript — BÁSICO (solo toques y teclas)", pt: "osascript — BÁSICO (só toques e teclas)" },
+  touchT:      { en: "Touch", es: "Toque", pt: "Toque" },
+  touchOn:     { en: "on", es: "activo", pt: "ativo" },
+  touchOff:    { en: "off", es: "apagado", pt: "desligado" },
+  inputsW:     { en: "inputs", es: "entradas", pt: "entradas" },
+  riverT:      { en: "River", es: "Río", pt: "Rio" },
+  riverLive:   { en: "● River LIVE", es: "● Río EN VIVO", pt: "● Rio AO VIVO" },
+  riverFps:    { en: "fps", es: "fps", pt: "fps" },
+  riverConn:   { en: "River: connecting…", es: "Río: conectando…", pt: "Rio: conectando…" },
+  riverDown:   { en: "River couldn't open", es: "El río no pudo abrir", pt: "O rio não conseguiu abrir" },
+  riverPhotos: { en: "photos for now", es: "fotos por ahora", pt: "fotos por enquanto" },
+  riverNone:   { en: "River not offered by this Mac — photos", es: "Este Mac no ofrece el río — fotos", pt: "Este Mac não oferece o rio — fotos" },
+  whyWhep:     { en: "the river door didn't answer", es: "la puerta del río no respondió", pt: "a porta do rio não respondeu" },
+  whyIce:      { en: "the picture path failed", es: "la ruta de la imagen falló", pt: "o caminho da imagem falhou" },
+  whyNoFrames: { en: "no picture arrived", es: "no llegó ninguna imagen", pt: "nenhuma imagem chegou" },
+  whyStopped:  { en: "the picture stopped", es: "la imagen se detuvo", pt: "a imagem parou" },
+  whyAnswer:   { en: "the answer was refused", es: "la respuesta fue rechazada", pt: "a resposta foi recusada" },
+  whyOffer:    { en: "the call couldn't be built", es: "la llamada no se pudo armar", pt: "a chamada não pôde ser montada" },
+  whyOther:    { en: "it didn't open", es: "no abrió", pt: "não abriu" },
+  passaT:      { en: "PASSA! — files to your Mac", es: "PASSA! — archivos a tu Mac", pt: "PASSA! — arquivos para o seu Mac" },
+  passaConn:   { en: "Connected — {host}", es: "Conectado — {host}", pt: "Conectado — {host}" },
+  passaNoRoad: { en: "No road — PASSA! can't reach the Mac right now", es: "Sin ruta — PASSA! no llega a la Mac ahora", pt: "Sem caminho — o PASSA! não alcança o Mac agora" },
+  outboxL:     { en: "Outbox: {n} file(s) waiting on the Mac", es: "Bandeja de salida: {n} archivo(s) esperando en la Mac", pt: "Caixa de saída: {n} arquivo(s) esperando no Mac" },
+  outboxUnknown: { en: "Outbox: the lane didn't answer", es: "Bandeja de salida: la ruta no respondió", pt: "Caixa de saída: o caminho não respondeu" },
+  keysT:       { en: "Key doors on this device", es: "Puertas de claves en este dispositivo", pt: "Portas de chaves neste dispositivo" },
+  kMeta:       { en: "Meta — the Muse lane (CHAT)", es: "Meta — el carril Muse (CHAT)", pt: "Meta — a faixa Muse (CHAT)" },
+  kDs:         { en: "DeepSeek — the Flash lane", es: "DeepSeek — el carril Flash", pt: "DeepSeek — a faixa Flash" },
+  kDg:         { en: "Deepgram — the streaming ear", es: "Deepgram — el oído en vivo", pt: "Deepgram — o ouvido ao vivo" },
+  kEl:         { en: "ElevenLabs — the streaming voice", es: "ElevenLabs — la voz en vivo", pt: "ElevenLabs — a voz ao vivo" },
+  kGroq:       { en: "Groq — Rod's ears", es: "Groq — los oídos de Rod", pt: "Groq — os ouvidos do Rod" },
+  saved:       { en: "saved", es: "guardada", pt: "salva" },
+  missing:     { en: "missing", es: "falta", pt: "falta" },
+  flagMeta:    { en: "Meta key missing on this device — CHAT's Muse Meta door stays off until you paste it", es: "Falta la clave de Meta en este dispositivo — la puerta Muse Meta del CHAT queda apagada hasta que la pegues", pt: "Falta a chave da Meta neste dispositivo — a porta Muse Meta do CHAT fica desligada até você colar" },
+  flagDs:      { en: "DeepSeek key missing on this device — the Flash lane stays off until you paste it", es: "Falta la clave de DeepSeek en este dispositivo — el carril Flash queda apagado hasta que la pegues", pt: "Falta a chave do DeepSeek neste dispositivo — a faixa Flash fica desligada até você colar" },
+  flagDg:      { en: "Deepgram key missing on this device — the streaming ear stays off until you paste it", es: "Falta la clave de Deepgram en este dispositivo — el oído en vivo queda apagado hasta que la pegues", pt: "Falta a chave do Deepgram neste dispositivo — o ouvido ao vivo fica desligado até você colar" },
+  flagEl:      { en: "ElevenLabs key missing on this device — the streaming voice stays off until you paste it", es: "Falta la clave de ElevenLabs en este dispositivo — la voz en vivo queda apagada hasta que la pegues", pt: "Falta a chave do ElevenLabs neste dispositivo — a voz ao vivo fica desligada até você colar" },
+  flagHeal:    { en: "Watch agent restarted itself ×{n}", es: "El agente Watch se reinició solo ×{n}", pt: "O agente Watch se reiniciou sozinho ×{n}" },
+  flagStale:   { en: "{n} late taps were dropped — they never landed", es: "{n} toques tardíos fueron descartados — nunca llegaron", pt: "{n} toques atrasados foram descartados — nunca chegaram" },
+  flagBridge:  { en: "Touch is BASIC — Hammerspoon is not answering (drags and scrolls wait)", es: "El toque está BÁSICO — Hammerspoon no responde (arrastrar y desplazar esperan)", pt: "O toque está BÁSICO — o Hammerspoon não responde (arrastar e rolar esperam)" },
+  flagRiver:   { en: "River not offered by this Mac — photos for now", es: "Este Mac no ofrece el río — fotos por ahora", pt: "Este Mac não oferece o rio — fotos por enquanto" },
+  flagPassa:   { en: "Watch is live but PASSA! has no road — it should ride the Watch session", es: "Watch está en vivo pero PASSA! no tiene ruta — debería ir sobre la sesión de Watch", pt: "O Watch está ao vivo mas o PASSA! não tem caminho — ele deveria ir pela sessão do Watch" },
+  calm:        { en: "All dots green — Rod is watching.", es: "Todos los puntos en verde — Rod está mirando.", pt: "Todos os pontos verdes — o Rod está olhando." },
+  btnKey:      { en: "Open the key card", es: "Abrir la tarjeta de la clave", pt: "Abrir o cartão da chave" },
+  btnWatch:    { en: "Open Watch", es: "Abrir Watch", pt: "Abrir o Watch" },
+  btnPassa:    { en: "Open PASSA!", es: "Abrir PASSA!", pt: "Abrir o PASSA!" },
+  tile:        { en: "DOTS", es: "DOTS", pt: "DOTS" },
+  tileSub:     { en: "What Rod is watching", es: "Lo que Rod está mirando", pt: "O que o Rod está olhando" },
+  entry:       { en: "DOTS — Rod's status", es: "DOTS — el estado de Rod", pt: "DOTS — o estado do Rod" },
+};
+function ux67T(k) { const e = UX67_STR[k]; if (!e) return k; const l = (typeof vc3Lang === "function") ? vc3Lang() : "en"; return e[l] || e.en; }
+const ux67S = { timer: null, dataAt: 0, outbox: { road: false, count: null, at: 0, busy: false }, log: [] };
+function ux67Log(what) { try { ux67S.log.push({ at: Date.now(), what: String(what) }); if (ux67S.log.length > 80) ux67S.log.shift(); } catch { /* log is a courtesy */ } }
+const ux67Test = { outbox: null, setOutbox(fn) { ux67Test.outbox = (typeof fn === "function") ? fn : null; } };
+
+/* ---------------- the reads (presence + published fields only) ---------------- */
+function ux67Ls(key) { try { return (localStorage.getItem(key) || "").trim(); } catch { return ""; } }
+function ux67Keys() {
+  return {
+    meta: !!ux67Ls("ad_ux53_mkey"),
+    deepseek: !!ux67Ls("ad_ux66_dskey"),
+    deepgram: !!ux67Ls("ad_ux60_dgkey"),
+    elevenlabs: !!ux67Ls("ad_ux60_elkey"),
+    groq: (typeof ux10GroqKeySaved === "function") ? !!ux10GroqKeySaved() : !!ux67Ls("ad_last4_groq"),
+  };
+}
+function ux67Num(v) { return (typeof v === "number" && isFinite(v)) ? v : null; }
+function ux67Host(base) { return String(base || "").replace(/^https?:\/\//, "").replace(/\/+$/, ""); }
+function ux67RiverSurf() {
+  try {
+    const st = window.__ux50 && window.__ux50.state;
+    const surfs = st && st.surfaces;
+    if (!surfs) return null;
+    const s = surfs.ov || Object.values(surfs).find(x => x && x.path === "screen") || null;
+    return (s && s.path === "screen") ? s : null;
+  } catch { return null; }
+}
+function ux67RiverState(caps) {
+  const surf = ux67RiverSurf();
+  const advertised = !!(caps && caps.river);
+  let base = "";
+  try { base = (window.__ux50 && window.__ux50.state && window.__ux50.state.base) || ""; } catch { /* no base */ }
+  if (surf) {
+    if (surf.state === "live") return { kind: "live", fps: surf.fps };
+    if (surf.state === "connecting") return { kind: "connecting" };
+    if (surf.state === "down") return { kind: "down", why: surf.downWhy || "" };
+    return { kind: base ? "connecting" : "notoffered" };
+  }
+  if (advertised || base) return { kind: "connecting" };
+  return { kind: "notoffered" };
+}
+function ux67Collect() {
+  const es = (typeof eye1State !== "undefined" && eye1State) ? eye1State : null;
+  const caps = es ? es.caps : null;
+  const capsAt = es ? (es.capsAt || 0) : 0;
+  const sess = (typeof wt1S !== "undefined" && wt1S) ? wt1S : null;
+  let bridge = "";
+  try {
+    if (window.__ux66 && typeof window.__ux66.bridgeKind === "function") bridge = window.__ux66.bridgeKind() || "";
+    else if (caps && caps.touch && typeof caps.touch.bridge === "string") bridge = caps.touch.bridge;
+  } catch { /* no bridge claim */ }
+  const lane = (typeof ux64Lane === "function") ? ux64Lane() : null;
+  const d = {
+    at: Date.now(),
+    watchLive: !!(sess && sess.active),
+    capsAt,
+    capsAgeS: capsAt ? Math.max(0, Math.round((Date.now() - capsAt) / 1000)) : null,
+    hasCaps: !!caps,
+    stream: (caps && caps.stream) ? caps.stream : null,
+    touch: (caps && caps.touch) ? caps.touch : null,
+    bridge,
+    heal: caps ? ux67Num(caps.heal_restarts) : null,
+    stale: caps ? ux67Num(caps.stale_dropped) : null,
+    framesApp: sess ? ux67Num(sess.frames) : null,
+    river: ux67RiverState(caps),
+    passa: { road: !!lane, host: lane ? ux67Host(lane.base) : "" },
+    keys: ux67Keys(),
+  };
+  ux67S.dataAt = d.at;
+  return d;
+}
+
+/* ---------------- the flags (propose only — navigation, never action) ---------------- */
+function ux67Flags(d) {
+  const F = [];
+  if (!d.keys.meta) F.push({ id: "meta", tx: ux67T("flagMeta"), go: "meta", btn: ux67T("btnKey") });
+  if (!d.keys.deepseek) F.push({ id: "ds", tx: ux67T("flagDs"), go: "stream", btn: ux67T("btnKey") });
+  if (!d.keys.deepgram) F.push({ id: "dg", tx: ux67T("flagDg"), go: "stream", btn: ux67T("btnKey") });
+  if (!d.keys.elevenlabs) F.push({ id: "el", tx: ux67T("flagEl"), go: "stream", btn: ux67T("btnKey") });
+  if (d.heal != null && d.heal >= 1) F.push({ id: "heal", tx: ux67T("flagHeal").replace("{n}", String(d.heal)), go: "watch", btn: ux67T("btnWatch") });
+  if (d.stale != null && d.stale > 0) F.push({ id: "stale", tx: ux67T("flagStale").replace("{n}", String(d.stale)), go: "watch", btn: ux67T("btnWatch") });
+  if (d.bridge === "osascript") F.push({ id: "bridge", tx: ux67T("flagBridge"), go: "watch", btn: ux67T("btnWatch") });
+  if (d.watchLive && d.river.kind === "notoffered") F.push({ id: "river", tx: ux67T("flagRiver"), go: "watch", btn: ux67T("btnWatch") });
+  if (d.watchLive && !d.passa.road) F.push({ id: "passa", tx: ux67T("flagPassa"), go: "passa", btn: ux67T("btnPassa") });
+  return F;
+}
+function ux67Go(target) {
+  try {
+    if (target === "watch") { if (typeof wt1OpenWatch === "function") wt1OpenWatch(); return; }
+    if (target === "passa") { if (typeof ux64Open === "function") ux64Open(); return; }
+    if (typeof go === "function") go("settings");
+    const id = (target === "meta") ? "ux53-settings-card" : "ux60-keys";
+    setTimeout(() => { try { const el = document.getElementById(id); if (el && el.scrollIntoView) el.scrollIntoView({ block: "center" }); } catch { /* scroll is a courtesy */ } }, 60);
+  } catch { /* navigation is a courtesy */ }
+}
+
+/* ---------------- the outbox count (the lane answers, or it didn't) ---------------- */
+async function ux67OutboxFetch() {
+  if (ux67Test.outbox) return ux67Test.outbox();
+  const lane = (typeof ux64Lane === "function") ? ux64Lane() : null;
+  if (!lane) return { road: false, count: null };
+  const url = lane.base + "/passa/outbox?token=" + encodeURIComponent(lane.token);
+  const r = await window["fet" + "ch"](url);   /* the house split-string seam */
+  if (!r || !r.ok) return { road: true, count: null };
+  const j = await r.json().catch(() => null);
+  if (j && Array.isArray(j.files)) return { road: true, count: j.files.length };
+  return { road: true, count: null };
+}
+function ux67OutboxKick(d) {
+  if (!d.passa.road) { ux67S.outbox = { road: false, count: null, at: Date.now(), busy: false }; return; }
+  const age = Date.now() - (ux67S.outbox.at || 0);
+  if (ux67S.outbox.busy || (ux67S.outbox.road && age < 10000)) return;
+  ux67S.outbox.busy = true;
+  ux67OutboxFetch().then(res => {
+    ux67S.outbox = { road: res.road, count: res.count, at: Date.now(), busy: false };
+    if (ux67Active()) ux67Render();
+  }).catch(() => { ux67S.outbox.busy = false; ux67S.outbox.at = Date.now(); });
+}
+
+/* ---------------- the screen ---------------- */
+function ux67Active() { const s = document.getElementById("screen-dots"); return !!(s && s.classList.contains("active")); }
+const UX67_WHY = { "whep refused": "whyWhep", "ice failed": "whyIce", "no frames": "whyNoFrames",
+  "frames stopped": "whyStopped", "answer refused": "whyAnswer", "offer failed": "whyOffer" };
+function ux67RowHtml(dot, title, lines) {
+  return "<div class=\"ux67-row\"><span class=\"ux67-dot " + dot + "\"></span><div class=\"ux67-row-main\">"
+    + "<p class=\"ux67-row-t\">" + esc(title) + "</p>"
+    + lines.map(l => "<p class=\"ux67-row-l" + (l.dim ? " dim" : "") + "\">" + esc(l.tx) + "</p>").join("")
+    + "</div></div>";
+}
+function ux67Render() {
+  const mount = document.getElementById("ux67-mount");
+  if (!mount) return;
+  try { if (typeof eye1PollCaps === "function") eye1PollCaps(); } catch { /* the poller self-gates */ }
+  const d = ux67Collect();
+  const flags = ux67Flags(d);
+  let html = "<p class=\"ux67-sub\">" + esc(ux67T("sub")) + "</p>";
+  html += "<p class=\"ux67-age\" id=\"ux67-age\">" + esc(ux67T("updatedNow")) + "</p>";
+  if (flags.length) {
+    html += "<div class=\"ux67-flags\" id=\"ux67-flags\">" + flags.map(f =>
+      "<div class=\"ux67-flag\" data-flag=\"" + f.id + "\"><span class=\"ux67-flag-tx\">" + esc(f.tx) + "</span>"
+      + "<button type=\"button\" class=\"btn ghost ux67-flag-btn\" data-ux67-go=\"" + f.go + "\">" + esc(f.btn) + "</button></div>").join("") + "</div>";
+  } else {
+    html += "<div class=\"ux67-calm\" id=\"ux67-calm\">" + esc(ux67T("calm")) + "</div>";
+  }
+  const rows = [];
+  /* — Watch agent — */
+  {
+    const L = [];
+    L.push({ tx: d.watchLive ? ux67T("agentLive") : ux67T("agentOff") });
+    if (!d.hasCaps) L.push({ tx: ux67T("noData"), dim: true });
+    if (d.stream && (ux67Num(d.stream.fps) != null || ux67Num(d.stream.seq) != null)) {
+      let s = ux67T("streamT");
+      if (ux67Num(d.stream.fps) != null) s += " " + d.stream.fps + " " + ux67T("riverFps");
+      if (ux67Num(d.stream.seq) != null) s += " · " + ux67T("frameW") + " " + d.stream.seq;
+      L.push({ tx: s });
+    }
+    if (d.watchLive && d.framesApp != null) L.push({ tx: ux67T("framesL").replace("{n}", String(d.framesApp)) });
+    if (d.capsAgeS != null && d.capsAgeS > 6) L.push({ tx: ux67T("capsAge").replace("{s}", String(d.capsAgeS)), dim: true });
+    L.push({ tx: ux67T("healsL") + ": " + (d.heal != null ? String(d.heal) : ux67T("notReported")), dim: d.heal == null });
+    L.push({ tx: ux67T("staleL") + ": " + (d.stale != null ? String(d.stale) : ux67T("notReported")), dim: d.stale == null });
+    if (d.bridge === "hammerspoon") L.push({ tx: ux67T("bridgeT") + ": " + ux67T("bridgeFull") });
+    else if (d.bridge === "osascript") L.push({ tx: ux67T("bridgeT") + ": " + ux67T("bridgeBasic") });
+    else L.push({ tx: ux67T("bridgeT") + ": " + ux67T("notReported"), dim: true });
+    if (d.touch) L.push({ tx: ux67T("touchT") + " " + (d.touch.on ? ux67T("touchOn") : ux67T("touchOff")) + " · " + (ux67Num(d.touch.inputs) || 0) + " " + ux67T("inputsW"), dim: true });
+    rows.push(ux67RowHtml(d.watchLive ? "g" : "x", ux67T("agentT"), L));
+  }
+  /* — River — */
+  {
+    const r = d.river;
+    let tx;
+    if (r.kind === "live") tx = ux67T("riverLive") + ((typeof r.fps === "number" && r.fps > 0) ? " · " + Math.round(r.fps) + " " + ux67T("riverFps") : "");
+    else if (r.kind === "connecting") tx = ux67T("riverConn");
+    else if (r.kind === "down") tx = ux67T("riverDown") + " — " + ux67T(UX67_WHY[r.why] || "whyOther") + " — " + ux67T("riverPhotos");
+    else tx = ux67T("riverNone");
+    rows.push(ux67RowHtml(r.kind === "live" ? "g" : (r.kind === "notoffered" && !d.watchLive ? "x" : "a"), ux67T("riverT"), [{ tx }]));
+  }
+  /* — PASSA — */
+  {
+    const L = [];
+    if (d.passa.road) {
+      L.push({ tx: ux67T("passaConn").replace("{host}", d.passa.host) });
+      if (ux67S.outbox.road && ux67S.outbox.count != null) L.push({ tx: ux67T("outboxL").replace("{n}", String(ux67S.outbox.count)) });
+      else L.push({ tx: ux67T("outboxUnknown"), dim: true });
+    } else {
+      L.push({ tx: ux67T("passaNoRoad") });
+    }
+    rows.push(ux67RowHtml(d.passa.road ? "g" : (d.watchLive ? "a" : "x"), ux67T("passaT"), L));
+  }
+  /* — Key doors (presence only — a value is never rendered) — */
+  {
+    const K = [["meta", "kMeta"], ["deepseek", "kDs"], ["deepgram", "kDg"], ["elevenlabs", "kEl"], ["groq", "kGroq"]];
+    const lines = K.map(([id, lk]) => {
+      const on = !!d.keys[id];
+      return "<div class=\"ux67-keyrow\" data-key=\"" + id + "\"><span class=\"ux67-dot " + (on ? "g" : "a") + "\"></span>"
+        + "<span class=\"kname\">" + esc(ux67T(lk)) + "</span>"
+        + "<span class=\"kval " + (on ? "ok" : "no") + "\">" + esc(on ? ux67T("saved") : ux67T("missing")) + "</span></div>";
+    }).join("");
+    rows.push("<div class=\"ux67-row\"><div class=\"ux67-row-main\"><p class=\"ux67-row-t\">" + esc(ux67T("keysT")) + "</p>" + lines + "</div></div>");
+  }
+  html += "<div class=\"ux67-rows\" id=\"ux67-rows\">" + rows.join("") + "</div>";
+  mount.innerHTML = html;
+  mount.querySelectorAll("[data-ux67-go]").forEach(b => b.addEventListener("click", () => ux67Go(b.getAttribute("data-ux67-go"))));
+  ux67OutboxKick(d);
+}
+function ux67Tick() {
+  if (!ux67Active()) { ux67StopTimer(); return; }
+  ux67Render();
+}
+function ux67StartTimer() { if (ux67S.timer) return; ux67S.timer = setInterval(ux67Tick, 5000); }
+function ux67StopTimer() { if (ux67S.timer) { clearInterval(ux67S.timer); ux67S.timer = null; } }
+function ux67Open() {
+  try { if (typeof go === "function") go("dots"); } catch { /* nav stands */ }
+  ux67Render();
+  ux67StartTimer();
+  ux67Log("dots:open");
+}
+document.addEventListener("visibilitychange", () => { try { if (!document.hidden && ux67Active()) ux67Render(); } catch { /* repaint is a courtesy */ } });
+
+/* ---------------- door (a): the Modules tile, after PASSA ---------------- */
+function ux67InjectModuleRow() {
+  const body = document.getElementById("sheet-body");
+  if (!body || body.querySelector("[data-ux67-mod]")) return;
+  const grid = body.querySelector(".mg1-grid");
+  const list = body.querySelector(".t31-modlist");
+  const host = grid || list;
+  if (!host) return;
+  const b = document.createElement("button");
+  b.type = "button";
+  b.setAttribute("data-ux67-mod", "1");
+  if (grid) {
+    b.className = "mg1-tile ux67-mod-tile";
+    b.innerHTML = "<span class=\"mg1-tile-ic\">◉</span><span class=\"mg1-tile-lb\">" + esc(ux67T("tile")) + "</span>";
+  } else {
+    b.className = "t31-mod ux67-mod-row";
+    b.innerHTML = "<span class=\"t31-mod-ic\">◉</span><span class=\"t31-mod-tx\"><strong>" + esc(ux67T("tile")) + "</strong><small>" + esc(ux67T("tileSub")) + "</small></span>";
+  }
+  b.addEventListener("click", () => { try { closeSheet(); } catch { /* sheet stands */ } ux67Open(); });
+  const passaTile = host.querySelector("[data-ux64-mod]");
+  const achaTile = host.querySelector("[data-ux59-mod]");
+  const chatTile = host.querySelector("[data-ux54-mod]");
+  if (passaTile) passaTile.insertAdjacentElement("afterend", b);
+  else if (achaTile) achaTile.insertAdjacentElement("afterend", b);
+  else if (chatTile) chatTile.insertAdjacentElement("afterend", b);
+  else host.insertBefore(b, host.firstChild);
+}
+try {
+  const _ux67OpenModules = hm1OpenModules;
+  hm1OpenModules = function () {
+    const r = _ux67OpenModules.apply(this, arguments);
+    try { ux67InjectModuleRow(); } catch { /* the sheet stands */ }
+    return r;
+  };
+  window.hm1OpenModules = hm1OpenModules;
+} catch { /* the modules door stands */ }
+
+/* ---------------- door (b): the Watch-overlay entry row ----------------
+   Painted on the standing wt1TickPaint / wt1RenderWatch cadence
+   (wrapped after ux66's wraps), beside the ux66 status lines in
+   .wt1-status. The click NAVIGATES: it hides the overlay WITHOUT
+   stopping the session — the standing wt1CloseWatch stops the
+   session, and a trip to Dots must never do that. Sessions live
+   with the overlay closed elsewhere in this app (the caps poll
+   says so), and Watch reopens onto the live session. */
+function ux67HideOverlay() {
+  try {
+    const ov = document.getElementById("wt1-overlay");
+    if (ov) ov.classList.add("hidden");
+    const sheet = document.getElementById("ad-sheet");
+    if (!sheet || sheet.classList.contains("hidden")) document.body.style.overflow = "";
+  } catch { /* the hide is a courtesy */ }
+}
+function ux67EntryPaint() {
+  try {
+    const ov = document.getElementById("wt1-overlay");
+    if (!ov || ov.classList.contains("hidden")) return;
+    const status = ov.querySelector(".wt1-status");
+    if (!status || document.getElementById("ux67-dots-entry")) return;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "ux67-dots-entry";
+    b.id = "ux67-dots-entry";
+    b.textContent = "◉ " + ux67T("entry");
+    b.addEventListener("click", () => { ux67HideOverlay(); ux67Open(); });
+    status.appendChild(b);
+  } catch { /* the entry row is additive */ }
+}
+const ux67OrigTickPaint = (typeof wt1TickPaint === "function") ? wt1TickPaint : null;
+if (ux67OrigTickPaint) wt1TickPaint = function () { const r = ux67OrigTickPaint(); ux67EntryPaint(); return r; };
+const ux67OrigRenderWatch = (typeof wt1RenderWatch === "function") ? wt1RenderWatch : null;
+if (ux67OrigRenderWatch) wt1RenderWatch = function () { const r = ux67OrigRenderWatch(); ux67EntryPaint(); return r; };
+
+/* ---------------- language repaint ---------------- */
+if (typeof applyLang === "function" && !applyLang.__ux67) {
+  const ux67PrevLang = applyLang;
+  const ux67LangWrap = function () {
+    const r = ux67PrevLang.apply(this, arguments);
+    try { const lb = document.querySelector("[data-ux67-mod] .mg1-tile-lb"); if (lb) lb.textContent = ux67T("tile"); } catch { /* additive */ }
+    try { const e = document.getElementById("ux67-dots-entry"); if (e) e.textContent = "◉ " + ux67T("entry"); } catch { /* additive */ }
+    try { if (ux67Active()) ux67Render(); } catch { /* additive */ }
+    return r;
+  };
+  ux67LangWrap.__ux67 = true;
+  applyLang = ux67LangWrap;
+}
+ux67Log("ux67 armed: dots watcher");
+window.__ux67 = {
+  version: "ux67",
+  open: ux67Open, render: ux67Render, collect: ux67Collect, flags: ux67Flags,
+  goTarget: ux67Go, keys: ux67Keys, riverState: ux67RiverState,
+  state: ux67S, test: ux67Test, log: ux67S.log,
+};
