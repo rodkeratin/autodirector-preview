@@ -54971,7 +54971,7 @@ function ux10WebTake(opts) {
     hint: opts.hint || null,
     onText: typeof opts.onText === "function" ? opts.onText : null,
   };
-  const tk = { done: false, final: "", restarts: 0, startedAt: performance.now(), rec: null, noSpeech: false, target };
+  const tk = { done: false, final: "", restarts: 0, startedAt: performance.now(), rec: null, noSpeech: false, target, restartFresh: null };
   ux10State.web = tk;
   ux10State.activeLane = "web";
   ux10ChipPaint();
@@ -55026,6 +55026,11 @@ function ux10WebTake(opts) {
     };
     try { rec.start(); } catch { ux10WebFail(tk, opts); }
   };
+  /* ux65: the take exposes its own start closure so the mic
+     machine's post-TTS rebuild can construct a FRESH recognizer
+     instance with these exact handlers (WebKit 321436) — the
+     rebuild never re-implements the take, it re-invokes this */
+  tk.restartFresh = start;
   start();
   return true;
 }
@@ -71975,6 +71980,22 @@ window.__ux49 = {
       try {
         await pc.setRemoteDescription({ type: "answer", sdp: answer });
       } catch { ux50SurfaceDown(surf, "answer refused"); return; }
+      /* ux65 FIX 1b: receiver-side playout tuning — ask every
+         receiver for the smallest jitter buffer it allows, so a
+         frame is shown when it lands, not when a buffer decides.
+         Each knob sits in its own try/catch: Safari may ignore
+         or refuse them, and a refused knob is silence, never an
+         error and never a state change. (The stats loop already
+         surfaces the reported jitterBufferDelay as the line's
+         "lag ≈" figure — surf.behindS = jb / emitted.) */
+      try {
+        if (pc.getReceivers) {
+          for (const rx of pc.getReceivers()) {
+            try { rx.jitterBufferTarget = 0; } catch { /* a knob stands */ }
+            try { rx.playoutDelayHint = 0; } catch { /* a knob stands */ }
+          }
+        }
+      } catch { /* tuning is a courtesy, never a gate */ }
       ux50StatsStart(surf);
       ux50Paint();
     })();
@@ -77662,8 +77683,16 @@ function ux57SendInput(body) {
     return j;
   }).catch(() => null);
 }
-function ux57SendAt(kind, frac, extra) {
-  return ux57SendInput(Object.assign({ kind, fx: frac.fx, fy: frac.fy }, extra || {}));
+function ux57SendAt(kind, frac, extra, tStamp) {
+  /* ux65 FIX 1a: a pointer-class payload carries t — the ms-epoch
+     moment the GESTURE was recognized (captured at the call site,
+     never here at fetch time) — so the agent can drop an input
+     that arrives stale (>250 ms) instead of landing it late.
+     Callers without a gesture moment pass no stamp and the
+     payload stays exactly as it was. */
+  const body = Object.assign({ kind, fx: frac.fx, fy: frac.fy }, extra || {});
+  if (typeof tStamp === "number" && isFinite(tStamp)) body.t = tStamp;
+  return ux57SendInput(body);
 }
 
 /* ---- the gesture machine ---- */
@@ -77672,15 +77701,17 @@ const ux57G = {
   startFrac: null, edge: false, lastCentroid: null, twoStartT: 0,
   twoTravel: 0, twoCenter: null, pendingMove: null, moveTimer: null,
   scrollAcc: { dx: 0, dy: 0 }, scrollTimer: null, scrollFrac: null,
+  pendingMoveT: 0, scrollT: 0,   /* ux65: the gesture-time stamps that ride the coalesced sends */
 };
 function ux57QueueMove(frac) {
   ux57G.pendingMove = frac;
+  ux57G.pendingMoveT = Date.now();   /* ux65: the newest move's gesture moment rides with it; a superseded move's stamp is overwritten, never sent */
   if (ux57G.moveTimer) return;
   ux57G.moveTimer = setTimeout(() => {
     ux57G.moveTimer = null;
     if (ux57G.pendingMove && ux57G.mode === "drag") {
       const f = ux57G.pendingMove; ux57G.pendingMove = null;
-      ux57SendAt("dragto", f);
+      ux57SendAt("dragto", f, null, ux57G.pendingMoveT);
     }
   }, 16);
 }
@@ -77688,12 +77719,13 @@ function ux57FlushMove() {
   if (ux57G.moveTimer) { clearTimeout(ux57G.moveTimer); ux57G.moveTimer = null; }
   if (ux57G.pendingMove && ux57G.mode === "drag") {
     const f = ux57G.pendingMove; ux57G.pendingMove = null;
-    ux57SendAt("dragto", f);
+    ux57SendAt("dragto", f, null, ux57G.pendingMoveT);
   }
   ux57G.pendingMove = null;
 }
 function ux57QueueScroll(frac) {
   ux57G.scrollFrac = frac;
+  ux57G.scrollT = Date.now();   /* ux65: the latest scroll gesture's moment; the flush sends this one, not the first */
   const a = ux57G.scrollAcc;
   if (Math.abs(a.dx) >= 4 || Math.abs(a.dy) >= 4) { ux57FlushScroll(); return; }
   if (ux57G.scrollTimer) return;
@@ -77703,7 +77735,7 @@ function ux57FlushScroll() {
   if (ux57G.scrollTimer) { clearTimeout(ux57G.scrollTimer); ux57G.scrollTimer = null; }
   const a = ux57G.scrollAcc;
   if ((a.dx || a.dy) && ux57G.scrollFrac) {
-    ux57SendAt("scroll", ux57G.scrollFrac, { dx: Math.round(a.dx), dy: Math.round(a.dy) });
+    ux57SendAt("scroll", ux57G.scrollFrac, { dx: Math.round(a.dx), dy: Math.round(a.dy) }, ux57G.scrollT);
   }
   ux57G.scrollAcc = { dx: 0, dy: 0 };
 }
@@ -77747,7 +77779,7 @@ function ux57OnDown(e) {
   } else if (ux57G.pointers.size === 1) {
     if (ux57G.mode === "drag") {
       ux57FlushMove();
-      ux57SendAt("up", ux57Fractions(e.clientX, e.clientY, wrap));
+      ux57SendAt("up", ux57Fractions(e.clientX, e.clientY, wrap), null, Date.now());
     }
     ux57G.mode = "two"; ux57G.twoStartT = now; ux57G.twoTravel = 0;
     ux57G.lastCentroid = null; ux57G.scrollAcc = { dx: 0, dy: 0 };
@@ -77767,7 +77799,7 @@ function ux57OnMove(e) {
       if (ux57G.edge) { ux57G.mode = "cancelled"; }
       else {
         ux57G.mode = "drag";
-        ux57SendAt("down", ux57G.startFrac);
+        ux57SendAt("down", ux57G.startFrac, null, Date.now());
         ux57QueueMove(ux57Fractions(e.clientX, e.clientY, wrap));
       }
     }
@@ -77802,7 +77834,7 @@ function ux57OnUp(e, cancelled) {
            fingers — the point the hand was actually naming */
         const c = ux57G.twoCenter || { x: e.clientX, y: e.clientY };
         const f = ux57Fractions(c.x, c.y, wrap);
-        ux57SendAt("rtap", f); ux57Ripple(f, wrap);
+        ux57SendAt("rtap", f, null, Date.now()); ux57Ripple(f, wrap);
       } else { ux57FlushScroll(); }
       ux57G.mode = "idle"; ux57G.lastCentroid = null; ux57G.twoCenter = null;
     }
@@ -77814,12 +77846,12 @@ function ux57OnUp(e, cancelled) {
       ? Math.hypot(e.clientX - ux57G.startClient.x, e.clientY - ux57G.startClient.y) : 99;
     if (!cancelled && dt < 350 && dist <= 10) {
       const f = ux57Fractions(e.clientX, e.clientY, wrap);
-      ux57SendAt("tap", f); ux57Ripple(f, wrap);
+      ux57SendAt("tap", f, null, Date.now()); ux57Ripple(f, wrap);
     }
     ux57G.mode = "idle";
   } else if (ux57G.mode === "drag") {
     ux57FlushMove();
-    ux57SendAt("up", ux57Fractions(e.clientX, e.clientY, wrap));
+    ux57SendAt("up", ux57Fractions(e.clientX, e.clientY, wrap), null, Date.now());
     ux57G.mode = "idle";
   } else if (ux57G.mode === "cancelled") { ux57G.mode = "idle"; }
 }
@@ -79396,10 +79428,40 @@ function ux60SpeakStream(text, player) {
   ws.onerror = () => { ux60Log("flash: socket error"); };
   return { ok: true };
 }
-/* default player: accumulate base64 mp3 chunks and play them
-   through one Audio element per utterance (the honest web
-   shape without MediaSource segment surgery) */
+/* default player: accumulate base64 mp3 chunks into one
+   utterance, then play it through the ONE persistent
+   ElevenLabs element (ezElAudio — the same element the main
+   ezSpeak chain speaks through).
+   ux65 FIX 2a: this lane used to build a fresh Audio element
+   per utterance — the exact shape iOS punishes (a new element
+   per line plays the first line and swallows the rest, and it
+   is half of the WebKit 321436 silent-death pattern). Now
+   utterances QUEUE in arrival order and play one at a time
+   through the persistent element: a line that arrives while
+   another is playing waits its turn, never overlaps. */
 const ux60ElBufs = [];
+const ux60ElQueue = [];        /* object URLs awaiting the element */
+let ux60ElDraining = false;
+let ux60ElCurrent = "";        /* the object URL on the element now */
+function ux60ElDrain() {
+  const au = (typeof ezElAudio === "function") ? ezElAudio() : null;
+  if (!au) { ux60ElQueue.length = 0; ux60ElDraining = false; ux60ElCurrent = ""; return; }
+  const url = ux60ElQueue.shift();
+  if (!url) { ux60ElDraining = false; ux60ElCurrent = ""; return; }
+  ux60ElDraining = true;
+  ux60ElCurrent = url;
+  let done = false;
+  const next = () => {
+    if (done) return; done = true;
+    try { URL.revokeObjectURL(url); } catch { /* the URL stands */ }
+    if (ux60ElCurrent === url) ux60ElCurrent = "";
+    ux60ElDrain();
+  };
+  au.onended = next;
+  au.onerror = next;
+  try { au.src = url; } catch { next(); return; }
+  try { const pr = au.play(); if (pr && pr.catch) pr.catch(() => next()); } catch { next(); }
+}
 function ux60ElPlay(b64) {
   ux60ElBufs.push(b64);
   if (ux60ElBufs.length === 1) {
@@ -79409,9 +79471,16 @@ function ux60ElPlay(b64) {
         const bytes = new Uint8Array(bin.length);
         for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
         const url = URL.createObjectURL(new Blob([bytes], { type: "audio/mpeg" }));
-        const a = new Audio(url);
-        a.play().catch(() => { /* a gesture will wake it */ });
         ux60ElBufs.length = 0;
+        ux60ElQueue.push(url);
+        /* if a previous drain stalled (the shared element was
+           borrowed and its handlers replaced), restart the drain
+           rather than queueing behind a corpse */
+        if (ux60ElDraining) {
+          const au = (typeof ezElAudio === "function") ? ezElAudio() : null;
+          if (!au || au.ended || (au.paused && ux60ElCurrent && au.src !== ux60ElCurrent)) ux60ElDraining = false;
+        }
+        if (!ux60ElDraining) ux60ElDrain();
       } catch { ux60ElBufs.length = 0; }
     }, 350);
   }
@@ -83998,4 +84067,129 @@ window.__ux64 = {
   refreshHistory: ux64RefreshHistory,
   pushText: ux64PushText,
   strings: UX64_STR,
+};
+
+/* =====================================================================
+   ux65_ — THE SMOOTHNESS FIXES (Rodrigo's order via Crazy Ideas,
+   2026-12-25 23:46 EST — the smoothness audit's own two proposals,
+   $0, test copy only). FIX 1a (gesture-time t on Watch inputs) and
+   FIX 1b (WHEP receiver tuning) ride the ux57/ux50 blocks; FIX 2a
+   (the ux60 fallback player on the persistent element) rides the
+   ux60 block. What lives HERE is FIX 2b: the post-TTS recognizer
+   rebuild that completes the WebKit 321436 fix pattern.
+
+   THE BUG (WebKit 321436): on iOS, after any TTS/audio plays, the
+   live SpeechRecognition instance can die SILENTLY — no onresult,
+   no onerror, no onend; the mic light stays on and the session
+   believes it is listening to a corpse. The take's own restart
+   law can never fire, because it keys on onend — and onend never
+   comes. The hunt's fix: after speech ends, ABORT the instance
+   and start a FRESH one, proactively, whether or not the corpse
+   admits it died.
+
+   SCOPE (narrow, by the order): only the mic1_-driven LIVE
+   session, and only its web-lane recognizer (ux10State.web — the
+   SpeechRecognition take the session's segments ride). The
+   record-ear lane is MediaRecorder, not SpeechRecognition —
+   321436 does not apply to it. Every other surface's recognizer
+   (chat river, cam1, lf1, dictation) keeps its own behavior.
+   The Toggle Law, endpointing numbers, the INTERRUPTED latch
+   and its recovery, and mic1Truth() are all untouched — truth
+   still reads only real objects, and the face-light law (rings
+   only on a level sample <=500 ms old, read from the ear's level
+   loop, never from the recognizer) is exactly as ux58 left it.
+   ===================================================================== */
+const UX65_SETTLE_MS = 250;   /* the rebuild settle: inside the hunt's 150-400 ms band */
+const ux65S = { rebuilds: 0, lastRebuildAt: 0, timer: null, failStreak: 0, stoodDown: false, log: [] };
+function ux65Log(what) {
+  ux65S.log.push({ t: Date.now(), what });
+  if (ux65S.log.length > 40) ux65S.log.shift();
+  try { if (typeof mic1Log === "function") mic1Log("ux65: " + what); } catch { /* the log stands */ }
+}
+function ux65SessionLive() {
+  try { return (typeof mic1S !== "undefined" && !!mic1S.sessionLive); } catch { return false; }
+}
+function ux65Blocked() {
+  /* a rebuild must never resurrect listening: not while the
+     INTERRUPTED latch is set, not while the real track reads
+     muted. (Session-asleep is the caller's first check.) */
+  try { if (typeof mic1S !== "undefined" && mic1S.interrupted) return true; } catch { /* absent reads as unblocked */ }
+  try { if (typeof mic1Truth === "function" && mic1Truth().muted) return true; } catch { /* absent reads as unblocked */ }
+  return false;
+}
+function ux65OnSpeakEnd() {
+  if (!ux65SessionLive()) { ux65S.stoodDown = false; ux65S.failStreak = 0; return; }
+  if (ux65S.stoodDown || ux65Blocked()) return;
+  if (ux65S.timer) return;   /* at most one rebuild per speak-end, and never two in flight */
+  ux65S.timer = setTimeout(ux65RebuildNow, UX65_SETTLE_MS);
+}
+function ux65RebuildNow() {
+  ux65S.timer = null;
+  /* every condition is re-proven at fire time — the session may
+     have slept, latched INTERRUPTED, or muted during the settle */
+  if (!ux65SessionLive() || ux65S.stoodDown || ux65Blocked()) return;
+  let tk = null;
+  try { tk = (typeof ux10State !== "undefined" && ux10State) ? ux10State.web : null; } catch { tk = null; }
+  if (!tk || tk.done || typeof tk.restartFresh !== "function") return;
+  const corpse = tk.rec;
+  if (corpse) {
+    /* detach BEFORE aborting: the corpse's own onend restart law
+       must not race the fresh instance into a double start */
+    try { corpse.onresult = null; } catch { /* the corpse stands */ }
+    try { corpse.onerror = null; } catch { /* ditto */ }
+    try { corpse.onend = null; } catch { /* ditto */ }
+    try { corpse.abort(); } catch { try { corpse.stop(); } catch { /* ditto */ } }
+    if (tk.rec === corpse) tk.rec = null;
+  }
+  /* the fresh instance is constructed by the take's own start
+     closure, on the take the session already holds — same
+     handlers, same accumulated final, same target. No new mic
+     stream is opened: the web lane's microphone is the browser's
+     own, so priming IS the fresh instance's start. */
+  try { tk.restartFresh(); } catch { /* the take's own fail door stands */ }
+  ux65S.rebuilds++; ux65S.lastRebuildAt = Date.now();
+  ux65Log("recognizer rebuilt after speech — fresh instance #" + ux65S.rebuilds);
+  /* the stand-down watch: if the take dies within a breath of
+     the rebuild, count it; two deaths in a row and the rebuild
+     stands down for the rest of the session — the fallback is
+     the pre-ux65 behavior, the take's own onend restart law,
+     holding the door alone, and the stand-down is logged on
+     the mic line, never silent */
+  const mine = tk;
+  setTimeout(() => {
+    let dead = false;
+    try { dead = (typeof ux10State !== "undefined" && ux10State) ? (ux10State.web !== mine || !!mine.done) : false; } catch { dead = false; }
+    if (dead) {
+      ux65S.failStreak++;
+      if (ux65S.failStreak >= 2 && !ux65S.stoodDown) {
+        ux65S.stoodDown = true;
+        ux65Log("rebuild stood down after two immediate take deaths — the standing restart law holds alone");
+      }
+    } else ux65S.failStreak = 0;
+  }, 1000);
+}
+/* the speak-end door: ONE additive wrap of ezSpeak (the house
+   pattern — t40 wrapped it the same way). The caller's after
+   runs first, untouched, exactly once; the rebuild hook rides
+   behind it and can never break, delay, or swallow the chain. */
+try {
+  const _ux65PrevSpeak = ezSpeak;
+  ezSpeak = function (text, after) {
+    let fired = false;
+    const wrapped = () => {
+      if (fired) return; fired = true;
+      try { if (after) after(); } catch { /* the caller's door stands */ }
+      try { ux65OnSpeakEnd(); } catch { /* the hook never breaks speech */ }
+    };
+    try { _ux65PrevSpeak(text, wrapped); }
+    catch { try { if (after) after(); } catch { /* the door stands */ } }
+  };
+} catch { /* the speak chain stands unwrapped */ }
+
+window.__ux65 = {
+  version: "ux65",
+  state: ux65S,
+  settleMs: UX65_SETTLE_MS,
+  onSpeakEnd: ux65OnSpeakEnd,
+  rebuildNow: ux65RebuildNow,
 };
