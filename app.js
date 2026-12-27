@@ -86884,3 +86884,525 @@ window.__ux72 = {
   census: ux72Census,
   log: ux72S.log,
 };
+
+/* ================================================================
+   ux73_ — IPHONE FACE + OPEN-STAGE (Rodrigo's orders merged:
+   the booked ux74 IPHONE FACE + the CROSS-APP LAW of
+   2026-12-27 16:11 — OPEN-STAGE + AUTO-HIDE + CLOSE-ALL,
+   routed from his CORTA! room order to every app). Scoped to
+   EZBot's STAGE screens: the Watch overlay (the Mac picture =
+   the stage), the SEE stage (the ux19 camera stack on Home),
+   and photovid's bottom controls where the same chrome
+   applies. Everything ux72 landed stands; ux73 re-homes the
+   chrome AROUND the stages, it does not rebuild the stages.
+
+   THE LAW, AS IT LANDS HERE:
+   1 OPEN STAGE TOP — each stage screen's top strip carries
+     ONLY the wordmark (EZBOT, small, top-center) + a status
+     dot that reads the stage's real state. The Watch head's
+     title text leaves the top (its BACK + X move to the
+     right rail as the REAL nodes); SEE's cam-top empties
+     into the strip (sizes -> zoom dots below, voice pill ->
+     the right rail).
+   2 CONTROLS DOWN + SIDE RAILS — primary controls ride the
+     bottom (ux72 Law 8 stands; Watch's session buttons are
+     centred pills now); secondary/signature commands sit on
+     SLIM SIDE RAILS (glass, icon-only, at the stage's edges):
+     Watch left = full-screen / touch / details / close-all
+     (proxies that click the standing controls — the owners'
+     ensures are scoped to their homes, so the real nodes
+     stay where their painters expect them); Watch right =
+     the real BACK + X. SEE right = the voice pill; SEE left
+     = close-all. SEE's on-stage chips (Names It, ux70) stay
+     ON the stage — they are the stage's own signature
+     chips, iPhone-style, and the ux70 suite pins them there.
+   3 AUTO-HIDE — on a stage screen, ALL tagged chrome (top
+     strip, rails, bottom controls, the doors bar + its
+     handle) fades/slides away after ~3 s untouched; the
+     stage is 100%. Any pointer/key activity recalls it
+     instantly and restarts the timer. NEVER HIDDEN: Rod's
+     face (he is the mic, not chrome — no ux73 code names,
+     moves or styles him; the suite greps this block for it)
+     and, while a Watch session is in flight, its stop /
+     cancel control. Suspended while any sheet/panel is
+     open, while a field is focused, while SEE is picking
+     its second eye (dualPick), while Watch is full-screen
+     (ux63-fs has its own chrome law), and while a finger
+     is down. Reduced motion: the hide is a fade only.
+   4 ONE PANEL + CLOSE-ALL — panel exclusivity is ux72's
+     (proven there + re-proven here in both directions);
+     ux73 adds ux73CloseAll(): every stage sheet (ux69,
+     ux70, ux19), the Watch folds, the photovid folds and
+     the generic sheet close in one action — reachable from
+     a rail button on both stage screens and from
+     __ux73.closeAll(). After it, __ux73.openState() reads
+     zero open, zero closing remnants. (A voice verb for it
+     is NOT wired — the standing spoken Back path stands;
+     adding a phrase risks the ux71 command tables, so the
+     voice door is reported STILL-DOOR in the notes.)
+   5 IPHONE FACE — SEE gets the full face: mode strip =
+     its REAL modes (Me/Back/Screen/Room, the ux19 rail)
+     re-homed under the stage with the active mode in
+     iPhone yellow; zoom dots = the stage sizes
+     (Full/Half/Small) as round dots, active in yellow;
+     bottom row = dual toggle bottom-left (round, the
+     thumbnail seat) + a REAL flip bottom-right (round;
+     swaps the main eye me<->back through the owner's own
+     rail tap). The big round shutter centre seat is
+     STILL-DOOR on SEE, honestly: SEE has no capture verb
+     (nothing on this stage takes a photo — inventing a
+     shutter would fake a control, the exact defect this
+     law exists to kill). Watch has no mode strip (its
+     states are session states, not user modes) and no
+     zoom (the picture is the Mac's) — both absent by
+     design, named in the notes, never faked.
+   6 ux72 stands: slim foldable bars, glass sheets <=55%,
+     smooth motion, the census, no whole-page scroll, the
+     sightings bar visible. The cards column's cap is now
+     MEASURED in the cadence (not the ux72 190px estimate)
+     so the taller bottom cluster still fits exactly.
+   ================================================================ */
+const UX73_STR = {
+  closeAll: { en: "Close all", es: "Cerrar todo", pt: "Fechar tudo" },
+  flip:     { en: "Flip view", es: "Girar vista", pt: "Virar vista" },
+  fs:       { en: "Full screen", es: "Pantalla completa", pt: "Tela cheia" },
+  touch:    { en: "Touch", es: "Toque", pt: "Toque" },
+  details:  { en: "Details", es: "Detalles", pt: "Detalhes" },
+};
+function ux73Lang() { try { return vc3Lang(); } catch { return "en"; } }
+function ux73T(k) { const e = UX73_STR[k]; if (!e) return k; return e[ux73Lang()] || e.en; }
+const ux73S = { log: [], hidden: false, lastAct: Date.now(), stage: null, pointerDown: false };
+function ux73Log(what) { try { ux73S.log.push({ at: Date.now(), what: String(what) }); if (ux73S.log.length > 40) ux73S.log.shift(); } catch { /* log is a courtesy */ } }
+const UX73_SVG = {
+  fs: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9\"/><path d=\"M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9\"/><path d=\"M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15\"/><path d=\"M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15\"/></svg>",
+  touch: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 11.5V6a1.5 1.5 0 0 1 3 0v5m0-2a1.5 1.5 0 0 1 3 0v2m0-1a1.5 1.5 0 0 1 3 0v4a7 7 0 0 1-7 7h-.8a7 7 0 0 1-5.9-3.3L2.6 15a1.6 1.6 0 0 1 2.6-1.8L6.5 14V7.5a1.5 1.5 0 0 1 3 0\"/></svg>",
+  list: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8.5 6h11M8.5 12h11M8.5 18h11\"/><circle cx=\"4\" cy=\"6\" r=\"1.1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"4\" cy=\"12\" r=\"1.1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"4\" cy=\"18\" r=\"1.1\" fill=\"currentColor\" stroke=\"none\"/></svg>",
+};
+
+/* ---------------- stage + suspension ---------------- */
+function ux73Stage() {
+  try {
+    const ov = document.getElementById("wt1-overlay");
+    if (ov && !ov.classList.contains("hidden")) return "watch";
+    if (typeof currentScreen !== "undefined") {
+      if (currentScreen === "home") return "see";
+      if (currentScreen === "photovid") return "photovid";
+    }
+  } catch { /* reads are a courtesy */ }
+  return null;
+}
+function ux73Suspended() {
+  try {
+    if (ux73S.pointerDown) return true;
+    if (document.body.classList.contains("ux72-sheet-open")) return true;
+    if (typeof ux69S !== "undefined" && ux69S.open) return true;
+    if (typeof ux70S !== "undefined" && ux70S.open) return true;
+    if (typeof ux19Panel !== "undefined" && ux19Panel.open) return true;
+    const sh = document.getElementById("ad-sheet");
+    if (sh && !sh.classList.contains("hidden")) return true;
+    const ae = document.activeElement;
+    if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA" || ae.tagName === "SELECT" || ae.isContentEditable)) return true;
+    if (typeof ux19Cam !== "undefined" && ux19Cam.dualPick) return true;
+    const ov = document.getElementById("wt1-overlay");
+    if (ov && ov.classList.contains("ux63-fs")) return true;
+    if (typeof ux44State !== "undefined" && ux44State.minimized) return true;
+  } catch { /* a read must never break the tick */ }
+  return false;
+}
+
+/* ---------------- the hide / recall engine (LAW 3) ---------------- */
+function ux73Hide() {
+  if (ux73S.hidden) return;
+  ux73S.hidden = true;
+  document.body.classList.add("ux73-chrome-hidden");
+  ux73Log("chrome hidden on " + (ux73S.stage || "?"));
+}
+function ux73Show() {
+  if (!ux73S.hidden) return;
+  ux73S.hidden = false;
+  document.body.classList.remove("ux73-chrome-hidden");
+  ux73Log("chrome recalled");
+}
+function ux73Act() {
+  ux73S.lastAct = Date.now();
+  if (ux73S.hidden) ux73Show();
+}
+["pointerdown", "pointermove", "touchstart", "wheel", "keydown"].forEach(n => {
+  document.addEventListener(n, () => { if (n === "pointerdown") ux73S.pointerDown = true; ux73Act(); }, { capture: true, passive: true });
+});
+["pointerup", "pointercancel"].forEach(n => {
+  document.addEventListener(n, () => { ux73S.pointerDown = false; ux73Act(); }, { capture: true, passive: true });
+});
+document.addEventListener("visibilitychange", () => { if (!document.hidden) ux73Act(); });
+
+/* ---------------- tagging (LAW 3's chrome set) ---------------- */
+function ux73Tag(el, dir) {
+  if (!el || el.classList.contains("ux73-ch")) return;
+  el.classList.add("ux73-ch");
+  el.classList.add(dir === "t" ? "ux73-ch-t" : dir === "f" ? "ux73-ch-f" : "ux73-ch-b");
+}
+
+/* ---------------- CLOSE-ALL (LAW 4) ---------------- */
+function ux73OpenState() {
+  const sh = document.getElementById("ad-sheet");
+  return {
+    ux69: !!(typeof ux69S !== "undefined" && ux69S.open),
+    ux70: !!(typeof ux70S !== "undefined" && ux70S.open),
+    ux19: !!(typeof ux19Panel !== "undefined" && ux19Panel.open),
+    folds: (typeof ux72S !== "undefined") ? Object.keys(ux72S.watchFolds).some(k => ux72S.watchFolds[k]) : false,
+    pvOpen: (typeof ux72S !== "undefined") ? ux72S.pvOpen : null,
+    adSheet: !!(sh && !sh.classList.contains("hidden")),
+    sheetBodyClass: document.body.classList.contains("ux72-sheet-open"),
+    closing: document.querySelectorAll(".ux72-closing").length,
+  };
+}
+function ux73CloseAll() {
+  const did = [];
+  try { if (typeof ux69S !== "undefined" && ux69S.open) { ux69SetOpen(false); did.push("ux69"); } } catch { /* stands */ }
+  try { if (typeof ux70S !== "undefined" && ux70S.open) { ux70S.open = false; ux70Paint(); did.push("ux70"); } } catch { /* stands */ }
+  try { if (typeof ux19Panel !== "undefined" && ux19Panel.open) { ux19ClosePanel(); did.push("ux19"); } } catch { /* stands */ }
+  try {
+    if (typeof ux72S !== "undefined" && Object.keys(ux72S.watchFolds).some(k => ux72S.watchFolds[k])) {
+      ux72CloseWatchFolds(); did.push("folds");
+    }
+  } catch { /* stands */ }
+  try { if (typeof ux72S !== "undefined" && ux72S.pvOpen !== 0) { ux72S.pvOpen = 0; ux72PvApply(); did.push("pv"); } } catch { /* stands */ }
+  try {
+    const sh = document.getElementById("ad-sheet");
+    if (sh && !sh.classList.contains("hidden") && typeof closeSheet === "function") { closeSheet(); did.push("ad-sheet"); }
+  } catch { /* stands */ }
+  ux73Act();
+  ux73Log("close-all: " + (did.join(",") || "nothing open"));
+  return did;
+}
+function ux73CloseBtn() {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "ux73-railbtn ux73-closeall";
+  b.setAttribute("aria-label", ux73T("closeAll"));
+  b.innerHTML = (typeof ic === "function" ? ic("x") : "✕");
+  b.addEventListener("click", (e) => { e.stopPropagation(); ux73CloseAll(); });
+  return b;
+}
+function ux73ProxyBtn(svg, labelKey, fn) {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "ux73-railbtn";
+  b.setAttribute("aria-label", ux73T(labelKey));
+  b.innerHTML = svg;
+  b.addEventListener("click", (e) => { e.stopPropagation(); try { fn(); } catch { /* the owner stands */ } });
+  return b;
+}
+
+/* ---------------- WATCH: the strip + rails (LAWS 1+2) ----------------
+   wt1RenderWatch rebuilds the overlay's innerHTML on every
+   state change and ux72's ensure re-seats its BACK in the
+   head — so ux73 SKINS after both: it wraps wt1RenderWatch
+   (outermost) AND ux72WatchEnsure, so the skin runs in the
+   same task as any rebuild and a re-seated duplicate never
+   paints. The rail keeps the FIRST back / X it seats (their
+   listeners bind the stable globals) and removes later
+   duplicates on sight. */
+function ux73RailSeat(rail, ov, sel) {
+  const seated = rail.querySelector(sel);
+  const found = [...ov.querySelectorAll(sel)].filter(el => !rail.contains(el));
+  if (seated) { found.forEach(el => el.remove()); return seated; }
+  if (found.length) { const el = found[0]; rail.appendChild(el); found.slice(1).forEach(x => x.remove()); return el; }
+  return null;
+}
+/* ux44's minimize button re-mounts in the head on every
+   render (its owner's pattern) — seat the head's one in the
+   rail and remove later duplicates on sight, exactly like
+   the back / X seating. The wmin bar's own minimize stays
+   where its owner put it. */
+function ux73SeatMin(rail, ov) {
+  const wmin = document.getElementById("ux25-wmin");
+  const seated = rail.querySelector("[data-ux44-min]");
+  const found = [...ov.querySelectorAll("[data-ux44-min]")].filter(el => !rail.contains(el) && !(wmin && wmin.contains(el)));
+  if (seated) { found.forEach(el => el.remove()); return; }
+  if (found.length) { rail.appendChild(found[0]); found.slice(1).forEach(el => el.remove()); }
+}
+function ux73WatchSkin() {
+  const ov = document.getElementById("wt1-overlay");
+  if (!ov || ov.classList.contains("hidden")) return;
+  try { ov.classList.toggle("ux73-min", !!(typeof ux44State !== "undefined" && ux44State.minimized)); } catch { /* courtesy */ }
+  /* rails (absolute in the fixed overlay; wiped by renders,
+     re-created here) */
+  let rl = ov.querySelector(":scope > .ux73-rail-l");
+  if (!rl) {
+    rl = document.createElement("div");
+    rl.className = "ux73-rail ux73-rail-l ux73-ch ux73-ch-f";
+    rl.setAttribute("role", "group");
+    rl.appendChild(ux73ProxyBtn(UX73_SVG.fs, "fs", () => { const b = document.getElementById("ux63-fs-btn"); if (b) b.click(); }));
+    rl.appendChild(ux73ProxyBtn(UX73_SVG.touch, "touch", () => {
+      const chip = document.getElementById("ux63-chip");
+      if (chip && !chip.hidden) { chip.click(); return; }
+      const pill = document.getElementById("ux57-pill"); if (pill) pill.click();
+    }));
+    rl.appendChild(ux73ProxyBtn(UX73_SVG.list, "details", () => { if (typeof ux69S !== "undefined") ux69SetOpen(!ux69S.open); }));
+    rl.appendChild(ux73CloseBtn());
+    ov.appendChild(rl);
+  }
+  let rr = ov.querySelector(":scope > .ux73-rail-r");
+  if (!rr) {
+    rr = document.createElement("div");
+    rr.className = "ux73-rail ux73-rail-r ux73-ch ux73-ch-f";
+    rr.setAttribute("role", "group");
+    ov.appendChild(rr);
+  }
+  /* the head becomes the strip: wordmark + dot only; the
+     BACK and the X are seated in the right rail */
+  const head = ov.querySelector(".wt1-head");
+  if (head) {
+    ux73Tag(head, "t");
+    const strong = head.querySelector("strong");
+    if (strong && !strong.querySelector(".ux73-wordmark")) {
+      strong.innerHTML = "<span class=\"ux73-dot\" id=\"ux73-dot-watch\"></span><span class=\"ux73-wordmark\">EZBOT</span>";
+    }
+    const back = ux73RailSeat(rr, ov, ".ux72-watch-back");
+    if (back) { back.classList.add("ux73-railseat"); const sp = back.querySelector("span"); if (sp) sp.classList.add("ux73-seat-word"); }
+    const x = ux73RailSeat(rr, ov, "[data-wt1-close]");
+    if (x) x.classList.add("ux73-railseat");
+    ux73SeatMin(rr, ov);
+    head.querySelectorAll("span").forEach(s => { if (!s.querySelector("button") && !s.closest(".ux73-rail") && s.children.length === 0 && !s.classList.contains("ux73-dot") && !s.classList.contains("ux73-wordmark")) s.remove(); });
+  }
+  /* the rails flank the PICTURE (the iPhone seat), not the
+     whole overlay — centred on the framewrap so they never
+     sit on the fold bars below it */
+  const wrap = ov.querySelector(".wt1-framewrap");
+  if (wrap) {
+    const top = wrap.offsetTop + Math.round(wrap.offsetHeight / 2);
+    [rl, rr].forEach(r => { if (r) r.style.top = top + "px"; });
+  }
+  /* tag the rest of the stage chrome — never the stop /
+     cancel (a session in flight keeps its way out), never
+     the stage, the sheets, the folds' bodies or messages */
+  ux73Tag(ov.querySelector(":scope > .wt1-banner"), "t");
+  ux73Tag(ov.querySelector(":scope > .wt1-status"), "b");
+  ux73Tag(ov.querySelector(":scope > [data-wt1-start]"), "b");
+  ov.querySelectorAll(":scope > .row.gap").forEach(r => { if (!r.querySelector("[data-wt1-stop]") && !r.querySelector("[data-wt1-cancel]")) ux73Tag(r, "b"); });
+  ux73Tag(document.getElementById("ux69-bar"), "b");
+  ux73Tag(ov.querySelector(":scope > .ux57-touchbar"), "b");
+  ux73Tag(ov.querySelector(":scope > .ux25-wmin"), "b");
+  ov.querySelectorAll(":scope > .ux72-wfold, :scope > .ux72-pointbar").forEach(b => ux73Tag(b, "b"));
+  ux73PaintDotWatch();
+}
+function ux73PaintDotWatch() {
+  const d = document.getElementById("ux73-dot-watch");
+  if (!d) return;
+  let st = "idle";
+  try { st = (typeof wt1View !== "undefined" && wt1View.state) ? wt1View.state : "idle"; } catch { /* dot is a courtesy */ }
+  if (d.dataset.st !== st) d.dataset.st = st;
+}
+if (typeof wt1RenderWatch === "function") {
+  const _ux73RenderWatch = wt1RenderWatch;
+  wt1RenderWatch = function () {
+    const r = _ux73RenderWatch.apply(this, arguments);
+    try { ux73WatchSkin(); } catch { /* skin is additive */ }
+    return r;
+  };
+  try { window.wt1RenderWatch = wt1RenderWatch; } catch { /* binding stands */ }
+}
+if (typeof ux72WatchEnsure === "function") {
+  const _ux73Ux72WatchEnsure = ux72WatchEnsure;
+  ux72WatchEnsure = function () {
+    const r = _ux73Ux72WatchEnsure.apply(this, arguments);
+    try { ux73WatchSkin(); } catch { /* skin is additive */ }
+    return r;
+  };
+}
+
+/* ---------------- SEE: strip + cluster + rails (LAWS 1+2+5) ---------------- */
+function ux73Flip() {
+  try {
+    const target = (typeof ux19Cam !== "undefined" && ux19Cam.main === "me") ? "back" : "me";
+    ux19RailTap(target);
+    ux73Log("flip -> " + target);
+    return target;
+  } catch { return null; }
+}
+function ux73SeeBuild() {
+  const stack = document.getElementById("ux19-camstack");
+  if (!stack) return;
+  const stage = document.getElementById("ux19-stage");
+  if (!document.getElementById("ux73-topstrip")) {
+    const strip = document.createElement("div");
+    strip.id = "ux73-topstrip"; strip.className = "ux73-ch ux73-ch-t";
+    strip.innerHTML = "<span class=\"ux73-dot\" id=\"ux73-dot-see\"></span><span class=\"ux73-wordmark\">EZBOT</span>";
+    stack.insertBefore(strip, stack.firstChild);
+  }
+  if (stage && !document.getElementById("ux73-see-cluster")) {
+    const cluster = document.createElement("div");
+    cluster.id = "ux73-see-cluster"; cluster.className = "ux73-ch ux73-ch-b";
+    stage.insertAdjacentElement("afterend", cluster);
+    const sizes = stack.querySelector(".ux19-sizes");
+    if (sizes) cluster.appendChild(sizes);
+    const rail = document.getElementById("ux19-rail");
+    if (rail) cluster.appendChild(rail);
+    const row = document.createElement("div");
+    row.className = "ux73-see-row";
+    const dual = document.getElementById("ux19-dual-btn");
+    if (dual) {
+      const lbl = (dual.textContent || "").trim();
+      if (lbl) dual.setAttribute("aria-label", lbl);
+      row.appendChild(dual);
+    }
+    const mid = document.createElement("span");
+    mid.className = "ux73-see-mid"; mid.setAttribute("aria-hidden", "true");
+    row.appendChild(mid);
+    const flip = document.createElement("button");
+    flip.type = "button"; flip.id = "ux73-flip";
+    flip.setAttribute("aria-label", ux73T("flip"));
+    flip.innerHTML = (typeof ic === "function" ? ic("flip") : "⇋");
+    flip.addEventListener("click", () => ux73Flip());
+    row.appendChild(flip);
+    cluster.appendChild(row);
+    const dualRow = stack.querySelector(".ux19-dual-row");
+    if (dualRow && !dualRow.querySelector("button")) dualRow.classList.add("ux73-note-only");
+  }
+  if (stage && !stage.querySelector(":scope > .ux73-rail-l")) {
+    const l = document.createElement("div");
+    l.className = "ux73-rail ux73-rail-l ux73-ch ux73-ch-f";
+    l.setAttribute("role", "group");
+    l.appendChild(ux73CloseBtn());
+    stage.appendChild(l);
+  }
+  if (stage && !stage.querySelector(":scope > .ux73-rail-r")) {
+    const r = document.createElement("div");
+    r.className = "ux73-rail ux73-rail-r ux73-ch ux73-ch-f";
+    r.setAttribute("role", "group");
+    const pill = document.getElementById("ux19-voice-pill");
+    if (pill) r.appendChild(pill);
+    stage.appendChild(r);
+  }
+  const camTop = stack.querySelector(".ux19-cam-top");
+  if (camTop && !camTop.querySelector(".ux19-sizes") && !camTop.querySelector("#ux19-voice-pill")) camTop.classList.add("ux73-off");
+  ux73Tag(document.getElementById("ux70-bar"), "b");
+  ux73PaintDotSee();
+}
+function ux73PaintDotSee() {
+  const d = document.getElementById("ux73-dot-see");
+  if (!d) return;
+  let st = "idle";
+  try {
+    if (typeof ux19Cam !== "undefined" && ux19Cam.failed && Object.keys(ux19Cam.failed).length) st = "fail";
+    else {
+      const live = document.querySelector("#ux19-stage .ux19-live");
+      if (live && live.offsetParent !== null && getComputedStyle(live).display !== "none") st = "live";
+      else if (typeof ux19Cam !== "undefined" && ux19Cam.streams && (ux19Cam.streams.user || ux19Cam.streams.environment)) st = "live";
+    }
+  } catch { /* dot is a courtesy */ }
+  if (d.dataset.st !== st) d.dataset.st = st;
+}
+/* the cards column's cap, MEASURED (ux72's 190px estimate
+   predates the taller bottom cluster): the stack fits the
+   viewport exactly at any size, chrome shown or hidden */
+function ux73CardsCap() {
+  try {
+    const stack = document.getElementById("ux19-camstack");
+    const cards = document.getElementById("ux20-cards");
+    if (!stack || !cards || !stack.classList.contains("ux20-cards-on")) return;
+    let others = 0;
+    for (const k of stack.children) {
+      if (k === cards) continue;
+      const cs = getComputedStyle(k);
+      if (cs.display === "none" || cs.position === "absolute" || cs.position === "fixed") continue;
+      others += k.offsetHeight + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0);
+    }
+    let cap = Math.max(80, window.innerHeight - others - 10);
+    cards.style.maxHeight = cap + "px";
+    const over = stack.getBoundingClientRect().height - window.innerHeight;
+    if (over > 1) { cap = Math.max(60, cap - over - 2); cards.style.maxHeight = cap + "px"; }
+  } catch { /* the cap is a courtesy */ }
+}
+
+/* the cap must land in the SAME task as the mode flip (the
+   ux72 suite measures synchronously after ux20SetMode) and
+   on resize — the cadence alone leaves a one-tick window
+   where the old 190px CSS estimate overflows the stack */
+if (typeof ux20SetMode === "function") {
+  const _ux73Ux20SetMode = ux20SetMode;
+  ux20SetMode = function () {
+    const r = _ux73Ux20SetMode.apply(this, arguments);
+    try { ux73CardsCap(); } catch { /* the cap is a courtesy */ }
+    return r;
+  };
+}
+let ux73ResizeAt = 0;
+window.addEventListener("resize", () => {
+  const now = Date.now();
+  if (now - ux73ResizeAt < 120) return;
+  ux73ResizeAt = now;
+  try { ux73CardsCap(); } catch { /* courtesy */ }
+});
+
+/* ---------------- photovid: its bottom row is its chrome ---------------- */
+function ux73PvTag() {
+  const scr = document.getElementById("screen-photovid");
+  if (!scr) return;
+  ux73Tag(scr.querySelector(":scope > .row"), "b");
+}
+
+/* ---------------- cadence + language + export ---------------- */
+function ux73Tick() {
+  try { ux73SeeBuild(); } catch { /* additive */ }
+  try { if (ux73Stage() === "watch") ux73WatchSkin(); } catch { /* additive */ }
+  try { ux73PvTag(); } catch { /* additive */ }
+  try { ux73CardsCap(); } catch { /* additive */ }
+  try { ux73PaintDotWatch(); ux73PaintDotSee(); } catch { /* additive */ }
+  const stage = ux73Stage();
+  if (stage !== ux73S.stage) {
+    ux73S.stage = stage;
+    document.body.classList.toggle("ux73-on-stage", !!stage);
+    /* a fresh stage always opens with its chrome ON — but a
+       stage flip is not user activity, so the idle clock is
+       NOT reset here (a late tick noticing a re-rendered
+       overlay used to gift a fresh 3s and flake the hide).
+       Real navigation resets the clock via the go() wrap. */
+    ux73Show();
+  }
+  if (!stage) { ux73Show(); return; }
+  if (ux73Suspended()) { ux73Show(); ux73S.lastAct = Date.now(); return; }
+  if (Date.now() - ux73S.lastAct >= 3000) ux73Hide();
+}
+/* real navigation is activity: the new screen opens with
+   its chrome on and a fresh idle window */
+if (typeof go === "function") {
+  const _ux73Go = go;
+  go = function () {
+    const r = _ux73Go.apply(this, arguments);
+    try { ux73Act(); } catch { /* activity is a courtesy */ }
+    return r;
+  };
+  try { window.go = go; } catch { /* binding stands */ }
+}
+if (typeof applyLang === "function" && !applyLang.__ux73) {
+  const _ux73PrevLang = applyLang;
+  const ux73LangWrap = function () {
+    const r = _ux73PrevLang.apply(this, arguments);
+    try {
+      document.querySelectorAll(".ux73-closeall").forEach(b => b.setAttribute("aria-label", ux73T("closeAll")));
+      const f = document.getElementById("ux73-flip");
+      if (f) f.setAttribute("aria-label", ux73T("flip"));
+    } catch { /* additive */ }
+    return r;
+  };
+  ux73LangWrap.__ux73 = true;
+  applyLang = ux73LangWrap;
+}
+setInterval(() => { try { ux73Tick(); } catch { /* a tick must never break the app */ } }, 400);
+ux73Tick();
+ux73Log("ux73 armed: iPhone face + open-stage");
+window.__ux73 = {
+  version: "ux73",
+  state: ux73S,
+  stage: ux73Stage,
+  suspended: ux73Suspended,
+  hide: ux73Hide,
+  show: ux73Show,
+  touch: ux73Act,
+  idle: (ms) => { ux73S.lastAct = Date.now() - (ms == null ? 3100 : ms); },
+  closeAll: ux73CloseAll,
+  openState: ux73OpenState,
+  flip: ux73Flip,
+  ensure: ux73Tick,
+  log: ux73S.log,
+};
