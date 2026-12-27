@@ -5198,3 +5198,97 @@ body.ux73-chrome-hidden #ux72-doors-handle{opacity:0;pointer-events:none}
   #ux73-see-cluster .ux19-sizes button{width:33px;height:33px;min-height:33px}
   .ux73-see-row #ux19-dual-btn,.ux73-see-row #ux73-flip{width:42px;height:42px;min-height:42px}
 }
+
+/* ================= ux74_ — VENDE LAYOUT + STILL STAGE =================
+   Rodrigo's orders 2026-12-27 17:25, mirrored from the VENDE!
+   face he approved: the stage NEVER moves under his finger,
+   an EXIT rides the top of every stage, ALL chrome melts —
+   Home included — and the bottom chrome is ONE tight cluster
+   of dark-glass, white-line-icon controls hugging the bottom.
+   Rod's face rules are untouched — no ux74 rule names a Rod
+   selector, and every sheet stays under his z (ux72). */
+
+/* (a, cont.) the doors bar used to FLOAT 6px above the Modules
+   dock (bottom:94px against the dock's ~88px top) — pushed DOWN
+   into the band so tabs + dock read as one cluster. And the face
+   switch's own ID rule outranked the on-stage white — restated
+   at winning specificity; its .on state keeps its state colours
+   like every state surface. */
+#ux56-doors{bottom:calc(86px + env(safe-area-inset-bottom))}
+body.ux73-on-stage #ux19-face-switch button{color:#fff}
+
+/* ---- LAW 1 · STILL STAGE: no touch gesture on a stage
+   surface can zoom or scroll the page. touch-action is only
+   consulted on the ancestors of the touched element UP TO
+   its scrolling element, so the inner scrollers (the cards
+   column, the photovid body, the sheets) keep their scroll —
+   only the stage surfaces themselves are pinned. ---- */
+#wt1-overlay{touch-action:none}
+#ux19-camstack{touch-action:none}
+#screen-photovid{touch-action:none}
+
+/* ---- LAW 2 · THE EXIT (top-right of every stage) ----
+   Dark glass, white line ✕ — the VENDE chip. It carries the
+   ux73 chrome classes, so it melts and recalls with the set. */
+.ux74-exit{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));right:8px;z-index:34;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.38);background:rgba(26,15,52,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.ux74-exit svg{width:18px;height:18px}
+#wt1-overlay > .ux74-exit{top:calc(10px + env(safe-area-inset-top,0px));right:12px}
+
+/* ---- LAW 4a · ONE TIGHT BOTTOM CLUSTER ----
+   The SEE cluster's rows close up (gap 6→4, lift 8→4), the
+   sightings bar sits straight under it, and the Watch
+   overlay's bottom pieces close up the same way. The doors
+   bar already overlaps the Modules dock (one band); the
+   dock hugs the bottom edge (its own rule, ux20). */
+#ux73-see-cluster{gap:4px;margin-top:4px}
+#ux70-bar{margin-top:4px}
+/* the SEE column's own action bars (SCAN / FIND) join the same tight
+   stack — their legacy top margins opened a 12px hole under the
+   cluster; the whole bottom stack now steps in <=8px increments */
+#ux42-scanbar,#ux59-findbar{margin-top:2px}
+.ux72-pointbar{margin-top:6px}
+.ux72-wfold{margin-top:6px}
+.wt1-overlay > .wt1-point{margin-top:6px}
+
+/* ---- LAW 4b · NO CENTRE-STAGE TEXT ----
+   No directions, quotes or step lines over the picture: the
+   SEE slot message keeps its BUTTON (the control) and loses
+   its text lines; the Watch empty-frame lines go the same
+   way. State still speaks through the ux73 dot + the chips. */
+.ux19-stage-msg p{display:none!important}
+.wt1-frame-empty{display:none!important}
+
+/* ---- LAW 4c · WHITE LINE ICONS ON STAGE CHROME ----
+   The chrome that sits on or frames the picture wears the
+   VENDE chip: dark glass, monochrome white line icons, one
+   word. Active states stay iPhone yellow (the ux73 .on
+   rules outrank these by specificity, untouched). State
+   surfaces keep their state colours by design: the live
+   session's STOP and SEE's voice pill are not in this set. */
+.ux73-rail{background:rgba(26,15,52,.45);border-color:rgba(255,255,255,.30)}
+.ux73-railbtn,.ux73-rail .ux73-railseat,.ux73-rail [data-ux44-min],
+#ux73-flip,
+#ux73-see-cluster .ux19-sizes button,
+#ux73-see-cluster .ux19-rail button,
+#ux73-see-cluster #ux19-dual-btn{color:#fff;background:rgba(26,15,52,.55);border-color:rgba(255,255,255,.38)}
+body.ux73-on-stage #ux56-doors{background:rgba(26,15,52,.55);border-color:rgba(255,255,255,.30)}
+body.ux73-on-stage #ux56-doors .ux56-door{color:#fff}
+body.ux73-on-stage #ux56-doors .ux56-door.active{color:#ffd60a;background:rgba(255,214,10,.14);box-shadow:none}
+body.ux73-on-stage .topbar{background:rgba(26,15,52,.55);border-color:rgba(255,255,255,.30)}
+body.ux73-on-stage .topbar button{color:#fff}
+body.ux73-on-stage .topbar .brand-name{color:#fff}
+
+/* ---- LAW 4d · THE GENERIC SHEET SLIDES DOWN TOO ----
+   ux69/ux70/ux19 already glide out on the ux72 closing
+   class; the generic sheet (ad-sheet) snapped shut. It gets
+   the same exit: a downward slide + fade, then the owner's
+   own close lands (the ux74 wrap of closeSheet). */
+#ad-sheet .sheet{transition:transform .3s ease,opacity .3s ease}
+#ad-sheet.ux74-closing{pointer-events:none}
+#ad-sheet.ux74-closing .sheet{transform:translateY(103%);opacity:0}
+
+/* ---- reduced motion: fades only, never a slide ---- */
+@media (prefers-reduced-motion: reduce){
+  #ad-sheet .sheet{transition:opacity .15s ease}
+  #ad-sheet.ux74-closing .sheet{transform:none}
+}
