@@ -87406,3 +87406,322 @@ window.__ux73 = {
   ensure: ux73Tick,
   log: ux73S.log,
 };
+
+/* ================================================================
+   ux74_ — VENDE LAYOUT + STILL STAGE (Rodrigo's orders
+   2026-12-27 17:25, mirrored from the VENDE! face he
+   approved, adapted to EZBot's purple + Rod). ux73 stands;
+   ux74 changes how the stage BEHAVES under his finger and
+   how its chrome is dressed:
+
+   1 STILL STAGE — while he touches to control the Mac, the
+     picture must stay EXACTLY still: no pinch / double-tap
+     viewport zoom (ux63 pinned the Watch wrap; ux74 pins
+     EVERY stage surface — the whole Watch overlay, the SEE
+     stack, photovid, Home — with gesturestart / gesturechange
+     / dblclick swallowed and a double-tap guard on the
+     non-interactive surface, plus the viewport meta lock in
+     index.html), no layout shift from chrome hiding/showing
+     (ux73's hide is opacity/transform only, and ux74 FREEZES
+     the picture's box — an inline pixel pin, measured at
+     freeze start — while a finger is down on a stage or a
+     Watch session is live, so no other lane's re-layout can
+     move it; released the moment neither holds; the ux63
+     full-screen pin and the ux44 minimized floater keep
+     their own geometry law and are never pinned), and no
+     player renegotiation on touch (touch arms/disarms state
+     only — nothing here re-sizes or re-sources a picture).
+   2 EXIT ON TOP — a top-right ✕ rides every stage screen
+     (Watch overlay, SEE stage, photovid), dressed as the
+     VENDE chip and carrying the ux73 chrome classes, so it
+     is part of the recall set: the first touch brings it
+     back with the rest. On Watch it leaves the stage view
+     through the STANDING back node (the back/minimize path)
+     — never the stop control, never a silent session kill;
+     the stop stays its own visible control while live
+     (ux73). Everywhere else it runs the standing close-all
+     sweep to the clean stage.
+   3 AUTO-HIDE EVERYWHERE — Home's remaining bars join the
+     melt: the app top bar (brand, face switch, theme,
+     language) and the bottom Modules dock are tagged into
+     ux73's chrome set, so after ~3 s untouched they are gone
+     like everything else, and one touch recalls them. Home's
+     CONTENT and layout are untouched (his keep-current
+     homepage lock) — tagging only adds the fade classes;
+     the hide stays visual, boxes stay. Rod is never tagged,
+     never named, never styled here (the standing exception).
+   4 THE VENDE LAYOUT — (a) ONE tight bottom cluster: the
+     SEE cluster's rows close up, the sightings bar sits
+     straight under it, the Watch overlay's bottom pieces
+     close up the same way, and the doors bar + Modules dock
+     already form one overlapping band at the bottom edge —
+     tabs DOWN, nothing floating mid-screen, no spread bars.
+     (b) NO CENTRE-STAGE TEXT: the SEE slot message keeps its
+     button (the control) and loses its text lines; the
+     Watch empty-frame lines go too — state speaks through
+     the ux73 dot and the stage chips. (c) WHITE LINE ICONS:
+     the chrome on/around the picture wears dark glass with
+     monochrome white line icons (the app's ic() set is
+     stroke-only already; this fixes the COLOUR + the glass);
+     active states stay iPhone yellow (ux73's .on rules
+     outrank by specificity). State surfaces keep their state
+     colours by design — the live session's STOP and SEE's
+     voice pill are not chrome glyphs. The fold bars and the
+     point bar are content bars (they carry sentences, not
+     icon + one word) and stay as they are. (d) SHEETS SLIDE
+     DOWN AND DISAPPEAR: ux69/ux70/ux19 already glide out on
+     the ux72 closing class; the generic sheet snapped shut,
+     so closeSheet is wrapped — the sheet slides down first,
+     then the owner's own close lands. (e) CHROME NEVER
+     CROPS THE SUBJECT: the picture's box and Rod's box are
+     the frozen quantities of Law 1; rails/exit overlay the
+     edges only, never the centre.
+   5 Everything ux73 landed stands (Rod toggle, close-all,
+     iPhone face, modes) — the regression sections re-prove
+     it. The TYPE DOOR, previously booked as ux74, is
+     renumbered ux75.
+   ================================================================ */
+const UX74_STR = {
+  exit: { en: "Exit", es: "Salir", pt: "Sair" },
+};
+function ux74Lang() { try { return vc3Lang(); } catch { return "en"; } }
+function ux74T(k) { const e = UX74_STR[k]; if (!e) return k; return e[ux74Lang()] || e.en; }
+const ux74S = { log: [], finger: false, frozen: false, rects: {}, pinned: {}, lastTapAt: 0 };
+function ux74Log(what) { try { ux74S.log.push({ at: Date.now(), what: String(what) }); if (ux74S.log.length > 40) ux74S.log.shift(); } catch { /* log is a courtesy */ } }
+const UX74_SVG_X = "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>";
+
+/* ---------------- LAW 1 · the gesture pin ---------------- */
+function ux74PinSurface(el) {
+  if (!el || el.dataset.ux74Pin) return;
+  el.dataset.ux74Pin = "1";
+  const stop = (e) => { e.preventDefault(); };
+  el.addEventListener("gesturestart", stop);
+  el.addEventListener("gesturechange", stop);
+  el.addEventListener("dblclick", stop);
+  el.addEventListener("wheel", (e) => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+}
+function ux74PinSurfaces() {
+  ux74PinSurface(document.getElementById("wt1-overlay"));
+  ux74PinSurface(document.getElementById("ux19-camstack"));
+  ux74PinSurface(document.getElementById("screen-photovid"));
+  ux74PinSurface(document.getElementById("screen-home"));
+}
+/* the double-tap guard: a second touchend within 340 ms on a
+   NON-interactive point of a stage surface is a zoom attempt,
+   never a command — buttons and fields keep every tap */
+document.addEventListener("touchend", (e) => {
+  try {
+    if (typeof ux73Stage !== "function" || !ux73Stage()) { ux74S.lastTapAt = 0; return; }
+    const t = e.target;
+    if (!t || !t.closest) return;
+    if (!t.closest("#wt1-overlay, #ux19-camstack, #screen-photovid, #screen-home")) return;
+    if (t.closest("button, a, input, select, textarea, label, [role='button']")) { ux74S.lastTapAt = 0; return; }
+    const now = Date.now();
+    if (now - ux74S.lastTapAt < 340) { e.preventDefault(); ux74S.lastTapAt = 0; ux74Log("double-tap zoom refused"); }
+    else ux74S.lastTapAt = now;
+  } catch { /* a guard must never break a tap */ }
+}, { capture: true, passive: false });
+["pointerdown"].forEach(n => {
+  document.addEventListener(n, (e) => {
+    try {
+      const t = e.target;
+      if (t && t.closest && t.closest("#wt1-overlay, #ux19-camstack, #screen-photovid, #screen-home")) {
+        if (!ux74S.finger) { ux74S.finger = true; ux74FreezeSync(); }
+      }
+    } catch { /* reads are a courtesy */ }
+  }, { capture: true, passive: true });
+});
+["pointerup", "pointercancel"].forEach(n => {
+  document.addEventListener(n, () => {
+    if (ux74S.finger) { ux74S.finger = false; ux74FreezeSync(); }
+  }, { capture: true, passive: true });
+});
+
+/* ---------------- LAW 1 · the geometry freeze ---------------- */
+function ux74LiveSession() {
+  try { return !!(typeof wt1S !== "undefined" && wt1S && wt1S.active); } catch { return false; }
+}
+function ux74Targets() {
+  const out = [];
+  try {
+    const ov = document.getElementById("wt1-overlay");
+    if (ov && !ov.classList.contains("hidden") && !ov.classList.contains("ux63-fs")) {
+      let min = false;
+      try { min = !!(typeof ux44State !== "undefined" && ux44State.minimized); } catch { /* courtesy */ }
+      if (!min) {
+        const w = ov.querySelector(".wt1-framewrap");
+        if (w) out.push({ key: "watch", el: w });
+      }
+    }
+  } catch { /* courtesy */ }
+  try {
+    if (typeof ux73Stage === "function" && ux73Stage() === "see") {
+      const st = document.getElementById("ux19-stage");
+      if (st) out.push({ key: "see", el: st });
+    }
+  } catch { /* courtesy */ }
+  return out;
+}
+function ux74PinApply(measure) {
+  const targets = ux74Targets();
+  const keys = {};
+  for (const { key, el } of targets) {
+    keys[key] = true;
+    if (measure || !ux74S.rects[key]) {
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) ux74S.rects[key] = { w: r.width, h: r.height };
+    }
+    const t = ux74S.rects[key];
+    if (!t) continue;
+    el.style.width = t.w + "px";
+    el.style.height = t.h + "px";
+    if (key === "watch") el.style.flex = "none";
+    ux74S.pinned[key] = el;
+  }
+  for (const k of Object.keys(ux74S.pinned)) {
+    if (!keys[k]) {
+      const el = ux74S.pinned[k];
+      if (el) { el.style.width = ""; el.style.height = ""; el.style.flex = ""; }
+      delete ux74S.pinned[k];
+    }
+  }
+}
+function ux74PinRelease() {
+  for (const k of Object.keys(ux74S.pinned)) {
+    const el = ux74S.pinned[k];
+    if (el) { el.style.width = ""; el.style.height = ""; el.style.flex = ""; }
+  }
+  ux74S.pinned = {};
+  ux74S.rects = {};
+}
+function ux74FreezeSync() {
+  const want = ux74S.finger || ux74LiveSession();
+  if (want && !ux74S.frozen) {
+    ux74S.frozen = true;
+    document.body.classList.add("ux74-frozen");
+    ux74S.rects = {};
+    ux74PinApply(true);
+    ux74Log("geometry frozen");
+  } else if (!want && ux74S.frozen) {
+    ux74S.frozen = false;
+    document.body.classList.remove("ux74-frozen");
+    ux74PinRelease();
+    ux74Log("geometry released");
+  } else if (want) {
+    ux74PinApply(false);
+  }
+}
+let ux74ResizeAt = 0;
+window.addEventListener("resize", () => {
+  if (!ux74S.frozen) return;
+  const now = Date.now();
+  if (now - ux74ResizeAt < 120) return;
+  ux74ResizeAt = now;
+  /* a turned phone is a new stage: release, re-measure, re-pin */
+  const keep = ux74S.pinned;
+  for (const k of Object.keys(keep)) { const el = keep[k]; if (el) { el.style.width = ""; el.style.height = ""; el.style.flex = ""; } }
+  ux74S.rects = {};
+  setTimeout(() => { try { if (ux74S.frozen) ux74PinApply(true); } catch { /* courtesy */ } }, 60);
+});
+
+/* ---------------- LAW 2 · the exit ---------------- */
+function ux74ExitTap() {
+  try {
+    if (typeof ux73Stage === "function" && ux73Stage() === "watch") {
+      const ov = document.getElementById("wt1-overlay");
+      const back = ov && ov.querySelector(".ux72-watch-back");
+      if (back) { back.click(); ux74Log("exit via the standing back"); return "back"; }
+      const x = ov && ov.querySelector("[data-wt1-close]");
+      if (x) { x.click(); ux74Log("exit via the standing close"); return "close"; }
+      return "none";
+    }
+    if (typeof ux73CloseAll === "function") ux73CloseAll();
+    ux74Log("exit via close-all");
+    return "closeall";
+  } catch { return "none"; }
+}
+function ux74ExitBtn(id) {
+  const b = document.createElement("button");
+  b.type = "button"; b.id = id;
+  b.className = "ux74-exit ux73-ch ux73-ch-t";
+  b.setAttribute("aria-label", ux74T("exit"));
+  b.innerHTML = UX74_SVG_X;
+  b.addEventListener("click", (e) => { e.stopPropagation(); ux74ExitTap(); });
+  return b;
+}
+function ux74EnsureExits() {
+  const ov = document.getElementById("wt1-overlay");
+  if (ov && !ov.querySelector(":scope > .ux74-exit")) ov.appendChild(ux74ExitBtn("ux74-exit-watch"));
+  const st = document.getElementById("ux19-stage");
+  if (st && !st.querySelector(":scope > .ux74-exit")) st.appendChild(ux74ExitBtn("ux74-exit-see"));
+  const pv = document.getElementById("screen-photovid");
+  if (pv && !pv.querySelector(":scope > .ux74-exit")) pv.appendChild(ux74ExitBtn("ux74-exit-pv"));
+}
+
+/* ---------------- LAW 3 · Home's bars join the melt ----------------
+   The census found the chrome survivors outside the ux73 set: the
+   top bar, the Modules dock — and, on the Home face Rodrigo
+   actually sees (ux29-m-home, where the dock is display:none),
+   Home's own doors row (.ux29-jobs: TALK / SEE / MAKE / COACH /
+   KEEP / CHAT) and its bottom strip (.ux29-strip: Settings /
+   Codes / Personal). All are tagged into the set; Home's content,
+   layout and order are untouched — chrome BEHAVIOUR only (his
+   keep-current lock covers content). Rod is never tagged. */
+function ux74TagHome() {
+  try { if (typeof ux73Tag === "function") ux73Tag(document.querySelector(".topbar"), "t"); } catch { /* additive */ }
+  try { if (typeof ux73Tag === "function") ux73Tag(document.getElementById("ux20-dock"), "b"); } catch { /* additive */ }
+  try { if (typeof ux73Tag === "function") ux73Tag(document.querySelector(".ux29-jobs"), "b"); } catch { /* additive */ }
+  try { if (typeof ux73Tag === "function") ux73Tag(document.querySelector(".ux29-strip"), "b"); } catch { /* additive */ }
+}
+
+/* ---------------- LAW 4d · the generic sheet glides out ---------------- */
+if (typeof closeSheet === "function" && !closeSheet.__ux74) {
+  const _ux74CloseSheet = closeSheet;
+  const ux74CloseSheetWrap = function () {
+    const s = document.getElementById("ad-sheet");
+    if (!s || s.classList.contains("hidden") || s.classList.contains("ux74-closing")) {
+      return _ux74CloseSheet.apply(this, arguments);
+    }
+    s.classList.add("ux74-closing");
+    setTimeout(() => {
+      s.classList.remove("ux74-closing");
+      try { _ux74CloseSheet(); } catch { /* the sheet stands */ }
+    }, 290);
+    ux74Log("ad-sheet gliding out");
+    return;
+  };
+  ux74CloseSheetWrap.__ux74 = true;
+  closeSheet = ux74CloseSheetWrap;
+  try { window.closeSheet = ux74CloseSheetWrap; } catch { /* binding stands */ }
+}
+
+/* ---------------- cadence + language + export ---------------- */
+function ux74Tick() {
+  try { ux74PinSurfaces(); } catch { /* additive */ }
+  try { ux74EnsureExits(); } catch { /* additive */ }
+  try { ux74TagHome(); } catch { /* additive */ }
+  try { ux74FreezeSync(); } catch { /* additive */ }
+}
+if (typeof applyLang === "function" && !applyLang.__ux74) {
+  const _ux74PrevLang = applyLang;
+  const ux74LangWrap = function () {
+    const r = _ux74PrevLang.apply(this, arguments);
+    try { document.querySelectorAll(".ux74-exit").forEach(b => b.setAttribute("aria-label", ux74T("exit"))); } catch { /* additive */ }
+    return r;
+  };
+  ux74LangWrap.__ux74 = true;
+  applyLang = ux74LangWrap;
+}
+setInterval(() => { try { ux74Tick(); } catch { /* a tick must never break the app */ } }, 400);
+ux74Tick();
+ux74Log("ux74 armed: vende layout + still stage");
+window.__ux74 = {
+  version: "ux74",
+  state: ux74S,
+  frozen: () => ux74S.frozen,
+  freezeSync: ux74FreezeSync,
+  targets: ux74Targets,
+  exitTap: ux74ExitTap,
+  ensure: ux74Tick,
+  log: ux74S.log,
+};
