@@ -86207,3 +86207,680 @@ try {
   try { window.act1DoBack = act1DoBack; } catch { /* binding stands */ }
 } catch { /* the standing back stands */ }
 window.__ux71 = { version: "ux71", undoWords: (typeof ACT1_UNDO !== "undefined") ? ACT1_UNDO.slice() : [] };
+
+/* ================================================================
+   ux72_ — CORTA v33 LAWS (Rodrigo's cross-app order from his
+   CORTA! v33 phone test, 2026-12-27: "add all my changes to all
+   the apps that we're building that has the same designs").
+   This build ABSORBS the booked ux72 bottom-sheet conversion
+   (Watch's ux69 panel + the SEE panels -> bottom sheets; the
+   bottom bar slimmed + folded) and extends it with the v33
+   laws on EZBot's STAGE screens: the Watch overlay (the Mac
+   picture stage), the SEE stage (the ux19 camera stack on
+   Home) and the camera/photovid stage — plus the doors bar
+   and every panel that touches one of those stages.
+
+   THE NINE LAWS, AS THEY LAND HERE:
+   1 SLIM TOP NAV — stage chrome is icon + ONE word, thin:
+     the Watch head is slimmed, the SEE rail's labels become
+     one word per language (Me/Back/Screen/Room — the stage's
+     own view label keeps the standing long names), the size
+     tabs gain icons beside their one word, the doors slim.
+   2 EVERY SECTION A SLIM FOLDABLE BAR — the Watch's dormant
+     point card folds under a slim bar (the ux69 pattern,
+     generalized); photovid's cards fold under their own
+     heads, one open at a time; the sightings already fold
+     (ux70) and now open as a sheet (below).
+   3 BUTTON CENSUS — BACK/FORWARD/UNDO/X/GENERATE surfaced
+     where they belong: a real FORWARD (a nav tracker rides
+     go/goBack — after a Back there IS somewhere forward to
+     go) + an UNDO button join photovid's bottom row; the
+     Watch head gains a BACK button beside its X; every stage
+     sheet gains an X. Per-screen honesty is in the notes.
+   4 GLASS, SMALLER — the ux69 Watch panel, the ux70 sightings
+     panel and the ux19 MAKE panel open as BOTTOM SHEETS:
+     translucent glass (backdrop blur), max-height 55dvh, and
+     a measured cap keeps the stage fully visible above the
+     sheet at every size. The generic ad-sheet is capped at
+     55dvh while a stage screen is showing. Sheets sit at
+     z <= 64 — under Rod (65): nothing here covers him.
+   5 SMOOTH MOTION — sheets glide (transform/opacity, 300 ms),
+     folds glide on the grid track; reduced motion = fades.
+   6 STAGE FITS EXACTLY — the Watch overlay is a 100dvh flex
+     shell that never scrolls itself (its sheet scrolls
+     inside); photovid is a 100dvh shell whose body scrolls
+     inside while the page cannot scroll at all. Home is
+     Rodrigo's keep-current lock and a feed, not a stage
+     page: there the law lands on the stage UNIT (the camera
+     stack fits inside one viewport; its panels are sheets
+     that never push the page) — the page clause there is
+     reported STILL-DOOR in the notes, not faked.
+   7 ROUND CONTROLS WIRED + LABELLED — census in the notes;
+     every round control on the stage screens was already
+     wired (ux63 fs button + chip, ux57 pill, the dormant-
+     honest rec pill, home-play); labels verified live by
+     the suite. Rod's face is the standing exception.
+   8 FRONT BUTTONS DOWN — the Watch's primary actions ride
+     a flex spacer to the bottom of the shell; the SEE rail
+     already sits under its stage; photovid's nav row is
+     pinned to the shell's bottom.
+   9 BARS FOLD AND FIT — the doors bar folds away behind a
+     grab handle and comes back (both directions, driven by
+     the suite); every fold on the stage screens is driven
+     both ways in the suite; the fit matrix runs with
+     sheets open.
+
+   Rod's face rules are UNTOUCHED: no ux72 code moves Rod,
+   covers him, or names a Rod selector. Behaviour outside
+   the stage screens is unchanged; the wraps below only
+   observe (nav), re-skin (sheets), or re-home (folds).
+   ================================================================ */
+const UX72_STR = {
+  fwd:   { en: "Forward", es: "Adelante", pt: "Avançar" },
+  back:  { en: "Back", es: "Atrás", pt: "Voltar" },
+  close: { en: "Close", es: "Cerrar", pt: "Fechar" },
+  doors: { en: "Doors — fold or unfold", es: "Puertas — plegar o desplegar", pt: "Portas — dobrar ou desdobrar" },
+  rail:  {
+    me:     { en: "Me", es: "Yo", pt: "Eu" },
+    back:   { en: "Back", es: "Trasera", pt: "Traseira" },
+    screen: { en: "Screen", es: "Pantalla", pt: "Tela" },
+    room:   { en: "Room", es: "Cuarto", pt: "Sala" },
+  },
+};
+function ux72Lang() { try { return vc3Lang(); } catch { return "en"; } }
+function ux72T(k) { const e = UX72_STR[k]; if (!e) return k; return e[ux72Lang()] || e.en; }
+const ux72S = { log: [], lastUx69Open: false, lastUx70Open: false,
+  ux69CloseTimer: 0, ux70CloseTimer: 0, ux19CloseTimer: 0,
+  watchFolds: { point: false, mirror: false, wall: false }, pvOpen: 0, doorsFolded: false };
+function ux72Log(what) { try { ux72S.log.push({ at: Date.now(), what: String(what) }); if (ux72S.log.length > 40) ux72S.log.shift(); } catch { /* log is a courtesy */ } }
+
+/* ---------------- LAW 3 · THE NAV TRACKER + FORWARD ----------------
+   go() keeps no history and goBack() (ux30) remembers one step.
+   ux72 OBSERVES both (busy-guarded so goBack's internal go()
+   is never double-counted) and keeps a real back/forward pair
+   of stacks. FORWARD exists exactly when a Back created
+   somewhere to go forward to — never faked. */
+const ux72Nav = { back: [], fwd: [], busy: false,
+  cur: (typeof currentScreen !== "undefined" && currentScreen) ? currentScreen : "home" };
+function ux72PaintNav() {
+  document.querySelectorAll(".ux72-fwd").forEach(b => {
+    if (ux72Nav.fwd.length) b.removeAttribute("disabled");
+    else b.setAttribute("disabled", "");
+  });
+}
+if (typeof go === "function") {
+  const _ux72Go = go;
+  go = function (name) {
+    if (!ux72Nav.busy && name && name !== ux72Nav.cur) {
+      ux72Nav.back.push(ux72Nav.cur);
+      if (ux72Nav.back.length > 40) ux72Nav.back.shift();
+      ux72Nav.fwd.length = 0;
+      ux72Nav.cur = name;
+    }
+    const r = _ux72Go.apply(this, arguments);
+    try { ux72PaintNav(); } catch { /* paint is a courtesy */ }
+    return r;
+  };
+  try { window.go = go; } catch { /* binding stands */ }
+}
+if (typeof goBack === "function") {
+  const _ux72GoBack = goBack;
+  goBack = function () {
+    if (ux72Nav.busy) return _ux72GoBack.apply(this, arguments);
+    const before = ux72Nav.cur;
+    ux72Nav.busy = true;
+    let r;
+    try { r = _ux72GoBack.apply(this, arguments); } finally { ux72Nav.busy = false; }
+    const after = (typeof currentScreen !== "undefined" && currentScreen) ? currentScreen : before;
+    if (after !== before) {
+      ux72Nav.fwd.push(before);
+      if (ux72Nav.back.length && ux72Nav.back[ux72Nav.back.length - 1] === after) ux72Nav.back.pop();
+      ux72Nav.cur = after;
+    }
+    try { ux72PaintNav(); } catch { /* paint is a courtesy */ }
+    return r;
+  };
+  try { window.goBack = goBack; } catch { /* binding stands */ }
+}
+function ux72Forward() {
+  if (!ux72Nav.fwd.length || typeof go !== "function") return false;
+  const target = ux72Nav.fwd[ux72Nav.fwd.length - 1];
+  ux72Nav.busy = true;
+  try { go(target); } finally { ux72Nav.busy = false; }
+  ux72Nav.fwd.pop();
+  ux72Nav.back.push(ux72Nav.cur);
+  ux72Nav.cur = target;
+  try { ux72PaintNav(); } catch { /* paint is a courtesy */ }
+  ux72Log("forward -> " + target);
+  return true;
+}
+/* UNDO where it belongs: the floating ud1 button when an
+   undoable edit exists; otherwise the standing voice-path
+   undo (act1DoUndo), which since ux71 SPEAKS its honest
+   answer when there is nothing to undo. */
+function ux72UndoTap(hint) {
+  const b = document.getElementById("ud1-btn");
+  if (b) { b.click(); return true; }
+  if (typeof act1DoUndo === "function") {
+    try { act1DoUndo({ input: null, hint: hint || null }); return true; } catch { /* the path stands */ }
+  }
+  return false;
+}
+
+/* ---------------- LAW 9 · THE DOORS BAR FOLDS ----------------
+   A slim grab handle rides the bar's bottom edge. Tap: the
+   bar glides away (the stage gets 100%); tap again: it is
+   back. Session-only state — every load starts unfolded. */
+function ux72DoorsEnsure() {
+  if (document.getElementById("ux72-doors-handle")) return;
+  const h = document.createElement("button");
+  h.type = "button"; h.id = "ux72-doors-handle";
+  h.setAttribute("aria-label", ux72T("doors"));
+  h.addEventListener("click", () => {
+    ux72S.doorsFolded = !ux72S.doorsFolded;
+    document.body.classList.toggle("ux72-doors-folded", ux72S.doorsFolded);
+    ux72Log("doors " + (ux72S.doorsFolded ? "folded" : "unfolded"));
+  });
+  document.body.appendChild(h);
+}
+
+/* ---------------- LAW 1 · STAGE CHROME: ONE-WORD RAIL ----------------
+   The SEE rail's buttons carried two-word labels ("Back
+   camera", "Computer Screen"). On the resting rail they are
+   ONE word per language now; the stage's own view label (the
+   standing data-ux19-vlabel line) keeps the long names. The
+   size tabs (already one word, already slim) gain an icon. */
+const UX72_SZ_ICONS = {
+  full:  "<svg class=\"ux72-sz-ic\" viewBox=\"0 0 12 12\" aria-hidden=\"true\"><rect x=\"1\" y=\"1\" width=\"10\" height=\"10\" rx=\"2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\"/></svg>",
+  half:  "<svg class=\"ux72-sz-ic\" viewBox=\"0 0 12 12\" aria-hidden=\"true\"><rect x=\"2.5\" y=\"2.5\" width=\"7\" height=\"7\" rx=\"1.6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\"/></svg>",
+  small: "<svg class=\"ux72-sz-ic\" viewBox=\"0 0 12 12\" aria-hidden=\"true\"><rect x=\"4\" y=\"4\" width=\"4\" height=\"4\" rx=\"1\" fill=\"currentColor\"/></svg>",
+};
+function ux72ChromePaint() {
+  const lang = ux72Lang();
+  document.querySelectorAll("[data-ux19-view]").forEach(b => {
+    const w = UX72_STR.rail[b.dataset.ux19View];
+    const span = b.querySelector("span");
+    if (w && span) { const txt = w[lang] || w.en; if (span.textContent !== txt) span.textContent = txt; }
+  });
+  document.querySelectorAll("[data-ux19-size]").forEach(b => {
+    if (!b.querySelector(".ux72-sz-ic") && UX72_SZ_ICONS[b.dataset.ux19Size]) {
+      const s = document.createElement("span");
+      s.innerHTML = UX72_SZ_ICONS[b.dataset.ux19Size];
+      if (s.firstChild) b.insertBefore(s.firstChild, b.firstChild);
+    }
+  });
+}
+
+/* ---------------- LAWS 4+5 · THE SHEET ENGINE ----------------
+   The ux69 Watch panel and the ux70 sightings panel are hidden
+   by their owners (the [hidden] attribute inside their own
+   painters). ux72 wraps those painters LAST and translates the
+   open/close edges into sheet motion: an opening panel glides
+   up; a closing panel is held visible for one glide down,
+   then rests hidden exactly as its owner left it. The
+   exported __ux69/__ux70 paint properties are re-pointed at
+   the wrappers too, so every road into the painters (the
+   suites drive the exports) gets the same treatment. */
+function ux72SyncSheetBody() {
+  let any = false;
+  try {
+    any = !!((typeof ux69S !== "undefined" && ux69S.open)
+      || (typeof ux70S !== "undefined" && ux70S.open)
+      || (typeof ux19Panel !== "undefined" && ux19Panel.open)
+      || ux72S.ux69CloseTimer || ux72S.ux70CloseTimer || ux72S.ux19CloseTimer);
+  } catch { /* state reads are a courtesy */ }
+  document.body.classList.toggle("ux72-sheet-open", any);
+  let onStage = false;
+  try {
+    const ov = document.getElementById("wt1-overlay");
+    onStage = (typeof currentScreen !== "undefined" && (currentScreen === "home" || currentScreen === "photovid"))
+      || !!(ov && !ov.classList.contains("hidden"));
+  } catch { /* class is a courtesy */ }
+  document.body.classList.toggle("ux72-on-stage", onStage);
+}
+function ux72CloseOtherSheets(except) {
+  if (except !== "ux70" && typeof ux70S !== "undefined" && ux70S.open) {
+    ux70S.open = false;
+    try { ux70Paint(); } catch { /* the painter stands */ }
+  }
+  if (except !== "ux19" && typeof ux19Panel !== "undefined" && ux19Panel.open) {
+    try { ux19ClosePanel(); } catch { /* the panel stands */ }
+  }
+}
+/* the measured cap: a sheet never reaches the stage's bottom
+   edge — the stage stays fully visible above it, at any size */
+function ux72CapWatch() {
+  const panel = document.getElementById("ux69-panel");
+  const ov = document.getElementById("wt1-overlay");
+  const wrap = ov ? ov.querySelector(".wt1-framewrap") : null;
+  if (!panel || !ov || !wrap) return;
+  const wr = wrap.getBoundingClientRect(), or_ = ov.getBoundingClientRect();
+  const byStage = (wr.bottom - or_.top);
+  const cap = Math.min(window.innerHeight * 0.55, (or_.height - 10) - byStage - 4);
+  panel.style.maxHeight = Math.max(120, cap) + "px";
+}
+function ux72Cap70() {
+  const panel = document.getElementById("ux70-panel");
+  const stage = document.getElementById("ux19-stage");
+  if (!panel || !stage) return;
+  const sb = stage.getBoundingClientRect().bottom;
+  const cap = Math.min(window.innerHeight * 0.55, window.innerHeight - 10 - sb - 4);
+  panel.style.maxHeight = Math.max(120, cap) + "px";
+}
+function ux72SheetEdge(kind) {
+  const is69 = kind === "ux69";
+  const el = document.getElementById(is69 ? "ux69-panel" : "ux70-panel");
+  const open = is69 ? ux69S.open : ux70S.open;
+  const key = is69 ? "lastUx69Open" : "lastUx70Open";
+  const tkey = is69 ? "ux69CloseTimer" : "ux70CloseTimer";
+  if (!el) { ux72S[key] = open; return; }
+  if (open && !ux72S[key]) {
+    if (ux72S[tkey]) { clearTimeout(ux72S[tkey]); ux72S[tkey] = 0; }
+    el.classList.remove("ux72-closing");
+    el.classList.add("ux72-opening");
+    setTimeout(() => { try { el.classList.remove("ux72-opening"); } catch { /* class is a courtesy */ } }, 380);
+    if (is69) { ux72CapWatch(); ux72CloseWatchFolds(); }
+    else { ux72Cap70(); ux72CloseOtherSheets("ux70"); }
+    ux72Log(kind + " sheet open");
+  } else if (!open && ux72S[key]) {
+    el.hidden = false;
+    el.classList.add("ux72-closing");
+    if (ux72S[tkey]) clearTimeout(ux72S[tkey]);
+    ux72S[tkey] = setTimeout(() => {
+      ux72S[tkey] = 0;
+      try {
+        el.classList.remove("ux72-closing");
+        el.hidden = !(is69 ? ux69S.open : ux70S.open);
+      } catch { /* rest state is the owner's */ }
+      ux72SyncSheetBody();
+    }, 300);
+    ux72Log(kind + " sheet closing");
+  }
+  ux72S[key] = open;
+  if (ux72S[tkey] && !open) { try { el.hidden = false; } catch { /* glide holds */ } }
+  ux72SyncSheetBody();
+}
+if (typeof ux69Paint === "function") {
+  const _ux72Ux69Paint = ux69Paint;
+  ux69Paint = function () {
+    const r = _ux72Ux69Paint.apply(this, arguments);
+    try { ux72SheetEdge("ux69"); } catch { /* the sheet is additive */ }
+    return r;
+  };
+  try { if (window.__ux69) window.__ux69.paint = ux69Paint; } catch { /* export stands */ }
+}
+if (typeof ux70Paint === "function") {
+  const _ux72Ux70Paint = ux70Paint;
+  ux70Paint = function () {
+    const r = _ux72Ux70Paint.apply(this, arguments);
+    try { ux72SheetEdge("ux70"); } catch { /* the sheet is additive */ }
+    return r;
+  };
+  try { if (window.__ux70) window.__ux70.paint = ux70Paint; } catch { /* export stands */ }
+}
+/* the MAKE panel (ux19) opens over the SEE stage: same sheet,
+   same glide — its open/close are wrapped, not its painter */
+if (typeof ux19OpenPanel === "function" && typeof ux19ClosePanel === "function") {
+  const _ux72Ux19Open = ux19OpenPanel;
+  ux19OpenPanel = function () {
+    if (ux72S.ux19CloseTimer) { clearTimeout(ux72S.ux19CloseTimer); ux72S.ux19CloseTimer = 0; }
+    const p0 = document.getElementById("ux19-panel");
+    if (p0) p0.classList.remove("ux72-closing");
+    const r = _ux72Ux19Open.apply(this, arguments);
+    try {
+      const p = document.getElementById("ux19-panel");
+      if (p) { p.classList.add("ux72-opening"); setTimeout(() => { try { p.classList.remove("ux72-opening"); } catch { /* courtesy */ } }, 380); }
+      ux72CloseOtherSheets("ux19");
+      ux72SyncSheetBody();
+    } catch { /* the sheet is additive */ }
+    return r;
+  };
+  const _ux72Ux19Close = ux19ClosePanel;
+  ux19ClosePanel = function () {
+    const p = document.getElementById("ux19-panel");
+    if (p && typeof ux19Panel !== "undefined" && ux19Panel.open && !p.classList.contains("hidden")) {
+      if (!ux72S.ux19CloseTimer) {
+        p.classList.add("ux72-closing");
+        ux72S.ux19CloseTimer = setTimeout(() => {
+          ux72S.ux19CloseTimer = 0;
+          try { p.classList.remove("ux72-closing"); _ux72Ux19Close(); } catch { /* the panel stands */ }
+          ux72SyncSheetBody();
+        }, 300);
+      }
+      return;
+    }
+    const r = _ux72Ux19Close.apply(this, arguments);
+    try { ux72SyncSheetBody(); } catch { /* courtesy */ }
+    return r;
+  };
+}
+/* swipe-down closes any open stage sheet (when the sheet is
+   scrolled to its top, a >56px downward drag is a dismissal,
+   never a scroll) */
+(function ux72SwipeClose() {
+  let start = null;
+  document.addEventListener("pointerdown", (e) => {
+    try {
+      const t = e.target;
+      if (!t || !t.closest) { start = null; return; }
+      const panel = t.closest("#ux69-panel, #ux70-panel, #ux19-panel");
+      start = panel ? { y: e.clientY, panel } : null;
+    } catch { start = null; }
+  }, true);
+  document.addEventListener("pointerup", (e) => {
+    try {
+      if (!start) return;
+      const dy = e.clientY - start.y;
+      const panel = start.panel; start = null;
+      if (dy < 56 || panel.scrollTop > 0) return;
+      if (panel.id === "ux69-panel" && typeof ux69S !== "undefined" && ux69S.open) ux69SetOpen(false);
+      else if (panel.id === "ux70-panel" && typeof ux70S !== "undefined" && ux70S.open) { ux70S.open = false; ux70Paint(); }
+      else if (panel.id === "ux19-panel") ux19ClosePanel();
+    } catch { start = null; }
+  }, true);
+})();
+/* tap the SEE stage (not a control on it) folds its sheet away */
+document.addEventListener("pointerdown", (e) => {
+  try {
+    if (typeof ux70S === "undefined" || !ux70S.open) return;
+    const t = e.target;
+    if (!t || !t.closest) return;
+    if (!t.closest("#ux19-stage")) return;
+    if (t.closest("button")) return;
+    ux70S.open = false; ux70Paint();
+  } catch { /* a tap must never break */ }
+}, true);
+
+/* ---------------- THE WATCH STAGE (LAWS 2, 3, 6, 8) ---------------- */
+/* measured cap for an open watch fold body: the shell height
+   minus every other visible flow child, so overlay scrollHeight
+   never exceeds the shell while a fold is open */
+function ux72CapFold(el) {
+  const ov = document.getElementById("wt1-overlay");
+  if (!ov || !el) return;
+  let used = 0;
+  for (const k of ov.children) {
+    if (k === el || k.classList.contains("ux72-flex-spacer")) continue;
+    const cs = getComputedStyle(k);
+    if (cs.display === "none" || cs.position === "absolute" || cs.position === "fixed") continue;
+    used += k.offsetHeight + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0);
+  }
+  const room = Math.max(90, ov.clientHeight - used - 18);
+  el.style.maxHeight = room + "px";
+}
+function ux72CloseWatchFolds() {
+  let any = false;
+  for (const k of Object.keys(ux72S.watchFolds)) { if (ux72S.watchFolds[k]) { ux72S.watchFolds[k] = false; any = true; } }
+  if (any) { try { ux72WatchEnsure(); } catch { /* folds stand */ } }
+}
+function ux72WatchFoldToggle(key) {
+  const open = !ux72S.watchFolds[key];
+  for (const k of Object.keys(ux72S.watchFolds)) ux72S.watchFolds[k] = false;
+  ux72S.watchFolds[key] = open;
+  if (open && typeof ux69S !== "undefined" && ux69S.open) { try { ux69SetOpen(false); } catch { /* fold stands */ } }
+  try { ux72WatchEnsure(); } catch { /* fold stands */ }
+}
+function ux72WatchFoldEnsure(ov) {
+  const defs = [
+    { key: "point", el: ov.querySelector(":scope > .wt1-point"),
+      title: (el) => { const h = el.querySelector("h3"); return h ? h.textContent.trim() : "Point"; } },
+    { key: "mirror", el: document.getElementById("ux46-mirror"),
+      title: (el) => { const t = el.querySelector("[role=tablist]"); const b = el.querySelector(".ux46-segbtn"); return (t && t.getAttribute("aria-label")) || (b ? b.textContent.trim() : "Mirror"); } },
+    { key: "wall", el: document.getElementById("ux47-wall"),
+      title: (el) => { const t = el.querySelector("[data-ux47-title]"); return (t && t.textContent.trim()) || "Camera Wall"; } },
+  ];
+  for (const d of defs) {
+    const el = d.el;
+    if (!el || el.parentNode !== ov) continue;
+    let bar = ov.querySelector(':scope > .ux72-wfold[data-fold="' + d.key + '"]');
+    if (!bar) {
+      bar = document.createElement("button");
+      bar.type = "button"; bar.className = "ux72-pointbar ux72-wfold"; bar.dataset.fold = d.key;
+      bar.innerHTML = "<span class=\"ux72-pb-ic\" aria-hidden=\"true\">▦</span><span class=\"ux72-pb-t\"></span><span class=\"ux69-chev\" aria-hidden=\"true\">▾</span>";
+      bar.addEventListener("click", () => ux72WatchFoldToggle(d.key));
+      el.insertAdjacentElement("beforebegin", bar);
+    }
+    const t = bar.querySelector(".ux72-pb-t");
+    if (t) { const want = d.title(el); if (want && t.textContent !== want) t.textContent = want; }
+    const open = !!ux72S.watchFolds[d.key];
+    el.classList.toggle("ux72-foldhidden", !open);
+    el.classList.toggle("ux72-foldscroll", open);
+    if (d.key === "point") el.classList.toggle("ux72-point-folded", !open);
+    bar.classList.toggle("open", open);
+    if (open) ux72CapFold(el);
+  }
+}
+function ux72WatchEnsure() {
+  const ov = document.getElementById("wt1-overlay");
+  if (!ov || ov.classList.contains("hidden")) return;
+  /* LAW 3: a BACK button in the head, beside the X — on an
+     overlay, back = return to the screen he came from */
+  const head = ov.querySelector(".wt1-head");
+  if (head && !head.querySelector(".ux72-watch-back")) {
+    const x = head.querySelector("[data-wt1-close]");
+    const grp = document.createElement("span");
+    grp.style.display = "inline-flex"; grp.style.alignItems = "center";
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "ux72-watch-back";
+    b.innerHTML = (typeof ic === "function" ? ic("back") : "‹") + "<span></span>";
+    b.querySelector("span").textContent = ux72T("back");
+    b.addEventListener("click", () => { try { wt1CloseWatch(); } catch { /* close stands */ } });
+    grp.appendChild(b);
+    if (x) { grp.appendChild(x); head.appendChild(grp); }
+    else head.appendChild(grp);
+  }
+  /* LAW 8: a flex spacer pushes the primary actions (start /
+     cancel / stop / again) to the bottom of the shell */
+  const act = ov.querySelector(":scope > [data-wt1-start], :scope > [data-wt1-cancel], :scope > .wt1-stop, :scope > .row.gap");
+  if (act && !ov.querySelector(":scope > .ux72-flex-spacer")) {
+    const sp = document.createElement("div");
+    sp.className = "ux72-flex-spacer"; sp.setAttribute("aria-hidden", "true");
+    act.insertAdjacentElement("beforebegin", sp);
+  }
+  /* LAW 2 + LAW 6 (fix-pass): EVERY auxiliary surface on the
+     Watch stage rests folded under a slim bar — the point card,
+     the two-mirror window (ux46) and the camera wall (ux47).
+     An open body is capped by measurement (ux72CapFold) so the
+     shell's exact fit survives any fold opening, at any size. */
+  ux72WatchFoldEnsure(ov);
+  /* the sheet's own X (LAW 3) — re-ensured: wt1RenderWatch
+     rebuilds the overlay's nodes on every state change */
+  const panel = document.getElementById("ux69-panel");
+  if (panel && !panel.querySelector(".ux72-sheet-x")) {
+    const x = document.createElement("button");
+    x.type = "button"; x.className = "ux72-sheet-x";
+    x.setAttribute("aria-label", ux72T("close"));
+    x.innerHTML = (typeof ic === "function" ? ic("x") : "✕");
+    x.addEventListener("click", (e) => { e.stopPropagation(); try { ux69SetOpen(false); } catch { /* close stands */ } });
+    panel.appendChild(x);
+  }
+  if (typeof ux69S !== "undefined" && ux69S.open) ux72CapWatch();
+}
+if (typeof wt1RenderWatch === "function") {
+  const _ux72RenderWatch = wt1RenderWatch;
+  wt1RenderWatch = function () {
+    const r = _ux72RenderWatch.apply(this, arguments);
+    try { ux72WatchEnsure(); } catch { /* additive */ }
+    return r;
+  };
+}
+
+/* ---------------- THE SEE SHEET'S X (LAW 3) ---------------- */
+function ux72SeeEnsure() {
+  const panel = document.getElementById("ux70-panel");
+  if (panel && !panel.querySelector(".ux72-sheet-x")) {
+    const x = document.createElement("button");
+    x.type = "button"; x.className = "ux72-sheet-x";
+    x.setAttribute("aria-label", ux72T("close"));
+    x.innerHTML = (typeof ic === "function" ? ic("x") : "✕");
+    x.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (typeof ux70S !== "undefined") { ux70S.open = false; try { ux70Paint(); } catch { /* close stands */ } }
+    });
+    panel.appendChild(x);
+  }
+  if (typeof ux70S !== "undefined" && ux70S.open) ux72Cap70();
+}
+
+/* ---------------- PHOTOVID (LAWS 2, 3, 6, 8) ---------------- */
+function ux72PvApply() {
+  const body = document.getElementById("photovid-body");
+  if (!body) return;
+  const units = [...body.querySelectorAll(".pv-card, .ux72-pvfold")];
+  if (units.length && ux72S.pvOpen >= units.length) ux72S.pvOpen = units.length - 1;
+  units.forEach((u, i) => u.classList.toggle("ux72-folded", ux72S.pvOpen !== i));
+}
+function ux72PvFoldUnit(headEl, siblings, idx) {
+  const wrap = document.createElement("div"); wrap.className = "ux72-foldwrap";
+  const inner = document.createElement("div"); inner.className = "ux72-foldinner";
+  siblings.forEach(n => inner.appendChild(n));
+  wrap.appendChild(inner);
+  headEl.insertAdjacentElement("afterend", wrap);
+  headEl.classList.add("ux72-foldhead");
+  const chev = document.createElement("i"); chev.className = "ux72-foldchev"; chev.textContent = "▾";
+  headEl.appendChild(chev);
+  headEl.addEventListener("click", () => {
+    ux72S.pvOpen = (ux72S.pvOpen === idx) ? -1 : idx;
+    ux72PvApply();
+  });
+  return wrap;
+}
+function ux72PvEnsure() {
+  const body = document.getElementById("photovid-body");
+  if (!body) return;
+  const cards = [...body.querySelectorAll(".pv-card")];
+  cards.forEach((card, i) => {
+    if (card.dataset.ux72Fold) return;
+    const h3 = card.querySelector("h3");
+    if (!h3) return;
+    card.dataset.ux72Fold = "1";
+    ux72PvFoldUnit(h3, [...card.childNodes].filter(n => n !== h3), i);
+  });
+  /* the story block (head + var-grid + build button) is a
+     fold unit too; the pick head above it never folds */
+  const heads = [...body.querySelectorAll(":scope > h3.pv-h")];
+  const storyHead = heads[heads.length - 1];
+  if (storyHead && cards.length && !storyHead.dataset.ux72Fold) {
+    storyHead.dataset.ux72Fold = "1";
+    const sibs = [];
+    let n = storyHead.nextElementSibling;
+    while (n) { const nx = n.nextElementSibling; sibs.push(n); n = nx; }
+    const holder = document.createElement("div"); holder.className = "ux72-pvfold";
+    storyHead.insertAdjacentElement("afterend", holder);
+    const wrap = ux72PvFoldUnit(storyHead, sibs, cards.length);
+    holder.appendChild(wrap);
+  }
+  ux72PvApply();
+}
+if (typeof renderPhotoVid === "function") {
+  const _ux72RenderPV = renderPhotoVid;
+  renderPhotoVid = function () {
+    const r = _ux72RenderPV.apply(this, arguments);
+    try { ux72PvEnsure(); } catch { /* folds are additive */ }
+    return r;
+  };
+}
+/* photovid's bottom row gains FORWARD + UNDO beside its Back */
+function ux72PvNavEnsure() {
+  const scr = document.getElementById("screen-photovid");
+  if (!scr) return;
+  const row = scr.querySelector(":scope > .row");
+  if (!row || row.dataset.ux72Nav) return;
+  row.dataset.ux72Nav = "1";
+  const fwd = document.createElement("button");
+  fwd.type = "button"; fwd.className = "btn btn-ghost ux72-navbtn ux72-fwd";
+  fwd.innerHTML = "<span></span>" + (typeof ic === "function" ? ic("chevR") : "›");
+  fwd.querySelector("span").textContent = ux72T("fwd");
+  fwd.addEventListener("click", () => ux72Forward());
+  const undo = document.createElement("button");
+  undo.type = "button"; undo.className = "btn btn-ghost ux72-navbtn ux72-undo";
+  undo.innerHTML = (typeof ic === "function" ? ic("back") : "‹") + "<span></span>";
+  undo.querySelector("span").textContent = (typeof t === "function") ? t("ud1_undo") : "Undo";
+  const hint = document.createElement("span");
+  hint.className = "hint ux72-navhint";
+  undo.addEventListener("click", () => ux72UndoTap(hint));
+  row.appendChild(fwd); row.appendChild(undo); row.appendChild(hint);
+  ux72PaintNav();
+}
+
+/* ---------------- CENSUS (LAW 7, live) ---------------- */
+function ux72Census() {
+  const rows = [];
+  const add = (screen, sel, role) => {
+    const el = document.querySelector(sel);
+    if (!el) { rows.push({ screen, sel, role, present: false }); return; }
+    const r = el.getBoundingClientRect();
+    rows.push({ screen, sel, role, present: true,
+      label: (el.textContent || "").trim().replace(/\s+/g, " ").slice(0, 44),
+      round: Math.abs(r.width - r.height) <= 8 && r.width > 0,
+      w: Math.round(r.width), h: Math.round(r.height) });
+  };
+  add("watch", "#ux63-fs-btn", "round: full-screen toggle");
+  add("watch", "#ux57-pill", "pill: touch arm");
+  add("watch", "#ux63-chip", "chip on picture: touch arm");
+  add("watch", "[data-wt1-rec]", "pill: record (dormant-honest)");
+  add("watch", ".wt1-head .sheet-x", "round: X close");
+  add("see", "#home-play", "round: preview play");
+  add("see", "#ux70-chip", "pill: Names It toggle");
+  add("see", "#ux70-mute", "pill: Names It voice");
+  add("see", "#hm1-mic", "round: Rod-face surface (EXCEPTION — his tap law)");
+  add("photovid", "#pv-mic", "pill: dictate");
+  add("global", "#ud1-btn", "pill: UNDO (floats when an undoable edit exists)");
+  return { nav: { back: ux72Nav.back.slice(), fwd: ux72Nav.fwd.slice(), cur: ux72Nav.cur }, round: rows };
+}
+
+/* ---------------- CADENCE + LANGUAGE + EXPORT ---------------- */
+function ux72EnsureAll() {
+  try { ux72DoorsEnsure(); } catch { /* additive */ }
+  try { ux72ChromePaint(); } catch { /* additive */ }
+  try { ux72WatchEnsure(); } catch { /* additive */ }
+  try { ux72SeeEnsure(); } catch { /* additive */ }
+  try { ux72PvNavEnsure(); } catch { /* additive */ }
+  try { if (typeof currentScreen !== "undefined" && currentScreen === "photovid") ux72PvEnsure(); } catch { /* additive */ }
+  try { ux72SyncSheetBody(); } catch { /* additive */ }
+  try { ux72PaintNav(); } catch { /* additive */ }
+}
+if (typeof applyLang === "function" && !applyLang.__ux72) {
+  const _ux72PrevLang = applyLang;
+  const ux72LangWrap = function () {
+    const r = _ux72PrevLang.apply(this, arguments);
+    try {
+      ux72ChromePaint();
+      document.querySelectorAll(".ux72-fwd span").forEach(s => { s.textContent = ux72T("fwd"); });
+      const hb = document.querySelector(".ux72-watch-back span");
+      if (hb) hb.textContent = ux72T("back");
+      const ub = document.querySelector(".ux72-undo span");
+      if (ub && typeof t === "function") ub.textContent = t("ud1_undo");
+    } catch { /* additive */ }
+    return r;
+  };
+  ux72LangWrap.__ux72 = true;
+  applyLang = ux72LangWrap;
+}
+let ux72ResizeAt = 0;
+window.addEventListener("resize", () => {
+  const now = Date.now();
+  if (now - ux72ResizeAt < 120) return;
+  ux72ResizeAt = now;
+  try { if (typeof ux69S !== "undefined" && ux69S.open) ux72CapWatch(); } catch { /* courtesy */ }
+  try { if (typeof ux70S !== "undefined" && ux70S.open) ux72Cap70(); } catch { /* courtesy */ }
+});
+window.addEventListener("scroll", () => {
+  try { if (typeof ux70S !== "undefined" && ux70S.open) ux72Cap70(); } catch { /* courtesy */ }
+}, { capture: true, passive: true });
+setInterval(() => { try { ux72EnsureAll(); } catch { /* a tick must never break the app */ } }, 700);
+ux72EnsureAll();
+ux72Log("ux72 armed: CORTA v33 laws");
+window.__ux72 = {
+  version: "ux72",
+  state: ux72S,
+  nav: ux72Nav,
+  forward: ux72Forward,
+  undoTap: ux72UndoTap,
+  paintNav: ux72PaintNav,
+  ensure: ux72EnsureAll,
+  capWatch: ux72CapWatch, cap70: ux72Cap70,
+  pvApply: ux72PvApply,
+  census: ux72Census,
+  log: ux72S.log,
+};

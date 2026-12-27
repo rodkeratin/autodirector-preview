@@ -4950,3 +4950,145 @@ body.ux29-on-home.ux29-m-home #ux56-doors{display:none}
 .ux70-empty{font-size:13px;color:var(--muted);line-height:1.5;margin:6px 0}
 .ux70-clf{font-size:12.5px;color:var(--muted);line-height:1.45;margin:10px 0}
 #ux70-clear{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--text);font-size:13px;font-weight:800;cursor:pointer}
+
+/* ================= ux72_ — CORTA v33 LAWS =================
+   Rodrigo's cross-app order from his CORTA! v33 phone test
+   (2026-12-27): slim tabs, foldable bars, glass + smaller
+   sheets, smooth motion, stage fits exactly, front buttons
+   down, every bar folds and fits. Scoped to EZBot's STAGE
+   screens (Watch overlay · SEE/home stage · photovid) + the
+   doors bar + the panels that touch a stage. Rod's face rules
+   are untouched — no ux72 rule names a Rod selector, and every
+   sheet here stays at z-index <= 64, under Rod's 65. */
+
+/* ---- LAW 1 · SLIM TOP NAV (icon + ONE word, thin) ---- */
+.wt1-head{min-height:40px;margin-bottom:6px}
+.wt1-head strong{font-size:15px}
+.ux19-cam-top{margin-bottom:6px}
+.ux19-sizes button{display:inline-flex;align-items:center;gap:5px}
+.ux19-sizes button .ux72-sz-ic{width:11px;height:11px;flex:none}
+.ux19-rail{gap:6px;margin-top:8px}
+.ux19-rail button{min-width:0;min-height:48px;padding:6px 4px 5px;border-radius:14px;font-size:10.5px}
+.ux19-rail button .ic{width:18px;height:18px}
+#screen-photovid .screen-title{font-size:19px;margin:10px 0 4px}
+
+/* ---- the doors bar: slimmer (LAW 1), and it FOLDS (LAW 9) ---- */
+#ux56-doors{padding:4px;transition:transform .3s ease,opacity .3s ease}
+.ux56-door{min-height:44px;padding:4px 1px}
+body.ux72-doors-folded #ux56-doors{transform:translateY(calc(100% + 120px));opacity:0;pointer-events:none}
+@media (min-width:700px){
+  body.ux72-doors-folded #ux56-doors{transform:translateX(-50%) translateY(calc(100% + 120px))}
+}
+body.ux72-sheet-open #ux56-doors{transform:translateY(calc(100% + 120px));opacity:0;pointer-events:none}
+@media (min-width:700px){
+  body.ux72-sheet-open #ux56-doors{transform:translateX(-50%) translateY(calc(100% + 120px))}
+}
+#ux72-doors-handle{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));width:76px;height:14px;border-radius:999px;border:1px solid var(--border);background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:20;cursor:pointer;padding:0;transition:opacity .3s ease}
+#ux72-doors-handle::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:34px;height:4px;border-radius:99px;background:var(--muted)}
+body.ux29-on-home.ux29-m-home #ux72-doors-handle{display:none}
+body.ux72-sheet-open #ux72-doors-handle{opacity:0;pointer-events:none}
+
+/* ---- LAW 6 · THE WATCH STAGE FITS EXACTLY (100dvh shell) ----
+   The overlay becomes a flex column of exactly the viewport:
+   it never scrolls itself; the folded panel (now a sheet)
+   scrolls inside itself. The ux63 full-screen pin mode keeps
+   its own geometry (excluded by :not). */
+.wt1-overlay:not(.ux63-fs):not(.hidden){display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+.wt1-overlay > .wt1-head{order:1;flex:none}
+.wt1-overlay > .card{order:2}
+.wt1-overlay > .wt1-framewrap{order:2;flex:none}
+.wt1-overlay > .ux57-touchbar{order:3;flex:none}
+.wt1-overlay > .ux25-wmin{order:3;flex:none}
+.wt1-overlay > #ux69-bar{order:4;flex:none}
+.wt1-overlay > .wt1-banner{order:4;flex:none}
+.wt1-overlay > .wt1-msg{order:5;flex:none}
+.wt1-overlay > #eye1-panel{order:6;flex:none}
+.wt1-overlay > .ux72-flex-spacer{order:7;flex:1 1 auto;min-height:6px}
+.wt1-overlay > [data-wt1-start],.wt1-overlay > [data-wt1-cancel],.wt1-overlay > .wt1-stop{order:8;flex:none}
+.wt1-overlay > .row.gap{order:8;flex:none}
+.wt1-overlay > .ux72-pointbar{order:9;flex:none}
+.wt1-overlay > .wt1-point{order:9;flex:none}
+/* the ux69 in-flow shrink of the stage dies in sheet mode:
+   the stage keeps its full size; the sheet floats below it */
+#wt1-overlay.ux69-open:not(.ux63-fs) .wt1-framewrap{height:auto;aspect-ratio:16/10}
+#wt1-overlay.ux69-open:not(.ux63-fs) .wt1-stop{position:static}
+
+/* ---- LAW 2 · the dormant point card folds too ---- */
+.ux72-pointbar{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin-top:10px;padding:7px 12px;box-sizing:border-box;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);font-size:13.5px;font-weight:800;cursor:pointer;text-align:left}
+.ux72-pointbar .ux72-pb-ic{font-size:15px;color:var(--muted);flex:0 0 auto}
+.ux72-pointbar .ux72-pb-t{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ux72-pointbar .ux69-chev{flex:0 0 auto;color:var(--muted);transition:transform .25s ease}
+.ux72-pointbar.open .ux69-chev{transform:rotate(180deg)}
+.wt1-overlay > .wt1-point.ux72-point-folded{display:none}
+.wt1-point{margin-top:8px}
+
+/* ---- LAWS 4+5 · BOTTOM SHEETS: glass, smaller (<=55dvh),
+   smooth. The stage always stays visible above them — the JS
+   cap (ux72SheetCap) shrinks a sheet further whenever the
+   stage's bottom edge needs the room. ---- */
+@keyframes ux72SheetUp{from{transform:translateY(26px);opacity:0}to{transform:translateY(0);opacity:1}}
+.ux72-opening{animation:ux72SheetUp .3s ease}
+.ux72-closing{transform:translateY(103%);opacity:0;pointer-events:none}
+#ux69-panel{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-height:55dvh;overflow-y:auto;overscroll-behavior:contain;background:var(--glass);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);border:1px solid var(--border);border-radius:20px;padding:12px 14px;z-index:40;box-shadow:0 -14px 34px rgba(10,1,26,.35);transition:transform .3s ease,opacity .3s ease;margin-top:0}
+#ux70-panel{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:64;max-height:55dvh;overflow-y:auto;overscroll-behavior:contain;background:var(--glass);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);border:1px solid var(--border);border-radius:20px;padding:14px;box-shadow:0 -14px 34px rgba(10,1,26,.35);transition:transform .3s ease,opacity .3s ease}
+#ux70-panel .ux70-legal{padding-right:42px}
+#ux19-panel{top:auto;bottom:0;max-height:55dvh;background:var(--glass);backdrop-filter:blur(20px) saturate(1.3);-webkit-backdrop-filter:blur(20px) saturate(1.3);border:1px solid var(--border);border-bottom:none;border-radius:26px 26px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom));z-index:60;box-shadow:0 -18px 40px rgba(10,1,26,.35);transition:transform .3s ease,opacity .3s ease}
+body.ux72-on-stage .sheet{max-height:55dvh;background:var(--glass);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3)}
+.ux72-sheet-x{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:3;padding:0}
+.ux72-watch-back{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:5px 10px;border-radius:999px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:12.5px;font-weight:800;cursor:pointer;margin-right:8px}
+
+/* ---- LAW 6 · PHOTOVID FITS EXACTLY ----
+   The screen is a 100dvh shell: title + internally scrolling
+   body + the nav row pinned at the bottom (LAW 8). The page
+   itself cannot scroll while photovid is the active screen. */
+#screen-photovid.active{position:fixed;inset:0;z-index:18;display:flex;flex-direction:column;height:100dvh;max-height:100dvh;overflow:hidden;padding-bottom:0}
+#screen-photovid > .screen-title,#screen-photovid > .hero-sub{flex:none}
+#photovid-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:12px}
+#screen-photovid > .row{flex:none;padding-top:8px}
+
+/* ---- LAW 2 · PHOTOVID SECTIONS FOLD ----
+   Each pv card rests as its own slim head (the card's h3);
+   one section open at a time; the body animates on the grid
+   track so the open/close is a glide, not a jump (LAW 5). */
+.pv-card .ux72-foldhead{cursor:pointer}
+.ux72-foldchev{display:inline-block;margin-left:6px;color:var(--muted);transition:transform .3s ease;font-style:normal}
+.ux72-folded .ux72-foldchev{transform:rotate(-90deg)}
+.ux72-foldwrap{display:grid;grid-template-rows:1fr;transition:grid-template-rows .32s ease,opacity .32s ease}
+.ux72-foldwrap > .ux72-foldinner{overflow:hidden;min-height:0}
+.ux72-folded .ux72-foldwrap{grid-template-rows:0fr;opacity:0}
+.pv-card.ux72-folded{padding-bottom:10px}
+
+/* ---- LAW 3 · the nav strip buttons (FORWARD / UNDO) ---- */
+.ux72-navbtn{display:inline-flex;align-items:center;gap:6px}
+.ux72-fwd[disabled]{opacity:.45;pointer-events:none}
+.ux72-navhint{align-self:center}
+
+/* ---- LAW 5 · reduced motion = fades only ---- */
+@media (prefers-reduced-motion: reduce){
+  #ux69-panel,#ux70-panel,#ux19-panel,#ux56-doors,.ux72-foldwrap,.ux72-foldchev,.ux72-pointbar .ux69-chev{transition:opacity .15s ease}
+  .ux72-opening{animation:none}
+}
+
+/* ---- ux72 fix-pass (suite-driven, 2026-12-27) ----
+   SEE unit fit: in cards mode the cards column is the stage's
+   middle — it scrolls INSIDE the unit (top bar 38 + cards +
+   scan bar 52 + find bar 62 + margins ~= 190 of chrome), so
+   the whole camera stack fits one viewport exactly. */
+#ux19-camstack.ux20-cards-on #ux20-cards{max-height:calc(100dvh - 190px);overflow-y:auto;overscroll-behavior:contain}
+/* Watch folds (mirror / wall / point): bodies rest hidden;
+   an open body scrolls inside a measured cap (ux72CapFold)
+   so the shell's exact fit survives any fold opening. */
+.ux72-foldhidden{display:none!important}
+.ux72-foldscroll{overflow-y:auto;overscroll-behavior:contain}
+.ux72-wfold{margin-top:10px}
+.wt1-overlay > #ux46-mirror{order:5}
+.wt1-overlay > #ux47-wall{order:5}
+.wt1-overlay > .ux72-wfold{order:5;flex:none}
+.wt1-overlay > .wt1-point{max-height:30dvh;overflow-y:auto;overscroll-behavior:contain}
+/* The ux20 Home-purity rule (#screen-home > *:not(#ux19-camstack)
+   {display:none!important}) hides the SEE stage's own sightings
+   bar + panel — they are direct children of screen-home. Beaten
+   by specificity, never edited (the ux29 pattern): in SEE mode
+   the bar shows; the panel shows while the owner un-hides it. */
+body.ux29-m-see #screen-home > #ux70-bar{display:flex!important}
+body.ux29-m-see #screen-home > #ux70-panel:not([hidden]){display:block!important}
