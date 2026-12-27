@@ -5092,3 +5092,109 @@ body.ux72-on-stage .sheet{max-height:55dvh;background:var(--glass);backdrop-filt
    the bar shows; the panel shows while the owner un-hides it. */
 body.ux29-m-see #screen-home > #ux70-bar{display:flex!important}
 body.ux29-m-see #screen-home > #ux70-panel:not([hidden]){display:block!important}
+
+/* ================= ux73_ — IPHONE FACE + OPEN-STAGE =================
+   Rodrigo's merged orders: the booked iPhone face (ux74) +
+   the CROSS-APP LAW of 2026-12-27 16:11 (open stage, controls
+   down + side rails, auto-hide chrome, one panel + close-all).
+   Scoped to the stage screens (Watch overlay · SEE stage ·
+   photovid's bottom row) + the doors bar while a stage is
+   up. Rod's face rules are untouched — no ux73 rule names a
+   Rod selector, and every sheet stays under his z (ux72). */
+
+/* ---- the wordmark + status dot (both stage strips) ---- */
+.ux73-wordmark{font-family:'Syne',sans-serif;font-size:12.5px;font-weight:800;letter-spacing:.34em;color:var(--accent-text);text-transform:uppercase}
+.ux73-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted);margin-right:9px;vertical-align:2px;flex:none}
+.ux73-dot[data-st="live"]{background:#34c759;animation:ux73Pulse 1.6s ease-in-out infinite}
+.ux73-dot[data-st="waiting"],.ux73-dot[data-st="opening"],.ux73-dot[data-st="reconnecting"]{background:#ffb02e}
+.ux73-dot[data-st="fail"],.ux73-dot[data-st="notconn"]{background:#ff5f57}
+@keyframes ux73Pulse{0%,100%{opacity:1}50%{opacity:.45}}
+
+/* ---- LAW 1 · WATCH: the head is a strip now ----
+   (title text gone — wordmark + dot, centred; BACK + X live
+   in the right rail as the real nodes) */
+.wt1-head{justify-content:center;position:relative}
+.wt1-head strong{display:inline-flex;align-items:center}
+
+/* ---- LAW 1+5 · SEE: the top strip ---- */
+#ux73-topstrip{display:flex;align-items:center;justify-content:center;height:30px;margin-bottom:2px}
+.ux73-off{display:none!important}
+.ux73-note-only{margin-top:2px}
+
+/* ---- LAW 5 · SEE bottom cluster: dots, mode strip, row ---- */
+#ux73-see-cluster{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+#ux73-see-cluster .ux19-sizes{display:flex;justify-content:center;gap:10px}
+#ux73-see-cluster .ux19-sizes button{width:37px;height:37px;min-height:37px;border-radius:50%;flex-direction:column;gap:1px;padding:0;font-size:9px;line-height:1}
+#ux73-see-cluster .ux19-sizes button .ux72-sz-ic{width:10px;height:10px}
+#ux73-see-cluster .ux19-sizes button.on{color:#ffd60a;border-color:#ffd60a}
+#ux73-see-cluster .ux19-rail{display:flex;gap:6px;margin-top:0}
+#ux73-see-cluster .ux19-rail button{flex:1 1 0;min-height:34px;flex-direction:row;justify-content:center;gap:6px;border-radius:999px;padding:5px 4px;font-size:11.5px}
+#ux73-see-cluster .ux19-rail button .ic{width:16px;height:16px}
+#ux73-see-cluster .ux19-rail button.on{color:#ffd60a;box-shadow:inset 0 -2px 0 #ffd60a}
+.ux73-see-row{display:flex;align-items:center;justify-content:space-between;padding:0 4px}
+.ux73-see-mid{flex:1 1 auto}
+.ux73-see-row #ux19-dual-btn{width:46px;height:46px;min-height:46px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center}
+.ux73-see-row #ux19-dual-btn span{display:none}
+.ux73-see-row #ux19-dual-btn .ic{width:20px;height:20px}
+#ux73-flip{width:46px;height:46px;border-radius:50%;border:1px solid var(--border);background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+#ux73-flip .ic{width:20px;height:20px}
+
+/* ---- LAW 2 · SIDE RAILS (glass, slim, at the stage edges) ---- */
+.ux73-rail{position:absolute;top:50%;transform:translateY(-50%);z-index:30;display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 5px;border-radius:999px;background:var(--glass);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);border:1px solid var(--border)}
+.ux73-rail-l{left:6px}
+.ux73-rail-r{right:6px}
+.ux73-railbtn{width:38px;height:38px;border-radius:50%;border:1px solid var(--border);background:var(--surface2);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex:none}
+.ux73-railbtn svg{width:19px;height:19px}
+.ux73-railbtn .ic{width:19px;height:19px}
+/* the seated real nodes (Watch BACK + X) become rail buttons */
+.ux73-rail .ux73-railseat{flex:none}
+.ux73-rail .ux72-watch-back{width:38px;height:38px;min-height:38px;border-radius:50%;padding:0;justify-content:center;margin-right:0}
+.ux73-rail .ux72-watch-back .ux73-seat-word{display:none}
+.ux73-rail .sheet-x{width:38px;height:38px;font-size:13px}
+/* SEE's voice pill, seated in the right rail */
+.ux73-rail #ux19-voice-pill{flex-direction:column;gap:2px;padding:7px 2px;border-radius:999px;max-width:46px}
+.ux73-rail #ux19-voice-pill span{font-size:8px;line-height:1.15;text-align:center;max-width:42px}
+.ux73-rail #ux19-voice-pill .ic{width:15px;height:15px}
+
+/* ---- LAW 2 · Watch session buttons: centred pills ---- */
+.wt1-overlay > [data-wt1-start],.wt1-overlay > [data-wt1-cancel]{max-width:320px;margin-left:auto;margin-right:auto;border-radius:999px}
+.wt1-overlay > .wt1-stop{border-radius:999px;max-width:320px;margin-left:auto;margin-right:auto}
+#wt1-overlay.ux63-fs .wt1-stop{max-width:none}
+
+/* ---- LAW 3 · AUTO-HIDE ----
+   Tagged chrome fades (+ a short slide for top/bottom
+   pieces, fade only for the rails) and stops taking taps.
+   The doors bar + its grab handle ride the same body
+   class while a stage is up. Layout boxes stay put (the
+   hide is visual) — nothing here can push a stage. */
+.ux73-ch{transition:opacity .3s ease,transform .3s ease}
+body.ux73-chrome-hidden .ux73-ch{opacity:0;pointer-events:none}
+body.ux73-chrome-hidden .ux73-ch-t{transform:translateY(-8px)}
+body.ux73-chrome-hidden .ux73-ch-b{transform:translateY(8px)}
+body.ux73-chrome-hidden .ux73-ch-f{transform:translateY(-50%)}
+body.ux73-chrome-hidden .ux73-rail.ux73-ch-f{transform:translateY(-50%)}
+body.ux73-chrome-hidden #ux56-doors{transform:translateY(calc(100% + 120px));opacity:0;pointer-events:none}
+@media (min-width:700px){
+  body.ux73-chrome-hidden #ux56-doors{transform:translateX(-50%) translateY(calc(100% + 120px))}
+}
+body.ux73-chrome-hidden #ux72-doors-handle{opacity:0;pointer-events:none}
+
+/* ---- LAW 3 · reduced motion: fades only, never a slide ---- */
+@media (prefers-reduced-motion: reduce){
+  .ux73-ch{transition:opacity .15s ease}
+  body.ux73-chrome-hidden .ux73-ch-t,body.ux73-chrome-hidden .ux73-ch-b{transform:none}
+  body.ux73-chrome-hidden .ux73-rail.ux73-ch-f{transform:translateY(-50%)}
+  .ux73-dot[data-st="live"]{animation:none}
+}
+
+/* the minimized Watch floater (ux44) has no room for rails:
+   they stand down while it floats, and the hide suspends */
+#wt1-overlay.ux73-min .ux73-rail{display:none}
+
+/* ---- short screens: the cluster slims so the unit fits ---- */
+@media (max-height:700px){
+  #ux73-topstrip{height:24px}
+  #ux73-see-cluster{gap:4px;margin-top:6px}
+  #ux73-see-cluster .ux19-sizes button{width:33px;height:33px;min-height:33px}
+  .ux73-see-row #ux19-dual-btn,.ux73-see-row #ux73-flip{width:42px;height:42px;min-height:42px}
+}
