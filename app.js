@@ -87700,20 +87700,21 @@ function ux73Tick() {
   }
   if (!stage) {
     ux73Show();
-    /* ux81_: EVERY screen melts at 5 s (Rodrigo's number, 2026-12-28) —
+    /* ux81_: EVERY screen melts (ux87_: at 12 s — Rodrigo's ALL-APPS
+       number, 2026-12-28 13:16, superseding the ux81 5 s) —
        off-stage the melt wears its own class (ux81-melted) so the
        stage bookkeeping never fights it; the suspensions are ux73's
        own (finger down, sheet open, typing, recording states). A
        touch recalls instantly via the ux81 pack's own listeners. */
     try {
       if (ux73Suspended()) { document.body.classList.remove("ux81-melted"); ux73S.lastAct = Date.now(); }
-      else if (Date.now() - ux73S.lastAct >= 5000) document.body.classList.add("ux81-melted");
+      else if (Date.now() - ux73S.lastAct >= 12000) document.body.classList.add("ux81-melted");   /* ux87_: 12 s — Rodrigo's ALL-APPS number (2026-12-28 13:16), supersedes the ux81 5 s */
       else document.body.classList.remove("ux81-melted");
     } catch { /* the melt never breaks the tick */ }
     return;
   }
   if (ux73Suspended()) { ux73Show(); ux73S.lastAct = Date.now(); return; }
-  if (Date.now() - ux73S.lastAct >= 5000) ux73Hide();   /* ux81_: 5 s — Rodrigo's number for EZBot (2026-12-28), supersedes the old ~3 s */
+  if (Date.now() - ux73S.lastAct >= 12000) ux73Hide();   /* ux87_: 12 s — Rodrigo's ALL-APPS number (2026-12-28 13:16), supersedes the ux81 5 s */
 }
 /* real navigation is activity: the new screen opens with
    its chrome on and a fresh idle window */
@@ -87751,7 +87752,7 @@ window.__ux73 = {
   hide: ux73Hide,
   show: ux73Show,
   touch: ux73Act,
-  idle: (ms) => { ux73S.lastAct = Date.now() - (ms == null ? 3100 : ms); },
+  idle: (ms) => { ux73S.lastAct = Date.now() - (ms == null ? 12100 : ms); },   /* ux87_: seam default rides the 12 s melt */
   closeAll: ux73CloseAll,
   openState: ux73OpenState,
   flip: ux73Flip,
@@ -88893,9 +88894,9 @@ function ux76Tick() {
         if (sheet) sheet.classList.remove("ux76-chips", "ux76-list");
       }
     }
-    if (open && !tr.melting && now - tr.lastAct >= 5000 && !ux76Suspended(k)) {   /* ux81_: 5 s — Rodrigo's number */
+    if (open && !tr.melting && now - tr.lastAct >= 12000 && !ux76Suspended(k)) {   /* ux87_: 12 s — Rodrigo's ALL-APPS number (2026-12-28 13:16), supersedes the ux81 5 s */
       tr.melting = true;
-      ux76Close(k, "melted (untouched ~6 s)");
+      ux76Close(k, "melted (untouched ~12 s)");
     }
   }
 }
@@ -89098,7 +89099,7 @@ window.__ux76 = {
 
   /* ---------------- state ---------------- */
   const UX77_GAIN = 1.4;              /* trackpad travel multiplier */
-  const UX77_MELT_MS = 5000;          /* ux81_: 5 s — Rodrigo's number (was the ux76 6 s miniature) */
+  const UX77_MELT_MS = 12000;         /* ux87_: 12 s — Rodrigo's ALL-APPS number (2026-12-28 13:16), supersedes the ux81 5 s */
   const ux77S = {
     on: false,
     cursor: { fx: 0.5, fy: 0.5 },
@@ -91012,8 +91013,9 @@ window.__ux76 = {
      THE MOUSE TAB + MOUSE MODE (his 00:50 order, the final deck
      refinement). The bottom text bar is GONE; in its place a
      HAIR-THIN TAB at the very bottom of the deck, labelled only
-     "MOUSE". The tab MELTS when untouched (~3 s, the standing
-     melt law — suspended while a finger is down) and THE
+     "MOUSE". The tab MELTS when untouched (12 s since ux87 —
+     Rodrigo's ALL-APPS number, 2026-12-28 13:16, superseding
+     the original ~3 s; suspended while a finger is down) and THE
      KEYBOARD GROWS into the freed space (a CSS height transition
      on the dock — transition-only, never mid-touch, the Grow law
      applied to the deck); a touch recalls the tab and the
@@ -91081,7 +91083,7 @@ window.__ux76 = {
     if (recall) { deck.classList.remove("ux79-tabgone"); deck.classList.remove("ux79-bvgone"); return; }
     if (!ux79DesktopOn() || ux79S.locked || ux79S.mouse) return;
     if ((ux79S.fingers || 0) > 0) return;
-    if (Date.now() - (ux79S.tabAct || 0) > 3000) {
+    if (Date.now() - (ux79S.tabAct || 0) > 12000) {   /* ux87_: 12 s — Rodrigo's ALL-APPS number (2026-12-28 13:16), supersedes the ~3 s tab melt; the deck itself still never melts */
       deck.classList.add("ux79-tabgone");
       const ov = ux79Overlay();
       if (ov && ov.classList.contains("ux78-laptop")) deck.classList.add("ux79-bvgone");

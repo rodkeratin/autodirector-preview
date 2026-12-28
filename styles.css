@@ -5895,7 +5895,8 @@ body.ux73-chrome-hidden #wt1-overlay.ux77-on > #ux77-deck{opacity:1;pointer-even
    "Save address" defect class, closed by construction) */
 body{padding-bottom:var(--ux81-dock-h,150px)}
 #wt1-overlay{padding-bottom:calc(var(--ux81-dock-h,150px) + 12px)}
-/* THE MELT — at 5 s idle the WHOLE dock goes (never a child alone),
+/* THE MELT — at 12 s idle the WHOLE dock goes (never a child alone;
+   ux87: Rodrigo's ALL-APPS number, 2026-12-28 13:16),
    on stage screens (ux73-chrome-hidden) and off-stage alike
    (ux81-melted); the top bar melts off-stage too. Rod is not
    chrome and is never in this list. */
