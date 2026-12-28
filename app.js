@@ -87725,3 +87725,583 @@ window.__ux74 = {
   ensure: ux74Tick,
   log: ux74S.log,
 };
+
+/* ================================================================
+   UX75 · ROD EVERYWHERE + BIG STAGE (Rodrigo's order, 2026-12-27
+   ~18:17 EST, on the melted ux74 Home photo: "when there is
+   nothing there… make the screen bigger" + "my face is this
+   voice, the speaker, the command" — Rod present on EVERY page,
+   movable, placeable + Rod IS the voice button for the page).
+   Three laws, one appended block, nothing above edited:
+   1. BIG STAGE — when the ux73/74 chrome melts, the stage on
+      Home / SEE / Watch / photovid EXPANDS smoothly (~320 ms)
+      into the freed space; recall restores it. Measured NET-ZERO
+      redistribution inside each surface: the melted in-flow
+      chrome collapses to zero height and the stage grows by
+      exactly those pixels, so the surface's outer box never
+      changes. The ux74 STILL-STAGE law outranks expansion:
+      ux75Sync never applies or removes growth while
+      __ux74.frozen() (finger down / drag / live session) — a
+      melt or recall that lands mid-touch is DEFERRED and the
+      500 ms tick completes it on release.
+   2. ROD EVERYWHERE — Rod's layer is raised above every sheet
+      and panel in the app (styles: #ux19-rod z-index 10000), and
+      this order outranks the ux41 quiet FOR THE FACE (styles:
+      body.ux41-rod-quiet #ux19-rod stays visible over Settings,
+      the generic sheet and the MAKE panel; the small body still
+      quiets, exactly as ux41 left it). TWO structural exceptions,
+      both named STILL-DOORs, never silent gaps: Chat B (ux29's
+      law retires the floating face while the chat is open — the
+      chat face IS Rod, same gesture machine) and Home A (the
+      ux29 two-faces law: the floating face hides and the stage's
+      DOCKED face, #ux29-stage-face, is Rod on that face — present,
+      visible, tappable; not draggable, because it is docked by
+      design). Rod also remembers his resting position PER SCREEN
+      (localStorage ux75_rod_pos): placed once, kept on return.
+   3. ROD IS THE VOICE BUTTON FOR THIS PAGE — a per-screen verb
+      registry (UX75_VERBS) extends the standing act1 tables:
+      every verb clicks the screen's REAL control or calls its
+      owner's real function. ux75 wraps act1OnText outermost and
+      claims ONLY its exact phrases; everything else falls
+      through untouched (the standing ask keeps the floor while
+      it is pending). Destructive verbs (end watch) ride a
+      VOICE-YES guard on the standing ux39YesNo recognizer:
+      the verb arms, Rod asks, YES executes, NO or 15 s of
+      silence = nothing. NEW SURFACE: a SILENT long-press on Rod
+      (>=600 ms, take resolves empty) opens the CONTEXT BOARD —
+      a standing bottom sheet listing this page's commands as
+      icon + one-word chips with the plain phrase to say; a
+      SPOKEN long-hold delivers its take normally and never
+      opens the board. This also fills the ux73 door: "close
+      all / cierra todo / fecha tudo" is now a spoken verb.
+   ================================================================ */
+try {
+  I18N.en.ux75_board_title = "Say it — Rod does it";
+  I18N.es.ux75_board_title = "Dilo — Rod lo hace";
+  I18N.pt.ux75_board_title = "Fale — o Rod faz";
+  I18N.en.ux75_board_sub = "This page's spoken commands. Tap a chip or just say it.";
+  I18N.es.ux75_board_sub = "Los comandos de voz de esta página. Toca un botón o solo dilo.";
+  I18N.pt.ux75_board_sub = "Os comandos de voz desta página. Toque num botão ou apenas fale.";
+  I18N.en.ux75_ask_endwatch = "End the watch session? Say yes or no.";
+  I18N.es.ux75_ask_endwatch = "¿Terminar la sesión de pantalla? Di sí o no.";
+  I18N.pt.ux75_ask_endwatch = "Encerrar a sessão da tela? Diga sim ou não.";
+} catch { /* i18n is a courtesy */ }
+
+const ux75S = {
+  applied: {},      /* surfaceKey -> {stage, base, target, token} */
+  confirm: null,    /* {run, until} — the VOICE-YES guard */
+  hold: null,       /* live pointer record on Rod */
+  holdMs: 0, holdAt: 0,
+  ptrDown: false,   /* any finger currently down (window-capture) */
+  pos: {},          /* screenKey -> {x, y} */
+  lastKey: "",
+};
+try { ux75S.pos = JSON.parse(localStorage.getItem("ux75_rod_pos") || "{}") || {}; } catch { ux75S.pos = {}; }
+
+function ux75Norm(s) {
+  return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
+    .replace(/[.,!?…;:¿¡"“”'()]+/g, " ").replace(/\s+/g, " ").trim();
+}
+function ux75Lang() {
+  try {
+    const probe = t("back_step");
+    for (const L of ["en", "es", "pt"]) if (I18N[L] && I18N[L].back_step === probe) return L;
+  } catch { /* fall through */ }
+  return "en";
+}
+function ux75Frozen() {
+  /* three independent witnesses, because listener ORDER inside a
+     pointer dispatch is not guaranteed (ux73's own handlers were
+     registered long before this block existed):
+     1. the in-flight event — during a pointerdown dispatch, or a
+        pointermove with a button held, window.event IS that
+        event, whoever's listener is running;
+     2. ux73's own pointerDown flag (its still-stage witness);
+     3. ux75's own window-capture flag + ux74's frozen state. */
+  try {
+    const e0 = window.event;
+    if (e0 && (e0.type === "pointerdown" || (e0.type === "pointermove" && (e0.buttons || 0) > 0))) return true;
+  } catch { /* window.event is a courtesy read */ }
+  try { if (typeof ux73S !== "undefined" && ux73S.pointerDown) return true; } catch { /* additive */ }
+  if (ux75S.ptrDown) return true;
+  try { return !!(window.__ux74 && window.__ux74.frozen()); } catch { return false; }
+}
+
+/* ---------- which page is Rod standing on ---------- */
+function ux75WatchOpen() {
+  /* the DOM is the truth: wt1State is the owner's session GETTER
+     function (window.wt1State = () => wt1S), not an overlay flag */
+  const ov = document.getElementById("wt1-overlay");
+  return !!ov && !ov.classList.contains("hidden") && ov.getClientRects().length > 0;
+}
+function ux75ScreenKey() {
+  try {
+    if (ux75WatchOpen()) return "watch";
+    if (typeof ux29 !== "undefined" && ux29.chatOpen) return "chat";
+    const scr = (document.querySelector(".screen.active") || {}).id || "";
+    if (scr === "screen-home") {
+      if (document.body.classList.contains("ux29-m-home")) return "home-main";
+      const cs = document.getElementById("ux19-camstack");
+      if (cs && cs.classList.contains("ux20-cards-on")) return "home-cards";
+      if (cs && cs.classList.contains("ux20-personal")) return "home-personal";
+      return "home-focus";
+    }
+    return scr.replace(/^screen-/, "") || "home-focus";
+  } catch { return "home-focus"; }
+}
+function ux75Context() {
+  const k = ux75ScreenKey();
+  if (k === "watch" || k === "chat") return k;
+  if (k === "home-main") return "home";
+  if (k.indexOf("home-") === 0) return "see";
+  return k;
+}
+
+/* ---------- Law 1 · BIG STAGE ---------- */
+function ux75InFlow(el) {
+  if (!el || !el.getClientRects().length) return false;
+  const cs = getComputedStyle(el);
+  return cs.display !== "none" && cs.visibility !== "hidden" && cs.position !== "absolute" && cs.position !== "fixed";
+}
+const UX75_SURFACES = [
+  {
+    key: "see",
+    stageEl: () => document.getElementById("ux19-stage"),
+    /* the container is the whole home screen: #ux70-bar hangs
+       directly under the camstack in #screen-home's flow, and
+       its freed pixels belong to the stage too */
+    containerEl: () => document.getElementById("screen-home"),
+    active() {
+      const st = this.stageEl(); const cs = document.getElementById("ux19-camstack");
+      return !!st && !!cs && !document.body.classList.contains("ux29-m-home")
+        && !cs.classList.contains("ux20-cards-on") && ux75InFlow(st);
+    },
+    chromeEls: () => [document.getElementById("ux73-topstrip"), document.getElementById("ux73-see-cluster"), document.getElementById("ux70-bar")],
+  },
+  {
+    key: "watch",
+    stageEl: () => { const ov = document.getElementById("wt1-overlay"); return ov ? ov.querySelector(".wt1-framewrap") : null; },
+    containerEl: () => { const fw = this.stageEl(); return fw ? fw.parentElement : null; },
+    active() {
+      const fw = this.stageEl();
+      return ux75WatchOpen() && !!fw && fw.getClientRects().length > 0;
+    },
+    chromeEls: () => {
+      const ov = document.getElementById("wt1-overlay");
+      if (!ov) return [];
+      return [...ov.querySelectorAll(".ux73-ch")].filter(el => el.id !== "ux73-wexit" && ux75InFlow(el));
+    },
+  },
+  {
+    key: "photovid",
+    stageEl: () => document.getElementById("photovid-body"),
+    containerEl: () => document.getElementById("screen-photovid"),
+    active() { const b = this.stageEl(); return typeof currentScreen !== "undefined" && currentScreen === "photovid" && !!b && b.getClientRects().length > 0; },
+    chromeEls: () => [document.querySelector("#screen-photovid > .row")],
+  },
+  {
+    key: "home",
+    stageEl: () => document.querySelector("#ux29-home .ux29-stage"),
+    containerEl: () => document.getElementById("ux29-home"),
+    active() {
+      const h = this.stageEl();
+      return typeof currentScreen !== "undefined" && currentScreen === "home"
+        && document.body.classList.contains("ux29-m-home") && !!h && h.getClientRects().length > 0;
+    },
+    chromeEls: () => [document.querySelector("#ux29-home .ux29-jobs"), document.querySelector("#ux29-home .ux29-strip")],
+  },
+];
+function ux75Apply(s) {
+  const st = s.stageEl();
+  if (!st || !st.getClientRects().length) return;
+  const base = st.getBoundingClientRect().height;
+  if (!(base > 0)) return;
+  /* the freed pixels are measured DIRECTLY off the melted chrome
+     (rect height + vertical margins) — the stage grows by exactly
+     that, so the surface's total content height is unchanged:
+     net-zero redistribution. (A two-phase container re-measure
+     was tried first and read ~0: the screens are viewport-height
+     with overflow, so their scrollHeight does not track the
+     collapse. Direct measurement is the honest ruler here.) */
+  let freed = 0; const chrome = [];
+  for (const el of s.chromeEls()) {
+    if (!ux75InFlow(el)) continue;
+    const cs = getComputedStyle(el);
+    const h = el.getBoundingClientRect().height;
+    if (h > 0) { chrome.push({ el, h }); freed += h + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0); }
+  }
+  if (freed < 8 || !chrome.length) return;
+  const token = {};
+  const rec = { stage: st, base, target: base + freed, token, chrome: chrome.map(c => c.el), pending: false };
+  ux75S.applied[s.key] = rec;
+  /* stage: pin the current height, then grow (its own transition
+     + .ux75-anim carry the ~320 ms); chrome: pin, then collapse —
+     and the styles guard (body.ux75-big selectors) keeps any
+     RE-RENDERED chrome collapsed from birth */
+  st.classList.add("ux75-anim");
+  st.style.height = base + "px";
+  for (const c of chrome) { c.el.classList.add("ux75-anim"); c.el.style.height = c.h + "px"; }
+  void st.offsetWidth; /* reflow — the transitions start from the pins */
+  document.body.classList.add("ux75-big");
+  for (const c of chrome) c.el.classList.add("ux75-coll");
+  st.style.height = rec.target + "px";
+  setTimeout(() => { st.classList.remove("ux75-anim"); for (const c of chrome) c.el.classList.remove("ux75-anim"); }, 420);
+}
+function ux75Unapply(key, instant) {
+  const rec = ux75S.applied[key];
+  if (!rec) return;
+  delete ux75S.applied[key];
+  /* the styles guard comes off FIRST (when nothing else is big),
+     so the chrome below animates back instead of being held at
+     zero by the guard until the end */
+  if (!Object.keys(ux75S.applied).length) document.body.classList.remove("ux75-big");
+  const st = rec.stage;
+  const done = () => {
+    try { st.style.height = ""; st.classList.remove("ux75-anim"); } catch { /* node gone */ }
+    for (const el of rec.chrome) { try { el.classList.remove("ux75-coll"); el.style.height = ""; el.classList.remove("ux75-anim"); } catch { /* node gone */ } }
+    if (!Object.keys(ux75S.applied).length) document.body.classList.remove("ux75-big");
+  };
+  if (instant || !st.getClientRects || !st.getClientRects().length) { done(); return; }
+  st.classList.add("ux75-anim");
+  for (const el of rec.chrome) { try { el.classList.add("ux75-anim"); el.classList.remove("ux75-coll"); } catch { /* node gone */ } }
+  st.style.height = rec.base + "px";
+  setTimeout(() => { if (!ux75S.applied[key]) done(); }, 360);
+}
+function ux75Sync() {
+  const hidden = document.body.classList.contains("ux73-chrome-hidden");
+  for (const s of UX75_SURFACES) {
+    const rec = ux75S.applied[s.key];
+    if (hidden && s.active()) {
+      if (ux75Frozen()) continue;               /* STILL-STAGE outranks: defer */
+      if (!rec) ux75Apply(s);
+      else if (!rec.pending) {
+        const st = s.stageEl();
+        if (st !== rec.stage || Math.abs(st.getBoundingClientRect().height - rec.target) > 3) {
+          ux75Unapply(s.key, true); ux75Apply(s);   /* surface re-rendered under us */
+        }
+      }
+    } else if (rec && !ux75Frozen()) ux75Unapply(s.key);
+    else if (rec && !hidden) { /* frozen mid-recall: the tick finishes it on release */ }
+  }
+  if (!Object.keys(ux75S.applied).length && !hidden) document.body.classList.remove("ux75-big");
+}
+/* melt / recall hooks — event-driven, the tick is the safety net */
+const _ux75Hide = ux73Hide;
+ux73Hide = function () { const r = _ux75Hide.apply(this, arguments); try { ux75Sync(); } catch { /* sync is a courtesy */ } return r; };
+const _ux75Show = ux73Show;
+ux73Show = function () { const r = _ux75Show.apply(this, arguments); try { ux75Sync(); } catch { /* sync is a courtesy */ } return r; };
+
+/* ---------- Law 2 · Rod remembers his place per screen ---------- */
+function ux75SavePos(key, x, y) {
+  ux75S.pos[key] = { x: Math.round(x), y: Math.round(y) };
+  try { localStorage.setItem("ux75_rod_pos", JSON.stringify(ux75S.pos)); } catch { /* private mode */ }
+}
+function ux75PosTick() {
+  let rod = null;
+  try { rod = (typeof ux19Rod !== "undefined") ? ux19Rod : (window.__ux19 && window.__ux19.rod); } catch { /* no rod yet */ }
+  if (!rod || rod.x == null || rod.docked || ux75S.hold) return;
+  const key = ux75ScreenKey();
+  if (key !== ux75S.lastKey) {
+    if (ux75S.lastKey) ux75SavePos(ux75S.lastKey, rod.x, rod.y);
+    const saved = ux75S.pos[key];
+    ux75S.lastKey = key;
+    if (saved && (saved.x !== Math.round(rod.x) || saved.y !== Math.round(rod.y))) {
+      rod.x = saved.x; rod.y = saved.y;
+      try { ux19RodPlace(); } catch { /* placement is a courtesy */ }
+    }
+    if (!saved) {
+      /* FIRST VISIT to this screen: Rod's inherited rest spot
+         sits right on the doors grab-handle (bottom-centre) —
+         visible-but-blocking is a defect in both directions, so
+         the first placement steps aside to the right rail. A
+         position the USER chose (a saved one) is never moved. */
+      try {
+        const h = document.getElementById("ux72-doors-handle");
+        const rodEl = document.getElementById("ux19-rod");
+        if (h && rodEl && h.getClientRects().length) {
+          const hr = h.getBoundingClientRect(), rr = rodEl.getBoundingClientRect();
+          if (rr.left < hr.right && rr.right > hr.left && rr.top < hr.bottom && rr.bottom > hr.top) {
+            rod.x = Math.max(8, window.innerWidth - rr.width - 12);
+            rod.y = Math.round(window.innerHeight * 0.52);
+            ux19RodPlace();
+            ux75SavePos(key, rod.x, rod.y);
+          }
+        }
+      } catch { /* the guard is a courtesy */ }
+    }
+  } else {
+    const cur = ux75S.pos[key];
+    if (!cur || cur.x !== Math.round(rod.x) || cur.y !== Math.round(rod.y)) ux75SavePos(key, rod.x, rod.y);
+  }
+}
+
+/* ---------- Law 3 · the per-screen verb registry ---------- */
+function ux75Click(sel) {
+  const el = typeof sel === "string" ? document.querySelector(sel) : sel;
+  if (el) { el.click(); return true; }
+  return false;
+}
+const UX75_VERBS = [
+  { id: "board", ctx: "*", icon: "mic", word: { en: "Commands", es: "Comandos", pt: "Comandos" },
+    phrases: { en: ["commands", "what can i say", "show commands"], es: ["comandos", "qué puedo decir", "mostrar comandos"], pt: ["comandos", "o que posso dizer", "mostrar comandos"] },
+    sel: () => null, run() { ux75BoardOpen(); } },
+  { id: "closeall", ctx: "*", icon: "x", word: { en: "Close all", es: "Cerrar todo", pt: "Fechar tudo" },
+    phrases: { en: ["close all", "close everything"], es: ["cierra todo", "cerrar todo"], pt: ["fecha tudo", "fechar tudo"] },
+    sel: () => document.querySelector(".ux73-closeall"), run() { try { ux73CloseAll(); } catch { /* close-all stands */ } } },
+  { id: "modules", ctx: "home", icon: "grid", word: { en: "Modules", es: "Módulos", pt: "Módulos" },
+    phrases: { en: ["modules", "open modules"], es: ["módulos", "abrir módulos"], pt: ["módulos", "abrir módulos"] },
+    sel: () => null, run() { try { hm1OpenModules(); } catch { /* modules stand */ } } },
+  { id: "home-play", ctx: "home", icon: "play", word: { en: "Play", es: "Reproducir", pt: "Tocar" },
+    phrases: { en: ["play", "play preview"], es: ["reproducir", "reproduce"], pt: ["tocar", "assistir"] },
+    sel: () => document.getElementById("ux29-stage-play"), run() { ux75Click(this.sel()); } },
+  { id: "home-edit", ctx: "home", icon: "edit", word: { en: "Edit", es: "Editar", pt: "Editar" },
+    phrases: { en: ["edit", "edit preview"], es: ["editar"], pt: ["editar"] },
+    sel: () => document.getElementById("ux29-stage-edit"), run() { ux75Click(this.sel()); } },
+  { id: "home-expand", ctx: "home", icon: "expand", word: { en: "Expand", es: "Expandir", pt: "Expandir" },
+    phrases: { en: ["expand", "expand the stage"], es: ["expandir"], pt: ["expandir"] },
+    sel: () => document.getElementById("ux37-btn-expand"), run() { ux75Click(this.sel()); } },
+  { id: "modules", ctx: "see", icon: "grid", word: { en: "Modules", es: "Módulos", pt: "Módulos" },
+    phrases: { en: ["modules", "open modules"], es: ["módulos", "abrir módulos"], pt: ["módulos", "abrir módulos"] },
+    sel: () => null, run() { try { hm1OpenModules(); } catch { /* modules stand */ } } },
+  { id: "see-flip", ctx: "see", icon: "flip", word: { en: "Flip", es: "Girar", pt: "Virar" },
+    phrases: { en: ["flip", "flip the camera", "flip camera"], es: ["gira la cámara", "girar la cámara"], pt: ["virar a câmera", "vira a câmera"] },
+    sel: () => document.getElementById("ux73-flip"), run() { ux75Click(this.sel()); } },
+  { id: "see-me", ctx: "see", icon: "user", word: { en: "Me", es: "Yo", pt: "Eu" },
+    phrases: { en: ["my camera", "front camera"], es: ["mi cámara", "cámara frontal"], pt: ["minha câmera", "câmera frontal"] },
+    sel: () => document.querySelector('[data-ux19-view="me"]'), run() { ux75Click(this.sel()); } },
+  { id: "see-back", ctx: "see", icon: "camera", word: { en: "Back", es: "Trasera", pt: "Traseira" },
+    phrases: { en: ["back camera"], es: ["cámara trasera"], pt: ["câmera traseira", "camera traseira"] },
+    sel: () => document.querySelector('[data-ux19-view="back"]'), run() { ux75Click(this.sel()); } },
+  { id: "see-screen", ctx: "see", icon: "screen", word: { en: "Screen", es: "Pantalla", pt: "Tela" },
+    phrases: { en: ["screen camera"], es: ["cámara de pantalla"], pt: ["câmera da tela"] },
+    sel: () => document.querySelector('[data-ux19-view="screen"]'), run() { ux75Click(this.sel()); } },
+  { id: "see-room", ctx: "see", icon: "home", word: { en: "Room", es: "Cuarto", pt: "Quarto" },
+    phrases: { en: ["room camera"], es: ["cámara del cuarto"], pt: ["câmera do quarto"] },
+    sel: () => document.querySelector('[data-ux19-view="room"]'), run() { ux75Click(this.sel()); } },
+  { id: "see-dual", ctx: "see", icon: "dual", word: { en: "Dual", es: "Doble", pt: "Dupla" },
+    phrases: { en: ["dual", "dual camera"], es: ["doble", "cámara doble"], pt: ["dupla", "câmera dupla"] },
+    sel: () => document.getElementById("ux19-dual-btn"), run() { ux75Click(this.sel()); } },
+  { id: "see-names", ctx: "see", icon: "eye", word: { en: "Names it", es: "Nombres", pt: "Nomes" },
+    phrases: { en: ["names it", "name it"], es: ["di los nombres", "nombres"], pt: ["diz os nomes", "nomes"] },
+    sel: () => document.getElementById("ux70-chip"), run() { try { window.__ux70.toggle(); } catch { /* names stand */ } } },
+  { id: "see-camopen", ctx: "see", icon: "camera", word: { en: "Camera on", es: "Encender cámara", pt: "Ligar câmera" },
+    phrases: { en: ["open camera", "turn on the camera", "camera on"], es: ["enciende la cámara", "prende la cámara", "abrir la cámara"], pt: ["liga a câmera", "abrir a câmera", "ligar a câmera"] },
+    sel: () => document.querySelector('[data-ux19-act="open-cam"]'), run() { ux75Click(this.sel()); } },
+  { id: "see-scan", ctx: "see", icon: "scan", word: { en: "Scan", es: "Escanear", pt: "Escanear" },
+    phrases: { en: ["scan", "scan it"], es: ["escanear", "escanea"], pt: ["escanear", "faz o scan"] },
+    sel: () => document.getElementById("ux42-scan-btn"), run() { ux75Click(this.sel()); } },
+  { id: "see-find", ctx: "see", icon: "search", word: { en: "Find it", es: "Encuentra", pt: "Acha" },
+    phrases: { en: ["find it", "find"], es: ["encuentra", "buscar"], pt: ["acha", "achar", "encontra"] },
+    sel: () => document.getElementById("ux59-find-btn"), run() { ux75Click(this.sel()); } },
+  { id: "see-full", ctx: "see", icon: "expand", word: { en: "Full size", es: "Completo", pt: "Completo" },
+    phrases: { en: ["full size", "big picture"], es: ["tamaño completo", "imagen grande"], pt: ["tamanho completo", "imagem grande"] },
+    sel: () => document.querySelector('[data-ux19-size="full"]'), run() { ux75Click(this.sel()); } },
+  { id: "see-half", ctx: "see", icon: "expand", word: { en: "Half size", es: "Mitad", pt: "Metade" },
+    phrases: { en: ["half size"], es: ["tamaño medio", "mitad"], pt: ["tamanho médio", "metade"] },
+    sel: () => document.querySelector('[data-ux19-size="half"]'), run() { ux75Click(this.sel()); } },
+  { id: "see-small", ctx: "see", icon: "expand", word: { en: "Small size", es: "Pequeño", pt: "Pequeno" },
+    phrases: { en: ["small size"], es: ["tamaño pequeño"], pt: ["tamanho pequeno"] },
+    sel: () => document.querySelector('[data-ux19-size="small"]'), run() { ux75Click(this.sel()); } },
+  { id: "watch-connect", ctx: "watch", icon: "play", word: { en: "Connect", es: "Conectar", pt: "Conectar" },
+    phrases: { en: ["connect", "start watch"], es: ["conectar", "iniciar"], pt: ["conectar", "começar"] },
+    sel: () => document.querySelector("#wt1-overlay [data-wt1-start]"), run() { ux75Click(this.sel()); } },
+  { id: "watch-end", ctx: "watch", icon: "stop", word: { en: "End watch", es: "Terminar", pt: "Encerrar" }, guarded: true,
+    phrases: { en: ["end watch", "disconnect", "stop watch"], es: ["terminar", "desconectar"], pt: ["encerrar", "desconectar", "finalizar"] },
+    sel: () => document.querySelector("#wt1-overlay [data-wt1-stop], #wt1-overlay [data-wt1-cancel]"),
+    run() { ux75Click("#wt1-overlay [data-wt1-stop]") || ux75Click("#wt1-overlay [data-wt1-cancel]"); } },
+  { id: "watch-fs", ctx: "watch", icon: "expand", word: { en: "Full screen", es: "Pantalla completa", pt: "Tela cheia" },
+    phrases: { en: ["full screen"], es: ["pantalla completa"], pt: ["tela cheia"] },
+    sel: () => document.querySelector("#wt1-overlay .ux73-rail-l .ux73-railbtn:nth-of-type(1)"), run() { ux75Click(this.sel()); } },
+  { id: "watch-touch", ctx: "watch", icon: "hand", word: { en: "Touch", es: "Toque", pt: "Toque" },
+    phrases: { en: ["touch on", "touch off", "touch"], es: ["activar toque", "toque"], pt: ["ativar toque", "toque"] },
+    sel: () => document.querySelector("#wt1-overlay .ux73-rail-l .ux73-railbtn:nth-of-type(2)"), run() { ux75Click(this.sel()); } },
+  { id: "watch-details", ctx: "watch", icon: "list", word: { en: "Details", es: "Detalles", pt: "Detalhes" },
+    phrases: { en: ["details", "watch details"], es: ["detalles"], pt: ["detalhes"] },
+    sel: () => document.getElementById("ux69-bar"), run() { ux75Click(this.sel()); } },
+];
+for (const v of UX75_VERBS) v._norm = Object.values(v.phrases).flat().map(ux75Norm);
+function ux75VerbsFor(ctx) { return UX75_VERBS.filter(v => v.ctx === "*" || v.ctx === ctx); }
+function ux75MatchVerb(text) {
+  const n = ux75Norm(text);
+  if (!n) return null;
+  const ctx = ux75Context();
+  for (const v of ux75VerbsFor(ctx)) {
+    for (const p of v._norm) if (n === p || n.startsWith(p + " ")) return v;
+  }
+  return null;
+}
+function ux75ArmGuard(v) {
+  ux75S.confirm = { run: () => v.run(), until: Date.now() + 15000 };
+  try { ux39Speak(t("ux75_ask_endwatch")); } catch { /* speech is a courtesy */ }
+  try { if (typeof ux39ModeLine === "function") ux39ModeLine(t("ux75_ask_endwatch")); } catch { /* the line is a courtesy */ }
+}
+const _ux75OnText = act1OnText;
+act1OnText = function (text, opts, userOnText) {
+  try {
+    if (ux75S.confirm) {
+      if (Date.now() > ux75S.confirm.until) ux75S.confirm = null;
+      else {
+        const yn = (typeof ux39YesNo === "function") ? ux39YesNo(text) : null;
+        if (yn === "yes") { const c = ux75S.confirm; ux75S.confirm = null; c.run(); return true; }
+        if (yn === "no") { ux75S.confirm = null; try { ux39Speak(t("act1_cancelled")); } catch { /* courtesy */ } return true; }
+      }
+    }
+    const askPending = (typeof ux39Ask !== "undefined" && ux39Ask.pending);
+    if (!askPending) {
+      const v = ux75MatchVerb(text);
+      if (v) { if (v.guarded) ux75ArmGuard(v); else v.run(); return true; }
+    }
+  } catch { /* fall through to the standing router */ }
+  return _ux75OnText.apply(this, arguments);
+};
+
+/* ---------- the CONTEXT BOARD ---------- */
+function ux75BoardOpen() {
+  const ctx = ux75Context();
+  const lang = ux75Lang();
+  const verbs = ux75VerbsFor(ctx);
+  const chips = verbs.map(v => {
+    const phrase = (v.phrases[lang] || v.phrases.en)[0];
+    let icn = "";
+    try { icn = ic("mic"); } catch { /* icon is a courtesy */ }
+    return `<button type="button" class="ux75-chip" data-ux75-chip="${v.id}" data-ux75-chip-ctx="${v.ctx}">
+      ${icn}<span class="ux75-chip-col"><span>${v.word[lang] || v.word.en}</span><small>${esc(phrase)}</small></span></button>`;
+  }).join("");
+  openSheet(`<div class="ux75-board"><h3>${esc(t("ux75_board_title"))}</h3>
+    <p class="ux75-board-sub">${esc(t("ux75_board_sub"))}</p>
+    <div class="ux75-chips">${chips}</div></div>`);
+  document.querySelectorAll("#ad-sheet [data-ux75-chip]").forEach(b => b.addEventListener("click", () => {
+    const v = UX75_VERBS.find(x => x.id === b.dataset.ux75Chip && (x.ctx === b.dataset.ux75ChipCtx || x.ctx === "*"));
+    try { closeSheet(); } catch { /* sheet stands */ }
+    if (!v) return;
+    if (v.guarded) ux75ArmGuard(v); else v.run();
+  }));
+}
+
+/* ---------- long-press Rod -> the board (silent holds only) ---------- */
+function ux75RodTarget(el) {
+  try { return !!(el && el.closest && el.closest("#ux19-rod")); } catch { return false; }
+}
+document.addEventListener("pointerdown", e => {
+  if (ux75RodTarget(e.target)) ux75S.hold = { t: Date.now(), x: e.clientX, y: e.clientY, moved: false };
+}, true);
+document.addEventListener("pointermove", e => {
+  const h = ux75S.hold;
+  if (h && Math.hypot(e.clientX - h.x, e.clientY - h.y) > 9) h.moved = true;
+}, true);
+document.addEventListener("pointerup", () => {
+  const h = ux75S.hold; ux75S.hold = null;
+  if (!h) return;
+  ux75S.holdMs = h.moved ? 0 : (Date.now() - h.t);
+  ux75S.holdAt = ux75S.holdMs >= 600 ? Date.now() : 0;
+  if (ux75S.holdAt) {
+    /* the fallback: if the take has not resolved within 2.5 s
+       (a hung ear lane — headless has no mic; a phone resolves
+       in well under a second), the board opens anyway and the
+       hold is consumed, so a late empty take never reopens it
+       and a late SPOKEN take still delivers its command */
+    const at = ux75S.holdAt;
+    setTimeout(() => {
+      if (ux75S.holdAt === at && at) {
+        ux75S.holdAt = 0;
+        try { ux75BoardOpen(); } catch { /* board is a courtesy */ }
+      }
+    }, 2500);
+  }
+}, true);
+window.addEventListener("pointerdown", () => { ux75S.ptrDown = true; }, true);
+window.addEventListener("pointerup", () => { ux75S.ptrDown = false; }, true);
+window.addEventListener("pointercancel", () => { ux75S.ptrDown = false; }, true);
+try {
+  const _ux75TakeEnd = ux39Take.end;
+  ux39Take.end = async function () {
+    const txt = await _ux75TakeEnd.apply(this, arguments);
+    try {
+      if (!String(txt || "").trim() && ux75S.holdAt && (Date.now() - ux75S.holdAt) < 5000 && ux75S.holdMs >= 600) {
+        ux75S.holdAt = 0;
+        setTimeout(() => { try { ux75BoardOpen(); } catch { /* board is a courtesy */ } }, 380);
+      }
+    } catch { /* the take stands */ }
+    return txt;
+  };
+} catch { /* no take lane — the board still opens from the chip verb */ }
+
+/* ---------- the verb census (tagging + doors) ---------- */
+const UX75_DOORS = {
+  keys: "keys & forms are touch-first — secrets are never spoken; the screen itself opens by voice",
+  config: "settings rows are touch-first — Rod opens the screen by voice; toggles, selects and fields are tapped (secrets are never spoken)",
+  fold: "fold bars are one-tap summaries — they open by tap",
+  destructive: "destructive — tap-only on this surface; spoken deletes ride the standing VOICE-YES ask",
+  item: "opens per-item content by tap — no fixed verb",
+  step: "step content is generated per photo/file — no fixed verb; navigation + the board cover the screen",
+  player: "the message player's own transport (play/stop/language) — tap; Rod's voice commands cover the stage, not the player",
+  window: "stage window control (mini/close) — tap; its pair Expand carries a verb where one exists",
+  proxy: "a rail proxy for a control that carries its own verb (Details) — the labelled bar is the spoken door",
+  stopword: "the bare word 'stop' belongs to Rod's global stop law — this preview stop is tap-only so the two never collide",
+  fallback: "no voice verb in ux75 — tap control; the Context Board lists this page's spoken commands",
+};
+function ux75DoorFor(btn, ctx, root) {
+  if (btn.id === "ux29-stage-stop") return "stopword";
+  if (btn.closest && btn.closest("#keys-list")) return "keys";
+  if (btn.closest && btn.closest(".vp1-bar")) return "player";
+  if (btn.matches && btn.matches("[data-fold]")) return "fold";
+  if (btn.id === "ux37-btn-mini" || (btn.matches && btn.matches("[data-ux44-min]"))) return "window";
+  if (btn.closest && btn.closest("#wt1-overlay .ux73-rail-l") && btn.classList.contains("ux73-railbtn") && !btn.classList.contains("ux73-closeall")) return "proxy";
+  const txt = ux75Norm(btn.textContent || "");
+  if (/\b(delete|clear|remove|borrar|eliminar|limpiar|apagar|excluir|remover)\b/.test(txt)) return "destructive";
+  if (ctx === "photovid" && btn.closest && btn.closest("#photovid-body")) return "step";
+  if (btn.closest && btn.closest(".list, .ux19-panel, [data-list]")) return "item";
+  if (ctx === "settings" || ctx === "machine") return "config";
+  return "fallback";
+}
+function ux75TagSurface(root, ctx) {
+  root = root || (document.querySelector(".screen.active") || document.body);
+  ctx = ctx || ux75Context();
+  const out = { ctx, total: 0, verbs: {}, base: 0, doors: {}, fallback: 0, fallbackList: [], uncovered: [] };
+  for (const v of ux75VerbsFor(ctx)) {
+    let el = null;
+    try { el = v.sel(); } catch { /* no target on this surface */ }
+    /* a verb only counts on the surface being censused — the
+       selectors are document-wide, the census is not */
+    if (el && root.contains(el)) { el.setAttribute("data-ux75-verb", v.id); out.verbs[v.id] = (out.verbs[v.id] || 0) + 1; }
+  }
+  const btns = [...root.querySelectorAll("button, [role='button']")].filter(b => b.getClientRects().length);
+  for (const b of btns) {
+    out.total++;
+    if (b.hasAttribute("data-ux75-verb")) continue;
+    if (b.id === "ux29-stage-face") { b.setAttribute("data-ux75-verb", "rod-face"); out.verbs["rod-face"] = (out.verbs["rod-face"] || 0) + 1; continue; }
+    if (b.classList.contains("ux73-closeall")) { b.setAttribute("data-ux75-verb", "closeall"); out.verbs.closeall = (out.verbs.closeall || 0) + 1; continue; }
+    if (b.id === "ux70-bar") { b.setAttribute("data-ux75-verb", "see-names"); out.verbs["see-names"] = (out.verbs["see-names"] || 0) + 1; continue; }
+    if (b.hasAttribute("data-nav") || b.id === "ux29-backhome" || b.classList.contains("ux74-exit")
+      || b.classList.contains("ux72-watch-back") || b.classList.contains("ux72-navbtn")
+      || (b.matches && b.matches("[data-wt1-close]"))
+      || b.closest("#ux56-doors, #ux20-dock, .ux29-jobs, .ux29-strip")) {
+      b.setAttribute("data-ux75-verb", "base"); out.base++; continue;
+    }
+    const d = ux75DoorFor(b, ctx, root);
+    b.setAttribute("data-ux75-door", d);
+    out.doors[d] = (out.doors[d] || 0) + 1;
+    if (d === "fallback") { out.fallback++; out.fallbackList.push((b.id || b.className || b.textContent || "").toString().slice(0, 40)); }
+  }
+  return out;
+}
+
+/* ---------- boot + the safety tick ---------- */
+window.__ux75 = {
+  version: "ux75",
+  sync: ux75Sync,
+  context: ux75Context,
+  screenKey: ux75ScreenKey,
+  verbs: ctx => ux75VerbsFor(ctx || ux75Context()).map(v => ({ id: v.id, ctx: v.ctx, guarded: !!v.guarded, word: v.word, phrases: v.phrases })),
+  allVerbs: UX75_VERBS.map(v => ({ id: v.id, ctx: v.ctx, guarded: !!v.guarded })),
+  runVerb(id, ctx) { const v = UX75_VERBS.find(x => x.id === id && (!ctx || x.ctx === ctx || x.ctx === "*")); if (!v) return false; if (v.guarded) ux75ArmGuard(v); else v.run(); return true; },
+  board: { open: ux75BoardOpen },
+  tag: ux75TagSurface,
+  doors: UX75_DOORS,
+  applied: () => Object.keys(ux75S.applied),
+  confirmPending: () => !!ux75S.confirm,
+  pos: () => ux75S.pos,
+  match: ux75MatchVerb,
+};
+setInterval(() => { try { ux75Sync(); } catch { /* tick is a safety net */ } try { ux75PosTick(); } catch { /* positions are a courtesy */ } }, 500);
+setTimeout(() => { try { ux75Sync(); } catch { /* boot sync */ } }, 900);
