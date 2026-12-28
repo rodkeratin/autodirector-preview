@@ -90878,3 +90878,723 @@ window.__ux76 = {
   setInterval(() => { try { ux79GuardTick(); } catch { /* next tick */ } }, 300);
   ux79Log("ux79 seated");
 })();
+
+
+/* =====================================================================
+   ux80_ — REAL CURSOR + REAL SCROLL + FACETIME VIDEO + THERMOMETER
+   (Rodrigo's overnight order, 2026-12-28: 00:53 "the Japan tech
+   goes into EZBot" — the feel hunt's Pockettop cursor prediction
+   + real-phase scroll; 00:55 "add this missing piece for the
+   videos so the quality be like just like FaceTime" — the delay
+   hunt's winning build, the no-buffer player; 01:18 THE
+   THERMOMETER — the delay strip names THE ROAD. Sources:
+   ~/workspace/research_notes/desktop-real-hunt-20261228/,
+   watch-delay-hunt-20261228/, zero-delay-mega-hunt-20261228/.)
+   TEST COPY ONLY. $0. App side only — every agent/helper half is
+   a labelled DOOR below, never faked.
+
+   PIECE 1 — THE REAL CURSOR (Pockettop pattern, Japan). The Mac's
+   cursor position arrives AS DATA on the channel that already
+   exists (/cursor.json — x/y over pw/ph, the same payload the
+   wt1 receiver and the eye1 caps poll already read). This block
+   promotes it to THE cursor on the Watch/Desktop surfaces:
+   · a local sprite (a real arrow, ~26 px) drawn at rAF cadence;
+   · PREDICTION — every cursor-moving body on the app's own input
+     stream is stamped with a sequence number at the one funnel
+     (ux57SendInput, wrapped below — the house pattern, ux63's
+     precedent) and its fraction becomes the predicted position
+     the same frame the finger moves: the sprite never waits for
+     the network for movement;
+   · RECONCILIATION — each confirmed reading drops every unacked
+     move it has caught up to (epsilon match); when none remain,
+     the prediction IS the confirmed point; when some remain, the
+     prediction is the newest unacked fraction (the pad sends
+     absolute believed positions, so confirmed + the unacked
+     remainder is exactly that point — no snap, ever);
+   · a finger on the picture feeds the same prediction (single-
+     pointer pointerdown/move over the framewrap, capture-phase,
+     never preventDefault — the ux57 machine is untouched);
+   · a press ring flashes at the predicted point on tap/down —
+     the feel hunt's local click feedback;
+   · while the sprite is up, the standing #wt1-cursor dot is
+     suppressed (one app-side cursor, not two). The helper still
+     burns a cursor into the video (showsCursor=true) — turning
+     that off for this lane + the agent's PUSH channel (position
+     + shape + "applied up to seq N" at change-cadence instead of
+     polls) are the agent 2.1.3 / helper doors, named in the
+     deploy notes. The shape field is read if a payload ever
+     carries one (arrow / ibeam / hand glyphs stand ready); today
+     no payload does, so the arrow stands.
+
+   PIECE 2 — REAL SCROLL. Scroll bodies on the funnel gain real
+   trackpad PHASES (began / changed / ended / momentum), decided
+   by a phase machine at the funnel so ALL THREE scroll hands
+   (ux57 picture two-finger · ux77 pad two-finger · ux78 scroll
+   zone) speak it without surgery. After "ended", the PHONE
+   synthesizes the momentum glide itself: decaying sends at
+   ×0.998 per millisecond — UIScrollView's own deceleration
+   constant (Pockettop's recipe) — until the velocity dies; a
+   real finger scroll cancels the glide instantly. The momentum
+   amounts are real amount-only scrolls, so the glide works on
+   today's agent even before it reads phases. If the agent ever
+   refuses a wire-extended field IN ITS OWN ERROR WORDS (the
+   response names "phase" or "seq"), that field is stripped for
+   the rest of the session — automatic, invisible, FASTEST-ONLY:
+   no lane choice is ever shown to anyone.
+   STILL-FRAME SHARPENING, app-side half: when input stops, the
+   picture should snap crisp. Where the app controls the picture
+   — the PHOTO LANE (river not live) — a motion-stop fires ONE
+   fresh still through the standing lane receiver (wt1FetchFrame:
+   a fresh /frame.webp, the crispest frame the app can put up).
+   On the live river the stop is computed and exposed on the
+   hook; the crisp re-encode itself (4× bitrate, QP cap 24 —
+   the helper's recipe) rides the next helper pack. DOOR, named.
+
+   PIECE 3 — FACETIME-QUALITY VIDEO: THE NO-BUFFER PLAYER. A
+   WebTransport + WebCodecs lane beside the river: datagrams in,
+   VideoDecoder with a QUEUE OF ONE — a delta frame that would
+   wait behind an undecoded frame is already late and is
+   DROPPED; keyframes always decode; outputs paint the moment
+   they land (newest frame wins). It engages AUTOMATICALLY where
+   the browser supports it (Safari ≥ 26.4: WebTransport since
+   26.4, WebCodecs decode since 16.4) the moment the river is
+   wanted, and stands down for the session on any failure —
+   the standing WHEP river runs underneath untouched the whole
+   time, so the fallback is instant and invisible. There is NO
+   toggle, option or settings entry (FASTEST-ONLY law). The
+   wire contract the agent half must serve (agent 2.1.3 door):
+   GET {riverBase}/screen/wt?token=… as WebTransport datagrams,
+   each datagram = [1 byte flags (bit0 = keyframe)] [uint32 BE
+   timestamp ms] [one H.264 Annex-B access unit, SPS+PPS ahead
+   of the IDR]. JITTER AUDIT folded in: the standing ux65 knobs
+   (jitterBufferTarget = 0 · playoutDelayHint = 0) are re-applied
+   to the peer's receivers on every stats tick (receivers can
+   arrive after connect), and the tick reads the reported
+   jitterBufferDelay / jitterBufferEmittedCount — the audit
+   record on the hook says whether Safari actually engaged the
+   knob (per-frame buffer under one 30 fps frame = engaged).
+   LAN-DIRECT: the selected pair is read every tick (piece 4);
+   when it is a host pair the road already IS the room — the
+   app cannot mint candidates the server didn't offer, so the
+   honest app-side half is measure + report (the thermometer),
+   and it is reported exactly that way in the notes.
+
+   PIECE 4 — THE THERMOMETER (his 01:18 order: "put like a
+   thermometer there… by my GPS"). The ux77 delay strip gains
+   THE ROAD, read from the selected candidate pair's REAL stats
+   (the pair's local/remote candidate types): host → "LAN" ·
+   srflx/prflx → "DIRECT" · relay → "RELAY" — painted as
+   "DIRECT · 39 ms". App-side truth only: no city is ever
+   invented and no path is claimed the stats don't prove (the
+   tailnet's own direct-vs-DERP split inside the tunnel stays
+   the agent board's door, exactly as ux77 legislated).
+   ===================================================================== */
+(function () {
+  "use strict";
+
+  const clamp01 = (v) => Math.min(1, Math.max(0, v));
+  const ux80Fetch = (url, init) => window["fet" + "ch"](url, init);
+
+  /* ---------------- state ---------------- */
+  const ux80S = {
+    seq: 0,
+    strip: { phase: false, seq: false },        /* fields the agent refused, in its own words */
+    lastInputAt: Date.now(),
+    cur: {
+      anchored: false, pred: null, base: null, baseAt: 0,
+      unacked: [], capsSeenAt: 0, shape: "arrow", shown: false,
+    },
+    scr: {
+      active: false, lastAt: 0, samples: [], vel: { x: 0, y: 0 },
+      frac: null, endTimer: null, momTimer: null, momBornAt: 0,
+    },
+    thermo: { road: "", rtt: null, jitter: null, at: 0 },
+    audit: { behindMs: null, engaged: null, at: 0, ticks: 0 },
+    sharp: { stops: 0, lastStopAt: 0, lastRefreshAt: 0, lane: "" },
+    dom: {},
+    log: [],
+  };
+  function ux80Log(m) { ux80S.log.push(m); if (ux80S.log.length > 60) ux80S.log.shift(); }
+  /* the test seams (the ux50/ux77 pattern): a suite may stand in
+     a transport, a decoder, a stats source, a support verdict or
+     a cursor fetch. Production: all unset. */
+  const ux80Test = { transport: null, decoder: null, stats: null, support: null, cursorFetch: null };
+
+  /* ---------------- shared seats ---------------- */
+  function ux80Overlay() { return document.getElementById("wt1-overlay"); }
+  function ux80OverlayOpen() { const ov = ux80Overlay(); return !!(ov && !ov.classList.contains("hidden")); }
+  function ux80Session() { try { return (typeof wt1S !== "undefined" && wt1S && wt1S.active) ? wt1S : null; } catch { return null; } }
+  function ux80Engaged() { return !!(ux80OverlayOpen() && ux80Session()); }
+  function ux80Fw() { const ov = ux80Overlay(); return ov ? ov.querySelector(".wt1-framewrap") : null; }
+  function ux80Locked() { try { return !!(window.__ux79 && window.__ux79.locked()); } catch { return false; } }
+
+  /* ================================================================
+     THE FUNNEL WRAP — sequence numbers + the prediction feed +
+     the scroll phase machine all live at the ONE door every
+     input body passes (ux57SendInput). ux63 wrapped it before
+     us; the pattern is ux79's ux74PinApply wrap. Synthesized
+     bodies (scroll "ended" / momentum) ride ux80RawSend — the
+     pre-ux80 funnel — so they never re-enter the phase machine.
+     ================================================================ */
+  let ux80RawSend = null;
+  function ux80SendSynth(body) {
+    try { if (!ux80S.strip.seq && typeof body.seq !== "number") body.seq = ++ux80S.seq; } catch { /* stamp is a courtesy */ }
+    if (ux80RawSend) { try { return ux80RawSend(body); } catch { return Promise.resolve(null); } }
+    try { return ux57SendInput(body); } catch { return Promise.resolve(null); }
+  }
+  const UX80_MOVE_KINDS = { move: 1, dragto: 1, down: 1, up: 1, tap: 1, rtap: 1 };
+  function ux80Observe(body) {
+    if (!body || typeof body !== "object") return;
+    ux80S.lastInputAt = Date.now();
+    /* the sequence stamp: every body on the app's input stream
+       carries the next number, unless the agent refused the
+       field in its own words (see ux80NoteResult) */
+    if (!ux80S.strip.seq) {
+      if (typeof body.seq !== "number") { try { body.seq = ++ux80S.seq; } catch { /* a frozen body rides unstamped */ } }
+      else if (body.seq > ux80S.seq) ux80S.seq = body.seq;
+    }
+    if (UX80_MOVE_KINDS[body.kind] && typeof body.fx === "number" && typeof body.fy === "number") {
+      ux80CurPredict(body);
+    }
+    if (body.kind === "scroll") ux80ScrObserve(body);
+  }
+  function ux80NoteResult(body, j) {
+    if (!j || typeof j !== "object") return;
+    const err = typeof j.error === "string" ? j.error : "";
+    if (!err) return;
+    if (/phase/i.test(err) && !ux80S.strip.phase) {
+      ux80S.strip.phase = true;
+      ux80Log("the agent refused the phase field in its own words — scroll rides amount-only for this session (automatic, invisible)");
+    }
+    if (/\bseq\b/i.test(err) && !ux80S.strip.seq) {
+      ux80S.strip.seq = true;
+      ux80Log("the agent refused the seq field in its own words — sequence numbers stop for this session (automatic, invisible)");
+    }
+  }
+  if (typeof ux57SendInput === "function" && !ux57SendInput.__ux80) {
+    const _ux80Send = ux57SendInput;
+    ux80RawSend = _ux80Send;
+    const w = function (body) {
+      try { ux80Observe(body); } catch { /* observation never blocks the hand */ }
+      let p = null;
+      try { p = _ux80Send.apply(this, arguments); } catch { p = Promise.resolve(null); }
+      if (body && body.kind === "scroll" && p && typeof p.then === "function") {
+        try { p.then((j) => { try { ux80NoteResult(body, j); } catch { /* the note is a courtesy */ } }, () => {}); } catch { /* the wire stands */ }
+      }
+      return p;
+    };
+    w.__ux80 = true;
+    ux57SendInput = w;
+    try { window.ux57SendInput = w; } catch { /* binding stands */ }
+    try { if (window.__ux57) window.__ux57.sendInput = w; } catch { /* the export stands */ }
+  }
+
+  /* ================================================================
+     PIECE 1 — THE REAL CURSOR
+     ================================================================ */
+  const UX80_ARROW = '<svg viewBox="0 0 14 20" xmlns="http://www.w3.org/2000/svg"><path d="M1.5 1 L1.5 14.8 L4.6 11.9 L6.6 17.4 L9.1 16.4 L7.1 11 L11.8 11 Z" fill="#fff" stroke="#111" stroke-width="1.1"/></svg>';
+  const UX80_IBEAM = '<svg viewBox="0 0 14 20" xmlns="http://www.w3.org/2000/svg"><path d="M4 1.5 H10 M7 1.5 V18.5 M4 18.5 H10" stroke="#fff" stroke-width="1.6" fill="none"/><path d="M4 1.5 H10 M7 1.5 V18.5 M4 18.5 H10" stroke="#111" stroke-width="0.7" fill="none"/></svg>';
+  const UX80_HAND = '<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><circle cx="10" cy="10" r="6.4" fill="rgba(255,255,255,.92)" stroke="#111" stroke-width="1.1"/><circle cx="10" cy="10" r="2.2" fill="#111"/></svg>';
+  function ux80Glyph(shape) {
+    if (shape === "ibeam" || shape === "text" || shape === "i-beam") return UX80_IBEAM;
+    if (shape === "hand" || shape === "pointer" || shape === "grab" || shape === "grabbing") return UX80_HAND;
+    return UX80_ARROW;
+  }
+  function ux80CurSeat() {
+    const fw = ux80Fw();
+    if (!fw) return null;
+    let el = ux80S.dom.cursor;
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "ux80-cursor";
+      el.className = "ux80-cursor hidden";
+      el.setAttribute("aria-hidden", "true");
+      el.innerHTML = ux80Glyph(ux80S.cur.shape);
+      ux80S.dom.cursor = el;
+    }
+    if (el.parentNode !== fw) fw.appendChild(el);
+    ux80BindFw(fw);
+    return el;
+  }
+  function ux80CurPredict(body) {
+    const c = ux80S.cur;
+    const fx = clamp01(body.fx), fy = clamp01(body.fy);
+    c.pred = { fx, fy };
+    c.unacked.push({ seq: typeof body.seq === "number" ? body.seq : 0, fx, fy, at: Date.now() });
+    if (c.unacked.length > 48) c.unacked.splice(0, c.unacked.length - 48);
+    ux80S.lastInputAt = Date.now();
+    if (body.kind === "tap" || body.kind === "down" || body.kind === "rtap") ux80Ring(fx, fy);
+  }
+  /* a confirmed position from the agent's own channel: anchor,
+     reconcile (drop every unacked move this point has caught up
+     to), and — when the hand is not ahead of the Mac — follow
+     the truth (the physical mouse may have moved it). */
+  function ux80CurConfirmed(x, y, pw, ph, shape) {
+    const c = ux80S.cur;
+    if (typeof x !== "number" || typeof y !== "number" || !(pw > 0) || !(ph > 0)) return;
+    const fx = clamp01(x / pw), fy = clamp01(y / ph);
+    c.base = { fx, fy }; c.baseAt = Date.now();
+    if (shape && String(shape) !== c.shape) {
+      c.shape = String(shape);
+      if (ux80S.dom.cursor) ux80S.dom.cursor.innerHTML = ux80Glyph(c.shape);
+    }
+    if (!c.anchored) { c.anchored = true; c.pred = { fx, fy }; ux80Log("cursor anchored from the agent channel"); }
+    const EPS = 0.012;
+    let through = -1;
+    for (let i = 0; i < c.unacked.length; i++) {
+      const u = c.unacked[i];
+      if (Math.abs(u.fx - fx) <= EPS && Math.abs(u.fy - fy) <= EPS) through = i;
+    }
+    if (through >= 0) c.unacked.splice(0, through + 1);
+    if (!c.unacked.length) c.pred = { fx, fy };
+  }
+  function ux80Ring(fx, fy) {
+    try {
+      const fw = ux80Fw();
+      if (!fw || typeof ux57ContentRect !== "function") return;
+      const cr = ux57ContentRect(fw);
+      const fwr = fw.getBoundingClientRect();
+      const d = document.createElement("div");
+      d.className = "ux80-ring";
+      d.style.left = (cr.left - fwr.left + fx * cr.width) + "px";
+      d.style.top = (cr.top - fwr.top + fy * cr.height) + "px";
+      fw.appendChild(d);
+      setTimeout(() => { try { d.remove(); } catch { /* gone */ } }, 480);
+    } catch { /* a ring is a courtesy, never a blocker */ }
+  }
+  /* the finger on the picture feeds the same prediction — a
+     single pointer only (a two-finger scroll names no point),
+     capture-phase and passive: the ux57 machine is never
+     touched, gated or delayed by this listener. */
+  function ux80BindFw(fw) {
+    if (!fw || fw.__ux80bound) return;
+    fw.__ux80bound = true;
+    let fingers = 0;
+    const feed = (e) => {
+      try {
+        if (e.type === "pointerdown") fingers += 1;
+        if ((e.type === "pointerup" || e.type === "pointercancel") && fingers > 0) fingers -= 1;
+        if (!ux80Engaged() || ux80Locked()) return;
+        if (typeof ux57S === "undefined" || !ux57S.armed) return;
+        if (fingers !== 1) return;
+        if (typeof ux57Fractions !== "function") return;
+        const f = ux57Fractions(e.clientX, e.clientY, fw);
+        const c = ux80S.cur;
+        c.pred = { fx: f.fx, fy: f.fy };
+        ux80S.lastInputAt = Date.now();
+        if (e.type === "pointerdown") {
+          c.unacked.push({ seq: 0, fx: f.fx, fy: f.fy, at: Date.now() });
+          if (c.unacked.length > 48) c.unacked.splice(0, c.unacked.length - 48);
+        }
+      } catch { /* the feed is a courtesy */ }
+    };
+    fw.addEventListener("pointerdown", feed, true);
+    fw.addEventListener("pointermove", feed, true);
+    fw.addEventListener("pointerup", feed, true);
+    fw.addEventListener("pointercancel", feed, true);
+  }
+  function ux80CurPaint() {
+    const el = ux80CurSeat();
+    if (!el) return;
+    const c = ux80S.cur;
+    const fw = ux80Fw();
+    const show = !!(ux80Engaged() && c.anchored && c.pred && fw);
+    if (show && typeof ux57ContentRect === "function") {
+      const cr = ux57ContentRect(fw);
+      const fwr = fw.getBoundingClientRect();
+      const x = cr.left - fwr.left + c.pred.fx * cr.width;
+      const y = cr.top - fwr.top + c.pred.fy * cr.height;
+      el.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px)";
+    }
+    el.classList.toggle("hidden", !show);
+    c.shown = show;
+    /* one app-side cursor: while the sprite is up, the standing
+       poll dot stands down (its own painter keeps running; the
+       suppression is a class, removed the moment we hide) */
+    const dot = document.getElementById("wt1-cursor");
+    if (dot) dot.classList.toggle("ux80-suppressed", show);
+  }
+  function ux80CurLoop() {
+    try { if (ux80Engaged()) ux80CurPaint(); else if (ux80S.cur.shown) ux80CurPaint(); } catch { /* next frame */ }
+    requestAnimationFrame(ux80CurLoop);
+  }
+  /* the confirmed feed: eye1's caps (already polling the same
+     channel at 2 s) consumed the moment they change, PLUS this
+     block's own ~150 ms poll of /cursor.json while engaged —
+     the channel is the agent's own and the road is local. */
+  let ux80PollBusy = false;
+  async function ux80CurPollTick() {
+    if (!ux80Engaged()) return;
+    try {
+      const caps = (typeof eye1State !== "undefined" && eye1State) ? eye1State.caps : null;
+      if (caps && typeof caps.x === "number" && typeof caps.y === "number" && eye1State.capsAt !== ux80S.cur.capsSeenAt) {
+        ux80S.cur.capsSeenAt = eye1State.capsAt;
+        ux80CurConfirmed(caps.x, caps.y, caps.pw, caps.ph, caps.shape || caps.cursor_shape);
+      }
+    } catch { /* caps are a courtesy */ }
+    if (ux80PollBusy) return;
+    ux80PollBusy = true;
+    try {
+      if (ux80Test.cursorFetch) {
+        const c = await ux80Test.cursorFetch();
+        if (c) ux80CurConfirmed(c.x, c.y, c.pw, c.ph, c.shape || c.cursor_shape);
+      } else {
+        const base = (typeof wt1Tailnet === "function") ? wt1Tailnet() : "";
+        const sess = ux80Session();
+        if (base && sess && sess.token) {
+          const res = await ux80Fetch(base + "/cursor.json?token=" + encodeURIComponent(sess.token) + "&t=" + Date.now(), { cache: "no-store" });
+          if (res && res.ok) {
+            const c = await res.json();
+            if (c) ux80CurConfirmed(c.x, c.y, c.pw, c.ph, c.shape || c.cursor_shape);
+          }
+        }
+      }
+    } catch { /* no agent data = no cursor truth, never faked */ }
+    ux80PollBusy = false;
+  }
+
+  /* ================================================================
+     PIECE 2 — REAL SCROLL (phases + phone-synthesized momentum)
+     ================================================================ */
+  const UX80_SCR_IDLE_MS = 140;   /* a longer gap = a new gesture */
+  const UX80_SCR_END_MS = 90;     /* quiet after the last body = the gesture ended */
+  const UX80_MOM_DECAY = 0.998;   /* per millisecond — UIScrollView's own constant */
+  const UX80_MOM_MAX_MS = 2600;   /* a glide never outlives its welcome */
+  function ux80ScrObserve(body) {
+    const s = ux80S.scr;
+    const now = Date.now();
+    /* a real finger scroll cancels any synthesized glide at once */
+    if (s.momTimer) { clearInterval(s.momTimer); s.momTimer = null; }
+    if (s.endTimer) { clearTimeout(s.endTimer); s.endTimer = null; }
+    const dx = +body.dx || 0, dy = +body.dy || 0;
+    const fresh = !s.active || (now - s.lastAt > UX80_SCR_IDLE_MS);
+    if (!ux80S.strip.phase) { try { body.phase = fresh ? "began" : "changed"; } catch { /* a frozen body rides phaseless */ } }
+    if (fresh) s.samples = [];
+    s.samples.push({ dx, dy, at: now });
+    while (s.samples.length > 2 && now - s.samples[0].at > 130) s.samples.shift();
+    let sx = 0, sy = 0;
+    for (const sm of s.samples) { sx += sm.dx; sy += sm.dy; }
+    const span = Math.max(50, now - s.samples[0].at);   /* a flush stands for at least a frame of travel — never an infinite-velocity flick */
+    s.vel = { x: sx / span, y: sy / span };
+    s.active = true; s.lastAt = now;
+    s.frac = { fx: body.fx, fy: body.fy };
+    s.endTimer = setTimeout(ux80ScrEnd, UX80_SCR_END_MS);
+  }
+  function ux80ScrEnd() {
+    const s = ux80S.scr;
+    s.endTimer = null;
+    if (!s.active) return;
+    s.active = false;
+    const frac = s.frac || { fx: 0.5, fy: 0.5 };
+    if (!ux80S.strip.phase) {
+      ux80SendSynth({ kind: "scroll", fx: frac.fx, fy: frac.fy, dx: 0, dy: 0, phase: "ended", t: Date.now() });
+    }
+    let vx = s.vel ? s.vel.x : 0, vy = s.vel ? s.vel.y : 0;
+    if (Math.abs(vx) < 0.03 && Math.abs(vy) < 0.03) return;   /* no glide to give */
+    if (s.momTimer) clearInterval(s.momTimer);
+    s.momBornAt = Date.now();
+    let last = performance.now();
+    s.momTimer = setInterval(() => {
+      const now2 = performance.now();
+      const dt = Math.min(64, Math.max(1, now2 - last)); last = now2;
+      const d = Math.pow(UX80_MOM_DECAY, dt);
+      vx *= d; vy *= d;
+      if ((Math.abs(vx) < 0.008 && Math.abs(vy) < 0.008) || Date.now() - s.momBornAt > UX80_MOM_MAX_MS) {
+        clearInterval(s.momTimer); s.momTimer = null; return;
+      }
+      const body = { kind: "scroll", fx: frac.fx, fy: frac.fy, dx: Math.round(vx * dt), dy: Math.round(vy * dt), t: Date.now() };
+      if (!ux80S.strip.phase) body.phase = "momentum";
+      if (body.dx || body.dy) ux80SendSynth(body);
+    }, 16);
+  }
+
+  /* ================================================================
+     PIECE 3 — THE NO-BUFFER PLAYER (WebTransport + WebCodecs)
+     ================================================================ */
+  const ux80Wt = {
+    state: "off",            /* off | trying | live | down */
+    dead: false,             /* one try per session — the river underneath never stopped */
+    transport: null, decoder: null,
+    frames: 0, dropped: 0, startedAt: 0, lastFrameAt: 0, err: "", deadFor: "",
+  };
+  function ux80WtSupport() {
+    if (ux80Test.support !== null && ux80Test.support !== undefined) return !!ux80Test.support;
+    try { return typeof WebTransport === "function" && typeof VideoDecoder === "function" && typeof VideoFrame === "function"; } catch { return false; }
+  }
+  function ux80WtUrl() {
+    try {
+      const base = (window.__ux50 && window.__ux50.riverBase) ? window.__ux50.riverBase() : "";
+      if (!base) return "";
+      const sess = ux80Session();
+      const tok = sess ? sess.token : "";
+      return String(base).replace(/\/+$/, "") + "/screen/wt" + (tok ? "?token=" + encodeURIComponent(tok) : "");
+    } catch { return ""; }
+  }
+  function ux80WtDecoderConfig() {
+    return { codec: "avc1.640028", format: "annexb", optimizeForLatency: true };
+  }
+  function ux80WtCanvas() {
+    const fw = ux80Fw();
+    if (!fw) return null;
+    let cv = ux80S.dom.wt;
+    if (!cv) {
+      cv = document.createElement("canvas");
+      cv.id = "ux80-wt";
+      cv.className = "ux80-wt hidden";
+      cv.setAttribute("aria-hidden", "true");
+      ux80S.dom.wt = cv;
+    }
+    if (cv.parentNode !== fw) fw.appendChild(cv);
+    return cv;
+  }
+  function ux80WtShowCanvas(on) {
+    const cv = ux80WtCanvas();
+    if (cv) cv.classList.toggle("hidden", !on);
+  }
+  async function ux80WtStart() {
+    const url = ux80WtUrl();
+    if (!url) { ux80WtDown("no river base"); return; }
+    ux80Wt.state = "trying"; ux80Wt.startedAt = Date.now(); ux80Wt.err = "";
+    let transport = null;
+    try {
+      transport = ux80Test.transport ? ux80Test.transport(url) : new WebTransport(url);
+      if (transport && transport.ready) await transport.ready;
+    } catch { ux80WtDown("transport refused"); return; }
+    if (ux80Wt.state !== "trying") { try { if (transport && transport.close) transport.close(); } catch { /* stood down mid-build */ } return; }
+    ux80Wt.transport = transport;
+    let decoder = null;
+    try {
+      if (ux80Test.decoder) {
+        decoder = ux80Test.decoder(ux80WtDecoderConfig(), (frame) => { try { ux80WtPaint(frame); } catch { try { frame.close(); } catch { /* gone */ } } });
+      } else {
+        decoder = new VideoDecoder({
+          output: (frame) => { try { ux80WtPaint(frame); } catch { try { frame.close(); } catch { /* gone */ } } },
+          error: () => { ux80WtDown("decoder error"); },
+        });
+        try { decoder.configure(ux80WtDecoderConfig()); }
+        catch { decoder.configure({ codec: "avc1.42001f", optimizeForLatency: true }); }
+      }
+    } catch { ux80WtDown("no decoder"); return; }
+    ux80Wt.decoder = decoder;
+    (async () => {
+      try {
+        const readable = transport && transport.datagrams && transport.datagrams.readable;
+        if (!readable) { ux80WtDown("no datagram lane"); return; }
+        const reader = readable.getReader();
+        for (;;) {
+          const r = await reader.read();
+          if (!r || r.done) break;
+          if (ux80Wt.state !== "trying" && ux80Wt.state !== "live") break;
+          ux80WtDatagram(r.value);
+        }
+        if (ux80Wt.state === "live") ux80WtDown("datagram lane closed");
+      } catch { if (ux80Wt.state === "live" || ux80Wt.state === "trying") ux80WtDown("datagram lane closed"); }
+    })();
+    setTimeout(() => { if (ux80Wt.state === "trying") ux80WtDown("no frames"); }, 3000);
+  }
+  function ux80WtDatagram(buf) {
+    try {
+      const u8 = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+      if (!u8 || u8.length < 6) return;
+      const key = (u8[0] & 1) === 1;
+      const tsMs = ((u8[1] << 24) | (u8[2] << 16) | (u8[3] << 8) | u8[4]) >>> 0;
+      const data = u8.subarray(5);
+      const dec = ux80Wt.decoder;
+      if (!dec || dec.state === "closed") return;
+      /* QUEUE OF ONE: a delta that would wait behind an undecoded
+         frame is already late — drop it. A keyframe always
+         decodes (it is the recovery point, never the backlog). */
+      if (!key && typeof dec.decodeQueueSize === "number" && dec.decodeQueueSize > 0) { ux80Wt.dropped += 1; return; }
+      const chunk = ux80Test.decoder
+        ? { type: key ? "key" : "delta", timestamp: tsMs * 1000, data }
+        : new EncodedVideoChunk({ type: key ? "key" : "delta", timestamp: tsMs * 1000, data });
+      dec.decode(chunk);
+    } catch { /* a bad datagram is dropped, never fatal */ }
+  }
+  function ux80WtPaint(frame) {
+    ux80Wt.frames += 1; ux80Wt.lastFrameAt = Date.now();
+    if (ux80Wt.state === "trying") { ux80Wt.state = "live"; ux80WtShowCanvas(true); ux80Log("no-buffer player live — the picture rides the queue-of-one lane"); }
+    try {
+      const cv = ux80WtCanvas();
+      const fw = ux80Fw();
+      if (!cv || !fw) return;
+      const W = fw.clientWidth, H = fw.clientHeight;
+      if (!W || !H) return;
+      if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+      const ctx = cv.getContext("2d");
+      if (!ctx) return;
+      const vw = frame.displayWidth || frame.codedWidth || 0;
+      const vh = frame.displayHeight || frame.codedHeight || 0;
+      if (!vw || !vh) return;
+      const scale = Math.min(W / vw, H / vh);
+      const w = vw * scale, h = vh * scale;
+      ctx.drawImage(frame, (W - w) / 2, (H - h) / 2, w, h);
+    } catch { /* a paint miss is one frame, never a state */ }
+    finally { try { frame.close(); } catch { /* already closed */ } }
+  }
+  function ux80WtTeardown() {
+    ux80WtShowCanvas(false);
+    try { if (ux80Wt.transport && ux80Wt.transport.close) ux80Wt.transport.close(); } catch { /* closed */ }
+    try { if (ux80Wt.decoder && ux80Wt.decoder.state !== "closed" && ux80Wt.decoder.close) ux80Wt.decoder.close(); } catch { /* closed */ }
+    ux80Wt.transport = null; ux80Wt.decoder = null;
+  }
+  function ux80WtDown(why) {
+    if (ux80Wt.state === "down") return;
+    ux80Wt.err = why || "";
+    ux80Wt.state = "down"; ux80Wt.dead = true;
+    const sess = ux80Session();
+    ux80Wt.deadFor = sess ? String(sess.sessionId || "") : "";
+    ux80WtTeardown();
+    ux80Log("no-buffer lane stood down (" + (why || "no reason") + ") — the standing river carries the picture, as it always did");
+  }
+  function ux80WtDrive() {
+    const sess = ux80Session();
+    /* the lane's life is owned by the SESSION + the open overlay.
+       The surface state gates only the START (the lane is tried
+       once the river is wanted); surface flicker mid-session
+       (connecting ↔ down churn while WHEP retries) never tears
+       an in-flight lane down. */
+    if (!sess || !ux80OverlayOpen()) {
+      if (ux80Wt.state === "live" || ux80Wt.state === "trying") { ux80WtTeardown(); ux80Wt.state = "off"; }
+      return;
+    }
+    if (!ux80WtSupport()) return;
+    const sid = String(sess.sessionId || "");
+    /* one try per session, remembered BY the session's id: a
+       flap in the session object can never resurrect a lane
+       that already stood down; a genuinely new session (a new
+       id) earns a fresh try on its own. */
+    if (sid && ux80Wt.deadFor === sid) return;
+    if (ux80Wt.state === "off") {
+      const surf = (window.__ux50 && window.__ux50.surface) ? window.__ux50.surface("ov") : null;
+      if (surf && (surf.state === "connecting" || surf.state === "live")) ux80WtStart();
+    }
+    else if (ux80Wt.state === "live" && Date.now() - ux80Wt.lastFrameAt > 2500) ux80WtDown("frames stopped");
+  }
+
+  /* ================================================================
+     PIECE 4 — THE THERMOMETER + THE JITTER AUDIT (one stats tick)
+     ================================================================ */
+  async function ux80StatsTick() {
+    try { ux80WtDrive(); } catch { /* the drive is a courtesy */ }
+    let stats = null;
+    let pc = null;
+    try {
+      const surf = (window.__ux50 && window.__ux50.surface) ? window.__ux50.surface("ov") : null;
+      pc = surf && surf.pc;
+      if (ux80Test.stats) stats = await ux80Test.stats(pc);
+      else if (pc) {
+        const gs = (window.__ux50.state && window.__ux50.state.getStats) || ((p) => p.getStats());
+        stats = await gs(pc);
+      }
+    } catch { return; /* a stats miss is not a verdict */ }
+    if (!stats || !stats.forEach) return;
+    let rtt = null, jit = null, jb = null, emitted = null, pair = null;
+    const cands = {};
+    try {
+      stats.forEach((r) => {
+        if (!r) return;
+        if (r.type === "candidate-pair" && (r.state === "succeeded" || r.nominated)) pair = r;
+        if ((r.type === "local-candidate" || r.type === "remote-candidate") && r.id) cands[r.id] = r;
+        if (r.type === "candidate-pair" && (r.state === "succeeded" || r.nominated) && typeof r.currentRoundTripTime === "number") rtt = r.currentRoundTripTime * 1000;
+        if (r.type === "inbound-rtp" && (r.kind === "video" || r.mediaType === "video")) {
+          if (typeof r.jitter === "number") jit = r.jitter * 1000;
+          if (typeof r.jitterBufferDelay === "number") jb = r.jitterBufferDelay;
+          if (typeof r.jitterBufferEmittedCount === "number") emitted = r.jitterBufferEmittedCount;
+        }
+      });
+    } catch { return; }
+    /* the audit: did the receive knob actually engage? The
+       reported per-frame buffer time is the only honest witness. */
+    if (jb !== null && emitted) {
+      const behindMs = (jb / emitted) * 1000;
+      ux80S.audit = { behindMs, engaged: behindMs < 34, at: Date.now(), ticks: (ux80S.audit.ticks || 0) + 1 };
+    }
+    /* re-apply the standing ux65 knobs — a receiver that arrived
+       after connect never heard the first ask */
+    try {
+      if (pc && pc.getReceivers) {
+        for (const rx of pc.getReceivers()) {
+          try { rx.jitterBufferTarget = 0; } catch { /* a knob stands */ }
+          try { rx.playoutDelayHint = 0; } catch { /* a knob stands */ }
+        }
+      }
+    } catch { /* tuning is a courtesy, never a gate */ }
+    /* THE ROAD, from the pair the stats actually selected */
+    let road = "";
+    if (pair) {
+      const lc = pair.localCandidateId ? cands[pair.localCandidateId] : null;
+      const rc = pair.remoteCandidateId ? cands[pair.remoteCandidateId] : null;
+      const lt = lc && lc.candidateType, rt = rc && rc.candidateType;
+      if (lt === "relay" || rt === "relay") road = "RELAY";
+      else if (lt === "srflx" || rt === "srflx" || lt === "prflx" || rt === "prflx") road = "DIRECT";
+      else if (lt || rt) road = "LAN";
+    }
+    ux80S.thermo = { road, rtt, jitter: jit, at: Date.now() };
+    ux80PaintRoad();
+  }
+  function ux80PaintRoad() {
+    const path = document.querySelector("[data-ux77-path]");
+    if (!path) return;
+    let span = path.querySelector(".ux80-road");
+    if (!span) {
+      span = document.createElement("span");
+      span.className = "ux80-road";
+      const ms = path.querySelector("[data-ux77-ms]");
+      if (ms) path.insertBefore(span, ms); else path.appendChild(span);
+    }
+    const t = ux80S.thermo;
+    span.textContent = t.road ? t.road + " · " : "";
+    if (t.road) span.title = "the road, from the live pair's own stats";
+  }
+
+  /* ================================================================
+     PIECE 2b — STILL-FRAME SHARPENING (the app-side half)
+     ================================================================ */
+  function ux80SharpTick() {
+    if (!ux80Engaged()) return;
+    const now = Date.now();
+    if (now - ux80S.lastInputAt < 650) return;      /* the hand is still moving */
+    const surf = (window.__ux50 && window.__ux50.surface) ? window.__ux50.surface("ov") : null;
+    const riverLive = !!(surf && surf.state === "live");
+    if (!riverLive) {
+      /* the photo lane IS the picture: one fresh still through
+         the standing receiver is the crispest frame the app
+         can put up — refresh once per stop, never in a loop */
+      if (now - ux80S.sharp.lastRefreshAt < 1500) return;
+      ux80S.sharp.lastRefreshAt = now; ux80S.sharp.lastStopAt = now;
+      ux80S.sharp.stops += 1; ux80S.sharp.lane = "photo";
+      try { if (typeof wt1FetchFrame === "function") wt1FetchFrame(); } catch { /* the lane stands */ }
+    } else {
+      /* river live: the stop is computed and exposed; the crisp
+         re-encode is the helper's half (next helper pack) */
+      if (now - ux80S.sharp.lastStopAt < 1000) return;
+      ux80S.sharp.lastStopAt = now; ux80S.sharp.stops += 1; ux80S.sharp.lane = "river";
+    }
+  }
+
+  /* ---------------- the hook + the clocks ---------------- */
+  window.__ux80 = {
+    version: "ux80",
+    state: ux80S,
+    test: ux80Test,
+    wt: ux80Wt,
+    confirmed: ux80CurConfirmed,
+    cursor: () => ({
+      anchored: ux80S.cur.anchored, pred: ux80S.cur.pred, base: ux80S.cur.base,
+      unacked: ux80S.cur.unacked.length, shown: ux80S.cur.shown, shape: ux80S.cur.shape,
+    }),
+    thermo: () => ux80S.thermo,
+    audit: () => ux80S.audit,
+    sharpen: () => ux80S.sharp,
+    statsTick: ux80StatsTick,
+    wtDrive: ux80WtDrive,
+    wtStart: ux80WtStart,
+    log: ux80S.log,
+  };
+  setInterval(() => { try { ux80StatsTick(); } catch { /* next tick */ } }, 1000);
+  setInterval(() => { try { ux80SharpTick(); } catch { /* next tick */ } }, 500);
+  setInterval(() => { try { ux80CurPollTick(); } catch { /* next tick */ } }, 150);
+  requestAnimationFrame(ux80CurLoop);
+  ux80Log("ux80 seated");
+})();

@@ -5844,3 +5844,20 @@ body.ux73-chrome-hidden #wt1-overlay.ux77-on > #ux77-deck{opacity:1;pointer-even
    they are needed — found by the M7 probe) */
 #wt1-overlay.ux25-min:not(.ux25-more).ux79-on.ux79-mouse > #ux79-edge{display:block!important}
 #wt1-overlay.ux25-min:not(.ux25-more).ux79-on.ux79-mouse.ux79-mexit-show > #ux79-mexit{display:flex!important}
+
+/* ================= ux80 — real cursor · no-buffer canvas · thermometer road =================
+   The sprite is drawn by the phone from agent data + the hand's
+   own prediction (Pockettop pattern): transform-only motion at
+   rAF cadence, never a transition — a transition would BE lag.
+   The WT canvas sits above the river video (z 2) and the poster
+   (z 1); the sprite rides above both; the lock veil (a child of
+   the overlay, not the wrap) still covers everything. */
+#ux80-cursor{position:absolute;left:0;top:0;width:26px;height:26px;z-index:6;pointer-events:none;will-change:transform;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+#ux80-cursor svg{display:block;width:100%;height:100%}
+#ux80-cursor.hidden{display:none}
+#wt1-cursor.ux80-suppressed{display:none!important}
+.ux80-ring{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border:2px solid rgba(196,158,255,.92);border-radius:50%;z-index:5;pointer-events:none;animation:ux80ring .45s ease-out forwards}
+@keyframes ux80ring{from{transform:scale(.35);opacity:.95}to{transform:scale(1.2);opacity:0}}
+#ux80-wt{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;background:transparent}
+#ux80-wt.hidden{display:none}
+.ux80-road{font-weight:700;letter-spacing:.03em}
