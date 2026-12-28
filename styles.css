@@ -5292,3 +5292,54 @@ body.ux73-on-stage .topbar .brand-name{color:#fff}
   #ad-sheet .sheet{transition:opacity .15s ease}
   #ad-sheet.ux74-closing .sheet{transform:none}
 }
+
+/* ================================================================
+   UX75 · ROD EVERYWHERE + BIG STAGE (Rodrigo's order, 2026-12-27
+   ~18:17 EST: "when there is nothing there… make the screen
+   bigger" + Rod present, movable, on EVERY page + Rod IS the
+   voice button for the page + a long-press CONTEXT BOARD).
+   1. Rod floats ABOVE every sheet/panel in the app (z 10000).
+      The ONE standing exception stays: Chat B retires the
+      floating face by ux29's own law (the chat face IS Rod).
+   2. BIG STAGE: while ux75 has a surface expanded, the melted
+      in-flow chrome carries .ux75-coll and collapses to zero
+      height; the stage grows by exactly the freed pixels
+      (measured net-zero redistribution inside the surface —
+      the surface's outer box never changes). Animation rides
+      .ux75-anim (height/margin/padding, ~320 ms).
+   3. Context Board chips (rendered into the standing #ad-sheet).
+   ================================================================ */
+#ux19-rod{z-index:10000}
+/* Rodrigo's ux75 order outranks the ux41 quiet for the FACE: Rod
+   stays present over Settings, the generic sheet and the MAKE
+   panel (the ux41 sweep still quiets the small body, #ux19-body,
+   exactly as before). The Home-A two-faces rule is NOT touched:
+   on Home A the stage's docked face is Rod (see DEPLOY-NOTES). */
+body.ux41-rod-quiet #ux19-rod{opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+.ux75-anim{transition:height .32s ease,margin-top .32s ease,margin-bottom .32s ease,padding-top .32s ease,padding-bottom .32s ease!important}
+body.ux75-big .ux75-coll{height:0!important;min-height:0!important;margin-top:0!important;margin-bottom:0!important;padding-top:0!important;padding-bottom:0!important;overflow:hidden!important;border-top-width:0!important;border-bottom-width:0!important}
+body.ux75-big .wt1-framewrap{flex:none}
+/* the resurrection guard: while a surface is big, its melted
+   chrome is collapsed by SELECTOR too — a surface that re-renders
+   mid-melt (Watch rebuilds its overlay, SEE re-paints its bars)
+   is born collapsed, so the stage's box can never be pushed by
+   resurrected chrome. The top exit is never collapsed (ux74's
+   X2b centre law); rails are opacity-0 while hidden, so their
+   height is free to go. */
+body.ux75-big #screen-home .ux73-ch:not(.ux74-exit),
+body.ux75-big #wt1-overlay .ux73-ch:not(.ux74-exit),
+body.ux75-big #ux29-home .ux29-jobs,
+body.ux75-big #ux29-home .ux29-strip,
+body.ux75-big #screen-photovid > .row{height:0!important;min-height:0!important;margin-top:0!important;margin-bottom:0!important;padding-top:0!important;padding-bottom:0!important;overflow:hidden!important;border-top-width:0!important;border-bottom-width:0!important}
+.ux75-board h3{margin:2px 0 4px;font-size:17px}
+.ux75-board .ux75-board-sub{margin:0 0 10px;color:var(--muted);font-size:13px}
+.ux75-chips{display:flex;flex-wrap:wrap;gap:8px}
+.ux75-chip{display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border-radius:999px;
+  border:1px solid var(--border);background:rgba(124,58,237,.16);color:var(--text);
+  font-size:14px;font-weight:600;cursor:pointer;min-height:44px}
+.ux75-chip .ic{width:17px;height:17px;flex:none}
+.ux75-chip small{display:block;font-weight:400;color:var(--muted);font-size:11px}
+.ux75-chip-col{display:flex;flex-direction:column;align-items:flex-start;gap:1px}
+@media (prefers-reduced-motion: reduce){
+  .ux75-anim{transition:none!important}
+}
