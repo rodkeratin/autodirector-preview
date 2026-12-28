@@ -1646,9 +1646,277 @@ const t = (k) => (I18N[LANG] && I18N[LANG][k]) || I18N.en[k] || k;
 function applyLang() {
   document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
-  document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === LANG));
+
+
+document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === LANG));
   document.documentElement.lang = LANG;
 }
+
+/* =====================================================================
+   ux82 — THE TRILINGUAL GATE string table (Rodrigo's order 2026-12-28
+   09:02: switching language changes EVERYTHING). Merged HERE — before
+   any module code runs — because boot-built templates (the ux29 chat
+   bar, the ux19 camera bar, the ICU rows) render before end-of-file
+   code. The runtime half of ux82 (routes rewrite, chrome pass,
+   injection observer, end-of-load repaints) lives at the end of this
+   file. Every key exists in EN + ES + PT; the gate suite fails the
+   build if one is ever missing.
+   ===================================================================== */
+const I18N_UX82 = {
+en: {
+  pollinations_t: "Pollinations — free images, no key",
+  pollinations_d: "Free AI images and text — no account, no API key. Flux images plug straight in.",
+  pollinations_use: "First in line for free images on the FREE road.",
+  snd_amb_ph: "e.g. rain outside, quiet room…",
+  snd_mus_ph: "e.g. soft piano, slow…",
+  ux82_language: "Language", ux82_menu: "Menu", ux82_talk: "Talk",
+  ux82_jobs: "Jobs", ux82_engine: "Engine", ux82_mirror: "Mirror",
+  ux82_showcase: "Showcase", ux82_watch_eye: "Watch eye",
+  ux82_route_aria: "Route", ux82_journey_steps: "Journey steps",
+  ux82_daynight_toggle: "Toggle day / night mode",
+  ux82_dismiss: "Dismiss", ux82_negative: "Negative",
+  ux82_private: "Private", ux82_size: "Size",
+  ux82_zoom_in: "Zoom in", ux82_zoom_out: "Zoom out",
+  ux82_title_ph: "Title",
+  ux82_presenter_ph: "e.g. Rodrigo — presenter",
+  ux82_viewer: "EZBot viewer",
+  ux82_command_deck: "Command Deck",
+  ux82_reading: "READING", ux82_live_path: "LIVE PATH",
+  ux82_chars: "{n} chars", ux82_voice_label: "Voice", ux82_reads: "reads",
+  ux82_tok_body: "body", ux82_tok_headings: "headings", ux82_tok_mono: "mono",
+  ux82_precision_sheet: "Precision Sheet",
+  ux82_ovh_offer: "$200 first month, one-time · ~190 GPU-hours booster month",
+  ux82_skydive_t: "🪂 SKYDIVE EDITION — DeepSeek Hands (TEST)",
+  ux82_icu_aac: "AAC Communicator", ux82_icu_sign: "Sign Reader",
+  ux82_icu_ocr: "Everyday OCR", ux82_icu_vitals: "Vital Signs (rPPG)",
+  ux82_icu_guard: "Guardian Watch", ux82_icu_cat: "Cat Pain (FGS)",
+  ux82_icu_sound: "Sound Tags", ux82_icu_machine: "Machine Ear",
+  ux82_icu_car: "Car Ear", ux82_icu_leak: "Leak Ear",
+  ux82_icu_wild: "Wildlife Ear", ux82_icu_canine: "Canine Signals",
+  ux82_icu_gait: "Gait Reader", ux82_icu_query: "Query the Camera",
+  ux82_icu_ambient: "Ambient Memory", ux82_icu_meter: "Accuracy Meter",
+  ux82_icu_gt: "Ground-Truth Shelf", ux82_icu_vote: "Quality-Weighted Voting",
+  ux82_icu_teach: "Teach ICU", ux82_icu_esc: "Escalation Law",
+  ux82_icu_cloud: "Cloud Judge",
+  ux82_icu_b_query: "LIVE locally — searches the stored log at $0",
+  ux82_icu_b_ambient: "Toggle + meter live locally · capture Dec 17",
+  ux82_icu_b_meter: "LIVE locally — measured / research / unknown kept separate",
+  ux82_icu_b_gt: "LIVE locally — scoring is real math at $0",
+  ux82_icu_b_vote: "PROVEN on the stored case — live reads Dec 17",
+  ux82_icu_b_teach: "LIVE locally — per-mode dictionaries save + apply",
+  ux82_icu_b_esc: "LIVE locally — cards raise themselves; SEND still required",
+  ux82_icu_b_cloud: "OFF BY DEFAULT — paid, price not verified, never called",
+  ux82_baseline_shell: "baseline shell", ux82_rec_dec17: "recording Dec 17",
+  ux82_first_opinion: "first opinion only", ux82_calls_so_far: "calls so far",
+  ux82_conf: "conf", ux82_quality: "quality",
+  ux82_pc1_title: "Computer",
+  ux82_pc1_d: "Safe commands for your Mac, by Porteiro v1. Open only — nothing deletes, nothing sends.",
+  ux82_pc1_hint: "Tap a button — the command goes to the little box on the Mac.",
+  ux82_pc1_btn_notes: "Open Notes", ux82_pc1_btn_safari: "Open Safari", ux82_pc1_btn_ezbot: "Open EZBot",
+  ux82_pc1_need_login: "Sign in first — the command needs your login.",
+  ux82_pc1_sending: "Sending…",
+  ux82_pc1_send_fail: "Couldn't send. Check whether the mac_commands table has been created in Supabase yet.",
+  ux82_pc1_sent: "Command sent: {x} — waiting for the Mac…",
+  ux82_pc1_offline: "No connection right now. Try again.",
+  ux82_pc1_done: "✅ Done on the Mac.",
+  ux82_pc1_error: "⚠️ The Mac answered with an error:",
+  ux82_pc1_expired: "⏰ Nobody picked up the command — Porteiro seems off on the Mac.",
+  ux82_pc1_status: "… on the Mac:",
+  ux82_route_brains: "Subscription bridge — paste into your Claude/Grok chat app (already-paid subscription, $0 extra), paste the answer back",
+  ux82_route_voices: "Edge TTS — free unlimited draft voices (no key, no account) · CosyVoice (local, $0) or Piper ($0)",
+  ux82_route_images: "Pollinations first (no account, no API key — Flux images free, plugs straight in), then Dreamina (≈120 free credits/day, bridge), Magnific free route, Grok chat bridge",
+  ux82_route_dreamina: "Dreamina — ≈120 free credits daily (bridge, no API key); portraits, photo enhance + upscale, test clips; free outputs watermarked",
+  ux82_route_video: "Google Flow daily free credits first, then Hailuo free credits",
+  ux82_route_music: "Suno + Ace Music — free songs every day ($0); the Music Brain's free engines",
+  ux82_route_faces: "HeyGen faces / lip sync / dubbing",
+},
+es: {
+  pollinations_t: "Pollinations — imágenes gratis, sin clave",
+  pollinations_d: "Imágenes y texto con IA gratis — sin cuenta, sin clave API. Las imágenes Flux se conectan directo.",
+  pollinations_use: "Primero en la fila para imágenes gratis en la ruta GRATIS.",
+  snd_amb_ph: "ej. lluvia afuera, sala tranquila…",
+  snd_mus_ph: "ej. piano suave, lento…",
+  ux82_language: "Idioma", ux82_menu: "Menú", ux82_talk: "Hablar",
+  ux82_jobs: "Trabajos", ux82_engine: "Motor", ux82_mirror: "Espejo",
+  ux82_showcase: "Vitrina", ux82_watch_eye: "Ojo de Watch",
+  ux82_route_aria: "Ruta", ux82_journey_steps: "Pasos del recorrido",
+  ux82_daynight_toggle: "Cambiar modo día / noche",
+  ux82_dismiss: "Descartar", ux82_negative: "Negativo",
+  ux82_private: "Privado", ux82_size: "Tamaño",
+  ux82_zoom_in: "Acercar", ux82_zoom_out: "Alejar",
+  ux82_title_ph: "Título",
+  ux82_presenter_ph: "ej. Rodrigo — presentador",
+  ux82_viewer: "Visor de EZBot",
+  ux82_command_deck: "Panel de comando",
+  ux82_reading: "LECTURA", ux82_live_path: "RUTA EN VIVO",
+  ux82_chars: "{n} caracteres", ux82_voice_label: "Voz", ux82_reads: "lecturas",
+  ux82_tok_body: "cuerpo", ux82_tok_headings: "encabezados", ux82_tok_mono: "mono",
+  ux82_precision_sheet: "Hoja de precisión",
+  ux82_ovh_offer: "$200 el primer mes, una sola vez · mes de impulso de ~190 horas de GPU",
+  ux82_skydive_t: "🪂 EDICIÓN SKYDIVE — Manos de DeepSeek (PRUEBA)",
+  ux82_icu_aac: "Comunicador AAC", ux82_icu_sign: "Lector de señas",
+  ux82_icu_ocr: "OCR diario", ux82_icu_vitals: "Signos vitales (rPPG)",
+  ux82_icu_guard: "Guardián", ux82_icu_cat: "Dolor en gatos (FGS)",
+  ux82_icu_sound: "Etiquetas de sonido", ux82_icu_machine: "Oído de máquinas",
+  ux82_icu_car: "Oído de autos", ux82_icu_leak: "Oído de fugas",
+  ux82_icu_wild: "Oído de fauna", ux82_icu_canine: "Señales caninas",
+  ux82_icu_gait: "Lector de marcha", ux82_icu_query: "Pregunta a la cámara",
+  ux82_icu_ambient: "Memoria ambiental", ux82_icu_meter: "Medidor de precisión",
+  ux82_icu_gt: "Estante de verdad", ux82_icu_vote: "Voto ponderado por calidad",
+  ux82_icu_teach: "Enseña a ICU", ux82_icu_esc: "Ley de escalación",
+  ux82_icu_cloud: "Juez en la nube",
+  ux82_icu_b_query: "EN VIVO localmente — busca en el registro guardado a $0",
+  ux82_icu_b_ambient: "Conmutador + medidor en vivo local · captura 17 dic",
+  ux82_icu_b_meter: "EN VIVO localmente — medido / investigado / desconocido, por separado",
+  ux82_icu_b_gt: "EN VIVO localmente — la puntuación es matemática real a $0",
+  ux82_icu_b_vote: "PROBADO en el caso guardado — lecturas en vivo 17 dic",
+  ux82_icu_b_teach: "EN VIVO localmente — los diccionarios por modo se guardan y aplican",
+  ux82_icu_b_esc: "EN VIVO localmente — las tarjetas se levantan solas; ENVIAR sigue siendo necesario",
+  ux82_icu_b_cloud: "APAGADO POR DEFECTO — pago, precio no verificado, nunca llamado",
+  ux82_baseline_shell: "estructura base", ux82_rec_dec17: "grabación 17 dic",
+  ux82_first_opinion: "solo la primera opinión", ux82_calls_so_far: "llamadas hasta ahora",
+  ux82_conf: "conf.", ux82_quality: "calidad",
+  ux82_pc1_title: "Computadora",
+  ux82_pc1_d: "Comandos seguros para tu Mac, por Porteiro v1. Solo abrir — nada borra, nada envía.",
+  ux82_pc1_hint: "Toca un botón — el comando va a la cajita del Mac.",
+  ux82_pc1_btn_notes: "Abrir Notas", ux82_pc1_btn_safari: "Abrir Safari", ux82_pc1_btn_ezbot: "Abrir EZBot",
+  ux82_pc1_need_login: "Entra en tu cuenta primero — el comando necesita tu login.",
+  ux82_pc1_sending: "Enviando…",
+  ux82_pc1_send_fail: "No pude enviar. Revisa si la tabla mac_commands ya fue creada en Supabase.",
+  ux82_pc1_sent: "Comando enviado: {x} — esperando al Mac…",
+  ux82_pc1_offline: "Sin conexión ahora. Inténtalo de nuevo.",
+  ux82_pc1_done: "✅ Hecho en el Mac.",
+  ux82_pc1_error: "⚠️ El Mac respondió con un error:",
+  ux82_pc1_expired: "⏰ Nadie tomó el comando — Porteiro parece apagado en el Mac.",
+  ux82_pc1_status: "… en el Mac:",
+  ux82_route_brains: "Puente de suscripción — pega en tu app de chat de Claude/Grok (suscripción ya pagada, $0 extra), pega la respuesta de vuelta",
+  ux82_route_voices: "Edge TTS — voces de borrador gratis e ilimitadas (sin clave, sin cuenta) · CosyVoice (local, $0) o Piper ($0)",
+  ux82_route_images: "Pollinations primero (sin cuenta, sin clave API — imágenes Flux gratis, se conecta directo), luego Dreamina (≈120 créditos gratis/día, puente), ruta gratis de Magnific, puente de chat de Grok",
+  ux82_route_dreamina: "Dreamina — ≈120 créditos gratis al día (puente, sin clave API); retratos, mejora de foto + ampliación, clips de prueba; resultados gratis con marca de agua",
+  ux82_route_video: "Créditos gratis diarios de Google Flow primero, luego créditos gratis de Hailuo",
+  ux82_route_music: "Suno + Ace Music — canciones gratis todos los días ($0); los motores gratis del Cerebro Musical",
+  ux82_route_faces: "HeyGen rostros / sincronía de labios / doblaje",
+},
+pt: {
+  pollinations_t: "Pollinations — imagens grátis, sem chave",
+  pollinations_d: "Imagens e texto com IA grátis — sem conta, sem chave de API. As imagens Flux conectam direto.",
+  pollinations_use: "Primeiro da fila para imagens grátis na rota GRÁTIS.",
+  snd_amb_ph: "ex. chuva lá fora, sala silenciosa…",
+  snd_mus_ph: "ex. piano suave, lento…",
+  ux82_language: "Idioma", ux82_menu: "Menu", ux82_talk: "Falar",
+  ux82_jobs: "Trabalhos", ux82_engine: "Motor", ux82_mirror: "Espelho",
+  ux82_showcase: "Vitrine", ux82_watch_eye: "Olho do Watch",
+  ux82_route_aria: "Rota", ux82_journey_steps: "Passos da jornada",
+  ux82_daynight_toggle: "Alternar modo dia / noite",
+  ux82_dismiss: "Dispensar", ux82_negative: "Negativo",
+  ux82_private: "Privado", ux82_size: "Tamanho",
+  ux82_zoom_in: "Aproximar", ux82_zoom_out: "Afastar",
+  ux82_title_ph: "Título",
+  ux82_presenter_ph: "ex. Rodrigo — apresentador",
+  ux82_viewer: "Visualizador do EZBot",
+  ux82_command_deck: "Painel de comando",
+  ux82_reading: "LEITURA", ux82_live_path: "ROTA AO VIVO",
+  ux82_chars: "{n} caracteres", ux82_voice_label: "Voz", ux82_reads: "leituras",
+  ux82_tok_body: "corpo", ux82_tok_headings: "títulos", ux82_tok_mono: "mono",
+  ux82_precision_sheet: "Folha de precisão",
+  ux82_ovh_offer: "$200 no primeiro mês, uma vez só · mês de impulso de ~190 horas de GPU",
+  ux82_skydive_t: "🪂 EDIÇÃO SKYDIVE — Mãos do DeepSeek (TESTE)",
+  ux82_icu_aac: "Comunicador AAC", ux82_icu_sign: "Leitor de sinais",
+  ux82_icu_ocr: "OCR do dia a dia", ux82_icu_vitals: "Sinais vitais (rPPG)",
+  ux82_icu_guard: "Guardião", ux82_icu_cat: "Dor em gatos (FGS)",
+  ux82_icu_sound: "Etiquetas de som", ux82_icu_machine: "Ouvido de máquinas",
+  ux82_icu_car: "Ouvido de carros", ux82_icu_leak: "Ouvido de vazamentos",
+  ux82_icu_wild: "Ouvido de fauna", ux82_icu_canine: "Sinais caninos",
+  ux82_icu_gait: "Leitor de marcha", ux82_icu_query: "Pergunte à câmera",
+  ux82_icu_ambient: "Memória ambiental", ux82_icu_meter: "Medidor de precisão",
+  ux82_icu_gt: "Prateleira da verdade", ux82_icu_vote: "Voto ponderado por qualidade",
+  ux82_icu_teach: "Ensine o ICU", ux82_icu_esc: "Lei de escalação",
+  ux82_icu_cloud: "Juiz na nuvem",
+  ux82_icu_b_query: "AO VIVO localmente — busca no registro salvo a $0",
+  ux82_icu_b_ambient: "Alternância + medidor ao vivo local · captura 17 dez",
+  ux82_icu_b_meter: "AO VIVO localmente — medido / pesquisado / desconhecido, por separado",
+  ux82_icu_b_gt: "AO VIVO localmente — a pontuação é matemática real a $0",
+  ux82_icu_b_vote: "PROVADO no caso salvo — leituras ao vivo 17 dez",
+  ux82_icu_b_teach: "AO VIVO localmente — os dicionários por modo salvam e aplicam",
+  ux82_icu_b_esc: "AO VIVO localmente — os cartões se levantam sozinhos; ENVIAR ainda é necessário",
+  ux82_icu_b_cloud: "DESLIGADO POR PADRÃO — pago, preço não verificado, nunca chamado",
+  ux82_baseline_shell: "estrutura base", ux82_rec_dec17: "gravação 17 dez",
+  ux82_first_opinion: "só a primeira opinião", ux82_calls_so_far: "chamadas até agora",
+  ux82_conf: "conf.", ux82_quality: "qualidade",
+  ux82_pc1_title: "Computador",
+  ux82_pc1_d: "Comandos seguros para o seu Mac, pelo Porteiro v1. Só abrir — nada apaga, nada envia.",
+  ux82_pc1_hint: "Toque num botão — o comando vai pra caixinha do Mac.",
+  ux82_pc1_btn_notes: "Abrir Notas", ux82_pc1_btn_safari: "Abrir Safari", ux82_pc1_btn_ezbot: "Abrir EZBot",
+  ux82_pc1_need_login: "Entre na sua conta primeiro — o comando precisa do seu login.",
+  ux82_pc1_sending: "Enviando…",
+  ux82_pc1_send_fail: "Não consegui enviar. Confira se a tabela mac_commands já foi criada no Supabase.",
+  ux82_pc1_sent: "Comando enviado: {x} — esperando o Mac…",
+  ux82_pc1_offline: "Sem conexão agora. Tente de novo.",
+  ux82_pc1_done: "✅ Feito no Mac.",
+  ux82_pc1_error: "⚠️ O Mac respondeu com erro:",
+  ux82_pc1_expired: "⏰ Ninguém pegou o comando — o Porteiro parece desligado no Mac.",
+  ux82_pc1_status: "… no Mac:",
+  ux82_route_brains: "Ponte de assinatura — cole no seu app de chat do Claude/Grok (assinatura já paga, $0 extra), cole a resposta de volta",
+  ux82_route_voices: "Edge TTS — vozes de rascunho grátis e ilimitadas (sem chave, sem conta) · CosyVoice (local, $0) ou Piper ($0)",
+  ux82_route_images: "Pollinations primeiro (sem conta, sem chave de API — imagens Flux grátis, conecta direto), depois Dreamina (≈120 créditos grátis/dia, ponte), rota grátis da Magnific, ponte de chat do Grok",
+  ux82_route_dreamina: "Dreamina — ≈120 créditos grátis por dia (ponte, sem chave de API); retratos, melhoria de foto + ampliação, clipes de teste; resultados grátis com marca d'água",
+  ux82_route_video: "Créditos grátis diários do Google Flow primeiro, depois créditos grátis do Hailuo",
+  ux82_route_music: "Suno + Ace Music — músicas grátis todos os dias ($0); os motores grátis do Cérebro Musical",
+  ux82_route_faces: "HeyGen rostos / sincronia labial / dublagem",
+},
+};
+for (const L of Object.keys(I18N_UX82)) { if (I18N[L]) Object.assign(I18N[L], I18N_UX82[L]); }
+
+/* ux82 round 2 — vote lines, ICU wire logs, FGS scale labels. */
+const I18N_UX82_MORE = {
+en: {
+  ux84_brand: "EZBot",
+  ux84_road_tip: "the road, from the live pair's own stats",
+  ux82_2of3: "(2 of 3 reads)",
+  ux82_sharp_frame: "the one sharp frame outvotes the two blurry ones",
+  ux82_icu_wired: "ICU wired — $0 stubs, engine pending Dec 17",
+  ux82_icu_wired3: "ICU v3 wired — languages + coach + triple vote + profiles + memory, $0 stubs",
+  ux82_fgs_ear: "Ear position",
+  ux82_fgs_orbital: "Orbital tightening (eyes squinting)",
+  ux82_fgs_muzzle: "Muzzle tension",
+  ux82_fgs_whiskers: "Whiskers change",
+  ux82_fgs_head: "Head position",
+  ux82_modules: "Modules",
+  ux82_logo: "EZBot logo",
+},
+es: {
+  ux84_brand: "EZBot",
+  ux84_road_tip: "la ruta, según las estadísticas del par en vivo",
+  ux82_2of3: "(2 de 3 lecturas)",
+  ux82_sharp_frame: "el único cuadro nítido supera a los dos borrosos",
+  ux82_icu_wired: "ICU conectado — stubs a $0, motor pendiente 17 dic",
+  ux82_icu_wired3: "ICU v3 conectado — idiomas + coach + voto triple + perfiles + memoria, stubs a $0",
+  ux82_fgs_ear: "Posición de las orejas",
+  ux82_fgs_orbital: "Tensión orbital (ojos entrecerrados)",
+  ux82_fgs_muzzle: "Tensión del hocico",
+  ux82_fgs_whiskers: "Cambio de bigotes",
+  ux82_fgs_head: "Posición de la cabeza",
+  ux82_modules: "Módulos",
+  ux82_logo: "Logotipo de EZBot",
+},
+pt: {
+  ux84_brand: "EZBot",
+  ux84_road_tip: "a rota, segundo as estatísticas do par ao vivo",
+  ux82_2of3: "(2 de 3 leituras)",
+  ux82_sharp_frame: "o único quadro nítido vence os dois borrados",
+  ux82_icu_wired: "ICU conectado — stubs a $0, motor pendente 17 dez",
+  ux82_icu_wired3: "ICU v3 conectado — idiomas + coach + voto triplo + perfis + memória, stubs a $0",
+  ux82_fgs_ear: "Posição das orelhas",
+  ux82_fgs_orbital: "Tensão orbital (olhos semicerrados)",
+  ux82_fgs_muzzle: "Tensão do focinho",
+  ux82_fgs_whiskers: "Mudança dos bigodes",
+  ux82_fgs_head: "Posição da cabeça",
+  ux82_modules: "Módulos",
+  ux82_logo: "Logotipo do EZBot",
+},
+};
+for (const L of Object.keys(I18N_UX82_MORE)) { if (I18N[L]) Object.assign(I18N[L], I18N_UX82_MORE[L]); }
+
 document.querySelectorAll(".lang-btn").forEach(b =>
   b.addEventListener("click", () => { LANG = b.dataset.lang; localStorage.setItem("ad_lang", LANG); applyLang(); buildKeysList(); renderBridges(); renderFreeTeam(); renderStyle(); applyFreeMode(); renderGauges(); renderPrep(); renderChain(); renderCutRoom(); paintTheater(); renderCategoryPicker(); renderTemplates(); renderRoad(); renderContinue(); renderScript(); renderRoute(); renderLibrary(); renderImageResult(); renderConsoleFF(); renderFreeGaugeBoard(); renderIdeaVars(); renderPreviewPanel(); renderSavedPanel(); renderPhotoVid(); }));
 
@@ -1842,9 +2110,9 @@ function renderPackage(pkg, opts = {}) {
         <p><span class="lbl">Shot ${i + 1} · ${sh.scene || ""} · ${sh.duration || ""}s</span></p>
         <p>${sh.action || ""}</p>
         ${sh.dialogue ? `<p>${ic("chat")} ${sh.dialogue}</p>` : ""}
-        <p><span class="lbl">Image</span> ${sh.image_prompt || ""}</p>
-        <p><span class="lbl">Video</span> ${sh.video_prompt || ""}</p>
-        <p><span class="lbl">Negative</span> ${sh.negative_prompt || ""}</p>
+        <p><span class="lbl">${t("cat_image")}</span> ${sh.image_prompt || ""}</p>
+        <p><span class="lbl">${t("free_video")}</span> ${sh.video_prompt || ""}</p>
+        <p><span class="lbl">${t("ux82_negative")}</span> ${sh.negative_prompt || ""}</p>
         <div class="row gap"><button class="btn btn-ghost small" type="button" data-copy-pkgshot="${i}">${ic("copy")} ${t("copy")}</button></div>
       </div>`).join(""), false)}`;
   wirePkgControls(body);
@@ -5248,10 +5516,10 @@ function renderRoute() {
       <label class="field-label">${t("route_tools_h")}</label>
       <div class="route-lines">
         ${line(t("cat_image"), t("calc_img_free"))}
-        ${line("Video", FREE_ROUTES.video.route)}
-        ${line("Voices", FREE_ROUTES.voices.route)}
+        ${line(t("free_video"), FREE_ROUTES.video.route)}
+        ${line(t("free_voices"), FREE_ROUTES.voices.route)}
         ${line(t("free_music"), FREE_ROUTES.music.route)}
-        ${line("Brains", FREE_ROUTES.brains.route)}
+        ${line(t("free_brains"), FREE_ROUTES.brains.route)}
       </div>
       ${ffStrip(["pollinations", "dreamina", "pixverse", "edgetts"])}
       <p class="route-look">${t("route_days").replace("{d}", days)} · ${t("route_watermark")}</p>
@@ -7115,7 +7383,7 @@ function renderAvatarRoad(prefill) {
       </div>
       <p class="hint" id="av-status">${v.captured ? t("av_captured") : ""}${v.done ? " " + t("av_done") : ""}</p>
       <label class="field-label" for="av-name">${t("av_name")}</label>
-      <input type="text" id="av-name" value="${esc(v.name)}" placeholder="e.g. Rodrigo — presenter">
+      <input type="text" id="av-name" value="${esc(v.name)}" placeholder="${t("ux82_presenter_ph")}">
       <label class="field-label">${t("vc_owner")}</label>
       <div class="row gap">
         <button class="btn small ${v.owner === "mine" ? "btn-gold" : "btn-ghost"}" type="button" id="av-mine">${t("vc_mine")}</button>
@@ -7240,7 +7508,7 @@ function renderPdfRoad(prefill) {
       <label class="field-label" for="pdf-from-lib">${t("pdf_from_lib")}</label>
       <select id="pdf-from-lib"><option value="">${t("pdf_pick")}</option>${libOpts}</select>
       <label class="field-label" for="pdf-title">${t("recipe_t") === "Recipe" ? "Title" : t("recipe_t")}</label>
-      <input type="text" id="pdf-title" value="${esc(prefill ? (prefill.title || "") : "")}" placeholder="Title">
+      <input type="text" id="pdf-title" value="${esc(prefill ? (prefill.title || "") : "")}" placeholder="${t("ux82_title_ph")}">
       <label class="field-label" for="pdf-text">${t("pdf_text_lbl")}</label>
       <textarea id="pdf-text" rows="9" placeholder="...">${esc(prefill ? (prefill.text || prefill.idea || "") : "")}</textarea>
       <p class="hint" id="pdf-status"></p>
@@ -7421,14 +7689,14 @@ function ensureRadarSheets() {
   document.body.insertAdjacentHTML("beforeend", `
   <div id="rr-overlay" class="rr-overlay" hidden>
     <div class="rr-sheet" role="dialog" aria-modal="true">
-      <div class="rr-head"><strong id="rr-src"></strong><button class="sheet-x" type="button" id="rr-close" aria-label="Close">✕</button></div>
+      <div class="rr-head"><strong id="rr-src"></strong><button class="sheet-x" type="button" id="rr-close" aria-label="${t("sheet_close")}">✕</button></div>
       <div class="rr-body" id="rr-body"></div>
     </div>
   </div>
   <div id="rv-overlay" class="rr-overlay rv" hidden>
     <div class="rr-sheet" role="dialog" aria-modal="true">
-      <div class="rr-head"><button class="btn btn-ghost small" type="button" id="rv-back">← ${t("news_back")}</button><strong id="rv-title"></strong><button class="sheet-x" type="button" id="rv-close" aria-label="Close">✕</button></div>
-      <iframe id="rv-frame" title="EZBot viewer" sandbox="allow-scripts allow-same-origin allow-popups allow-forms"></iframe>
+      <div class="rr-head"><button class="btn btn-ghost small" type="button" id="rv-back">← ${t("news_back")}</button><strong id="rv-title"></strong><button class="sheet-x" type="button" id="rv-close" aria-label="${t("sheet_close")}">✕</button></div>
+      <iframe id="rv-frame" title="${t("ux82_viewer")}" sandbox="allow-scripts allow-same-origin allow-popups allow-forms"></iframe>
       <div class="rv-bar"><span class="meta">${t("news_blocked")}</span><a class="btn btn-gold small" id="rv-outside" href="#" target="_blank" rel="noopener">${t("news_open_outside")}</a></div>
       <div class="rv-fallback" id="rv-fallback" hidden><p class="meta">${t("news_blocked")}</p></div>
     </div>
@@ -7547,7 +7815,7 @@ function libCardHTML(rec) {
     <div class="row gap"><button class="btn btn-ghost small" type="button" data-lib-srt="${rec.id}">${ic("save")} SRT</button><button class="btn btn-ghost small" type="button" data-lib-vtt="${rec.id}">${ic("save")} VTT</button></div>
     ${distHTML(rec)}`;
   if (rec.kind === "music" || rec.kind === "sfx") return `<div class="vault-item"><span class="thumb-ph">${ic("music")}</span><div class="vmeta"><strong>${esc(rec.title || "")}</strong> <span class="badge ai">${rec.kind === "music" ? t("lib_music_badge") : t("lib_sfx_badge")}</span> ${licBadge(rec.engineId || "")}<p class="meta">${esc(rec.engine || "")} · ${date}</p></div></div><div class="row gap"><button class="btn btn-gold small" type="button" data-lib-play="${rec.id}">${ic("play")} ${t("lib_hear")}</button></div>`;
-  if (rec.kind === "pdf") return `<h3>${esc(rec.title || "")}</h3><p class="meta"><span class="badge gold">${t("lib_pdf_badge")}</span> ${date} · ${((rec.text || "").length)} chars</p>`;
+  if (rec.kind === "pdf") return `<h3>${esc(rec.title || "")}</h3><p class="meta"><span class="badge gold">${t("lib_pdf_badge")}</span> ${date} · ${t("ux82_chars").replace("{n}", ((rec.text || "").length))}</p>`;
   if (rec.kind === "voice") return `<div class="vault-item"><span class="thumb-ph">${ic("mic")}</span><div class="vmeta"><strong>${esc(rec.title || "")}</strong> <span class="badge ai">${t("lib_voice_badge")}</span><p class="meta">${t("lib_owner")}: ${esc(rec.owner || "")} · ${date}</p></div></div><div class="row gap"><button class="btn btn-gold small" type="button" data-lib-play="${rec.id}">${ic("play")} ${t("lib_hear")}</button></div>`;
   if (rec.kind === "face") return `<div class="vault-item">${rec.thumb ? `<img class="thumb sm" src="${rec.thumb}" alt="">` : `<span class="thumb-ph">${ic("user")}</span>`}<div class="vmeta"><strong>${esc(rec.title || "")}</strong> <span class="badge ai">${t("lib_face_badge")}</span><p class="meta">${t("lib_owner")}: ${esc(rec.owner || "")} · ${date}</p></div></div>`;
   return "";
@@ -7561,7 +7829,7 @@ function recipeRows(rec) {
     const cf = castFile(pkg);
     if (cf) {
       rows.push([t("recipe_seed"), String(cf.seed)]);
-      for (const c of cf.chars) rows.push([`${t("recipe_cast")} · ${c.code} ${c.name}`, c.identity + (c.voice ? " · Voice: " + c.voice : "")]);
+      for (const c of cf.chars) rows.push([`${t("recipe_cast")} · ${c.code} ${c.name}`, c.identity + (c.voice ? " · " + t("ux82_voice_label") + ": " + c.voice : "")]);
     }
     rows.push([t("recipe_engines"), (rec.route === "paid" ? "ZZAI · MiniMax · Claude" : "Pollinations · PixVerse · Edge TTS · DeepSeek")]);
     rows.push([t("recipe_settings"), `${pkg.category || journey.category || ""} · ${movieSeconds()}s · ${renderTier()}`]);
@@ -9612,10 +9880,10 @@ function scriptTableHTML(pkg) {
           ${ladderHTML(pkg, sh, n - 1)}
           <div class="row gap" style="margin-top:6px"><button class="btn btn-ghost small" type="button" data-cmpq="${n - 1}">${ic("eye")} ${t("t28_see_quality")}</button></div>
           <details class="ss-prompts"><summary>${t("script_prompts")}</summary>
-            <p><span class="lbl">Image</span> ${esc(sh.image_prompt || "")}</p>
-            <p><span class="lbl">Video</span> ${esc(sh.video_prompt || "")}</p>
-            <p><span class="lbl">Negative</span> ${esc(sh.negative_prompt || "")}</p>
-            <p><span class="lbl">Sound</span> ${esc(soundSummary(sh))}</p>
+            <p><span class="lbl">${t("cat_image")}</span> ${esc(sh.image_prompt || "")}</p>
+            <p><span class="lbl">${t("free_video")}</span> ${esc(sh.video_prompt || "")}</p>
+            <p><span class="lbl">${t("ux82_negative")}</span> ${esc(sh.negative_prompt || "")}</p>
+            <p><span class="lbl">${t("snd_t")}</span> ${esc(soundSummary(sh))}</p>
           </details>
           <div class="row gap"><button class="btn btn-ghost small" type="button" data-copy-shotprompts="${si}:${shi}">${ic("copy")} ${t("copy")}</button></div>
         </details>
@@ -10093,10 +10361,10 @@ function renderSavedPanel() {
     <h3>${ic("check")} ${t("t25_saved_t")}</h3>
     <p class="meta">${t("t25_saved_d")}</p>
     <div class="saved-lines">
-      <p>${ic("film")} ${t("t25_went_video")} → ${t("lib_t")} · ${t("shelf_videos")}</p>
-      <p>${ic("edit")} ${t("t25_went_script")} → ${t("lib_t")} · ${t("shelf_scripts")}</p>
-      <p>${ic("spark")} ${t("t25_went_prompts")} → ${t("lib_t")} · ${t("shelf_prompts")}</p>
-      <p>${ic("camera")} ${t("t25_went_photos").replace("{n}", shots.length)} → ${t("lib_t")} · ${t("shelf_photos")}</p>
+      <p>${ic("film")} ${t("t25_went_video")} → ${t("nav_library")} · ${t("shelf_videos")}</p>
+      <p>${ic("edit")} ${t("t25_went_script")} → ${t("nav_library")} · ${t("shelf_scripts")}</p>
+      <p>${ic("spark")} ${t("t25_went_prompts")} → ${t("nav_library")} · ${t("shelf_prompts")}</p>
+      <p>${ic("camera")} ${t("t25_went_photos").replace("{n}", shots.length)} → ${t("nav_library")} · ${t("shelf_photos")}</p>
     </div>
     <div class="row gap wrap"><button class="btn btn-ghost" type="button" data-saved-lib>${ic("archive")} ${t("t25_open_lib")}</button>
     <button class="btn btn-ghost" type="button" data-saved-boardpdf>${ic("save")} ${t("t25b_pdf")}</button></div>
@@ -13244,9 +13512,9 @@ function t31LbEl() {
   el.innerHTML = `
     <img id="t31-lb-img" alt="">
     <div class="t31-lb-bar">
-      <button type="button" class="t31-lb-btn" data-t31lb="out" aria-label="Zoom out">−</button>
-      <button type="button" class="t31-lb-btn" data-t31lb="in" aria-label="Zoom in">+</button>
-      <button type="button" class="t31-lb-btn close" data-t31lb="close" aria-label="Close">${ic("x")}</button>
+      <button type="button" class="t31-lb-btn" data-t31lb="out" aria-label="${t("ux82_zoom_out")}">−</button>
+      <button type="button" class="t31-lb-btn" data-t31lb="in" aria-label="${t("ux82_zoom_in")}">+</button>
+      <button type="button" class="t31-lb-btn close" data-t31lb="close" aria-label="${t("sheet_close")}">${ic("x")}</button>
     </div>`;
   document.body.appendChild(el);
   const img = el.querySelector("#t31-lb-img");
@@ -14238,8 +14506,8 @@ function l3VoicePass() {
       if (!id) return;
       const main = card.querySelector(".t31-vmain");
       if (main && !main.querySelector(".l3-badge")) {
-        if (id === lDefId("male")) main.insertAdjacentHTML("beforeend", ` <span class="badge ai l3-badge">READING · M</span>`);
-        else if (id === lDefId("female")) main.insertAdjacentHTML("beforeend", ` <span class="badge ai l3-badge">READING · F</span>`);
+        if (id === lDefId("male")) main.insertAdjacentHTML("beforeend", ` <span class="badge ai l3-badge">${t("ux82_reading")} · M</span>`);
+        else if (id === lDefId("female")) main.insertAdjacentHTML("beforeend", ` <span class="badge ai l3-badge">${t("ux82_reading")} · F</span>`);
       }
       if (l3Pick && lGenderOf(id) === l3Pick && !card.querySelector("[data-l3-set]")) {
         const row = card.querySelector(".t31-vrow");
@@ -16219,7 +16487,7 @@ if (!SHELVES.includes("samples")) SHELVES.push("samples");
 
 function t36SheetCard(item, kind) {
   return `<div class="card lib-card t36-card">
-    <div class="vault-item"><img class="thumb sm t36-thumb" src="${item.sheet}" alt="" loading="lazy" decoding="async" data-t36-zoom="${item.sheet}"><div class="vmeta"><strong>${esc(t(item.nameKey))}</strong> <span class="badge ai">${t(kind === "style" ? "t36_style" : "t36_type")}</span> <span class="badge gold">${t("t36_badge")}</span><p class="meta">${esc(t(item.nameKey))} · Precision Sheet</p></div></div>
+    <div class="vault-item"><img class="thumb sm t36-thumb" src="${item.sheet}" alt="" loading="lazy" decoding="async" data-t36-zoom="${item.sheet}"><div class="vmeta"><strong>${esc(t(item.nameKey))}</strong> <span class="badge ai">${t(kind === "style" ? "t36_style" : "t36_type")}</span> <span class="badge gold">${t("t36_badge")}</span><p class="meta">${esc(t(item.nameKey))} · ${t("ux82_precision_sheet")}</p></div></div>
     <div class="row gap"><button class="btn btn-gold small" type="button" data-t36-zoom="${item.sheet}">${ic("image")} ${t("t36_view")}</button></div>
   </div>`;
 }
@@ -16391,7 +16659,7 @@ function t35BuildOverlay() {
   wrap.id = "t35-overlay";
   wrap.hidden = true;
   wrap.innerHTML = `
-    <div class="t35-card" role="dialog" aria-modal="true" aria-label="Showcase">
+    <div class="t35-card" role="dialog" aria-modal="true" aria-label="${t("ux82_showcase")}">
       <div class="t35-head">
         <span class="t35-title" id="t35-title">${esc(t("t35_home_tag"))}</span>
         <button type="button" class="t35-x" id="t35-close" aria-label="${esc(t("t35_close"))}">${T35_X_SVG}</button>
@@ -19923,7 +20191,7 @@ function tl1Offer() {
   if (!job || tl1LangOf(job.key) === LANG || tl1OfferDismissed === job.key + ":" + LANG) { el.innerHTML = ""; return; }
   el.innerHTML = `<div class="tl1-offer-bar"><span>${esc(t("tl1_offer").replace("{title}", job.title).replace("{l}", LANG.toUpperCase()))}</span>
     <span class="row gap"><button class="btn btn-gold small" type="button" id="tl1-offer-go">${esc(t("tl1_offer_btn"))}</button>
-    <button class="btn btn-ghost small" type="button" id="tl1-offer-x" aria-label="Dismiss">${ic("x")}</button></span></div>`;
+    <button class="btn btn-ghost small" type="button" id="tl1-offer-x" aria-label="${t("ux82_dismiss")}">${ic("x")}</button></span></div>`;
   document.getElementById("tl1-offer-go").addEventListener("click", () => tl1OpenSheet(job.key));
   document.getElementById("tl1-offer-x").addEventListener("click", () => { tl1OfferDismissed = job.key + ":" + LANG; el.innerHTML = ""; });
 }
@@ -23919,7 +24187,7 @@ function rc1CardHTML(r) {
   return `<div class="card lib-card rc1-card" data-rc1-card="${esc(r.id)}">
     <h3>${ic("lock")} ${esc(r.name || "")}</h3>
     <p class="meta"><span class="badge gold">${esc(rc1TierName(r.qualityTier))}</span> ${date}</p>
-    <p class="meta">${esc(t("rc1_from"))} · Voice: ${esc(r.voiceName || "")} · ${esc(t("rc1_seed"))}: ${esc(r.seed != null ? String(r.seed) : "—")}</p>
+    <p class="meta">${esc(t("rc1_from"))} · ${t("ux82_voice_label")}: ${esc(r.voiceName || "")} · ${esc(t("rc1_seed"))}: ${esc(r.seed != null ? String(r.seed) : "—")}</p>
     <p class="meta">${esc(r.engine || "")}</p>
     ${r.cocktailMix ? `<p class="meta">${esc(t("rc1_mix"))}: ${esc(r.cocktailMix)}</p>` : ""}
     ${r.styleWords ? `<p class="meta">${esc(t("rc1_style"))}: ${esc(r.styleWords)}</p>` : ""}
@@ -25509,7 +25777,7 @@ tv1Render = function () {
     if (!el || el.querySelector(".de1-ovh-card")) return;
     el.insertAdjacentHTML("beforeend", `<div class="card de1-ovh-card">
       <h3>OVHcloud</h3>
-      <p class="meta">${esc(t("tv1_gift"))}: <strong>$200 first month, one-time · ~190 GPU-hours booster month</strong> · ${esc(t("tv1_days").replace("{n}", 30))} · ${esc(t("tv1_clock_firstuse"))}</p>
+      <p class="meta">${esc(t("tv1_gift"))}: <strong>${esc(t("ux82_ovh_offer"))}</strong> · ${esc(t("tv1_days").replace("{n}", 30))} · ${esc(t("tv1_clock_firstuse"))}</p>
       <p class="meta"><strong>${esc(t("tv1_unstarted"))}</strong></p>
     </div>`);
   } catch { /* the vault stands on its own */ }
@@ -28128,7 +28396,7 @@ applyLang = function () { _icu2ApplyLang(); try { if (currentScreen === "icu2") 
 try { hm1RenderQuick(); } catch { /* boot render happens in hm1Boot already */ }
 try { ez1Render(); } catch { /* the Easy home stands on its own */ }
 icu2Render();
-icu2Log("ICU wired — $0 stubs, engine pending Dec 17");
+icu2Log(t("ux82_icu_wired"));
 
 window.icu2Open = icu2Open;
 window.icu2Render = icu2Render;
@@ -28386,8 +28654,8 @@ function icu3VoteWordsHTML(vote) {
   return vote.perWord.map(p => {
     const shown = icu2ApplyDict(p.w);
     return p.low
-      ? `<span class="icu2-low" title="${p.votes}/3 reads">${esc(shown)} [LOW]</span>`
-      : `<span class="icu2-word" title="${p.votes}/3 reads">${esc(shown)}</span>`;
+      ? `<span class="icu2-low" title="${p.votes}/3 ${t("ux82_reads")}">${esc(shown)} [LOW]</span>`
+      : `<span class="icu2-word" title="${p.votes}/3 ${t("ux82_reads")}">${esc(shown)}</span>`;
   }).join(" ");
 }
 
@@ -28708,7 +28976,7 @@ const _icu3Render0 = icu2Render;
 icu2Render = function () { _icu3Render0(); icu3Render(); };
 window.icu2Render = icu2Render;
 try { icu2Render(); } catch { /* the ICU screen stands on its own */ }
-icu2Log("ICU v3 wired — languages + coach + triple vote + profiles + memory, $0 stubs");
+icu2Log(t("ux82_icu_wired3"));
 
 window.icu3Route = icu3Route;
 window.icu3DetectStub = icu3DetectStub;
@@ -29670,18 +29938,18 @@ function icu5Render() {
     <p class="hint">${esc(t("icu5_cat_d"))}</p>
     <p><span class="badge">${esc(t("icu5_cat_lane"))}</span></p>
     <p class="ba-lbl">${esc(t("icu5_cat_units"))}</p>
-    ${ICU5_FGS_UNITS.map(u => `<div class="icu3-sys-row"><div><strong>${esc(u)}</strong></div></div>`).join("")}
+    ${ICU5_FGS_UNITS.map((u, fi) => `<div class="icu3-sys-row"><div><strong>${esc(t("ux82_fgs_" + ["ear", "orbital", "muzzle", "whiskers", "head"][fi]))}</strong></div></div>`).join("")}
     <p class="hint">${esc(t("icu5_cat_noscore"))}</p>
   </div>
 
   <div class="card icu2-card">
     <h2 class="wl1-h">${esc(t("icu5_sys5_t"))}</h2>
-    <div class="icu3-sys-row"><div><strong>AAC Communicator</strong></div><span class="badge gold">${esc(t("icu5_aac_wired"))}</span></div>
-    <div class="icu3-sys-row"><div><strong>Sign Reader</strong></div><span class="badge">${esc(t("icu5_sign_lane"))}</span></div>
-    <div class="icu3-sys-row"><div><strong>Everyday OCR</strong></div><span class="badge">${esc(t("icu5_ocr_lane"))}</span></div>
-    <div class="icu3-sys-row"><div><strong>Vital Signs (rPPG)</strong></div><span class="badge">${esc(t("icu5_vitals_lane"))}</span></div>
-    <div class="icu3-sys-row"><div><strong>Guardian Watch</strong></div><span class="badge">${esc(t("icu5_guard_lane"))}</span></div>
-    <div class="icu3-sys-row"><div><strong>Cat Pain (FGS)</strong></div><span class="badge">${esc(t("icu5_cat_lane"))}</span></div>
+    <div class="icu3-sys-row"><div><strong>${esc(t("ux82_icu_aac"))}</strong></div><span class="badge gold">${esc(t("icu5_aac_wired"))}</span></div>
+    <div class="icu3-sys-row"><div><strong>${esc(t("ux82_icu_sign"))}</strong></div><span class="badge">${esc(t("icu5_sign_lane"))}</span></div>
+    <div class="icu3-sys-row"><div><strong>${esc(t("ux82_icu_ocr"))}</strong></div><span class="badge">${esc(t("icu5_ocr_lane"))}</span></div>
+    <div class="icu3-sys-row"><div><strong>${esc(t("ux82_icu_vitals"))}</strong></div><span class="badge">${esc(t("icu5_vitals_lane"))}</span></div>
+    <div class="icu3-sys-row"><div><strong>${esc(t("ux82_icu_guard"))}</strong></div><span class="badge">${esc(t("icu5_guard_lane"))}</span></div>
+    <div class="icu3-sys-row"><div><strong>${esc(t("ux82_icu_cat"))}</strong></div><span class="badge">${esc(t("icu5_cat_lane"))}</span></div>
   </div>`;
   icu5Wire(m);
 }
@@ -30104,7 +30372,7 @@ function icu6Render() {
         <input type="text" id="icu6-machine-name" placeholder="${esc(t("icu6_machine_name_ph"))}" />
         <button type="button" class="btn btn-gold small" id="icu6-machine-arm">${esc(t("icu6_machine_arm"))}</button>
       </div>`}
-    ${machines.length ? `<p class="ba-lbl">${esc(t("icu6_machine_saved"))}</p>` + machines.map(x => `<div class="icu3-sys-row"><div><strong>${esc(x.name)}</strong><p class="meta">baseline shell · ${esc(x.state)} · recording Dec 17</p></div></div>`).join("") : ""}
+    ${machines.length ? `<p class="ba-lbl">${esc(t("icu6_machine_saved"))}</p>` + machines.map(x => `<div class="icu3-sys-row"><div><strong>${esc(x.name)}</strong><p class="meta">${esc(t("ux82_baseline_shell"))} · ${esc(x.state)} · ${esc(t("ux82_rec_dec17"))}</p></div></div>`).join("") : ""}
     <p class="meta">${esc(t("icu6_machine_dev").replace("{max}", dev.max.toFixed(2)).replace("{th}", dev.threshold.toFixed(2)).replace("{verdict}", t(dev.deviation ? "icu6_machine_dev_flag" : "icu6_machine_dev_ok").replace("{i}", dev.maxIdx + 1)))}</p>
     <div class="icu6-bar"><i style="width:${Math.min(100, Math.round(dev.max * 100))}%"></i></div>
   </div>
@@ -30114,7 +30382,7 @@ function icu6Render() {
     <p class="hint">${esc(t("icu6_car_d"))}</p>
     <p><span class="badge">${esc(t("icu6_car_lane"))}</span></p>
     <p class="meta">${ICU6_CAR_STATES.map(esc).join(" · ")}</p>
-    ${ICU6_CAR_SAMPLES.map(s => { const r = icu6CarEarRead(s); return `<div class="icu3-sys-row"><div><strong>${esc(r.state)}</strong><p class="meta">${Math.round(r.conf * 100)}% · first opinion only</p></div>${r.low ? `<span class="icu2-low">[LOW]</span>` : ""}</div>`; }).join("")}
+    ${ICU6_CAR_SAMPLES.map(s => { const r = icu6CarEarRead(s); return `<div class="icu3-sys-row"><div><strong>${esc(r.state)}</strong><p class="meta">${Math.round(r.conf * 100)}% · ${esc(t("ux82_first_opinion"))}</p></div>${r.low ? `<span class="icu2-low">[LOW]</span>` : ""}</div>`; }).join("")}
     <p class="hint"><strong>${esc(t("icu6_car_ceiling"))}</strong></p>
   </div>
 
@@ -30167,15 +30435,15 @@ function icu6Render() {
 
   <div class="card icu2-card">
     <h2 class="wl1-h">${esc(t("icu6_sys6_t"))}</h2>
-    <div class="icu3-sys-row"><div><strong>Sound Tags</strong></div><span class="badge">${esc(t("icu6_sound_lane"))}</span></div>
-    <div class="icu3-sys-row"><div><strong>Machine Ear</strong></div><span class="badge">${esc(t("icu6_machine_lane"))}</span></div>
-    <div class="icu3-sys-row"><div><strong>Car Ear</strong></div><span class="badge">${esc(t("icu6_car_lane"))}</span></div>
-    <div class="icu3-sys-row"><div><strong>Leak Ear</strong></div><span class="badge">${esc(t("icu6_leak_lane"))}</span></div>
-    <div class="icu3-sys-row"><div><strong>Wildlife Ear</strong></div><span class="badge">${esc(t("icu6_wild_lane"))}</span></div>
-    <div class="icu3-sys-row"><div><strong>Canine Signals</strong></div><span class="badge">${esc(t("icu6_canine_lane"))}</span></div>
-    <div class="icu3-sys-row"><div><strong>Gait Reader</strong></div><span class="badge">${esc(t("icu6_gait_lane"))}</span></div>
-    <div class="icu3-sys-row"><div><strong>Query the Camera</strong></div><span class="badge gold">LIVE locally — searches the stored log at $0</span></div>
-    <div class="icu3-sys-row"><div><strong>Ambient Memory</strong></div><span class="badge gold">Toggle + meter live locally · capture Dec 17</span></div>
+    <div class="icu3-sys-row"><div><strong>${esc(t("ux82_icu_sound"))}</strong></div><span class="badge">${esc(t("icu6_sound_lane"))}</span></div>
+    <div class="icu3-sys-row"><div><strong>${esc(t("ux82_icu_machine"))}</strong></div><span class="badge">${esc(t("icu6_machine_lane"))}</span></div>
+    <div class="icu3-sys-row"><div><strong>${esc(t("ux82_icu_car"))}</strong></div><span class="badge">${esc(t("icu6_car_lane"))}</span></div>
+    <div class="icu3-sys-row"><div><strong>${esc(t("ux82_icu_leak"))}</strong></div><span class="badge">${esc(t("icu6_leak_lane"))}</span></div>
+    <div class="icu3-sys-row"><div><strong>${esc(t("ux82_icu_wild"))}</strong></div><span class="badge">${esc(t("icu6_wild_lane"))}</span></div>
+    <div class="icu3-sys-row"><div><strong>${esc(t("ux82_icu_canine"))}</strong></div><span class="badge">${esc(t("icu6_canine_lane"))}</span></div>
+    <div class="icu3-sys-row"><div><strong>${esc(t("ux82_icu_gait"))}</strong></div><span class="badge">${esc(t("icu6_gait_lane"))}</span></div>
+    <div class="icu3-sys-row"><div><strong>${esc(t("ux82_icu_query"))}</strong></div><span class="badge gold">${esc(t("ux82_icu_b_query"))}</span></div>
+    <div class="icu3-sys-row"><div><strong>${esc(t("ux82_icu_ambient"))}</strong></div><span class="badge gold">${esc(t("ux82_icu_b_ambient"))}</span></div>
   </div>`;
   icu6Wire(m);
 }
@@ -30604,9 +30872,9 @@ function icu7Render() {
   <div class="card icu2-card">
     <h2 class="wl1-h">${ic("eye")} ${esc(t("icu7_vote_t"))}</h2>
     <p class="hint">${esc(t("icu7_vote_d"))}</p>
-    ${ICU7_VOTE_DEMO.map(c => `<div class="icu3-sys-row"><div><strong>${esc(c.text)}</strong><p class="meta">${esc(c.source)} · conf ${Math.round(c.conf * 100)}% · quality ${Math.round(c.quality * 100)}%</p></div></div>`).join("")}
-    <p class="meta">${esc(t("icu7_vote_flat"))}: <strong>${esc(vote.flatWinner)}</strong> (2 of 3 reads)</p>
-    <p class="meta" id="icu7-vote-line">${esc(t("icu7_vote_weighted"))}: <strong>${esc(vote.weightedWinner)}</strong> — the one sharp frame outvotes the two blurry ones</p>
+    ${ICU7_VOTE_DEMO.map(c => `<div class="icu3-sys-row"><div><strong>${esc(c.text)}</strong><p class="meta">${esc(c.source)} · ${esc(t("ux82_conf"))} ${Math.round(c.conf * 100)}% · ${esc(t("ux82_quality"))} ${Math.round(c.quality * 100)}%</p></div></div>`).join("")}
+    <p class="meta">${esc(t("icu7_vote_flat"))}: <strong>${esc(vote.flatWinner)}</strong> ${esc(t("ux82_2of3"))}</p>
+    <p class="meta" id="icu7-vote-line">${esc(t("icu7_vote_weighted"))}: <strong>${esc(vote.weightedWinner)}</strong> — ${esc(t("ux82_sharp_frame"))}</p>
   </div>
 
   <div class="card icu2-card">
@@ -30644,19 +30912,19 @@ function icu7Render() {
   <div class="card icu2-card">
     <h2 class="wl1-h">${ic("eye")} ${esc(t("icu7_cloud_t"))}</h2>
     <p class="hint">${esc(t("icu7_cloud_d"))} <strong>${esc(t("icu7_cloud_price"))}</strong>.</p>
-    <div class="icu3-sys-row"><div><strong>${esc(ICU7_CLOUD_JUDGE.name)}</strong><p class="meta">${esc(t("icu7_cloud_off"))} · calls so far: ${ICU7_CLOUD_JUDGE.calls}</p></div><span class="badge">OFF</span></div>
+    <div class="icu3-sys-row"><div><strong>${esc(ICU7_CLOUD_JUDGE.name)}</strong><p class="meta">${esc(t("icu7_cloud_off"))} · ${esc(t("ux82_calls_so_far"))}: ${ICU7_CLOUD_JUDGE.calls}</p></div><span class="badge">OFF</span></div>
     <button type="button" class="btn btn-ghost small" id="icu7-cloud-btn">${esc(t("icu7_cloud_btn"))}</button>
     <p class="hint" id="icu7-cloud-line"></p>
   </div>
 
   <div class="card icu2-card">
     <h2 class="wl1-h">${esc(t("icu7_sys7_t"))}</h2>
-    <div class="icu3-sys-row"><div><strong>Accuracy Meter</strong></div><span class="badge gold">LIVE locally — measured / research / unknown kept separate</span></div>
-    <div class="icu3-sys-row"><div><strong>Ground-Truth Shelf</strong></div><span class="badge gold">LIVE locally — scoring is real math at $0</span></div>
-    <div class="icu3-sys-row"><div><strong>Quality-Weighted Voting</strong></div><span class="badge gold">PROVEN on the stored case — live reads Dec 17</span></div>
-    <div class="icu3-sys-row"><div><strong>Teach ICU</strong></div><span class="badge gold">LIVE locally — per-mode dictionaries save + apply</span></div>
-    <div class="icu3-sys-row"><div><strong>Escalation Law</strong></div><span class="badge gold">LIVE locally — cards raise themselves; SEND still required</span></div>
-    <div class="icu3-sys-row"><div><strong>Cloud Judge</strong></div><span class="badge">OFF BY DEFAULT — paid, price not verified, never called</span></div>
+    <div class="icu3-sys-row"><div><strong>${esc(t("ux82_icu_meter"))}</strong></div><span class="badge gold">${esc(t("ux82_icu_b_meter"))}</span></div>
+    <div class="icu3-sys-row"><div><strong>${esc(t("ux82_icu_gt"))}</strong></div><span class="badge gold">${esc(t("ux82_icu_b_gt"))}</span></div>
+    <div class="icu3-sys-row"><div><strong>${esc(t("ux82_icu_vote"))}</strong></div><span class="badge gold">${esc(t("ux82_icu_b_vote"))}</span></div>
+    <div class="icu3-sys-row"><div><strong>${esc(t("ux82_icu_teach"))}</strong></div><span class="badge gold">${esc(t("ux82_icu_b_teach"))}</span></div>
+    <div class="icu3-sys-row"><div><strong>${esc(t("ux82_icu_esc"))}</strong></div><span class="badge gold">${esc(t("ux82_icu_b_esc"))}</span></div>
+    <div class="icu3-sys-row"><div><strong>${esc(t("ux82_icu_cloud"))}</strong></div><span class="badge">${esc(t("ux82_icu_b_cloud"))}</span></div>
   </div>`;
   icu7Wire(m);
 }
@@ -30745,9 +31013,9 @@ window.icu7State = icu7State;
    ============================================================================ */
 
 const PC1_BUTTONS = [
-  { label: "Abrir Notas", action: "open_app", params: { app: "Notes" } },
-  { label: "Abrir Safari", action: "open_app", params: { app: "Safari" } },
-  { label: "Abrir EZBot", action: "open_url", params: { url: "https://rodkeratin.github.io/autodirector-preview/" } },
+  { label: "ux82_pc1_btn_notes", action: "open_app", params: { app: "Notes" } },
+  { label: "ux82_pc1_btn_safari", action: "open_app", params: { app: "Safari" } },
+  { label: "ux82_pc1_btn_ezbot", action: "open_url", params: { url: "https://rodkeratin.github.io/autodirector-preview/" } },
 ];
 let pc1PollTimer = null;
 let pc1LastId = null;
@@ -30764,10 +31032,10 @@ function pc1Headers() {
 async function pc1Send(btn) {
   const line = document.getElementById("pc1-status");
   if (!backendReady() || !session()) {
-    if (line) line.textContent = "Entre na sua conta primeiro — o comando precisa do seu login.";
+    if (line) line.textContent = t("ux82_pc1_need_login");
     return;
   }
-  if (line) line.textContent = "Enviando…";
+  if (line) line.textContent = t("ux82_pc1_sending");
   try {
     const s = session();
     const res = await fetch(`${CONFIG.SUPABASE_URL}/rest/v1/mac_commands`, {
@@ -30781,14 +31049,14 @@ async function pc1Send(btn) {
     });
     const rows = await res.json().catch(() => []);
     if (!res.ok || !Array.isArray(rows) || !rows.length) {
-      if (line) line.textContent = "Não consegui enviar. Confira se a tabela mac_commands já foi criada no Supabase.";
+      if (line) line.textContent = t("ux82_pc1_send_fail");
       return;
     }
     pc1LastId = rows[0].id;
-    if (line) line.textContent = `Comando enviado: ${btn.label} — esperando o Mac…`;
+    if (line) line.textContent = t("ux82_pc1_sent").replace("{x}", t(btn.label));
     pc1StartPolling();
   } catch {
-    if (line) line.textContent = "Sem conexão agora. Tente de novo.";
+    if (line) line.textContent = t("ux82_pc1_offline");
   }
 }
 
@@ -30805,16 +31073,16 @@ async function pc1Poll() {
     if (!Array.isArray(rows) || !rows.length) return;
     const r = rows[0];
     if (r.status === "done") {
-      line.textContent = `✅ Feito no Mac. ${r.result || ""}`.trim();
+      line.textContent = (t("ux82_pc1_done") + " " + (r.result || "")).trim();
       pc1StopPolling();
     } else if (r.status === "error") {
-      line.textContent = `⚠️ O Mac respondeu com erro: ${r.result || ("exit " + r.exit_code)}`;
+      line.textContent = t("ux82_pc1_error") + " " + (r.result || ("exit " + r.exit_code));
       pc1StopPolling();
     } else if (r.status === "expired") {
-      line.textContent = "⏰ Ninguém pegou o comando — o Porteiro parece desligado no Mac.";
+      line.textContent = t("ux82_pc1_expired");
       pc1StopPolling();
     } else {
-      line.textContent = `… no Mac: ${r.status}`;
+      line.textContent = t("ux82_pc1_status") + " " + r.status;
     }
   } catch { /* keep polling; a hiccup is not a verdict */ }
 }
@@ -30830,13 +31098,13 @@ function pc1StopPolling() {
 
 function pc1OpenPanel() {
   openSheet(`
-    <div class="sheet-head"><div><strong>Computador</strong>
-    <p class="meta">Comandos seguros para o seu Mac, pelo Porteiro v1. Só abrir — nada apaga, nada envia.</p></div>
-    <button class="sheet-x" data-close type="button" aria-label="Fechar">${ic("x")}</button></div>
+    <div class="sheet-head"><div><strong>${t("ux82_pc1_title")}</strong>
+    <p class="meta">${t("ux82_pc1_d")}</p></div>
+    <button class="sheet-x" data-close type="button" aria-label="${t("sheet_close")}">${ic("x")}</button></div>
     <div class="row gap" style="flex-wrap:wrap">
-      ${PC1_BUTTONS.map((b, i) => `<button type="button" class="btn btn-gold" data-pc1-btn="${i}">${esc(b.label)}</button>`).join("")}
+      ${PC1_BUTTONS.map((b, i) => `<button type="button" class="btn btn-gold" data-pc1-btn="${i}">${esc(t(b.label))}</button>`).join("")}
     </div>
-    <p class="hint" id="pc1-status" style="margin-top:10px">Toque num botão — o comando vai pra caixinha do Mac.</p>`);
+    <p class="hint" id="pc1-status" style="margin-top:10px">${t("ux82_pc1_hint")}</p>`);
   document.querySelectorAll("[data-pc1-btn]").forEach(el =>
     el.addEventListener("click", () => pc1Send(PC1_BUTTONS[Number(el.dataset.pc1Btn)])));
 }
@@ -36563,9 +36831,9 @@ function dsn1LockHTML() {
   return `<h4 class="dsn1-sub-h">${esc(t("dsn1_lock_colors"))}</h4>${dsn1Swatches(tok.colorsDark)}
   <h4 class="dsn1-sub-h">${esc(t("dsn1_lock_day"))}</h4>${dsn1Swatches(tok.colorsDay)}
   <h4 class="dsn1-sub-h">${esc(t("dsn1_lock_fonts"))}</h4>
-  <p class="meta">body — ${esc(tok.fonts.body)}</p>
-  <p class="meta">headings — ${esc(tok.fonts.headings)}</p>
-  <p class="meta">mono — ${esc(tok.fonts.mono)}</p>
+  <p class="meta">${t("ux82_tok_body")} — ${esc(tok.fonts.body)}</p>
+  <p class="meta">${t("ux82_tok_headings")} — ${esc(tok.fonts.headings)}</p>
+  <p class="meta">${t("ux82_tok_mono")} — ${esc(tok.fonts.mono)}</p>
   <h4 class="dsn1-sub-h">${esc(t("dsn1_lock_radii"))}</h4><p class="meta">${tok.radii.join(" · ")}</p>
   <h4 class="dsn1-sub-h">${esc(t("dsn1_lock_space"))}</h4><p class="meta">${tok.spacing.join(" · ")}</p>
   <h4 class="dsn1-sub-h">${esc(t("dsn1_lock_type"))}</h4><p class="meta">${tok.typeScale.join(" · ")}</p>
@@ -40925,7 +41193,7 @@ function icu10Render() {
       <div class="row gap" style="margin-top:10px"><button type="button" class="btn btn-ghost" id="icu10-new">${esc(t("icu10_new"))}</button></div>`;
   }
   m.innerHTML = `<div class="card icu2-card icu10-card">
-    <p class="ba-lbl">${esc(t("icu10_title"))} <span class="badge gold">LIVE PATH</span></p>
+    <p class="ba-lbl">${esc(t("icu10_title"))} <span class="badge gold">${esc(t("ux82_live_path"))}</span></p>
     ${body}</div>`;
   icu10Bind(m);
 }
@@ -45770,7 +46038,7 @@ function rod1Build() {
   d.setAttribute("role", "dialog");
   try { d.setAttribute("aria-label", t("rod1_big_label")); } catch { d.setAttribute("aria-label", "Rod"); }
   d.innerHTML = `<img id="rod1-big-img" src="${ROD1_FULL}" alt="Rod" draggable="false">` +
-    `<button type="button" id="rod1-big-x" aria-label="Close">×</button>`;
+    `<button type="button" id="rod1-big-x" aria-label="${t("sheet_close")}">×</button>`;
   document.body.appendChild(d);
   rod1LoadPos();
   const x = document.getElementById("rod1-big-x");
@@ -50733,7 +51001,7 @@ function eye1Mount() {
   panel.className = "eye1-panel";
   panel.id = "eye1-panel";
   panel.innerHTML = `
-  <div class="eye1-seg" role="tablist" aria-label="Watch eye">
+  <div class="eye1-seg" role="tablist" aria-label="${t("ux82_watch_eye")}">
     <button type="button" id="eye1-eye-screen" class="eye1-segbtn">🖥 ${esc(t("eye1_screen"))}</button>
     <button type="button" id="eye1-eye-room" class="eye1-segbtn">📷 ${esc(t("eye1_room"))}</button>
   </div>
@@ -56816,7 +57084,7 @@ function ux25FsStage() {
   st = document.createElement("div");
   st.id = "ux25-fs";
   st.className = "hidden";
-  st.innerHTML = `<canvas id="ux25-fs-cv"></canvas><button type="button" id="ux25-fs-x" aria-label="Close">✕</button>`;
+  st.innerHTML = `<canvas id="ux25-fs-cv"></canvas><button type="button" id="ux25-fs-x" aria-label="${t("sheet_close")}">✕</button>`;
   document.body.appendChild(st);
   st.querySelector("#ux25-fs-x").addEventListener("click", (e) => { e.stopPropagation(); ux25FsClose(); });
   st.addEventListener("click", (e) => { if (e.target === st) ux25FsClose(); });
@@ -58967,7 +59235,7 @@ function ux19BuildCamstack() {
   wrap.id = "ux19-camstack";
   wrap.innerHTML = `
   <div class="ux19-cam-top">
-    <div class="ux19-sizes" role="group" aria-label="Size">
+    <div class="ux19-sizes" role="group" aria-label="${t("ux82_size")}">
       ${["full", "half", "small"].map(s => `<button type="button" data-ux19-size="${s}" class="${s === "full" ? "on" : ""}">${esc(t("ux19_" + s))}</button>`).join("")}
     </div>
     <span class="ux19-voice-pill" id="ux19-voice-pill">${ic("mic")} <span>${esc(t("ux19_only_my_voice"))}</span></span>
@@ -58979,7 +59247,7 @@ function ux19BuildCamstack() {
     <div class="ux19-stage-msg" data-ux19-msg></div>
     <span class="ux19-view-label">${ic("user")} <span data-ux19-vlabel></span></span>
     <span class="ux19-live"><i></i><span data-ux19-livetxt></span></span>
-    <span class="ux19-face-chip" id="ux19-face-chip">${ic("lock")} <span>Private</span></span>
+    <span class="ux19-face-chip" id="ux19-face-chip">${ic("lock")} <span>${esc(t("ux82_private"))}</span></span>
     <div class="ux19-pip hidden" id="ux19-pip">
       <video playsinline autoplay muted></video>
       <canvas class="ux19-mirror hidden" width="320" height="426"></canvas>
@@ -59261,7 +59529,7 @@ function ux19RenderPanel() {
     const feed = (typeof RADAR_FEED !== "undefined" && Array.isArray(RADAR_FEED)) ? RADAR_FEED : [];
     p.innerHTML = `
     <div class="ux19-p-head"><strong>${esc(t("ux19_modules"))}</strong>
-      <button type="button" class="ux19-p-x" data-ux19-close aria-label="Close">${ic("x")}</button></div>
+      <button type="button" class="ux19-p-x" data-ux19-close aria-label="${t("sheet_close")}">${ic("x")}</button></div>
     <div class="ux19-news-card">
       <div class="ux19-news-head"><strong>${ic("news")} ${esc(t("ux19_news"))}</strong><span class="ux19-live-now"><i></i>${esc(t("ux19_live_now"))}</span></div>
       <div class="ux19-strip">${feed.map((f, i) => `
@@ -59286,7 +59554,7 @@ function ux19RenderPanel() {
     <div class="ux19-p-head">
       <button type="button" class="ux19-p-back" data-ux19-back>${ic("back")} ${esc(t("ux19_back"))}</button>
       <strong>${esc(tile ? t(tile.l) : "")}</strong>
-      <button type="button" class="ux19-p-x" data-ux19-close aria-label="Close">${ic("x")}</button></div>
+      <button type="button" class="ux19-p-x" data-ux19-close aria-label="${t("sheet_close")}">${ic("x")}</button></div>
     <div class="ux19-rows">${doors.map((d, i) => `
       <button type="button" class="ux19-row" data-ux19-door="${i}">
         <span class="ux19-tile-ic">${ic(d.icon)}</span>
@@ -60112,7 +60380,7 @@ function ux29BuildHome() {
       <span class="ux29-chip" id="ux29-stage-chip"></span>
       <span class="ux29-stage-time" id="ux29-stage-time"></span>
     </div>
-    <button type="button" class="ux29-stage-play" id="ux29-stage-play" aria-label="Play">${ic("play")}</button>
+    <button type="button" class="ux29-stage-play" id="ux29-stage-play" aria-label="${t("vc_play")}">${ic("play")}</button>
     <div class="ux29-stage-meta">
       <div class="ux29-stage-title" id="ux29-stage-title"></div>
       <div class="ux29-stage-sub" id="ux29-stage-sub"></div>
@@ -60127,7 +60395,7 @@ function ux29BuildHome() {
     <div class="ux29-stage-bar"><i id="ux29-stage-fill"></i></div>
     <button type="button" class="ux29-stage-face" id="ux29-stage-face" aria-label="Rod"><img src="rod-circle-face.png" alt="" draggable="false"></button>
   </div>
-  <div class="ux29-jobs" role="group" aria-label="Jobs">
+  <div class="ux29-jobs" role="group" aria-label="${t("ux82_jobs")}">
     ${[["talk", "mic", "ux29_talk", "ux29_talk_s"], ["see", "aperture", "ux29_see", "ux29_see_s"], ["make", "clapper", "ux29_make", "ux29_make_s"], ["coach", "spark", "ux29_coach", "ux29_coach_s"], ["keep", "lock", "ux29_keep", "ux29_keep_s"]].map(j => `
     <button type="button" class="ux29-job" data-ux29-job="${j[0]}">${ic(j[1])}<strong data-ux29-i="${j[2]}"></strong><small data-ux29-i="${j[3]}"></small></button>`).join("")}
   </div>
@@ -69922,7 +70190,7 @@ window.__ux45 = {
   /* ---------------- the Hands-shelf card ---------------- */
   function ux46CardHTML() {
     return `
-    <div class="ux46-card-head"><strong>🪂 SKYDIVE EDITION — DeepSeek Hands (TEST)</strong></div>
+    <div class="ux46-card-head"><strong>${esc(ux46T("ux82_skydive_t"))}</strong></div>
     <p class="meta">${esc(ux46T("ux46_brain"))}</p>
     <p class="ux46-warn">${esc(ux46T("ux46_warn"))}</p>
     <p class="meta" style="margin-top:8px">${esc(ux46T("ux46_route_l"))}</p>
@@ -70057,7 +70325,7 @@ window.__ux45 = {
   };
   function ux46MirrorHTML() {
     return `
-    <div class="ux46-seg" role="tablist" aria-label="Mirror">
+    <div class="ux46-seg" role="tablist" aria-label="${t("ux82_mirror")}">
       <button type="button" class="ux46-segbtn" data-ux46-mirror="ez" role="tab">${esc(ux46T("ux46_ez"))}</button>
       <button type="button" class="ux46-segbtn" data-ux46-mirror="dp" role="tab">${esc(ux46T("ux46_dp"))}</button>
     </div>
@@ -75234,7 +75502,7 @@ function ux54Build() {
     <span class="ux54-head-sub" data-ux54-i="ux54_sub"></span>
   </header>
   <div class="ux54-engbar">
-    <div class="ux54-engrow" role="group" aria-label="Engine">
+    <div class="ux54-engrow" role="group" aria-label="${t("ux82_engine")}">
       <button type="button" class="ux54-eng" id="ux54-eng-free"></button>
       <button type="button" class="ux54-eng" id="ux54-eng-muse"></button>
     </div>
@@ -75253,7 +75521,7 @@ function ux54Build() {
       <input type="text" id="ux54-input" autocomplete="off">
       <button type="button" class="ux54-send" id="ux54-send" aria-label="Send">${ic("up")}</button>
     </div>
-    <button type="button" class="ux54-mic" id="ux54-mic" aria-label="Talk">${ic("mic")}</button>
+    <button type="button" class="ux54-mic" id="ux54-mic" aria-label="${t("ux82_talk")}">${ic("mic")}</button>
   </div>
   <p class="ux54-mic-hint" data-ux54-i="ux54_mic_hint"></p>`;
   document.body.appendChild(root);
@@ -77358,7 +77626,7 @@ function ux56BuildDoors() {
   if (document.getElementById("ux56-doors")) return;
   const nav = document.createElement("nav");
   nav.id = "ux56-doors";
-  nav.setAttribute("aria-label", "Command Deck");
+  nav.setAttribute("aria-label", t("ux82_command_deck"));
   nav.innerHTML = UX56_DOORS.map(d =>
     `<button type="button" class="ux56-door" data-ux56-door="${d[0]}">${ic(d[1])}<span data-ux56-i="${d[2]}"></span></button>`).join("");
   document.body.appendChild(nav);
@@ -82648,7 +82916,7 @@ function ux62RenderSettings() {
     <div class="ux62-ord">
       <div class="ux62-ordrow"><span>${esc(ux62T("ord_presets"))}</span><span class="ux62-pill ok">$0</span></div>
       <div class="ux62-ordrow"><span>${esc(ux62T("ord_kanana"))}</span><span class="ux62-pill ${kanLive ? "ok" : "warn"}" id="ux62-kan-pill">${esc(kanLive ? ux62T("kan_live") : ux62T("kan_need"))}</span></div>
-      <div class="ux62-ordrow"><span>${esc(ux62T("ord_free"))}</span><span class="ux62-pill ok">FREE</span></div>
+      <div class="ux62-ordrow"><span>${esc(ux62T("ord_free"))}</span><span class="ux62-pill ok">${esc(t("route_free_name"))}</span></div>
       <div class="ux62-ordrow"><span>${esc(ux62T("ord_salad"))}</span><span class="ux62-pill ${salad ? "ok" : ""}">${esc(salad ? ux62T("salad_on") : ux62T("salad_off"))} · ${esc(ux62T("salad_wall"))}</span></div>
       <div class="ux62-ordrow"><span>${esc(ux62T("ord_muse"))}</span><span class="ux62-pill warn">🔒 ${esc(ux62T("muse_price"))}</span></div>
     </div>
@@ -90585,33 +90853,33 @@ window.__ux76 = {
   const KEY = (cap, name, sub, grow) => ({ cap, sub: sub || "", grow: grow || 0, act: { t: "key", name } });
   const MOD = (cap, mod, sub, grow) => ({ cap, sub: sub || "", grow: grow || 0, act: { t: "mod", mod } });
   function ux79Rows() {
-    const F = (cap, name, sub) => ({ cap, sub: sub || "", frow: true, act: { t: "key", name } });
+    const F = (cap, name, sub, grow) => ({ cap, sub: sub || "", frow: true, grow: grow || 0, act: { t: "key", name } });
     return [
       /* the function row — his named row, Mac order */
       [
-        F("esc", "escape"),
+        F("esc", "escape", "", 0.9),
         F("☼−", "f1", ux79T("bright")), F("☼+", "f2", ux79T("bright")),
-        F("▦", "f3", ux79T("mission")), F("⌕", "f4", ux79T("spot")),
-        F("MIC", "f5", ux79T("dictate")),
-        F("MUTE", "f10", ux79T("mute")), F("VOL−", "f11", ux79T("vol")), F("VOL+", "f12", ux79T("vol")),
-        F("⏻", "power", ux79T("power")),
+        F("▦", "f3", ux79T("mission"), 1.2), F("⌕", "f4", ux79T("spot"), 1.35),
+        F("MIC", "f5", ux79T("dictate"), 1.1),
+        F("MUTE", "f10", ux79T("mute"), 1.35), F("VOL−", "f11", ux79T("vol"), 1.3), F("VOL+", "f12", ux79T("vol"), 1.3),
+        F("⏻", "power", ux79T("power"), 0.95),
       ],
       /* the number row */
-      [CH("`", "~"), CH("1", "!"), CH("2", "@"), CH("3", "#"), CH("4", "$"), CH("5", "%"), CH("6", "^"), CH("7", "&"), CH("8", "*"), CH("9", "("), CH("0", ")"), CH("-", "_"), CH("=", "+"), KEY("⌫", "delete", "", 1.6)],
+      [CH("`", "~"), CH("1", "!"), CH("2", "@"), CH("3", "#"), CH("4", "$"), CH("5", "%"), CH("6", "^"), CH("7", "&"), CH("8", "*"), CH("9", "("), CH("0", ")"), CH("-", "_"), CH("=", "+"), KEY("⌫", "delete", "", 1.8)],
       /* Q row */
-      [KEY("Tab", "tab", "", 1.6), CH("q"), CH("w"), CH("e"), CH("r"), CH("t"), CH("y"), CH("u"), CH("i"), CH("o"), CH("p"), CH("[", "{"), CH("]", "}"), CH("\\", "|")],
+      [KEY("Tab", "tab", "", 1.8), CH("q"), CH("w"), CH("e"), CH("r"), CH("t"), CH("y"), CH("u"), CH("i"), CH("o"), CH("p"), CH("[", "{"), CH("]", "}"), CH("\\", "|")],
       /* A row */
-      [CH("a"), CH("s"), CH("d"), CH("f"), CH("g"), CH("h"), CH("j"), CH("k"), CH("l"), CH(";", ":"), CH("'", '"'), KEY("⏎ Return", "return", "", 2.0)],
+      [CH("a"), CH("s"), CH("d"), CH("f"), CH("g"), CH("h"), CH("j"), CH("k"), CH("l"), CH(";", ":"), CH("'", '"'), KEY("⏎ Return", "return", "", 3.4)],
       /* Z row */
-      [MOD("⇧ Shift", "shift", "", 2.3), CH("z"), CH("x"), CH("c"), CH("v"), CH("b"), CH("n"), CH("m"), CH(",", "<"), CH(".", ">"), CH("/", "?"), MOD("⇧ Shift", "shift", "", 2.3)],
+      [MOD("⇧ Shift", "shift", "", 2.9), CH("z"), CH("x"), CH("c"), CH("v"), CH("b"), CH("n"), CH("m"), CH(",", "<"), CH(".", ">"), CH("/", "?"), MOD("⇧ Shift", "shift", "", 2.9)],
       /* the Mac bottom row */
       [
-        { cap: "fn", sub: "", grow: 0.9, act: { t: "fn" } },
-        MOD("⌃", "ctrl", "CONTROL", 1.1), MOD("⌥", "alt", "OPTION", 1.1), MOD("⌘", "cmd", "COMMAND", 1.3),
-        { cap: ux79T("padKey"), sub: "", grow: 1.2, act: { t: "pad" } },
-        KEY("", "space", "", 5.2),
-        MOD("⌘", "cmd", "COMMAND", 1.3), MOD("⌥", "alt", "OPTION", 1.1),
-        KEY("←", "left", "", 0.8), KEY("↑", "up", "", 0.8), KEY("↓", "down", "", 0.8), KEY("→", "right", "", 0.8),
+        { cap: "fn", sub: "", grow: 1.6, act: { t: "fn" } },
+        MOD("⌃", "ctrl", "CONTROL", 2.9), MOD("⌥", "alt", "OPTION", 2.7), MOD("⌘", "cmd", "COMMAND", 3.5),
+        { cap: ux79T("padKey"), sub: "", grow: 2.8, act: { t: "pad" } },
+        KEY("", "space", "", 1.8),
+        MOD("⌘", "cmd", "COMMAND", 3.5), MOD("⌥", "alt", "OPTION", 2.7),
+        KEY("←", "left", "", 1.3), KEY("↑", "up", "", 1.3), KEY("↓", "down", "", 1.3), KEY("→", "right", "", 1.3),
       ],
     ];
   }
@@ -90628,6 +90896,7 @@ window.__ux76 = {
         const b = document.createElement("button");
         b.type = "button";
         b.className = "ux79-key" + (kd.frow ? " fkey" : "") + (kd.act.t === "pad" ? " accent" : "");
+        if (kd.act.t === "key" && ["left","up","down","right"].includes(kd.act.name)) b.classList.add("arr");
         if (kd.grow) b.style.flexGrow = String(kd.grow);
         const cap = document.createElement("span"); cap.className = "cap"; cap.textContent = kd.cap;
         b.appendChild(cap);
@@ -91621,7 +91890,7 @@ window.__ux76 = {
     }
     const t = ux80S.thermo;
     span.textContent = t.road ? t.road + " · " : "";
-    if (t.road) span.title = "the road, from the live pair's own stats";
+    if (t.road) span.title = (I18N[LANG] && I18N[LANG].ux84_road_tip) || I18N.en.ux84_road_tip;
   }
 
   /* ================================================================
@@ -92353,3 +92622,115 @@ window.__ux76 = {
   setInterval(() => { try { ux83BindDbl(); ux83Sync(); } catch { /* next tick */ } }, 500);
   ux83Log("ux83 seated");
 })();
+/* =====================================================================
+   ux82 — THE TRILINGUAL GATE (Rodrigo's order, 2026-12-28 09:02 EST:
+   "When they change the language inside of the tabs, change EVERYTHING
+   — every text inside of every app needs to change completely for the
+   three idioms.")
+   ---------------------------------------------------------------------
+   What this block does, in order:
+   1. I18N_UX82 — every key this pass added (missing provider/sound keys
+      + every hardcoded literal found by the census, routed here), each
+      in EN + ES + PT, merged into the ONE table with the house pattern.
+   2. FREE_ROUTES route lines are config literals; they are rewritten
+      from the table on load and on every language switch, BEFORE the
+      route painters read them.
+   3. applyLang is wrapped: after the house pass, ux82Chrome() re-labels
+      the boot-built chrome whose aria labels were baked as literals
+      (ux30 home buttons, ux29/ux39 backs, player buttons, the language
+      switcher itself, the day/night toggle) and sets document.title.
+   4. A MutationObserver re-runs applyLang when fresh [data-i18n] nodes
+      are injected with stale text (the ez-type-send class: modules that
+      build their bar after boot with the EN literal as placeholder).
+   5. End-of-load repaints: applyLang() again (the boot applyLang at the
+      top of this file runs BEFORE the late I18N batches merge — any
+      data-i18n key defined after it painted as the raw key: ecoach_title
+      was the proof) + renderBoard() (the demo board bakes boardHTML —
+      brain_hint was the proof) + renderJobCards().
+   The gate suite (autodirector-ux82-test) proves: every key exists in
+   EN+ES+PT, every requested key resolves, no screen renders another
+   language's strings, and any new hardcoded literal FAILS the build.
+   ===================================================================== */
+/* (the I18N_UX82 table itself is defined + merged near the top of
+   this file — see the ux82 block right after applyLang — so that
+   boot-built templates resolve its keys; this end block keeps the
+   routes rewrite, the chrome pass, the observer and the repaints.) */
+
+/* FREE_ROUTES: the route lines are display text stored in a config
+   object. Rewrite them from the table for the CURRENT language —
+   at load, and inside the wrapped applyLang so a language switch
+   rewrites them before renderRoute/renderJobCards repaint. */
+function ux82ApplyRoutes() {
+  try {
+    if (typeof FREE_ROUTES === "undefined" || !FREE_ROUTES) return;
+    for (const k of Object.keys(FREE_ROUTES)) {
+      const key = "ux82_route_" + k;
+      if (I18N.en[key]) FREE_ROUTES[k].route = t(key);
+    }
+  } catch { /* routes keep their last language — never a crash */ }
+}
+
+/* Chrome pass: boot-built bars whose aria labels were baked as EN
+   literals (they are built once, before any language switch, and the
+   house applyLang only knows data-i18n). Re-labelled here, from the
+   table, on every applyLang. */
+function ux82Chrome() {
+  try {
+    const set = (sel, val) => { const el = document.querySelector(sel); if (el && val) el.setAttribute("aria-label", val); };
+    document.title = t("ux84_brand") + " — " + t("hero_title");
+    set(".lang-switcher", t("ux82_language"));
+    set("#theme-toggle", t("ux82_daynight_toggle"));
+    set("#roadbar", t("ux82_journey_steps"));
+    set(".rs-modes", t("ux82_route_aria"));
+    set("#ux30-home-btn", t("ux30_home"));
+    set("#ux30-chat-home", t("ux30_home"));
+    document.querySelectorAll("[data-ux30-home-label]").forEach(el => { el.textContent = t("ux30_home"); });
+    set("#ux39-back", t("ux30_back"));
+    set("#ux29-chat-back", t("ux30_back"));
+    set("#ux29-chat-stop", t("vp1_stop"));
+    set("#ux29-chat-menu", t("ux82_menu"));
+    set("#ux29-send", t("ux29_send"));
+    set("#ux29-mic", t("ux82_talk"));
+    set("#ux29-drawer-x", t("sheet_close"));
+    set("#th-play", t("vc_play")); set("#studio-play", t("vc_play")); set("#tf-play", t("vc_play"));
+    set("#home-play", t("vc_play")); set("#ux29-stage-play", t("vc_play"));
+    set("#tf-close", t("sheet_close")); set("#hm1-mic", t("ux82_modules"));
+    document.querySelectorAll(".brand-logo").forEach(el => el.setAttribute("aria-label", t("ux82_logo")));
+    set("#th-listen", t("listen")); set("#studio-listen", t("listen")); set("#tf-listen", t("listen"));
+  } catch { /* chrome pass is a courtesy — the app stands without it */ }
+}
+const ux82ApplyLangHouse = applyLang;
+applyLang = function () { ux82ApplyLangHouse(); ux82ApplyRoutes(); ux82Chrome(); };
+
+/* Injection watcher: modules that build bars after boot sometimes seed
+   them with the EN literal and a data-i18n attribute (ez-type-send was
+   the proof: data-i18n="ez_send" showing "Send" in ES). When a fresh
+   data-i18n node disagrees with the table, re-run applyLang once. */
+let ux82Applying = false, ux82ObsTimer = 0;
+function ux82StaleI18n() {
+  let stale = false;
+  document.querySelectorAll("[data-i18n]").forEach(el => { if (!stale && el.textContent !== t(el.dataset.i18n)) stale = true; });
+  if (!stale) document.querySelectorAll("[data-i18n-ph]").forEach(el => { if (!stale && el.placeholder !== t(el.dataset.i18nPh)) stale = true; });
+  return stale;
+}
+try {
+  new MutationObserver(() => {
+    if (ux82Applying || ux82ObsTimer) return;
+    ux82ObsTimer = setTimeout(() => {
+      ux82ObsTimer = 0;
+      if (ux82Applying) return;
+      let stale = false;
+      try { stale = ux82StaleI18n(); } catch { stale = false; }
+      if (stale) { ux82Applying = true; try { applyLang(); } catch { /* never break the app for a label */ } ux82Applying = false; }
+    }, 80);
+  }).observe(document.body, { childList: true, subtree: true });
+} catch { /* observer is a safety net, not a dependency */ }
+
+/* End-of-load repaints (see the header: boot applyLang predates the
+   late table merges; the demo board bakes its HTML at boot). */
+ux82ApplyRoutes();
+try { applyLang(); } catch { /* house pass already ran at boot */ }
+try { renderBoard(); } catch { /* board paints on its own schedule */ }
+try { renderJobCards(); } catch { /* job cards paint on their own schedule */ }
+
+window.__ux82 = { version: "ux82", gate: "trilingual", newKeys: Object.keys(I18N_UX82.en).length + Object.keys(I18N_UX82_MORE.en).length };

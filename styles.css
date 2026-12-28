@@ -6054,3 +6054,33 @@ body.ux73-on-stage .top-stack .topbar{
   backdrop-filter:blur(16px) saturate(1.3); -webkit-backdrop-filter:blur(16px) saturate(1.3);
 }
 body.ux73-on-stage #ux19-face-switch{background:rgba(9,5,22,.68); border-color:rgba(196,181,253,.34)}
+
+/* ================= ux84 — DECK FIT (Rodrigo's phone proof FAILED ux83,
+   2026-12-28 11:12: on his phone the Mac keyboard deck ran wider than
+   the screen — Return read "Retu…", the right Shift clipped, PAD read
+   "PAI", CONTROL/OPTION/COMMAND were cut). The deck may NEVER exceed
+   its screen, and key labels now scale with the deck's own width
+   (container units) instead of sitting at a fixed size and clipping.
+   Key grows were rebalanced in app.js (ux79Rows) so the word keys —
+   Return · Shift · PAD · CONTROL · OPTION · COMMAND — get the width
+   their labels need and the blank spacebar gives some of its back. */
+#ux79-dock{max-width:100%}
+#ux79-keys{max-width:100%;container-type:inline-size}
+.ux79-krow{min-width:0;max-width:100%}
+.ux79-key .cap{font-size:clamp(10px,3.2cqw,25px)}
+.ux79-key.fkey .cap{font-size:clamp(9px,2.7cqw,17px)}
+.ux79-key .sub{font-size:clamp(4.5px,1.5cqw,8.5px);letter-spacing:.01em}
+.ux79-key.arr .cap{font-size:clamp(8px,2.2cqw,20px)}
+@media (max-width:480px){
+  #ux79-keys{gap:4px}
+  .ux79-krow{gap:4px}
+  #ux79-dock{padding:7px}
+}
+@media (max-width:340px){
+  #ux79-dock{padding:5px}
+  #ux79-keys{gap:3px}
+  .ux79-krow{gap:3px}
+  .ux79-key .cap{font-size:clamp(9.5px,3.2cqw,25px)}
+  .ux79-key.fkey .cap{font-size:clamp(8.5px,2.7cqw,17px)}
+  .ux79-key .sub{font-size:clamp(4.2px,1.5cqw,8.5px)}
+}
