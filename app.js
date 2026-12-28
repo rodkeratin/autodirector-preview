@@ -11480,22 +11480,39 @@ async function sbSignIn(email, password) {
   return data;
 }
 
+/* ux81_: WHY he is signed out, in ONE line — the saved login's
+   refresh was refused (expired/revoked) vs. signed out on a phone
+   that once held a session vs. never signed in here. No line when
+   there is nothing honest to add. */
+function ux81BrainWhy() {
+  try {
+    if (typeof window !== "undefined" && window.sync1State && window.sync1State().dead) return t("ux81_brain_why_expired");
+    if (localStorage.getItem("ad_ux81_ever")) return t("ux81_brain_why_out");
+  } catch { /* no line */ }
+  return "";
+}
 function renderBrainCard() {
   const card = document.getElementById("ez-brain-card");
   if (!card) return;
   const s = sbSession();
   if (s) {
     const email = (s.user && s.user.email) || "";
+    /* ux81_: SIGNED IN = ONE LINE (Rodrigo, 2026-12-28) — the card
+       collapses to "Brain: connected"; the empty form never shows
+       again while a session lives. Sign-out stays as a small door
+       on the same line. */
     card.innerHTML = `
-      <h3>${t("brain_title")}</h3>
-      <p class="hint">${t("brain_on").replace("{email}", esc(email))}</p>
-      <div class="row gap"><button class="btn btn-ghost small" type="button" id="brain-signout">${t("brain_signout")}</button></div>`;
+      <div class="row gap" style="align-items:center;justify-content:space-between;margin:0">
+        <p class="hint" style="margin:0">${t("ux81_brain_on")} · ${esc(email)}</p>
+        <button class="btn btn-ghost small" type="button" id="brain-signout">${t("brain_signout")}</button>
+      </div>`;
     const out = card.querySelector("#brain-signout");
     if (out) out.addEventListener("click", () => { sbClearSession(); brainHistory.length = 0; renderBrainCard(); if (currentPackage) renderBoard(); });
   } else {
     card.innerHTML = `
       <h3>${t("brain_title")}</h3>
       <p class="hint">${t("brain_d")}</p>
+      ${ux81BrainWhy() ? `<p class="hint" id="brain-why">${esc(ux81BrainWhy())}</p>` : ""}
       <div class="row gap wrap">
         <input type="email" id="brain-email" name="email" autocomplete="email" placeholder="${t("brain_email_ph")}">
         <input type="password" id="brain-pass" name="password" autocomplete="current-password" placeholder="${t("brain_pass_ph")}">
@@ -11612,6 +11629,20 @@ async function boardSendBrain(root, text) {
     }
     if (!res.ok) {
       if (res.status === 401 || res.status === 403 || /session|token/i.test(String(data.error || ""))) {
+        /* ux81_: REFRESH BEFORE ANY SIGN-OUT — an expired access
+           token with a living refresh token is a renewal, not a
+           death. One refresh + one retry of this very message; only
+           a REJECTED refresh (sync1 clears + marks dead itself)
+           falls through to the honest local-ears path below. */
+        if (!root._ux81BrainRetry && typeof sync1RefreshNow === "function") {
+          const ux81Fresh = await sync1RefreshNow().catch(() => null);
+          if (ux81Fresh) {
+            root._ux81BrainRetry = true;
+            brainHistory.pop();   /* undo this call's push — the retry re-pushes */
+            try { return await boardSendBrain(root, text); }
+            finally { root._ux81BrainRetry = false; }
+          }
+        }
         /* Session died mid-flight: sign out honestly and let the local
            ears handle THIS message, clearly labeled. */
         sbClearSession();
@@ -18875,7 +18906,7 @@ async function s2Produce() {
   s2RenderPanel();
   const s = sbSession();
   try {
-    const res = await fetch(`${SB_URL}/functions/v1/produce-job`, {
+    let res = await fetch(`${SB_URL}/functions/v1/produce-job`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -18884,7 +18915,27 @@ async function s2Produce() {
       },
       body: JSON.stringify({ previs: brainProjectContext(), route: rec.route, project_id: rec.project_key }),
     });
-    const data = await res.json().catch(() => ({}));
+    let data = await res.json().catch(() => ({}));
+    /* ux81_: REFRESH BEFORE ANY SIGN-OUT — one refresh + one retry
+       of this submission; only a rejected refresh signs out. */
+    if ((res.status === 401 || res.status === 403) && typeof sync1RefreshNow === "function") {
+      const ux81Fresh = await sync1RefreshNow().catch(() => null);
+      if (ux81Fresh) {
+        const s2 = sbSession();
+        if (s2 && s2.access_token) {
+          res = await fetch(`${SB_URL}/functions/v1/produce-job`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "apikey": SB_ANON,
+              "Authorization": `Bearer ${s2.access_token}`,
+            },
+            body: JSON.stringify({ previs: brainProjectContext(), route: rec.route, project_id: rec.project_key }),
+          });
+          data = await res.json().catch(() => ({}));
+        }
+      }
+    }
     if (res.status === 401 || res.status === 403) {
       /* Session died: sign out honestly and fall back to the
          simulated road, which the panel now badges PREVIEW. */
@@ -18931,7 +18982,14 @@ async function s2PollTick() {
       const res = await fetch(`${SB_URL}/functions/v1/produce-job?id=${encodeURIComponent(rec.job_id)}`, {
         headers: { "apikey": SB_ANON, "Authorization": `Bearer ${s.access_token}` },
       });
-      if (res.status === 401 || res.status === 403) { sbClearSession(); clearInterval(s2PollTimer); s2PollTimer = null; return; }
+      if (res.status === 401 || res.status === 403) {
+        /* ux81_: refresh first — a recovered session keeps polling
+           on the next tick under the new token; only a rejected
+           refresh signs out. */
+        const ux81Fresh = (typeof sync1RefreshNow === "function") ? await sync1RefreshNow().catch(() => null) : null;
+        if (ux81Fresh) return;
+        sbClearSession(); clearInterval(s2PollTimer); s2PollTimer = null; return;
+      }
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.job) continue;
       const j = data.job;
@@ -38822,7 +38880,7 @@ const I18N_WT1 = {
     wt1_banner: "EZBot is watching this Mac",
     wt1_ready_d: "Your Mac's screen will appear here. Nothing streams until you tap Start.",
     wt1_notconn_t: "Watch not connected yet",
-    wt1_notconn_d: "Paste your Mac's Tailscale address right here. No address = no picture — EZBot never fakes a feed.", /* wt2_: inline paste replaced the Settings detour */
+    wt1_notconn_d: "Your Mac's address is saved once in Settings — the Watch never asks twice. No address = no picture — EZBot never fakes a feed.", /* ux81_: the form lives in Settings now, never on the Watch surface */
     wt1_set_t: "Watch — Mac screen (Tailscale)",
     wt1_set_d: "The Watch screen reaches your Mac only through your private Tailscale address (it looks like https://your-mac.tailnet.ts.net). Saved on this phone only. Supabase carries the commands — never the picture.",
     wt1_set_ph: "https://your-mac.tailnet.ts.net",
@@ -38896,7 +38954,7 @@ const I18N_WT1 = {
     wt1_banner: "EZBot está mirando esta Mac",
     wt1_ready_d: "La pantalla de tu Mac aparecerá aquí. Nada se transmite hasta que toques Iniciar.",
     wt1_notconn_t: "Ver aún no está conectado",
-    wt1_notconn_d: "Pega la dirección Tailscale de tu Mac aquí mismo. Sin dirección no hay imagen — EZBot nunca finge una señal.", /* wt2_ */
+    wt1_notconn_d: "La dirección de tu Mac se guarda una vez en Ajustes — Watch nunca la pide dos veces. Sin dirección no hay imagen — EZBot nunca finge una señal.", /* ux81_ */
     wt1_set_t: "Ver — pantalla de la Mac (Tailscale)",
     wt1_set_d: "La pantalla Ver llega a tu Mac solo por tu dirección privada de Tailscale (se ve como https://tu-mac.tailnet.ts.net). Se guarda solo en este teléfono. Supabase lleva los comandos — nunca la imagen.",
     wt1_set_ph: "https://tu-mac.tailnet.ts.net",
@@ -38970,7 +39028,7 @@ const I18N_WT1 = {
     wt1_banner: "O EZBot está olhando este Mac",
     wt1_ready_d: "A tela do seu Mac vai aparecer aqui. Nada transmite até você tocar em Começar.",
     wt1_notconn_t: "Ver ainda não está conectado",
-    wt1_notconn_d: "Cole o endereço Tailscale do seu Mac aqui mesmo. Sem endereço, sem imagem — o EZBot nunca finge um sinal.", /* wt2_ */
+    wt1_notconn_d: "O endereço do seu Mac é salvo uma vez em Ajustes — o Watch nunca pede duas vezes. Sem endereço, sem imagem — o EZBot nunca finge um sinal.", /* ux81_ */
     wt1_set_t: "Ver — tela do Mac (Tailscale)",
     wt1_set_d: "A tela Ver alcança seu Mac só pelo seu endereço privado do Tailscale (parece https://seu-mac.tailnet.ts.net). Salvo só neste telefone. O Supabase carrega os comandos — nunca a imagem.",
     wt1_set_ph: "https://seu-mac.tailnet.ts.net",
@@ -39482,14 +39540,12 @@ function wt1RenderWatch() {
   ${st === "notconn" ? `<div class="card">
       <h3>${ic("lock")} ${esc(t("wt1_notconn_t"))}</h3>
       <p class="meta">${esc(t("wt1_notconn_d"))}</p>
-      <!-- wt2_: ONE-BUTTON WATCH — the Tailscale address is pasted
-           right here on this card (same localStorage key, same
-           validation as the Settings field). The old "Open Settings"
-           detour button is gone; Settings keeps its own field too. -->
-      <label class="meta" for="wt2-addr" style="display:block;margin-top:10px">${esc(t("wt2_paste_l"))}</label>
-      <input type="text" inputmode="url" id="wt2-addr" value="${esc(wt1Tailnet())}" placeholder="${esc(t("wt1_set_ph"))}" style="width:100%;box-sizing:border-box;margin-top:6px">
-      <div class="row gap" style="margin-top:8px"><button class="btn btn-gold" type="button" data-wt2-save>${esc(t("wt1_set_save"))}</button></div>
-      <p class="hint" id="wt2-addr-line"></p>
+      <!-- ux81_: NO FORM ON THE WATCH SURFACE (Rodrigo, 2026-12-28) —
+           the address is saved ONCE in Settings (the theater61 field)
+           and lives in the drawer forever; the Watch itself never
+           leads with a form again. This card is one line + the
+           Settings door. (Supersedes the wt2_ inline paste.) -->
+      <div class="row gap" style="margin-top:10px"><button class="btn btn-gold" type="button" data-wt2-settings>${esc(t("nav_settings"))}</button></div>
     </div>` : `
   <div class="wt1-framewrap">
     <canvas id="wt1-canvas" width="1280" height="720"></canvas>
@@ -39523,14 +39579,11 @@ function wt1RenderWatch() {
   /* wt2_: inline address save — same key (ad_wt1_tailnet) and the
      same validation as the Settings field; a good save flips this
      card straight to the ready state (Start button), no detour. */
-  bind("[data-wt2-save]", () => {
-    const inp = q1("#wt2-addr");
-    const line = q1("#wt2-addr-line");
-    const v = (inp && inp.value || "").trim().replace(/\/+$/, "");
-    if (!/^https?:\/\/\S+$/.test(v)) { if (line) line.textContent = t("wt1_set_bad"); return; }
-    try { localStorage.setItem(WT1_TAILNET_KEY, v); } catch { /* private mode */ }
-    wt1View = { state: "ready", msg: "", msgKind: "" };
-    wt1RenderWatch();
+  /* ux81_: the notconn card's one door — Settings, where the
+     address is saved once (theater61 field, same drawer key). */
+  bind("[data-wt2-settings]", () => {
+    wt1CloseWatch();
+    try { go("settings"); } catch { /* nav stands */ }
   });
   bind("[data-wt1-rec]", () => {
     const line = q1("#wt1-rec-line");
@@ -45153,6 +45206,7 @@ function sync1RefreshNow() {
   const p = (async () => {
     const stored = (typeof adSessionRead === "function") ? adSessionRead() : null;
     if (!stored || !stored.refresh_token) return null;
+    const sync1StartRt = stored.refresh_token;   /* ux81_: the token THIS flight spends (race guard below) */
     const base = sync1Base();
     let res;
     try {
@@ -45168,6 +45222,15 @@ function sync1RefreshNow() {
     const data = await res.json().catch(() => ({}));
     if (!res.ok || !data.access_token) {
       if (res.status === 400 || res.status === 401 || res.status === 403) {
+        /* ux81_: RACE GUARD — if the stored refresh token CHANGED
+           while this flight was in the air, another tab/pass already
+           refreshed and won; this rejection belongs to the OLD
+           token. Adopt the stored session — never sign him out
+           over a race he cannot see. */
+        try {
+          const nowStored = (typeof adSessionRead === "function") ? adSessionRead() : null;
+          if (nowStored && nowStored.access_token && nowStored.refresh_token && nowStored.refresh_token !== sync1StartRt) return nowStored;
+        } catch { /* fall through to the honest clear */ }
         sync1Dead = true;                              /* revoked/expired refresh token */
         try { adSessionWrite(null); } catch { /* honest signed-out state */ }
         try { if (typeof renderBrainCard === "function") renderBrainCard(); } catch { /* decorative */ }
@@ -87359,9 +87422,22 @@ function ux73Tick() {
        Real navigation resets the clock via the go() wrap. */
     ux73Show();
   }
-  if (!stage) { ux73Show(); return; }
+  if (!stage) {
+    ux73Show();
+    /* ux81_: EVERY screen melts at 5 s (Rodrigo's number, 2026-12-28) —
+       off-stage the melt wears its own class (ux81-melted) so the
+       stage bookkeeping never fights it; the suspensions are ux73's
+       own (finger down, sheet open, typing, recording states). A
+       touch recalls instantly via the ux81 pack's own listeners. */
+    try {
+      if (ux73Suspended()) { document.body.classList.remove("ux81-melted"); ux73S.lastAct = Date.now(); }
+      else if (Date.now() - ux73S.lastAct >= 5000) document.body.classList.add("ux81-melted");
+      else document.body.classList.remove("ux81-melted");
+    } catch { /* the melt never breaks the tick */ }
+    return;
+  }
   if (ux73Suspended()) { ux73Show(); ux73S.lastAct = Date.now(); return; }
-  if (Date.now() - ux73S.lastAct >= 3000) ux73Hide();
+  if (Date.now() - ux73S.lastAct >= 5000) ux73Hide();   /* ux81_: 5 s — Rodrigo's number for EZBot (2026-12-28), supersedes the old ~3 s */
 }
 /* real navigation is activity: the new screen opens with
    its chrome on and a fresh idle window */
@@ -88541,7 +88617,7 @@ function ux76Tick() {
         if (sheet) sheet.classList.remove("ux76-chips", "ux76-list");
       }
     }
-    if (open && !tr.melting && now - tr.lastAct >= 6000 && !ux76Suspended(k)) {
+    if (open && !tr.melting && now - tr.lastAct >= 5000 && !ux76Suspended(k)) {   /* ux81_: 5 s — Rodrigo's number */
       tr.melting = true;
       ux76Close(k, "melted (untouched ~6 s)");
     }
@@ -88746,7 +88822,7 @@ window.__ux76 = {
 
   /* ---------------- state ---------------- */
   const UX77_GAIN = 1.4;              /* trackpad travel multiplier */
-  const UX77_MELT_MS = 6000;          /* the ux76 sheet melt, in miniature */
+  const UX77_MELT_MS = 5000;          /* ux81_: 5 s — Rodrigo's number (was the ux76 6 s miniature) */
   const ux77S = {
     on: false,
     cursor: { fx: 0.5, fy: 0.5 },
@@ -91597,4 +91673,286 @@ window.__ux76 = {
   setInterval(() => { try { ux80CurPollTick(); } catch { /* next tick */ } }, 150);
   requestAnimationFrame(ux80CurLoop);
   ux80Log("ux80 seated");
+})();
+
+
+/* =====================================================================
+   ux81_ — ZERO-LOGIN + REOPEN WHERE HE LEFT OFF (Rodrigo's order,
+   2026-12-28 08:46: "I open the app, there's my home screen. I don't
+   have to do anything. I log in and done. Ever. Open and get in.")
+   ---------------------------------------------------------------------
+   THE AUDIT (full census in DEPLOY-NOTES-ux81.md): the open path of
+   ux80 held ZERO blocking asks — no sign-in wall exists anywhere in
+   the tree (the sign-in card lives inside Settings, a door he opens;
+   the Personal PIN/Face-ID wall guards ONLY the Personal door, by
+   his standing law). The session already lived in localStorage with
+   the sync1_ refresh wire spending the never-expiring refresh
+   token. What could still sign him out or make him work:
+
+     1. Three raw-fetch 401 handlers (brain ez-chat, produce-job
+        submit + poll) called sbClearSession() on an expired ACCESS
+        token WITHOUT spending the refresh token first — an
+        hour-old token could throw him out mid-use. FIXED in place
+        above: refresh first, one retry, sign out only on a
+        REJECTED refresh.
+     2. sync1_'s refresh could lose a race: two tabs/passes holding
+        copies of the same rotating refresh token — the loser's
+        rejection cleared the winner's fresh session. FIXED in
+        place: the rejection branch re-reads storage and adopts a
+        changed token instead of clearing.
+     3. Nothing remembered WHERE he was standing. FIXED here:
+        REOPEN WHERE HE LEFT OFF (below).
+
+   THIS PACK:
+   · SURFACE MEMORY — every go() and every Watch/Desktop open or
+     close is written to localStorage (ad_ux81_surface / _base).
+     On open — never the first open after install, which lands
+     Home by law — the saved surface is restored: a base screen via
+     the app's own go(), the Watch via wt1OpenWatch(), Desktop via
+     the ux77 door. If he left the Watch RUNNING (started, not
+     stopped), the session re-connects by itself from the saved
+     drawer (ad_wt1_tailnet + the standing session) after a silent
+     sync1 renewal — one tap from open to a live picture, zero
+     asks. If he left it stopped, the Watch surface returns with
+     its standing START button — his tap, as he left it.
+   · NEVER-RESTORE LIST — flow-bound screens (result/script/route/
+     prep/cutroom/image/photovid/prompt-editor/pdf), the camera
+     door (icu2 — a permission prompt must never fire uninvited),
+     and the Personal door (adult — its PIN wall is a door, never
+     the front gate). Restoring can never trap him: the tab bar
+     and Rod are global chrome, Home is always one tap away.
+   · SESSION CATCH-UP — sync1EnsureSession fires immediately at
+     parse end (not just sync1's load+1.5 s tick), on pageshow
+     (bfcache return) and on `online` (network return): an app
+     opened offline opens on the cached session and the session
+     renews itself when the road comes back. Offline NEVER clears
+     a session (sync1_ law, re-verified in the census).
+
+   Test hooks: window.__ux81 { version, state, surface, restore,
+   noRestore }.
+   ===================================================================== */
+(function ux81Install() {
+  const LS_SURFACE = "ad_ux81_surface";
+  const LS_BASE = "ad_ux81_base";
+  const LS_SEEN = "ad_ux81_seen";
+  const LS_WATCHLIVE = "ad_ux81_watchlive";
+  const UX81_NO_RESTORE = new Set(["result", "script", "route", "prep", "cutroom", "image", "photovid", "prompt-editor", "pdf", "adult", "icu2"]);
+  const ux81S = { surface: "home", base: "home", overlay: null, restored: null, log: [] };
+  const ux81Log = (m) => { try { ux81S.log.push(String(m)); if (ux81S.log.length > 40) ux81S.log.shift(); } catch { /* log stands */ } };
+  const lsGet = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+  const lsSet = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* private mode */ } };
+  function ux81Save() { lsSet(LS_SURFACE, ux81S.surface); lsSet(LS_BASE, ux81S.base); }
+  function ux81SetOverlay(name) {
+    ux81S.overlay = name;
+    ux81S.surface = name || ux81S.base;
+    ux81Save();
+    ux81Log("surface → " + ux81S.surface);
+  }
+
+  /* --- track base screens through the app's own go() --- */
+  if (typeof go === "function") {
+    const _ux81Go = go;
+    go = function (screen) {
+      const r = _ux81Go.apply(this, arguments);
+      try {
+        if (screen && !UX81_NO_RESTORE.has(screen)) ux81S.base = screen;
+        if (!ux81S.overlay) { ux81S.surface = ux81S.base; ux81Save(); }
+      } catch { /* tracking never breaks navigation */ }
+      return r;
+    };
+  }
+
+  /* --- track the Watch overlay + its running intent --- */
+  if (typeof wt1OpenWatch === "function" && typeof wt1CloseWatch === "function") {
+    const _ux81WtOpen = wt1OpenWatch;
+    wt1OpenWatch = function () {
+      const r = _ux81WtOpen.apply(this, arguments);
+      try { if (ux81S.overlay !== "desktop") ux81SetOverlay("watch"); } catch { /* additive */ }
+      return r;
+    };
+    const _ux81WtClose = wt1CloseWatch;
+    wt1CloseWatch = function () {
+      const r = _ux81WtClose.apply(this, arguments);
+      try { ux81SetOverlay(null); } catch { /* additive */ }
+      return r;
+    };
+  }
+  if (typeof wt1StartWatch === "function") {
+    const _ux81WtStart = wt1StartWatch;
+    wt1StartWatch = function () {
+      try { lsSet(LS_WATCHLIVE, "1"); } catch { /* additive */ }
+      return _ux81WtStart.apply(this, arguments);
+    };
+  }
+  if (typeof wt1StopWatch === "function") {
+    const _ux81WtStop = wt1StopWatch;
+    wt1StopWatch = function () {
+      try { lsSet(LS_WATCHLIVE, null); } catch { /* additive */ }
+      return _ux81WtStop.apply(this, arguments);
+    };
+  }
+
+  /* --- track the Desktop door (its hook object seats late) --- */
+  function ux81WrapDesktop() {
+    const h = window.__ux77;
+    if (!h || h._ux81Wrapped || typeof h.open !== "function") return false;
+    const o = h.open, c = h.close;
+    h.open = function () { const r = o.apply(this, arguments); try { ux81SetOverlay("desktop"); } catch { /* additive */ } return r; };
+    if (typeof c === "function") h.close = function () { const r = c.apply(this, arguments); try { ux81SetOverlay("watch"); } catch { /* additive */ } return r; };
+    h._ux81Wrapped = true;
+    return true;
+  }
+  const ux81WrapTimer = setInterval(() => { if (ux81WrapDesktop()) clearInterval(ux81WrapTimer); }, 500);
+  setTimeout(() => clearInterval(ux81WrapTimer), 20000);
+
+  /* --- the restore: session renews silently FIRST, then the
+         surface comes back exactly as he left it --- */
+  async function ux81Restore() {
+    if (ux81S.restored) return ux81S.restored;
+    if (!lsGet(LS_SEEN)) {
+      lsSet(LS_SEEN, String(Date.now()));
+      ux81S.restored = "first-open-home";
+      ux81Log("first open after install — Home, by law");
+      return ux81S.restored;
+    }
+    try { if (typeof window.sync1EnsureSession === "function") await window.sync1EnsureSession(); } catch { /* offline opens on the cached session */ }
+    const target = lsGet(LS_SURFACE) || "home";
+    try {
+      if (target === "watch" || target === "desktop") {
+        if (typeof wt1OpenWatch === "function") wt1OpenWatch();
+        if (target === "desktop") {
+          ux81WrapDesktop();
+          if (window.__ux77 && typeof window.__ux77.open === "function") window.__ux77.open();
+        }
+        /* road already warm: he left it RUNNING → it re-connects by
+           itself from the saved drawer; he left it stopped → the
+           surface stands with its START button, his tap as left */
+        const warm = lsGet(LS_WATCHLIVE) === "1"
+          && typeof wt1Tailnet === "function" && !!wt1Tailnet()
+          && typeof session === "function" && !!session()
+          && typeof wt1StartWatch === "function";
+        if (warm) { try { await wt1StartWatch(); } catch { /* the Watch surface shows its own state line */ } }
+        ux81S.restored = target + (warm ? "+live" : "");
+      } else if (target !== "home" && !UX81_NO_RESTORE.has(target) && document.getElementById("screen-" + target)) {
+        go(target);
+        ux81S.restored = target;
+      } else {
+        ux81S.restored = "home";
+      }
+    } catch { ux81S.restored = "home-fallback"; }
+    ux81Log("restored: " + ux81S.restored);
+    return ux81S.restored;
+  }
+
+  /* --- session catch-up: now, on bfcache return, on network return --- */
+  const ux81Ensure = () => { try { if (typeof window.sync1EnsureSession === "function") window.sync1EnsureSession(); } catch { /* the keeper stands */ } };
+  ux81Ensure();
+  window.addEventListener("pageshow", ux81Ensure);
+  window.addEventListener("online", ux81Ensure);
+  window.addEventListener("load", () => setTimeout(() => { ux81Restore().catch(() => {}); }, 1600));
+
+  window.__ux81 = {
+    version: "ux81",
+    state: ux81S,
+    surface: () => ux81S.surface,
+    restore: ux81Restore,
+    noRestore: [...UX81_NO_RESTORE],
+    log: ux81S.log,
+  };
+  ux81Log("ux81 seated");
+})();
+
+
+/* =====================================================================
+   ux81b_ — THE 08:52 PACK (Rodrigo, 2026-12-28, from his own photo
+   of the SEE screen): ONE BOTTOM DOCK · GLASS EVERYWHERE · 5-SECOND
+   MELT ON EVERY SCREEN · THE BRAIN CARD'S STRINGS.
+   ---------------------------------------------------------------------
+   · STRINGS — the brain card's new lines, born trilingual:
+     "Brain: connected" + the two signed-out WHY lines (expired
+     saved login / signed out once, stays saved next time).
+   · EVER-FLAG — ad_ux81_ever remembers this phone once held a
+     session, so the brain card can say WHY it is showing the form.
+   · ONE DOCK — #ux56-doors (the six doors) and the legacy .tabbar
+     (Home · Create · MODULES · Library · ICU · More) move into ONE
+     fixed glass container, #ux81-dock, at the very bottom edge:
+     doors row on top, Modules row below — connected, one glass,
+     exactly the two rows his photo showed APART. Nothing is
+     orphaned: every tab keeps its wiring (nodes move, listeners
+     ride), and Create/Library/ICU keep their tabs while the
+     Modules sheet still carries them too. The dock's height is
+     published as --ux81-dock-h; the ux81 CSS gives body + the
+     Watch overlay that much bottom clearance, so NO content or
+     button can ever sit under the dock again (the photo's hidden
+     "Save address" class of defect is closed by construction).
+   · MELT RECALL — the ux81-melted class (off-stage 5 s melt, wired
+     into ux73Tick) drops the instant a finger or key lands.
+   ===================================================================== */
+(function ux81bInstall() {
+  const UX81B_I18N = {
+    en: {
+      ux81_brain_on: "Brain: connected",
+      ux81_brain_why_expired: "Signed out — the saved login expired. Sign in once and it saves again.",
+      ux81_brain_why_out: "Signed out — sign in once and this phone stays signed in.",
+    },
+    es: {
+      ux81_brain_on: "Cerebro: conectado",
+      ux81_brain_why_expired: "Sesión cerrada — el acceso guardado expiró. Entra una vez y se guarda de nuevo.",
+      ux81_brain_why_out: "Sesión cerrada — entra una vez y este teléfono se queda conectado.",
+    },
+    pt: {
+      ux81_brain_on: "Cérebro: conectado",
+      ux81_brain_why_expired: "Sessão encerrada — o acesso salvo expirou. Entre uma vez e ele se salva de novo.",
+      ux81_brain_why_out: "Sessão encerrada — entre uma vez e este telefone fica conectado.",
+    },
+  };
+  try { for (const L of Object.keys(UX81B_I18N)) { if (typeof I18N !== "undefined" && I18N[L]) Object.assign(I18N[L], UX81B_I18N[L]); } } catch { /* strings land at next render regardless */ }
+
+  const ux81bS = { dockH: 0, built: false, log: [] };
+  const lsSet = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* private mode */ } };
+  /* the ever-flag: this phone once held a session */
+  try { if (typeof session === "function" && session()) lsSet("ad_ux81_ever", "1"); } catch { /* flag is a courtesy */ }
+
+  function ux81bMeasure() {
+    const dock = document.getElementById("ux81-dock");
+    if (!dock) return;
+    const h = Math.ceil(dock.getBoundingClientRect().height) + 16;
+    if (h > ux81bS.dockH) { ux81bS.dockH = h; document.documentElement.style.setProperty("--ux81-dock-h", h + "px"); }
+  }
+  function ux81bBuildDock() {
+    const doors = document.getElementById("ux56-doors");
+    const bar = document.querySelector(".tabbar.hm1-bar") || document.querySelector(".tabbar");
+    if (!ux81bS.built) {
+      if (!doors || !bar) return false;
+      const dock = document.createElement("div");
+      dock.id = "ux81-dock";
+      bar.parentNode.insertBefore(dock, bar);
+      dock.appendChild(doors);   /* doors row on top */
+      dock.appendChild(bar);     /* the Modules row connects below */
+      ux81bS.built = true;
+    }
+    /* the Modules button's REAL seat is #ux20-dock (a ux20 pack
+       moved #hm1-mic there, bottom-center) — adopt the whole seat
+       into the dock, between the doors and the bar, so the button
+       his photo showed "detached below" is INSIDE the one dock */
+    const dock = document.getElementById("ux81-dock");
+    const seat = document.getElementById("ux20-dock");
+    if (dock && seat && !dock.contains(seat)) {
+      dock.insertBefore(seat, dock.querySelector(".tabbar"));
+      ux81bMeasure();
+    }
+    return ux81bS.built;
+  }
+  const ux81bTimer = setInterval(() => { if (ux81bBuildDock()) { ux81bMeasure(); } }, 400);
+  setTimeout(() => { clearInterval(ux81bTimer); ux81bBuildDock(); ux81bMeasure(); }, 20000);
+  window.addEventListener("resize", ux81bMeasure);
+  window.addEventListener("orientationchange", () => setTimeout(ux81bMeasure, 300));
+  setTimeout(ux81bMeasure, 3000); setTimeout(ux81bMeasure, 8000);
+
+  /* melt recall: a touch or a key brings the chrome back NOW */
+  const ux81bRecall = () => { try { document.body.classList.remove("ux81-melted"); } catch { /* recall stands */ } };
+  ["pointerdown", "touchstart", "keydown"].forEach(n => document.addEventListener(n, ux81bRecall, { capture: true, passive: true }));
+
+  if (window.__ux81) { window.__ux81.dockH = () => ux81bS.dockH; window.__ux81.dockBuilt = () => ux81bS.built; }
+  ux81bS.log.push("ux81b seated");
 })();
