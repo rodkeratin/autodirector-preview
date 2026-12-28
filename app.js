@@ -87402,6 +87402,14 @@ function ux73CloseAll() {
     const sh = document.getElementById("ad-sheet");
     if (sh && !sh.classList.contains("hidden") && typeof closeSheet === "function") { closeSheet(); did.push("ad-sheet"); }
   } catch { /* stands */ }
+  /* ux86_: CLOSE-ALL clears the Watch overlay too (FIT LAW: CLOSE =
+     clean stage, zero remnants). Route through the Watch's own exit —
+     wt1CloseWatch stops a live session, hides the overlay and clears
+     the ux81 restore state, exactly like its own ✕. */
+  try {
+    const ov = document.getElementById("wt1-overlay");
+    if (ov && !ov.classList.contains("hidden") && typeof wt1CloseWatch === "function") { wt1CloseWatch(); did.push("watch"); }
+  } catch { /* stands */ }
   ux73Act();
   ux73Log("close-all: " + (did.join(",") || "nothing open"));
   return did;
@@ -92734,3 +92742,87 @@ try { renderBoard(); } catch { /* board paints on its own schedule */ }
 try { renderJobCards(); } catch { /* job cards paint on their own schedule */ }
 
 window.__ux82 = { version: "ux82", gate: "trilingual", newKeys: Object.keys(I18N_UX82.en).length + Object.keys(I18N_UX82_MORE.en).length };
+
+/* ================= ux86 · FIT GATE GREEN — the empty dock husk =================
+   On every non-stage screen the ONE DOCK's three children (doors,
+   Modules seat, tab bar) are display:none by design — but the dock
+   shell itself stayed a 14px glass band across the bottom edge with
+   pointer-events:auto, eating the touches of whatever rested in
+   that band (Home's strip row, the Library shelf tabs, the Studio
+   Listen button — FIT GATE G2). An empty dock must not eat touches:
+   while none of its children render, the shell is click-through;
+   the moment a child seats (stage surfaces, nav modes), a mutation
+   observer hands the touches back. The melt rules already own the
+   dock's hidden states — this only fills the husk case. */
+try {
+  const ux86DockSync = () => {
+    const d = document.getElementById("ux81-dock");
+    if (!d) return;
+    const any = [...d.children].some(c => c.getClientRects().length > 0);
+    d.style.pointerEvents = any ? "" : "none";
+  };
+  const ux86DockArm = () => {
+    const d = document.getElementById("ux81-dock");
+    if (!d) return false;
+    new MutationObserver(ux86DockSync).observe(d, { childList: true, attributes: true, subtree: true, attributeFilter: ["class", "style", "hidden"] });
+    ux86DockSync();
+    return true;
+  };
+  const ux86DockTimer = setInterval(() => { if (ux86DockArm()) clearInterval(ux86DockTimer); }, 400);
+  setTimeout(() => clearInterval(ux86DockTimer), 20000);
+  window.addEventListener("resize", ux86DockSync);
+  window.__ux86 = { version: "ux86", gate: "fit", dockSync: ux86DockSync };
+} catch { /* the dock stands as it was */ }
+
+/* ux86 · Prep board bars pin only once he is INTO the board (see the
+   ux86 CSS note): at the board's opening both bars rest in flow at
+   the board's end; past 240px of scroll they pin, the talk bar
+   stacked over the approval row by the row's measured height, so
+   the two bars can never overlap each other at any width or in any
+   language. Recomputed on scroll/resize — renderBoard() re-renders
+   swap the nodes, the body class + CSS var carry the state. */
+try {
+  const ux86BoardPin = () => {
+    const scr = document.getElementById("screen-prep");
+    const on = !!scr && scr.classList.contains("active") && window.scrollY > 240;
+    document.body.classList.toggle("ux86-board-pinned", on);
+    if (on) {
+      const a = scr.querySelector(".board-actions");
+      if (a) document.documentElement.style.setProperty("--ux86-cb-bottom", (18 + a.offsetHeight + envSafeBottom()) + "px");
+    }
+  };
+  const envSafeBottom = () => 0; /* safe-area is inside the CSS bottom of the actions row; the gap here is bar-to-bar only */
+  window.addEventListener("scroll", ux86BoardPin, { passive: true });
+  window.addEventListener("resize", ux86BoardPin);
+  window.__ux86.boardPin = ux86BoardPin;
+} catch { /* the bars stand as they were */ }
+
+/* ux86 · per-screen X (see the ux86 CSS note): every screen but Home
+   gets the same glass X; a tap runs close-all and returns Home, the
+   app's existing exit pattern. The aria label reuses the existing
+   trilingual closeAll string (EN/ES/PT already in the table — no
+   new strings) and follows language switches. */
+try {
+  const ux86XLabel = () => { try { return ux73T("closeAll"); } catch { return "Close all"; } };
+  const ux86AddX = () => {
+    document.querySelectorAll(".screen").forEach(scr => {
+      if (scr.id === "screen-home" || scr.id === "screen-photovid" || scr.querySelector(":scope > button.ux86-x")) return;
+      /* photovid is skipped: it already carries its own exit (#ux74-exit-pv) in this corner */
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "ux86-x";
+      b.innerHTML = ic("x");
+      b.setAttribute("aria-label", ux86XLabel());
+      b.addEventListener("click", () => { try { ux73CloseAll(); } catch {} try { go("home"); } catch {} });
+      scr.appendChild(b);
+    });
+    document.querySelectorAll("button.ux86-x").forEach(b => b.setAttribute("aria-label", ux86XLabel()));
+  };
+  ux86AddX();
+  let ux86LastLang = document.documentElement.lang || "";
+  setInterval(() => {
+    const l = document.documentElement.lang || "";
+    if (l !== ux86LastLang) { ux86LastLang = l; ux86AddX(); }
+  }, 1000);
+  window.__ux86.addX = ux86AddX;
+} catch { /* screens keep their existing exits */ }

@@ -168,7 +168,7 @@ main{max-width:760px; margin:0 auto; padding:16px}
 .pf-poster .pf-v{font-family:'Syne',sans-serif; font-weight:800; font-size:24px; letter-spacing:.02em; text-shadow:0 2px 14px rgba(0,0,0,.55)}
 .pf-poster .pf-s{font-size:11.5px; color:rgba(255,255,255,.8)}
 .player-play{
-  position:absolute; left:50%; top:50%; transform:translate(-50%,-58%);
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-58%); z-index:3;
   width:62px; height:62px; border-radius:50%; border:1px solid rgba(255,255,255,.9); cursor:pointer;
   /* a mini Chrome Orb: polished metal disc, the ▶ glows the orb's cyan */
   background:radial-gradient(circle at 33% 28%, #ffffff 0%, #dfe6ee 30%, #9aa5b3 58%, #6d7683 82%, #b9c2cd 100%);
@@ -3784,7 +3784,7 @@ body.ux29-chat-open #ux19-body{opacity:0!important;pointer-events:none!important
 body.ux29-on-home.ux29-m-home{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;padding-bottom:0}
 body.ux29-on-home.ux29-m-home .top-stack{flex:0 0 auto}
 body.ux29-on-home.ux29-m-home main#app{flex:1 1 auto;min-height:0;min-width:0;width:100%;display:flex;flex-direction:column;padding-bottom:0}
-body.ux29-on-home.ux29-m-home #screen-home{flex:1 1 auto;min-height:0;min-width:0;width:100%;display:flex;flex-direction:column;padding-bottom:0}
+body.ux29-on-home.ux29-m-home #screen-home.active{flex:1 1 auto;min-height:0;min-width:0;width:100%;display:flex;flex-direction:column;padding-bottom:0}
 body.ux29-on-home.ux29-m-home #screen-home > #ux29-home{display:flex!important;flex-direction:column;flex:1 1 auto;min-height:0;min-width:0;width:100%;padding-bottom:0}
 body.ux29-on-home.ux29-m-home .ux29-stage{flex:1 1 auto;min-height:0}
 body.ux29-on-home.ux29-m-home .ux29-jobs{flex:0 0 auto}
@@ -3926,7 +3926,7 @@ body.ux29-on-home.ux29-m-home .ux29-stage.ux37-mini .ux29-stage-row{padding:8px 
 /* ux39_ Home A funnel pill: fixed overlay, zero layout impact;
    visible only while Home A is the showing face */
 .ux39-home-light{position:fixed;left:12px;right:12px;bottom:calc(112px + env(safe-area-inset-bottom));z-index:60;display:none;text-align:left;background:rgba(29,20,48,.92);border:1px solid rgba(139,92,246,.45);border-radius:999px;color:var(--ink,#e8e4f5);font-size:12.5px;font-weight:600;padding:8px 14px;cursor:pointer}
-body.ux29-on-home.ux29-m-home .ux39-home-light{display:block}
+body.ux29-on-home.ux29-m-home:has(#screen-home.active) .ux39-home-light{display:block}
 
 /* ================= ux40_ THE CREDIT WATERFALL ================= */
 .ux40-chip{font-weight:700;color:var(--gold,#c9a227)}
@@ -6102,3 +6102,65 @@ body.ux73-on-stage #ux19-face-switch{background:rgba(9,5,22,.68); border-color:r
   white-space:normal; text-align:center;
   overflow:visible; overflow-wrap:break-word;
 }
+
+/* ================= ux86 · FIT GATE GREEN =================
+   The surviving Fit & Finish audit defects, fixed at the root:
+   (a) the Home strip row (Settings/Codes/Personal+18) rested ~8px
+       under the fold and inside the dock's bottom band — the home
+       column now reserves 14px under the strip, so the strip's
+       centre sits in the first paint on every size (gate G7) and
+       clear of the dock husk (gate G2);
+   (b) the PhotoVid exit ✕ anchored to the page top-right, under
+       the language buttons — it now sits fixed just under the top
+       stack, at the screen's own top-right (gate G2);
+   (c) legibility floor extended (the ux83 pattern: dark glass in
+       BOTH themes) to the two control families ux83 missed — the
+       vp1 transport bar (Play/Stop/Language on SEE + Watch) and
+       the ux37 stage controls (Full screen/Minimize), whose glyphs
+       were theme-coloured with no backing of their own and washed
+       out 1.01–1.27:1 over the wrong picture (gate G8);
+   (d) the Watch LOCK pill sat 10px off the screen edge, crossing
+       the picture frame's right border (audit photo L6) — it now
+       rests fully inside the frame. */
+body.ux29-on-home.ux29-m-home #screen-home > #ux29-home{padding-bottom:14px}
+#ux74-exit-pv{position:fixed;top:calc(124px + env(safe-area-inset-top,0px));right:10px}
+.wt1-framewrap .vp1-bar, #ux19-stage .vp1-bar{
+  background:rgba(10,4,28,.68);border:1px solid rgba(196,181,253,.35);border-radius:12px;
+  padding:6px 8px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.wt1-framewrap .vp1-bar .btn, #ux19-stage .vp1-bar .btn{color:#f6f2ff}
+.ux37-ctl-btn{background:rgba(10,1,20,.68);color:#f6f2ff}
+#ux79-lock{right:26px}
+/* ux86 · the Prep board's two bars: the talk bar (changebar) and the
+   approval row (actions) were sticky-pinned over the board from the
+   first paint — on phones the 207px talk bar covered the board's own
+   title, story and Listen buttons, the two bars overlapped EACH
+   OTHER (the approval row wraps to 152px on narrow screens, taller
+   than the talk bar's fixed 92px offset, so the talk bar sat on the
+   gold Save button), and shot zoom buttons passed under both
+   (gate G2, 50 failures). Now the bars rest in flow at the board's
+   end while the board's opening is on screen, and pin (fixed, with
+   the talk bar stacked over the approval row by its MEASURED
+   height) only once he has scrolled into the board — the persistent
+   bars keep their job, the opening is clean. */
+body:not(.ux86-board-pinned) #screen-prep .board-changebar,
+body:not(.ux86-board-pinned) #screen-prep .board-actions{position:static}
+body.ux86-board-pinned #screen-prep .board-actions{
+  position:fixed;left:50%;transform:translateX(-50%);width:min(760px,calc(100vw - 24px));
+  bottom:calc(10px + env(safe-area-inset-bottom));z-index:56;margin:0;
+  background:var(--glass);border:1px solid var(--border);border-radius:11px;padding:7.5px;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+body.ux86-board-pinned #screen-prep .board-changebar{
+  position:fixed;left:50%;transform:translateX(-50%);width:min(760px,calc(100vw - 24px));
+  bottom:var(--ux86-cb-bottom,92px);z-index:56;margin:0}
+/* ux86 · the per-screen X (FIT law: every screen carries Back + X —
+   only Home and Settings had one). One fixed glass X per screen,
+   shown only while its screen is active, below the top stack so it
+   covers nothing (gate G2 verifies); it runs the app's own
+   close-all and returns Home. Home is skipped — it IS home. */
+.screen > .ux86-x{display:none}
+.screen.active > .ux86-x{
+  display:flex;position:fixed;top:calc(env(safe-area-inset-top) + 126px);right:10px;
+  width:44px;height:44px;align-items:center;justify-content:center;border-radius:50%;
+  background:rgba(24,10,46,.72);color:#f6f2ff;border:1px solid rgba(196,181,253,.45);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:45;cursor:pointer;padding:0}
+.screen.active > .ux86-x svg{width:20px;height:20px}
