@@ -5524,3 +5524,84 @@ body.ux75-big #screen-photovid > .row{height:0!important;min-height:0!important;
 @media (max-height:700px){
   #wt1-overlay.ux77-on > #ux77-deck{height:32dvh;min-height:168px}
 }
+
+/* ================================================================
+   ux78 · LAPTOP MODE — when the device folds to a laptop pose,
+   the Watch surface becomes a real laptop: TOP segment = the
+   picture alone (full-bleed in its segment, letterboxed by the
+   standing object-fit:contain — never stretched), BOTTOM
+   segment = the ux77 deck grown to fill it (the trackpad made
+   BIG) + the slim ux78 strip (KEYBOARD · SCROLL · HOME · BACK).
+   Flat keeps the ux77 layout exactly; these rules only speak
+   under .ux78-laptop.
+   ================================================================ */
+
+/* the manual FOLD pill (Watch chrome; honest when the device
+   offers no fold detection — the label itself says MANUAL) */
+#ux78-fold{display:none}
+#ux78-fold.ux78-show{
+  display:flex;align-items:center;justify-content:center;order:5;flex:none;
+  width:100%;margin-top:10px;padding:11px 14px;box-sizing:border-box;cursor:pointer;
+  border-radius:999px;border:1px solid var(--border);background:var(--surface2);
+  color:var(--text);font-size:12.5px;font-weight:800;letter-spacing:.04em;text-align:center;
+}
+
+/* the laptop strip — seated always, shown only in laptop mode */
+#ux78-strip{display:none}
+#wt1-overlay.ux78-laptop > #ux78-strip{
+  display:flex;align-items:stretch;gap:6px;order:5;flex:none;margin-top:8px;
+}
+.ux78-sbtn{
+  flex:1 1 0;min-height:44px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--border);background:var(--surface2);color:var(--text);
+  font-size:12.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;
+}
+.ux78-sbtn:active{background:var(--accent);border-color:var(--accent);color:#fff}
+.ux78-scroll{
+  flex:2 1 0;min-height:44px;border-radius:999px;box-sizing:border-box;
+  border:1px dashed var(--border);background:rgba(124,58,237,.08);
+  display:flex;align-items:center;justify-content:center;
+  touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;
+}
+.ux78-scroll.live{border-color:var(--accent);background:rgba(124,58,237,.18)}
+.ux78-scroll-t{font-size:11.5px;font-weight:800;letter-spacing:.05em;color:var(--muted);text-transform:uppercase;pointer-events:none}
+
+/* laptop geometry: the picture takes the top segment (its
+   height is set by ux78Fit from the real segment, or half the
+   screen on the manual split); the deck takes the bottom */
+#wt1-overlay.ux78-laptop > .wt1-framewrap{
+  flex:none;min-height:0;aspect-ratio:auto!important;
+}
+#wt1-overlay.ux78-laptop > #ux77-deck{
+  flex:1 1 auto;height:auto;min-height:0;margin-top:8px;
+}
+#wt1-overlay.ux78-laptop > #ux77-topbar{flex:none}
+/* the top segment holds the picture alone: Watch's own banner,
+   messages and stop row step out (the strip's HOME/BACK are the
+   way out; the connect row keeps its seat in the bottom
+   segment, above the deck, so a folded session can still start) */
+#wt1-overlay.ux78-laptop > .wt1-banner,
+#wt1-overlay.ux78-laptop > .wt1-msg,
+#wt1-overlay.ux78-laptop > .wt1-stop{display:none}
+#wt1-overlay.ux78-laptop > .row.gap:has([data-wt1-start]){order:4;flex:none;margin-top:8px}
+
+/* the live min-mode shield: when a session goes live, the
+   standing ux25-min rule hides EVERY overlay child but the
+   picture (a maximal-picture mode from before the desktop
+   door existed). In laptop pose the top segment already IS
+   the maximal picture — the deck is the point of the posture
+   — so under .ux78-laptop the deck, the top strip and the
+   laptop strip stay, and the picture keeps its segment height
+   instead of flex-growing into the deck's segment. Scoped to
+   laptop mode only: flat ux77 behaviour is untouched (the
+   same min-mode/deck fight exists there — a named door in
+   the ux78 notes, not this build's surgery). */
+#wt1-overlay.ux25-min:not(.ux25-more).ux77-on.ux78-laptop > #ux77-deck{display:flex!important}
+#wt1-overlay.ux25-min:not(.ux25-more).ux77-on.ux78-laptop > #ux77-topbar{display:flex!important}
+#wt1-overlay.ux25-min:not(.ux25-more).ux77-on.ux78-laptop > #ux78-strip{display:flex!important}
+#wt1-overlay.ux25-min.ux78-laptop > .wt1-framewrap{flex:none}
+#wt1-overlay.ux78-laptop > .ux25-wmin{display:none}
+/* the room-eye panel (#eye1-panel) is a third surface — in
+   laptop pose the bottom segment belongs to the deck + strip,
+   so the panel steps out (it returns the moment the pose does) */
+#wt1-overlay.ux78-laptop > #eye1-panel{display:none}

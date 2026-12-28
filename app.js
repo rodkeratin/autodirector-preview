@@ -89455,3 +89455,486 @@ window.__ux76 = {
   };
   ux77Log("ux77 seated");
 })();
+
+/* =====================================================================
+   ux78_ — LAPTOP MODE (Rodrigo's order, main chat 2026-12-27 23:28
+   EST: "when I put it to become a desktop it looks horrible. It
+   shouldn't look just like a computer when I fold it 120 degrees.
+   So fix that too. Make my idea better."). TEST COPY ONLY. $0.
+   App side only — no agent changes, no Mac changes.
+
+   WHAT IT IS: when the device folds to a laptop pose (~120°), the
+   Watch surface rearranges like a REAL laptop:
+
+   · TOP SEGMENT — the river picture ALONE, full-bleed within the
+     top segment. The only chrome up there is the ux77 top strip
+     (wordmark · the measured delay readout · the path light).
+     The picture is NEVER stretched or crushed: the framewrap's
+     standing surfaces (the photo-lane canvas and the ux50 river
+     <video>) both render with object-fit:contain — the picture
+     letterboxes inside whatever box the posture gives it, at its
+     own intrinsic aspect, in every posture (suite §A proves the
+     letterbox math at five geometries).
+   · BOTTOM SEGMENT — a real control deck: the ux77 trackpad made
+     BIG (the deck flexes to fill the whole bottom segment, and
+     the pad is its biggest surface) + a slim ux78 strip:
+     KEYBOARD (opens the ux77 TYPE sheet) · a SCROLL zone (one
+     finger slides = scroll on the Mac, over the standing ux57
+     wire) · HOME (the app's standing home: close Watch, go
+     "home") · BACK (one step back: sheet → laptop → Watch).
+
+   FOLD DETECTION — REAL OR MANUAL, NEVER FAKED:
+   · navigator.devicePosture (type "folded") where the device
+     offers it;
+   · window.getViewportSegments() / the viewport-segment media
+     features where offered — two segments STACKED vertically
+     read as the laptop pose; two side-by-side read as spanned
+     flat (NOT laptop); one segment reads as flat;
+   · where NEITHER exists (an ordinary phone, this rig), nothing
+     pretends: a FOLD button in the Watch chrome toggles Laptop
+     Mode by hand, and while no detection exists the button says
+     so on its face ("· MANUAL — this screen doesn't report its
+     fold"). A BACK out of an auto-detected laptop pose dismisses
+     it until the device unfolds (the pose never fights him).
+
+   FLAT IS UNTOUCHED: unfolded, flat, or an ordinary phone keeps
+   exactly the ux77 behaviour — Laptop Mode only ever ADDS the
+   ux78-laptop class + a sized picture while it is on, and takes
+   both away when it leaves. Laptop Mode rides the DESKTOP door:
+   engaging it opens the desktop mode (and remembers if it did,
+   so unfolding hands the surface back the way it found it).
+
+   ROD STAYS LIVE (standing law): Rod is never hidden, folded or
+   re-seated by this block; the census in the suite proves him
+   present + visible + topmost + draggable + tap-toggling over
+   the laptop surface. Sheets stay the ux76/ux77 small glass.
+
+   THE RIVER TUNE IS NOT HERE: it was cut from this build by
+   Rodrigo's 23:31 scope order and rides ux79, queued.
+   ===================================================================== */
+(function () {
+  "use strict";
+
+  /* ---------------- strings (EN/ES/PT) ---------------- */
+  const UX78_STR = {
+    en: {
+      fold: "FOLD — LAPTOP MODE",
+      foldManual: " · MANUAL — this screen doesn't report its fold",
+      keyboard: "Keyboard", scroll: "Scroll", home: "Home", back: "Back",
+      scrollHint: "slide = scroll",
+      stripTitle: "Laptop deck",
+    },
+    es: {
+      fold: "PLEGAR — MODO PORTÁTIL",
+      foldManual: " · MANUAL — esta pantalla no reporta su pliegue",
+      keyboard: "Teclado", scroll: "Desplazar", home: "Inicio", back: "Atrás",
+      scrollHint: "desliza = desplazar",
+      stripTitle: "Panel portátil",
+    },
+    pt: {
+      fold: "DOBRAR — MODO LAPTOP",
+      foldManual: " · MANUAL — esta tela não reporta sua dobra",
+      keyboard: "Teclado", scroll: "Rolar", home: "Início", back: "Voltar",
+      scrollHint: "deslize = rolar",
+      stripTitle: "Painel laptop",
+    },
+  };
+  try { for (const L of Object.keys(UX78_STR)) { if (typeof I18N !== "undefined" && I18N[L]) Object.assign(I18N[L], Object.fromEntries(Object.entries(UX78_STR[L]).map(([k, v]) => ["ux78_" + k, v]))); } } catch { /* strings are a courtesy */ }
+  function ux78T(k) {
+    let lang = "en";
+    try { lang = (typeof vc3Lang === "function") ? vc3Lang() : "en"; } catch { /* en */ }
+    return (UX78_STR[lang] || UX78_STR.en)[k] || UX78_STR.en[k] || k;
+  }
+  const clamp01 = (v) => Math.min(1, Math.max(0, v));
+
+  /* ---------------- state ---------------- */
+  const ux78S = {
+    on: false,               /* laptop mode engaged */
+    entering: false,         /* reentrancy guard: opening the desktop door re-renders Watch */
+    manual: false,           /* his FOLD tap holds it on */
+    dismissed: false,        /* BACK dismissed an auto pose until it unfolds */
+    detected: null,          /* "laptop" | "flat" | null (no detection offered) */
+    autoDesktop: false,      /* this block opened the desktop door */
+    picH: 0, topH: 0,
+    dom: {},
+    log: [],
+  };
+  function ux78Log(m) { ux78S.log.push(m); if (ux78S.log.length > 60) ux78S.log.shift(); }
+  /* the test seam (the ux50/ux77 pattern): a suite may stand in
+     for the posture, the viewport segments, and the scroll wire.
+     Production: all unset, the real device speaks. */
+  const ux78Test = { posture: null, segments: null, send: null };
+
+  function ux78Overlay() { return document.getElementById("wt1-overlay"); }
+  function ux78WatchOpen() { const ov = ux78Overlay(); return !!(ov && !ov.classList.contains("hidden")); }
+
+  /* ---------------- fold detection ---------------- */
+  function ux78Segments() {
+    if (ux78Test.segments) return ux78Test.segments;
+    try {
+      if (typeof window.getViewportSegments === "function") {
+        const s = window.getViewportSegments();
+        if (s && s.length) return Array.from(s);
+      }
+    } catch { /* not offered here */ }
+    return null;
+  }
+  function ux78Detect() {
+    if (ux78Test.posture) return ux78Test.posture === "folded" ? "laptop" : "flat";
+    const segs = ux78Segments();
+    if (segs && segs.length >= 2) {
+      const a = segs[0], b = segs[1];
+      /* stacked vertically (the second segment begins where the
+         first ends, same left edge) = the laptop pose; side by
+         side = spanned flat — a big flat screen, not a laptop */
+      if (b.top >= a.top + a.height - 2 && Math.abs(b.left - a.left) < 4) return "laptop";
+      return "flat";
+    }
+    try {
+      const dp = navigator.devicePosture;
+      if (dp && dp.type) return dp.type === "folded" ? "laptop" : "flat";
+    } catch { /* not offered here */ }
+    if (segs && segs.length === 1) return "flat";
+    try {
+      if (window.matchMedia && window.matchMedia("(vertical-viewport-segments: 2)").matches) return "laptop";
+    } catch { /* not offered here */ }
+    return null;               /* no detection on this device — manual only, said out loud */
+  }
+
+  /* ---------------- the scroll wire (the standing ux57 funnel) ---------------- */
+  function ux78Dw() {
+    try { return (typeof ux57S !== "undefined" && ux57S.agent && ux57S.agent.dw)
+      || (window.__ux77 && window.__ux77.test.display && window.__ux77.test.display.dw) || 0; } catch { return 0; }
+  }
+  function ux78SendRaw(body) {
+    if (ux78Test.send) return ux78Test.send(body);
+    try { return ux57SendInput(body); } catch { return Promise.resolve(null); }
+  }
+  function ux78Cursor() {
+    try { if (window.__ux77 && window.__ux77.cursor) return window.__ux77.cursor(); } catch { /* cursor stands */ }
+    return { fx: 0.5, fy: 0.5 };
+  }
+
+  /* ---------------- seating (survives wt1 re-renders) ---------------- */
+  function ux78Seat() {
+    const ov = ux78Overlay();
+    if (!ov) return;
+    const d = ux78S.dom;
+    if (!d.fold) ux78BuildChrome();
+    for (const k of ["fold", "strip"]) {
+      const el = d[k];
+      if (el && el.parentNode !== ov) ov.appendChild(el);
+    }
+    ux78PaintFold();
+  }
+  function ux78BuildChrome() {
+    const d = ux78S.dom;
+    /* the manual door: a pill in the Watch chrome, honest on its
+       face when the device offers no fold detection */
+    const fold = document.createElement("button");
+    fold.type = "button"; fold.id = "ux78-fold";
+    fold.className = "ux78-fold ux73-ch ux73-ch-b";
+    fold.addEventListener("click", (e) => { e.stopPropagation(); ux78ToggleManual(); });
+    d.fold = fold;
+
+    /* the laptop strip: KEYBOARD · SCROLL · HOME · BACK */
+    const strip = document.createElement("div");
+    strip.id = "ux78-strip";
+    strip.className = "ux73-ch ux73-ch-b";
+    strip.setAttribute("role", "group");
+    strip.setAttribute("aria-label", ux78T("stripTitle"));
+    strip.innerHTML =
+      '<button type="button" class="ux78-sbtn" data-ux78-btn="keyboard"></button>'
+      + '<div class="ux78-scroll" data-ux78-scroll><span class="ux78-scroll-t" data-ux78-scrollt></span></div>'
+      + '<button type="button" class="ux78-sbtn" data-ux78-btn="home"></button>'
+      + '<button type="button" class="ux78-sbtn" data-ux78-btn="back"></button>';
+    strip.querySelector('[data-ux78-btn="keyboard"]').textContent = ux78T("keyboard");
+    strip.querySelector('[data-ux78-btn="home"]').textContent = ux78T("home");
+    strip.querySelector('[data-ux78-btn="back"]').textContent = ux78T("back");
+    strip.querySelector("[data-ux78-scrollt]").textContent = ux78T("scroll") + " ↕ " + ux78T("scrollHint");
+    strip.querySelector('[data-ux78-btn="keyboard"]').addEventListener("click", (e) => { e.stopPropagation(); ux78Keyboard(); });
+    strip.querySelector('[data-ux78-btn="home"]').addEventListener("click", (e) => { e.stopPropagation(); ux78Home(); });
+    strip.querySelector('[data-ux78-btn="back"]').addEventListener("click", (e) => { e.stopPropagation(); ux78Back(); });
+    d.strip = strip; d.scrollZone = strip.querySelector("[data-ux78-scroll]");
+    ux78BindScroll(d.scrollZone);
+  }
+  function ux78PaintFold() {
+    const d = ux78S.dom;
+    if (!d.fold) return;
+    const show = ux78WatchOpen() && !ux78S.on;
+    d.fold.classList.toggle("ux78-show", show);
+    if (show) {
+      d.fold.textContent = ux78T("fold") + (ux78S.detected === null ? ux78T("foldManual") : "");
+      d.fold.dataset.detected = ux78S.detected === null ? "none" : ux78S.detected;
+    }
+  }
+
+  /* ---------------- the strip's hands ---------------- */
+  function ux78Keyboard() {
+    /* KEYBOARD = the ux77 TYPE sheet, through its own strip verb */
+    try { if (window.__ux77 && window.__ux77.strip) window.__ux77.strip("type"); } catch { /* the sheet stands */ }
+  }
+  function ux78Home() {
+    /* the app's standing HOME: leave Watch the way its own ✕
+       leaves it, then the router's home screen */
+    try { if (typeof wt1CloseWatch === "function") wt1CloseWatch(); } catch { /* close stands */ }
+    try { if (typeof go === "function") go("home"); } catch { /* home stands */ }
+    ux78Log("home (Watch closed, router home)");
+  }
+  function ux78Back() {
+    /* one step back, truthfully: an open sheet first, then the
+       laptop pose, then nothing (Watch's own ✕ is one row up) */
+    try {
+      if (window.__ux77 && (window.__ux77.sheetOpen("type") || window.__ux77.sheetOpen("keys"))) {
+        window.__ux77.openSheet(null); ux78Log("back: sheet closed"); return;
+      }
+    } catch { /* the ladder stands */ }
+    if (ux78S.on) {
+      ux78S.manual = false;
+      if (ux78S.detected === "laptop") ux78S.dismissed = true;   /* the pose never fights him */
+      ux78ExitLaptop("back");
+    }
+  }
+  const ux78Scr = { id: null, lastY: 0, lastX: 0, acc: { dx: 0, dy: 0 }, timer: null, t: 0 };
+  function ux78ScrFlush() {
+    if (ux78Scr.timer) { clearTimeout(ux78Scr.timer); ux78Scr.timer = null; }
+    const a = ux78Scr.acc;
+    if (a.dx || a.dy) {
+      const c = ux78Cursor();
+      ux78SendRaw({ kind: "scroll", fx: clamp01(c.fx), fy: clamp01(c.fy), dx: Math.round(a.dx), dy: Math.round(a.dy), t: ux78Scr.t || Date.now() });
+    }
+    ux78Scr.acc = { dx: 0, dy: 0 };
+  }
+  function ux78ScrQueue() {
+    if (Math.abs(ux78Scr.acc.dx) >= 4 || Math.abs(ux78Scr.acc.dy) >= 4) { ux78ScrFlush(); return; }
+    if (ux78Scr.timer) return;
+    ux78Scr.timer = setTimeout(ux78ScrFlush, 60);
+  }
+  function ux78BindScroll(zone) {
+    if (!zone || zone.__ux78Bound) return;
+    zone.__ux78Bound = true;
+    zone.addEventListener("pointerdown", (e) => {
+      if (ux78Scr.id !== null) return;
+      ux78Scr.id = e.pointerId; ux78Scr.lastX = e.clientX; ux78Scr.lastY = e.clientY; ux78Scr.t = Date.now();
+      try { zone.setPointerCapture(e.pointerId); } catch { /* older engines */ }
+      if (e.cancelable) e.preventDefault();
+      zone.classList.add("live");
+    });
+    zone.addEventListener("pointermove", (e) => {
+      if (e.pointerId !== ux78Scr.id) return;
+      const dxPx = e.clientX - ux78Scr.lastX, dyPx = e.clientY - ux78Scr.lastY;
+      ux78Scr.lastX = e.clientX; ux78Scr.lastY = e.clientY; ux78Scr.t = Date.now();
+      const dw = ux78Dw();
+      const r = zone.getBoundingClientRect();
+      const ptsPerPx = dw ? dw / Math.max(1, window.innerWidth || r.width) : 1;
+      ux78Scr.acc.dx += dxPx * ptsPerPx;
+      ux78Scr.acc.dy += dyPx * ptsPerPx;
+      if (dxPx || dyPx) ux78ScrQueue();
+    });
+    const up = (e) => {
+      if (e.pointerId !== ux78Scr.id) return;
+      ux78Scr.id = null; ux78ScrFlush();
+      zone.classList.remove("live");
+    };
+    zone.addEventListener("pointerup", up);
+    zone.addEventListener("pointercancel", up);
+  }
+
+  /* ---------------- engage / release / fit ---------------- */
+  function ux78EnterLaptop(why) {
+    const ov = ux78Overlay();
+    if (!ov || ov.classList.contains("hidden")) return false;
+    if (ux78S.on || ux78S.entering) return ux78S.on;
+    ux78S.entering = true;
+    ux78S.on = true;
+    try {
+      if (window.__ux77 && !window.__ux77.on()) { window.__ux77.open(); ux78S.autoDesktop = true; }
+    } catch { /* the desktop door stands */ }
+    ov.classList.add("ux78-laptop");
+    ux78Seat();
+    ux78Fit();
+    ux78PaintFold();
+    ux78Log("laptop on (" + why + ")");
+    ux78S.entering = false;
+    return true;
+  }
+  function ux78ExitLaptop(why) {
+    const ov = ux78Overlay();
+    ux78S.on = false;
+    if (ov) {
+      ov.classList.remove("ux78-laptop");
+      const fw = ov.querySelector(".wt1-framewrap");
+      if (fw) fw.style.height = "";
+    }
+    if (ux78S.autoDesktop) {
+      ux78S.autoDesktop = false;
+      try { if (window.__ux77) window.__ux77.close(); } catch { /* the door stands */ }
+    }
+    ux78PaintFold();
+    ux78Log("laptop off (" + why + ")");
+  }
+  function ux78Fit() {
+    const ov = ux78Overlay();
+    if (!ov || !ux78S.on) return;
+    const fw = ov.querySelector(".wt1-framewrap");
+    if (!fw) return;
+    const tb = document.getElementById("ux77-topbar");
+    let tbH = 0;
+    try { if (tb && tb.offsetParent !== null) tbH = tb.getBoundingClientRect().height; } catch { /* strip stands */ }
+    let padTop = 0;
+    try { padTop = parseFloat(getComputedStyle(ov).paddingTop) || 0; } catch { /* padding stands */ }
+    let topH = Math.round(window.innerHeight / 2);          /* the manual split: half and half */
+    const segs = ux78Segments();
+    if (segs && segs.length >= 2 && ux78S.detected === "laptop") topH = Math.round(segs[0].top + segs[0].height);
+    const picH = Math.max(110, Math.round(topH - padTop - tbH - 8));
+    fw.style.height = picH + "px";
+    ux78S.picH = picH; ux78S.topH = topH;
+  }
+  function ux78ToggleManual() {
+    if (ux78S.on && ux78S.manual) { ux78S.manual = false; if (ux78S.detected !== "laptop") ux78ExitLaptop("manual off"); return; }
+    if (ux78S.on) { ux78Back(); return; }
+    ux78S.manual = true; ux78S.dismissed = false;
+    ux78EnterLaptop("manual");
+    ux78PaintFold();
+  }
+  function ux78Eval() {
+    ux78S.detected = ux78Detect();
+    if (ux78S.detected !== "laptop") ux78S.dismissed = false;
+    const want = ux78S.manual || (ux78S.detected === "laptop" && !ux78S.dismissed);
+    if (want && ux78WatchOpen() && !ux78S.on) ux78EnterLaptop(ux78S.manual ? "manual" : "posture");
+    else if (!want && ux78S.on) ux78ExitLaptop("posture flat");
+    else if (ux78S.on) ux78Fit();
+    ux78PaintFold();
+  }
+
+  /* ---------------- listeners + wraps ---------------- */
+  try {
+    const dp = navigator.devicePosture;
+    if (dp && dp.addEventListener) dp.addEventListener("change", () => { try { ux78Eval(); } catch { /* eval stands */ } });
+  } catch { /* not offered here */ }
+  try {
+    for (const q of ["(vertical-viewport-segments: 2)", "(horizontal-viewport-segments: 2)"]) {
+      const mq = window.matchMedia && window.matchMedia(q);
+      if (mq && mq.addEventListener) mq.addEventListener("change", () => { try { ux78Eval(); } catch { /* eval stands */ } });
+    }
+  } catch { /* not offered here */ }
+  let ux78RzT = null;
+  window.addEventListener("resize", () => {
+    if (ux78RzT) clearTimeout(ux78RzT);
+    ux78RzT = setTimeout(() => { try { ux78Eval(); } catch { /* eval stands */ } }, 150);
+  });
+  /* re-seat + re-evaluate after every Watch render (the
+     outermost wrap, the ux77 pattern) */
+  if (typeof wt1RenderWatch === "function" && !wt1RenderWatch.__ux78) {
+    const _ux78RenderWatch = wt1RenderWatch;
+    const w = function () {
+      const r = _ux78RenderWatch.apply(this, arguments);
+      try { ux78Seat(); ux78Eval(); } catch { /* additive */ }
+      return r;
+    };
+    w.__ux78 = true;
+    wt1RenderWatch = w;
+    try { window.wt1RenderWatch = w; } catch { /* binding stands */ }
+  }
+  /* the standing absorber: posture drift + the chrome melt
+     changing the top strip's height re-fit the picture */
+  setInterval(() => {
+    try { if (ux78WatchOpen()) ux78Eval(); } catch { /* the tick is a courtesy */ }
+  }, 1500);
+
+  /* ---------------- verbs + census doors (the ux77 pattern) ---------------- */
+  function ux78Verb(id, ctx, icon, word, phrases, sel, run) {
+    const v = { id, ctx, icon, word, phrases, sel, run };
+    v._norm = Object.values(phrases).flat().map(ux75Norm);
+    UX75_VERBS.push(v);
+    return v;
+  }
+  try {
+    if (typeof UX75_VERBS !== "undefined" && typeof ux75Norm === "function") {
+      for (const ctx of ["watch", "desktop"]) {
+        ux78Verb("laptop-mode", ctx, "screen", { en: "Laptop", es: "Portátil", pt: "Laptop" },
+          { en: ["laptop mode", "fold the screen", "laptop"], es: ["modo portátil", "modo laptop"], pt: ["modo laptop", "modo portátil"] },
+          () => document.getElementById("ux78-fold"),
+          () => { ux78ToggleManual(); });
+      }
+    }
+  } catch { /* verbs are a courtesy */ }
+  try {
+    if (typeof UX75_DOORS !== "undefined") UX75_DOORS.laptop = "the laptop mode's own chrome — the FOLD pill and the laptop strip (KEYBOARD · SCROLL · HOME · BACK) are the mode's hands, tap-first by design; the laptop-mode verb folds by voice";
+  } catch { /* doors are a courtesy */ }
+  if (typeof ux75DoorFor === "function" && !ux75DoorFor.__ux78) {
+    const _ux78DoorFor = ux75DoorFor;
+    const w = function (btn, ctx, root) {
+      try { if (btn && btn.closest && (btn.closest("#ux78-strip") || btn.closest("#ux78-fold"))) return "laptop"; } catch { /* door stands */ }
+      return _ux78DoorFor(btn, ctx, root);
+    };
+    w.__ux78 = true;
+    ux75DoorFor = w;
+    try { window.ux75DoorFor = w; } catch { /* binding stands */ }
+  }
+  /* the Grow stands down for the Watch surface while the pose
+     is on. The ux75 Grow's job is to hand melted chrome's
+     pixels to the picture (it pins the framewrap's height and
+     collapses the chrome to zero) — in laptop pose the
+     segments are fixed by the fold, the deck is not meltable
+     chrome, and ux78Fit owns the picture's height; two writers
+     on one height is a tug-of-war (seen in the rig: a 2 px
+     picture mid-churn). The wrap only ever says "not now"
+     while ux78S.on — flat behaviour is the original function,
+     untouched, and engaging the pose lets ux75Sync hand the
+     stage back through its own unapply. (ux73's own melt is
+     opacity-only, so the arrangement itself never moves.) */
+  try {
+    if (typeof UX75_SURFACES !== "undefined") {
+      const ws = UX75_SURFACES.find(s => s && s.key === "watch");
+      if (ws && typeof ws.active === "function" && !ws.active.__ux78) {
+        const _ux78Active = ws.active;
+        const w = function () { try { if (ux78S.on) return false; } catch { /* active stands */ } return _ux78Active.apply(this, arguments); };
+        w.__ux78 = true;
+        ws.active = w;
+      }
+    }
+  } catch { /* the Grow stands */ }
+  /* language changes re-word the strip (the fold pill re-paints
+     on the next eval) */
+  if (typeof applyLang === "function" && !applyLang.__ux78) {
+    const _ux78ApplyLang = applyLang;
+    const w = function () {
+      const r = _ux78ApplyLang.apply(this, arguments);
+      try {
+        const d = ux78S.dom;
+        if (d.strip) {
+          d.strip.querySelector('[data-ux78-btn="keyboard"]').textContent = ux78T("keyboard");
+          d.strip.querySelector('[data-ux78-btn="home"]').textContent = ux78T("home");
+          d.strip.querySelector('[data-ux78-btn="back"]').textContent = ux78T("back");
+          d.strip.querySelector("[data-ux78-scrollt]").textContent = ux78T("scroll") + " ↕ " + ux78T("scrollHint");
+        }
+        ux78PaintFold();
+      } catch { /* additive */ }
+      return r;
+    };
+    w.__ux78 = true;
+    applyLang = w;
+    try { window.applyLang = w; } catch { /* binding stands */ }
+  }
+
+  /* ---------------- the hook ---------------- */
+  window.__ux78 = {
+    version: "ux78",
+    state: ux78S,
+    test: ux78Test,
+    on: () => ux78S.on,
+    enter: ux78EnterLaptop,
+    exit: ux78ExitLaptop,
+    toggle: ux78ToggleManual,
+    back: ux78Back,
+    home: ux78Home,
+    keyboard: ux78Keyboard,
+    eval: ux78Eval,
+    detect: ux78Detect,
+    fit: ux78Fit,
+    seat: ux78Seat,
+    log: ux78S.log,
+  };
+  ux78Log("ux78 seated");
+})();
