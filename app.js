@@ -91956,3 +91956,400 @@ window.__ux76 = {
   if (window.__ux81) { window.__ux81.dockH = () => ux81bS.dockH; window.__ux81.dockBuilt = () => ux81bS.built; }
   ux81bS.log.push("ux81b seated");
 })();
+
+
+/* =====================================================================
+   ux83_ — DESKTOP DASHBOARD HOME + THE TOP-CHROME LEGIBILITY FLOOR
+   (Rodrigo's order 2026-12-28 10:08 "Do it" — approving the reel
+   hunt's design, ~/workspace/research_notes/reel-dashboard-hunt-
+   20261228/report.md: the reel is Pocket Mac Lab — the TRUE desktop
+   1:1 with zero chrome over it, in laptop pose. And his 10:13
+   order from the ux81 SEE photo: the TOP buttons must melt away
+   completely at 5 s AND stay readable while visible, in day AND
+   night, over any picture.) TEST COPY ONLY. $0. App side only.
+
+   THE DASHBOARD (the Desktop door's HOME):
+   · Opening DESKTOP lands on the DASHBOARD: the hero is ONE BIG
+     LIVE TILE — his Mac. The tile IS the standing framewrap (the
+     river <video> when the river flows, the photo lane under it),
+     identical aspect, touchable from the first frame (the ux79
+     direct-touch machine: tap = click there, drag = drag). The
+     ux77 topbar rides the tile's top edge — wordmark · the ux80
+     THERMOMETER (the road + the measured ms) · exit — and the
+     ux83 home button joins it when the dashboard is not up.
+   · DOOR TILES, NOT BUTTONS: one glass row under the hero —
+     KEYBOARD (the ux79 dock, keys view) · PAD (the ux79 dock,
+     pad view) · MOUSE (the ux79 whole-screen mode) · MAC SOUND
+     (a DOOR: the tile is real, the sound wire rides the agent/
+     helper lane — tapping says so in one honest line, nothing
+     is faked) · DISPLAY (a DOOR the same way: second-monitor
+     switching rides agent 2.1.3). Tiles are ux56 doors: an icon
+     + ONE word; the two doors carry a small "agent door" line
+     under the word so the honesty is on the tile's face.
+   · EXPAND: a ⤢ affordance on the hero's corner, or a DOUBLE-TAP
+     on the picture, goes full MOUSE mode. The double-tap's second
+     press is consumed at the overlay's capture phase, so the Mac
+     never receives a stray double-click for it. MOUSE entered
+     from the dashboard returns TO the dashboard; MOUSE entered
+     from the deck returns to the deck (the standing behaviour).
+   · LAPTOP POSE = THE DEFAULT FACE (ux78 detection, real-or-
+     manual, never faked): folded, Desktop opens already posed —
+     the hero IS the top segment and the ux79 keyboard deck fills
+     the bottom segment (the reel's exact pose). The dashboard
+     does NOT hide the deck in the pose — the pose is the
+     dashboard's other face; the tile row rides between the hero
+     and the deck, and its tiles drive the deck (KEYBOARD/PAD),
+     MOUSE and the doors exactly as flat.
+   · FLAT PHONE = MOUSE-FIRST STAGE: the hero fills the stage,
+     the deck is folded away, and the tiles + topbar melt at
+     5 s with the standing ux73 chrome melt (ux81's number) —
+     the tiles' height collapses too, so the stage GROWS into
+     the freed space (transition-only, the Grow law); a touch
+     recalls everything. Rod floats over the picture and NEVER
+     melts (he is the mic, not chrome — standing law).
+   · MULTI-MAC READY, ONE REAL MAC: the tile row is built from
+     a machine list that today holds exactly his one Mac — no
+     fake or placeholder machine tiles, ever.
+   · REOPEN (ux81): restoring Desktop lands on the dashboard —
+     this pack's sync sees the door open and raises the dash.
+
+   THE LEGIBILITY FLOOR (the 10:13 order): top chrome over any
+   stage wears a SCRIM FLOOR — a minimum-contrast backing
+   (night: rgba(9,5,22,.68) · day: rgba(255,255,255,.84), plus
+   the glass blur) with label colours at full strength, scoped
+   to the photographed row and its kin: header.topbar's band,
+   #ux19-face-switch, .topbar .lang-btn / .theme-btn, the
+   #ux77-topbar band, and the ux83 tiles. The floor is a NUMBER,
+   not theatre: the suite composites each label's colour over
+   the scrim over pure white AND pure black and demands the
+   WCAG contrast ratio ≥ 4.5 in BOTH themes. At 5 s idle the
+   whole row is GONE (opacity 0, no hit) — the standing ux73/
+   ux81 melt, verified on the SEE and dashboard surfaces in
+   both themes by the suite; Rod is never in the melt set.
+
+   DOORS LEFT OPEN (named, never faked): MAC SOUND (Mac system
+   audio return — helper capture into the river; the Screen &
+   System Audio Recording grant already exists) and DISPLAY
+   (second-monitor list/switch) both ride the agent/helper
+   2.1.3 sitting. The tiles are live doors onto that work.
+   ===================================================================== */
+(function ux83Install() {
+  "use strict";
+
+  /* ---------------- strings (EN/ES/PT — born trilingual) ---------------- */
+  const UX83_STR = {
+    en: {
+      dash: "Dashboard", tilesLabel: "Desktop doors",
+      keyboard: "Keyboard", pad: "Pad", mouse: "Mouse", sound: "Sound", display: "Display",
+      doorLine: "agent door",
+      macName: "My Mac",
+      expand: "Full screen — mouse mode",
+      soundDoor: "Mac sound arrives with the agent's next upgrade — this tile is ready, the sound wire is not yet.",
+      displayDoor: "Switching screens arrives with the agent's next upgrade — this tile is ready, the switch is not yet.",
+    },
+    es: {
+      dash: "Panel", tilesLabel: "Puertas del escritorio",
+      keyboard: "Teclado", pad: "Pad", mouse: "Ratón", sound: "Sonido", display: "Pantalla",
+      doorLine: "puerta del agente",
+      macName: "Mi Mac",
+      expand: "Pantalla completa — modo ratón",
+      soundDoor: "El sonido del Mac llega con la próxima mejora del agente — este botón está listo, el cable de sonido aún no.",
+      displayDoor: "Cambiar de pantalla llega con la próxima mejora del agente — este botón está listo, el cambio aún no.",
+    },
+    pt: {
+      dash: "Painel", tilesLabel: "Portas da área de trabalho",
+      keyboard: "Teclado", pad: "Pad", mouse: "Mouse", sound: "Som", display: "Tela",
+      doorLine: "porta do agente",
+      macName: "Meu Mac",
+      expand: "Tela cheia — modo mouse",
+      soundDoor: "O som do Mac chega com a próxima melhoria do agente — este botão está pronto, o fio do som ainda não.",
+      displayDoor: "Trocar de tela chega com a próxima melhoria do agente — este botão está pronto, a troca ainda não.",
+    },
+  };
+  try { for (const L of Object.keys(UX83_STR)) { if (typeof I18N !== "undefined" && I18N[L]) Object.assign(I18N[L], Object.fromEntries(Object.entries(UX83_STR[L]).map(([k, v]) => ["ux83_" + k, v]))); } } catch { /* strings are a courtesy */ }
+  function ux83T(k) {
+    let lang = "en";
+    try { lang = (typeof vc3Lang === "function") ? vc3Lang() : "en"; } catch { /* en */ }
+    return (UX83_STR[lang] || UX83_STR.en)[k] || UX83_STR.en[k] || k;
+  }
+
+  /* ---------------- state ---------------- */
+  const ux83S = {
+    dash: false,            /* the dashboard face is up right now */
+    wanted: true,           /* he wants the dashboard (vs the deck) */
+    mouseFromDash: false,   /* MOUSE was entered from the dashboard */
+    wasDesktop: false, wasMouse: false,
+    lastTap: { t: 0, x: 0, y: 0 },
+    noteTimer: null,
+    dom: {},
+    log: [],
+  };
+  function ux83Log(m) { ux83S.log.push(m); if (ux83S.log.length > 60) ux83S.log.shift(); }
+  /* the machine list: today exactly ONE real Mac — the list is
+     the multi-Mac seam, and it ships with no placeholder tiles */
+  const UX83_MACHINES = [{ id: "mac", nameKey: "macName" }];
+
+  function ux83Overlay() { return document.getElementById("wt1-overlay"); }
+  function ux83DesktopOn() { try { return !!(window.__ux77 && window.__ux77.on()); } catch { return false; } }
+  function ux83MouseOn() { try { return !!(window.__ux79 && window.__ux79.mouse()); } catch { return false; } }
+  function ux83Fw() { const ov = ux83Overlay(); return ov ? ov.querySelector(".wt1-framewrap") : null; }
+
+  /* ---------------- the doors ---------------- */
+  function ux83SetDash(on) {
+    ux83S.wanted = !!on;
+    if (on) ux83S.mouseFromDash = false;
+    ux83Apply();
+    ux83Log(on ? "dashboard wanted" : "deck wanted");
+  }
+  function ux83GoDeck(mode) {
+    ux83S.wanted = false; ux83S.mouseFromDash = false;
+    try { if (window.__ux79) window.__ux79.setPadMode(mode === "pad"); } catch { /* the deck stands */ }
+    ux83Apply();
+    ux83Log("tile → deck (" + mode + ")");
+  }
+  function ux83GoMouse() {
+    if (ux83S.dash) ux83S.mouseFromDash = true;
+    try { if (window.__ux79) window.__ux79.setMouse(true); } catch { /* mouse stands */ }
+    ux83Apply();
+    ux83Log("tile → MOUSE mode" + (ux83S.mouseFromDash ? " (from dashboard)" : ""));
+  }
+  function ux83DoorNote(which) {
+    const n = ux83S.dom.note;
+    if (!n) return;
+    n.textContent = ux83T(which === "sound" ? "soundDoor" : "displayDoor");
+    n.classList.add("on");
+    if (ux83S.noteTimer) clearTimeout(ux83S.noteTimer);
+    ux83S.noteTimer = setTimeout(() => { try { n.classList.remove("on"); } catch { /* gone */ } }, 5200);
+    ux83Log("door tile tapped: " + which + " (honest line shown, nothing faked)");
+  }
+
+  /* ---------------- build (once; nodes persist) ---------------- */
+  function ux83Build() {
+    const d = ux83S.dom;
+    if (!d.tiles) {
+      const bar = document.createElement("div");
+      bar.id = "ux83-tiles";
+      bar.className = "ux73-ch ux73-ch-b";
+      bar.setAttribute("role", "group");
+      const tiles = [
+        ["keyboard", "⌨", "keyboard", false],
+        ["pad", "▭", "pad", false],
+        ["mouse", "⌖", "mouse", false],
+        ["sound", "∿", "sound", true],
+        ["display", "⧉", "display", true],
+      ];
+      bar.innerHTML =
+        '<div class="ux83-macrow"><span class="ux83-macdot" data-ux83-macdot></span><span class="ux83-macname" data-ux83-macname></span></div>'
+        + '<div class="ux83-tilerow">'
+        + tiles.map(([id, glyph, key, door]) =>
+          `<button type="button" class="ux83-tile${door ? " door" : ""}" data-ux83-tile="${id}"${door ? ' data-ux83-door="agent-2.1.3"' : ""}>`
+          + `<span class="ux83-tile-ic" aria-hidden="true">${glyph}</span>`
+          + `<span class="ux83-tile-w" data-ux83-w="${key}"></span>`
+          + (door ? `<span class="ux83-tile-door" data-ux83-doorline></span>` : "")
+          + `</button>`).join("")
+        + '</div>'
+        + '<p class="ux83-note" data-ux83-note></p>';
+      bar.setAttribute("aria-label", ux83T("tilesLabel"));
+      bar.querySelector("[data-ux83-macname]").textContent = ux83T(UX83_MACHINES[0].nameKey);
+      bar.querySelectorAll("[data-ux83-w]").forEach(el => { el.textContent = ux83T(el.dataset.ux83W); });
+      bar.querySelectorAll("[data-ux83-doorline]").forEach(el => { el.textContent = ux83T("doorLine"); });
+      bar.querySelectorAll("[data-ux83-tile]").forEach(b => b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const id = b.dataset.ux83Tile;
+        if (id === "keyboard") ux83GoDeck("keys");
+        else if (id === "pad") ux83GoDeck("pad");
+        else if (id === "mouse") ux83GoMouse();
+        else if (id === "sound") ux83DoorNote("sound");
+        else if (id === "display") ux83DoorNote("display");
+      }));
+      d.tiles = bar; d.note = bar.querySelector("[data-ux83-note]"); d.macDot = bar.querySelector("[data-ux83-macdot]");
+    }
+    if (!d.expand) {
+      const ex = document.createElement("button");
+      ex.type = "button"; ex.id = "ux83-expand";
+      ex.innerHTML = "<span aria-hidden=\"true\">⤢</span>";
+      ex.setAttribute("aria-label", ux83T("expand"));
+      ex.setAttribute("title", ux83T("expand"));
+      ex.addEventListener("click", (e) => { e.stopPropagation(); ux83GoMouse(); });
+      d.expand = ex;
+    }
+    if (!d.home) {
+      const hb = document.createElement("button");
+      hb.type = "button"; hb.id = "ux83-home";
+      hb.innerHTML = "<span aria-hidden=\"true\">▦</span>";
+      hb.setAttribute("aria-label", ux83T("dash"));
+      hb.setAttribute("title", ux83T("dash"));
+      hb.addEventListener("click", (e) => {
+        e.stopPropagation();
+        ux83S.wanted = true; ux83S.mouseFromDash = false;
+        try { if (window.__ux79 && window.__ux79.mouse()) window.__ux79.setMouse(false); } catch { /* mouse stands */ }
+        ux83Apply();
+        ux83Log("topbar home → dashboard");
+      });
+      d.home = hb;
+    }
+  }
+
+  /* ---------------- seating (survives wt1 re-renders) ---------------- */
+  function ux83Seat() {
+    const ov = ux83Overlay();
+    if (!ov) return;
+    ux83Build();
+    const d = ux83S.dom;
+    if (d.tiles && d.tiles.parentNode !== ov) ov.appendChild(d.tiles);
+    const fw = ux83Fw();
+    if (fw && d.expand && d.expand.parentNode !== fw) fw.appendChild(d.expand);
+    const tb = document.getElementById("ux77-topbar");
+    if (tb && d.home && d.home.parentNode !== tb) {
+      const exit = tb.querySelector("#ux77-exit");
+      if (exit) tb.insertBefore(d.home, exit); else tb.appendChild(d.home);
+    }
+  }
+
+  /* ---------------- the face ---------------- */
+  function ux83Apply() {
+    const ov = ux83Overlay();
+    if (!ov) return;
+    const show = ux83DesktopOn() && ux83S.wanted && !ux83MouseOn();
+    ov.classList.toggle("ux83-dash", show);
+    if (show !== ux83S.dash) { ux83S.dash = show; ux83Log(show ? "dashboard UP" : "dashboard down"); }
+    /* the hero's life dot speaks the standing truth: the ux77
+       path light's band, mirrored — never a claim of its own */
+    try {
+      const dot = document.querySelector("[data-ux77-dot]");
+      if (ux83S.dom.macDot && dot) ux83S.dom.macDot.dataset.band = dot.dataset.band || "off";
+    } catch { /* the dot is a courtesy */ }
+  }
+
+  /* ---------------- sync (the state machine) ---------------- */
+  function ux83Sync() {
+    const on = ux83DesktopOn();
+    if (on && !ux83S.wasDesktop) { ux83S.wanted = true; ux83S.mouseFromDash = false; ux83Log("desktop opened → dashboard is the face"); }
+    if (!on && ux83S.wasDesktop) { ux83S.wanted = true; ux83S.mouseFromDash = false; }
+    ux83S.wasDesktop = on;
+    const mouse = ux83MouseOn();
+    if (ux83S.wasMouse && !mouse) {
+      /* the tap memory never survives a mode change: the first
+         tap after MOUSE is always a fresh click, never the
+         second half of a pair started before the mode flipped */
+      ux83S.lastTap = { t: 0, x: 0, y: 0 };
+      if (ux83S.mouseFromDash && on) {
+        ux83S.wanted = true; ux83S.mouseFromDash = false;
+        ux83Log("MOUSE exited → the dashboard returns (it was the door in)");
+      }
+    }
+    ux83S.wasMouse = mouse;
+    ux83Seat();
+    ux83Apply();
+  }
+
+  /* ---------------- the double-tap (the hero's second door in) ----------------
+     A capture-phase ear on the overlay: the FIRST tap is the Mac's
+     click, untouched; a SECOND tap inside ~320 ms at the same spot
+     is consumed here (stopPropagation at capture — the wrap's own
+     handlers never see its press) and opens MOUSE mode instead.
+     Only while the dashboard is up; the deck's own surfaces and
+     the expand button are never intercepted. */
+  function ux83BindDbl() {
+    const ov = ux83Overlay();
+    if (!ov || ov.__ux83Dbl) return;
+    ov.__ux83Dbl = true;
+    ov.addEventListener("pointerdown", (e) => {
+      if (!ux83S.dash) return;
+      const fw = ux83Fw();
+      if (!fw || !e.target || !fw.contains(e.target)) return;
+      if (e.target.closest && e.target.closest("#ux83-expand")) return;
+      const now = Date.now();
+      const last = ux83S.lastTap;
+      if (now - last.t < 320 && Math.hypot((e.clientX || 0) - last.x, (e.clientY || 0) - last.y) < 48) {
+        e.stopPropagation();
+        ux83S.lastTap = { t: 0, x: 0, y: 0 };
+        ux83GoMouse();
+      } else {
+        ux83S.lastTap = { t: now, x: e.clientX || 0, y: e.clientY || 0 };
+      }
+    }, true);
+  }
+
+  /* ---------------- wraps: re-seat after every Watch render ---------------- */
+  if (typeof wt1RenderWatch === "function" && !wt1RenderWatch.__ux83) {
+    const _ux83Render = wt1RenderWatch;
+    const w = function () {
+      const r = _ux83Render.apply(this, arguments);
+      try { ux83Seat(); ux83Apply(); } catch { /* seating retries on the tick */ }
+      return r;
+    };
+    w.__ux83 = true;
+    wt1RenderWatch = w;
+    try { window.wt1RenderWatch = w; } catch { /* binding stands */ }
+  }
+  /* language changes re-word the tiles in place */
+  if (typeof applyLang === "function" && !applyLang.__ux83) {
+    const _ux83Lang = applyLang;
+    const w = function () {
+      const r = _ux83Lang.apply(this, arguments);
+      try {
+        const d = ux83S.dom;
+        if (d.tiles) {
+          d.tiles.setAttribute("aria-label", ux83T("tilesLabel"));
+          d.tiles.querySelectorAll("[data-ux83-w]").forEach(el => { el.textContent = ux83T(el.dataset.ux83W); });
+          d.tiles.querySelectorAll("[data-ux83-doorline]").forEach(el => { el.textContent = ux83T("doorLine"); });
+          const mn = d.tiles.querySelector("[data-ux83-macname]");
+          if (mn) mn.textContent = ux83T(UX83_MACHINES[0].nameKey);
+        }
+        if (d.expand) { d.expand.setAttribute("aria-label", ux83T("expand")); d.expand.setAttribute("title", ux83T("expand")); }
+        if (d.home) { d.home.setAttribute("aria-label", ux83T("dash")); d.home.setAttribute("title", ux83T("dash")); }
+      } catch { /* additive */ }
+      return r;
+    };
+    w.__ux83 = true;
+    applyLang = w;
+    try { window.applyLang = w; } catch { /* binding stands */ }
+  }
+
+  /* ---------------- verbs + census doors (the ux75 pattern) ---------------- */
+  try {
+    if (typeof UX75_DOORS !== "undefined") UX75_DOORS.ux83dash = "the Desktop dashboard home: the live Mac tile (the picture is the hand — tap/drag by design) with door tiles under it (KEYBOARD · PAD · MOUSE are tap-first doors into the standing modes; MAC SOUND and DISPLAY are honest agent doors — a tap shows the one-line door note, nothing is faked); the expand corner and a double-tap on the picture open MOUSE mode";
+  } catch { /* doors are a courtesy */ }
+  try {
+    if (typeof UX75_VERBS !== "undefined" && typeof ux75Norm === "function") {
+      const v = {
+        id: "desktop-dashboard", ctx: "desktop", icon: "home",
+        word: { en: "Dashboard", es: "Panel", pt: "Painel" },
+        phrases: {
+          en: ["dashboard", "show the dashboard", "open the dashboard", "back to the dashboard"],
+          es: ["panel", "muestra el panel", "abre el panel", "volver al panel"],
+          pt: ["painel", "mostra o painel", "abre o painel", "voltar ao painel"],
+        },
+        sel: () => ux83S.dom.tiles || null,
+        run: () => {
+          ux83S.wanted = true; ux83S.mouseFromDash = false;
+          try { if (window.__ux79 && window.__ux79.mouse()) window.__ux79.setMouse(false); } catch { /* mouse stands */ }
+          ux83Apply();
+        },
+      };
+      v._norm = Object.values(v.phrases).flat().map(ux75Norm);
+      UX75_VERBS.push(v);
+    }
+  } catch { /* verbs are a courtesy */ }
+
+  /* ---------------- the hook + the clocks ---------------- */
+  window.__ux83 = {
+    version: "ux83",
+    state: ux83S,
+    machines: UX83_MACHINES,
+    dash: () => ux83S.dash,
+    setDash: ux83SetDash,
+    goDeck: ux83GoDeck,
+    goMouse: ux83GoMouse,
+    doorNote: ux83DoorNote,
+    seat: ux83Seat,
+    sync: ux83Sync,
+    apply: ux83Apply,
+    strings: UX83_STR,
+    log: ux83S.log,
+  };
+  try { ux83Build(); } catch { /* the tick builds */ }
+  setInterval(() => { try { ux83BindDbl(); ux83Sync(); } catch { /* next tick */ } }, 500);
+  ux83Log("ux83 seated");
+})();

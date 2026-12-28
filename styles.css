@@ -5922,3 +5922,135 @@ body.ux72-doors-folded #ux81-dock .tabbar,
 body.ux72-doors-folded #ux81-dock #ux20-dock{transform:none;opacity:1}
 header.topbar{transition:opacity .3s ease,transform .3s ease}
 body.ux81-melted header.topbar{opacity:0;pointer-events:none;transform:translateY(-8px)}
+
+/* ================= ux83 · DESKTOP DASHBOARD HOME + LEGIBILITY FLOOR =================
+   The dashboard is a FACE of the Desktop door: the overlay wears
+   .ux83-dash, the deck folds away (flat) and the tile row takes
+   its slot; the hero (the standing framewrap) flexes into the
+   freed space — the Grow, transition-only. In laptop pose
+   (.ux78-laptop) the deck STAYS: the pose is the dashboard's
+   other face (hero top segment, deck bottom segment), and the
+   tile row rides between them. */
+
+/* the tile row: one glass bar, seated as the overlay's own child */
+#ux83-tiles{display:none}
+#wt1-overlay.ux83-dash > #ux83-tiles{
+  display:flex; flex-direction:column; gap:7px;
+  order:3; flex:none; position:relative; z-index:55;
+  margin:0 10px 10px; padding:9px 10px 10px;
+  max-height:230px; overflow:hidden;
+  background:var(--ux83-scrim); border:1px solid var(--ux76-glass-brd); border-radius:20px;
+  backdrop-filter:blur(22px) saturate(1.35); -webkit-backdrop-filter:blur(22px) saturate(1.35);
+  box-shadow:0 14px 34px rgba(2,0,12,.34);
+  transition:opacity .3s ease, transform .3s ease, max-height .3s ease, padding .3s ease, margin .3s ease;
+}
+/* melted: the tiles' height collapses with the chrome melt, so
+   the hero GROWS into the freed space (the ux73 melt owns the
+   opacity via .ux73-ch; this owns the geometry) */
+body.ux73-chrome-hidden #wt1-overlay.ux83-dash > #ux83-tiles{
+  max-height:0; padding-top:0; padding-bottom:0; margin-top:0; margin-bottom:0; border-width:0;
+}
+/* laptop pose: the tile row slims to one line of doors between
+   the hero and the deck (the deck keeps the bottom segment) */
+#wt1-overlay.ux78-laptop.ux83-dash > #ux83-tiles{order:3; margin:0 10px 6px; padding:7px 10px 8px}
+#wt1-overlay.ux78-laptop > #ux77-deck{order:4}
+.ux83-macrow{display:flex; align-items:center; gap:7px; padding:0 4px}
+.ux83-macdot{width:8px; height:8px; border-radius:50%; flex:none; background:#8b93a5; box-shadow:0 0 0 3px rgba(139,147,165,.18)}
+.ux83-macdot[data-band="good"]{background:#2fe07c; box-shadow:0 0 0 3px rgba(47,224,124,.18)}
+.ux83-macdot[data-band="mid"]{background:#ffb02e; box-shadow:0 0 0 3px rgba(255,176,46,.18)}
+.ux83-macdot[data-band="bad"]{background:#ff5470; box-shadow:0 0 0 3px rgba(255,84,112,.18)}
+.ux83-macname{font-size:11px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--text)}
+.ux83-tilerow{display:flex; gap:7px}
+.ux83-tile{
+  flex:1 1 0; min-width:0; min-height:58px; overflow:hidden;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+  padding:8px 4px 7px; border-radius:15px; cursor:pointer;
+  background:rgba(127,90,240,.14); border:1px solid var(--ux76-glass-brd); color:var(--text);
+  font:inherit; -webkit-tap-highlight-color:transparent;
+}
+.ux83-tile:active{transform:scale(.97)}
+.ux83-tile-ic{font-size:19px; line-height:1}
+.ux83-tile-w{font-size:11px; font-weight:800; letter-spacing:.03em; white-space:nowrap}
+.ux83-tile-door{font-size:7px; font-weight:700; letter-spacing:.02em; text-transform:uppercase; color:var(--muted); white-space:nowrap; max-width:100%; overflow:hidden}
+.ux83-note{
+  display:none; margin:0; padding:2px 4px 0;
+  font-size:12px; line-height:1.45; font-weight:600; color:var(--text);
+}
+.ux83-note.on{display:block}
+
+/* flat: the deck folds away under the dashboard. The min-mode
+   counter-shields keep the fold honest inside a live session
+   (the ux79 shield's own specificity, out-ranked, later file
+   position — the house pattern). */
+#wt1-overlay.ux77-on.ux83-dash:not(.ux78-laptop) > #ux77-deck{display:none}
+#wt1-overlay.ux25-min:not(.ux25-more).ux77-on.ux79-on.ux83-dash:not(.ux78-laptop) > #ux77-deck{display:none!important}
+#wt1-overlay.ux25-min:not(.ux25-more).ux77-on.ux83-dash > #ux83-tiles{display:flex!important}
+
+/* the expand affordance on the hero's corner (dashboard only) */
+#ux83-expand{
+  display:none; position:absolute; right:12px; bottom:12px; z-index:30;
+  width:46px; height:46px; border-radius:50%; cursor:pointer;
+  align-items:center; justify-content:center;
+  font-size:19px; line-height:1; color:var(--text);
+  background:var(--ux83-scrim); border:1px solid var(--ux76-glass-brd);
+  backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  box-shadow:0 8px 20px rgba(2,0,12,.35); -webkit-tap-highlight-color:transparent;
+}
+#wt1-overlay.ux83-dash #ux83-expand{display:flex}
+#ux83-expand:active{transform:scale(.94)}
+/* the expand corner is chrome too — it melts with the rest */
+body.ux73-chrome-hidden #ux83-expand{opacity:0;pointer-events:none}
+#ux83-expand{transition:opacity .3s ease, transform .15s ease}
+
+/* the way back: a dashboard seat in the Desktop topbar, present
+   whenever the desktop is up and the dashboard is not */
+#ux83-home{
+  display:none; flex:none; width:34px; height:34px; border-radius:50%; cursor:pointer;
+  align-items:center; justify-content:center; margin-left:auto;
+  font-size:15px; line-height:1; color:var(--text);
+  background:rgba(127,90,240,.16); border:1px solid var(--ux76-glass-brd);
+  -webkit-tap-highlight-color:transparent;
+}
+#wt1-overlay.ux77-on:not(.ux83-dash) > #ux77-topbar #ux83-home{display:flex}
+
+/* ================= THE LEGIBILITY FLOOR (his 2026-12-28 10:13) =================
+   Top chrome over any stage wears a scrim floor: a minimum-
+   contrast backing + full-strength labels, so icons and words
+   stay readable over a bright picture or a dark one, in day AND
+   night. The numbers are the spec — the suite composites each
+   label colour over the scrim over pure white and pure black
+   and demands WCAG ≥ 4.5 in both themes:
+     night scrim rgba(9,5,22,.68)    + #f6f2ff → 6.4 / 17.7
+     day   scrim rgba(255,255,255,.84) + #2a0a54 → 18.6 / 12.8 */
+:root{--ux83-scrim:rgba(9,5,22,.68)}
+[data-theme="day"]{--ux83-scrim:rgba(255,255,255,.84)}
+/* the app header band (the photographed row: brand · face
+   switch · theme · EN/ES/PT) */
+.top-stack .topbar{
+  background:var(--ux83-scrim);
+  backdrop-filter:blur(16px) saturate(1.3); -webkit-backdrop-filter:blur(16px) saturate(1.3);
+}
+.topbar .brand-name{color:var(--text)}
+#ux19-face-switch{background:var(--ux83-scrim); border-color:var(--ux76-glass-brd)}
+#ux19-face-switch button{color:var(--text)}
+#ux19-face-switch button.on{background:var(--cta-bg); color:var(--cta-text)}
+.topbar .lang-btn{color:var(--text)}
+.topbar .lang-btn.active{background:var(--cta-bg); color:var(--cta-text)}
+.topbar .theme-btn{color:var(--text)}
+/* the Desktop topbar band — it rides the hero tile's top edge */
+#wt1-overlay.ux77-on > #ux77-topbar{
+  background:var(--ux83-scrim);
+  backdrop-filter:blur(16px) saturate(1.3); -webkit-backdrop-filter:blur(16px) saturate(1.3);
+  border-bottom:1px solid var(--ux76-glass-brd);
+}
+/* ON A STAGE the ux73 skin already turns the header's labels
+   white — the floor keeps that polarity and raises the band
+   itself to the floor in BOTH themes (the skin's .55 alpha
+   measured 4.06 — under the line): a dark glass band under
+   white labels, over any picture:
+     rgba(9,5,22,.68) + #ffffff → 7.2 over white / ~19 over black */
+body.ux73-on-stage .top-stack .topbar{
+  background:rgba(9,5,22,.68);
+  backdrop-filter:blur(16px) saturate(1.3); -webkit-backdrop-filter:blur(16px) saturate(1.3);
+}
+body.ux73-on-stage #ux19-face-switch{background:rgba(9,5,22,.68); border-color:rgba(196,181,253,.34)}
