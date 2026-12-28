@@ -6084,3 +6084,21 @@ body.ux73-on-stage #ux19-face-switch{background:rgba(9,5,22,.68); border-color:r
   .ux79-key.fkey .cap{font-size:clamp(8.5px,2.7cqw,17px)}
   .ux79-key .sub{font-size:clamp(4.2px,1.5cqw,8.5px)}
 }
+
+/* ================= ux85 · TILE DOOR LINE FITS EVERY LANGUAGE =================
+   Rodrigo's ux84 phone proof: the dashboard tiles' honest door line
+   ELIDED in ES/PT ("PUERTA DEL A…") — .ux83-tile-door was nowrap +
+   overflow hidden at a fixed 7px, sized for the short English line.
+   Fix (layout only, no string touched): the tile row becomes a size
+   container (the ux84 deck pattern) and the door line's font scales
+   with the row's own width; the line may WRAP inside its tile
+   (centred, whole words) instead of clipping. EN keeps one line;
+   ES/PT take two at phone widths and render COMPLETE at 320–430px —
+   proven by the dashboard suite's TL fit gate. */
+.ux83-tilerow{container-type:inline-size}
+.ux83-tile-door{
+  font-size:7px; font-size:clamp(5.5px,1.9cqw,7px);
+  letter-spacing:.01em; line-height:1.3;
+  white-space:normal; text-align:center;
+  overflow:visible; overflow-wrap:break-word;
+}
