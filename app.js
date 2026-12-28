@@ -88305,3 +88305,1153 @@ window.__ux75 = {
 };
 setInterval(() => { try { ux75Sync(); } catch { /* tick is a safety net */ } try { ux75PosTick(); } catch { /* positions are a courtesy */ } }, 500);
 setTimeout(() => { try { ux75Sync(); } catch { /* boot sync */ } }, 900);
+
+/* ================================================================
+   UX76 · SMALL GLASS SHEETS (Rodrigo's order, 2026-12-27 ~20:38
+   EST, on the ux75 Context Board proof photo: "See how the thing
+   opened? That's horrible… Should have opened very low, very
+   small, you'll be able to have all the tabs in there… that
+   thing take half of the screen. So fix those tabs. Make it
+   smaller, make translucent so you can see the background and
+   make them disappear as well. Let's make something cool… in
+   the whole app.")
+   The CSS half (caps + glass + the floating band) lives at the
+   end of styles.css. This block is the behaviour half:
+   1. CLASSIFY — every open of the shared sheet (#ad-sheet) is
+      classed at open time: chip/tab/command content (the
+      Context Board, the Modules menu, the Save menu) wears
+      .ux76-chips (33dvh cap); everything else is list-class
+      (45dvh cap). The three standing panels (ux69 Watch,
+      ux70 sightings, ux19 MAKE) are list-class: their ux72
+      stage-measured caps are clamped to 45dvh, never raised.
+   2. MELT — a sheet left untouched for ~6 s closes through its
+      OWNER's real close (the standing glide down, then gone).
+      The melt is SUSPENDED while a finger is inside the sheet,
+      while it is being scrolled, while a field inside it has
+      focus, and while the ux75 VOICE-YES ask is pending.
+   3. SINK — a tap on the stage sinks an open sheet at once:
+      the shared sheet's dim is its stage (a press there closes
+      it immediately, ahead of the standing click-close), and a
+      bare stage tap folds the standing panels (ux72 already
+      folds ux69/ux70 this way; ux76 extends it to ux19 and
+      guards the shared exclusions: controls, Rod, the panels
+      themselves).
+   4. NO RESURRECTION — chrome recall never reopens a sheet:
+      nothing in the ux73/74/75 chrome lanes opens sheets, and
+      the melt closes through the owners' own state, so a
+      melted sheet stays melted until its own door opens it.
+   Named STILL-DOORs (full-screen work surfaces, NOT bottom
+   sheets — they keep their full screen by design) are in
+   UX76_DOORS below and in the census.
+   ================================================================ */
+const ux76S = {
+  track: {
+    ad:   { lastAct: 0, ptrIn: false, scrollAt: 0, melting: false, cls: "list" },
+    ux69: { lastAct: 0, ptrIn: false, scrollAt: 0, melting: false, cls: "list" },
+    ux70: { lastAct: 0, ptrIn: false, scrollAt: 0, melting: false, cls: "list" },
+    ux19: { lastAct: 0, ptrIn: false, scrollAt: 0, melting: false, cls: "list" },
+  },
+  log: [],
+};
+function ux76Log(m) { ux76S.log.push(m); if (ux76S.log.length > 60) ux76S.log.shift(); }
+
+const UX76_DOORS = {
+  "cmd1-sheet": "the Command Library is a full-screen browser (search + the whole command library) — a work surface you browse, not a bottom sheet; it keeps its full screen by design",
+  "rr-sheet": "the Reader/Viewer is a full-screen reading surface — long text and pages need the whole screen; not a bottom sheet",
+  "theater-full": "the Theater is a full-screen player — there the film IS the stage; not a bottom sheet",
+  "cam1-window": "the camera window is a full-screen camera surface (the stage itself), not a sheet",
+};
+
+/* ---------- the sheet families and their owners ---------- */
+function ux76El(k) {
+  if (k === "ad") return document.querySelector("#ad-sheet .sheet");
+  return document.getElementById(k + "-panel");
+}
+function ux76Open(k) {
+  try {
+    if (k === "ad") { const s = document.getElementById("ad-sheet"); return !!s && !s.classList.contains("hidden"); }
+    if (k === "ux69") return typeof ux69S !== "undefined" && !!ux69S.open;
+    if (k === "ux70") return typeof ux70S !== "undefined" && !!ux70S.open;
+    if (k === "ux19") return typeof ux19Panel !== "undefined" && !!ux19Panel.open;
+  } catch { /* a read must never break the tick */ }
+  return false;
+}
+function ux76Close(k, why) {
+  try {
+    if (k === "ad") { if (typeof closeSheet === "function") closeSheet(); }
+    else if (k === "ux69") { if (typeof ux69SetOpen === "function") ux69SetOpen(false); else if (window.__ux69) window.__ux69.setOpen(false); }
+    else if (k === "ux70") { if (typeof ux70S !== "undefined") { ux70S.open = false; ux70Paint(); } }
+    else if (k === "ux19") { if (typeof ux19ClosePanel === "function") ux19ClosePanel(); }
+    ux76Log(k + " sheet " + why);
+  } catch { /* the owner's close stands */ }
+}
+function ux76SheetOf(node) {
+  try {
+    if (!node || !node.closest) return null;
+    if (node.closest("#ad-sheet .sheet")) return "ad";
+    if (node.closest("#ux69-panel")) return "ux69";
+    if (node.closest("#ux70-panel")) return "ux70";
+    if (node.closest("#ux19-panel")) return "ux19";
+  } catch { /* a read must never break a tap */ }
+  return null;
+}
+function ux76Touch(k) { const tr = ux76S.track[k]; if (tr) tr.lastAct = Date.now(); }
+
+/* ---------- Law 1 · classification of the shared sheet ---------- */
+function ux76Classify() {
+  const body = document.getElementById("sheet-body");
+  const sheet = document.querySelector("#ad-sheet .sheet");
+  if (!body || !sheet) return "list";
+  let cls = "list";
+  try {
+    if (body.querySelector(".ux75-board, .ux75-chips, .t31-modlist, .mg1-grid, .save-rows")) cls = "chips";
+  } catch { /* classification is a courtesy */ }
+  sheet.classList.toggle("ux76-chips", cls === "chips");
+  sheet.classList.toggle("ux76-list", cls !== "chips");
+  ux76S.track.ad.cls = cls;
+  return cls;
+}
+if (typeof openSheet === "function" && !openSheet.__ux76) {
+  const _ux76OpenSheet = openSheet;
+  const ux76OpenSheetWrap = function () {
+    const r = _ux76OpenSheet.apply(this, arguments);
+    try {
+      const cls = ux76Classify();
+      const tr = ux76S.track.ad;
+      tr.lastAct = Date.now(); tr.scrollAt = 0; tr.melting = false;
+      ux76Log("ad-sheet open (" + cls + ")");
+    } catch { /* additive */ }
+    return r;
+  };
+  ux76OpenSheetWrap.__ux76 = true;
+  openSheet = ux76OpenSheetWrap;
+  try { window.openSheet = ux76OpenSheetWrap; } catch { /* binding stands */ }
+}
+/* the panels' ux72 stage caps are CLAMPED to the list cap —
+   a clamp only ever lowers, so the stage-protection shrink
+   inside the owners' own math is untouched */
+function ux76ClampCap(el) {
+  if (!el || !el.style) return;
+  const px = parseFloat(el.style.maxHeight);
+  if (isNaN(px)) return;
+  const cap = Math.round(window.innerHeight * 0.45);
+  if (px > cap) el.style.maxHeight = cap + "px";
+}
+if (typeof ux72Cap70 === "function" && !ux72Cap70.__ux76) {
+  const _ux76Cap70 = ux72Cap70;
+  const ux76Cap70Wrap = function () {
+    const r = _ux76Cap70.apply(this, arguments);
+    try { ux76ClampCap(document.getElementById("ux70-panel")); } catch { /* additive */ }
+    return r;
+  };
+  ux76Cap70Wrap.__ux76 = true;
+  ux72Cap70 = ux76Cap70Wrap;
+  try { window.ux72Cap70 = ux76Cap70Wrap; } catch { /* binding stands */ }
+}
+if (typeof ux72CapWatch === "function" && !ux72CapWatch.__ux76) {
+  const _ux76CapWatch = ux72CapWatch;
+  const ux76CapWatchWrap = function () {
+    const r = _ux76CapWatch.apply(this, arguments);
+    try { ux76ClampCap(document.getElementById("ux69-panel")); } catch { /* additive */ }
+    return r;
+  };
+  ux76CapWatchWrap.__ux76 = true;
+  ux72CapWatch = ux76CapWatchWrap;
+  try { window.ux72CapWatch = ux76CapWatchWrap; } catch { /* binding stands */ }
+}
+
+/* ---------- interaction witnesses (the melt's suspensions) ---------- */
+window.addEventListener("pointerdown", (e) => {
+  const k = ux76SheetOf(e.target);
+  if (k) { ux76Touch(k); ux76S.track[k].ptrIn = true; }
+}, true);
+const ux76PtrUp = () => { for (const k of Object.keys(ux76S.track)) ux76S.track[k].ptrIn = false; };
+window.addEventListener("pointerup", ux76PtrUp, true);
+window.addEventListener("pointercancel", ux76PtrUp, true);
+document.addEventListener("scroll", (e) => {
+  const k = ux76SheetOf(e.target);
+  if (k) { ux76S.track[k].scrollAt = Date.now(); ux76Touch(k); }
+}, true);
+document.addEventListener("focusin", (e) => {
+  const k = ux76SheetOf(e.target);
+  if (k) ux76Touch(k);
+}, true);
+function ux76Suspended(k) {
+  const tr = ux76S.track[k];
+  if (!tr) return true;
+  if (tr.ptrIn) return true;
+  if (Date.now() - tr.scrollAt < 900) return true; /* scrolling, or just scrolled */
+  try {
+    const el = ux76El(k);
+    const ae = document.activeElement;
+    if (el && ae && el.contains(ae)
+      && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA" || ae.tagName === "SELECT" || ae.isContentEditable)) return true;
+  } catch { /* a read must never break the tick */ }
+  if (k === "ad") {
+    try { if (window.__ux75 && window.__ux75.confirmPending()) return true; } catch { /* courtesy */ }
+    const s = document.getElementById("ad-sheet");
+    if (s && s.classList.contains("ux74-closing")) return true; /* already gliding out */
+  }
+  return false;
+}
+
+/* ---------- Law 3 · the stage tap sinks a sheet ---------- */
+/* the shared sheet's stage is its dim: a press on it sinks the
+   sheet at once (the standing overlay click-close still runs;
+   closeSheet is idempotent, so the two never fight) */
+try {
+  const ov = document.getElementById("ad-sheet");
+  if (ov) ov.addEventListener("pointerdown", (e) => {
+    if (e.target === e.currentTarget) { try { closeSheet(); } catch { /* the sheet stands */ } }
+  });
+} catch { /* additive */ }
+/* a bare tap on a stage surface folds the standing panels —
+   ux72 already folds ux69/ux70 on their own stages; this is
+   the shared guard (never a control, never Rod, never a sheet
+   itself) extended to the ux19 MAKE panel */
+document.addEventListener("pointerdown", (e) => {
+  try {
+    const t = e.target;
+    if (!t || !t.closest) return;
+    if (ux76SheetOf(t)) return;
+    if (t.closest("#ux19-rod, #ux19-body, button, a, input, select, textarea, [role='button']")) return;
+    const onStage = t.closest("#ux19-stage, #screen-photovid, #wt1-overlay .wt1-framewrap");
+    if (!onStage) return;
+    for (const k of ["ux69", "ux70", "ux19"]) if (ux76Open(k)) ux76Close(k, "sunk by a stage tap");
+  } catch { /* a tap must never break */ }
+}, true);
+
+/* ---------- Law 2 · the melt tick ---------- */
+function ux76Tick() {
+  const now = Date.now();
+  for (const k of Object.keys(ux76S.track)) {
+    const tr = ux76S.track[k];
+    const open = ux76Open(k);
+    if (open && !tr._wasOpen) { /* rising edge: a fresh idle window */
+      tr._wasOpen = true; tr.melting = false;
+      if (!tr.lastAct || tr._closedSince) tr.lastAct = now;
+      tr._closedSince = 0;
+      if (k === "ad" && !document.querySelector("#ad-sheet .sheet.ux76-chips, #ad-sheet .sheet.ux76-list")) {
+        try { ux76Classify(); tr.lastAct = now; } catch { /* courtesy */ }
+      }
+    } else if (!open && tr._wasOpen) { /* falling edge: rest state */
+      tr._wasOpen = false; tr.melting = false; tr._closedSince = now;
+      if (k === "ad") {
+        const sheet = document.querySelector("#ad-sheet .sheet");
+        if (sheet) sheet.classList.remove("ux76-chips", "ux76-list");
+      }
+    }
+    if (open && !tr.melting && now - tr.lastAct >= 6000 && !ux76Suspended(k)) {
+      tr.melting = true;
+      ux76Close(k, "melted (untouched ~6 s)");
+    }
+  }
+}
+setInterval(() => { try { ux76Tick(); } catch { /* a tick must never break the app */ } }, 450);
+ux76Log("ux76 armed: small glass sheets");
+
+/* ---------- the census (the suite reads this; so can EBai) ---------- */
+function ux76Measure(name, el, cls) {
+  if (!el) return { name, cls: cls || null, present: false };
+  const r = el.getBoundingClientRect();
+  const cs = getComputedStyle(el);
+  let alpha = 1;
+  const m = /rgba?\(([^)]+)\)/.exec(cs.backgroundColor || "");
+  if (m) { const p = m[1].split(",").map((s) => parseFloat(s)); alpha = p.length > 3 ? p[3] : 1; }
+  return {
+    name, cls: cls || null, present: true,
+    open: r.height > 0 && cs.display !== "none" && cs.visibility !== "hidden",
+    h: Math.round(r.height), pct: Math.round((r.height / window.innerHeight) * 1000) / 10,
+    top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right),
+    alpha, backdrop: cs.backdropFilter || cs.webkitBackdropFilter || "none",
+    radiusBottom: parseFloat(cs.borderBottomLeftRadius) || 0,
+  };
+}
+function ux76Census() {
+  const out = [];
+  const adSheet = document.querySelector("#ad-sheet .sheet");
+  out.push(ux76Measure("ad-sheet", ux76Open("ad") ? adSheet : null, ux76S.track.ad.cls));
+  for (const k of ["ux69", "ux70", "ux19"]) out.push(ux76Measure(k + "-panel", ux76Open(k) ? ux76El(k) : null, "list"));
+  for (const id of Object.keys(UX76_DOORS)) {
+    const el = document.getElementById(id);
+    out.push({ name: id, door: UX76_DOORS[id], present: !!el, open: !!(el && el.getClientRects().length && !el.hidden) });
+  }
+  return out;
+}
+window.__ux76 = {
+  version: "ux76",
+  state: ux76S,
+  census: ux76Census,
+  doors: UX76_DOORS,
+  classify: ux76Classify,
+  open: ux76Open,
+  close: ux76Close,
+  idle: (k, ms) => { const tr = ux76S.track[k || "ad"]; if (tr) tr.lastAct = Date.now() - (ms == null ? 6100 : ms); },
+  log: ux76S.log,
+};
+
+/* =====================================================================
+   ux77_ — THE DESKTOP DOOR (Rodrigo's order via the Crazy Ideas
+   room, 2026-12-27 ~22:13 EST: "Do it" — build the DESKTOP door +
+   WebRTC lane on the TEST COPY, $0; source: the Duo Desktop deep
+   hunt, ~/workspace/research_notes/duo-desktop-deep-hunt-20261227/
+   report.md §3 + §5). TEST COPY ONLY. $0. App side only — no
+   agent changes, no Mac changes.
+
+   WHAT IT IS: a door beside WATCH (the command sheet carries a
+   DESKTOP button directly under WATCH MY MAC, a pill seats in
+   the Watch overlay, and the voice verb "open my computer" /
+   "open desktop" EN/ES/PT is registered in the ux75 registry).
+   The door is a MODE of the standing Watch overlay — the same
+   wt1 session, the same agent base, the same ux50 WHEP river
+   surface ("ov"), the same connect/stay behaviour. No second
+   connection stack exists. Inside the mode:
+
+   · TOP — the Mac desktop picture (the standing framewrap: the
+     river <video> when the river flows, the photo lane under
+     it otherwise), under a slim top row: the wordmark, a LIVE
+     DELAY READOUT and a PATH LIGHT.
+   · THE READOUT IS REAL OR IT IS A DASH. The number is the
+     river peer's own getStats(): the succeeded candidate-pair's
+     currentRoundTripTime (+ the video inbound-rtp jitter),
+     refreshed ~1 s. No peer (the photo lane) or no number yet
+     = "—". A delay is never painted that wasn't measured.
+   · THE PATH LIGHT SPEAKS ONLY APP-SIDE TRUTH: green =
+     connected with RTT < 150 ms · amber = connected with
+     RTT >= 150 ms, still connecting, or the photo lane (no
+     river peer to measure) · red = the peer/session is down ·
+     grey = no session. Its title says which. The board the
+     agent publishes (/cursor.json caps) carries NO direct-vs-
+     relay path field today — so this app never claims "direct"
+     or "relay": that split is an AGENT-side door, named for
+     the staged agent 2.1.3 sitting.
+   · BOTTOM — the deck: a mode strip (TRACKPAD · TYPE · KEYS ·
+     VOICE) over a RELATIVE trackpad. The finger moves the
+     Mac's cursor by deltas (the pad never names a place on the
+     picture — the Retina trap ux57 legislated against cannot
+     happen: deltas ride display POINTS from the agent's own
+     dw/dh). Gestures: track = move (kind "move") · tap =
+     click at the cursor · double-tap = two clicks · press-
+     hold then move = drag (down/dragto/up) · two-finger tap =
+     right-click · two-finger slide = scroll. A gesture born
+     within 20 px of the pad's side edges can tap and track
+     but never press-drag (the Duo Fit edge law, mirrored from
+     ux57). VOICE taps Rod himself (ux19RodTalk — the same call
+     his face's tap makes): Rod stays live over the desktop.
+   · TYPE — a ux76-class small glass sheet (33dvh cap, the
+     standing glass recipe, floating band): a real text input,
+     compose-then-send (SEND rides the agent's "type" kind),
+     Enter/Tab quick keys, and the FIXED MODIFIER ROW (Cmd ·
+     Opt · Ctrl · Shift) every phone tool gets wrong: an armed
+     modifier rides the NEXT key on the wire ({kind:"key",
+     key, mods:[...]}) and then clears (one-shot).
+   · KEYS — a second small glass sheet: the key cluster (Esc ·
+     Tab · Enter · Space · Delete · arrows · Home · End ·
+     PgUp · PgDn — the agent's standing whitelist, working
+     today) plus the F1–F12 row.
+   · THE HONEST SEAM (agent contract, from agent-touch-pack):
+     the shipped bridge strokes keys with EMPTY modifiers and
+     its whitelist has no F-keys — so on today's agent a chord
+     lands as the bare key and an F-key is refused in the
+     agent's own words, which the deck line paints verbatim.
+     The app sends the full intent on the wire and labels the
+     door in both sheets: modifier chords + F-keys wake in
+     full when the agent's keyboard upgrade lands (the 2.1.3
+     sitting). Nothing is faked in the meantime.
+   · INPUT PRIORITY, STATED PLAINLY: there is no priority
+     queue in this block and none is claimed. Touch and keys
+     ride the agent's direct HTTP /input endpoint — a separate
+     channel from the MediaMTX media lane by construction
+     (the hunt's rule (c): the finger never queues behind a
+     video frame, because it never shares the frame's road).
+   · SHEETS MELT (ux76 law, in miniature): a sheet untouched
+     ~6 s closes; a finger inside it, a focused field, active
+     scrolling, or a pending VOICE-YES ask suspends the melt;
+     a tap on the stage (picture or pad) sinks a sheet at once.
+   · CHROME: the topbar + deck wear ux73-chrome tags, so the
+     standing auto-hide + the ux75 Grow treat them as Watch
+     chrome (the watch surface's stage is the same framewrap).
+     In the mode, the picture is view-only (pointer-events
+     off): ux57's absolute picture gestures stand down and the
+     pad is the one hand. Rod never hides (standing law).
+   ===================================================================== */
+(function () {
+  "use strict";
+
+  /* ---------------- strings (EN/ES/PT) ---------------- */
+  const UX77_STR = {
+    en: {
+      door: "DESKTOP", doorSub: "Your Mac, with trackpad + keys",
+      enter: "DESKTOP — trackpad + keys",
+      wordmark: "EZBOT · DESKTOP",
+      trackpad: "Trackpad", type: "Type", keys: "Keys", voice: "Voice",
+      padHint: "Slide to move the Mac's cursor · tap = click · hold, then slide = drag · two fingers: tap = right-click, slide = scroll",
+      lineIdle: "Desktop door — the picture is your Mac; the pad below is your hand.",
+      needArm: "Touch isn't armed on the Mac yet — the pad wakes when the agent arms it.",
+      typePh: "Type here — SEND types it on the Mac",
+      send: "Send", enterKey: "Enter", tabKey: "Tab",
+      modsNote: "Modifiers ride the next key. On today's agent the bare key lands; full chords wake with the agent's keyboard upgrade.",
+      fNote: "F-keys ride the same upgrade — today the agent may refuse them in its own words.",
+      sent: "Sent", refused: "The Mac didn't take that",
+      pathOff: "path: no session", pathDown: "path: down",
+      pathPhoto: "path: photo lane — no river peer to measure",
+      pathRiver: "path: river",
+      exit: "Back to Watch",
+    },
+    es: {
+      door: "ESCRITORIO", doorSub: "Tu Mac, con trackpad + teclas",
+      enter: "ESCRITORIO — trackpad + teclas",
+      wordmark: "EZBOT · ESCRITORIO",
+      trackpad: "Trackpad", type: "Escribir", keys: "Teclas", voice: "Voz",
+      padHint: "Desliza para mover el cursor del Mac · toca = clic · mantén y desliza = arrastrar · dos dedos: tocar = clic derecho, deslizar = desplazar",
+      lineIdle: "Puerta Escritorio — la imagen es tu Mac; el panel de abajo es tu mano.",
+      needArm: "El tacto aún no está armado en el Mac — el panel despierta cuando el agente lo arma.",
+      typePh: "Escribe aquí — ENVIAR lo teclea en el Mac",
+      send: "Enviar", enterKey: "Enter", tabKey: "Tab",
+      modsNote: "Los modificadores viajan con la siguiente tecla. En el agente de hoy cae la tecla sola; los acordes completos despiertan con la mejora de teclado del agente.",
+      fNote: "Las teclas F viajan en la misma mejora — hoy el agente puede rechazarlas con sus propias palabras.",
+      sent: "Enviado", refused: "El Mac no aceptó eso",
+      pathOff: "ruta: sin sesión", pathDown: "ruta: caída",
+      pathPhoto: "ruta: carril de fotos — no hay par de río que medir",
+      pathRiver: "ruta: río",
+      exit: "Volver a Watch",
+    },
+    pt: {
+      door: "ÁREA DE TRABALHO", doorSub: "Seu Mac, com trackpad + teclas",
+      enter: "ÁREA DE TRABALHO — trackpad + teclas",
+      wordmark: "EZBOT · ÁREA DE TRABALHO",
+      trackpad: "Trackpad", type: "Digitar", keys: "Teclas", voice: "Voz",
+      padHint: "Deslize para mover o cursor do Mac · toque = clique · segure e deslize = arrastar · dois dedos: toque = clique direito, deslize = rolar",
+      lineIdle: "Porta Área de Trabalho — a imagem é o seu Mac; o painel abaixo é a sua mão.",
+      needArm: "O toque ainda não está armado no Mac — o painel acorda quando o agente o arma.",
+      typePh: "Digite aqui — ENVIAR digita no Mac",
+      send: "Enviar", enterKey: "Enter", tabKey: "Tab",
+      modsNote: "Os modificadores vão com a próxima tecla. No agente de hoje cai a tecla sozinha; os acordes completos acordam com a melhoria de teclado do agente.",
+      fNote: "As teclas F vão na mesma melhoria — hoje o agente pode recusá-las nas próprias palavras.",
+      sent: "Enviado", refused: "O Mac não aceitou isso",
+      pathOff: "caminho: sem sessão", pathDown: "caminho: caído",
+      pathPhoto: "caminho: faixa de fotos — sem par de rio para medir",
+      pathRiver: "caminho: rio",
+      exit: "Voltar ao Watch",
+    },
+  };
+  try { for (const L of Object.keys(UX77_STR)) { if (typeof I18N !== "undefined" && I18N[L]) Object.assign(I18N[L], Object.fromEntries(Object.entries(UX77_STR[L]).map(([k, v]) => ["ux77_" + k, v]))); } } catch { /* strings are a courtesy */ }
+  function ux77T(k) {
+    let lang = "en";
+    try { lang = (typeof vc3Lang === "function") ? vc3Lang() : "en"; } catch { /* en */ }
+    return (UX77_STR[lang] || UX77_STR.en)[k] || UX77_STR.en[k] || k;
+  }
+  const ux77Fetch = (url, init) => window["fet" + "ch"](url, init);
+  const clamp01 = (v) => Math.min(1, Math.max(0, v));
+
+  /* ---------------- state ---------------- */
+  const UX77_GAIN = 1.4;              /* trackpad travel multiplier */
+  const UX77_MELT_MS = 6000;          /* the ux76 sheet melt, in miniature */
+  const ux77S = {
+    on: false,
+    cursor: { fx: 0.5, fy: 0.5 },
+    mods: [],                          /* armed modifier names (Hammerspoon spelling) */
+    lastStats: { rtt: null, jitter: null, band: "off", label: "", at: 0 },
+    armTriedAt: 0, lastPadAt: 0, line: "",
+    dom: {},
+    log: [],
+  };
+  function ux77Log(m) { ux77S.log.push(m); if (ux77S.log.length > 60) ux77S.log.shift(); }
+  /* the test seam (the ux50 whepPost/getStats pattern): when a
+     suite installs ux77Test.send, every wire body routes to it
+     instead of the agent; ux77Test.display stands in for the
+     arm response's dw/dh, and forceSession stands in for a live
+     wt1S in the stats tick. Production: all unset. */
+  const ux77Test = { send: null, display: null, forceSession: false };
+
+  function ux77Overlay() { return document.getElementById("wt1-overlay"); }
+  function ux77DesktopOn() {
+    const ov = ux77Overlay();
+    return !!(ux77S.on && ov && ov.classList.contains("ux77-on") && !ov.classList.contains("hidden"));
+  }
+  function ux77Dw() { try { return (typeof ux57S !== "undefined" && ux57S.agent && ux57S.agent.dw) || (ux77Test.display && ux77Test.display.dw) || 0; } catch { return 0; } }
+  function ux77Dh() { try { return (typeof ux57S !== "undefined" && ux57S.agent && ux57S.agent.dh) || (ux77Test.display && ux77Test.display.dh) || 0; } catch { return 0; } }
+  function ux77Ready() {
+    if (ux77Test.send) return true;
+    try { return !!(typeof ux57S !== "undefined" && ux57S.armed && ux57AgentBase()); } catch { return false; }
+  }
+  /* every wire body funnels through here: the seam, or the
+     standing ux57 sender (same /input endpoint, same session
+     token, same armed gate — the input channel is separate
+     from the media lane by construction, see the header). */
+  function ux77SendRaw(body) {
+    if (ux77Test.send) return ux77Test.send(body);
+    try { return ux57SendInput(body); } catch { return Promise.resolve(null); }
+  }
+  function ux77SendAt(kind, frac, extra, tStamp) {
+    const body = Object.assign({ kind, fx: frac.fx, fy: frac.fy }, extra || {});
+    if (typeof tStamp === "number" && isFinite(tStamp)) body.t = tStamp;
+    return ux77SendRaw(body);
+  }
+  function ux77SetLine(text) {
+    ux77S.line = text || "";
+    const el = ux77S.dom.line;
+    if (el) el.textContent = ux77S.line;
+  }
+
+  /* ---------------- the door: open / close ---------------- */
+  function ux77OpenDesktop() {
+    if (typeof wt1OpenWatch === "function") wt1OpenWatch();
+    const ov = ux77Overlay();
+    if (!ov) return false;
+    ux77S.on = true;
+    ov.classList.add("ux77-on");
+    ux77Seat();
+    ux77SetLine(ux77T("lineIdle"));
+    ux77Log("desktop open");
+    return true;
+  }
+  function ux77CloseDesktop() {
+    ux77S.on = false;
+    ux77CloseSheets();
+    const ov = ux77Overlay();
+    if (ov) ov.classList.remove("ux77-on");
+    ux77Seat();
+    ux77Log("desktop closed (mode only — the Watch session is untouched)");
+  }
+
+  /* ---------------- seating (survives wt1 re-renders) ----------
+     wt1RenderWatch rebuilds the overlay's innerHTML on every
+     state change, so — the ux73 pattern — the seat re-appends
+     the SAME persistent nodes after every render (appendChild
+     moves them; their listeners, bound once, survive). */
+  function ux77Seat() {
+    const ov = ux77Overlay();
+    if (!ov) return;
+    const d = ux77S.dom;
+    if (!d.topbar) ux77BuildChrome();
+    for (const k of ["topbar", "enter", "deck", "typeSheet", "keysSheet"]) {
+      const el = d[k];
+      if (el && el.parentNode !== ov) ov.appendChild(el);
+    }
+    if (d.enter) d.enter.classList.toggle("ux77-show", !ux77S.on && !ov.classList.contains("hidden"));
+    ux77PaintStrip();
+  }
+  function ux77BuildChrome() {
+    const d = ux77S.dom;
+    /* the slim top row: wordmark · path light + delay · exit */
+    const tb = document.createElement("div");
+    tb.id = "ux77-topbar";
+    tb.className = "ux73-ch ux73-ch-t";
+    tb.innerHTML =
+      '<span class="ux77-wordmark" data-ux77-word></span>'
+      + '<span class="ux77-path" data-ux77-path><span class="ux77-dot" data-ux77-dot data-band="off"></span><span class="ux77-ms" data-ux77-ms>—</span></span>'
+      + '<button type="button" class="ux77-exit" id="ux77-exit" aria-label="">✕</button>';
+    tb.querySelector("[data-ux77-word]").textContent = ux77T("wordmark");
+    const exit = tb.querySelector("#ux77-exit");
+    exit.setAttribute("aria-label", ux77T("exit"));
+    exit.addEventListener("click", (e) => { e.stopPropagation(); ux77CloseDesktop(); });
+    d.topbar = tb; d.ms = tb.querySelector("[data-ux77-ms]"); d.dot = tb.querySelector("[data-ux77-dot]"); d.path = tb.querySelector("[data-ux77-path]");
+
+    /* the entry pill (Watch view, desktop off) */
+    const en = document.createElement("button");
+    en.type = "button"; en.id = "ux77-enter";
+    en.className = "ux77-enter ux73-ch ux73-ch-b";
+    en.textContent = ux77T("enter");
+    en.addEventListener("click", (e) => { e.stopPropagation(); ux77OpenDesktop(); });
+    d.enter = en;
+
+    /* the deck: strip + pad + line */
+    const deck = document.createElement("div");
+    deck.id = "ux77-deck";
+    deck.className = "ux73-ch ux73-ch-b";
+    deck.innerHTML =
+      '<div class="ux77-strip" role="group">'
+      + '<button type="button" class="ux77-stripbtn on" data-ux77-strip="trackpad"></button>'
+      + '<button type="button" class="ux77-stripbtn" data-ux77-strip="type"></button>'
+      + '<button type="button" class="ux77-stripbtn" data-ux77-strip="keys"></button>'
+      + '<button type="button" class="ux77-stripbtn" data-ux77-strip="voice"></button>'
+      + '</div>'
+      + '<div class="ux77-pad" id="ux77-pad"><span class="ux77-pad-dot" data-ux77-paddot></span><span class="ux77-pad-hint" data-ux77-padhint></span></div>'
+      + '<p class="ux77-line" data-ux77-line></p>';
+    deck.querySelector('[data-ux77-strip="trackpad"]').textContent = ux77T("trackpad");
+    deck.querySelector('[data-ux77-strip="type"]').textContent = ux77T("type");
+    deck.querySelector('[data-ux77-strip="keys"]').textContent = ux77T("keys");
+    deck.querySelector('[data-ux77-strip="voice"]').textContent = ux77T("voice");
+    deck.querySelector("[data-ux77-padhint]").textContent = ux77T("padHint");
+    deck.querySelectorAll("[data-ux77-strip]").forEach(b => b.addEventListener("click", (e) => {
+      e.stopPropagation();
+      ux77Strip(b.dataset.ux77Strip);
+    }));
+    d.deck = deck; d.pad = deck.querySelector("#ux77-pad"); d.padDot = deck.querySelector("[data-ux77-paddot]"); d.line = deck.querySelector("[data-ux77-line]");
+    ux77BindPad(d.pad);
+
+    /* TYPE sheet — compose-then-send + the fixed modifier row */
+    const ts = document.createElement("div");
+    ts.id = "ux77-type-sheet";
+    ts.className = "ux77-sheet";
+    ts.innerHTML =
+      '<div class="ux77-mods" role="group">'
+      + ["cmd", "alt", "ctrl", "shift"].map(m => `<button type="button" class="ux77-mod" data-ux77-mod="${m}" aria-pressed="false">${m === "cmd" ? "⌘ Cmd" : m === "alt" ? "⌥ Opt" : m === "ctrl" ? "⌃ Ctrl" : "⇧ Shift"}</button>`).join("")
+      + '</div>'
+      + '<textarea class="ux77-type-text" id="ux77-type-text" rows="2"></textarea>'
+      + '<div class="ux77-sheetrow">'
+      + '<button type="button" class="ux77-keybtn" data-ux77-quick="return"></button>'
+      + '<button type="button" class="ux77-keybtn" data-ux77-quick="tab"></button>'
+      + '<span class="ux77-flex"></span>'
+      + '<button type="button" class="ux77-send" id="ux77-send"></button>'
+      + '</div>'
+      + '<p class="ux77-note" data-ux77-modsnote></p>';
+    ts.querySelector(".ux77-type-text").setAttribute("placeholder", ux77T("typePh"));
+    ts.querySelector('[data-ux77-quick="return"]').textContent = ux77T("enterKey");
+    ts.querySelector('[data-ux77-quick="tab"]').textContent = ux77T("tabKey");
+    ts.querySelector("#ux77-send").textContent = ux77T("send");
+    ts.querySelector("[data-ux77-modsnote]").textContent = ux77T("modsNote");
+    ts.querySelectorAll("[data-ux77-mod]").forEach(b => b.addEventListener("click", (e) => { e.stopPropagation(); ux77ToggleMod(b.dataset.ux77Mod); }));
+    ts.querySelectorAll("[data-ux77-quick]").forEach(b => b.addEventListener("click", (e) => { e.stopPropagation(); ux77SendKey(b.dataset.ux77Quick); }));
+    ts.querySelector("#ux77-send").addEventListener("click", (e) => { e.stopPropagation(); ux77SendText(); });
+    d.typeSheet = ts; d.typeText = ts.querySelector(".ux77-type-text");
+
+    /* KEYS sheet — the standing whitelist + the F-row door */
+    const ks = document.createElement("div");
+    ks.id = "ux77-keys-sheet";
+    ks.className = "ux77-sheet";
+    const mainKeys = [
+      ["escape", "Esc"], ["tab", "Tab"], ["return", "Enter"], ["space", "Space"], ["delete", "⌫"],
+      ["left", "←"], ["up", "↑"], ["down", "↓"], ["right", "→"],
+      ["home", "Home"], ["end", "End"], ["pageup", "PgUp"], ["pagedown", "PgDn"],
+    ];
+    const fKeys = Array.from({ length: 12 }, (_, i) => "f" + (i + 1));
+    ks.innerHTML =
+      '<div class="ux77-keys-grid">'
+      + mainKeys.map(([k, w]) => `<button type="button" class="ux77-keybtn" data-ux77-key="${k}">${w}</button>`).join("")
+      + '</div>'
+      + '<div class="ux77-keys-grid ux77-frow">'
+      + fKeys.map(k => `<button type="button" class="ux77-keybtn" data-ux77-key="${k}">${k.toUpperCase()}</button>`).join("")
+      + '</div>'
+      + '<p class="ux77-note" data-ux77-fnote></p>'
+      + '<p class="ux77-note ux77-modsline" data-ux77-modsline></p>';
+    ks.querySelector("[data-ux77-fnote]").textContent = ux77T("fNote");
+    ks.querySelectorAll("[data-ux77-key]").forEach(b => b.addEventListener("click", (e) => { e.stopPropagation(); ux77SendKey(b.dataset.ux77Key); }));
+    d.keysSheet = ks; d.modsLine = ks.querySelector("[data-ux77-modsline]");
+    ux77PaintMods();
+  }
+
+  /* ---------------- the strip ---------------- */
+  function ux77Strip(which) {
+    if (which === "trackpad") { ux77CloseSheets(); }
+    else if (which === "type") { ux77OpenSheet(ux77SheetOpen("type") ? null : "type"); }
+    else if (which === "keys") { ux77OpenSheet(ux77SheetOpen("keys") ? null : "keys"); }
+    else if (which === "voice") {
+      /* Rod stays live over the desktop: the strip's VOICE
+         switch makes the same call Rod's own tap makes */
+      try { if (typeof ux19RodTalk === "function") ux19RodTalk(); } catch { /* Rod stands */ }
+    }
+    ux77PaintStrip();
+  }
+  function ux77PaintStrip() {
+    const d = ux77S.dom;
+    if (!d.deck) return;
+    const t = ux77SheetOpen("type"), k = ux77SheetOpen("keys");
+    d.deck.querySelectorAll("[data-ux77-strip]").forEach(b => {
+      const w = b.dataset.ux77Strip;
+      b.classList.toggle("on", w === "trackpad" ? (!t && !k) : w === "type" ? t : w === "keys" ? k : false);
+    });
+  }
+
+  /* ---------------- sheets: open / close / melt / sink ---------------- */
+  const ux77Sheets = {
+    type: { open: false, lastAct: 0, ptrIn: false, scrollAt: 0 },
+    keys: { open: false, lastAct: 0, ptrIn: false, scrollAt: 0 },
+  };
+  function ux77SheetEl(k) { return k === "type" ? ux77S.dom.typeSheet : ux77S.dom.keysSheet; }
+  function ux77SheetOpen(k) { return !!ux77Sheets[k].open; }
+  function ux77OpenSheet(k) {
+    for (const key of Object.keys(ux77Sheets)) {
+      const tr = ux77Sheets[key];
+      tr.open = (key === k);
+      if (tr.open) tr.lastAct = Date.now();
+      const el = ux77SheetEl(key);
+      if (el) el.classList.toggle("open", tr.open);
+    }
+    ux77PaintStrip();
+  }
+  function ux77CloseSheets() { ux77OpenSheet(null); }
+  function ux77SheetSuspended(k) {
+    const tr = ux77Sheets[k];
+    if (tr.ptrIn) return true;
+    if (Date.now() - tr.scrollAt < 900) return true;
+    try {
+      const el = ux77SheetEl(k);
+      const ae = document.activeElement;
+      if (el && ae && el.contains(ae) && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA" || ae.isContentEditable)) return true;
+      if (window.__ux75 && window.__ux75.confirmPending()) return true;
+    } catch { /* a read must never break the tick */ }
+    return false;
+  }
+  setInterval(() => {
+    try {
+      for (const k of Object.keys(ux77Sheets)) {
+        const tr = ux77Sheets[k];
+        if (tr.open && Date.now() - tr.lastAct > UX77_MELT_MS && !ux77SheetSuspended(k)) {
+          ux77CloseSheets(); ux77Log(k + " sheet melted");
+        }
+      }
+    } catch { /* the melt is a courtesy */ }
+  }, 500);
+  /* interaction witnesses (the melt's suspensions + activity) */
+  function ux77SheetOfNode(node) {
+    try {
+      if (!node || !node.closest) return null;
+      if (node.closest("#ux77-type-sheet")) return "type";
+      if (node.closest("#ux77-keys-sheet")) return "keys";
+    } catch { /* a read must never break a tap */ }
+    return null;
+  }
+  window.addEventListener("pointerdown", (e) => {
+    const k = ux77SheetOfNode(e.target);
+    if (k) { ux77Sheets[k].lastAct = Date.now(); ux77Sheets[k].ptrIn = true; return; }
+    /* the stage tap sinks a sheet at once: the picture or the
+       pad (never the strip, never a sheet itself) */
+    if (ux77DesktopOn() && (ux77SheetOpen("type") || ux77SheetOpen("keys"))
+      && e.target && e.target.closest && (e.target.closest(".wt1-framewrap") || e.target.closest("#ux77-pad"))) {
+      ux77CloseSheets(); ux77Log("sheet sunk by a stage tap");
+    }
+  }, true);
+  const ux77PtrUp = () => { for (const k of Object.keys(ux77Sheets)) ux77Sheets[k].ptrIn = false; };
+  window.addEventListener("pointerup", ux77PtrUp, true);
+  window.addEventListener("pointercancel", ux77PtrUp, true);
+  document.addEventListener("scroll", (e) => {
+    const k = ux77SheetOfNode(e.target);
+    if (k) { ux77Sheets[k].scrollAt = Date.now(); ux77Sheets[k].lastAct = Date.now(); }
+  }, true);
+  document.addEventListener("focusin", (e) => {
+    const k = ux77SheetOfNode(e.target);
+    if (k) ux77Sheets[k].lastAct = Date.now();
+  }, true);
+
+  /* ---------------- modifiers + keys + text ---------------- */
+  function ux77ToggleMod(m) {
+    const i = ux77S.mods.indexOf(m);
+    if (i >= 0) ux77S.mods.splice(i, 1); else ux77S.mods.push(m);
+    ux77PaintMods();
+  }
+  function ux77PaintMods() {
+    const d = ux77S.dom;
+    if (d.typeSheet) d.typeSheet.querySelectorAll("[data-ux77-mod]").forEach(b => {
+      const on = ux77S.mods.includes(b.dataset.ux77Mod);
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    if (d.modsLine) d.modsLine.textContent = ux77S.mods.length ? ("mods: " + ux77S.mods.join(" + ")) : "";
+  }
+  async function ux77SendKey(key) {
+    if (!ux77Ready()) { ux77SetLine(ux77T("needArm")); return null; }
+    const mods = ux77S.mods.slice();
+    const body = { kind: "key", key };
+    if (mods.length) body.mods = mods;
+    const j = await ux77SendRaw(body);
+    ux77S.mods = []; ux77PaintMods();       /* one-shot: a chord never sticks */
+    if (j && j.ok) ux77SetLine(ux77T("sent") + " · " + key + (mods.length ? " (" + mods.join("+") + ")" : ""));
+    else if (j && (j.error || j.code)) ux77SetLine(String(j.error || j.code));
+    else ux77SetLine(ux77T("refused"));
+    return j;
+  }
+  async function ux77SendText() {
+    const ta = ux77S.dom.typeText;
+    const text = ta ? ta.value : "";
+    if (!text) return null;
+    if (!ux77Ready()) { ux77SetLine(ux77T("needArm")); return null; }
+    const j = await ux77SendRaw({ kind: "type", text: text.slice(0, 500) });
+    if (j && j.ok) { if (ta) ta.value = ""; ux77SetLine(ux77T("sent") + " · " + text.length + " chars"); }
+    else if (j && (j.error || j.code)) ux77SetLine(String(j.error || j.code));
+    else ux77SetLine(ux77T("refused"));
+    return j;
+  }
+
+  /* ---------------- the trackpad (relative, by deltas) ----------------
+     The pad owns NO absolute geometry: a finger delta becomes
+     display POINTS (the agent's dw/dh, isotropic via the pad's
+     width) and then a fraction of the display — the only space
+     the wire speaks. The cursor fraction is ours to keep; the
+     agent's published cursor (caps x/y over pw/ph) re-anchors
+     it whenever the finger is idle, so Rod's moves and the
+     pad never drift apart. */
+  const ux77Pad = {
+    pts: new Map(), mode: "idle", startT: 0, startPt: null, edge: false,
+    lastPt: null, travel: 0, holdTimer: null, moveTimer: null, dirty: false,
+    twoStartT: 0, twoTravel: 0, lastCentroid: null, scrollAcc: { dx: 0, dy: 0 }, scrollTimer: null,
+  };
+  function ux77PadReady(paint) {
+    if (ux77Ready()) return true;
+    if (paint) ux77SetLine(ux77T("needArm"));
+    return false;
+  }
+  function ux77PadFlushMove() {
+    if (ux77Pad.moveTimer) { clearTimeout(ux77Pad.moveTimer); ux77Pad.moveTimer = null; }
+    if (!ux77Pad.dirty) return;
+    ux77Pad.dirty = false;
+    ux77SendAt(ux77Pad.mode === "drag" ? "dragto" : "move", ux77S.cursor, null, Date.now());
+  }
+  function ux77PadQueueMove() {
+    ux77Pad.dirty = true;
+    ux77PaintPadDot();
+    if (ux77Pad.moveTimer) return;
+    ux77Pad.moveTimer = setTimeout(ux77PadFlushMove, 24);
+  }
+  function ux77PadDelta(dxPx, dyPx, pad) {
+    const dw = ux77Dw(), dh = ux77Dh();
+    if (!dw || !dh) return;
+    const r = pad.getBoundingClientRect();
+    const ptsPerPx = dw / Math.max(1, r.width);
+    ux77S.cursor.fx = clamp01(ux77S.cursor.fx + (dxPx * UX77_GAIN * ptsPerPx) / dw);
+    ux77S.cursor.fy = clamp01(ux77S.cursor.fy + (dyPx * UX77_GAIN * ptsPerPx) / dh);
+    ux77PadQueueMove();
+  }
+  function ux77PadFlushScroll() {
+    if (ux77Pad.scrollTimer) { clearTimeout(ux77Pad.scrollTimer); ux77Pad.scrollTimer = null; }
+    const a = ux77Pad.scrollAcc;
+    if (a.dx || a.dy) ux77SendAt("scroll", ux77S.cursor, { dx: Math.round(a.dx), dy: Math.round(a.dy) }, Date.now());
+    ux77Pad.scrollAcc = { dx: 0, dy: 0 };
+  }
+  function ux77PadQueueScroll(pad) {
+    if (Math.abs(ux77Pad.scrollAcc.dx) >= 4 || Math.abs(ux77Pad.scrollAcc.dy) >= 4) { ux77PadFlushScroll(); return; }
+    if (ux77Pad.scrollTimer) return;
+    ux77Pad.scrollTimer = setTimeout(ux77PadFlushScroll, 60);
+  }
+  function ux77Centroid() {
+    let x = 0, y = 0, n = 0;
+    ux77Pad.pts.forEach(p => { x += p.x; y += p.y; n++; });
+    return n ? { x: x / n, y: y / n } : null;
+  }
+  function ux77PaintPadDot() {
+    const dot = ux77S.dom.padDot;
+    if (dot) { dot.style.left = (ux77S.cursor.fx * 100) + "%"; dot.style.top = (ux77S.cursor.fy * 100) + "%"; }
+  }
+  function ux77BindPad(pad) {
+    if (!pad || pad.__ux77Bound) return;
+    pad.__ux77Bound = true;
+    pad.addEventListener("pointerdown", (e) => {
+      ux77S.lastPadAt = Date.now();
+      if (!ux77PadReady(true)) return;
+      try { pad.setPointerCapture(e.pointerId); } catch { /* older engines */ }
+      if (e.cancelable) e.preventDefault();
+      const now = performance.now();
+      if (ux77Pad.pts.size === 0) {
+        ux77Pad.mode = "track"; ux77Pad.startT = now; ux77Pad.travel = 0;
+        ux77Pad.startPt = { x: e.clientX, y: e.clientY };
+        ux77Pad.lastPt = { x: e.clientX, y: e.clientY };
+        /* DUO FIT edge law: a gesture born in the side strips
+           can tap + track, never press-drag */
+        const r = pad.getBoundingClientRect();
+        ux77Pad.edge = (e.clientX - r.left < 20) || (r.right - e.clientX < 20);
+        if (ux77Pad.holdTimer) clearTimeout(ux77Pad.holdTimer);
+        ux77Pad.holdTimer = setTimeout(() => {
+          ux77Pad.holdTimer = null;
+          if (ux77Pad.mode === "track" && ux77Pad.travel < 8 && !ux77Pad.edge) {
+            ux77Pad.mode = "drag";
+            ux77SendAt("down", ux77S.cursor, null, Date.now());
+          }
+        }, 380);
+      } else if (ux77Pad.pts.size === 1) {
+        if (ux77Pad.mode === "drag") { ux77PadFlushMove(); ux77SendAt("up", ux77S.cursor, null, Date.now()); }
+        if (ux77Pad.holdTimer) { clearTimeout(ux77Pad.holdTimer); ux77Pad.holdTimer = null; }
+        ux77Pad.mode = "two"; ux77Pad.twoStartT = now; ux77Pad.twoTravel = 0;
+        ux77Pad.lastCentroid = null; ux77Pad.scrollAcc = { dx: 0, dy: 0 };
+      }
+      ux77Pad.pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (ux77Pad.mode === "two") ux77Pad.lastCentroid = ux77Centroid();
+    });
+    pad.addEventListener("pointermove", (e) => {
+      if (!ux77Pad.pts.has(e.pointerId)) return;
+      const prev = ux77Pad.pts.get(e.pointerId);
+      const dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+      ux77Pad.pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      ux77S.lastPadAt = Date.now();
+      if (ux77Pad.mode === "track" || ux77Pad.mode === "drag") {
+        if (ux77Pad.lastPt) ux77Pad.travel += Math.hypot(e.clientX - ux77Pad.lastPt.x, e.clientY - ux77Pad.lastPt.y);
+        ux77Pad.lastPt = { x: e.clientX, y: e.clientY };
+        if (dx || dy) ux77PadDelta(dx, dy, pad);
+      } else if (ux77Pad.mode === "two") {
+        const c = ux77Centroid();
+        if (c && ux77Pad.lastCentroid) {
+          const dw = ux77Dw(), dh = ux77Dh();
+          const r = pad.getBoundingClientRect();
+          const ptsPerPx = dw ? dw / Math.max(1, r.width) : 1;
+          ux77Pad.scrollAcc.dx += (c.x - ux77Pad.lastCentroid.x) * ptsPerPx;
+          ux77Pad.scrollAcc.dy += (c.y - ux77Pad.lastCentroid.y) * ptsPerPx;
+          ux77Pad.twoTravel += Math.hypot(c.x - ux77Pad.lastCentroid.x, c.y - ux77Pad.lastCentroid.y);
+          ux77PadQueueScroll(pad);
+        }
+        ux77Pad.lastCentroid = c;
+      }
+    });
+    const up = (e, cancelled) => {
+      if (!ux77Pad.pts.has(e.pointerId)) return;
+      ux77Pad.pts.delete(e.pointerId);
+      ux77S.lastPadAt = Date.now();
+      if (ux77Pad.holdTimer) { clearTimeout(ux77Pad.holdTimer); ux77Pad.holdTimer = null; }
+      if (ux77Pad.mode === "two") {
+        if (ux77Pad.pts.size === 0) {
+          const dt = performance.now() - ux77Pad.twoStartT;
+          if (!cancelled && dt < 300 && ux77Pad.twoTravel < 12) ux77SendAt("rtap", ux77S.cursor, null, Date.now());
+          else ux77PadFlushScroll();
+          ux77Pad.mode = "idle"; ux77Pad.lastCentroid = null;
+        }
+        return;
+      }
+      if (ux77Pad.mode === "drag") {
+        ux77PadFlushMove();
+        ux77SendAt("up", ux77S.cursor, null, Date.now());
+        ux77Pad.mode = "idle";
+      } else if (ux77Pad.mode === "track") {
+        const dt = performance.now() - ux77Pad.startT;
+        if (!cancelled && dt < 350 && ux77Pad.travel <= 10) ux77SendAt("tap", ux77S.cursor, null, Date.now());
+        else ux77PadFlushMove();
+        ux77Pad.mode = "idle";
+      }
+    };
+    pad.addEventListener("pointerup", (e) => up(e, false));
+    pad.addEventListener("pointercancel", (e) => up(e, true));
+  }
+
+  /* ---------------- the delay readout + the path light ----------------
+     The peer is the standing ux50 "ov" surface's own — this
+     block opens no second connection. Stats ride the same
+     seam ux50's own witness uses (state.getStats), so a suite
+     can stand a stub peer in the surface and watch the readout
+     speak. Rig numbers are rig numbers; the street number is
+     the phone's, and the readout never invents one. */
+  async function ux77StatsTick() {
+    if (!ux77DesktopOn()) return;
+    const out = { rtt: null, jitter: null, band: "off", label: ux77T("pathOff") };
+    try {
+      const sess = ((typeof wt1S !== "undefined" && wt1S && wt1S.active) || ux77Test.forceSession);
+      const surf = (window.__ux50 && window.__ux50.surface) ? window.__ux50.surface("ov") : null;
+      const pc = surf && surf.pc;
+      if (!sess) { out.band = "off"; out.label = ux77T("pathOff"); }
+      else if (pc) {
+        const gs = (window.__ux50.state && window.__ux50.state.getStats) || ((p) => p.getStats());
+        const stats = await gs(pc);
+        let rtt = null, jit = null;
+        if (stats && stats.forEach) stats.forEach((r) => {
+          if (!r) return;
+          if (r.type === "candidate-pair" && (r.state === "succeeded" || r.nominated) && typeof r.currentRoundTripTime === "number") rtt = r.currentRoundTripTime * 1000;
+          if (r.type === "inbound-rtp" && (r.kind === "video" || r.mediaType === "video") && typeof r.jitter === "number") jit = r.jitter * 1000;
+        });
+        out.rtt = rtt; out.jitter = jit;
+        if (surf.state === "down" || pc.iceConnectionState === "failed" || pc.connectionState === "failed") { out.band = "bad"; out.label = ux77T("pathDown"); }
+        else if (rtt !== null) { out.band = rtt < 150 ? "good" : "warn"; out.label = ux77T("pathRiver") + " · " + Math.round(rtt) + " ms" + (jit !== null ? " · jitter " + Math.round(jit) + " ms" : ""); }
+        else { out.band = "warn"; out.label = ux77T("pathRiver"); }
+      }
+      else if (surf && surf.state === "down") { out.band = "bad"; out.label = ux77T("pathDown"); }
+      else { out.band = "warn"; out.label = ux77T("pathPhoto"); }
+    } catch { /* a stats miss is not a verdict — the last reading stands */ return; }
+    ux77S.lastStats = { rtt: out.rtt, jitter: out.jitter, band: out.band, label: out.label, at: Date.now() };
+    ux77PaintStats();
+  }
+  function ux77PaintStats() {
+    const d = ux77S.dom;
+    if (!d.ms || !d.dot) return;
+    const s = ux77S.lastStats;
+    d.ms.textContent = (typeof s.rtt === "number") ? Math.round(s.rtt) + " ms" : "—";
+    d.dot.dataset.band = s.band;
+    if (d.path) d.path.title = s.label || "";
+  }
+  setInterval(() => { try { ux77StatsTick(); } catch { /* the tick is a safety net */ } }, 1000);
+
+  /* the standing tick: cursor re-anchor from the agent's own
+     published cursor + the auto-arm + the line mirror */
+  setInterval(() => {
+    try {
+      if (!ux77DesktopOn()) return;
+      const sess = (typeof wt1S !== "undefined" && wt1S && wt1S.active);
+      if (sess && !ux77Ready() && !ux77Test.send && Date.now() - ux77S.armTriedAt > 5000) {
+        ux77S.armTriedAt = Date.now();
+        if (typeof ux57Arm === "function") ux57Arm(true);
+      }
+      /* re-anchor the pad cursor to the Mac's real cursor
+         while the finger is idle (caps carry x/y over pw/ph) */
+      if (Date.now() - ux77S.lastPadAt > 1500 && ux77Pad.mode === "idle") {
+        const caps = (typeof eye1State !== "undefined" && eye1State) ? eye1State.caps : null;
+        if (caps && typeof caps.x === "number" && typeof caps.y === "number" && caps.pw > 0 && caps.ph > 0) {
+          ux77S.cursor.fx = clamp01(caps.x / caps.pw);
+          ux77S.cursor.fy = clamp01(caps.y / caps.ph);
+          ux77PaintPadDot();
+        }
+      }
+      /* the deck line mirrors the agent's own touch line
+         while it still shows only the idle sentence (arm
+         refusals land in ux57S.line in the agent's words) */
+      if (typeof ux57S !== "undefined" && ux57S.line && ux57S.line !== ux77S.line
+        && (ux77S.line === "" || ux77S.line === ux77T("lineIdle"))) ux77SetLine(ux57S.line);
+    } catch { /* the tick is a courtesy */ }
+  }, 700);
+
+  /* ---------------- verbs (the ux75 registry) ---------------- */
+  function ux77Verb(id, ctx, icon, word, phrases, sel, run) {
+    const v = { id, ctx, icon, word, phrases, sel, run };
+    v._norm = Object.values(phrases).flat().map(ux75Norm);
+    UX75_VERBS.push(v);
+    return v;
+  }
+  const UX77_W_DOOR = { en: "Desktop", es: "Escritorio", pt: "Área de trabalho" };
+  for (const ctx of ["home", "see", "watch"]) {
+    ux77Verb("open-desktop", ctx, "screen", UX77_W_DOOR,
+      { en: ["open my computer", "open desktop", "open the desktop", "my computer", "desktop"],
+        es: ["abre mi computadora", "abrir mi computadora", "abre el escritorio", "abrir el escritorio", "mi computadora"],
+        pt: ["abre meu computador", "abrir meu computador", "abrir a área de trabalho", "meu computador"] },
+      () => document.getElementById("ux77-desk-top-btn") || document.getElementById("ux77-enter"),
+      () => { ux77OpenDesktop(); });
+  }
+  ux77Verb("desktop-exit", "desktop", "x", { en: "Watch", es: "Watch", pt: "Watch" },
+    { en: ["close desktop", "back to watch"], es: ["cierra el escritorio", "volver a watch"], pt: ["fechar a área de trabalho", "voltar ao watch"] },
+    () => document.getElementById("ux77-exit"),
+    () => { ux77CloseDesktop(); });
+  ux77Verb("desktop-connect", "desktop", "play", { en: "Connect", es: "Conectar", pt: "Conectar" },
+    { en: ["connect", "start watch"], es: ["conectar", "iniciar"], pt: ["conectar", "começar"] },
+    () => document.querySelector("#wt1-overlay [data-wt1-start]"),
+    () => { ux75Click("#wt1-overlay [data-wt1-start]"); });
+  ux77Verb("desktop-trackpad", "desktop", "hand", { en: "Trackpad", es: "Trackpad", pt: "Trackpad" },
+    { en: ["trackpad"], es: ["trackpad"], pt: ["trackpad"] },
+    () => document.querySelector('[data-ux77-strip="trackpad"]'),
+    () => { ux77Strip("trackpad"); });
+  ux77Verb("desktop-type", "desktop", "edit", { en: "Type", es: "Escribir", pt: "Digitar" },
+    { en: ["type", "keyboard"], es: ["escribir", "teclado"], pt: ["digitar", "teclado"] },
+    () => document.querySelector('[data-ux77-strip="type"]'),
+    () => { ux77Strip("type"); });
+  ux77Verb("desktop-keys", "desktop", "grid", { en: "Keys", es: "Teclas", pt: "Teclas" },
+    { en: ["keys", "function keys"], es: ["teclas"], pt: ["teclas"] },
+    () => document.querySelector('[data-ux77-strip="keys"]'),
+    () => { ux77Strip("keys"); });
+  ux77Verb("desktop-voice", "desktop", "mic", { en: "Voice", es: "Voz", pt: "Voz" },
+    { en: ["voice"], es: ["voz"], pt: ["voz"] },
+    () => document.querySelector('[data-ux77-strip="voice"]'),
+    () => { ux77Strip("voice"); });
+  ux77Verb("desktop-send", "desktop", "play", { en: "Send", es: "Enviar", pt: "Enviar" },
+    { en: ["send it", "send"], es: ["enviar", "envía"], pt: ["enviar", "envia"] },
+    () => document.getElementById("ux77-send"),
+    () => { ux77SendText(); });
+  /* the context: while the desktop mode is on, this surface
+     answers to "desktop" (Rod's per-screen memory keeps the
+     standing screen key — only the verb context is wrapped) */
+  if (typeof ux75Context === "function" && !ux75Context.__ux77) {
+    const _ux77Context = ux75Context;
+    const w = function () { try { if (ux77DesktopOn()) return "desktop"; } catch { /* context stands */ } return _ux77Context(); };
+    w.__ux77 = true;
+    ux75Context = w;
+    try { window.ux75Context = w; } catch { /* binding stands */ }
+  }
+  /* the census door for the key cluster: the keys ARE the
+     keyboard — each is a tap by design, the strip verbs open
+     the sheet by voice */
+  try {
+    if (typeof UX75_DOORS !== "undefined") UX75_DOORS.desktopkeys = "the desktop door's key cluster — the keys themselves are the keyboard (tap-first by design); the strip verbs open the sheet by voice, and SEND carries its own verb";
+  } catch { /* doors are a courtesy */ }
+  if (typeof ux75DoorFor === "function" && !ux75DoorFor.__ux77) {
+    const _ux77DoorFor = ux75DoorFor;
+    const w = function (btn, ctx, root) {
+      try { if (btn && btn.closest && (btn.closest("#ux77-keys-sheet") || btn.closest("#ux77-type-sheet"))) return "desktopkeys"; } catch { /* door stands */ }
+      return _ux77DoorFor(btn, ctx, root);
+    };
+    w.__ux77 = true;
+    ux75DoorFor = w;
+    try { window.ux75DoorFor = w; } catch { /* binding stands */ }
+  }
+
+  /* ---------------- the door button, beside WATCH ----------------
+     The command sheet (pc1OpenPanel) is where WATCH MY MAC
+     lives (wt2_ moved it to the top of the door). DESKTOP
+     seats directly under it, same weight, one tap. */
+  function ux77SeatDoorBtn() {
+    const top = document.getElementById("wt2-watch-top");
+    if (!top || document.getElementById("ux77-desk-top")) return;
+    const wrap = document.createElement("div");
+    wrap.className = "ux77-desk-top";
+    wrap.id = "ux77-desk-top";
+    wrap.innerHTML = `<button class="btn btn-ghost" type="button" id="ux77-desk-top-btn" style="width:100%;padding:15px 16px;font-size:1.02rem;font-weight:700;letter-spacing:.02em">${typeof ic === "function" ? ic("globe") : ""} ${esc(ux77T("door"))} — ${esc(ux77T("doorSub"))}</button>`;
+    top.insertAdjacentElement("afterend", wrap);
+    const b = wrap.querySelector("#ux77-desk-top-btn");
+    if (b) b.addEventListener("click", () => { try { closeSheet(); } catch { /* sheet stands */ } ux77OpenDesktop(); });
+  }
+  if (typeof pc1OpenPanel === "function" && !pc1OpenPanel.__ux77) {
+    const _ux77Pc1 = pc1OpenPanel;
+    const w = function () {
+      const r = _ux77Pc1.apply(this, arguments);
+      try { ux77SeatDoorBtn(); } catch { /* additive */ }
+      return r;
+    };
+    w.__ux77 = true;
+    pc1OpenPanel = w;
+    try { window.pc1OpenPanel = w; } catch { /* binding stands */ }
+  }
+  /* re-seat after every Watch render (the outermost wrap:
+     the render rebuilds the overlay's innerHTML, the seat
+     re-appends this door's persistent nodes) */
+  if (typeof wt1RenderWatch === "function" && !wt1RenderWatch.__ux77) {
+    const _ux77RenderWatch = wt1RenderWatch;
+    const w = function () {
+      const r = _ux77RenderWatch.apply(this, arguments);
+      try { ux77Seat(); } catch { /* additive */ }
+      return r;
+    };
+    w.__ux77 = true;
+    wt1RenderWatch = w;
+    try { window.wt1RenderWatch = w; } catch { /* binding stands */ }
+  }
+  /* language changes re-word the chrome (the standing wraps
+     re-render Watch; the door's own labels follow) */
+  if (typeof applyLang === "function" && !applyLang.__ux77) {
+    const _ux77ApplyLang = applyLang;
+    const w = function () {
+      const r = _ux77ApplyLang.apply(this, arguments);
+      try {
+        const d = ux77S.dom;
+        if (d.topbar) {
+          d.topbar.querySelector("[data-ux77-word]").textContent = ux77T("wordmark");
+          const ex = d.topbar.querySelector("#ux77-exit"); if (ex) ex.setAttribute("aria-label", ux77T("exit"));
+        }
+        if (d.enter) d.enter.textContent = ux77T("enter");
+        if (d.deck) {
+          d.deck.querySelector('[data-ux77-strip="trackpad"]').textContent = ux77T("trackpad");
+          d.deck.querySelector('[data-ux77-strip="type"]').textContent = ux77T("type");
+          d.deck.querySelector('[data-ux77-strip="keys"]').textContent = ux77T("keys");
+          d.deck.querySelector('[data-ux77-strip="voice"]').textContent = ux77T("voice");
+          d.deck.querySelector("[data-ux77-padhint]").textContent = ux77T("padHint");
+        }
+      } catch { /* additive */ }
+      return r;
+    };
+    w.__ux77 = true;
+    applyLang = w;
+    try { window.applyLang = w; } catch { /* binding stands */ }
+  }
+
+  /* ---------------- the hook ---------------- */
+  window.__ux77 = {
+    version: "ux77",
+    state: ux77S,
+    test: ux77Test,
+    open: ux77OpenDesktop,
+    close: ux77CloseDesktop,
+    on: ux77DesktopOn,
+    seat: ux77Seat,
+    strip: ux77Strip,
+    openSheet: ux77OpenSheet,
+    sheetOpen: ux77SheetOpen,
+    sendKey: ux77SendKey,
+    sendText: ux77SendText,
+    toggleMod: ux77ToggleMod,
+    setCursor: (fx, fy) => { ux77S.cursor = { fx: clamp01(fx), fy: clamp01(fy) }; ux77PaintPadDot(); },
+    cursor: () => ({ ...ux77S.cursor }),
+    stats: () => ({ ...ux77S.lastStats }),
+    statsTick: ux77StatsTick,
+    idle: (k, ms) => { const tr = ux77Sheets[k]; if (tr) tr.lastAct = Date.now() - (ms == null ? 6100 : ms); },
+    census: () => {
+      const ov = ux77Overlay();
+      return {
+        on: ux77DesktopOn(),
+        context: (typeof ux75Context === "function") ? ux75Context() : null,
+        verbs: (window.__ux75 && ov) ? window.__ux75.verbs("desktop") : [],
+        tag: (window.__ux75 && ov) ? window.__ux75.tag(ov, "desktop") : null,
+      };
+    },
+    log: ux77S.log,
+  };
+  ux77Log("ux77 seated");
+})();

@@ -5343,3 +5343,184 @@ body.ux75-big #screen-photovid > .row{height:0!important;min-height:0!important;
 @media (prefers-reduced-motion: reduce){
   .ux75-anim{transition:none!important}
 }
+
+/* ================================================================
+   UX76 · SMALL GLASS SHEETS (Rodrigo's order, 2026-12-27 ~20:38
+   EST, on the ux75 Context Board proof photo: "should have
+   opened very low, very small… that thing take half of the
+   screen. Fix those tabs. Make it smaller, make translucent so
+   you can see the background and make them disappear as well…
+   in the whole app.")
+   1. LOW — chip/tab/command sheets cap at 33dvh; list/form
+      sheets cap at 45dvh. No bottom sheet opens at half-screen.
+   2. GLASS — every sheet is translucent glass (backdrop blur,
+      the stage perceptible through it), floating as a ROUNDED
+      band with side margins, never an edge-to-edge slab.
+   3. The melt itself is JS (ux76 block in app.js); the closing
+      glide is the standing ux72/ux74 one.
+   ================================================================ */
+:root{--ux76-glass:rgba(24,8,54,.74);--ux76-glass-brd:rgba(196,181,253,.34)}
+[data-theme="day"]{--ux76-glass:rgba(255,255,255,.8);--ux76-glass-brd:rgba(91,33,182,.3)}
+
+/* the shared sheet: a floating rounded glass band, low by law.
+   The dim behind it lightens too, so the stage reads AROUND
+   the band as well as through it. */
+#ad-sheet{background:rgba(6,8,12,.22)}
+#ad-sheet .sheet{
+  background:var(--ux76-glass);
+  backdrop-filter:blur(22px) saturate(1.35);-webkit-backdrop-filter:blur(22px) saturate(1.35);
+  border:1px solid var(--ux76-glass-brd);
+  border-radius:26px;
+  width:calc(100% - 20px);
+  margin:0 10px calc(10px + env(safe-area-inset-bottom));
+  max-height:45dvh;
+}
+#ad-sheet .sheet.ux76-chips{max-height:33dvh}
+
+/* the three standing panels wear the same glass, and the MAKE
+   panel joins the floating band (it was the last edge-to-edge
+   slab: bottom:0, square bottom corners) */
+#ux69-panel,#ux70-panel,#ux19-panel{
+  background:var(--ux76-glass);
+  backdrop-filter:blur(22px) saturate(1.35);-webkit-backdrop-filter:blur(22px) saturate(1.35);
+}
+#ux19-panel{
+  background-image:none;
+  max-height:45dvh;
+  border-radius:26px;
+  margin:0 10px calc(10px + env(safe-area-inset-bottom));
+}
+
+/* ================================================================
+   ux77 · THE DESKTOP DOOR — the mode lives inside the standing
+   Watch overlay: slim top row (wordmark · path light + measured
+   delay · exit), the desktop picture flexing on top, the deck
+   (strip + relative trackpad + line) below, and two small glass
+   sheets in the ux76 recipe. Folded phone: the same column —
+   picture on top, the deck is the bottom thumb strip.
+   ================================================================ */
+#ux77-topbar{display:none}
+#wt1-overlay.ux77-on > #ux77-topbar{
+  display:flex;align-items:center;gap:10px;order:1;flex:none;
+  padding:1px 2px 9px;
+}
+.ux77-wordmark{font-family:'Syne',sans-serif;font-size:13px;font-weight:800;letter-spacing:.14em;color:var(--text)}
+.ux77-path{display:inline-flex;align-items:center;gap:7px;margin-left:auto;min-height:20px}
+.ux77-dot{width:10px;height:10px;border-radius:50%;background:#8e8e93;flex:none}
+.ux77-dot[data-band="good"]{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.ux77-dot[data-band="warn"]{background:#ffb020;box-shadow:0 0 8px rgba(255,176,32,.7)}
+.ux77-dot[data-band="bad"]{background:var(--danger);box-shadow:0 0 8px var(--danger)}
+.ux77-ms{font-size:13.5px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;min-width:52px}
+.ux77-exit{
+  width:38px;height:38px;flex:none;border-radius:50%;cursor:pointer;
+  border:1px solid var(--border);background:rgba(10,4,28,.55);color:#fff;
+  font-size:15px;line-height:1;display:flex;align-items:center;justify-content:center;
+}
+[data-theme="day"] .ux77-exit{background:rgba(255,255,255,.65);color:var(--text)}
+
+/* the entry pill (Watch view, desktop off) */
+#ux77-enter{display:none}
+#ux77-enter.ux77-show{
+  display:flex;align-items:center;justify-content:center;order:3;flex:none;
+  width:100%;margin-top:10px;padding:11px 14px;box-sizing:border-box;cursor:pointer;
+  border-radius:999px;border:1px solid var(--border);background:var(--surface2);
+  color:var(--text);font-size:13.5px;font-weight:800;letter-spacing:.04em;
+}
+
+/* the deck */
+#ux77-deck{display:none}
+#wt1-overlay.ux77-on > #ux77-deck{
+  display:flex;flex-direction:column;order:3;flex:none;
+  height:36dvh;min-height:196px;margin-top:10px;
+}
+.ux77-strip{display:flex;gap:6px;flex:none}
+.ux77-stripbtn{
+  flex:1 1 0;min-height:40px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--border);background:var(--surface2);color:var(--muted);
+  font-size:12.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;
+}
+.ux77-stripbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.ux77-pad{
+  position:relative;flex:1 1 auto;min-height:0;margin-top:8px;
+  border:1px solid var(--border);border-radius:16px;background:var(--surface2);
+  touch-action:none;overflow:hidden;cursor:pointer;
+}
+.ux77-pad-dot{
+  position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;
+  border:2px solid var(--accent);background:transparent;pointer-events:none;opacity:.85;
+}
+.ux77-pad-hint{
+  position:absolute;left:10px;right:10px;bottom:8px;pointer-events:none;
+  font-size:11.5px;line-height:1.45;color:var(--muted);text-align:center;
+}
+.ux77-line{flex:none;margin:8px 2px 0;font-size:12.5px;line-height:1.45;color:var(--muted);min-height:18px}
+
+/* desktop mode: the picture flexes on top and is view-only —
+   the pad is the one hand (ux57's picture gestures stand down) */
+#wt1-overlay.ux77-on > .wt1-head{display:none}
+#wt1-overlay.ux77-on > .wt1-framewrap{
+  order:2;flex:1 1 auto;min-height:0;aspect-ratio:auto!important;pointer-events:none;
+}
+#wt1-overlay.ux77-on > .wt1-status,
+#wt1-overlay.ux77-on > .ux57-touchbar,
+#wt1-overlay.ux77-on > #ux50-bar,
+#wt1-overlay.ux77-on > #ux69-bar,
+#wt1-overlay.ux77-on > .ux25-wmin,
+#wt1-overlay.ux77-on > .wt1-point,
+#wt1-overlay.ux77-on > .ux72-pointbar,
+#wt1-overlay.ux77-on > .ux72-wfold,
+#wt1-overlay.ux77-on > .ux72-flex-spacer,
+#wt1-overlay.ux77-on > .ux46-mirror,
+#wt1-overlay.ux77-on > .ux47-wall{display:none}
+#wt1-overlay.ux77-on > .row.gap:not(:has([data-wt1-start])){display:none}
+
+/* the two small glass sheets (ux76 recipe: 33dvh cap, the
+   standing glass, the floating band) */
+.ux77-sheet{
+  display:none;position:absolute;left:10px;right:10px;
+  bottom:calc(10px + env(safe-area-inset-bottom));
+  max-height:33dvh;overflow-y:auto;overscroll-behavior:contain;
+  background:var(--ux76-glass);
+  backdrop-filter:blur(22px) saturate(1.35);-webkit-backdrop-filter:blur(22px) saturate(1.35);
+  border:1px solid var(--ux76-glass-brd);border-radius:26px;
+  padding:12px 14px;z-index:46;box-shadow:0 -14px 34px rgba(10,1,26,.35);
+}
+.ux77-sheet.open{display:block;animation:ux72SheetUp .3s ease}
+.ux77-mods{display:flex;gap:6px;margin-bottom:10px}
+.ux77-mod{
+  flex:1 1 0;min-height:40px;border-radius:12px;cursor:pointer;
+  border:1px solid var(--ux76-glass-brd);background:transparent;color:var(--text);
+  font-size:13px;font-weight:800;
+}
+.ux77-mod.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.ux77-type-text{
+  width:100%;box-sizing:border-box;border-radius:12px;padding:9px 11px;
+  border:1px solid var(--ux76-glass-brd);background:rgba(0,0,0,.18);color:var(--text);
+  font-size:15px;line-height:1.4;resize:none;
+}
+[data-theme="day"] .ux77-type-text{background:rgba(255,255,255,.5)}
+.ux77-sheetrow{display:flex;gap:6px;align-items:center;margin-top:10px}
+.ux77-flex{flex:1 1 auto}
+.ux77-send{
+  min-height:42px;padding:0 20px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--accent);background:var(--accent);color:#fff;
+  font-size:14px;font-weight:800;
+}
+.ux77-keys-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px}
+.ux77-keys-grid.ux77-frow{margin-top:8px;grid-template-columns:repeat(auto-fill,minmax(44px,1fr))}
+.ux77-keybtn{
+  min-height:40px;border-radius:12px;cursor:pointer;padding:0 8px;
+  border:1px solid var(--ux76-glass-brd);background:transparent;color:var(--text);
+  font-size:13.5px;font-weight:700;
+}
+.ux77-keybtn:active{background:var(--accent);color:#fff}
+.ux77-note{margin:10px 2px 0;font-size:11.5px;line-height:1.5;color:var(--muted)}
+.ux77-modsline:empty{display:none}
+
+/* wide / unfolded: the deck earns a taller bottom screen */
+@media (min-width:700px){
+  #wt1-overlay.ux77-on > #ux77-deck{height:42dvh}
+}
+@media (max-height:700px){
+  #wt1-overlay.ux77-on > #ux77-deck{height:32dvh;min-height:168px}
+}
