@@ -5605,3 +5605,242 @@ body.ux75-big #screen-photovid > .row{height:0!important;min-height:0!important;
    laptop pose the bottom segment belongs to the deck + strip,
    so the panel steps out (it returns the moment the pose does) */
 #wt1-overlay.ux78-laptop > #eye1-panel{display:none}
+
+
+
+
+
+
+
+
+/* ================================================================
+   ux79 · DESKTOP STAYS + THE MAC KEYBOARD + TOUCH LOCK.
+   The LOOK (Rodrigo's order, 2026-12-28 00:46): FUTURISTIC, very
+   AI, elegant and adult — Design Lock C's own language (dark
+   night-violet · glass · EasyBeautyAI purple · gold OUT): a slim
+   luminous frame around the computer picture; the keys are dark
+   glass with thin luminous borders, a subtle inner glow and
+   crisp white letters; the PAD key is the single accent key; the
+   pad surface wears the same glass with a faint frame. Flat +
+   laptop poses alike. Nothing functional lives here except the
+   shields and the geometry the brief orders.
+   ================================================================ */
+
+/* (1) the picture's luminous frame — desktop only, 1px as it
+   already was, so no geometry moves */
+#wt1-overlay.ux77-on > .wt1-framewrap{
+  border:1px solid rgba(167,139,250,.55);
+  box-shadow:0 0 0 1px rgba(124,58,237,.22), 0 0 24px rgba(124,58,237,.30), inset 0 0 20px rgba(124,58,237,.10);
+}
+/* THE FLOOR — the layout-level belt of the Defect-1 fix: on the
+   desktop and live-min surfaces the picture's box can never be
+   rendered under 104px, whatever any height-writer does (a CSS
+   min-height overrides a smaller height from any source). 104
+   sits below every legitimate geometry on these surfaces (the
+   smallest is ux78Fit's own 110px laptop floor) and 52x above
+   the 2px collapse in Rodrigo's photo. */
+#wt1-overlay.ux77-on.ux79-on > .wt1-framewrap,
+#wt1-overlay.ux25-min:not(.ux25-more) > .wt1-framewrap{min-height:104px}
+/* the deck rides above the live bar's fullscreen strip, so the
+   MOUSE tab stays tappable while a session is live */
+#wt1-overlay.ux77-on > #ux77-deck{position:relative;z-index:60}
+/* the picture is a mouse surface again in desktop (his 00:41
+   order): ux57's absolute picture machine receives the touches —
+   this out-specifies the ux77 view-only rule */
+#wt1-overlay.ux77-on.ux79-on > .wt1-framewrap{pointer-events:auto}
+
+/* (2) the melt shield: in desktop the deck is a computer's
+   bottom half — it never melts. This rule out-specifies the
+   standing ux73 melt rule for the DECK ELEMENT (the laptop
+   brightness/volume cluster inside keeps its own chrome tag and
+   still melts, as ordered) */
+body.ux73-chrome-hidden #wt1-overlay.ux77-on > #ux77-deck{opacity:1;pointer-events:auto;transform:none}
+
+/* (3) the live min-mode shield, flat desktop (ux78's laptop
+   shield, extended by this brief's lock): when a session goes
+   live the deck + topbar stay — the keyboard is locked at the
+   bottom whenever Desktop is open. Specificity must TIE the
+   ux25-min hide rule (2,4,0) and win by position — the same
+   arithmetic ux78's laptop shield used. */
+#wt1-overlay.ux25-min:not(.ux25-more).ux77-on.ux79-on > #ux77-deck{display:flex!important}
+#wt1-overlay.ux25-min:not(.ux25-more).ux77-on.ux79-on > #ux77-topbar{display:flex!important}
+
+/* the deck gives its height to the dock now — and the old text
+   line under the deck DIES as a layout row (his 00:50 order: no
+   text bar at all; what it had to say floats as the SAY pill) */
+#wt1-overlay.ux77-on > #ux77-deck.ux79-deck{height:auto;min-height:0}
+#ux77-deck.ux79-deck .ux77-line{display:none}
+
+/* ---------------- the dock ---------------- */
+#ux79-dock{
+  --ux79-dockh:clamp(320px,47dvh,470px);
+  flex:none;display:flex;flex-direction:column;box-sizing:border-box;
+  height:var(--ux79-dockh);margin-top:8px;padding:8px;
+  border-radius:18px;border:1px solid rgba(167,139,250,.22);
+  background:linear-gradient(180deg, rgba(26,12,54,.38), rgba(10,4,28,.58));
+  box-shadow:inset 0 0 30px rgba(124,58,237,.07);
+  transition:height .32s ease;
+}
+@media (max-height:780px){
+  #ux79-dock{--ux79-dockh:clamp(288px,44dvh,470px)}
+}
+#wt1-overlay.ux78-laptop #ux79-dock{flex:1 1 auto;height:auto;min-height:0}
+/* the tab melted → the keyboard GROWS into the freed space
+   (the Grow law on the deck; transition-only, never mid-touch —
+   the melt itself is finger-suspended in the wiring) */
+#ux77-deck.ux79-tabgone #ux79-dock{height:calc(var(--ux79-dockh) + 20px)}
+#wt1-overlay.ux78-laptop #ux77-deck.ux79-tabgone #ux79-dock{height:auto}
+
+/* ---------------- the Mac keyboard ---------------- */
+#ux79-keys{flex:1 1 auto;display:flex;flex-direction:column;gap:5px;min-height:0}
+.ux79-krow{display:flex;gap:5px;flex:1 1 0;min-height:0}
+.ux79-krow.frow{flex:.62 1 0}
+.ux79-key{
+  flex:1 1 0;min-width:0;box-sizing:border-box;border-radius:10px;cursor:pointer;overflow:hidden;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  padding:2px 1px;touch-action:manipulation;user-select:none;-webkit-user-select:none;
+  color:#fff;border:1px solid rgba(167,139,250,.38);
+  background:linear-gradient(180deg, rgba(124,58,237,.10), rgba(20,10,44,.55));
+  box-shadow:inset 0 0 12px rgba(124,58,237,.12), 0 1px 0 rgba(167,139,250,.12);
+}
+.ux79-key .cap{font-size:clamp(14px,2.5dvh,25px);font-weight:800;letter-spacing:.01em;line-height:1.05;color:#fff;text-shadow:0 0 7px rgba(196,181,253,.45);white-space:nowrap;max-width:100%;overflow:hidden}
+.ux79-key .sub{font-size:8.5px;font-weight:800;letter-spacing:.03em;color:rgba(216,204,255,.55);text-transform:uppercase;line-height:1;white-space:nowrap;max-width:100%;overflow:hidden}
+.ux79-key.fkey .cap{font-size:clamp(11px,1.8dvh,17px)}
+.ux79-key:active,.ux79-key.press{
+  background:linear-gradient(180deg, rgba(124,58,237,.55), rgba(76,29,149,.65));
+  border-color:rgba(196,181,253,.8);box-shadow:inset 0 0 16px rgba(167,139,250,.35), 0 0 14px rgba(124,58,237,.35);
+}
+.ux79-key.on{
+  background:linear-gradient(180deg, rgba(124,58,237,.6), rgba(76,29,149,.7));
+  border-color:rgba(196,181,253,.85);color:#fff;
+}
+.ux79-key.on .sub{color:rgba(255,255,255,.8)}
+/* the PAD key — the single accent key on the board */
+.ux79-key.accent{
+  background:var(--accent);border-color:rgba(196,181,253,.7);color:#fff;
+  box-shadow:0 0 16px rgba(124,58,237,.45), inset 0 0 10px rgba(255,255,255,.15);
+}
+.ux79-key.accent .cap{color:#fff}
+
+/* ---------------- the big pad (pad mode) ---------------- */
+#ux79-dock .ux77-pad{
+  margin-top:0;border:1px solid rgba(167,139,250,.4);border-radius:16px;
+  background:linear-gradient(180deg, rgba(124,58,237,.08), rgba(16,8,38,.6));
+  box-shadow:inset 0 0 24px rgba(124,58,237,.10);
+}
+#ux79-dock:not(.pad) .ux77-pad{display:none}
+#ux79-dock.pad #ux79-keys{display:none}
+#ux79-dock.pad .ux77-pad{flex:1 1 auto;height:auto}
+.ux79-kbdret{
+  position:absolute;top:8px;right:8px;z-index:6;min-height:36px;padding:0 14px;
+  border-radius:999px;cursor:pointer;font-size:12px;font-weight:800;letter-spacing:.05em;
+  border:1px solid rgba(196,181,253,.8);background:rgba(10,4,28,.6);color:#fff;
+  box-shadow:0 0 12px rgba(124,58,237,.35);
+}
+
+/* ---------------- the laptop brightness/volume cluster ----------------
+   Second-screen controls that MELT when untouched (ux79's own
+   activity clock, in the wiring) and return on touch — while
+   the keyboard/pad stays locked. Laptop pose only. */
+#ux79-bv{display:none;gap:6px;margin-top:8px;flex:none;transition:opacity .3s ease}
+#wt1-overlay.ux78-laptop #ux79-bv{display:flex}
+/* the BV melt is ux79's own (the standing activity clock), NOT
+   the ux73 chrome tag: wearing that tag would put the cluster
+   under the ux75 Grow's height-collapse guard for overlay
+   chrome — a door this build found and closed */
+#ux77-deck.ux79-bvgone #ux79-bv{opacity:0;pointer-events:none}
+.ux79-bvbtn{
+  flex:1 1 0;min-height:38px;border-radius:999px;cursor:pointer;
+  border:1px solid rgba(167,139,250,.38);color:#fff;font-size:12px;font-weight:800;letter-spacing:.04em;
+  background:linear-gradient(180deg, rgba(124,58,237,.10), rgba(20,10,44,.55));
+  box-shadow:inset 0 0 10px rgba(124,58,237,.12);
+}
+.ux79-bvbtn:active{background:var(--accent);border-color:rgba(196,181,253,.8)}
+
+/* ---------------- the touch lock ---------------- */
+#ux79-lock{
+  position:absolute;right:10px;top:calc(env(safe-area-inset-top,0px) + 56px);z-index:70;
+  display:none;align-items:center;gap:7px;min-height:40px;padding:0 14px;border-radius:999px;
+  cursor:pointer;overflow:hidden;font-size:12.5px;font-weight:800;letter-spacing:.05em;color:#fff;
+  border:1px solid rgba(167,139,250,.5);
+  background:rgba(10,4,28,.72);box-shadow:0 0 14px rgba(124,58,237,.25);
+}
+#wt1-overlay:not(.hidden) > #ux79-lock{display:flex}
+#wt1-overlay.ux25-min:not(.ux25-more).ux79-on:not(.ux79-never) > #ux79-lock{display:flex!important}
+#ux79-lock .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--accent);opacity:.55}
+#ux79-lock.holding .fill{width:100%;transition:width .6s linear}
+#ux79-lock [data-ux79-lock-t]{position:relative;z-index:1}
+#ux79-lock.locked{background:var(--accent);border-color:rgba(196,181,253,.85);box-shadow:0 0 18px rgba(124,58,237,.5)}
+/* the lock covers the FULL surface it locks (his words) */
+#ux79-veil{
+  position:absolute;inset:0;z-index:65;display:none;flex-direction:column;gap:8px;
+  align-items:center;justify-content:center;background:rgba(6,2,16,.5);
+}
+#wt1-overlay.ux79-locked > #ux79-veil{display:flex}
+.ux79-veil-word{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;letter-spacing:.3em;color:#fff;text-shadow:0 0 18px rgba(167,139,250,.6)}
+.ux79-veil-sub{font-size:12.5px;color:rgba(255,255,255,.75);font-weight:700}
+
+/* ---------------- the void guard's word ---------------- */
+#ux79-void{
+  position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:5;display:none;
+  padding:7px 14px;border-radius:999px;pointer-events:none;
+  background:rgba(6,2,16,.72);border:1px solid rgba(167,139,250,.4);
+  color:#fff;font-size:12.5px;font-weight:800;letter-spacing:.14em;
+}
+#ux79-void.on{display:block}
+
+/* ---------------- the SAY pill ----------------
+   The deck line is dead as a row; its words (a refusal, a
+   need-arm) float here over the picture's bottom edge, then
+   step aside (~4.5 s). */
+#ux79-say{
+  position:absolute;left:50%;bottom:46px;transform:translateX(-50%);z-index:6;display:none;
+  max-width:92%;padding:8px 15px;border-radius:999px;pointer-events:none;text-align:center;
+  background:rgba(6,2,16,.8);border:1px solid rgba(167,139,250,.45);
+  color:#fff;font-size:12.5px;font-weight:700;line-height:1.4;
+}
+#ux79-say.on{display:block}
+
+/* ---------------- the MOUSE tab + MOUSE MODE ----------------
+   A hair-thin tab at the very bottom of the deck, labelled only
+   MOUSE. It melts when untouched (the wiring owns the clock);
+   the dock grows into its place (above). */
+#ux79-mtab{
+  flex:none;height:20px;display:none;align-items:center;justify-content:center;
+  margin-top:6px;padding:0;background:transparent;cursor:pointer;overflow:hidden;
+  border:none;border-top:1px solid rgba(167,139,250,.28);
+  color:rgba(216,204,255,.62);font-size:9.5px;font-weight:800;letter-spacing:.34em;
+  transition:height .32s ease,opacity .32s ease,margin .32s ease;
+}
+#wt1-overlay.ux77-on #ux79-mtab{display:flex}
+#ux77-deck.ux79-tabgone #ux79-mtab{height:0;opacity:0;margin-top:0;border-top-color:transparent}
+/* MOUSE MODE: the deck goes away, the whole screen is the
+   computer screen; the lock is ON but veil-less (the finger is
+   the mouse) and the pill steps aside — the bottom edge is the
+   door back, and the slim delay strip up top is the only
+   indicator */
+#wt1-overlay.ux79-mouse > #ux77-deck,
+#wt1-overlay.ux25-min:not(.ux25-more).ux77-on.ux79-on.ux79-mouse > #ux77-deck{display:none!important}
+#wt1-overlay.ux79-mouse > #ux79-veil{display:none}
+#wt1-overlay.ux79-mouse > #ux79-lock{display:none!important}
+/* the whole screen is the computer screen: the connect row and
+   the Watch face's own rows step out too — the slim delay strip
+   (the ux77 topbar) is the only chrome left */
+#wt1-overlay.ux79-mouse > .row.gap,
+#wt1-overlay.ux79-mouse > .wt1-banner,
+#wt1-overlay.ux79-mouse > .wt1-msg,
+#wt1-overlay.ux79-mouse > .wt1-stop{display:none!important}
+#ux79-edge{position:absolute;left:0;right:0;bottom:0;height:26px;z-index:66;display:none}
+#wt1-overlay.ux79-mouse > #ux79-edge{display:block}
+#ux79-mexit{
+  position:absolute;left:0;right:0;bottom:0;height:22px;z-index:67;display:none;
+  align-items:center;justify-content:center;padding:0;cursor:pointer;
+  background:rgba(10,4,28,.82);border:none;border-top:1px solid rgba(167,139,250,.5);
+  color:rgba(230,222,255,.9);font-size:9.5px;font-weight:800;letter-spacing:.34em;
+}
+#wt1-overlay.ux79-mouse.ux79-mexit-show > #ux79-mexit{display:flex}
+/* the same shield at min-mode specificity for the mouse-mode
+   pair (the live bar's blanket would hide them exactly when
+   they are needed — found by the M7 probe) */
+#wt1-overlay.ux25-min:not(.ux25-more).ux79-on.ux79-mouse > #ux79-edge{display:block!important}
+#wt1-overlay.ux25-min:not(.ux25-more).ux79-on.ux79-mouse.ux79-mexit-show > #ux79-mexit{display:flex!important}

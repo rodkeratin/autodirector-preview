@@ -89938,3 +89938,943 @@ window.__ux76 = {
   };
   ux78Log("ux78 seated");
 })();
+
+
+
+
+
+
+
+
+
+
+
+
+/* =====================================================================
+   ux79_ — DESKTOP STAYS + THE MAC KEYBOARD + TOUCH LOCK (Rodrigo's
+   live phone test of ux78, 2026-12-28 ~00:26 EST: mouse PERFECT ·
+   picture PERFECT · touch PERFECT — "huge improvement, I'm proud"
+   — and three defects; then two design messages, 00:35 + 00:41,
+   the second REPLACING the first's pad arrangement. This block is
+   the final design, no more churn.)
+
+   DEFECT 1 — THE PICTURE FLICKERED / WENT BLACK (his photo: a
+   black void, ONE thin white horizontal line, only the top-right
+   status cluster alive). Root cause, reproduced in the rig on
+   the ux78 tree (probe-flicker2, sequence "laptop exited while
+   live"): the framewrap's height hit 2 px — its two 1 px borders
+   and nothing else. The mechanism: FOUR writers set the picture's
+   height on the Watch/Desktop surfaces and none owns it — the CSS
+   flex, the ux74 geometry-freeze pin (which re-applies a once-
+   measured rect onto the CURRENT framewrap node after every
+   re-render, every 400 ms), the ux75 Grow, and ux78Fit. During a
+   fold/laptop transition the framewrap transiently measures ~2 px;
+   the freeze can capture that transient rect and then faithfully
+   re-pin it forever — the stuck line in his photo. While the
+   writers merely disagree, the picture jumps between heights —
+   the flicker (probe 1: Grow re-applying bases measured mid-churn,
+   804 → 768 → 659 → 768). The fix, three parts:
+   (a) THE FREEZE SANITIZER — ux74PinApply is wrapped: a stored
+       watch rect under the floor (100 px) is deleted before it can
+       be applied (the pin then measures the CURRENT node fresh),
+       and any pin that still lands under the floor is vetoed
+       (inline pin cleared, rect dropped). A transient can now dip
+       for at most one tick; it can NEVER stick. SEE's freeze is
+       untouched.
+   (b) THE GROW STANDS DOWN IN DESKTOP — the ux75 Grow treats the
+       desktop's deck/topbar as meltable stage chrome and grows
+       the picture over the deck; in desktop the bottom half is a
+       real computer's bottom half and never melts (Defect 2's
+       lock). The watch surface's grow active() returns false
+       while desktop is on (ux78 already stood it down in laptop
+       pose). Plain Watch keeps the Grow, untouched.
+   (c) THE PICTURE GUARD — a 300 ms watchdog: while Watch is open,
+       if the framewrap's rendered height ever falls under the
+       floor, the guard clears every inline pin on it, drops the
+       freeze's stored watch rect, re-runs the mode's owner
+       (ux78Fit in laptop pose; flex/aspect otherwise) and counts
+       the repair. And the VOID GUARD: if nothing is presenting
+       (river video not advancing, photo-lane frames not
+       advancing) for >1.2 s, the surface shows the standing
+       still lane (the ux50 poster, un-hidden) + ONE plain status
+       word on a chip (STILL · CONNECTING · RECONNECTING) — never
+       a black void.
+
+   DEFECT 2 — THE DECK IS A REAL MACBOOK BOTTOM HALF (his 00:35
+   order, corrected 00:41). NO separate trackpad under the
+   keyboard. The deck (inside the standing #ux77-deck) gains the
+   ux79 DOCK, locked at the bottom of DESKTOP whenever the mode is
+   open — exempt from the melt (a CSS shield out-specifies the
+   ux73 melt rule for the deck under .ux77-on), from the live
+   min-mode (the ux78 laptop shield extended to flat desktop),
+   and from close-all (it is not a sheet; nothing closes it but
+   closing Desktop). The dock swaps two views:
+   · KEYS — THE MAC KEYBOARD, identical layout: the function row
+     (esc · brightness down/up · Mission Control · Spotlight ·
+     Dictation · mute · volume down/up · power — his named row),
+     the number row, the QWERTY rows, and the Mac bottom row
+     (fn · control · option · command · PAD · wide spacebar ·
+     command · option · the arrow cluster). Letters as big as the
+     fit allows: the keyboard fills the full width and takes a
+     generous, honest share of the height; the picture keeps its
+     aspect above it. Every key dispatches through the standing
+     ux57/ux77 funnel: characters ride {kind:"type"} (the channel
+     the bridge accepts for text), named keys ride the ux77 key
+     channel with the standing whitelist spellings (escape · tab ·
+     return · space · delete · left/up/down/right · f1..f12 ·
+     power), and the modifier keys ARM the standing ux77 one-shot
+     modifier state (cmd/alt/ctrl/shift — the same state the TYPE
+     sheet's row paints), so a char tapped with a modifier armed
+     rides {kind:"key", mods:[...]} and the arm clears after one
+     use. The F-row's wire names are the physical keys (f1 =
+     brightness down, f2 = brightness up, f3 = Mission Control,
+     f4 = Spotlight, f5 = Dictation, f10 = mute, f11 = volume
+     down, f12 = volume up) — one vocabulary with the standing
+     KEYS sheet; fn flips the F-row caps between the special
+     glyphs and the F-numbers, like a real Mac. Where today's
+     agent refuses a key (F-keys and full chords ride the agent's
+     keyboard upgrade — the staged 2.1.3 sitting), the refusal is
+     painted verbatim on the deck line. Nothing is faked.
+   · PAD — tap the PAD key beside the spacebar and the WHOLE
+     keyboard area becomes ONE BIG TRACKPAD: the standing ux77
+     pad element itself, moved into the dock (its gestures, its
+     hint, its cursor dot — move/tap/press-drag/two-finger scroll
+     exactly as built). A KEYBOARD pill on the pad's surface
+     brings the keyboard back. ("When the pad disappears, the
+     whole keyboard comes back.")
+   LAPTOP POSE: the dock fills the bottom segment the same way
+   (ux78's deck flex), and the second screen gains a brightness +
+   volume cluster (☼− ☼+ · VOL− VOL+) that MELTS when untouched
+   and returns on touch (ux79's own activity clock drives its
+   melt — the one part of the deck the melt still owns, his
+   words) while the keyboard/pad stays locked. The F-row keeps
+   its own brightness/volume keys — both doors.
+
+   DIRECT TOUCH ON THE PICTURE (his 00:41 order): in desktop the
+   picture is a mouse surface again — the ux77 rule that made it
+   view-only (pointer-events:none) is overridden, so the standing
+   ux57 absolute picture machine (tap = click at that spot ·
+   drag = down/dragto/up there · two-finger tap = right-click ·
+   two-finger slide = scroll, fractions from the standing
+   object-fit:contain math, edge-born drags refused) works on the
+   DESKTOP surface exactly as it does on plain Watch. The pad
+   stays the relative hand; the picture is the absolute hand.
+
+   DEFECT 3 — TOUCH LOCK (Watch + Desktop): a LOCK pill rides the
+   surface; press-and-hold ~600 ms locks: a full-surface veil
+   (his words: the lock covers the full screen) takes every touch
+   on the surface — taps, drags and scrolls on the picture and
+   the deck do nothing — the chrome is frozen too (ux73Hide/
+   ux73Show are gated while locked), the pill shows LOCKED
+   plainly, and press-and-hold again unlocks. The lock is
+   touch-only: Rod is outside the overlay and stays LIVE by
+   voice, and the ux75 verb registry gains lock/unlock verbs
+   ("Rod, unlock" works — EN/ES/PT). The state survives
+   re-renders and melt cycles; he can never be trapped: hold the
+   pill, or say the word.
+
+   THE TOP OF DESKTOP IS UNCHANGED (his 00:41 word): the computer
+   screen shown just like the computer, correct aspect, the slim
+   green delay light — the ux77 topbar exactly as it stands.
+   ===================================================================== */
+(function () {
+  "use strict";
+
+  /* ---------------- strings (EN/ES/PT) ---------------- */
+  const UX79_STR = {
+    en: {
+      lock: "LOCK", locked: "LOCKED", veilWord: "LOCKED", veilSub: "Touch is off — hold the lock to open",
+      holdLock: "Hold to lock touch", holdUnlock: "Hold to unlock",
+      padKey: "PAD", keysKey: "KEYBOARD",
+      needArm: "Touch isn't armed on the Mac yet — the keys wake when the agent arms it.",
+      bright: "BRIGHT", mission: "MISSION", spot: "SPOTLIGHT", dictate: "DICTATE",
+      mute: "MUTE", vol: "VOL", power: "POWER", fnF: "F-KEYS",
+      still: "STILL", connecting: "CONNECTING", reconnecting: "RECONNECTING",
+    },
+    es: {
+      lock: "BLOQUEAR", locked: "BLOQUEADO", veilWord: "BLOQUEADO", veilSub: "El tacto está apagado — mantén el bloqueo para abrir",
+      holdLock: "Mantén para bloquear el tacto", holdUnlock: "Mantén para desbloquear",
+      padKey: "PAD", keysKey: "TECLADO",
+      needArm: "El tacto aún no está armado en el Mac — las teclas despiertan cuando el agente lo arma.",
+      bright: "BRILLO", mission: "MISIÓN", spot: "SPOTLIGHT", dictate: "DICTADO",
+      mute: "SILENCIO", vol: "VOL", power: "POWER", fnF: "TECLAS F",
+      still: "FOTO", connecting: "CONECTANDO", reconnecting: "RECONECTANDO",
+    },
+    pt: {
+      lock: "BLOQUEAR", locked: "BLOQUEADO", veilWord: "BLOQUEADO", veilSub: "O toque está desligado — segure o cadeado para abrir",
+      holdLock: "Segure para bloquear o toque", holdUnlock: "Segure para desbloquear",
+      padKey: "PAD", keysKey: "TECLADO",
+      needArm: "O toque ainda não está armado no Mac — as teclas acordam quando o agente arma.",
+      bright: "BRILHO", mission: "MISSÃO", spot: "SPOTLIGHT", dictate: "DITADO",
+      mute: "MUDO", vol: "VOL", power: "POWER", fnF: "TECLAS F",
+      still: "FOTO", connecting: "CONECTANDO", reconnecting: "RECONECTANDO",
+    },
+  };
+  try { for (const L of Object.keys(UX79_STR)) { if (typeof I18N !== "undefined" && I18N[L]) Object.assign(I18N[L], Object.fromEntries(Object.entries(UX79_STR[L]).map(([k, v]) => ["ux79_" + k, v]))); } } catch { /* strings are a courtesy */ }
+  function ux79T(k) {
+    let lang = "en";
+    try { lang = (typeof vc3Lang === "function") ? vc3Lang() : "en"; } catch { /* en */ }
+    return (UX79_STR[lang] || UX79_STR.en)[k] || UX79_STR.en[k] || k;
+  }
+  const clamp01 = (v) => Math.min(1, Math.max(0, v));
+  void clamp01;
+
+  /* ---------------- state ---------------- */
+  const UX79_FLOOR = 100;            /* px: a picture under this is a collapse, never a geometry */
+  /* the pin/guard floor follows the pose: in laptop pose the
+     picture's own fit never goes under 300px at his geometries,
+     so a sub-200 standing there is a stale rect from another
+     pose wearing a taller mask — it dies the same way */
+  const ux79PinFloor = () => {
+    const ov = ux79Overlay();
+    return ov && ov.classList.contains("ux78-laptop") ? 200 : UX79_FLOOR;
+  };
+  const UX79_HOLD_MS = 600;          /* press-and-hold to lock / unlock */
+  const ux79S = {
+    locked: false, padMode: false, fnMode: false, mouse: false,
+    tabAct: 0, fingers: 0, lastLine: "", mexitTimer: null,
+    repairs: 0, voidOn: false, presentSig: "", presentAt: 0, openAt: 0, wasOpen: false,
+    dom: {},
+    log: [],
+  };
+  function ux79Log(m) { ux79S.log.push(m); if (ux79S.log.length > 60) ux79S.log.shift(); }
+  const ux79Test = { send: null };
+
+  /* ---------------- shared seats ---------------- */
+  function ux79Overlay() { return document.getElementById("wt1-overlay"); }
+  function ux79Open() { const ov = ux79Overlay(); return !!(ov && !ov.classList.contains("hidden")); }
+  function ux79DesktopOn() { const ov = ux79Overlay(); return !!(ov && ov.classList.contains("ux77-on")); }
+  function ux79Fw() { const ov = ux79Overlay(); return ov ? ov.querySelector(".wt1-framewrap") : null; }
+  function ux79Line(text) {
+    const el = document.querySelector("#ux77-deck .ux77-line");
+    if (el) el.textContent = text || "";
+    ux79Say(text || "");
+  }
+  /* THE SAY PILL — the deck's line died as a layout row (his
+     00:50 order: no text bar under the keyboard). What the deck
+     has to say (a refusal, a need-arm) now floats as one slim
+     pill over the picture's bottom edge, then steps aside. The
+     standing ux77 line still receives the text (hidden); this
+     pill mirrors whatever it says, minus the idle sentence. */
+  const UX79_IDLE_LINES = [
+    "Desktop door — the picture is your Mac; the pad below is your hand.",
+    "Puerta Escritorio — la imagen es tu Mac; el panel de abajo es tu mano.",
+    "Porta Área de Trabalho — a imagem é o seu Mac; o painel abaixo é a sua mão.",
+  ];
+  let ux79SayTimer = null;
+  function ux79Say(text) {
+    const pill = ux79S.dom.say;
+    if (!pill) return;
+    if (!text || UX79_IDLE_LINES.includes(text)) { pill.classList.remove("on"); return; }
+    const fw = ux79Fw();
+    if (fw && pill.parentNode !== fw) fw.appendChild(pill);
+    pill.textContent = text;
+    pill.classList.add("on");
+    if (ux79SayTimer) clearTimeout(ux79SayTimer);
+    ux79SayTimer = setTimeout(() => { try { pill.classList.remove("on"); } catch { /* gone */ } }, 4500);
+  }
+  function ux79SaySync() {
+    try {
+      const line = (window.__ux77 && __ux77.state && __ux77.state.line) || "";
+      if (line !== ux79S.lastLine) { ux79S.lastLine = line; ux79Say(line); }
+    } catch { /* the pill is a courtesy */ }
+  }
+
+  /* ---------------- the funnel (one road, the ux77 seam) ---------------- */
+  function ux79Seam() {
+    if (ux79Test.send) return ux79Test.send;
+    try { if (window.__ux77 && __ux77.test && __ux77.test.send) return __ux77.test.send; } catch { /* no seam */ }
+    return null;
+  }
+  function ux79SendRaw(body) {
+    const seam = ux79Seam();
+    if (seam) return seam(body);
+    try { return ux57SendInput(body); } catch { return Promise.resolve(null); }
+  }
+  /* characters ride "type"; if the road answers null (not armed /
+     no session) the deck line says so — never a silent key */
+  function ux79SendChar(ch) {
+    const p = ux79SendRaw({ kind: "type", text: ch });
+    if (p && typeof p.then === "function") {
+      p.then((j) => {
+        if (ux79Seam()) return;
+        if (j === null || j === undefined) { ux79Line(ux79T("needArm")); return; }
+        if (j && (j.error || j.code)) ux79Line(String(j.error || j.code));
+      }).catch(() => { if (!ux79Seam()) ux79Line(ux79T("needArm")); });
+    }
+  }
+  function ux79SendKey(name) {
+    try { if (window.__ux77 && typeof __ux77.sendKey === "function") { __ux77.sendKey(name); return; } } catch { /* fall through */ }
+    const p = ux79SendRaw({ kind: "key", key: name });
+    if (p && typeof p.then === "function") p.then((j) => { if (j && (j.error || j.code)) ux79Line(String(j.error || j.code)); }).catch(() => {});
+  }
+
+  /* ================================================================
+     DEFECT 1 (a) — THE FREEZE SANITIZER. ux74PinApply is wrapped:
+     a stored watch rect under the floor is deleted BEFORE the pin
+     runs (the pin then measures the current node fresh — the
+     pin's own rule), and a pin that still lands under the floor
+     is vetoed after the fact. The SEE freeze is never touched:
+     only the "watch" rect is sanitized.
+     ================================================================ */
+  if (typeof ux74PinApply === "function" && !ux74PinApply.__ux79) {
+    const _ux79PinApply = ux74PinApply;
+    const w = function (measure) {
+      try {
+        const st = window.__ux74 && __ux74.state;
+        /* MOUSE mode is a deliberate full-screen: the freeze's
+           stored rect belongs to the deck layout, so while the
+           mouse owns the screen the stored rect is dropped
+           before every pin — the pin then measures the current
+           full-screen node fresh. setMouse drops it on exit
+           too, so the deck layout re-measures clean. */
+        if (st && st.rects && ux79S.mouse) {
+          delete st.rects.watch;
+          if (st.pinned) delete st.pinned.watch;
+        }
+        if (st && st.rects && st.rects.watch && st.rects.watch.h < ux79PinFloor()) {
+          const badH = Math.round(st.rects.watch.h);
+          delete st.rects.watch;
+          if (st.pinned) delete st.pinned.watch;
+          ux79Log("sanitizer: dropped a sub-floor watch rect (" + badH + "px) before it could pin");
+        }
+      } catch { /* the pin stands */ }
+      const r = _ux79PinApply.apply(this, arguments);
+      try {
+        const fw = ux79Fw();
+        if (fw && fw.style && fw.style.height && parseFloat(fw.style.height) < ux79PinFloor()) {
+          fw.style.height = ""; fw.style.width = ""; fw.style.flex = "";
+          const st2 = window.__ux74 && __ux74.state;
+          if (st2 && st2.rects) delete st2.rects.watch;
+          if (st2 && st2.pinned) delete st2.pinned.watch;
+          ux79S.repairs += 1;
+          ux79Log("sanitizer: vetoed a sub-floor pin on the picture");
+        }
+      } catch { /* the pin stands */ }
+      return r;
+    };
+    w.__ux79 = true;
+    ux74PinApply = w;
+    try { window.ux74PinApply = w; } catch { /* binding stands */ }
+  }
+
+  /* ================================================================
+     DEFECT 1 (b) — THE GROW STANDS DOWN IN DESKTOP. The watch
+     surface's grow active() (already wrapped by ux78 for laptop
+     pose) gains one more stand-down: desktop on → no grow. The
+     deck is a computer's bottom half, not meltable stage chrome.
+     ================================================================ */
+  try {
+    if (typeof UX75_SURFACES !== "undefined") {
+      /* UX75_SURFACES is an ARRAY — the watch surface is found
+         by key, exactly as ux78's own wrap finds it (an earlier
+         ux79 draft indexed it as an object, .watch, and the
+         stand-down silently never installed: the Grow then ate
+         the deck on the first melt. Found by the K2 probe.) */
+      const surf = UX75_SURFACES.find(s => s && s.key === "watch");
+      if (surf && !surf.active.__ux79) {
+      const _prevActive = surf.active;
+      const w = function () {
+        try { if (ux79DesktopOn()) return false; } catch { /* fall through */ }
+        return _prevActive.apply(this, arguments);
+      };
+      w.__ux79 = true;
+      surf.active = w;
+      }
+    }
+  } catch { /* grow stands as it was */ }
+
+  /* ================================================================
+     DEFECT 1 (c) — THE PICTURE GUARD (watchdog + void guard).
+     ================================================================ */
+  function ux79GuardTick() {
+    const ov = ux79Overlay();
+    if (!ov) return;
+    const open = ux79Open();
+    if (open && !ux79S.wasOpen) { ux79S.openAt = Date.now(); ux79S.presentAt = Date.now(); ux79S.presentSig = ""; }
+    ux79S.wasOpen = open;
+    if (!open) { ux79Void(false); return; }
+    const fw = ux79Fw();
+    if (!fw) return;
+    const r = fw.getBoundingClientRect();
+    /* the collapse repair: no writer may hold the picture under
+       the floor — clear every inline pin and hand the height back
+       to the mode's owner (the floor is pose-aware: ux79PinFloor) */
+    if (r.width > 0 && r.height < ux79PinFloor()) {
+      try {
+        fw.style.height = ""; fw.style.width = ""; fw.style.flex = "";
+        const st = window.__ux74 && __ux74.state;
+        if (st && st.rects) delete st.rects.watch;
+        if (st && st.pinned) delete st.pinned.watch;
+        if (ov.classList.contains("ux78-laptop") && window.__ux78 && typeof __ux78.fit === "function") __ux78.fit();
+        if (window.__ux75 && typeof __ux75.sync === "function") __ux75.sync();
+        ux79S.repairs += 1;
+        ux79Log("guard: repaired a collapsed picture (" + Math.round(r.height) + "px)");
+      } catch { /* next tick retries */ }
+    }
+    /* the deck-starvation heal: if a Grow record formed in the
+       gap before Desktop opened (the melt landing between the
+       Watch opening and the Desktop opening), the picture's
+       inline pin eats the deck's height — the deck measures
+       under its honest size while the picture carries an
+       inline height. In flat desktop the deck's height is
+       content-honest (never under 200px at his geometries),
+       so that pairing is always the disease: clear the pin,
+       drop the record, let flex re-deal the space. MOUSE mode
+       is exempt (the deck is deliberately gone there). */
+    try {
+      if (ux79DesktopOn() && !ux79S.mouse) {
+        const deck = document.getElementById("ux77-deck");
+        const dh = deck ? deck.getBoundingClientRect().height : 0;
+        if (deck && dh < 200 && fw.style && fw.style.height) {
+          fw.style.height = ""; fw.style.flex = "";
+          if (window.__ux75 && typeof __ux75.sync === "function") __ux75.sync();
+          ux79S.repairs += 1;
+          ux79Log("guard: healed a deck-starving picture pin (deck was " + Math.round(dh) + "px)");
+        }
+      }
+    } catch { /* next tick retries */ }
+    /* the void guard: is anything presenting? */
+    let presenting = false;
+    try {
+      const vid = fw.querySelector("#ux50-video");
+      const vt = (vid && !vid.classList.contains("hidden") && vid.readyState >= 2) ? vid.currentTime.toFixed(2) : "-";
+      const fr = (typeof wt1S !== "undefined" && wt1S) ? (wt1S.frames || 0) : 0;
+      const sig = fr + "|" + vt;
+      if (sig !== ux79S.presentSig) { ux79S.presentSig = sig; ux79S.presentAt = Date.now(); presenting = true; }
+    } catch { /* presenting stays false */ }
+    if (presenting) { ux79Void(false); return; }
+    if (Date.now() - ux79S.presentAt > 1200 && Date.now() - ux79S.openAt > 900) ux79Void(true);
+  }
+  function ux79Void(on) {
+    const fw = ux79Fw();
+    const chip = ux79S.dom.void;
+    if (!fw || !chip) return;
+    if (!on) {
+      if (ux79S.voidOn) { chip.classList.remove("on"); ux79S.voidOn = false; }
+      return;
+    }
+    /* the standing still lane first: if the poster carries a
+       still, it shows — the word rides with it */
+    let word = "";
+    try {
+      const poster = fw.querySelector("#ux50-poster");
+      const img = poster ? poster.querySelector("img") : null;
+      const hasStill = !!(img && img.getAttribute("src"));
+      if (hasStill && poster.classList.contains("hidden")) poster.classList.remove("hidden");
+      let state = "";
+      try { state = (typeof wt1View !== "undefined" && wt1View) ? (typeof wt1View === "function" ? (wt1View() || {}).state : wt1View.state) || "" : ""; } catch { /* no state */ }
+      if (hasStill || state === "live") word = ux79T("still");
+      else if (state === "reconnecting") word = ux79T("reconnecting");
+      else if (state === "opening" || state === "waiting") word = ux79T("connecting");
+      else { ux79Void(false); return; }   /* ready/ended/notconn already speak via .wt1-frame-empty */
+    } catch { word = ux79T("still"); }
+    if (chip.parentNode !== fw) fw.appendChild(chip);
+    chip.textContent = word;
+    chip.classList.add("on");
+    ux79S.voidOn = true;
+  }
+
+  /* ================================================================
+     THE FULLSCREEN STAGE STANDS DOWN IN DESKTOP. The standing
+     ux25 min-mode mount puts a click listener on the framewrap:
+     tap the live picture → the fullscreen stage opens. That is
+     the plain Watch face's law, but in Desktop the picture's tap
+     belongs to the Mac (direct touch, his 00:41 order) — the fs
+     stage popping over the desktop on every click would break
+     the surface. ux25FsOpen is wrapped: while Desktop is on it
+     does not open (both doors — the wrap's click listener and
+     the corner fs button — call it). Plain Watch keeps it.
+     ================================================================ */
+  if (typeof ux25FsOpen === "function" && !ux25FsOpen.__ux79) {
+    const _ux79FsOpen = ux25FsOpen;
+    const w = function () {
+      if (ux79DesktopOn()) { ux79Log("fullscreen stage stood down (desktop owns the picture's tap)"); return undefined; }
+      return _ux79FsOpen.apply(this, arguments);
+    };
+    w.__ux79 = true;
+    ux25FsOpen = w;
+    try { window.ux25FsOpen = w; } catch { /* binding stands */ }
+  }
+
+  /* ================================================================
+     OPENING DESKTOP IS A DELIBERATE GEOMETRY CHANGE. If a live
+     session's geometry freeze is holding the picture at its
+     pre-desktop height (the full min-mode 742px), the deck is
+     pushed off the bottom of the screen and its bottom rows —
+     the MOUSE tab included — sit below the fold where no finger
+     can reach them (the M5 probe measured exactly this). The
+     standing law from MOUSE mode applies here too: on desktop
+     open/close the stored watch rect is dropped, so the freeze
+     re-measures the NEW geometry on its next tick.
+     ================================================================ */
+  for (const fnName of ["ux77OpenDesktop", "ux77CloseDesktop"]) {
+    try {
+      const orig = window[fnName];
+      if (typeof orig === "function" && !orig.__ux79) {
+        const w = function () {
+          const r = orig.apply(this, arguments);
+          try {
+            const st = window.__ux74 && __ux74.state;
+            if (st && st.rects) delete st.rects.watch;
+            if (st && st.pinned) delete st.pinned.watch;
+            const fw0 = ux79Fw();
+            if (fw0) { fw0.style.height = ""; fw0.style.flex = ""; }
+            ux79Log("geometry freeze re-armed for the desktop change (" + fnName + ")");
+          } catch { /* the freeze re-measures on its own tick */ }
+          return r;
+        };
+        w.__ux79 = true;
+        window[fnName] = w;
+        /* the __ux77 hook captured the original reference —
+           wrap it too, so every door gets the same law */
+        try {
+          const hookKey = fnName === "ux77OpenDesktop" ? "open" : "close";
+          if (window.__ux77 && window.__ux77[hookKey] === orig) window.__ux77[hookKey] = w;
+        } catch { /* the global binding stands */ }
+      }
+    } catch { /* the door stands */ }
+  }
+
+  /* ================================================================
+     DEFECT 3 — TOUCH LOCK. The pill + the full-surface veil.
+     ================================================================ */
+  function ux79SetLock(onState) {
+    ux79S.locked = !!onState;
+    const ov = ux79Overlay();
+    if (ov) ov.classList.toggle("ux79-locked", ux79S.locked);
+    ux79PaintLock();
+    ux79Log(ux79S.locked ? "touch LOCKED" : "touch unlocked");
+  }
+  function ux79PaintLock() {
+    const pill = ux79S.dom.lock;
+    if (!pill) return;
+    pill.classList.toggle("locked", ux79S.locked);
+    const t = pill.querySelector("[data-ux79-lock-t]");
+    if (t) t.textContent = ux79S.locked ? ux79T("locked") : ux79T("lock");
+    pill.title = ux79S.locked ? ux79T("holdUnlock") : ux79T("holdLock");
+    pill.setAttribute("aria-pressed", ux79S.locked ? "true" : "false");
+  }
+  function ux79BuildLock() {
+    const pill = document.createElement("button");
+    pill.type = "button"; pill.id = "ux79-lock";
+    pill.innerHTML = '<span class="fill"></span><span data-ux79-lock-t></span>';
+    let timer = null;
+    const clear = () => { if (timer) { clearTimeout(timer); timer = null; } pill.classList.remove("holding"); };
+    pill.addEventListener("pointerdown", (e) => {
+      e.stopPropagation();
+      try { pill.setPointerCapture(e.pointerId); } catch { /* older engines */ }
+      pill.classList.add("holding");
+      timer = setTimeout(() => { timer = null; pill.classList.remove("holding"); ux79SetLock(!ux79S.locked); }, UX79_HOLD_MS);
+    });
+    pill.addEventListener("pointerup", clear);
+    pill.addEventListener("pointercancel", clear);
+    pill.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); });
+    ux79S.dom.lock = pill;
+    const veil = document.createElement("div");
+    veil.id = "ux79-veil";
+    veil.innerHTML = '<div class="ux79-veil-word" data-ux79-veil-w></div><div class="ux79-veil-sub" data-ux79-veil-s></div>';
+    veil.querySelector("[data-ux79-veil-w]").textContent = ux79T("veilWord");
+    veil.querySelector("[data-ux79-veil-s]").textContent = ux79T("veilSub");
+    ux79S.dom.veil = veil;
+    ux79PaintLock();
+  }
+  /* chrome freezes while locked: the melt doors neither hide nor
+     recall (the veil already eats the touches; this gates the
+     timers and the programmatic calls too) */
+  if (typeof ux73Hide === "function" && !ux73Hide.__ux79) {
+    const _h = ux73Hide;
+    const w = function () { if (ux79S.locked) return undefined; return _h.apply(this, arguments); };
+    w.__ux79 = true; ux73Hide = w;
+    try { window.ux73Hide = w; } catch { /* binding stands */ }
+  }
+  if (typeof ux73Show === "function" && !ux73Show.__ux79) {
+    const _s = ux73Show;
+    const w = function () { if (ux79S.locked) return undefined; return _s.apply(this, arguments); };
+    w.__ux79 = true; ux73Show = w;
+    try { window.ux73Show = w; } catch { /* binding stands */ }
+  }
+
+  /* ================================================================
+     DEFECT 2 — THE MAC KEYBOARD + THE BIG PAD (the dock).
+     Key model: {cap, sub, grow, act} where act is one of
+       {t:"char", c, base}  {t:"key", name}  {t:"mod", mod}
+       {t:"fn"}  {t:"pad"}
+     ================================================================ */
+  /* a character key: the cap shows the Mac glyph (letters show
+     capitals, as printed on a real Mac keyboard); the wire char
+     is the unshifted character — shift lives in the modifier
+     state, never in the letter */
+  const CH = (c, s) => ({ cap: /[a-z]/.test(c) ? c.toUpperCase() : c, sub: s || "", act: { t: "char", c, base: c } });
+  const KEY = (cap, name, sub, grow) => ({ cap, sub: sub || "", grow: grow || 0, act: { t: "key", name } });
+  const MOD = (cap, mod, sub, grow) => ({ cap, sub: sub || "", grow: grow || 0, act: { t: "mod", mod } });
+  function ux79Rows() {
+    const F = (cap, name, sub) => ({ cap, sub: sub || "", frow: true, act: { t: "key", name } });
+    return [
+      /* the function row — his named row, Mac order */
+      [
+        F("esc", "escape"),
+        F("☼−", "f1", ux79T("bright")), F("☼+", "f2", ux79T("bright")),
+        F("▦", "f3", ux79T("mission")), F("⌕", "f4", ux79T("spot")),
+        F("MIC", "f5", ux79T("dictate")),
+        F("MUTE", "f10", ux79T("mute")), F("VOL−", "f11", ux79T("vol")), F("VOL+", "f12", ux79T("vol")),
+        F("⏻", "power", ux79T("power")),
+      ],
+      /* the number row */
+      [CH("`", "~"), CH("1", "!"), CH("2", "@"), CH("3", "#"), CH("4", "$"), CH("5", "%"), CH("6", "^"), CH("7", "&"), CH("8", "*"), CH("9", "("), CH("0", ")"), CH("-", "_"), CH("=", "+"), KEY("⌫", "delete", "", 1.6)],
+      /* Q row */
+      [KEY("Tab", "tab", "", 1.6), CH("q"), CH("w"), CH("e"), CH("r"), CH("t"), CH("y"), CH("u"), CH("i"), CH("o"), CH("p"), CH("[", "{"), CH("]", "}"), CH("\\", "|")],
+      /* A row */
+      [CH("a"), CH("s"), CH("d"), CH("f"), CH("g"), CH("h"), CH("j"), CH("k"), CH("l"), CH(";", ":"), CH("'", '"'), KEY("⏎ Return", "return", "", 2.0)],
+      /* Z row */
+      [MOD("⇧ Shift", "shift", "", 2.3), CH("z"), CH("x"), CH("c"), CH("v"), CH("b"), CH("n"), CH("m"), CH(",", "<"), CH(".", ">"), CH("/", "?"), MOD("⇧ Shift", "shift", "", 2.3)],
+      /* the Mac bottom row */
+      [
+        { cap: "fn", sub: "", grow: 0.9, act: { t: "fn" } },
+        MOD("⌃", "ctrl", "CONTROL", 1.1), MOD("⌥", "alt", "OPTION", 1.1), MOD("⌘", "cmd", "COMMAND", 1.3),
+        { cap: ux79T("padKey"), sub: "", grow: 1.2, act: { t: "pad" } },
+        KEY("", "space", "", 5.2),
+        MOD("⌘", "cmd", "COMMAND", 1.3), MOD("⌥", "alt", "OPTION", 1.1),
+        KEY("←", "left", "", 0.8), KEY("↑", "up", "", 0.8), KEY("↓", "down", "", 0.8), KEY("→", "right", "", 0.8),
+      ],
+    ];
+  }
+  function ux79BuildDock(deck) {
+    const dock = document.createElement("div");
+    dock.id = "ux79-dock";
+    const keys = document.createElement("div");
+    keys.id = "ux79-keys";
+    ux79S.rows = [];
+    ux79Rows().forEach((rowDef, ri) => {
+      const row = document.createElement("div");
+      row.className = "ux79-krow" + (ri === 0 ? " frow" : "");
+      for (const kd of rowDef) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "ux79-key" + (kd.frow ? " fkey" : "") + (kd.act.t === "pad" ? " accent" : "");
+        if (kd.grow) b.style.flexGrow = String(kd.grow);
+        const cap = document.createElement("span"); cap.className = "cap"; cap.textContent = kd.cap;
+        b.appendChild(cap);
+        if (kd.sub) { const s = document.createElement("span"); s.className = "sub"; s.textContent = kd.sub; b.appendChild(s); }
+        b._ux79 = kd;
+        b.addEventListener("pointerdown", (e) => {
+          e.preventDefault(); e.stopPropagation();
+          b.classList.add("press");
+          ux79KeyTap(kd, b);
+        });
+        b.addEventListener("pointerup", () => b.classList.remove("press"));
+        b.addEventListener("pointerleave", () => b.classList.remove("press"));
+        b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); });
+        row.appendChild(b);
+        ux79S.rows.push(b);
+      }
+      keys.appendChild(row);
+    });
+    dock.appendChild(keys);
+    ux79S.dom.dock = dock; ux79S.dom.keys = keys;
+    /* the pad moves in (the standing ux77 pad element itself) */
+    const pad = deck.querySelector(".ux77-pad");
+    if (pad) {
+      dock.appendChild(pad);
+      const ret = document.createElement("button");
+      ret.type = "button"; ret.id = "ux79-kbdret"; ret.className = "ux79-kbdret";
+      ret.textContent = ux79T("keysKey");
+      ret.addEventListener("pointerdown", (e) => { e.stopPropagation(); e.preventDefault(); ux79SetPadMode(false); }, true);
+      ret.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); });
+      pad.appendChild(ret);
+      ux79S.dom.pad = pad;
+    }
+    /* seat the dock before the deck's line */
+    const line = deck.querySelector(".ux77-line");
+    if (line) deck.insertBefore(dock, line); else deck.appendChild(dock);
+    deck.classList.add("ux79-deck");
+    ux79PaintKeys();
+  }
+  function ux79SetPadMode(onPad) {
+    ux79S.padMode = !!onPad;
+    const dock = ux79S.dom.dock;
+    if (dock) dock.classList.toggle("pad", ux79S.padMode);
+    ux79Log(ux79S.padMode ? "dock: PAD (the whole keyboard area is the trackpad)" : "dock: KEYS (the Mac keyboard)");
+  }
+  function ux79Mods() {
+    try { return (window.__ux77 && __ux77.state && __ux77.state.mods) || []; } catch { return []; }
+  }
+  function ux79PaintKeys() {
+    const mods = ux79Mods();
+    const shiftOn = mods.includes("shift");
+    for (const b of ux79S.rows || []) {
+      const kd = b._ux79; if (!kd) continue;
+      if (kd.act.t === "mod") b.classList.toggle("on", mods.includes(kd.act.mod));
+      if (kd.act.t === "char") {
+        const cap = b.querySelector(".cap");
+        if (cap) cap.textContent = shiftOn ? (kd.sub || kd.act.c.toUpperCase()) : kd.cap;
+      }
+      if (kd.frow) {
+        const cap = b.querySelector(".cap");
+        if (cap && kd.act.name && /^f\d+$/.test(kd.act.name)) cap.textContent = ux79S.fnMode ? kd.act.name.toUpperCase() : kd.cap;
+      }
+    }
+  }
+  function ux79KeyTap(kd, btn) {
+    const a = kd.act;
+    if (a.t === "pad") { ux79SetPadMode(true); return; }
+    if (a.t === "fn") { ux79S.fnMode = !ux79S.fnMode; ux79PaintKeys(); return; }
+    if (a.t === "mod") {
+      try { if (window.__ux77) __ux77.toggleMod(a.mod); } catch { /* mods stand */ }
+      ux79PaintKeys();
+      return;
+    }
+    if (a.t === "key") { ux79SendKey(a.name); setTimeout(ux79PaintKeys, 80); return; }
+    if (a.t === "char") {
+      const mods = ux79Mods();
+      if (mods.length) ux79SendKey(a.base);       /* an armed modifier rides the key channel, then clears (ux77) */
+      else ux79SendChar(a.c);
+      setTimeout(ux79PaintKeys, 80);
+    }
+  }
+
+  /* ---------------- the laptop brightness/volume cluster ---------------- */
+  function ux79BuildBV(deck) {
+    const bv = document.createElement("div");
+    bv.id = "ux79-bv";
+    /* no ux73-ch tag here on purpose: the cluster's melt is
+       driven by ux79's own activity clock (ux79TabSync), because
+       the ux73 tag would also hand the cluster to the ux75
+       Grow's height-collapse guard for overlay chrome */
+    const defs = [["☼−", "f1"], ["☼+", "f2"], ["VOL−", "f11"], ["VOL+", "f12"]];
+    for (const [label, name] of defs) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "ux79-bvbtn"; b.textContent = label; b.dataset.ux79Bv = name;
+      b.addEventListener("click", (e) => { e.stopPropagation(); ux79SendKey(name); });
+      bv.appendChild(b);
+    }
+    const strip = deck.querySelector(".ux77-strip");
+    if (strip && strip.nextSibling) deck.insertBefore(bv, strip.nextSibling);
+    else if (strip) deck.appendChild(bv);
+    else deck.insertBefore(bv, deck.firstChild);
+    ux79S.dom.bv = bv;
+  }
+
+  /* ================================================================
+     THE MOUSE TAB + MOUSE MODE (his 00:50 order, the final deck
+     refinement). The bottom text bar is GONE; in its place a
+     HAIR-THIN TAB at the very bottom of the deck, labelled only
+     "MOUSE". The tab MELTS when untouched (~3 s, the standing
+     melt law — suspended while a finger is down) and THE
+     KEYBOARD GROWS into the freed space (a CSS height transition
+     on the dock — transition-only, never mid-touch, the Grow law
+     applied to the deck); a touch recalls the tab and the
+     keyboard returns.
+     Tap the tab → MOUSE MODE: the deck goes away, the WHOLE
+     screen is the computer screen (full-screen picture, correct
+     aspect, letterboxed), the touch lock engages automatically
+     (chrome frozen, no backing out — but NO veil: his finger IS
+     the mouse, and the standing ux57 picture machine does
+     everything — tap = click there, drag = move/drag), and the
+     only indicator is the slim delay strip up top. Exit: a touch
+     on the bottom edge brings the thin tab back — tap it and
+     the deck returns; HOME's road and the voice door ("Rod,
+     keyboard" — the standing desktop-type verb, whose run is
+     wrapped below so that in MOUSE mode the word means the
+     keyboard) do the same.
+     Deck states are now three, one place: KEYS ⇄ PAD ⇄ MOUSE.
+     ================================================================ */
+  function ux79SetMouse(onMouse) {
+    const ov = ux79Overlay();
+    if (!ov) return;
+    /* a deliberate geometry change both ways: the geometry
+       freeze's stored watch rect belongs to the OTHER layout —
+       drop it so the freeze re-measures the new one fresh */
+    try {
+      const st = window.__ux74 && __ux74.state;
+      if (st && st.rects) delete st.rects.watch;
+      if (st && st.pinned) delete st.pinned.watch;
+      const fw0 = ux79Fw();
+      if (fw0) { fw0.style.height = ""; fw0.style.flex = ""; }
+    } catch { /* the freeze re-measures on its own tick */ }
+    ux79S.mouse = !!onMouse;
+    ov.classList.toggle("ux79-mouse", ux79S.mouse);
+    ov.classList.remove("ux79-mexit-show");
+    if (ux79S.mouse) {
+      ux79SetPadMode(false);
+      ux79SetLock(true);            /* locked — but veil-less (CSS): the finger is the mouse */
+      ux79Log("MOUSE mode: the whole screen is the Mac; the finger is the mouse");
+    } else {
+      ux79SetLock(false);
+      ux79S.tabAct = Date.now();
+      ux79Log("MOUSE mode off: the deck is back");
+    }
+  }
+  function ux79BuildMouse(deck) {
+    const tab = document.createElement("button");
+    tab.type = "button"; tab.id = "ux79-mtab";
+    tab.innerHTML = '<span>MOUSE</span>';
+    tab.addEventListener("click", (e) => { e.stopPropagation(); ux79SetMouse(true); });
+    deck.appendChild(tab);
+    ux79S.dom.mtab = tab;
+    /* activity: any touch on the surface recalls the tab and
+       restarts its melt clock; a finger down suspends the melt */
+    const ov = ux79Overlay();
+    if (ov && !ov.__ux79Act) {
+      ov.__ux79Act = true;
+      ov.addEventListener("pointerdown", () => { ux79S.tabAct = Date.now(); ux79S.fingers = (ux79S.fingers || 0) + 1; ux79TabSync(true); }, true);
+      ov.addEventListener("pointerup", () => { ux79S.fingers = Math.max(0, (ux79S.fingers || 0) - 1); ux79S.tabAct = Date.now(); }, true);
+      ov.addEventListener("pointercancel", () => { ux79S.fingers = Math.max(0, (ux79S.fingers || 0) - 1); }, true);
+    }
+  }
+  function ux79TabSync(recall) {
+    const deck = document.getElementById("ux77-deck");
+    if (!deck) return;
+    if (recall) { deck.classList.remove("ux79-tabgone"); deck.classList.remove("ux79-bvgone"); return; }
+    if (!ux79DesktopOn() || ux79S.locked || ux79S.mouse) return;
+    if ((ux79S.fingers || 0) > 0) return;
+    if (Date.now() - (ux79S.tabAct || 0) > 3000) {
+      deck.classList.add("ux79-tabgone");
+      const ov = ux79Overlay();
+      if (ov && ov.classList.contains("ux78-laptop")) deck.classList.add("ux79-bvgone");
+    }
+  }
+  function ux79BuildMouseExit() {
+    const edge = document.createElement("div");
+    edge.id = "ux79-edge";
+    edge.addEventListener("pointerdown", (e) => {
+      e.stopPropagation();
+      const ov = ux79Overlay();
+      if (ov) ov.classList.add("ux79-mexit-show");
+      clearTimeout(ux79S.mexitTimer);
+      ux79S.mexitTimer = setTimeout(() => { try { ux79Overlay().classList.remove("ux79-mexit-show"); } catch { /* gone */ } }, 4000);
+    });
+    ux79S.dom.edge = edge;
+    const tab = document.createElement("button");
+    tab.type = "button"; tab.id = "ux79-mexit";
+    tab.innerHTML = "<span>MOUSE</span>";
+    tab.addEventListener("click", (e) => { e.stopPropagation(); ux79SetMouse(false); });
+    ux79S.dom.mexit = tab;
+  }
+
+  /* ---------------- seating (survives wt1 re-renders) ---------------- */
+  function ux79Seat() {
+    const ov = ux79Overlay();
+    if (!ov) return;
+    ov.classList.add("ux79-on");
+    if (!ux79S.dom.lock) ux79BuildLock();
+    if (!ux79S.dom.edge) ux79BuildMouseExit();
+    for (const k of ["lock", "veil", "edge", "mexit"]) {
+      const el = ux79S.dom[k];
+      if (el && el.parentNode !== ov) ov.appendChild(el);
+    }
+    if (!ux79S.dom.void) {
+      const chip = document.createElement("div");
+      chip.id = "ux79-void";
+      ux79S.dom.void = chip;
+    }
+    if (!ux79S.dom.say) {
+      const pill = document.createElement("div");
+      pill.id = "ux79-say";
+      ux79S.dom.say = pill;
+    }
+    const deck = document.getElementById("ux77-deck");
+    if (deck) {
+      if (!ux79S.dom.dock) ux79BuildDock(deck);
+      else if (ux79S.dom.dock.parentNode !== deck) {
+        const line = deck.querySelector(".ux77-line");
+        if (line) deck.insertBefore(ux79S.dom.dock, line); else deck.appendChild(ux79S.dom.dock);
+      }
+      if (!ux79S.dom.bv) ux79BuildBV(deck);
+      if (!ux79S.dom.mtab) ux79BuildMouse(deck);
+      else if (ux79S.dom.mtab.parentNode !== deck) deck.appendChild(ux79S.dom.mtab);
+      /* the pad can be re-seated by a deck rebuild — keep it in the dock */
+      const pad = deck.querySelector(":scope > .ux77-pad");
+      if (pad && ux79S.dom.dock) ux79S.dom.dock.appendChild(pad);
+    }
+    ux79PaintLock();
+    ux79TabSync(false);
+    ux79SaySync();
+  }
+  if (typeof wt1RenderWatch === "function" && !wt1RenderWatch.__ux79) {
+    const _ux79Render = wt1RenderWatch;
+    const w = function () {
+      const r = _ux79Render.apply(this, arguments);
+      try { ux79Seat(); } catch { /* seating retries on the tick */ }
+      return r;
+    };
+    w.__ux79 = true;
+    wt1RenderWatch = w;
+    try { window.wt1RenderWatch = w; } catch { /* binding stands */ }
+  }
+
+  /* ---------------- the census door + the lock verbs ---------------- */
+  try {
+    if (typeof UX75_DOORS !== "undefined") UX75_DOORS.ux79deck = "the desktop deck: the Mac keyboard + the big pad + the touch lock — the keys ARE the keyboard (tap-first by design, every key sends the real keystroke), the lock is hold-to-toggle and also rides the unlock verb";
+  } catch { /* doors are a courtesy */ }
+  if (typeof ux75DoorFor === "function" && !ux75DoorFor.__ux79) {
+    const _ux79DoorFor = ux75DoorFor;
+    const w = function (btn, ctx, root) {
+      try { if (btn && btn.closest && btn.closest("#ux79-dock, #ux79-lock, #ux79-bv, #ux79-mtab, #ux79-mexit")) return "ux79deck"; } catch { /* door stands */ }
+      return _ux79DoorFor(btn, ctx, root);
+    };
+    w.__ux79 = true;
+    ux75DoorFor = w;
+    try { window.ux75DoorFor = w; } catch { /* binding stands */ }
+  }
+  try {
+    if (typeof UX75_VERBS !== "undefined" && typeof ux75Norm === "function") {
+      const ux79Verb = (id, ctx, phrases, run) => {
+        const v = { id, ctx, icon: "lock", word: { en: "Lock", es: "Bloqueo", pt: "Bloqueio" }, phrases, sel: () => ux79S.dom.lock || null, run };
+        v._norm = Object.values(phrases).flat().map(ux75Norm);
+        UX75_VERBS.push(v);
+        return v;
+      };
+      for (const ctx of ["watch", "desktop"]) {
+        ux79Verb("touch-lock", ctx,
+          { en: ["lock the screen", "lock screen", "lock the touch", "lock it"], es: ["bloquea la pantalla", "bloquear pantalla"], pt: ["bloqueia a tela", "bloquear a tela"] },
+          () => { ux79SetLock(true); });
+        ux79Verb("touch-unlock", ctx,
+          { en: ["unlock", "unlock the screen", "unlock it", "unlock the touch"], es: ["desbloquea", "desbloquea la pantalla", "desbloquear"], pt: ["desbloqueia", "desbloqueia a tela", "desbloquear"] },
+          () => { ux79SetLock(false); });
+      }
+      /* "Rod, keyboard" — the road back from MOUSE mode. The
+         plain word "keyboard" already belongs to the standing
+         desktop-type verb (it opens the TYPE sheet); its run is
+         wrapped so that IN MOUSE MODE the word means the
+         keyboard itself: the deck comes back. Unambiguous
+         phrases get their own verb too. */
+      ux79Verb("keyboard-back", "desktop",
+        { en: ["show the keyboard", "keyboard back", "back to keyboard", "bring the keyboard"], es: ["muestra el teclado", "volver al teclado"], pt: ["mostra o teclado", "voltar ao teclado"] },
+        () => { if (ux79S.mouse) ux79SetMouse(false); ux79SetPadMode(false); });
+      ux79Verb("mouse-mode", "desktop",
+        { en: ["mouse mode", "mouse"], es: ["modo ratón", "ratón"], pt: ["modo mouse", "mouse"] },
+        () => { ux79SetMouse(true); });
+      const dtv = UX75_VERBS.find(v => v.id === "desktop-type" && v.ctx === "desktop");
+      if (dtv && !dtv.run.__ux79) {
+        const _dtRun = dtv.run;
+        const w = function () { if (ux79S.mouse) { ux79SetMouse(false); return; } return _dtRun.apply(this, arguments); };
+        w.__ux79 = true;
+        dtv.run = w;
+      }
+    }
+  } catch { /* verbs are a courtesy */ }
+
+  /* ---------------- the hook ---------------- */
+  window.__ux79 = {
+    version: "ux79",
+    state: ux79S,
+    test: ux79Test,
+    seat: ux79Seat,
+    lock: ux79SetLock,
+    locked: () => ux79S.locked,
+    setPadMode: ux79SetPadMode,
+    padMode: () => ux79S.padMode,
+    setMouse: ux79SetMouse,
+    mouse: () => ux79S.mouse,
+    keyTap: ux79KeyTap,
+    paintKeys: ux79PaintKeys,
+    guard: ux79GuardTick,
+    repairs: () => ux79S.repairs,
+    log: ux79S.log,
+  };
+  try { ux79Seat(); } catch { /* the tick seats */ }
+  setInterval(() => { try { ux79Seat(); } catch { /* next tick */ } }, 1000);
+  setInterval(() => { try { ux79GuardTick(); } catch { /* next tick */ } }, 300);
+  ux79Log("ux79 seated");
+})();
