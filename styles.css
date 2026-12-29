@@ -6220,3 +6220,42 @@ body.ux86-board-pinned #screen-prep .board-changebar{
   border:1px solid rgba(196,181,253,.65);background:rgba(124,58,237,.9);
   color:#fff;font-weight:800;font-size:14px}
 #wt1-overlay.ux78-laptop > #ux88-desk-chip{bottom:auto;top:calc(50dvh - 76px)}
+
+/* ================= ux89_ — THE DOT LAW + THE FULL MELT =================
+   One honest dot at the top of the picture; no status words on
+   the picture; the fix on the side; the bottom bar leaves the
+   layout when it melts and the picture grows into the space. */
+/* the dot — green only while frames truly move, red otherwise */
+#ux89-dot{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:13px;height:13px;border-radius:50%;background:#ff5252;box-shadow:0 0 0 2px rgba(0,0,0,.38),0 0 10px rgba(0,0,0,.3);z-index:6;pointer-events:none}
+#ux89-dot.ok{background:#2ee66b;box-shadow:0 0 0 2px rgba(0,0,0,.38),0 0 12px rgba(46,230,107,.75)}
+/* the fix — a side button on the picture's right edge */
+#ux89-fix{position:absolute;right:calc(10px + env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);z-index:6;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:54px;min-height:58px;padding:9px 7px;border-radius:14px;border:1px solid rgba(255,120,120,.6);background:rgba(16,6,34,.78);color:#fff;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#ux89-fix.on{display:flex}
+#ux89-fix .ux89-fix-ic{font-size:21px;line-height:1;font-weight:800}
+#ux89-fix .ux89-fix-lb{font-size:10.5px;font-weight:700;letter-spacing:.02em}
+/* the lone STOP that survives the melt, bottom-right corner */
+#ux89-stop{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:6;display:none;min-height:44px;padding:10px 16px;border-radius:12px;border:1px solid rgba(255,120,120,.7);background:rgba(120,10,10,.5);color:#ffd7d7;font-weight:700;cursor:pointer}
+body.ux73-chrome-hidden #wt1-overlay.ux25-min:not(.ux25-more):not(.ux63-fs) #ux89-stop.on{display:block}
+/* no status words over the picture, ever: the void chip dies on
+   this surface (its still poster — a picture — still stands),
+   the stale banner's dim + words die with it (the frozen frame
+   itself, the red dot and the side fix carry that state now),
+   and the centre state words fold away while a session is live */
+#wt1-overlay #ux79-void{display:none!important}
+#wt1-overlay #wt1-stale{display:none!important}
+#wt1-overlay[data-ux89-state="live"] .wt1-frame-empty,
+#wt1-overlay[data-ux89-state="waiting"] .wt1-frame-empty,
+#wt1-overlay[data-ux89-state="reconnecting"] .wt1-frame-empty,
+#wt1-overlay[data-ux89-state="opening"] .wt1-frame-empty{display:none!important}
+/* the FULL MELT: the bottom bar leaves the layout, the picture
+   grows (the framewrap's standing flex takes the freed space) */
+#wt1-overlay.ux25-min .ux25-wmin{max-height:200px;transition:max-height .36s ease,margin .36s ease,padding .36s ease,opacity .28s ease}
+body.ux73-chrome-hidden #wt1-overlay.ux25-min:not(.ux25-more):not(.ux63-fs) .ux25-wmin{max-height:0;margin-top:0;padding-top:0;padding-bottom:0;opacity:0;pointer-events:none;overflow:hidden}
+/* the eye switcher: one slim glass pill over the picture's
+   bottom edge, melt-synced, never a bar in the flow */
+.wt1-framewrap > #eye1-panel{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));margin:0;width:auto;z-index:5;transition:opacity .3s ease}
+.wt1-framewrap > #eye1-panel .eye1-seg{padding:3px;border-radius:999px;background:rgba(14,8,30,.55);border-color:rgba(255,255,255,.22);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.wt1-framewrap > #eye1-panel .eye1-segbtn{flex:none;min-height:32px;padding:4px 15px;border-radius:999px;font-size:13px;white-space:nowrap}
+.wt1-framewrap > #eye1-panel.ux89-melted{opacity:0;pointer-events:none}
+/* the fps / time / road detail, inside Watch details */
+#ux89-detail{font-size:12.5px;font-weight:600;color:var(--muted);padding:2px 2px 6px;min-height:16px}

@@ -93167,3 +93167,331 @@ window.__ux88 = {
   charlieId: UX88_CHARLIE_ID,
   syncKeyCount: () => { try { return UX25_SYNC_KEYS.length; } catch { return 0; } },
 };
+
+/* ================================================================
+   ux89_ — THE DOT LAW + THE FULL MELT (Rodrigo's orders from his
+   phone, 2026-12-29 01:00, after the ux88 Watch photos):
+
+   "Make the screen larger — the bottom disappears. The green dot:
+   if connected, leave green on the dot on top, no text; if not
+   connected, red, and fix on the side."
+
+   1. THE FULL MELT. On the watching surface (the ux25-min live
+      face), the bottom bar (#ux25-wmin) no longer just fades when
+      the 12-second melt lands — it LEAVES THE LAYOUT (max-height
+      collapses to 0, margins/padding with it), so the framewrap's
+      standing flex:1 growth takes the freed space and the picture
+      grows to the bottom edge. The Screen/Room Camera switcher
+      (#eye1-panel) is no longer a bar in the flow at all: on the
+      watching surface it seats INSIDE the framewrap as one slim
+      glass pill over the picture's bottom edge, and it melts with
+      the chrome (own melt sync — it lives inside the framewrap,
+      which itself only fades). More mode and the ux63 fullscreen
+      stage keep their standing bars (excluded by selector).
+      While melted, ONE slim STOP chip stays at the picture's
+      bottom-right corner — the standing law that a live Watch
+      keeps its stop reachable beats a literally empty stage;
+      everything else in the bar (status text, Talk, More, the
+      touch/fullscreen minis) melts with it. Rod's floating face
+      is outside the overlay and never melts, as always.
+
+   2. THE DOT LAW. The watching surface's connection status is
+      ONE dot at the top centre of the picture (#ux89-dot):
+      · frames actually moved in the last 4 s -> GREEN, and NO
+        TEXT anywhere on the picture: the ● LIVE · fps · timer
+        line is cleared off the slim bar every tick (the standing
+        painters still run; ux89's wrap of ux25WatchStatTick
+        blanks the span after they paint), the ux79 void chip
+        (CONNECTING / STILL / RECONNECTING) is display:none on
+        this surface for good, the #wt1-stale dim banner
+        ("Picture paused — reconnecting…") is display:none too —
+        the frozen frame itself is the picture; the words are
+        what the law removes — and the .wt1-frame-empty centre
+        words are hidden while a session state is on stage
+        (opening / waiting / live / reconnecting — the gate rides
+        a data-ux89-state mirror of wt1View.state; ready / ended /
+        notconn keep their standing surfaces and buttons).
+      · no fresh frames -> RED dot, and the FIX is a SIDE button
+        (#ux89-fix) on the picture's right edge — never centre
+        text. Its tap is the honest restart: Desktop reuses
+        ux88's attempt (which ends a frameless strand and starts
+        fresh); plain Watch stops silently and starts again. If
+        ux88's own Desktop chip is already showing its Reconnect,
+        the side button stands down (one door, never two).
+      The dot reads the REAL frame counter: wt1S.frames /
+      wt1S.lastOkAt (every painted frame, both lanes, funnels
+      through onFrame), the river video's own clock advancing,
+      or the room eye's lastFrameAt while the room eye is on
+      stage. Socket state alone never turns it green.
+      The fps / session-time / road detail the bar used to shout
+      now lives in Watch details: #ux89-detail, first row of the
+      ux69 panel, painted on this block's tick from the same
+      numbers ux32's truth line used (frameTimes window, the
+      agent's own fps when WatchV2 reports it, the river word
+      from ux66RiverSurf).
+
+   NOT in this build (by the brief): the Mac-side river/photo
+   lane fault — no fix is faked here; the dot simply tells the
+   truth about it, and the side Fix restarts the app-side
+   session, which is all the app can honestly do.
+
+   ROOT CAUSE FOUND BY THE RIG (the app-side half of "the
+   bottom disappears"): the melt DID fade the bar on ux88, but
+   the picture could not grow — ux74's geometry freeze
+   (ux74FreezeSync: finger || LIVE SESSION) pins the framewrap's
+   inline height for the whole session, and ux75's Grow checks
+   ux75Frozen(), which includes that freeze — so on the Watch
+   surface the Grow is vetoed for exactly as long as anyone is
+   watching. ux89 does not lift the freeze (it guards touch);
+   it updates ux74's stored watch rect at the melt/recall
+   transitions — the only moments the Grow law allows geometry
+   to move — and lets ux74's own pin apply the new height.
+
+   New strings live in UX89_STR with full EN/ES/PT (the gate
+   counts this table too); STOP / LIVE / waiting words reuse the
+   standing I18N keys. Seams: window.__ux89.
+   ================================================================ */
+const UX89_STR = {
+  fix:    { en: "Reconnect",     es: "Reconectar",   pt: "Reconectar" },
+  dotOk:  { en: "Connected",     es: "Conectado",    pt: "Conectado" },
+  dotBad: { en: "Not connected", es: "Sin conexión", pt: "Sem conexão" },
+  dRiver: { en: "River",         es: "Río",          pt: "Rio" },
+  dPhotos:{ en: "Photos",        es: "Fotos",        pt: "Fotos" },
+};
+function ux89T(k) { const e = UX89_STR[k]; if (!e) return k; const l = (typeof vc3Lang === "function") ? vc3Lang() : "en"; return e[l] || e.en; }
+const ux89S = { dot: null, fix: null, stopChip: null, detail: null, fresh: false, live: false, log: [] };
+function ux89Log(what) { try { ux89S.log.push({ at: Date.now(), what: String(what) }); if (ux89S.log.length > 40) ux89S.log.shift(); } catch { /* log is a courtesy */ } }
+
+const ux89VidClock = { t: -1, at: 0 };
+function ux89FramesFresh() {
+  try {
+    if (typeof eye1State !== "undefined" && eye1State && eye1State.eye === "room" && eye1State.roomSince) {
+      return (Date.now() - (eye1State.lastFrameAt || 0)) < 4000;
+    }
+  } catch { /* the screen eye decides */ }
+  try {
+    const s = (typeof wt1S !== "undefined") ? wt1S : null;
+    if (!s || !s.active) return false;
+    if ((s.frames || 0) > 0 && (Date.now() - (s.lastOkAt || 0)) < 4000) return true;
+    const vid = document.querySelector("#wt1-overlay .wt1-framewrap #ux50-video");
+    if (vid && !vid.classList.contains("hidden") && vid.readyState >= 2) {
+      const ct = vid.currentTime || 0;
+      if (ct !== ux89VidClock.t) { ux89VidClock.t = ct; ux89VidClock.at = Date.now(); }
+      if (ux89VidClock.at && (Date.now() - ux89VidClock.at) < 4000) return true;
+    }
+  } catch { /* no fresh frames is the answer */ }
+  return false;
+}
+function ux89SessionLive() {
+  try { const s = (typeof wt1S !== "undefined") ? wt1S : null; if (s && s.active) return true; } catch { /* view decides */ }
+  try { const st = (typeof wt1View !== "undefined" && wt1View) ? wt1View.state : ""; return st === "live" || st === "waiting" || st === "reconnecting" || st === "opening"; } catch { return false; }
+}
+function ux89DetailText() {
+  try {
+    const s = (typeof wt1S !== "undefined") ? wt1S : null;
+    if (!s || !s.active) return "";
+    const now = Date.now();
+    const since = (typeof wt1MMSS === "function") ? wt1MMSS(Math.max(0, now - (s.startedAt || now))) : "";
+    let fps = 0;
+    try { fps = Math.round((s.frameTimes || []).filter((ts) => now - ts < 3000).length / 3); } catch { /* floor */ }
+    try { const af = s.wt2 && typeof s.wt2._agentFps === "number" ? s.wt2._agentFps : 0; if (af > fps) fps = Math.round(af); } catch { /* client count stands */ }
+    let road = ux89T("dPhotos");
+    try { const surf = (typeof ux66RiverSurf === "function") ? ux66RiverSurf() : null; if (surf && surf.state === "live") road = ux89T("dRiver"); } catch { /* photos is the floor */ }
+    if ((s.frames || 0) > 0) return "● " + t("ux25_live") + " · " + fps + " fps · " + since + " · " + road;
+    const rec = !!s.ux16rc || ((typeof wt1View !== "undefined" && wt1View) ? wt1View.state === "reconnecting" : false);
+    return "● " + t(rec ? "ux32_reconnecting_word" : "ux32_waiting_word") + " · " + since + " · " + road;
+  } catch { return ""; }
+}
+function ux89Reconnect() {
+  try {
+    const ov = document.getElementById("wt1-overlay");
+    if (ov && ov.classList.contains("ux77-on") && typeof ux88DeskAttempt === "function") { ux88DeskAttempt(true); ux89Log("fix: desktop attempt"); return; }
+  } catch { /* the plain restart stands */ }
+  try { if (typeof wt1StopWatch === "function") wt1StopWatch(false); } catch { /* start stands */ }
+  setTimeout(() => { try { if (typeof wt1StartWatch === "function") wt1StartWatch(); } catch { /* the start stands */ } }, 400);
+  ux89Log("fix: session restarted");
+}
+function ux89EyeSeat(ov, fw) {
+  try {
+    const p = document.getElementById("eye1-panel");
+    if (!p) return;
+    const min = ov.classList.contains("ux25-min") && !ov.classList.contains("ux77-on") && !ov.classList.contains("ux63-fs");
+    if (min) {
+      if (p.parentElement !== fw) { fw.appendChild(p); ux89Log("eye switcher seated in the picture"); }
+    } else if (p.parentElement === fw) {
+      const panel = document.getElementById("ux69-panel");
+      if (panel) panel.insertAdjacentElement("afterend", p); else ov.appendChild(p);
+    }
+  } catch { /* the switcher stands where it was */ }
+}
+function ux89Ensure() {
+  try {
+    const ov = document.getElementById("wt1-overlay");
+    if (!ov) return;
+    const fw = ov.querySelector(".wt1-framewrap");
+    if (!fw) return;
+    try { const st = (typeof wt1View !== "undefined" && wt1View) ? wt1View.state : ""; if (st && ov.dataset.ux89State !== st) ov.dataset.ux89State = st; } catch { /* the gate retries */ }
+    let dot = document.getElementById("ux89-dot");
+    if (!dot) { dot = document.createElement("div"); dot.id = "ux89-dot"; dot.setAttribute("role", "status"); }
+    if (dot.parentElement !== fw) fw.appendChild(dot);
+    ux89S.dot = dot;
+    let fix = document.getElementById("ux89-fix");
+    if (!fix) {
+      fix = document.createElement("button");
+      fix.type = "button"; fix.id = "ux89-fix";
+      fix.innerHTML = "<span class=\"ux89-fix-ic\" aria-hidden=\"true\">↻</span><span class=\"ux89-fix-lb\"></span>";
+      fix.addEventListener("click", (e) => { e.stopPropagation(); ux89Reconnect(); });
+    }
+    if (fix.parentElement !== fw) fw.appendChild(fix);
+    const lb = fix.querySelector(".ux89-fix-lb");
+    if (lb && lb.textContent !== ux89T("fix")) lb.textContent = ux89T("fix");
+    fix.setAttribute("aria-label", ux89T("fix"));
+    ux89S.fix = fix;
+    let sc = document.getElementById("ux89-stop");
+    if (!sc) {
+      sc = document.createElement("button");
+      sc.type = "button"; sc.id = "ux89-stop";
+      sc.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const real = ov.querySelector("[data-wt1-stop]");
+        if (real) { real.click(); return; }
+        try { wt1StopWatch(true); } catch { /* the stop stands */ }
+      });
+    }
+    if (sc.parentElement !== fw) fw.appendChild(sc);
+    if (sc.textContent !== t("ux25_stop")) sc.textContent = t("ux25_stop");
+    ux89S.stopChip = sc;
+    const panel = document.getElementById("ux69-panel");
+    if (panel) {
+      let d = document.getElementById("ux89-detail");
+      if (!d) { d = document.createElement("div"); d.id = "ux89-detail"; }
+      if (d.parentElement !== panel || panel.firstElementChild !== d) panel.insertBefore(d, panel.firstChild);
+      ux89S.detail = d;
+    }
+    ux89EyeSeat(ov, fw);
+  } catch { /* the dot law retries on the tick */ }
+}
+function ux89Tick() {
+  try {
+    const ov = document.getElementById("wt1-overlay");
+    if (!ov || ov.classList.contains("hidden")) return;
+    ux89Ensure();
+    const fresh = ux89FramesFresh();
+    const live = ux89SessionLive();
+    ux89S.fresh = fresh; ux89S.live = live;
+    if (ux89S.dot) {
+      ux89S.dot.classList.toggle("ok", fresh);
+      ux89S.dot.setAttribute("aria-label", ux89T(fresh ? "dotOk" : "dotBad"));
+    }
+    let showFix = live && !fresh;
+    try { const chip = document.getElementById("ux88-desk-chip"); if (chip && !chip.classList.contains("hidden")) showFix = false; } catch { /* one door */ }
+    if (ux89S.fix) ux89S.fix.classList.toggle("on", !!showFix);
+    if (ux89S.stopChip) ux89S.stopChip.classList.toggle("on", !!live);
+    if (ux89S.detail) { const tx = ux89DetailText(); if (ux89S.detail.textContent !== tx) ux89S.detail.textContent = tx; }
+    const p = document.getElementById("eye1-panel");
+    if (p && p.parentElement && p.parentElement.classList && p.parentElement.classList.contains("wt1-framewrap")) {
+      p.classList.toggle("ux89-melted", document.body.classList.contains("ux73-chrome-hidden"));
+    }
+    ux89GrowSync(true);
+  } catch { /* the tick never breaks the Watch */ }
+}
+/* ---------- the grow, past the freeze ----------
+   At a melt/recall transition on the watching surface, hand
+   ux74 a corrected watch rect and let its own pin apply it.
+   Melted: the frame may use everything down to the overlay's
+   inner bottom (the bar is leaving the layout). Recalled: the
+   same minus the bar's full height + its margin. The frame's
+   top never moves in either direction, so the arithmetic is
+   exact; .ux75-anim carries the ~320 ms glide, as in ux75. */
+const ux89Grow = { melted: null, timer: null };
+function ux89WatchSurface() {
+  try {
+    const ov = document.getElementById("wt1-overlay");
+    if (!ov || ov.classList.contains("hidden")) return null;
+    if (!ov.classList.contains("ux25-min") || ov.classList.contains("ux25-more")
+        || ov.classList.contains("ux63-fs") || ov.classList.contains("ux77-on")) return null;
+    const fw = ov.querySelector(".wt1-framewrap");
+    return fw ? { ov, fw } : null;
+  } catch { return null; }
+}
+function ux89GrowApply(melted) {
+  try {
+    const s = ux89WatchSurface();
+    if (!s) { ux89Grow.melted = null; return; }
+    if (typeof ux74S === "undefined" || !ux74S.rects || !ux74S.rects.watch) return; /* unpinned: natural flex already grows */
+    const { ov, fw } = s;
+    const ovR = ov.getBoundingClientRect();
+    const fwR = fw.getBoundingClientRect();
+    const padB = parseFloat(getComputedStyle(ov).paddingBottom) || 0;
+    let target = Math.round((ovR.bottom - padB) - fwR.top);
+    if (!melted) {
+      const bar = document.getElementById("ux25-wmin");
+      if (bar) {
+        const bm = parseFloat(getComputedStyle(bar).marginTop) || 0;
+        target -= Math.round(bar.scrollHeight + bm);
+      }
+    }
+    if (!(target > 80)) return;
+    if (Math.abs(target - (ux74S.rects.watch.h || 0)) <= 3) { ux89Grow.melted = melted; return; }
+    fw.classList.add("ux75-anim");
+    ux74S.rects.watch = { w: Math.round(fwR.width), h: target };
+    if (typeof ux74PinApply === "function") ux74PinApply(false);
+    setTimeout(() => { try { fw.classList.remove("ux75-anim"); } catch { /* node gone */ } }, 420);
+    ux89Grow.melted = melted;
+    ux89Log("grow: watch rect -> " + target + "px (melted=" + melted + ")");
+  } catch { /* the grow retries on the tick */ }
+}
+function ux89GrowSync(fromTick) {
+  const melted = document.body.classList.contains("ux73-chrome-hidden");
+  const s = ux89WatchSurface();
+  if (!s) { ux89Grow.melted = null; return; }
+  if (ux89Grow.melted === melted) return;
+  if (fromTick) { ux89GrowApply(melted); return; }
+  clearTimeout(ux89Grow.timer);
+  ux89Grow.timer = setTimeout(() => ux89GrowApply(melted), 40);
+}
+/* ride the melt's own doors, exactly like ux75 does */
+if (typeof ux73Hide === "function" && !ux73Hide.__ux89) {
+  const _ux89Hide = ux73Hide;
+  const w = function () { const r = _ux89Hide.apply(this, arguments); try { ux89GrowSync(false); } catch { /* sync is a courtesy */ } return r; };
+  w.__ux89 = true;
+  ux73Hide = w;
+}
+if (typeof ux73Show === "function" && !ux73Show.__ux89) {
+  const _ux89Show = ux73Show;
+  const w = function () { const r = _ux89Show.apply(this, arguments); try { ux89GrowSync(false); } catch { /* sync is a courtesy */ } return r; };
+  w.__ux89 = true;
+  ux73Show = w;
+}
+
+/* the slim bar keeps its painters; the words leave the stage */
+if (typeof ux25WatchStatTick === "function" && !ux25WatchStatTick.__ux89) {
+  const _ux89StatTick = ux25WatchStatTick;
+  const w = function () {
+    const r = _ux89StatTick.apply(this, arguments);
+    try { const el = document.getElementById("ux25-wstat"); if (el && el.textContent) el.textContent = ""; } catch { /* blanking is a courtesy */ }
+    return r;
+  };
+  w.__ux89 = true;
+  ux25WatchStatTick = w;
+}
+if (typeof wt1RenderWatch === "function" && !wt1RenderWatch.__ux89) {
+  const _ux89Render = wt1RenderWatch;
+  const w = function () { const r = _ux89Render.apply(this, arguments); try { ux89Ensure(); } catch { /* seating retries */ } return r; };
+  w.__ux89 = true;
+  wt1RenderWatch = w;
+}
+setInterval(ux89Tick, 600);
+ux89Log("ux89 armed: the dot law + the full melt");
+window.__ux89 = {
+  version: "ux89",
+  state: ux89S,
+  fresh: ux89FramesFresh,
+  live: ux89SessionLive,
+  tick: ux89Tick,
+  ensure: ux89Ensure,
+  reconnect: ux89Reconnect,
+  detailText: ux89DetailText,
+  grow: ux89Grow,
+  growSync: ux89GrowSync,
+};
