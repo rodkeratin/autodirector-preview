@@ -38,7 +38,7 @@
   --chrome-shadow:0 24px 44px rgba(4,0,12,.65), inset 0 1px 3px rgba(255,255,255,.25), inset 0 -6px 12px rgba(10,1,26,.55), 0 0 26px rgba(167,139,250,.18);
   --feed-bg:#0d0219; --feed-text:#f3efff; --feed-muted:#a394cc;
   --banner-ok-bg:#14240f; --banner-ok-border:#33512c; --banner-ok-text:#cdeac4;
-  --banner-warn-bg:#2a1030; --banner-warn-border:#7a3a5c; --banner-warn-text:#f3c4d8;
+  --banner-warn-bg:#2a1030; --banner-warn-border:#5c3a7a; --banner-warn-text:#ddc4f3;
 }
 [data-theme="day"]{
   /* ux19_ — EASYBEAUTYAI PURPLE · DAY: really light purple + white,
@@ -68,7 +68,7 @@
   --chrome-shadow:0 24px 44px rgba(76,29,149,.30), inset 0 1px 3px #fff, inset 0 -6px 12px rgba(124,58,237,.25), 0 0 26px rgba(124,58,237,.16);
   --feed-bg:#17102b; --feed-text:#f3efff; --feed-muted:#a394cc;
   --banner-ok-bg:#e9f4e0; --banner-ok-border:#a9c79b; --banner-ok-text:#2e5220;
-  --banner-warn-bg:#fbeef5; --banner-warn-border:#d9a4c0; --banner-warn-text:#6b2447;
+  --banner-warn-bg:#f5eefb; --banner-warn-border:#c0a4d9; --banner-warn-text:#4a246b;
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
@@ -6276,15 +6276,111 @@ body.ux73-chrome-hidden #wt1-overlay.ux25-min:not(.ux25-more):not(.ux63-fs) .ux2
        row takes a fairer flex share. */
 .ux79-krow{min-height:40px}
 .ux79-krow.frow{min-height:33px}
+/* ux91 PORTRAIT LABEL FIT: the tiers originally keyed the type
+   to the dock's HEIGHT (dvh) — at portrait widths the long words
+   (Return · Shift · PAD · MUTE · CONTROL · OPTION · COMMAND)
+   overflowed their keys SIDEWAYS and clipped ("Retu", "PAI",
+   "MUTI", "CONTR"), the exact defect Rodrigo photographed
+   twice. The tier type now keys to the deck's own WIDTH (cqw,
+   the ux84 container pattern) with the same ceilings, so a
+   label shrinks with the key it lives in, at every width:
+   measured worst cases — Return needs <= 3.7cqw, PAD <= 3.5cqw,
+   MUTE <= 3.3cqw, CONTROL <= 1.7cqw — all inside the values
+   below with margin at 276px and 342px deck widths alike. */
 #ux79-dock.ux90-tight .ux79-krow{min-height:0}
-#ux79-dock.ux90-tight .ux79-key .cap{font-size:clamp(11px,1.9dvh,16px)}
-#ux79-dock.ux90-tight .ux79-key .sub{font-size:7.5px}
-#ux79-dock.ux90-tight .ux79-key.fkey .cap{font-size:clamp(10px,1.5dvh,13px)}
+#ux79-dock.ux90-tight .ux79-key .cap{font-size:clamp(9.5px,3.4cqw,16px)}
+#ux79-dock.ux90-tight .ux79-key .sub{font-size:clamp(4.2px,1.5cqw,7.5px)}
+#ux79-dock.ux90-tight .ux79-key.fkey .cap{font-size:clamp(8.5px,3.1cqw,13px)}
 #ux79-dock.ux90-tight .ux79-key.fkey .sub{display:none}
 #ux79-dock.ux90-micro .ux79-krow{min-height:0}
 #ux79-dock.ux90-micro .ux79-krow.frow{flex:.75 1 0}
 #ux79-dock.ux90-micro #ux79-keys{gap:3px}
 #ux79-dock.ux90-micro .ux79-key{padding:0 1px}
-#ux79-dock.ux90-micro .ux79-key .cap{font-size:clamp(10px,1.9dvh,14px)}
+#ux79-dock.ux90-micro .ux79-key .cap{font-size:clamp(9.5px,3.4cqw,14px)}
 #ux79-dock.ux90-micro .ux79-key .sub{display:none}
-#ux79-dock.ux90-micro .ux79-key.fkey .cap{font-size:clamp(8px,1.3dvh,11px)}
+#ux79-dock.ux90-micro .ux79-key.fkey .cap{font-size:clamp(8.5px,3.1cqw,11px)}
+
+/* ================= ux91: THREE-MODE BAR + PINCH ZOOM + VOICE CONTROL =================
+   The deck keeps its approved deep-purple glass (Design Lock C
+   night-violet) — these rules only seat the new surface and the
+   zoom; no palette changes. */
+/* three pills share the strip; the longest label ("VOICE
+   CONTROL") stays on one line down to the 320px floor */
+#ux77-deck .ux77-stripbtn{font-size:11px;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* the voice surface lives in the dock as a third seat, beside
+   #ux79-keys and .ux77-pad, under the same show/hide law */
+#ux91-voice{display:none}
+#ux79-dock.ux91-voice #ux79-keys{display:none}
+#ux79-dock.ux91-voice .ux77-pad{display:none}
+#ux79-dock.ux91-voice #ux91-voice{
+  display:flex;flex:1 1 auto;min-height:0;align-items:center;gap:14px;
+  padding:10px 6px;box-sizing:border-box;
+}
+.ux91-mic{
+  flex:none;width:68px;height:68px;border-radius:50%;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  border:1px solid rgba(167,139,250,.45);
+  background:rgba(124,58,237,.18);color:#EFE9FB;
+  box-shadow:inset 0 0 18px rgba(124,58,237,.18);
+}
+.ux91-mic.on{
+  border-color:#A78BFA;background:rgba(124,58,237,.34);
+  animation:ux91micpulse 1.6s ease-in-out infinite;
+}
+@keyframes ux91micpulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(167,139,250,.45), inset 0 0 18px rgba(124,58,237,.25)}
+  50%{box-shadow:0 0 0 9px rgba(167,139,250,0), inset 0 0 18px rgba(124,58,237,.25)}
+}
+.ux91-vmain{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px}
+.ux91-vlive{margin:0;font-size:16px;line-height:1.3;color:#EFE9FB;min-height:21px;word-break:break-word}
+.ux91-vlast{margin:0;font-size:13.5px;line-height:1.3;color:rgba(239,233,251,.78);word-break:break-word}
+.ux91-vstat{margin:0;font-size:12px;line-height:1.35;color:rgba(239,233,251,.6)}
+/* the shrink tiers keep the voice surface whole too */
+#ux79-dock.ux90-tight .ux91-mic{width:56px;height:56px}
+#ux79-dock.ux90-micro .ux91-mic{width:48px;height:48px}
+#ux79-dock.ux90-micro .ux91-vlive{font-size:14px}
+#ux79-dock.ux90-micro .ux91-vstat{display:none}
+/* pinch zoom: the picture elements carry the transform; the
+   ux80 tap ring stands down while zoomed (it is painted in
+   unzoomed coordinates — no wrong feedback, the ux57 ripple
+   still marks the true point) */
+#wt1-overlay .wt1-framewrap.ux91-zoomed #wt1-canvas,
+#wt1-overlay .wt1-framewrap.ux91-zoomed .ux50-video,
+#wt1-overlay .wt1-framewrap.ux91-zoomed .ux50-poster{will-change:transform}
+#wt1-overlay .wt1-framewrap.ux91-zoomed .ux80-ring{display:none!important}
+
+/* ================= ux91 VIEW — the view column + toggle (FIT-ALL-APPS lock) =================
+   #ux91-viewcol adopts the whole app: centered, full height.
+   Its transform makes it the containing block for fixed
+   descendants, so bars, sheets, modals and the Desktop deck
+   anchor to the column — nothing escapes it. */
+#ux91-viewcol{
+  position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;overflow:hidden;isolation:isolate;
+  background:var(--bg);background-image:var(--bg-grad);
+}
+body.ux91-forced #ux91-viewcol{box-shadow:0 0 0 1px rgba(167,139,250,.28), 0 0 70px rgba(0,0,0,.55)}
+/* the segmented switcher (top bar · stage chrome · Settings) */
+.ux91-vseg{display:inline-flex;gap:2px;padding:2px;border-radius:999px;border:1px solid var(--border);background:var(--surface2);vertical-align:middle}
+.ux91-vseg-btn{min-height:26px;padding:0 9px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+.ux91-vseg-btn.on{background:var(--accent);color:#fff}
+header.topbar .ux91-vseg{margin-left:8px}
+/* the stage seat: a chrome pill at the top of the Watch stage —
+   it melts and returns WITH the chrome (the ux73-ch law) */
+#ux91-viewbar{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:70;display:flex;justify-content:center;pointer-events:none}
+/* the bar floats over the PICTURE: it wears the deck's deep-violet
+   glass in BOTH themes (Design Lock C — the purple glass never
+   flips), near-opaque, with light text, so its labels keep full
+   contrast over any frame, bright or dark (fit-gate G8) */
+#ux91-viewbar .ux91-vseg{pointer-events:auto;background:rgba(16,6,36,.88);border-color:rgba(168,140,255,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#ux91-viewbar .ux91-vseg-btn{color:#e6dcff}
+body.ux73-chrome-hidden #ux91-viewbar{transform:translateX(-50%) translateY(-8px)}
+/* the Settings seat */
+.ux91-viewset{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--surface2)}
+.ux91-viewtitle{font-weight:800;font-size:13px;margin:0 0 8px;color:var(--text)}
+.ux91-viewnote{font-size:12px;line-height:1.4;color:var(--muted);margin:8px 0 0}
+/* forced modes: the vw-sized docks re-scope to the column */
+body.ux91-forced #ux56-doors{width:min(680px,calc(100% - 24px))}
+body.ux91-forced #ux81-dock{width:min(700px,calc(100% - 24px))}
+body.ux91-forced #screen-prep .board-actions{width:min(760px,calc(100% - 24px))}
+body.ux91-forced #screen-prep .board-changebar{width:min(760px,calc(100% - 24px))}

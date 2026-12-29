@@ -39663,7 +39663,7 @@ const WT1_TAILNET_KEY = "ad_wt1_tailnet";
 const WT1_CAP_MS = 30 * 60 * 1000;      /* hard session cap: 30 min */
 const WT1_STALE_MS = 15000;             /* no frame answer for ~15 s = Mac gone */
 const WT1_DIM_MS = 2500;                /* picture dims + "reconnecting" past this */
-const WT1_FRAME_MS = 300;               /* wt3_: 700 -> 300 (speed bump, Rodrigo's order 2026-12-18) */
+const WT1_FRAME_MS = 100;               /* wt3_: 700 -> 300 (2026-12-18); ux91_: 300 -> 100 — the fallback lane is completion-chained (the next fetch starts pollMs AFTER the previous frame lands), so this gap is pure added delay on every frame: period was RTT+300, now RTT+100. The chain can never overlap itself, so the tighter gap cannot flood the agent. */
 const WT1_CMD_TTL_MS = 5 * 60 * 1000;   /* commands expire in 5 min (standing rule) */
 const WT1_SAFE_APPS = ["Notes", "Safari", "Finder", "Calendar", "Reminders", "Mail", "Music", "Photos", "Calculator", "TextEdit", "WhatsApp"];
 const WT1_SAFE_HOSTS = ["easybeautyai.com", "www.easybeautyai.com", "rodkeratin.github.io", "127.0.0.1:8791"];
@@ -39797,10 +39797,14 @@ async function wt1StartWatch() {
   const sid = wt1Rand(12), token = wt1Rand(32);
   /* ux50_: THE DOORBELL — ring the agent directly, in parallel
      with the screen_start row written below (the row stays the
-     record; a missed poke degrades to today's poll, silently). */
+     record; a missed poke degrades to today's poll, silently).
+     ux91_: the requested stream rate is fps 8 (was 5) at all three
+     writers of this row (doorbell, row, lf5) — the stream's frame
+     interval was 200 ms, now 125 ms; same field, same shape, the
+     agent serves what it can. */
   try {
     if (typeof window !== "undefined" && typeof window.ux50Doorbell === "function") {
-      window.ux50Doorbell({ action: "screen_start", params: { session_id: sid, token, fps: 5, expires_at: new Date(Date.now() + WT1_CAP_MS).toISOString(), v: "wt1" } });
+      window.ux50Doorbell({ action: "screen_start", params: { session_id: sid, token, fps: 8, expires_at: new Date(Date.now() + WT1_CAP_MS).toISOString(), v: "wt1" } });
     }
   } catch { /* the row is the floor — a dead doorbell changes nothing */ }
   wt1View = { state: "opening", msg: "", msgKind: "" }; wt1RenderWatch();
@@ -39812,7 +39816,7 @@ async function wt1StartWatch() {
       body: JSON.stringify({
         created_by: (s.user && s.user.id) || null,
         action: "screen_start",
-        params: { session_id: sid, token, fps: 5, expires_at: new Date(Date.now() + WT1_CAP_MS).toISOString(), v: "wt1" },
+        params: { session_id: sid, token, fps: 8, expires_at: new Date(Date.now() + WT1_CAP_MS).toISOString(), v: "wt1" },
       }),
     });
     const rows = await res.json().catch(() => []);
@@ -39847,6 +39851,13 @@ async function wt1StartWatch() {
        module at the app's own cadence */
     pollFrame: () => wt1FetchFrame(),
     pollMs: WT1_FRAME_MS,
+    /* ux91_: the stats poll (cursor.json) was the module default
+       1000 ms — it drives the agent cursor dot AND the stall
+       detector, so the dot lagged up to a second behind the Mac.
+       500 ms halves that lag; it is one tiny JSON on the local
+       road, the same channel ux80 already polls at ~150 ms while
+       engaged. */
+    statsMs: 500,
     onFrame: () => {
       if (!wt1S || !wt1S.active) return;
       if (wt1View.state === "waiting") {
@@ -44888,7 +44899,7 @@ async function lf5StartStream() {
       body: JSON.stringify({
         created_by: (s.user && s.user.id) || null,
         action: "screen_start",
-        params: { session_id: sid, token, fps: 5, expires_at: new Date(Date.now() + WT1_CAP_MS).toISOString(), v: "lf5" },
+        params: { session_id: sid, token, fps: 8, expires_at: new Date(Date.now() + WT1_CAP_MS).toISOString(), v: "lf5" },
       }),
     });
     const rows = await res.json().catch(() => []);
@@ -77983,6 +77994,10 @@ const ux57G = {
   twoTravel: 0, twoCenter: null, pendingMove: null, moveTimer: null,
   scrollAcc: { dx: 0, dy: 0 }, scrollTimer: null, scrollFrac: null,
   pendingMoveT: 0, scrollT: 0,   /* ux65: the gesture-time stamps that ride the coalesced sends */
+  pinch: null,        /* ux91: {d0, z0, anchor} while a two-finger pinch is live */
+  pan: null,          /* ux91: {sx, sy, tx, ty} while a one-finger pan is live (zoomed) */
+  lastTap: null,      /* ux91: {t, x, y} of the last completed tap — the double-tap reset */
+  zoomReset: false,   /* ux91: this undecided gesture is a double-tap's second half */
 };
 function ux57QueueMove(frac) {
   ux57G.pendingMove = frac;
@@ -78057,6 +78072,19 @@ function ux57OnDown(e) {
     /* DUO FIT STANDARD #4: no drag is born in the edge strips */
     const r = wrap.getBoundingClientRect();
     ux57G.edge = (e.clientX - r.left < 20) || (r.right - e.clientX < 20);
+    /* ux91: a second tap landing within 320 ms and 28 px of the
+       last completed tap, while zoomed, is the double-tap RESET
+       gesture — it sends nothing; its up restores 1x. (The first
+       tap already landed as a real Mac tap — the reset never
+       pretends otherwise.) */
+    ux57G.zoomReset = false;
+    try {
+      if (typeof ux91ZoomActive === "function" && ux91ZoomActive(wrap) && ux57G.lastTap
+          && (now - ux57G.lastTap.t) < 320
+          && Math.hypot(e.clientX - ux57G.lastTap.x, e.clientY - ux57G.lastTap.y) <= 28) {
+        ux57G.zoomReset = true;
+      }
+    } catch { /* zoom is additive — the tap stands */ }
   } else if (ux57G.pointers.size === 1) {
     if (ux57G.mode === "drag") {
       ux57FlushMove();
@@ -78064,9 +78092,27 @@ function ux57OnDown(e) {
     }
     ux57G.mode = "two"; ux57G.twoStartT = now; ux57G.twoTravel = 0;
     ux57G.lastCentroid = null; ux57G.scrollAcc = { dx: 0, dy: 0 };
+    ux57G.pan = null; ux57G.pinch = null;
   }
   ux57G.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (ux57G.mode === "two") ux57G.twoCenter = ux57Centroid();
+  if (ux57G.mode === "two") {
+    ux57G.twoCenter = ux57Centroid();
+    /* ux91: seed the pinch — the fingers' distance and the
+       picture fraction under their centroid, read through the
+       CURRENT zoom (the wrapped fractions), so the pinch grows
+       around the exact Mac point the hand is naming */
+    try {
+      const pts = [...ux57G.pointers.values()];
+      if (pts.length === 2 && typeof ux91ZoomEligible === "function" && ux91ZoomEligible(wrap)) {
+        const c = ux57G.twoCenter;
+        ux57G.pinch = {
+          d0: Math.max(1, Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y)),
+          z0: (typeof ux91Z !== "undefined" && ux91Z) ? ux91Z.z : 1,
+          anchor: c ? ux57Fractions(c.x, c.y, wrap) : { fx: 0.5, fy: 0.5 },
+        };
+      }
+    } catch { /* the two-finger scroll stands */ }
+  }
 }
 function ux57OnMove(e) {
   if (!ux57G.pointers.has(e.pointerId)) return;
@@ -78076,8 +78122,21 @@ function ux57OnMove(e) {
   if (!wrap) return;
   if (ux57G.mode === "undecided" && ux57G.startClient) {
     const dist = Math.hypot(e.clientX - ux57G.startClient.x, e.clientY - ux57G.startClient.y);
-    if (dist > 10) {
+    if (dist > 10 && !ux57G.zoomReset) {
       if (ux57G.edge) { ux57G.mode = "cancelled"; }
+      else if (typeof ux91ZoomActive === "function" && ux91ZoomActive(wrap)) {
+        /* ux91: while zoomed, a one-finger drag PANS the picture
+           — it sends nothing to the Mac (a tap still taps, via
+           the wrapped fractions; a Mac drag while zoomed rides
+           the PAD surface, whose own drag is untouched). The
+           converting move's own delta applies immediately, so
+           the glass follows the hand from the first pixel. */
+        ux57G.mode = "pan";
+        ux57G.pan = { sx: ux57G.startClient.x, sy: ux57G.startClient.y, tx: ux91Z.tx, ty: ux91Z.ty };
+        ux91Z.tx = ux57G.pan.tx + (e.clientX - ux57G.pan.sx);
+        ux91Z.ty = ux57G.pan.ty + (e.clientY - ux57G.pan.sy);
+        try { ux91ZoomApply(wrap); } catch { /* the pan stands */ }
+      }
       else {
         ux57G.mode = "drag";
         ux57SendAt("down", ux57G.startFrac, null, Date.now());
@@ -78086,13 +78145,51 @@ function ux57OnMove(e) {
     }
   } else if (ux57G.mode === "drag") {
     ux57QueueMove(ux57Fractions(e.clientX, e.clientY, wrap));
-  } else if (ux57G.mode === "two") {
+  } else if (ux57G.mode === "pan" && ux57G.pan) {
+    ux91Z.tx = ux57G.pan.tx + (e.clientX - ux57G.pan.sx);
+    ux91Z.ty = ux57G.pan.ty + (e.clientY - ux57G.pan.sy);
+    try { ux91ZoomApply(wrap); } catch { /* the pan stands */ }
+  } else if (ux57G.mode === "two" || ux57G.mode === "pinch") {
+    /* ux91: a spreading / closing pair is a PINCH, not a scroll.
+       Once the distance ratio moves past the threshold the
+       gesture converts: the scroll accumulator is dropped (a
+       sub-threshold dribble may already have flushed inside its
+       60 ms window — bounded, and the conversion is immediate
+       from the first real spread). */
+    if (ux57G.mode === "two" && ux57G.pinch) {
+      const pts = [...ux57G.pointers.values()];
+      if (pts.length === 2) {
+        const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        const ratio = d / ux57G.pinch.d0;
+        if (Math.abs(ratio - 1) > 0.08 || Math.abs(d - ux57G.pinch.d0) > 18) {
+          ux57G.mode = "pinch";
+          ux57G.scrollAcc = { dx: 0, dy: 0 };
+          if (ux57G.scrollTimer) { clearTimeout(ux57G.scrollTimer); ux57G.scrollTimer = null; }
+        }
+      }
+    }
+    if (ux57G.mode === "pinch" && ux57G.pinch) {
+      const pts = [...ux57G.pointers.values()];
+      const c = ux57Centroid();
+      if (pts.length === 2 && c) {
+        const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        const z = Math.min(4, Math.max(1, ux57G.pinch.z0 * (d / ux57G.pinch.d0)));
+        try { ux91ZoomSet(wrap, z, ux57G.pinch.anchor, c); } catch { /* the picture stands */ }
+      }
+      ux57G.lastCentroid = c;
+      ux57G.twoCenter = c;
+      return;
+    }
     const c = ux57Centroid();
     if (c && ux57G.lastCentroid) {
       const cr = ux57ContentRect(wrap);
       const dw = ux57S.agent && ux57S.agent.dw, dh = ux57S.agent && ux57S.agent.dh;
-      const sx = (dw && cr.width > 0) ? dw / cr.width : 1;
-      const sy = (dh && cr.height > 0) ? dh / cr.height : 1;
+      /* ux91: under zoom the shown content moves z times faster
+         than the fingers, so the scroll scales by 1/z to stay
+         1:1 with the picture */
+      const zs = (typeof ux91ZoomActive === "function" && ux91ZoomActive(wrap)) ? 1 / ux91Z.z : 1;
+      const sx = (dw && cr.width > 0) ? dw / cr.width * zs : 1;
+      const sy = (dh && cr.height > 0) ? dh / cr.height * zs : 1;
       ux57G.scrollAcc.dx += (c.x - ux57G.lastCentroid.x) * sx;
       ux57G.scrollAcc.dy += (c.y - ux57G.lastCentroid.y) * sy;
       ux57G.twoTravel += Math.hypot(c.x - ux57G.lastCentroid.x, c.y - ux57G.lastCentroid.y);
@@ -78107,6 +78204,20 @@ function ux57OnUp(e, cancelled) {
   ux57G.pointers.delete(e.pointerId);
   const wrap = ux57S.boundWrap;
   if (!wrap) { ux57G.mode = "idle"; return; }
+  if (ux57G.mode === "pinch" || ux57G.mode === "pinchtail") {
+    /* ux91: the pinch's tail is swallowed whole — no right-tap,
+       no scroll flush, no tap leaks out of a zoom gesture */
+    if (ux57G.pointers.size === 0) {
+      ux57G.mode = "idle"; ux57G.pinch = null;
+      ux57G.lastCentroid = null; ux57G.twoCenter = null;
+    } else if (ux57G.pointers.size === 1) { ux57G.mode = "pinchtail"; }
+    return;
+  }
+  if (ux57G.mode === "pan") {
+    /* ux91: a pan sends nothing — the hand only moved the glass */
+    if (ux57G.pointers.size === 0) { ux57G.mode = "idle"; ux57G.pan = null; }
+    return;
+  }
   if (ux57G.mode === "two") {
     if (ux57G.pointers.size === 0) {
       const dt = performance.now() - ux57G.twoStartT;
@@ -78125,10 +78236,17 @@ function ux57OnUp(e, cancelled) {
     const dt = performance.now() - ux57G.startT;
     const dist = ux57G.startClient
       ? Math.hypot(e.clientX - ux57G.startClient.x, e.clientY - ux57G.startClient.y) : 99;
-    if (!cancelled && dt < 350 && dist <= 10) {
+    if (!cancelled && ux57G.zoomReset && dt < 400) {
+      /* ux91: the double-tap's second half — reset the zoom,
+         send nothing */
+      try { if (typeof ux91ZoomReset === "function") ux91ZoomReset(wrap); } catch { /* the zoom stands */ }
+      ux57G.lastTap = null;
+    } else if (!cancelled && dt < 350 && dist <= 10) {
       const f = ux57Fractions(e.clientX, e.clientY, wrap);
       ux57SendAt("tap", f, null, Date.now()); ux57Ripple(f, wrap);
+      ux57G.lastTap = { t: performance.now(), x: e.clientX, y: e.clientY };   /* ux91: a later tap may pair with this one */
     }
+    ux57G.zoomReset = false;
     ux57G.mode = "idle";
   } else if (ux57G.mode === "drag") {
     ux57FlushMove();
@@ -78261,6 +78379,8 @@ function ux57Teardown() {
   ux57S.sessionId = null; ux57S.armed = false; ux57S.agent = null;
   if (ux57S.pollTimer) { clearInterval(ux57S.pollTimer); ux57S.pollTimer = null; }
   ux57G.pointers.clear(); ux57G.mode = "idle"; ux57FlushScroll();
+  /* ux91: the session ended — the zoom resets with it */
+  try { if (typeof ux91ZoomReset === "function") ux91ZoomReset(ux57S.boundWrap); } catch { /* teardown stands */ }
   const wrap = ux57S.boundWrap;
   if (wrap) { wrap.style.aspectRatio = ""; wrap.classList.remove("ux57-armed"); }
   ux57SetLine(ux57T("dead")); ux57Paint();
@@ -78273,7 +78393,7 @@ function ux57Tick() {
         ux57S.sessionId = wt1S.sessionId;
         ux57S.armed = false; ux57S.agent = null; ux57S.line = "";
         ux57PollCursor();
-        if (!ux57S.pollTimer) ux57S.pollTimer = setInterval(ux57PollCursor, 2000);
+        if (!ux57S.pollTimer) ux57S.pollTimer = setInterval(ux57PollCursor, 1000);   /* ux91_: 2000 -> 1000 — this poll is what learns the agent's size and touch-armed state; at 2 s the hand could sit unarmed for up to two seconds after the session opened. One tiny JSON on the local road. */
       }
       const ov = document.getElementById("wt1-overlay");
       if (ov && !ov.classList.contains("hidden")) ux57Mount(ov);
@@ -88969,6 +89089,7 @@ window.__ux76 = {
       enter: "DESKTOP — trackpad + keys",
       wordmark: "EZBOT · DESKTOP",
       trackpad: "Trackpad", type: "Type", keys: "Keys", voice: "Voice",
+      stripKeyboard: "Keyboard", stripTouchpad: "Touch Pad", stripVoice: "Voice Control",
       padHint: "Slide to move the Mac's cursor · tap = click · hold, then slide = drag · two fingers: tap = right-click, slide = scroll",
       lineIdle: "Desktop door — the picture is your Mac; the pad below is your hand.",
       needArm: "Touch isn't armed on the Mac yet — the pad wakes when the agent arms it.",
@@ -88987,6 +89108,7 @@ window.__ux76 = {
       enter: "ESCRITORIO — trackpad + teclas",
       wordmark: "EZBOT · ESCRITORIO",
       trackpad: "Trackpad", type: "Escribir", keys: "Teclas", voice: "Voz",
+      stripKeyboard: "Teclado", stripTouchpad: "Panel táctil", stripVoice: "Control por voz",
       padHint: "Desliza para mover el cursor del Mac · toca = clic · mantén y desliza = arrastrar · dos dedos: tocar = clic derecho, deslizar = desplazar",
       lineIdle: "Puerta Escritorio — la imagen es tu Mac; el panel de abajo es tu mano.",
       needArm: "El tacto aún no está armado en el Mac — el panel despierta cuando el agente lo arma.",
@@ -89005,6 +89127,7 @@ window.__ux76 = {
       enter: "ÁREA DE TRABALHO — trackpad + teclas",
       wordmark: "EZBOT · ÁREA DE TRABALHO",
       trackpad: "Trackpad", type: "Digitar", keys: "Teclas", voice: "Voz",
+      stripKeyboard: "Teclado", stripTouchpad: "Painel tátil", stripVoice: "Controle por voz",
       padHint: "Deslize para mover o cursor do Mac · toque = clique · segure e deslize = arrastar · dois dedos: toque = clique direito, deslize = rolar",
       lineIdle: "Porta Área de Trabalho — a imagem é o seu Mac; o painel abaixo é a sua mão.",
       needArm: "O toque ainda não está armado no Mac — o painel acorda quando o agente o arma.",
@@ -89144,24 +89267,30 @@ window.__ux76 = {
     const deck = document.createElement("div");
     deck.id = "ux77-deck";
     deck.className = "ux73-ch ux73-ch-b";
-    /* ux90: the strip carries ONLY the two pills that switch a
-       real surface — TRACKPAD and KEYS. The TYPE and VOICE pills
-       are REMOVED: their sheets can never show on the live
-       surface (the min-mode blanket hides every overlay child
-       that is not the framewrap / bottom bar / eye pill), so the
-       pills were dead controls — house law: no dead controls.
-       The type/keys SHEETS stay in the build (the laptop strip
-       and the voice verbs still reach them programmatically);
-       the TYPE DOOR itself remains in the build queue. */
+    /* ux90: the strip carried ONLY the two pills that switch a
+       real surface — TRACKPAD and KEYS (the TYPE and VOICE pills
+       were removed as dead controls; their sheets stay in the
+       build for their programmatic callers).
+       ux91 (Rodrigo, 2026-12-29 03:05: "remove type, put like
+       this: keyboard - touch pad - voice control"): the strip is
+       now exactly THREE mode pills in his order — KEYBOARD ·
+       TOUCH PAD · VOICE CONTROL. KEYBOARD and TOUCH PAD switch
+       the dock's real surfaces through ux79's seam; VOICE CONTROL
+       seats the ux91 voice surface in the dock (the app's real
+       ear + the same dispatch the keyboard path uses). The
+       keyboard pill's strip value is "keyboard" — "keys" stays
+       the TYPE/KEYS sheet's name and a programmatic alias. */
     deck.innerHTML =
       '<div class="ux77-strip" role="group">'
-      + '<button type="button" class="ux77-stripbtn on" data-ux77-strip="trackpad"></button>'
-      + '<button type="button" class="ux77-stripbtn" data-ux77-strip="keys"></button>'
+      + '<button type="button" class="ux77-stripbtn on" data-ux77-strip="keyboard"></button>'
+      + '<button type="button" class="ux77-stripbtn" data-ux77-strip="trackpad"></button>'
+      + '<button type="button" class="ux77-stripbtn" data-ux77-strip="voice"></button>'
       + '</div>'
       + '<div class="ux77-pad" id="ux77-pad"><span class="ux77-pad-dot" data-ux77-paddot></span><span class="ux77-pad-hint" data-ux77-padhint></span></div>'
       + '<p class="ux77-line" data-ux77-line></p>';
-    deck.querySelector('[data-ux77-strip="trackpad"]').textContent = ux77T("trackpad");
-    deck.querySelector('[data-ux77-strip="keys"]').textContent = ux77T("keys");
+    deck.querySelector('[data-ux77-strip="keyboard"]').textContent = ux77T("stripKeyboard");
+    deck.querySelector('[data-ux77-strip="trackpad"]').textContent = ux77T("stripTouchpad");
+    deck.querySelector('[data-ux77-strip="voice"]').textContent = ux77T("stripVoice");
     deck.querySelector("[data-ux77-padhint]").textContent = ux77T("padHint");
     deck.querySelectorAll("[data-ux77-strip]").forEach(b => b.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -89222,26 +89351,35 @@ window.__ux76 = {
   }
 
   /* ---------------- the strip ---------------- */
-  /* ux90: the two surviving pills are DECK MODES, not sheet
-     toggles — TRACKPAD seats the dock's real PAD surface and
-     KEYS seats the keyboard, both through ux79's own seam (the
-     PAD key on the keyboard and the pad's KEYS return ride the
-     same seam; the ux90 tick keeps these pills painted from the
-     seam's truth). The "type"/"voice" cases stay for their
-     programmatic callers (the laptop keyboard door, the voice
-     verbs) — only their PILLS are gone. */
+  /* ux90: the pills are DECK MODES, not sheet toggles — TRACKPAD
+     seats the dock's real PAD surface and KEYS seats the
+     keyboard, both through ux79's own seam (the PAD key on the
+     keyboard and the pad's KEYS return ride the same seam; the
+     ux90 tick keeps these pills painted from the seam's truth).
+     ux91: THREE modes — KEYBOARD · TOUCH PAD · VOICE CONTROL.
+     Every case also notifies the ux91 block, which owns the
+     voice surface and the three-way truth; ux91's setMode drives
+     the same ux79 seam back, so a switch made anywhere (strip
+     tap, PAD key, voice verb) lands in the same place. The
+     "type" case stays for its programmatic callers (the laptop
+     keyboard door, the voice verbs) — it has no pill. */
   function ux77SetPad(on) {
     try { if (window.__ux79 && window.__ux79.setPadMode) window.__ux79.setPadMode(!!on); } catch { /* the deck stands */ }
     ux77PaintStrip();
   }
   function ux77Strip(which) {
-    if (which === "trackpad") { ux77CloseSheets(); ux77SetPad(true); }
-    else if (which === "keys") { ux77CloseSheets(); ux77SetPad(false); }
+    if (which === "trackpad") { ux77CloseSheets(); ux77SetPad(true); try { if (window.__ux91) window.__ux91.setMode("pad"); } catch { /* the seam stands */ } }
+    else if (which === "keys" || which === "keyboard") { ux77CloseSheets(); ux77SetPad(false); try { if (window.__ux91) window.__ux91.setMode("keys"); } catch { /* the seam stands */ } }
     else if (which === "type") { ux77OpenSheet(ux77SheetOpen("type") ? null : "type"); }
     else if (which === "voice") {
-      /* Rod stays live over the desktop: the strip's VOICE
-         switch makes the same call Rod's own tap makes */
-      try { if (typeof ux19RodTalk === "function") ux19RodTalk(); } catch { /* Rod stands */ }
+      /* ux91: VOICE CONTROL seats the voice surface in the dock.
+         Rod's floating face keeps its own tap-to-talk everywhere
+         else; if the ux91 block is somehow absent, the old call
+         stands as the floor. */
+      ux77CloseSheets();
+      let seated = false;
+      try { if (window.__ux91 && window.__ux91.setMode) { window.__ux91.setMode("voice"); seated = true; } } catch { /* fall to Rod */ }
+      if (!seated) { try { if (typeof ux19RodTalk === "function") ux19RodTalk(); } catch { /* Rod stands */ } }
     }
     ux77PaintStrip();
   }
@@ -89251,9 +89389,18 @@ window.__ux76 = {
     const t = ux77SheetOpen("type"), k = ux77SheetOpen("keys");
     let pad = false;
     try { pad = !!(window.__ux79 && window.__ux79.padMode && window.__ux79.padMode()); } catch { /* the keyboard is the floor */ }
+    /* ux91: when the ux91 block is live, the three pills paint
+       from its mode truth (keyboard / pad / voice); the sheet
+       states still win while a sheet is up. */
+    let mode = null;
+    try { if (window.__ux91 && window.__ux91.mode) mode = window.__ux91.mode(); } catch { /* the seam truth stands */ }
     d.deck.querySelectorAll("[data-ux77-strip]").forEach(b => {
       const w = b.dataset.ux77Strip;
-      b.classList.toggle("on", w === "trackpad" ? (pad && !t && !k) : w === "keys" ? (!pad && !t && !k) : w === "type" ? t : false);
+      b.classList.toggle("on",
+        w === "trackpad" ? (!t && !k && (mode ? mode === "pad" : pad)) :
+        w === "keyboard" ? (!t && !k && (mode ? mode === "keys" : !pad)) :
+        w === "voice" ? (mode === "voice") :
+        w === "type" ? t : false);
     });
   }
 
@@ -89395,7 +89542,7 @@ window.__ux76 = {
     ux77Pad.dirty = true;
     ux77PaintPadDot();
     if (ux77Pad.moveTimer) return;
-    ux77Pad.moveTimer = setTimeout(ux77PadFlushMove, 24);
+    ux77Pad.moveTimer = setTimeout(ux77PadFlushMove, 16);   /* ux91_: 24 -> 16 — the pad's move flush now rides the same one-frame cadence as the picture's own drag coalesce (ux57QueueMove, 16 ms) */
   }
   function ux77PadDelta(dxPx, dyPx, pad) {
     const dw = ux77Dw(), dh = ux77Dh();
@@ -93860,3 +94007,781 @@ window.__ux90 = {
   hug: ux90Hug,
   log: ux90S.log,
 };
+
+/* =====================================================================
+   ux91_ — THE THREE-MODE BAR + PINCH ZOOM + HIS 60/40 BOARD +
+   THE WIRE AUDIT (Rodrigo's orders from his annotated photos,
+   2026-12-29 03:05 — "follow the green line screen and red key
+   board that how need to look", "when you click on the screen
+   and hold with 2 finger's you can zoom the screen... I can
+   touch in the screen the same time I have keyboard open",
+   "make my idea better fix all remove type, put like this:
+   keyboard - touch pad - voice control", "make the delay
+   faster look the wires connention lines all to make faster").
+   The deck's deep-purple glass colour is APPROVED as-is — this
+   block never touches the palette.
+
+   1. THREE-MODE BAR (the strip edits live in the ux77 block;
+      the surface + truth live here): KEYBOARD · TOUCH PAD ·
+      VOICE CONTROL. VOICE CONTROL is a real deck surface: the
+      app's own ear (window.ezEarTake — the same one-shot take
+      Rod uses), a live transcript, and dispatch through the
+      app's REAL voice path in the same order Rod's own speech
+      flows: (a) the ux75 verb matcher against the live context
+      (Desktop verbs while the door is open), run through
+      __ux75.runVerb; (b) bare key names (EN/ES/PT) through
+      __ux77.sendKey — the keyboard's own key channel; (c)
+      everything else typed into the Mac through __ux57.sendInput
+      {kind:"type"} — the exact funnel the type sheet's SEND
+      uses. No fake surface: if the wire is not armed, the
+      surface says so instead of pretending to send.
+
+   2. PINCH ZOOM: the gesture edits live in the ux57 machine
+      (pinch / pan / pinchtail modes + the double-tap reset);
+      the transform + the coordinate composition live here.
+      ux57Fractions is wrapped so EVERY pointer kind (tap, drag,
+      rtap, scroll, the ux80 predicted cursor's feed) reads Mac
+      fractions THROUGH the zoom — a tap on a shown point lands
+      on the same Mac point at any zoom. The picture elements
+      carry the transform; the cursor dots are corrected through
+      the independent CSS `translate` property, which composes
+      with — and never fights — their painters' own writes.
+      Zoom persists through the 12 s melt and the Grow (a rAF
+      loop re-seats the transform when the content rect drifts);
+      it resets when the session ends, when the room eye takes
+      the stage, or when MOUSE mode opens.
+
+   3. HIS 60/40 BOARD: in portrait with the Desktop door open,
+      the picture zone takes ~60% of the working column and the
+      deck zone the rest (his green/red frames), applied through
+      the same ux74 pin seam the hug uses, by wrapping
+      ux90HugSync: the zone owns Desktop-portrait only; Watch
+      portrait keeps the ux90 hug, the Duo laptop split keeps
+      ux78/ux90's measured floor, landscape keeps ux89's Grow.
+      The dock's no-clip floor (274) wins ties against the ratio:
+      at small sizes the picture yields, a label never clips.
+
+   4. THE WIRE AUDIT (in-place edits, documented in
+      DEPLOY-NOTES-ux91.md): WT1_FRAME_MS 300 -> 100 (the
+      fallback lane is completion-chained; the gap was pure
+      delay), WatchV2 statsMs default 1000 -> 500 at the attach
+      (cursor dot + stall detector), ux57PollCursor 2000 ->
+      1000 (arm/size sync), screen_start fps 5 -> 8 at all three
+      writers (stream frame interval 200 ms -> 125 ms), pad move
+      flush 24 -> 16 ms. No protocol shapes changed; no new
+      user toggles (FASTEST-ONLY).
+   ===================================================================== */
+const ux91S = { log: [], mode: "keys", sessionId: null };
+function ux91Log(m) { try { ux91S.log.push(new Date().toISOString().slice(11, 19) + " " + m); if (ux91S.log.length > 60) ux91S.log.shift(); } catch { /* the log stands */ } }
+
+/* ---------------- strings (born trilingual — the gate) ---------------- */
+const UX91_STR = {
+  en: {
+    vHint: "Tap the mic and talk. Commands run on the Mac — anything else you say is typed there.",
+    vListening: "Listening…",
+    vCmd: "Command sent to the Mac",
+    vTyped: "Typed on the Mac",
+    vNoSpeech: "I didn't catch that — tap the mic and try again.",
+    vBusy: "The ear is busy right now.",
+    vNoEar: "Voice isn't available in this browser.",
+    vNeedArm: "Touch isn't armed on the Mac yet — your words wait for the agent.",
+    vMic: "Microphone",
+    viewAuto: "Auto", viewDesktop: "Desktop", viewDuo: "Duo", viewMobile: "Mobile",
+    viewTitle: "View", viewNote: "Force the app's width on this device. Auto follows your screen.",
+  },
+  es: {
+    vHint: "Toca el micrófono y habla. Los comandos se ejecutan en el Mac — todo lo demás que digas se escribe allí.",
+    vListening: "Escuchando…",
+    vCmd: "Comando enviado al Mac",
+    vTyped: "Escrito en el Mac",
+    vNoSpeech: "No te escuché — toca el micrófono e inténtalo de nuevo.",
+    vBusy: "El oído está ocupado ahora.",
+    vNoEar: "La voz no está disponible en este navegador.",
+    vNeedArm: "El tacto aún no está armado en el Mac — tus palabras esperan al agente.",
+    vMic: "Micrófono",
+    viewAuto: "Auto", viewDesktop: "Desktop", viewDuo: "Duo", viewMobile: "Mobile",
+    viewTitle: "Vista", viewNote: "Fuerza el ancho de la app en este dispositivo. Auto sigue tu pantalla.",
+  },
+  pt: {
+    vHint: "Toque no microfone e fale. Os comandos rodam no Mac — tudo o mais que você disser é digitado lá.",
+    vListening: "Ouvindo…",
+    vCmd: "Comando enviado ao Mac",
+    vTyped: "Digitado no Mac",
+    vNoSpeech: "Não ouvi — toque no microfone e tente de novo.",
+    vBusy: "O ouvido está ocupado agora.",
+    vNoEar: "A voz não está disponível neste navegador.",
+    vNeedArm: "O toque ainda não está armado no Mac — suas palavras esperam o agente.",
+    vMic: "Microfone",
+    viewAuto: "Auto", viewDesktop: "Desktop", viewDuo: "Duo", viewMobile: "Mobile",
+    viewTitle: "Vista", viewNote: "Força a largura do app neste aparelho. Auto segue sua tela.",
+  },
+};
+try { for (const L of Object.keys(UX91_STR)) { if (typeof I18N !== "undefined" && I18N[L]) Object.assign(I18N[L], Object.fromEntries(Object.entries(UX91_STR[L]).map(([k, v]) => ["ux91_" + k, v]))); } } catch { /* strings are a courtesy */ }
+function ux91T(k) {
+  let lang = "en";
+  try { lang = (typeof vc3Lang === "function") ? vc3Lang() : ((typeof currentLang === "function") ? currentLang() : (localStorage.getItem("lang") || "en")); } catch { /* english is the floor */ }
+  return (UX91_STR[lang] || UX91_STR.en)[k] || UX91_STR.en[k] || k;
+}
+
+/* ---------------- pinch zoom: the transform ---------------- */
+const ux91Z = { z: 1, tx: 0, ty: 0, wrap: null, raf: 0, sig: "" };
+function ux91ZoomEligible(wrap) {
+  try {
+    if (!wrap) return false;
+    const ov = document.getElementById("wt1-overlay");
+    if (!ov || ov.classList.contains("hidden")) return false;
+    if (ov.classList.contains("ux79-mouse")) return false;   /* MOUSE mode owns its geometry */
+    return true;
+  } catch { return false; }
+}
+function ux91ZoomActive(wrap) { return ux91Z.z > 1.001 && !!wrap && ux91Z.wrap === wrap; }
+function ux91ZoomEls(wrap) {
+  try { return [...wrap.querySelectorAll("#wt1-canvas, .ux50-video, .ux50-poster")]; }
+  catch { return []; }
+}
+function ux91ZoomClamp(wrap) {
+  if (ux91Z.z <= 1.001) { ux91Z.z = 1; ux91Z.tx = 0; ux91Z.ty = 0; return; }
+  try {
+    const cr = ux57ContentRect(wrap);
+    const mx = (ux91Z.z - 1) * cr.width, my = (ux91Z.z - 1) * cr.height;
+    ux91Z.tx = Math.min(0, Math.max(-mx, ux91Z.tx));
+    ux91Z.ty = Math.min(0, Math.max(-my, ux91Z.ty));
+  } catch { /* the transform stands */ }
+}
+function ux91ZoomApply(wrap) {
+  wrap = wrap || ux91Z.wrap;
+  if (!wrap) return;
+  ux91ZoomClamp(wrap);
+  try {
+    const cr = ux57ContentRect(wrap);
+    const r = wrap.getBoundingClientRect();
+    const offX = cr.left - r.left, offY = cr.top - r.top;
+    /* the element's own point p lands at translate + z*p; the
+       content point (off + f*size) must land at (off + t +
+       z*f*size), so translate = t - off*(z-1) */
+    const dx = ux91Z.tx - offX * (ux91Z.z - 1);
+    const dy = ux91Z.ty - offY * (ux91Z.z - 1);
+    const tf = ux91Z.z === 1 ? "" : "translate(" + dx.toFixed(1) + "px, " + dy.toFixed(1) + "px) scale(" + ux91Z.z + ")";
+    ux91ZoomEls(wrap).forEach(el => { el.style.transformOrigin = "0 0"; el.style.transform = tf; });
+    wrap.classList.toggle("ux91-zoomed", ux91Z.z > 1.001);
+  } catch { /* the picture stands */ }
+  ux91Z.wrap = wrap;
+  ux91CursorSync();
+  ux91ZoomRafKick();
+}
+function ux91ZoomSet(wrap, z, anchor, centroidClient) {
+  try {
+    const cr = ux57ContentRect(wrap);
+    ux91Z.z = z;
+    /* keep the anchored Mac fraction under the moving centroid:
+       display(f) = cr.left + tx + z*f*cr.width = centroid.x */
+    ux91Z.tx = centroidClient.x - cr.left - z * anchor.fx * cr.width;
+    ux91Z.ty = centroidClient.y - cr.top - z * anchor.fy * cr.height;
+    ux91Z.wrap = wrap;
+    ux91ZoomApply(wrap);
+  } catch { /* the picture stands */ }
+}
+function ux91ZoomReset(wrap) {
+  const w = wrap || ux91Z.wrap;
+  ux91Z.z = 1; ux91Z.tx = 0; ux91Z.ty = 0; ux91Z.sig = "";
+  if (ux91Z.raf) { try { cancelAnimationFrame(ux91Z.raf); } catch { /* gone */ } ux91Z.raf = 0; }
+  if (w) {
+    try {
+      ux91ZoomEls(w).forEach(el => { el.style.transform = ""; });
+      w.classList.remove("ux91-zoomed");
+      const dot = w.querySelector("#wt1-cursor"); if (dot) dot.style.translate = "";
+      const cur = w.querySelector("#ux80-cursor"); if (cur) cur.style.translate = "";
+    } catch { /* reset stands */ }
+  }
+  ux91Log("zoom reset");
+}
+/* The cursor dots: their painters write left/top % (the wt1 dot)
+   and transform translate (the ux80 sprite) and never the CSS
+   `translate` property — so the zoom delta rides there, composed
+   by the engine, never fought over. */
+function ux91CursorSync() {
+  try {
+    const wrap = ux91Z.wrap;
+    if (!wrap) return;
+    const z = ux91Z.z;
+    const cr = ux57ContentRect(wrap);
+    const r = wrap.getBoundingClientRect();
+    const offX = cr.left - r.left, offY = cr.top - r.top;
+    const dot = wrap.querySelector("#wt1-cursor");
+    if (dot) {
+      if (z === 1) { if (dot.style.translate) dot.style.translate = ""; }
+      else {
+        const fx = parseFloat(dot.style.left) / 100, fy = parseFloat(dot.style.top) / 100;
+        if (isFinite(fx) && isFinite(fy)) {
+          const ix = offX + ux91Z.tx + z * fx * cr.width;    /* where the picture point is shown */
+          const iy = offY + ux91Z.ty + z * fy * cr.height;
+          const cx = fx * r.width, cy = fy * r.height;       /* where the % seats the dot */
+          dot.style.translate = (ix - cx).toFixed(1) + "px " + (iy - cy).toFixed(1) + "px";
+        }
+      }
+    }
+    const cur = wrap.querySelector("#ux80-cursor");
+    if (cur) {
+      if (z === 1) { if (cur.style.translate) cur.style.translate = ""; }
+      else {
+        const m = /translate\((-?[\d.]+)px,\s*(-?[\d.]+)px\)/.exec(cur.style.transform || "");
+        if (m) {
+          const px = parseFloat(m[1]), py = parseFloat(m[2]);
+          const dx = ux91Z.tx + (z - 1) * (px - offX);       /* display(P) - P for the sprite's own point */
+          const dy = ux91Z.ty + (z - 1) * (py - offY);
+          cur.style.translate = dx.toFixed(1) + "px " + dy.toFixed(1) + "px";
+        }
+      }
+    }
+  } catch { /* the dots are a courtesy */ }
+}
+function ux91ZoomRafKick() {
+  if (ux91Z.raf || ux91Z.z <= 1.001) return;
+  const step = () => {
+    ux91Z.raf = 0;
+    if (ux91Z.z <= 1.001 || !ux91Z.wrap) return;
+    try {
+      const cr = ux57ContentRect(ux91Z.wrap);
+      const sig = [Math.round(cr.left), Math.round(cr.top), Math.round(cr.width), Math.round(cr.height)].join("|");
+      if (sig !== ux91Z.sig) { ux91Z.sig = sig; ux91ZoomApply(ux91Z.wrap); }
+      else ux91CursorSync();
+    } catch { /* courtesy */ }
+    if (ux91Z.z > 1.001) ux91Z.raf = requestAnimationFrame(step);
+  };
+  ux91Z.raf = requestAnimationFrame(step);
+}
+/* the coordinate composition: every fraction read goes through
+   the zoom, so a tap on a shown point lands on the same Mac
+   point at any zoom — taps, drags, right-taps, scrolls and the
+   ux80 predicted cursor's feed all read this one seam */
+if (typeof ux57Fractions === "function" && !ux57Fractions.__ux91) {
+  const _ux91Fractions57 = ux57Fractions;
+  const wf91 = function (clientX, clientY, wrap) {
+    if (!ux91ZoomActive(wrap)) return _ux91Fractions57(clientX, clientY, wrap);
+    try {
+      const cr = ux57ContentRect(wrap);
+      const lx = (clientX - cr.left - ux91Z.tx) / ux91Z.z;
+      const ly = (clientY - cr.top - ux91Z.ty) / ux91Z.z;
+      return {
+        fx: cr.width > 0 ? Math.min(1, Math.max(0, lx / cr.width)) : 0,
+        fy: cr.height > 0 ? Math.min(1, Math.max(0, ly / cr.height)) : 0,
+      };
+    } catch { return _ux91Fractions57(clientX, clientY, wrap); }
+  };
+  wf91.__ux91 = true;
+  ux57Fractions = wf91;
+  try { if (window.__ux57) window.__ux57.fractions = wf91; } catch { /* the seam stands */ }
+}
+/* the tap ripple follows the zoomed point too */
+if (typeof ux57Ripple === "function" && !ux57Ripple.__ux91) {
+  const _ux91Ripple57 = ux57Ripple;
+  const wr91 = function (frac, wrap) {
+    if (!ux91ZoomActive(wrap)) return _ux91Ripple57(frac, wrap);
+    try {
+      const cr = ux57ContentRect(wrap);
+      const r = wrap.getBoundingClientRect();
+      const d = document.createElement("div");
+      d.className = "ux57-ripple";
+      d.style.left = ((cr.left - r.left) + ux91Z.tx + ux91Z.z * frac.fx * cr.width) + "px";
+      d.style.top = ((cr.top - r.top) + ux91Z.ty + ux91Z.z * frac.fy * cr.height) + "px";
+      wrap.appendChild(d);
+      setTimeout(() => { try { d.remove(); } catch { /* gone */ } }, 700);
+    } catch { /* a ripple is a courtesy */ }
+  };
+  wr91.__ux91 = true;
+  ux57Ripple = wr91;
+}
+
+/* ---------------- his 60/40 board (the zone) ---------------- */
+const ux91Zone = { sig: "", h: 0, applied: false, inline: false };
+function ux91ZoneSurface() {
+  try {
+    if (typeof ux90HugSurface !== "function") return null;
+    const s = ux90HugSurface();
+    if (!s) return null;
+    if (!s.ov.classList.contains("ux77-on")) return null;   /* the drawing is the Desktop board — Watch keeps the hug. (The Desktop door lives ON the ux25-min Watch face, so min is NOT an exclusion: ux77-on is the gate.) */
+    return s;
+  } catch { return null; }
+}
+function ux91ZoneSync() {
+  try {
+    if (typeof ux74S !== "undefined" && ux74S && ux74S.finger) return;   /* never mid-touch — the Grow law */
+    const s = ux91ZoneSurface();
+    if (!s) { if (ux91Zone.applied) ux91ZoneHandBack(); return; }
+    const ov = s.ov, fw = s.fw;
+    const w = Math.round(fw.getBoundingClientRect().width);
+    if (!(w > 40)) return;
+    const cs = getComputedStyle(ov);
+    const padTop = parseFloat(cs.paddingTop) || 0, padB = parseFloat(cs.paddingBottom) || 0;
+    const tb = document.getElementById("ux77-topbar");
+    const tbH = (tb && tb.offsetParent !== null) ? tb.getBoundingClientRect().height : 0;
+    const deck = document.getElementById("ux77-deck");
+    const dock = document.getElementById("ux79-dock");
+    let deckRest = 0;
+    try { if (deck && dock) deckRest = Math.max(0, deck.getBoundingClientRect().height - dock.getBoundingClientRect().height); } catch { /* rest is a courtesy */ }
+    /* the working column the picture and the dock share */
+    const budget = Math.round(ov.clientHeight - padTop - padB - tbH - deckRest - 12);
+    if (budget < 200) return;
+    let pic = Math.round(0.60 * budget);
+    const floor = (typeof UX90_DOCK_FLOOR === "number") ? UX90_DOCK_FLOOR : 274;
+    if (budget - pic < floor) pic = budget - floor;   /* the no-clip floor wins ties — a label never clips to buy picture */
+    pic = Math.max(110, pic);
+    /* VERIFY-AND-REASSERT, not a blind sig-guard: the ux74
+       freeze re-measures the framewrap at its natural flex
+       height whenever its pin lapses (render churn, freeze
+       re-engagement), and a sig-guard would leave the zone's
+       number lost until the next resize. So the zone checks
+       the LIVE pin against its target on every tick and
+       rewrites a drifted rect — throttled to one glide per
+       ~450 ms so it never fights the freeze frame-by-frame;
+       when the world is quiet, the zone's number simply
+       stands, and the dock sizing (which reads the live fw)
+       converges to the 40% share on the same ticks. */
+    const rect = (typeof ux74S !== "undefined" && ux74S && ux74S.rects) ? ux74S.rects.watch : null;
+    const now = Date.now();
+    if (rect) {
+      if (Math.abs((rect.h || 0) - pic) > 2 && now - (ux91Zone.lastFix || 0) >= 450) {
+        ux91Zone.lastFix = now;
+        fw.classList.add("ux75-anim");
+        ux74S.rects.watch = { w, h: pic };
+        if (typeof ux74PinApply === "function") ux74PinApply(false);
+        setTimeout(() => { try { fw.classList.remove("ux75-anim"); } catch { /* courtesy */ } }, 420);
+        ux91Log("zone: picture -> " + pic + "px of " + budget + "px (his 60/40 board)");
+      }
+      ux91Zone.inline = false;
+    } else if (fw.style.height !== pic + "px") {
+      fw.style.height = pic + "px";
+      ux91Zone.inline = true;
+      ux91Log("zone: inline picture -> " + pic + "px");
+    }
+    ux91Zone.h = pic; ux91Zone.applied = true;
+  } catch { /* the zone must never break the stage */ }
+}
+function ux91ZoneHandBack() {
+  try {
+    const fw = document.querySelector("#wt1-overlay .wt1-framewrap");
+    if (typeof ux74S !== "undefined" && ux74S && ux74S.rects && ux74S.rects.watch
+        && ux91Zone.h && Math.abs((ux74S.rects.watch.h || 0) - ux91Zone.h) <= 2) {
+      delete ux74S.rects.watch;
+      if (fw && ux74S.pinned && ux74S.pinned.watch === fw) {
+        fw.style.width = ""; fw.style.height = ""; fw.style.flex = "";
+        delete ux74S.pinned.watch;
+      }
+      ux91Log("zone handed back (conditions ended)");
+    } else if (ux91Zone.inline && fw) {
+      fw.style.height = "";
+    }
+  } catch { /* courtesy */ }
+  ux91Zone.applied = false; ux91Zone.sig = ""; ux91Zone.h = 0; ux91Zone.inline = false;
+}
+/* the zone rides the hug's own seam: ux90HugSync is called by
+   the ux90 tick, the grow wrap and resizes — wrapping it here
+   routes Desktop-portrait to the zone and leaves every other
+   surface on the standing hug */
+if (typeof ux90HugSync === "function" && !ux90HugSync.__ux91) {
+  const _ux91Hug90 = ux90HugSync;
+  const wh91 = function () {
+    if (ux91ZoneSurface()) { ux91ZoneSync(); return; }
+    if (ux91Zone.applied) ux91ZoneHandBack();
+    return _ux91Hug90.apply(this, arguments);
+  };
+  wh91.__ux91 = true;
+  ux90HugSync = wh91;
+  try { if (window.__ux90) window.__ux90.hugSync = wh91; } catch { /* the seam stands */ }
+}
+
+/* ---------------- VOICE CONTROL: the surface ---------------- */
+const ux91V = { listening: false, nulls: 0 };
+const UX91_MIC_SVG = '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>';
+function ux91VoiceSeat() {
+  const dock = document.getElementById("ux79-dock");
+  if (!dock || dock.querySelector("#ux91-voice")) return;
+  const el = document.createElement("div");
+  el.id = "ux91-voice";
+  el.className = "ux91-voice";
+  el.innerHTML =
+    '<button type="button" class="ux91-mic" data-ux91-mic aria-pressed="false">' + UX91_MIC_SVG + '</button>'
+    + '<div class="ux91-vmain">'
+    + '<p class="ux91-vlive" data-ux91-live></p>'
+    + '<p class="ux91-vlast" data-ux91-last></p>'
+    + '<p class="ux91-vstat" data-ux91-stat></p>'
+    + '</div>';
+  dock.appendChild(el);
+  el.querySelector("[data-ux91-mic]").addEventListener("click", (e) => { e.stopPropagation(); ux91VoiceToggle(); });
+  ux91VoicePaintStrings();
+}
+function ux91VoicePaintStrings() {
+  const el = document.getElementById("ux91-voice");
+  if (!el) return;
+  const mic = el.querySelector("[data-ux91-mic]");
+  if (mic) mic.setAttribute("aria-label", ux91T("vMic"));
+  const st = el.querySelector("[data-ux91-stat]");
+  if (st && !st.dataset.set) st.textContent = ux91T("vHint");
+}
+function ux91VoiceStat(text) {
+  const st = document.querySelector("[data-ux91-stat]");
+  if (st) { st.textContent = text || ""; st.dataset.set = "1"; }
+}
+function ux91VoicePaintMic() {
+  const mic = document.querySelector("[data-ux91-mic]");
+  if (mic) {
+    mic.classList.toggle("on", ux91V.listening);
+    mic.setAttribute("aria-pressed", ux91V.listening ? "true" : "false");
+  }
+}
+function ux91VoiceToggle() { if (ux91V.listening) ux91VoiceStop(); else ux91VoiceStart(); }
+function ux91VoiceStart() {
+  if (ux91V.listening) return;
+  if (typeof window.ezEarTake !== "function") { ux91VoiceStat(ux91T("vNoEar")); return; }
+  ux91V.listening = true; ux91V.nulls = 0;
+  ux91VoicePaintMic();
+  ux91VoiceTake();
+}
+function ux91VoiceStop() {
+  ux91V.listening = false;
+  ux91VoicePaintMic();
+  const live = document.querySelector("[data-ux91-live]");
+  if (live) live.textContent = "";
+}
+function ux91VoiceTake() {
+  if (!ux91V.listening) return;
+  let ok = false;
+  try {
+    ok = window.ezEarTake({
+      surface: "desktop-voice",
+      onState: (st) => { if (st === "listening" || st === "hearing") ux91VoiceStat(ux91T("vListening")); },
+      onInterim: (txt) => { const live = document.querySelector("[data-ux91-live]"); if (live) live.textContent = txt || ""; },
+      onStatus: (m) => { if (m) ux91VoiceStat(String(m)); },
+      onText: (txt) => { try { ux91VoiceHeard(txt); } catch { /* the ear stands */ } },
+    });
+  } catch { ok = false; }
+  if (ok === false) { ux91VoiceStop(); ux91VoiceStat(ux91T("vBusy")); }
+}
+function ux91VoiceHeard(txt) {
+  const live = document.querySelector("[data-ux91-live]");
+  if (live) live.textContent = "";
+  if (txt) {
+    ux91V.nulls = 0;
+    const last = document.querySelector("[data-ux91-last]");
+    if (last) last.textContent = "“" + txt + "”";
+    ux91VoiceDispatch(txt);
+    if (ux91V.listening && ux91Mode() === "voice") {
+      setTimeout(() => { try { ux91VoiceTake(); } catch { /* the ear stands */ } }, 350);
+    }
+  } else {
+    if (!ux91V.listening) return;
+    ux91V.nulls += 1;
+    if (ux91V.nulls >= 3) { ux91VoiceStop(); ux91VoiceStat(ux91T("vNoSpeech")); return; }
+    ux91VoiceStat(ux91T("vNoSpeech"));
+    setTimeout(() => { try { ux91VoiceTake(); } catch { /* the ear stands */ } }, 350);
+  }
+}
+/* bare key names, EN/ES/PT — a spoken "enter" is the keyboard's
+   Enter, through the keyboard's own channel */
+const UX91_KEY_PHRASES = {
+  "enter": "return", "return": "return", "intro": "return", "entrar": "return",
+  "tab": "tab", "tabulador": "tab",
+  "escape": "escape", "esc": "escape", "salir": "escape", "sair": "escape",
+  "space": "space", "espacio": "space", "espaço": "space", "espaco": "space",
+  "delete": "delete", "backspace": "delete", "borrar": "delete", "apagar": "delete", "excluir": "delete",
+  "up": "up", "arriba": "up", "cima": "up", "para cima": "up",
+  "down": "down", "abajo": "down", "baixo": "down", "para baixo": "down",
+  "left": "left", "izquierda": "left", "esquerda": "left",
+  "right": "right", "derecha": "right", "direita": "right",
+  "home": "home", "inicio": "home", "início": "home",
+  "end": "end", "fin": "end", "fim": "end",
+  "page up": "pageup", "page down": "pagedown",
+};
+function ux91KeyPhrase(text) {
+  const n = String(text || "").toLowerCase().replace(/[.!?,;:""]/g, "").trim().replace(/\s+/g, " ");
+  return UX91_KEY_PHRASES[n] || null;
+}
+function ux91WireReady() {
+  try { if (window.__ux77 && window.__ux77.test && window.__ux77.test.send) return true; } catch { /* the live wire decides */ }
+  try { return !!(typeof ux57S !== "undefined" && ux57S && ux57S.armed && ux57AgentBase()); } catch { return false; }
+}
+/* the dispatch — the same road Rod's own speech travels:
+   verb table first, then key names, then dictation */
+function ux91VoiceDispatch(text) {
+  const raw = String(text || "").trim();
+  if (!raw) return "empty";
+  try {
+    const v = (window.__ux75 && window.__ux75.match) ? window.__ux75.match(raw) : null;
+    if (v && v.id) {
+      window.__ux75.runVerb(v.id, v.ctx);
+      ux91VoiceStat(ux91T("vCmd"));
+      ux91Log("voice verb: " + v.id);
+      return "verb";
+    }
+  } catch { /* fall through to the keys */ }
+  const key = ux91KeyPhrase(raw);
+  if (key) {
+    try { if (window.__ux77 && window.__ux77.sendKey) window.__ux77.sendKey(key); } catch { /* the key stands */ }
+    ux91VoiceStat(ux91T("vCmd"));
+    ux91Log("voice key: " + key);
+    return "key";
+  }
+  if (!ux91WireReady()) { ux91VoiceStat(ux91T("vNeedArm")); ux91Log("voice held: wire not armed"); return "unarmed"; }
+  try { if (window.__ux57 && window.__ux57.sendInput) window.__ux57.sendInput({ kind: "type", text: raw.slice(0, 500) }); } catch { /* the send stands */ }
+  ux91VoiceStat(ux91T("vTyped"));
+  ux91Log("voice typed " + raw.length + " chars");
+  return "type";
+}
+
+/* ---------------- the three-mode truth ---------------- */
+function ux91Mode() {
+  try {
+    const dock = document.getElementById("ux79-dock");
+    if (dock && dock.classList.contains("ux91-voice")) return "voice";
+    if (window.__ux79 && window.__ux79.padMode && window.__ux79.padMode()) return "pad";
+  } catch { /* the keyboard is the floor */ }
+  return "keys";
+}
+function ux91SetMode(m) {
+  const dock = document.getElementById("ux79-dock");
+  if (m === "voice") {
+    try { if (window.__ux79 && window.__ux79.setPadMode) window.__ux79.setPadMode(false); } catch { /* the seam stands */ }
+    if (dock) { dock.classList.add("ux91-voice"); ux91VoiceSeat(); }
+  } else {
+    if (dock) dock.classList.remove("ux91-voice");
+    if (ux91V.listening) ux91VoiceStop();
+    try { if (window.__ux79 && window.__ux79.setPadMode) window.__ux79.setPadMode(m === "pad"); } catch { /* the seam stands */ }
+  }
+  ux91S.mode = ux91Mode();
+  ux91PaintStrip();
+  ux91Log("mode -> " + ux91S.mode);
+}
+function ux91PaintStrip() {
+  const mode = ux91Mode();
+  document.querySelectorAll("[data-ux77-strip]").forEach(b => {
+    const w = b.dataset.ux77Strip;
+    if (w === "keyboard") b.classList.toggle("on", mode === "keys");
+    else if (w === "trackpad") b.classList.toggle("on", mode === "pad");
+    else if (w === "voice") b.classList.toggle("on", mode === "voice");
+  });
+}
+
+/* ---------------- the tick ---------------- */
+function ux91Tick() {
+  try { if (typeof ux91ViewSeatStage === "function") ux91ViewSeatStage(); } catch { /* the seats stand */ }
+  try {
+    const dock = document.getElementById("ux79-dock");
+    if (dock) {
+      ux91VoiceSeat();
+      /* the PAD key (ux79-internal) can raise the pad while the
+         voice surface is up — the seam's truth wins and the
+         voice surface stands down */
+      if (dock.classList.contains("ux91-voice") && window.__ux79 && window.__ux79.padMode && window.__ux79.padMode()) {
+        dock.classList.remove("ux91-voice");
+        if (ux91V.listening) ux91VoiceStop();
+        ux91Log("voice stood down (PAD key)");
+      }
+      if (!document.querySelector(".ux77-sheet.open")) ux91PaintStrip();
+      ux91VoicePaintStrings();
+    }
+  } catch { /* courtesy */ }
+  try {
+    /* zoom housekeeping: the session ended, the room eye took
+       the stage, MOUSE mode opened, or the wrap was rebuilt
+       under us — the transform follows or resets, never strands */
+    const live = (typeof wt1S !== "undefined") && wt1S && wt1S.active;
+    if (!live) {
+      if (ux91Z.z > 1.001 || ux91Z.wrap) ux91ZoomReset(null);
+      ux91S.sessionId = null;
+    } else {
+      if (ux91S.sessionId !== null && ux91S.sessionId !== wt1S.sessionId) {
+        ux91ZoomReset((typeof ux57S !== "undefined") ? ux57S.boundWrap : null);
+      }
+      ux91S.sessionId = wt1S.sessionId;
+      if (ux91Z.z > 1.001) {
+        const ov = document.getElementById("wt1-overlay");
+        let lane = "photo";
+        try { if (typeof ux90ShownLane === "function") lane = ux90ShownLane(); } catch { /* the photo lane is the floor */ }
+        if ((ov && ov.classList.contains("ux79-mouse")) || lane === "room") {
+          ux91ZoomReset(ux91Z.wrap);
+        } else {
+          const bw = (typeof ux57S !== "undefined") ? ux57S.boundWrap : null;
+          if (bw && bw !== ux91Z.wrap) { ux91Z.wrap = bw; ux91ZoomApply(bw); }
+        }
+      }
+    }
+  } catch { /* courtesy */ }
+}
+setInterval(ux91Tick, 400);
+ux91Log("ux91 armed: three-mode bar + pinch zoom + 60/40 board + wire audit");
+window.__ux91 = {
+  version: "ux91",
+  state: ux91S,
+  log: ux91S.log,
+  mode: ux91Mode,
+  setMode: ux91SetMode,
+  zoom: () => ({ z: ux91Z.z, tx: ux91Z.tx, ty: ux91Z.ty }),
+  zoomReset: ux91ZoomReset,
+  zone: ux91Zone,
+  voice: { state: ux91V, hear: ux91VoiceHeard, dispatch: ux91VoiceDispatch, start: ux91VoiceStart, stop: ux91VoiceStop },
+};
+
+/* ---------------- ux91 VIEW — the FIT-ALL-APPS + VIEW TOGGLE
+   (Rodrigo's standing command, 2026-12-29 03:21; lock
+   ~/workspace/command-locks/FIT-ALL-APPS-VIEW-TOGGLE.md):
+   a visible AUTO · DESKTOP · DUO · MOBILE switcher — top bar,
+   the Watch stage's chrome top bar, and Settings. The choice
+   persists per device (localStorage "ux91_view").
+
+   How a forced mode holds: the whole app is adopted into
+   #ux91-viewcol, a centered full-height column (a
+   MutationObserver adopts anything the app later appends to
+   body, so sheets, modals and toasts are born inside it). The
+   column carries a transform, which makes it the containing
+   block for position:fixed descendants — fixed bars, sheets
+   and the Desktop deck anchor to the COLUMN, nothing escapes
+   it. And window.innerWidth is shadowed with the effective
+   width (the real getter is captured first and stays the
+   Auto answer), so every JS layout seam — the Desktop door's
+   portrait logic, Rod's roam clamps, the fit math — keys off
+   the FORCED width, not the raw window. Known boundary, said
+   plainly: CSS media queries and vw/dvh units still read the
+   real viewport (the four vw-sized docks are re-scoped under
+   body.ux91-forced in the ux91 CSS); the app's layout core is
+   JS + flex, which follows the shadow. If an engine refuses
+   the shadow, the column still constrains the paint and the
+   seams keep the real width — a graceful floor, never a lie. */
+const ux91View = { mode: "auto", col: null, realGet: null };
+const UX91_VIEW_W = { mobile: 430, duo: 906 };
+function ux91CaptureRealGet() {
+  try {
+    let d = Object.getOwnPropertyDescriptor(window, "innerWidth");
+    if (!d) {
+      let o = Object.getPrototypeOf(window);
+      while (o && !d) { d = Object.getOwnPropertyDescriptor(o, "innerWidth"); o = Object.getPrototypeOf(o); }
+    }
+    if (d && typeof d.get === "function") ux91View.realGet = d.get;
+    else if (d && typeof d.value === "number") { const v = d.value; ux91View.realGet = () => v; }
+  } catch { /* the clientWidth floor stands */ }
+}
+function ux91RealIW() {
+  try { if (ux91View.realGet) return ux91View.realGet.call(window); } catch { /* floor */ }
+  return document.documentElement.clientWidth || 0;
+}
+function ux91EffectiveIW() {
+  const real = ux91RealIW();
+  const w = UX91_VIEW_W[ux91View.mode];
+  return w ? Math.min(w, real) : real;
+}
+function ux91InstallShadow() {
+  try {
+    Object.defineProperty(window, "innerWidth", { configurable: true, get: () => ux91EffectiveIW() });
+  } catch { /* the column still constrains the paint */ }
+}
+function ux91ViewBuild() {
+  let col = document.getElementById("ux91-viewcol");
+  if (!col) {
+    col = document.createElement("div");
+    col.id = "ux91-viewcol";
+    document.body.appendChild(col);
+  }
+  ux91View.col = col;
+  const adopt = (node) => {
+    if (!node || node === col) return;
+    if (node.nodeType === 1) {
+      const t = node.tagName;
+      if (t === "SCRIPT" || t === "STYLE" || t === "LINK") return;   /* no box, nothing to fit */
+    }
+    try { col.appendChild(node); } catch { /* the node stands */ }
+  };
+  [...document.body.childNodes].forEach(adopt);
+  try {
+    new MutationObserver((muts) => {
+      for (const m of muts) for (const n of m.addedNodes) { if (n.parentNode === document.body) adopt(n); }
+    }).observe(document.body, { childList: true });
+  } catch { /* the standing DOM is already adopted */ }
+}
+function ux91ViewSegBuild() {
+  const seg = document.createElement("div");
+  seg.className = "ux91-vseg";
+  seg.setAttribute("role", "group");
+  seg.innerHTML = ["auto", "desktop", "duo", "mobile"].map(m =>
+    '<button type="button" class="ux91-vseg-btn" data-ux91-view="' + m + '">' + ux91T("view" + m.charAt(0).toUpperCase() + m.slice(1)) + "</button>").join("");
+  seg.querySelectorAll("[data-ux91-view]").forEach(b => b.addEventListener("click", (e) => {
+    e.stopPropagation();
+    ux91ViewSet(b.dataset.ux91View);
+  }));
+  return seg;
+}
+function ux91ViewPaint() {
+  document.querySelectorAll(".ux91-vseg").forEach(seg => {
+    seg.querySelectorAll("[data-ux91-view]").forEach(b => b.classList.toggle("on", b.dataset.ux91View === ux91View.mode));
+  });
+}
+function ux91ViewSeatChrome() {
+  try {
+    const header = document.querySelector("header.topbar");
+    if (header && !header.querySelector(".ux91-vseg")) header.appendChild(ux91ViewSegBuild());
+  } catch { /* the settings seat stands */ }
+  try {
+    const screen = document.getElementById("screen-settings");
+    if (screen && !screen.querySelector(".ux91-viewset")) {
+      const box = document.createElement("div");
+      box.className = "ux91-viewset";
+      const title = document.createElement("p");
+      title.className = "ux91-viewtitle";
+      title.textContent = ux91T("viewTitle");
+      const note = document.createElement("p");
+      note.className = "ux91-viewnote";
+      note.textContent = ux91T("viewNote");
+      box.appendChild(title);
+      box.appendChild(ux91ViewSegBuild());
+      box.appendChild(note);
+      const anchor = document.getElementById("wt1-settings-mount");
+      if (anchor && anchor.parentNode === screen) screen.insertBefore(box, anchor);
+      else screen.appendChild(box);
+    }
+  } catch { /* the top-bar seat stands */ }
+}
+function ux91ViewSeatStage() {
+  try {
+    const ov = document.getElementById("wt1-overlay");
+    if (!ov || ov.classList.contains("hidden")) return;
+    if (ov.querySelector("#ux91-viewbar")) return;
+    const bar = document.createElement("div");
+    bar.id = "ux91-viewbar";
+    bar.className = "ux73-ch ux73-ch-t";
+    bar.appendChild(ux91ViewSegBuild());
+    ov.appendChild(bar);
+    ux91ViewPaint();
+  } catch { /* the other seats stand */ }
+}
+function ux91ViewApply(announce) {
+  const forced = ux91View.mode === "mobile" || ux91View.mode === "duo";
+  try { document.body.classList.toggle("ux91-forced", forced); } catch { /* the column stands */ }
+  if (ux91View.col) {
+    ux91View.col.dataset.mode = ux91View.mode;
+    ux91View.col.style.width = forced ? ux91EffectiveIW() + "px" : "";
+  }
+  ux91ViewPaint();
+  if (announce) { try { window.dispatchEvent(new Event("resize")); } catch { /* courtesy */ } }
+  ux91Log("view -> " + ux91View.mode + " (effective " + ux91EffectiveIW() + "px of real " + ux91RealIW() + "px)");
+}
+function ux91ViewSet(mode) {
+  if (!["auto", "desktop", "duo", "mobile"].includes(mode)) mode = "auto";
+  ux91View.mode = mode;
+  try { localStorage.setItem("ux91_view", mode); } catch { /* persistence is a courtesy */ }
+  ux91ViewApply(true);
+}
+let ux91ViewRzT = null;
+window.addEventListener("resize", () => {
+  if (ux91View.mode !== "mobile" && ux91View.mode !== "duo") return;
+  if (ux91ViewRzT) clearTimeout(ux91ViewRzT);
+  ux91ViewRzT = setTimeout(() => { if (ux91View.col) ux91View.col.style.width = ux91EffectiveIW() + "px"; }, 120);
+});
+try {
+  const saved = localStorage.getItem("ux91_view");
+  if (saved && ["auto", "desktop", "duo", "mobile"].includes(saved)) ux91View.mode = saved;
+} catch { /* auto is the floor */ }
+ux91CaptureRealGet();
+ux91InstallShadow();
+ux91ViewBuild();
+ux91ViewSeatChrome();
+ux91ViewApply(false);
+if (window.__ux91) window.__ux91.view = { state: ux91View, set: ux91ViewSet, effective: ux91EffectiveIW, real: ux91RealIW };
+ux91Log("ux91 view toggle armed (mode " + ux91View.mode + ")");
