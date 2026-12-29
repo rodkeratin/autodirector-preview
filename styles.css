@@ -6356,9 +6356,12 @@ body.ux73-chrome-hidden #wt1-overlay.ux25-min:not(.ux25-more):not(.ux63-fs) .ux2
    anchor to the column — nothing escapes it. */
 #ux91-viewcol{
   position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);
-  width:100%;overflow:hidden;isolation:isolate;
+  width:100%;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;scrollbar-width:none;
+  isolation:isolate;
   background:var(--bg);background-image:var(--bg-grad);
 }
+#ux91-viewcol::-webkit-scrollbar{display:none}
 body.ux91-forced #ux91-viewcol{box-shadow:0 0 0 1px rgba(167,139,250,.28), 0 0 70px rgba(0,0,0,.55)}
 /* the segmented switcher (top bar · stage chrome · Settings) */
 .ux91-vseg{display:inline-flex;gap:2px;padding:2px;border-radius:999px;border:1px solid var(--border);background:var(--surface2);vertical-align:middle}
