@@ -94785,3 +94785,1045 @@ ux91ViewSeatChrome();
 ux91ViewApply(false);
 if (window.__ux91) window.__ux91.view = { state: ux91View, set: ux91ViewSet, effective: ux91EffectiveIW, real: ux91RealIW };
 ux91Log("ux91 view toggle armed (mode " + ux91View.mode + ")");
+
+/* =====================================================================
+   ux92_ — LAPTOP MODE, EXACTLY LIKE YOSEI (Rodrigo's direct order,
+   2026-12-29 16:56 via Crazy Ideas: "Can you do it exactly like
+   that? … Everybody else does it besides you." + his 16:59 layout
+   order). TEST COPY ONLY. $0. The recipe is §7 of
+   research_notes/yosei-duo-laptop-hunt-20261229/report.md; the
+   geometry is §2, the deck budget §5.
+
+   WHAT CHANGES, ONLY IN LAPTOP POSE (flat is untouched):
+
+   1. MEASURE + REPORT. On Laptop Mode entry the page measures
+      visualViewport and reports the pair to the Watch agent over
+      the SAME two roads screen_start already uses: the doorbell
+      (window.ux50Doorbell, the fast poke) AND a mac_commands row
+      (the record of record) — action "laptop_shape", params
+      {on, w, h, seg_h, session_id, token, v:"ux92"}. Exit reports
+      on:false. A resize that moves the pair re-reports. Split =
+      measured height / 2 (or the top viewport segment where the
+      device offers segments — the ux78 seams, read the same way).
+
+   2. THE TOP HALF IS THE SCREEN ALONE. The stream box is EXACTLY
+      the measured top segment (its height rides a CSS var with
+      !important, so no other height-writer — the ux74 freeze,
+      ux78Fit's aspect cap, the ux91 zone — can pull it off the
+      segment while the pose holds; MOUSE mode releases it).
+      object-fit: cover is BANNED here: the picture surfaces are
+      contain, always. When the agent's caps (cursor.json, the
+      standing eye1 poll) report vdisplay.active at the reported
+      aspect, contain IS exact fill — menu bar at the top edge,
+      Dock at the bottom edge, nothing cut, no bars. Without the
+      ack (the helper not installed yet, or it failed) the native
+      stream contain-fits with pillarbox and the ux91 pinch/tap
+      zoom-pan works on it — the interim, labelled as such in the
+      deploy notes, never in the UI. All overlay chrome leaves
+      the top half: the ux77 topbar, the view bar, the ux89 dot
+      hide (their flat-mode lives are untouched); the ux89 STOP
+      chip's job moves into the deck's slim row; the ux89 FIX
+      (reconnect) is mirrored into the slim row the moment it
+      arms — recovery is never more than one tap away, it just
+      doesn't live on the picture. The touch-lock pill re-seats
+      to the deck's top-right corner, below the fold.
+
+   3. THE BOTTOM HALF IS ONE DECK (#ux92-deck) — Yosei's shape,
+      not the old deck with edits. The ux77 deck, the ux78 strip
+      and the brightness cluster retire in this pose (hidden, not
+      removed — flat keeps them byte-for-byte). The deck is a
+      SHELL + SWAPPABLE PANELS (the modularity is deliberate:
+      panels register in UX92_PANELS and the shell seats them;
+      a future surface — the hunt's SHORTCUTS panel — and the
+      reserved corner mic seat, #ux92-micseat, empty in this
+      build, slot in without re-shelling):
+        · THE ONE SLIM ROW (44px): the mode segmented control
+          PAD · KEYS · VOICE · MOUSE (the deck's own modes —
+          MOUSE rides __ux79.setMouse, the standing full-screen
+          mouse) + the structural cluster STOP · HOME · BACK
+          (HOME/BACK are ux78's own functions). While the KEYS
+          panel is up, the row's middle carries the recipe's
+          shortcut cluster: esc · fn · ⌘ · ⌥ · ⌃ · ☼− · ☼+ ·
+          VOL− · VOL+ · the sub-mode toggle. Nothing else lives
+          in the row — "too many buttons" was a named defect; the
+          suite's census counts the deck before vs after, by name.
+        · KEYS PANEL — two sub-modes (Yosei's pair; the toggle
+          in the row, or a long-press on the KEYS mode button):
+          KEYS+PAD = 4 QWERTY rows at 50px + a trackpad strip
+          ≥70px; KEYS ONLY = 5 rows at 54px and sliding across
+          the keys moves the pointer. Hard floors at any size:
+          no key under 48px, no deck button under 44px. Keys
+          send through the standing channels only: __ux77.sendKey
+          for named keys, __ux77.toggleMod for modifiers, and
+          {kind:"type"} through ux57SendInput for characters —
+          the exact funnels the ux79 deck uses (a lone shift
+          types the shifted character, which lands on today's
+          agent; wider chords ride ux77's own key channel, same
+          as the standing deck).
+        · PAD PANEL — the full-segment trackpad: one surface,
+          the ux77 pad's own semantics (track · hold = drag ·
+          two-finger scroll · two-finger tap = right tap) over
+          the standing ux57SendAt funnel, sharing the cursor
+          truth with the ux77 pad (__ux77.cursor/setCursor, so
+          the two pads never drift apart).
+        · VOICE PANEL — ux91's voice-control surface, re-seated:
+          the app's own ear (ezEarTake, surface "desktop-voice"),
+          live transcript, and ux91's dispatch order (verb →
+          key name → dictation), painted on this panel's own
+          elements.
+
+   4. DIRECT TOUCH IS FIRST-CLASS IN THE POSE. Nothing here
+      touches the ux57 gesture machine — it binds the framewrap
+      itself, and this block only guarantees the pose doesn't
+      stand on it: the deck never overlaps the picture, the
+      picture keeps pointer-events, and the ux91 pinch zoom
+      (which already composes through ux57Fractions) runs in
+      the pose exactly as flat. The suite proves tap + pinch +
+      pan + zoomed tap IN LAPTOP POSE against the mock agent.
+
+   ROD STAYS LIVE (standing law): Rod is never hidden, folded
+   or re-seated by this block.
+   ===================================================================== */
+(function () {
+  "use strict";
+
+  /* ---------------- strings (born trilingual — the gate) ---------------- */
+  const UX92_STR = {
+    en: {
+      deckTitle: "Laptop deck",
+      pad: "Pad", keys: "Keyboard", voice: "Voice", mouse: "Mouse",
+      stop: "Stop", home: "Home", back: "Back", fix: "Reconnect",
+      subToOnly: "Keys only", subToPad: "Keys + Pad",
+      padHint: "Slide to move · hold to drag · two fingers scroll",
+      vHint: "Tap the mic and talk. Commands run on the Mac — anything else you say is typed there.",
+      vListening: "Listening…",
+      vCmd: "Command sent to the Mac",
+      vTyped: "Typed on the Mac",
+      vNoSpeech: "I didn't catch that — tap the mic and try again.",
+      vBusy: "The ear is busy right now.",
+      vNoEar: "Voice isn't available in this browser.",
+      vNeedArm: "Touch isn't armed on the Mac yet — your words wait for the agent.",
+      vMic: "Microphone",
+    },
+    es: {
+      deckTitle: "Panel portátil",
+      pad: "Panel", keys: "Teclado", voice: "Voz", mouse: "Ratón",
+      stop: "Detener", home: "Inicio", back: "Atrás", fix: "Reconectar",
+      subToOnly: "Solo teclas", subToPad: "Teclas + Panel",
+      padHint: "Desliza para mover · mantén para arrastrar · dos dedos desplazan",
+      vHint: "Toca el micrófono y habla. Los comandos se ejecutan en el Mac — todo lo demás que digas se escribe allí.",
+      vListening: "Escuchando…",
+      vCmd: "Comando enviado al Mac",
+      vTyped: "Escrito en el Mac",
+      vNoSpeech: "No te escuché — toca el micrófono e inténtalo de nuevo.",
+      vBusy: "El oído está ocupado ahora.",
+      vNoEar: "La voz no está disponible en este navegador.",
+      vNeedArm: "El tacto aún no está armado en el Mac — tus palabras esperan al agente.",
+      vMic: "Micrófono",
+    },
+    pt: {
+      deckTitle: "Painel laptop",
+      pad: "Painel", keys: "Teclado", voice: "Voz", mouse: "Mouse",
+      stop: "Parar", home: "Início", back: "Voltar", fix: "Reconectar",
+      subToOnly: "Só teclas", subToPad: "Teclas + Painel",
+      padHint: "Deslize para mover · segure para arrastar · dois dedos rolam",
+      vHint: "Toque no microfone e fale. Os comandos rodam no Mac — tudo o mais que você disser é digitado lá.",
+      vListening: "Ouvindo…",
+      vCmd: "Comando enviado ao Mac",
+      vTyped: "Digitado no Mac",
+      vNoSpeech: "Não ouvi — toque no microfone e tente de novo.",
+      vBusy: "O ouvido está ocupado agora.",
+      vNoEar: "A voz não está disponível neste navegador.",
+      vNeedArm: "O toque ainda não está armado no Mac — suas palavras esperam o agente.",
+      vMic: "Microfone",
+    },
+  };
+  try { for (const L of Object.keys(UX92_STR)) { if (typeof I18N !== "undefined" && I18N[L]) Object.assign(I18N[L], Object.fromEntries(Object.entries(UX92_STR[L]).map(([k, v]) => ["ux92_" + k, v]))); } } catch { /* strings are a courtesy */ }
+  function ux92T(k) {
+    let lang = "en";
+    try { lang = (typeof vc3Lang === "function") ? vc3Lang() : "en"; } catch { /* en */ }
+    return (UX92_STR[lang] || UX92_STR.en)[k] || UX92_STR.en[k] || k;
+  }
+  const clamp01 = (v) => Math.min(1, Math.max(0, v));
+
+  /* ---------------- state ---------------- */
+  const ux92S = {
+    on: false,               /* the ux92 deck owns the laptop pose */
+    laptop: false,           /* ux78's pose, mirrored for edge detection */
+    mode: "keys",            /* pad | keys | voice (mouse is ux79's state) */
+    sub: "kp",               /* kp = keys+pad strip · ko = keys only */
+    segH: 0, deckH: 0, panelH: 0, fitSig: "",
+    reported: null,          /* the last laptop_shape report {on,w,h,at} */
+    vd: null,                /* the agent's vdisplay ack, from caps */
+    dom: {},
+    log: [],
+  };
+  try {
+    const saved = JSON.parse(localStorage.getItem("ux92_deck") || "null");
+    if (saved && ["pad", "keys", "voice"].includes(saved.mode)) ux92S.mode = saved.mode;
+    if (saved && (saved.sub === "kp" || saved.sub === "ko")) ux92S.sub = saved.sub;
+  } catch { /* the defaults stand */ }
+  function ux92SaveDeck() {
+    try { localStorage.setItem("ux92_deck", JSON.stringify({ mode: ux92S.mode, sub: ux92S.sub })); } catch { /* courtesy */ }
+  }
+  function ux92Log(m) { ux92S.log.push(m); if (ux92S.log.length > 60) ux92S.log.shift(); }
+  /* the test seam (the house pattern): a suite may stand in for
+     the report wire. Production: unset, the real roads speak. */
+  const ux92Test = { send: null };
+
+  function ux92Overlay() { return document.getElementById("wt1-overlay"); }
+  function ux92LaptopOn() {
+    try { return !!(window.__ux78 && window.__ux78.on()); } catch { return false; }
+  }
+  function ux92DesktopOn() {
+    const ov = ux92Overlay();
+    return !!(ov && ov.classList.contains("ux77-on"));
+  }
+  function ux92MouseOn() {
+    try { return !!(window.__ux79 && window.__ux79.mouse && window.__ux79.mouse()); } catch { return false; }
+  }
+
+  /* ---------------- measure + report (recipe step 1) ---------------- */
+  function ux92Measure() {
+    let w = 0, h = 0;
+    try {
+      const vv = window.visualViewport;
+      if (vv) { w = Math.round(vv.width); h = Math.round(vv.height); }
+    } catch { /* fall through */ }
+    if (!(w > 0 && h > 0)) { w = Math.round(window.innerWidth || 0); h = Math.round(window.innerHeight || 0); }
+    return { w, h };
+  }
+  function ux92Segments() {
+    try { if (window.__ux78 && __ux78.test && __ux78.test.segments) return __ux78.test.segments; } catch { /* not the seam */ }
+    try {
+      if (typeof window.getViewportSegments === "function") {
+        const s = window.getViewportSegments();
+        if (s && s.length) return Array.from(s);
+      }
+    } catch { /* not offered here */ }
+    return null;
+  }
+  function ux92SegH() {
+    const ov = ux92Overlay();
+    const ovH = ov ? (ov.clientHeight || 0) : 0;
+    const segs = ux92Segments();
+    if (segs && segs.length >= 2) {
+      const a = segs[0];
+      if (a && a.height > 0) return Math.round(a.height);
+    }
+    const m = ux92Measure();
+    const base = ovH > 0 ? ovH : m.h;
+    return Math.max(0, Math.round(base / 2));
+  }
+  function ux92Report(on) {
+    const m = ux92Measure();
+    const params = {
+      on: !!on, w: m.w, h: m.h, seg_h: Math.round(m.h / 2),
+      session_id: (typeof wt1S !== "undefined" && wt1S && wt1S.sessionId) || null,
+      token: (typeof wt1S !== "undefined" && wt1S && wt1S.token) || null,
+      v: "ux92",
+    };
+    if (ux92Test.send) { try { ux92Test.send({ action: "laptop_shape", params }); } catch { /* seam */ } }
+    /* road 1: the doorbell — the same poke screen_start rings */
+    try { if (typeof window.ux50Doorbell === "function") window.ux50Doorbell({ action: "laptop_shape", params }); } catch { /* the row is the floor */ }
+    /* road 2: the mac_commands row — the record of record,
+       written exactly the way wt1StartWatch writes screen_start */
+    try {
+      const s = (typeof session === "function") ? session() : null;
+      if (s && typeof CONFIG !== "undefined" && typeof pc1Headers === "function") {
+        fetch(CONFIG.SUPABASE_URL + "/rest/v1/mac_commands", {
+          method: "POST",
+          headers: { ...pc1Headers(), "Prefer": "return=minimal" },
+          body: JSON.stringify({
+            created_by: (s.user && s.user.id) || null,
+            action: "laptop_shape",
+            params,
+          }),
+        }).catch(() => { /* best-effort, like the doorbell */ });
+      }
+    } catch { /* the doorbell stands */ }
+    ux92S.reported = { on: !!on, w: m.w, h: m.h, at: Date.now() };
+    ux92Log("laptop_shape -> on=" + !!on + " " + m.w + "x" + m.h);
+  }
+
+  /* ---------------- the key table ----------------
+     Characters ride {kind:"type"} (the ux79 deck's own char
+     funnel); named keys ride __ux77.sendKey; modifiers ride
+     __ux77.toggleMod. A lone shift types the shifted character
+     (it lands on today's agent); any wider chord rides the
+     ux77 key channel with the base name, exactly like ux79. */
+  const UX92_SHIFTED = { "1": "!", "2": "@", "3": "#", "4": "$", "5": "%", "6": "^", "7": "&", "8": "*", "9": "(", "0": ")", ",": "<", ".": ">" };
+  const C = (c) => ({ t: "char", c });
+  const K = (name, cap, grow) => ({ t: "key", name, cap, grow: grow || 0 });
+  const M = (mod, cap, grow) => ({ t: "mod", mod, cap, grow: grow || 0 });
+  const UX92_ROWS_KP = [
+    ["q", "w", "e", "r", "t", "y", "u", "i", "o", "p"].map(C),
+    ["a", "s", "d", "f", "g", "h", "j", "k", "l"].map(C),
+    [M("shift", "⇧", 1.4), ...["z", "x", "c", "v", "b", "n", "m"].map(C), K("delete", "⌫", 1.4)],
+    [K("tab", "Tab", 1.4), C(","), K("space", "", 5.2), C("."), K("return", "⏎", 1.9)],
+  ];
+  const UX92_ROWS_KO = [
+    ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"].map(C),
+    ...UX92_ROWS_KP,
+  ];
+  /* the slim row's shortcut cluster (keys panel only) */
+  const UX92_SCUTS = [
+    K("escape", "esc"), K("fn", "fn"),
+    M("cmd", "⌘"), M("alt", "⌥"), M("ctrl", "⌃"),
+    K("f1", "☼−"), K("f2", "☼+"), K("f11", "V−"), K("f12", "V+"),
+  ];
+
+  function ux92Mods() {
+    try { return (window.__ux77 && __ux77.state && __ux77.state.mods) || []; } catch { return []; }
+  }
+  function ux92SendKey(name) {
+    try { if (window.__ux77 && typeof __ux77.sendKey === "function") { __ux77.sendKey(name); return; } } catch { /* fall through */ }
+    try { ux57SendInput({ kind: "key", key: name }); } catch { /* the key stands */ }
+  }
+  function ux92SendChar(ch) {
+    try { ux57SendInput({ kind: "type", text: ch }); } catch { /* the char stands */ }
+  }
+  function ux92KeyTap(def) {
+    if (!def) return;
+    if (def.t === "mod") {
+      try { if (window.__ux77) __ux77.toggleMod(def.mod); } catch { /* mods stand */ }
+      ux92PaintKeys();
+      return;
+    }
+    if (def.t === "key") { ux92SendKey(def.name); setTimeout(ux92PaintKeys, 80); return; }
+    if (def.t === "char") {
+      const mods = ux92Mods();
+      if (!mods.length) { ux92SendChar(def.c); return; }
+      if (mods.length === 1 && mods[0] === "shift") {
+        ux92SendChar(UX92_SHIFTED[def.c] || def.c.toUpperCase());
+        try { if (window.__ux77) __ux77.toggleMod("shift"); } catch { /* shift stands */ }
+        setTimeout(ux92PaintKeys, 80);
+        return;
+      }
+      ux92SendKey(def.c);
+      setTimeout(ux92PaintKeys, 80);
+    }
+  }
+  function ux92PaintKeys() {
+    const mods = ux92Mods();
+    const shiftOn = mods.includes("shift");
+    const deck = ux92S.dom.deck;
+    if (!deck) return;
+    deck.querySelectorAll("[data-ux92-key]").forEach((b) => {
+      const def = b._ux92;
+      if (!def) return;
+      if (def.t === "mod") b.classList.toggle("on", mods.includes(def.mod));
+      if (def.t === "char") {
+        const cap = b.querySelector(".ux92-cap");
+        if (cap) cap.textContent = shiftOn ? (UX92_SHIFTED[def.c] || def.c.toUpperCase()) : def.c;
+      }
+    });
+  }
+
+  /* ---------------- the deck build ---------------- */
+  function ux92KeyEl(def, cls) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = cls || "ux92-key";
+    b.dataset.ux92Key = def.t === "char" ? def.c : (def.name || def.mod || "");
+    b._ux92 = def;
+    const cap = document.createElement("span");
+    cap.className = "ux92-cap";
+    cap.textContent = def.t === "char" ? def.c : (def.cap || "");
+    b.appendChild(cap);
+    if (def.grow) b.style.flexGrow = String(def.grow);
+    return b;
+  }
+  function ux92BuildDeck() {
+    const deck = document.createElement("div");
+    deck.id = "ux92-deck";
+    deck.setAttribute("role", "group");
+    deck.setAttribute("aria-label", ux92T("deckTitle"));
+
+    /* the ONE slim row: modes + structural; the shortcut
+       cluster joins it while the KEYS panel is up */
+    const row = document.createElement("div");
+    row.className = "ux92-row";
+    const modes = document.createElement("div");
+    modes.className = "ux92-modes";
+    modes.setAttribute("role", "tablist");
+    for (const m of ["pad", "keys", "voice", "mouse"]) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "ux92-modebtn";
+      b.dataset.ux92Mode = m;
+      b.setAttribute("role", "tab");
+      b.textContent = ux92T(m);
+      b.addEventListener("click", (e) => { e.stopPropagation(); ux92ModeTap(m, b); });
+      /* Yosei's switch: a long-press on KEYS flips the sub-mode */
+      if (m === "keys") {
+        let lpT = null;
+        b.addEventListener("pointerdown", () => { lpT = setTimeout(() => { lpT = null; ux92SubToggle(); }, 600); });
+        const clear = () => { if (lpT) { clearTimeout(lpT); lpT = null; } };
+        b.addEventListener("pointerup", clear);
+        b.addEventListener("pointerleave", clear);
+        b.addEventListener("pointercancel", clear);
+      }
+      modes.appendChild(b);
+    }
+    row.appendChild(modes);
+    const scuts = document.createElement("div");
+    scuts.className = "ux92-scuts";
+    for (const def of UX92_SCUTS) {
+      const b = ux92KeyEl(def, "ux92-scut");
+      b.dataset.ux92Scut = "1";
+      scuts.appendChild(b);
+    }
+    const sub = document.createElement("button");
+    sub.type = "button";
+    sub.className = "ux92-scut ux92-subbtn";
+    sub.dataset.ux92Sub = "1";
+    sub.addEventListener("click", (e) => { e.stopPropagation(); ux92SubToggle(); });
+    scuts.appendChild(sub);
+    scuts.addEventListener("click", (e) => {
+      const b = e.target && e.target.closest ? e.target.closest("[data-ux92-key]") : null;
+      if (!b || b.dataset.ux92Sub) return;
+      e.stopPropagation();
+      ux92KeyTap(b._ux92);
+    });
+    row.appendChild(scuts);
+    const struct = document.createElement("div");
+    struct.className = "ux92-struct";
+    const fix = document.createElement("button");
+    fix.type = "button";
+    fix.className = "ux92-sbtn ux92-fixbtn";
+    fix.dataset.ux92Act = "fix";
+    fix.style.display = "none";   /* the tick mirrors the real fix chip's armed state */
+    fix.textContent = "↻ " + ux92T("fix");
+    fix.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const real = document.getElementById("ux89-fix");
+      if (real) real.click();
+    });
+    struct.appendChild(fix);
+    for (const a of ["stop", "home", "back"]) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "ux92-sbtn" + (a === "stop" ? " ux92-stopbtn" : "");
+      b.dataset.ux92Act = a;
+      b.textContent = ux92T(a);
+      b.addEventListener("click", (e) => { e.stopPropagation(); ux92Struct(a); });
+      struct.appendChild(b);
+    }
+    row.appendChild(struct);
+    deck.appendChild(row);
+
+    /* the panels — swappable surfaces behind the one shell.
+       UX92_PANELS is the registry: a future surface (the
+       hunt's SHORTCUTS panel) registers here and the shell
+       seats it without re-shelling. */
+    const panels = document.createElement("div");
+    panels.className = "ux92-panels";
+    deck.appendChild(panels);
+
+    /* KEYS panel */
+    const keysPanel = document.createElement("section");
+    keysPanel.className = "ux92-panel";
+    keysPanel.dataset.ux92Panel = "keys";
+    const krows = document.createElement("div");
+    krows.className = "ux92-krows";
+    keysPanel.appendChild(krows);
+    const strip = document.createElement("div");
+    strip.className = "ux92-strip";
+    strip.dataset.ux92Strip = "1";
+    strip.innerHTML = '<span class="ux92-pad-dot" data-ux92-stripdot></span><span class="ux92-pad-hint">' + ux92T("padHint") + "</span>";
+    keysPanel.appendChild(strip);
+    ux92BuildRows(krows);
+    ux92BindPadSurface(strip, true);
+
+    /* PAD panel */
+    const padPanel = document.createElement("section");
+    padPanel.className = "ux92-panel";
+    padPanel.dataset.ux92Panel = "pad";
+    const pad = document.createElement("div");
+    pad.className = "ux92-pad";
+    pad.dataset.ux92Pad = "1";
+    pad.innerHTML = '<span class="ux92-pad-dot" data-ux92-paddot></span><span class="ux92-pad-hint">' + ux92T("padHint") + "</span>";
+    padPanel.appendChild(pad);
+    ux92BindPadSurface(pad, false);
+
+    /* VOICE panel */
+    const voicePanel = document.createElement("section");
+    voicePanel.className = "ux92-panel ux92-vpanel";
+    voicePanel.dataset.ux92Panel = "voice";
+    voicePanel.innerHTML =
+      '<button type="button" class="ux92-mic" data-ux92-mic aria-pressed="false">' + UX92_MIC_SVG + "</button>"
+      + '<div class="ux92-vmain">'
+      + '<p class="ux92-vlive" data-ux92-live></p>'
+      + '<p class="ux92-vlast" data-ux92-last></p>'
+      + '<p class="ux92-vstat" data-ux92-stat></p>'
+      + "</div>";
+    voicePanel.querySelector("[data-ux92-mic]").addEventListener("click", (e) => { e.stopPropagation(); ux92VoiceToggle(); });
+
+    for (const p of [keysPanel, padPanel, voicePanel]) panels.appendChild(p);
+
+    /* the reserved corner seat: Rod's mic joins the deck here
+       in a later build (ux93) — an empty, inert seat in ux92,
+       kept so the shell never needs re-cutting for it. */
+    const micSeat = document.createElement("div");
+    micSeat.id = "ux92-micseat";
+    micSeat.setAttribute("aria-hidden", "true");
+    deck.appendChild(micSeat);
+
+    ux92S.dom = { deck, row, modes, scuts, sub, fix, krows, strip, pad, panels };
+    ux92PaintDeck();
+    return deck;
+  }
+  const UX92_PANELS = ["keys", "pad", "voice"];   /* the shell's registry — ux93's SHORTCUTS surface joins here */
+  const UX92_MIC_SVG = '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>';
+
+  function ux92BuildRows(krows) {
+    krows.innerHTML = "";
+    const rows = ux92S.sub === "ko" ? UX92_ROWS_KO : UX92_ROWS_KP;
+    for (const rowDef of rows) {
+      const r = document.createElement("div");
+      r.className = "ux92-krow";
+      for (const def of rowDef) r.appendChild(ux92KeyEl(def));
+      krows.appendChild(r);
+    }
+    ux92BindKeysSlide(krows);
+    ux92PaintKeys();
+  }
+  function ux92Seat() {
+    const ov = ux92Overlay();
+    if (!ov) return;
+    if (!ux92S.dom.deck) ux92BuildDeck();
+    const deck = ux92S.dom.deck;
+    if (deck.parentNode !== ov) ov.appendChild(deck);
+  }
+
+  /* ---------------- deck behaviour ---------------- */
+  function ux92Struct(a) {
+    if (a === "stop") { try { wt1StopWatch(true); } catch { /* the stop stands */ } return; }
+    if (a === "home") { try { if (window.__ux78) __ux78.home(); } catch { /* home stands */ } return; }
+    if (a === "back") { try { if (window.__ux78) __ux78.back(); } catch { /* back stands */ } return; }
+  }
+  function ux92ModeTap(m, btn) {
+    if (m === "mouse") {
+      try { if (window.__ux79 && __ux79.setMouse) __ux79.setMouse(true); } catch { /* mouse stands */ }
+      ux92Log("mode -> mouse (ux79 full-screen)");
+      return;
+    }
+    ux92S.mode = m;
+    ux92SaveDeck();
+    if (m !== "voice" && ux92V.listening) ux92VoiceStop();
+    ux92PaintDeck();
+    ux92Fit(true);
+    ux92Log("mode -> " + m);
+  }
+  function ux92SubToggle() {
+    ux92S.sub = ux92S.sub === "kp" ? "ko" : "kp";
+    ux92SaveDeck();
+    if (ux92S.dom.krows) ux92BuildRows(ux92S.dom.krows);
+    ux92PaintDeck();
+    ux92Fit(true);
+    ux92Log("keys sub-mode -> " + ux92S.sub);
+  }
+  function ux92PaintDeck() {
+    const d = ux92S.dom;
+    if (!d.deck) return;
+    const mouse = ux92MouseOn();
+    d.deck.querySelectorAll("[data-ux92-mode]").forEach((b) => {
+      const m = b.dataset.ux92Mode;
+      b.classList.toggle("on", m === "mouse" ? mouse : (!mouse && ux92S.mode === m));
+    });
+    if (d.scuts) d.scuts.style.display = (!mouse && ux92S.mode === "keys") ? "" : "none";
+    if (d.sub) d.sub.textContent = ux92S.sub === "kp" ? ux92T("subToOnly") : ux92T("subToPad");
+    d.deck.querySelectorAll("[data-ux92-panel]").forEach((p) => {
+      p.style.display = p.dataset.ux92Panel === ux92S.mode ? "" : "none";
+    });
+    if (d.strip) d.strip.style.display = (ux92S.mode === "keys" && ux92S.sub === "kp") ? "" : "none";
+    ux92PaintKeys();
+  }
+
+  /* ---------------- the deck fit (recipe §5, measured) ----------------
+     Priority at any height: the 48px key floor outranks the
+     strip's 70px target, which outranks the 50/54px row ideals.
+     At the full standalone segment (334px) the recipe's exact
+     numbers land: 4x50 + 70 in keys+pad, 5x54 in keys-only.
+     The Safari segment (~310px) is 24px shorter; there the
+     rows hold their floor and the strip yields — the notes
+     say so plainly. */
+  function ux92Fit(force) {
+    const ov = ux92Overlay();
+    const d = ux92S.dom;
+    if (!ov || !d.deck || !ux92S.on) return;
+    const segH = ux92SegH();
+    if (segH > 0) ov.style.setProperty("--ux92-toph", segH + "px");
+    const deckH = d.deck.clientHeight;
+    if (!(deckH > 40)) return;
+    const rowEl = d.deck.querySelector(".ux92-row");
+    const rowH = rowEl ? rowEl.clientHeight : 44;
+    const panelH = deckH - rowH;
+    const sig = [segH, deckH, panelH, ux92S.mode, ux92S.sub].join("|");
+    if (!force && sig === ux92S.fitSig) return;
+    ux92S.fitSig = sig;
+    ux92S.segH = segH; ux92S.deckH = deckH; ux92S.panelH = panelH;
+    if (ux92S.mode !== "keys" || !d.krows) return;
+    const rows = d.krows.querySelectorAll(".ux92-krow");
+    const n = rows.length;
+    if (!n) return;
+    const gaps = (n - 1) * 5;
+    let rowHpx, stripH = 0;
+    if (ux92S.sub === "kp") {
+      const wantRow = 50, wantStrip = 70, floorStrip = 52;
+      const total = gaps + 5;   /* + the strip's own gap */
+      if (panelH >= n * wantRow + total + wantStrip) { rowHpx = wantRow; stripH = panelH - n * wantRow - total; }
+      else {
+        rowHpx = Math.floor((panelH - total - wantStrip) / n);
+        if (rowHpx < 48) { stripH = Math.max(floorStrip, panelH - total - n * 48); rowHpx = Math.floor((panelH - total - stripH) / n); }
+        else stripH = wantStrip;
+        if (rowHpx < 48) { rowHpx = 48; stripH = Math.max(0, panelH - total - n * 48); }
+      }
+      if (d.strip) d.strip.style.height = stripH + "px";
+    } else {
+      rowHpx = Math.floor((panelH - gaps) / n);
+      if (rowHpx < 48) rowHpx = 48;
+    }
+    rows.forEach((r) => { r.style.height = rowHpx + "px"; });
+    ux92Log("fit: seg " + segH + " deck " + deckH + " panel " + panelH + " rows " + n + "x" + rowHpx + (ux92S.sub === "kp" ? " strip " + stripH : ""));
+  }
+
+  /* ---------------- the pad wire (the ux77 pad's semantics
+     over the standing funnel) ----------------
+     One cursor truth, shared with the ux77 pad: seed from
+     __ux77.cursor() when a gesture starts, write back through
+     __ux77.setCursor() as it moves, and re-anchor from the
+     agent's published cursor (caps x/y over pw/ph) while idle —
+     the ux77 pad's own discipline, so the two pads and Rod's
+     moves never drift apart. Sends ride ux57SendAt, the same
+     funnel the ux77 pad's ux77SendAt wraps. */
+  const ux92Pad = {
+    pts: new Map(), mode: "idle", startT: 0, startPt: null, lastPt: null,
+    travel: 0, holdTimer: null, moveTimer: null, dirty: false, edge: false,
+    twoStartT: 0, twoTravel: 0, lastCentroid: null,
+    scrollAcc: { dx: 0, dy: 0 }, scrollTimer: null,
+    cursor: { fx: 0.5, fy: 0.5 }, surf: null,
+  };
+  function ux92Dw() {
+    try { return (typeof ux57S !== "undefined" && ux57S.agent && ux57S.agent.dw)
+      || (window.__ux77 && window.__ux77.test.display && window.__ux77.test.display.dw) || 0; } catch { return 0; }
+  }
+  function ux92Dh() {
+    try { return (typeof ux57S !== "undefined" && ux57S.agent && ux57S.agent.dh)
+      || (window.__ux77 && window.__ux77.test.display && window.__ux77.test.display.dh) || 0; } catch { return 0; }
+  }
+  function ux92PadSeed() {
+    try { if (window.__ux77 && __ux77.cursor) ux92Pad.cursor = { ...__ux77.cursor() }; } catch { /* the seed stands */ }
+  }
+  function ux92PadPaintDot() {
+    const d = ux92S.dom;
+    for (const el of [d.pad, d.strip]) {
+      if (!el) continue;
+      const dot = el.querySelector(".ux92-pad-dot");
+      if (dot) { dot.style.left = (ux92Pad.cursor.fx * 100) + "%"; dot.style.top = (ux92Pad.cursor.fy * 100) + "%"; }
+    }
+  }
+  function ux92PadFlushMove() {
+    if (ux92Pad.moveTimer) { clearTimeout(ux92Pad.moveTimer); ux92Pad.moveTimer = null; }
+    if (!ux92Pad.dirty) return;
+    ux92Pad.dirty = false;
+    try { ux57SendAt(ux92Pad.mode === "drag" ? "dragto" : "move", ux92Pad.cursor, null, Date.now()); } catch { /* the wire stands */ }
+    try { if (window.__ux77 && __ux77.setCursor) __ux77.setCursor(ux92Pad.cursor.fx, ux92Pad.cursor.fy); } catch { /* the mirror stands */ }
+  }
+  function ux92PadQueueMove() {
+    ux92Pad.dirty = true;
+    ux92PadPaintDot();
+    if (ux92Pad.moveTimer) return;
+    ux92Pad.moveTimer = setTimeout(ux92PadFlushMove, 16);
+  }
+  function ux92PadDelta(dxPx, dyPx, surf) {
+    const dw = ux92Dw(), dh = ux92Dh();
+    if (!dw || !dh || !surf) return;
+    const r = surf.getBoundingClientRect();
+    const ptsPerPx = dw / Math.max(1, r.width);
+    ux92Pad.cursor.fx = clamp01(ux92Pad.cursor.fx + (dxPx * 1.4 * ptsPerPx) / dw);   /* 1.4 = the ux77 pad's own gain */
+    ux92Pad.cursor.fy = clamp01(ux92Pad.cursor.fy + (dyPx * 1.4 * ptsPerPx) / dh);
+    ux92PadQueueMove();
+  }
+  function ux92PadFlushScroll() {
+    if (ux92Pad.scrollTimer) { clearTimeout(ux92Pad.scrollTimer); ux92Pad.scrollTimer = null; }
+    const a = ux92Pad.scrollAcc;
+    if (a.dx || a.dy) { try { ux57SendAt("scroll", ux92Pad.cursor, { dx: Math.round(a.dx), dy: Math.round(a.dy) }, Date.now()); } catch { /* the wire stands */ } }
+    ux92Pad.scrollAcc = { dx: 0, dy: 0 };
+  }
+  function ux92PadQueueScroll() {
+    if (Math.abs(ux92Pad.scrollAcc.dx) >= 4 || Math.abs(ux92Pad.scrollAcc.dy) >= 4) { ux92PadFlushScroll(); return; }
+    if (ux92Pad.scrollTimer) return;
+    ux92Pad.scrollTimer = setTimeout(ux92PadFlushScroll, 60);
+  }
+  function ux92Centroid() {
+    let x = 0, y = 0, n = 0;
+    ux92Pad.pts.forEach(p => { x += p.x; y += p.y; n++; });
+    return n ? { x: x / n, y: y / n } : null;
+  }
+  function ux92BindPadSurface(surf, isStrip) {
+    if (!surf || surf.__ux92Bound) return;
+    surf.__ux92Bound = true;
+    surf.addEventListener("pointerdown", (e) => {
+      ux92Pad.surf = surf;
+      try { surf.setPointerCapture(e.pointerId); } catch { /* older engines */ }
+      if (e.cancelable) e.preventDefault();
+      const now = performance.now();
+      if (ux92Pad.pts.size === 0) {
+        ux92PadSeed();
+        ux92Pad.mode = "track"; ux92Pad.startT = now; ux92Pad.travel = 0;
+        ux92Pad.startPt = { x: e.clientX, y: e.clientY };
+        ux92Pad.lastPt = { x: e.clientX, y: e.clientY };
+        const r = surf.getBoundingClientRect();
+        ux92Pad.edge = (e.clientX - r.left < 20) || (r.right - e.clientX < 20);
+        if (ux92Pad.holdTimer) clearTimeout(ux92Pad.holdTimer);
+        ux92Pad.holdTimer = setTimeout(() => {
+          ux92Pad.holdTimer = null;
+          if (ux92Pad.mode === "track" && ux92Pad.travel < 8 && !ux92Pad.edge) {
+            ux92Pad.mode = "drag";
+            try { ux57SendAt("down", ux92Pad.cursor, null, Date.now()); } catch { /* the wire stands */ }
+          }
+        }, 380);
+      } else if (ux92Pad.pts.size === 1) {
+        if (ux92Pad.mode === "drag") { ux92PadFlushMove(); try { ux57SendAt("up", ux92Pad.cursor, null, Date.now()); } catch { /* the wire stands */ } }
+        if (ux92Pad.holdTimer) { clearTimeout(ux92Pad.holdTimer); ux92Pad.holdTimer = null; }
+        ux92Pad.mode = "two"; ux92Pad.twoStartT = now; ux92Pad.twoTravel = 0;
+        ux92Pad.lastCentroid = null; ux92Pad.scrollAcc = { dx: 0, dy: 0 };
+      }
+      ux92Pad.pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (ux92Pad.mode === "two") ux92Pad.lastCentroid = ux92Centroid();
+      surf.classList.add("live");
+    });
+    surf.addEventListener("pointermove", (e) => {
+      if (!ux92Pad.pts.has(e.pointerId)) return;
+      const prev = ux92Pad.pts.get(e.pointerId);
+      const dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+      ux92Pad.pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (ux92Pad.mode === "track" || ux92Pad.mode === "drag") {
+        if (ux92Pad.lastPt) ux92Pad.travel += Math.hypot(e.clientX - ux92Pad.lastPt.x, e.clientY - ux92Pad.lastPt.y);
+        ux92Pad.lastPt = { x: e.clientX, y: e.clientY };
+        if (dx || dy) ux92PadDelta(dx, dy, surf);
+      } else if (ux92Pad.mode === "two") {
+        const c = ux92Centroid();
+        if (c && ux92Pad.lastCentroid) {
+          const dw = ux92Dw();
+          const r = surf.getBoundingClientRect();
+          const ptsPerPx = dw ? dw / Math.max(1, r.width) : 1;
+          ux92Pad.scrollAcc.dx += (c.x - ux92Pad.lastCentroid.x) * ptsPerPx;
+          ux92Pad.scrollAcc.dy += (c.y - ux92Pad.lastCentroid.y) * ptsPerPx;
+          ux92Pad.twoTravel += Math.hypot(c.x - ux92Pad.lastCentroid.x, c.y - ux92Pad.lastCentroid.y);
+          ux92PadQueueScroll();
+        }
+        ux92Pad.lastCentroid = c;
+      }
+    });
+    const up = (e, cancelled) => {
+      if (!ux92Pad.pts.has(e.pointerId)) return;
+      ux92Pad.pts.delete(e.pointerId);
+      if (ux92Pad.holdTimer) { clearTimeout(ux92Pad.holdTimer); ux92Pad.holdTimer = null; }
+      if (ux92Pad.mode === "two") {
+        if (ux92Pad.pts.size === 0) {
+          const dt = performance.now() - ux92Pad.twoStartT;
+          if (!cancelled && dt < 300 && ux92Pad.twoTravel < 12) { try { ux57SendAt("rtap", ux92Pad.cursor, null, Date.now()); } catch { /* the wire stands */ } }
+          else ux92PadFlushScroll();
+          ux92Pad.mode = "idle"; ux92Pad.lastCentroid = null;
+        }
+        surf.classList.remove("live");
+        return;
+      }
+      if (ux92Pad.mode === "drag") {
+        ux92PadFlushMove();
+        try { ux57SendAt("up", ux92Pad.cursor, null, Date.now()); } catch { /* the wire stands */ }
+        ux92Pad.mode = "idle";
+      } else if (ux92Pad.mode === "track") {
+        const dt = performance.now() - ux92Pad.startT;
+        if (!cancelled && dt < 350 && ux92Pad.travel <= 10) { try { ux57SendAt("tap", ux92Pad.cursor, null, Date.now()); } catch { /* the wire stands */ } }
+        else ux92PadFlushMove();
+        ux92Pad.mode = "idle";
+      }
+      surf.classList.remove("live");
+    };
+    surf.addEventListener("pointerup", (e) => up(e, false));
+    surf.addEventListener("pointercancel", (e) => up(e, true));
+  }
+
+  /* ---------------- slide-across-keys (KEYS ONLY) ----------------
+     A tap fires the key; a slide (travel > 12px before lift)
+     becomes the pointer instead — Yosei's keys-only move. The
+     slide rides the same pad funnel; the key under the finger
+     never fires on a slide. In KEYS+PAD the strip is the
+     pointer, so keys there always fire. */
+  function ux92BindKeysSlide(krows) {
+    if (!krows || krows.__ux92Bound) return;
+    krows.__ux92Bound = true;
+    const slide = { id: null, key: null, sx: 0, sy: 0, lx: 0, ly: 0, on: false };
+    krows.addEventListener("pointerdown", (e) => {
+      const b = e.target && e.target.closest ? e.target.closest("[data-ux92-key]") : null;
+      if (!b || slide.id !== null) return;
+      slide.id = e.pointerId; slide.key = b;
+      slide.sx = slide.lx = e.clientX; slide.sy = slide.ly = e.clientY; slide.on = false;
+      b.classList.add("press");
+    }, true);
+    krows.addEventListener("pointermove", (e) => {
+      if (e.pointerId !== slide.id) return;
+      const travel = Math.hypot(e.clientX - slide.sx, e.clientY - slide.sy);
+      if (!slide.on && travel > 12 && ux92S.sub === "ko") {
+        slide.on = true;
+        ux92PadSeed();
+        ux92Pad.mode = "track";
+        if (slide.key) slide.key.classList.remove("press");
+        ux92Log("keys-only slide: the keys became the pointer");
+      }
+      if (slide.on) {
+        const dx = e.clientX - slide.lx, dy = e.clientY - slide.ly;
+        if (dx || dy) ux92PadDelta(dx, dy, krows);
+      }
+      slide.lx = e.clientX; slide.ly = e.clientY;
+    }, true);
+    const up = (e) => {
+      if (e.pointerId !== slide.id) return;
+      const wasSlide = slide.on;
+      if (slide.key) slide.key.classList.remove("press");
+      if (wasSlide) {
+        ux92PadFlushMove();
+        ux92Pad.mode = "idle";
+        /* swallow the click the tap would have fired */
+        e.stopPropagation(); e.preventDefault();
+      }
+      slide.id = null; slide.key = null; slide.on = false;
+    };
+    krows.addEventListener("pointerup", up, true);
+    krows.addEventListener("pointercancel", up, true);
+    /* the tap itself: a plain click on a key (not a slide) */
+    krows.addEventListener("click", (e) => {
+      const b = e.target && e.target.closest ? e.target.closest("[data-ux92-key]") : null;
+      if (!b) return;
+      e.stopPropagation();
+      ux92KeyTap(b._ux92);
+    });
+  }
+
+  /* ---------------- the VOICE panel ----------------
+     ux91's voice-control surface, re-seated on this deck: the
+     app's own ear, the live transcript, and ux91's dispatch
+     order — verb matcher, then the EN/ES/PT key-name table,
+     then dictation through the standing type funnel. */
+  const ux92V = { listening: false, nulls: 0 };
+  function ux92VoiceEl(sel) { const d = ux92S.dom.deck; return d ? d.querySelector(sel) : null; }
+  function ux92VoiceStat(text) { const st = ux92VoiceEl("[data-ux92-stat]"); if (st) st.textContent = text || ""; }
+  function ux92VoicePaintMic() {
+    const mic = ux92VoiceEl("[data-ux92-mic]");
+    if (mic) { mic.classList.toggle("on", ux92V.listening); mic.setAttribute("aria-pressed", ux92V.listening ? "true" : "false"); }
+  }
+  function ux92VoiceToggle() { if (ux92V.listening) ux92VoiceStop(); else ux92VoiceStart(); }
+  function ux92VoiceStart() {
+    if (ux92V.listening) return;
+    if (typeof window.ezEarTake !== "function") { ux92VoiceStat(ux92T("vNoEar")); return; }
+    ux92V.listening = true; ux92V.nulls = 0;
+    ux92VoicePaintMic();
+    ux92VoiceTake();
+  }
+  function ux92VoiceStop() {
+    ux92V.listening = false;
+    ux92VoicePaintMic();
+    const live = ux92VoiceEl("[data-ux92-live]");
+    if (live) live.textContent = "";
+  }
+  function ux92VoiceTake() {
+    if (!ux92V.listening) return;
+    let ok = false;
+    try {
+      ok = window.ezEarTake({
+        surface: "desktop-voice",
+        onState: (st) => { if (st === "listening" || st === "hearing") ux92VoiceStat(ux92T("vListening")); },
+        onInterim: (txt) => { const live = ux92VoiceEl("[data-ux92-live]"); if (live) live.textContent = txt || ""; },
+        onStatus: (m) => { if (m) ux92VoiceStat(String(m)); },
+        onText: (txt) => { try { ux92VoiceHeard(txt); } catch { /* the ear stands */ } },
+      });
+    } catch { ok = false; }
+    if (ok === false) { ux92VoiceStop(); ux92VoiceStat(ux92T("vBusy")); }
+  }
+  function ux92VoiceHeard(txt) {
+    const live = ux92VoiceEl("[data-ux92-live]");
+    if (live) live.textContent = "";
+    if (txt) {
+      ux92V.nulls = 0;
+      const last = ux92VoiceEl("[data-ux92-last]");
+      if (last) last.textContent = "“" + txt + "”";
+      ux92VoiceDispatch(txt);
+      if (ux92V.listening && ux92S.mode === "voice") {
+        setTimeout(() => { try { ux92VoiceTake(); } catch { /* the ear stands */ } }, 350);
+      }
+    } else {
+      if (!ux92V.listening) return;
+      ux92V.nulls += 1;
+      if (ux92V.nulls >= 3) { ux92VoiceStop(); ux92VoiceStat(ux92T("vNoSpeech")); return; }
+      ux92VoiceStat(ux92T("vNoSpeech"));
+      setTimeout(() => { try { ux92VoiceTake(); } catch { /* the ear stands */ } }, 350);
+    }
+  }
+  function ux92WireReady() {
+    try { if (window.__ux77 && window.__ux77.test && window.__ux77.test.send) return true; } catch { /* the live wire decides */ }
+    try { return !!(typeof ux57S !== "undefined" && ux57S && ux57S.armed && ux57AgentBase()); } catch { return false; }
+  }
+  function ux92VoiceDispatch(text) {
+    const raw = String(text || "").trim();
+    if (!raw) return "empty";
+    try {
+      const v = (window.__ux75 && window.__ux75.match) ? window.__ux75.match(raw) : null;
+      if (v && v.id) {
+        window.__ux75.runVerb(v.id, v.ctx);
+        ux92VoiceStat(ux92T("vCmd"));
+        ux92Log("voice verb: " + v.id);
+        return "verb";
+      }
+    } catch { /* fall through to the keys */ }
+    const key = (typeof ux91KeyPhrase === "function") ? ux91KeyPhrase(raw) : null;
+    if (key) {
+      ux92SendKey(key);
+      ux92VoiceStat(ux92T("vCmd"));
+      ux92Log("voice key: " + key);
+      return "key";
+    }
+    if (!ux92WireReady()) { ux92VoiceStat(ux92T("vNeedArm")); ux92Log("voice held: wire not armed"); return "unarmed"; }
+    try { ux57SendInput({ kind: "type", text: raw.slice(0, 500) }); } catch { /* the send stands */ }
+    ux92VoiceStat(ux92T("vTyped"));
+    ux92Log("voice typed " + raw.length + " chars");
+    return "type";
+  }
+
+  /* ---------------- the tick: edges, ack, seating ---------------- */
+  let ux92RzT = null, ux92LastPair = "";
+  function ux92Tick() {
+    try {
+      const ov = ux92Overlay();
+      if (!ov) return;
+      const laptop = ux92LaptopOn();
+      /* the shape report rides the pose's edges */
+      if (laptop && !ux92S.laptop) {
+        ux92S.laptop = true;
+        ux92Report(true);
+        const m = ux92Measure();
+        ux92LastPair = m.w + "x" + m.h;
+      } else if (!laptop && ux92S.laptop) {
+        ux92S.laptop = false;
+        ux92Report(false);
+      }
+      if (laptop) {
+        const m = ux92Measure();
+        const pair = m.w + "x" + m.h;
+        if (pair !== ux92LastPair) {
+          ux92LastPair = pair;
+          if (ux92RzT) clearTimeout(ux92RzT);
+          ux92RzT = setTimeout(() => { try { if (ux92S.laptop) ux92Report(true); } catch { /* courtesy */ } }, 600);
+        }
+      }
+      /* the vdisplay ack rides the standing caps poll */
+      try {
+        const caps = (typeof eye1State !== "undefined" && eye1State) ? eye1State.caps : null;
+        ux92S.vd = (caps && caps.vdisplay) ? caps.vdisplay : null;
+      } catch { ux92S.vd = null; }
+      ov.classList.toggle("ux92-vd", !!(ux92S.vd && ux92S.vd.active));
+      /* the deck owns the pose while laptop + desktop + not mouse */
+      const own = laptop && ux92DesktopOn() && !ux92MouseOn() && !ov.classList.contains("hidden");
+      if (own && !ux92S.on) {
+        ux92Seat();
+        ux92S.on = true;
+        ov.classList.add("ux92-on");
+        ux92PaintDeck();
+        ux92Fit(true);
+        ux92Log("ux92 deck owns the laptop pose");
+      } else if (!own && ux92S.on) {
+        ux92S.on = false;
+        ov.classList.remove("ux92-on");
+        if (ux92V.listening) ux92VoiceStop();
+        /* hand the touch line back exactly as it was */
+        const line0 = document.getElementById("ux57-line");
+        if (line0 && line0.__ux92Hidden) { line0.style.removeProperty("display"); line0.__ux92Hidden = false; }
+        ux92Log("ux92 deck stood down");
+      }
+      if (ux92S.on) {
+        ux92Seat();
+        /* the FIX mirror: the row's reconnect shows exactly
+           while the picture's own fix chip is armed */
+        const fixReal = document.getElementById("ux89-fix");
+        const fixOn = !!(fixReal && fixReal.classList.contains("on"));
+        if (ux92S.dom.fix) ux92S.dom.fix.style.display = fixOn ? "" : "none";
+        const mouse = ux92MouseOn();
+        if (mouse !== ux92S._mousePaint) { ux92S._mousePaint = mouse; ux92PaintDeck(); }
+        /* the touch status sentence: ux89 re-homes it as
+           renders come and go, so the CSS rule alone can lose
+           it — while the pose holds, the screen stays alone,
+           enforced here on every tick */
+        const line1 = document.getElementById("ux57-line");
+        if (line1 && !line1.__ux92Hidden) { line1.style.setProperty("display", "none", "important"); line1.__ux92Hidden = true; }
+        /* modifier paint follows __ux77's truth (a send
+           consumes one-shot mods — the scut must not stay lit) */
+        try {
+          const mods = (window.__ux77 && __ux77.state && __ux77.state.mods) || [];
+          ux92S.dom.deck.querySelectorAll("[data-ux92-key]").forEach(b => {
+            const def = b._ux92;
+            if (def && def.t === "mod") b.classList.toggle("on", mods.includes(def.mod));
+            else if (def && def.t === "key" && def.name === "shift") b.classList.toggle("on", mods.includes("shift"));
+          });
+        } catch { /* paint is a courtesy */ }
+        ux92Fit(false);
+        /* idle cursor re-anchor (the ux77 pad's discipline) */
+        if (ux92Pad.mode === "idle" && ux92Pad.pts.size === 0) {
+          const caps = (typeof eye1State !== "undefined" && eye1State) ? eye1State.caps : null;
+          if (caps && typeof caps.x === "number" && typeof caps.y === "number" && caps.pw > 0 && caps.ph > 0) {
+            ux92Pad.cursor = { fx: clamp01(caps.x / caps.pw), fy: clamp01(caps.y / caps.ph) };
+            ux92PadPaintDot();
+          }
+        }
+      }
+    } catch { /* the tick is a courtesy — it must never break the stage */ }
+  }
+  setInterval(ux92Tick, 400);
+  /* language changes re-word the deck (the ux78 wrap pattern) */
+  if (typeof applyLang === "function" && !applyLang.__ux92) {
+    const _ux92ApplyLang = applyLang;
+    const w = function () {
+      const r = _ux92ApplyLang.apply(this, arguments);
+      try {
+        const d = ux92S.dom;
+        if (d.deck) {
+          d.deck.querySelectorAll("[data-ux92-mode]").forEach(b => { b.textContent = ux92T(b.dataset.ux92Mode); });
+          d.deck.querySelectorAll("[data-ux92-act]").forEach(b => {
+            const a = b.dataset.ux92Act;
+            b.textContent = a === "fix" ? ("↻ " + ux92T("fix")) : ux92T(a);
+          });
+          d.deck.querySelectorAll(".ux92-pad-hint").forEach(el => { el.textContent = ux92T("padHint"); });
+          const mic = d.deck.querySelector("[data-ux92-mic]");
+          if (mic) mic.setAttribute("aria-label", ux92T("vMic"));
+          ux92PaintDeck();
+        }
+      } catch { /* additive */ }
+      return r;
+    };
+    w.__ux92 = true;
+    applyLang = w;
+    try { window.applyLang = w; } catch { /* binding stands */ }
+  }
+
+  /* ---------------- the hook ---------------- */
+  window.__ux92 = {
+    version: "ux92",
+    state: ux92S,
+    test: ux92Test,
+    panels: UX92_PANELS,
+    on: () => ux92S.on,
+    measure: ux92Measure,
+    segH: ux92SegH,
+    report: ux92Report,
+    setMode: ux92ModeTap,
+    subToggle: ux92SubToggle,
+    fit: ux92Fit,
+    keyTap: ux92KeyTap,
+    voice: { state: ux92V, hear: ux92VoiceHeard, dispatch: ux92VoiceDispatch, start: ux92VoiceStart, stop: ux92VoiceStop },
+    pad: ux92Pad,
+    log: ux92S.log,
+  };
+  ux92Log("ux92 seated");
+})();

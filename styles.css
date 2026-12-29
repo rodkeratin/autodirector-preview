@@ -6384,3 +6384,186 @@ body.ux91-forced #ux56-doors{width:min(680px,calc(100% - 24px))}
 body.ux91-forced #ux81-dock{width:min(700px,calc(100% - 24px))}
 body.ux91-forced #screen-prep .board-actions{width:min(760px,calc(100% - 24px))}
 body.ux91-forced #screen-prep .board-changebar{width:min(760px,calc(100% - 24px))}
+
+
+/* ================================================================
+   ux92 · LAPTOP MODE, EXACTLY LIKE YOSEI. In laptop pose the
+   top half is the screen ALONE and the bottom half is ONE deck
+   (#ux92-deck: a shell + swappable panels). Flat keeps every
+   standing surface byte-for-byte; these rules only speak under
+   .ux78-laptop.ux92-on. The palette is Design Lock C's deep
+   violet glass — the deck is one surface of it.
+   ================================================================ */
+
+/* the stream box is EXACTLY the measured top segment: the
+   height rides the --ux92-toph var (set by the ux92 fit from
+   the measured pair / the top viewport segment) with
+   !important, so no other height-writer (the ux74 freeze,
+   ux78Fit's aspect cap, the ux91 zone) can pull the picture
+   off the segment while the pose holds. MOUSE mode (ux79's
+   full-screen) releases it — the :not() below. */
+#wt1-overlay.ux78-laptop.ux92-on:not(.ux79-mouse) > .wt1-framewrap{
+  height:var(--ux92-toph, 50%)!important;
+  flex:none!important;
+}
+/* cover is BANNED in laptop pose: the picture surfaces are
+   contain, always — with the agent's shaped display the
+   aspects match and contain IS exact fill */
+#wt1-overlay.ux78-laptop.ux92-on .wt1-framewrap #wt1-canvas,
+#wt1-overlay.ux78-laptop.ux92-on .wt1-framewrap .ux50-video,
+#wt1-overlay.ux78-laptop.ux92-on .wt1-framewrap .ux50-poster,
+#wt1-overlay.ux78-laptop .wt1-framewrap #wt1-canvas,
+#wt1-overlay.ux78-laptop .wt1-framewrap .ux50-video,
+#wt1-overlay.ux78-laptop .wt1-framewrap .ux50-poster{object-fit:contain!important}
+
+/* the top half holds the screen alone: every overlay chrome
+   that used to sit over or above the picture leaves the pose
+   (flat keeps them all, untouched) */
+#wt1-overlay.ux78-laptop.ux92-on > #ux77-topbar,
+#wt1-overlay.ux78-laptop.ux92-on > #ux91-viewbar,
+#wt1-overlay.ux78-laptop.ux92-on > #ux77-deck,
+#wt1-overlay.ux78-laptop.ux92-on > #ux78-strip{display:none!important}
+#wt1-overlay.ux78-laptop.ux92-on .wt1-framewrap #ux89-dot,
+#wt1-overlay.ux78-laptop.ux92-on .wt1-framewrap #ux89-fix,
+#wt1-overlay.ux78-laptop.ux92-on .wt1-framewrap #ux89-stop{display:none!important}
+/* the touch-lock pill re-seats to the deck's top-right corner,
+   just below the fold — live and labelled, never on the picture */
+#wt1-overlay.ux78-laptop.ux92-on > #ux79-lock{
+  top:calc(var(--ux92-toph, 50%) + 8px);
+}
+
+/* the picture spans the segment's full width in the pose */
+#wt1-overlay.ux78-laptop.ux92-on > .wt1-framewrap{margin-left:0!important;margin-right:0!important;width:100%!important;max-width:none!important;align-self:stretch!important}
+#wt1-overlay.ux78-laptop.ux92-on{padding:0!important}
+/* the pose holds ONLY the picture and the deck: every other
+   overlay child (head, bars, panels, spacers) leaves the pose
+   and returns in flat; the touch-lock pill (absolute) stays */
+#wt1-overlay.ux78-laptop.ux92-on > *:not(.wt1-framewrap):not(#ux92-deck):not(#ux79-lock){display:none!important}
+/* nothing over the picture either: the eye switcher pill
+   leaves the pose with the rest of the chrome */
+#wt1-overlay.ux78-laptop.ux92-on .wt1-framewrap > #eye1-panel{display:none!important}
+/* in-frame chrome leaves the pose too: the fullscreen toggle,
+   the stream badge, the dashboard expand button */
+#wt1-overlay.ux78-laptop.ux92-on .wt1-framewrap > .ux25-wfs,
+#wt1-overlay.ux78-laptop.ux92-on .wt1-framewrap > #ux63-badge,
+#wt1-overlay.ux78-laptop.ux92-on .wt1-framewrap > #ux83-expand{display:none!important}
+/* the touch status sentence (ux89 re-homed it into the
+   picture) leaves the pose — the screen stays alone */
+#wt1-overlay.ux78-laptop.ux92-on #ux57-line{display:none!important}
+
+/* ---------------- the deck shell ---------------- */
+#ux92-deck{display:none}
+/* the ux25 minimal-chrome rule hides every overlay child but
+   the picture with !important — inside the pose the deck
+   out-ranks it (and only inside the pose) */
+#wt1-overlay.ux78-laptop.ux92-on.ux92-on.ux25-min:not(.ux25-more) > #ux92-deck{display:flex!important}
+#wt1-overlay.ux78-laptop.ux92-on > #ux92-deck{
+  display:flex;flex-direction:column;flex:1 1 auto;min-height:0;
+  order:6;margin-top:0;box-sizing:border-box;
+  border-top:1px solid rgba(167,139,250,.4);
+  background:linear-gradient(180deg, rgba(26,12,54,.92), rgba(10,4,28,.97));
+  box-shadow:inset 0 0 30px rgba(124,58,237,.07);
+  position:relative;z-index:60;
+}
+/* the one slim row */
+.ux92-row{
+  flex:none;height:44px;display:flex;align-items:stretch;gap:6px;
+  padding:0 84px 0 6px;box-sizing:border-box;
+  border-bottom:1px solid rgba(167,139,250,.18);
+}
+.ux92-modes{display:flex;gap:5px;align-items:stretch;padding:0;box-sizing:border-box}
+.ux92-modebtn{
+  min-height:44px;padding:0 10px;border-radius:999px;cursor:pointer;
+  border:1px solid rgba(167,139,250,.38);color:#e6dcff;
+  background:linear-gradient(180deg, rgba(124,58,237,.10), rgba(20,10,44,.55));
+  font-size:12px;font-weight:800;letter-spacing:.03em;white-space:nowrap;
+}
+.ux92-modebtn.on{
+  background:linear-gradient(180deg, rgba(124,58,237,.6), rgba(76,29,149,.7));
+  border-color:rgba(196,181,253,.85);color:#fff;
+}
+.ux92-scuts{
+  flex:1 1 auto;display:flex;gap:5px;align-items:stretch;padding:0;
+  box-sizing:border-box;justify-content:center;min-width:0;overflow:hidden;
+}
+.ux92-scut{
+  flex:1 1 0;min-width:34px;min-height:44px;border-radius:9px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  border:1px solid rgba(167,139,250,.38);color:#fff;padding:0 4px;
+  background:linear-gradient(180deg, rgba(124,58,237,.10), rgba(20,10,44,.55));
+  box-shadow:inset 0 0 10px rgba(124,58,237,.12);
+  font-size:11.5px;font-weight:800;white-space:nowrap;overflow:hidden;letter-spacing:0;
+  touch-action:manipulation;user-select:none;-webkit-user-select:none;
+}
+.ux92-scut .ux92-cap{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ux92-scut:active,.ux92-scut.press,.ux92-key:active,.ux92-key.press{
+  background:linear-gradient(180deg, rgba(124,58,237,.55), rgba(76,29,149,.65));
+  border-color:rgba(196,181,253,.8);
+}
+.ux92-scut.on,.ux92-key.on{
+  background:linear-gradient(180deg, rgba(124,58,237,.6), rgba(76,29,149,.7));
+  border-color:rgba(196,181,253,.85);color:#fff;
+}
+.ux92-subbtn{flex:0 1 auto;padding:0 6px;font-size:11px;letter-spacing:.02em;color:#e6dcff;min-width:0}
+.ux92-struct{display:flex;gap:5px;align-items:stretch;padding:0;box-sizing:border-box}
+.ux92-sbtn{
+  min-height:44px;padding:0 10px;border-radius:999px;cursor:pointer;
+  border:1px solid rgba(167,139,250,.38);color:#e6dcff;
+  background:linear-gradient(180deg, rgba(124,58,237,.10), rgba(20,10,44,.55));
+  font-size:12px;font-weight:800;letter-spacing:.03em;white-space:nowrap;
+}
+.ux92-stopbtn{border-color:rgba(255,120,120,.55);color:#ffd7d7}
+
+/* the panels: swappable surfaces behind the one shell */
+.ux92-panels{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.ux92-panel{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:0 6px;box-sizing:border-box}
+.ux92-krows{display:flex;flex-direction:column;gap:5px}
+.ux92-krow{display:flex;gap:5px}
+.ux92-key{
+  flex:1 1 0;min-width:0;box-sizing:border-box;border-radius:10px;cursor:pointer;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+  padding:2px 1px;touch-action:manipulation;user-select:none;-webkit-user-select:none;
+  color:#fff;border:1px solid rgba(167,139,250,.38);
+  background:linear-gradient(180deg, rgba(124,58,237,.10), rgba(20,10,44,.55));
+  box-shadow:inset 0 0 12px rgba(124,58,237,.12), 0 1px 0 rgba(167,139,250,.12);
+}
+.ux92-key .ux92-cap{
+  font-size:clamp(15px,2.6dvh,24px);font-weight:800;letter-spacing:.01em;line-height:1.05;
+  color:#fff;text-shadow:0 0 7px rgba(196,181,253,.45);white-space:nowrap;max-width:100%;overflow:hidden;
+}
+/* the trackpad strip (keys+pad) + the full pad panel: one
+   glass surface language */
+.ux92-strip,.ux92-pad{
+  position:relative;border:1px solid rgba(167,139,250,.4);border-radius:14px;
+  background:linear-gradient(180deg, rgba(124,58,237,.08), rgba(16,8,38,.6));
+  box-shadow:inset 0 0 24px rgba(124,58,237,.10);
+  touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;
+  display:flex;align-items:center;justify-content:center;box-sizing:border-box;
+}
+.ux92-strip{margin-top:5px;flex:none}
+.ux92-pad{flex:1 1 auto;min-height:0}
+.ux92-strip.live,.ux92-pad.live{border-color:rgba(196,181,253,.8);background:rgba(124,58,237,.18)}
+.ux92-pad-dot{
+  position:absolute;width:14px;height:14px;border-radius:50%;pointer-events:none;
+  border:2px solid rgba(196,181,253,.9);background:rgba(124,58,237,.35);
+  transform:translate(-50%,-50%);left:50%;top:50%;
+}
+.ux92-pad-hint{
+  font-size:11.5px;font-weight:800;letter-spacing:.05em;color:rgba(216,204,255,.55);
+  text-transform:uppercase;pointer-events:none;text-align:center;padding:0 10px;
+}
+/* the voice panel (ux91's surface, this deck's seat) */
+.ux92-vpanel{flex-direction:row;align-items:center;gap:14px;padding:12px 16px}
+.ux92-mic{
+  flex:none;width:76px;height:76px;border-radius:50%;cursor:pointer;color:#e6dcff;
+  border:1px solid rgba(167,139,250,.5);display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(180deg, rgba(124,58,237,.16), rgba(20,10,44,.6));
+  box-shadow:inset 0 0 18px rgba(124,58,237,.18);
+}
+.ux92-mic.on{background:var(--accent);border-color:rgba(196,181,253,.85);color:#fff}
+.ux92-vmain{flex:1 1 auto;min-width:0}
+.ux92-vlive{font-size:17px;font-weight:700;color:var(--text);margin:0 0 4px;min-height:22px}
+.ux92-vlast{font-size:14px;color:var(--muted);margin:0 0 4px}
+.ux92-vstat{font-size:12.5px;color:var(--muted);margin:0;line-height:1.45}
+/* the reserved corner seat (ux93's mic home): inert in ux92 */
+#ux92-micseat{display:none}
