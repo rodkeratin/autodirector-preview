@@ -1006,7 +1006,7 @@ html[data-theme="day"] .viewfinder{background:#e8ecf4}
 #brief-preview{width:100%}
 
 /* ================= theater15 ================= */
-.ez-greet{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:.9rem;margin:10px 0 0}
+.ez-hello{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:.9rem;margin:10px 0 0}
 /* theater16: EZ's real portrait (ez-*.webp, 1120x2240 on black).
    Small sizes are circle crops framed on his head/shoulders
    (object-position high); the sheet portrait shows him tall. */
@@ -6165,3 +6165,58 @@ body.ux86-board-pinned #screen-prep .board-changebar{
   background:rgba(24,10,46,.72);color:#f6f2ff;border:1px solid rgba(196,181,253,.45);
   backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:45;cursor:pointer;padding:0}
 .screen.active > .ux86-x svg{width:20px;height:20px}
+
+/* ================= ux88 · DUO SPLIT + DECK FIT + DESKTOP CHIP ======
+   The Pocket Mac Lab split, made strict: in the laptop pose the TOP
+   segment is the Mac picture ONLY (status/rec rows leave the top
+   face), and the BOTTOM segment belongs to ONE surface — the deck
+   (keyboard/PAD) or, while the dashboard is up, the tiles. In
+   portrait Desktop the dock is capped so the picture keeps ≥55% of
+   the height; short landscape viewports get a compact deck that
+   fits instead of overflowing (queued defect #1's CSS half — the
+   re-measure wiring lives in the ux88 app.js block). */
+/* top segment = picture only */
+#wt1-overlay.ux78-laptop > .wt1-status{display:none !important}
+#wt1-overlay.ux78-laptop > .row.gap:has([data-wt1-rec]){display:none !important}
+/* bottom segment = one surface at a time */
+#wt1-overlay.ux78-laptop.ux83-dash > #ux77-deck{display:none !important}
+#wt1-overlay.ux78-laptop:not(.ux83-dash) > #ux83-tiles{display:none !important}
+#wt1-overlay.ux78-laptop.ux83-dash > #ux83-tiles{flex:1 1 auto;min-height:0}
+/* portrait Desktop: the deck docks BELOW the picture, picture ≥55% */
+#wt1-overlay.ux77-on:not(.ux78-laptop) #ux79-dock{--ux79-dockh:clamp(150px,18dvh,190px)}
+/* inside Desktop the modules dock is gone (the strip replaces it),
+   so its 150px+ clearance reservation leaves the overlay too —
+   the picture and the deck get the space back */
+#wt1-overlay.ux77-on{padding-bottom:12px}
+/* short landscape (844×390 and friends): a compact deck that fits */
+@media (max-height:430px){
+  #wt1-overlay.ux77-on #ux79-dock{--ux79-dockh:clamp(148px,56dvh,232px)}
+  /* and when even the compact deck cannot fit whole, the deck
+     flexes into the space the column actually has — its bottom
+     edge can never leave the screen */
+  #wt1-overlay.ux77-on > #ux77-deck{flex:1 1 auto;height:auto;min-height:0}
+  #wt1-overlay.ux77-on #ux79-dock{flex:1 1 auto;height:auto;min-height:0}
+  #ux79-keys{gap:3px}
+  .ux79-krow{gap:3px}
+  .ux79-key{border-radius:7px}
+  .ux79-key .cap{font-size:clamp(10px,2.4dvh,15px)}
+}
+/* the Desktop strand chip: honest reason + ONE Reconnect button.
+   An action-needed surface — it never melts and survives the
+   ux25-min shield, like Rod. */
+#ux88-desk-chip{
+  position:absolute;left:50%;transform:translateX(-50%);
+  bottom:calc(env(safe-area-inset-bottom) + 84px);z-index:72;display:none;
+  align-items:center;gap:10px;max-width:min(92vw,560px);padding:10px 12px;
+  border-radius:14px;background:rgba(20,12,38,.9);color:#f6f2ff;
+  border:1px solid rgba(196,181,253,.55);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#ux88-desk-chip.on{display:flex}
+#wt1-overlay.ux25-min > #ux88-desk-chip.on{display:flex !important}
+#ux88-desk-chip .ux88-chip-msg{font-size:13.5px;line-height:1.35;font-weight:600}
+#ux88-desk-chip .ux88-chip-btn{
+  flex:none;min-height:40px;padding:8px 16px;border-radius:10px;cursor:pointer;
+  border:1px solid rgba(196,181,253,.65);background:rgba(124,58,237,.9);
+  color:#fff;font-weight:800;font-size:14px}
+#wt1-overlay.ux78-laptop > #ux88-desk-chip{bottom:auto;top:calc(50dvh - 76px)}

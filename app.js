@@ -8457,7 +8457,7 @@ function openProject(id) {
 /* ----- theater18: EZ — PURE VOICE, IN PLACE -----
    No sheet, no panel, no chat. Tap EZ -> he wakes IN PLACE: greets
    Rod by name in the app language (the recorded greeting file
-   ez-greet-<lang>.mp3 when it exists in the repo root, device speech
+   the recorded greeting file when it exists in the repo root, device speech
    otherwise), adds one line if an unfinished project is waiting,
    then LISTENS — his face states plus a soft ring and waveform
    around the floating EZ are the only UI. Stop words ("stop",
@@ -8580,104 +8580,28 @@ function ezSpeak(text, after) {
     setTimeout(finish, 1800 + text.length * 110);
   } catch { setTimeout(finish, 900); }
 }
-/* Greeting audio: Rodrigo's cloned-voice files
-   (ez-greet-en/es/pt.mp3) live in the repo root. Probe once per
-   language; file present -> play it. THEATER31 — Rodrigo's new
-   order ("the bot not talking") supersedes theater23's silence:
-   the file plays through ONE persistent Audio element inside the
-   wake tap; if the file is absent or unplayable, the greeting is
-   spoken by speechSynthesis with the MALE voice picker — never a
-   woman's voice, and silent only when no male voice exists. */
-const EZ_GREET_FILES = { en: "ez-greet-en.mp3", es: "ez-greet-es.mp3", pt: "ez-greet-pt.mp3" };
-const ezGreetFile = {};
-const ezGreetProbed = {};
-function ezProbeGreet() {
-  ezUpdateVoiceLine();
-  const f = EZ_GREET_FILES[LANG];
-  if (!f || ezGreetFile[LANG] !== undefined) return;
-  ezGreetFile[LANG] = false;
-  try {
-    fetch(f, { method: "HEAD" })
-      .then(r => { ezGreetFile[LANG] = !!r.ok; ezGreetProbed[LANG] = true; ezUpdateVoiceLine(); })
-      .catch(() => { ezGreetFile[LANG] = false; ezGreetProbed[LANG] = true; ezUpdateVoiceLine(); });
-  } catch { ezGreetFile[LANG] = false; ezGreetProbed[LANG] = true; }
-}
+/* ux88_ — ONE VOICE (Rodrigo's order, 2026-12-28 23:36 EST: "I
+   don't want to hear my voice at all. I just want to hear the
+   voice that I picked."). The own-voice greeting machinery that
+   lived here is REMOVED: the greeting files are deleted from the
+   tree, nothing probes for them, nothing can play them. Rod's
+   greeting is the Charlie pack line, spoken through ezSpeak like
+   every other Rod line. The three names other code still calls
+   stay as honest stubs: the probe is a no-op, the voice line
+   names Charlie, and a greeting request routes to ezSpeak. */
+function ezProbeGreet() { ezUpdateVoiceLine(); }
 function ezUpdateVoiceLine() {
   const el = document.getElementById("ez-voice-line");
-  if (el) el.textContent = ezGreetFile[LANG] ? t("ez_voice_clone_note") : t("ez_voice_note");
+  if (el) el.textContent = t("ux32_voice_pack");
 }
-function ezGreetSilent(after) {
-  /* Last resort only (theater31): no clone file AND no male device
-     voice exists on this device — EZ wakes with face + ring only.
-     A woman's voice is never used, and silence is never chosen
-     while a male voice exists (see ezGreetSpeak's fallback). */
-  ezOrb("speaking");
-  setTimeout(() => { ezOrb("idle"); if (after) after(); }, 900);
-}
-/* theater31 (Rodrigo: "the bot not talking"): ONE persistent Audio
-   element for the greeting, created once and re-used, so play()
-   lands inside the wake tap's user gesture (iOS unlocks a played
-   element, not a fresh one). ezGreetEl is that element. */
-let ezGreetAudioEl = null;
-function ezGreetEl() {
-  if (!ezGreetAudioEl) {
-    try { ezGreetAudioEl = new Audio(); ezGreetAudioEl.preload = "auto"; } catch { ezGreetAudioEl = null; }
-  }
-  return ezGreetAudioEl;
-}
-/* The fallback voice: speechSynthesis with the MALE picker saying
-   the greeting line (ez_name_hi). Only when no male voice exists
-   does EZ stay silent. */
-function ezGreetDeviceVoice(after) {
-  const langCode = LANG === "es" ? "es-US" : LANG === "pt" ? "pt-BR" : "en-US";
-  const mv = pickMaleVoice(langCode);
-  if (!mv) { ezGreetSilent(after); return; }
-  ezSpeak(t("ez_name_hi"), after);
-}
+/* ux88_: the own-voice greeting chain (ezGreetSilent / ezGreetEl /
+   ezGreetDeviceVoice / ezGreetSpeak) is REMOVED with the files it
+   played. ezGreetSpeak keeps its name for any stale caller and
+   routes the greeting to the one voice Rod has: Charlie, through
+   the standing ezSpeak chain (the pack hello line). */
 function ezGreetSpeak(after) {
-  /* Probe still in flight? Wait for it (max ~3s) instead of
-     guessing — guessing wrong is how the device voice slipped in. */
-  if (!ezGreetProbed[LANG]) {
-    ezProbeGreet();
-    let tries = 0;
-    const waitProbe = setInterval(() => {
-      tries++;
-      if (ezGreetProbed[LANG] || tries >= 12) { clearInterval(waitProbe); ezGreetSpeak(after); }
-    }, 250);
-    return;
-  }
-  if (ezGreetFile[LANG]) {
-    ezOrb("speaking");
-    let settled = false;
-    /* theater31: a failed file no longer means silence — the male
-       device voice says the greeting instead (never a woman's). */
-    const viaVoice = () => { if (settled) return; settled = true; ez.greetAudio = null; ezGreetDeviceVoice(after); };
-    try {
-      const au = ezGreetEl();
-      if (!au) { viaVoice(); return; }
-      if (au.getAttribute("src") !== EZ_GREET_FILES[LANG]) au.src = EZ_GREET_FILES[LANG];
-      ez.greetAudio = au;
-      au.onended = () => { if (settled) return; settled = true; ez.greetAudio = null; ezOrb("idle"); if (after) after(); };
-      au.onerror = viaVoice;
-      const pr = au.play();
-      if (pr && pr.catch) pr.catch(viaVoice);
-      /* theater22: Rodrigo's chosen PT greeting is ~44s long — the
-         old fixed 15s safety timer settled early and opened the
-         ear over his own voice. Safety now follows the file's
-         real duration (60s until metadata says otherwise). */
-      let safety = setTimeout(() => { if (!settled) { settled = true; ezOrb("idle"); if (after) after(); } }, 60000);
-      au.onloadedmetadata = () => {
-        if (!isFinite(au.duration) || au.duration <= 0) return;
-        clearTimeout(safety);
-        safety = setTimeout(() => { if (!settled) { settled = true; ezOrb("idle"); if (after) after(); } }, au.duration * 1000 + 2500);
-      };
-      return;
-    } catch { viaVoice(); return; }
-  }
-  /* theater31: no clone file for this language — the male device
-     voice greets instead of silence (silent only if no male voice
-     exists on the device at all). */
-  ezGreetDeviceVoice(after);
+  try { ezSpeak("Hi! I'm Rod — ask me anything.", after); }
+  catch { if (after) after(); }
 }
 function ezListen(onHeard) {
   if (!ez.awake) return;
@@ -8784,7 +8708,7 @@ function ezWake() {
   /* theater41 (Rodrigo's order, 2026-12-15 21:21 EST): NO SPOKEN
      GREETING, EVER. His phone test still produced the phone's robot
      voice at wake, so the greeting is gone from the wake chain: the
-     ez-greet-*.mp3 files are never played and speechSynthesis never
+     the greeting files are deleted (ux88) and never played and speechSynthesis never
      speaks a greeting line (ez_name_hi). The wake-time spoken
      project reminder (ez_remind_1/2) rode inside the same greeting
      callback in the same robot voice, so it no longer speaks at
@@ -13619,7 +13543,7 @@ function t31ZoomButtons(root) {
     b.type = "button";
     b.className = "t31-zoom-btn";
     b.dataset.t31zoom = src;
-    b.setAttribute("aria-label", "Zoom");
+    b.setAttribute("aria-label", t("ux88_zoom"));
     b.innerHTML = ic("expand");
     host.appendChild(b);
   });
@@ -13884,7 +13808,7 @@ document.querySelectorAll("[data-t31mod]").forEach(b => b.addEventListener("clic
   if (bb) bb.addEventListener("click", t31Back); }
 /* E: theater41 — the theater31 greeting-element primer that lived
    here is REMOVED. It pointed the persistent Audio element at the
-   ez-greet file on every EZ pointerdown; with the spoken greeting
+   greeting file on every EZ pointerdown; with the spoken greeting
    abolished (Rodrigo, 2026-12-15), nothing may load or play those
    files at wake anymore. */
 t31RenderVoicePickers();
@@ -14901,7 +14825,7 @@ let ezT32SpeechWarmed = false;
       try { if ("speechSynthesis" in window) { const w = new SpeechSynthesisUtterance(" "); w.volume = 0; speechSynthesis.speak(w); } } catch { /* no speech on this device */ }
     }
     /* theater41: the greeting-element muted play() primer that ran
-       here is REMOVED — it loaded and played the ez-greet file
+       here is REMOVED — it loaded and played the greeting file
        (muted) on every EZ pointerdown. The spoken greeting is
        abolished; the silent speechSynthesis warm-up above stays,
        because it serves EZ's spoken ANSWERS, not the greeting. */
@@ -17521,9 +17445,9 @@ try {
      previous chain (device speechSynthesis with the theater23 MALE
      voice picker). The device voice is a fallback only, never the
      primary voice anymore.
-   - The greeting chain is untouched: Rodrigo's own cloned-voice
-     greeting files (ez-greet-*.mp3) still greet him first, exactly
-     as theater31 built it. Justin Case is for EZ's REPLIES.
+   - The greeting chain stood here once (his own cloned-voice
+     files); ux88 removed it entirely — Charlie greets now.
+     Justin Case is for EZ's REPLIES.
    ===================================================================== */
 
 const I18N_T40 = {
@@ -53778,12 +53702,13 @@ const VP1_LINES = {
   "going to sleep - tap me when you need me.": "assets/rod-lines/sleep.mp3",
   "bye for now.": "assets/rod-lines/bye.mp3",
   "hey rod, what's up?": "assets/rod-lines/name-hi.mp3",
-  "good call. say it in one line - what are we making, who's in it, and free or superpower money? or tap 'start a creation with rod' and i'll ask you step by step.": "assets/rod-lines/a-def.mp3",
-  "your free fuel is on the settings board - dreamina, pixverse, pollinations and the whole free team, counted by the app, refilled daily.": "assets/rod-lines/a-free.mp3",
-  "done - your command is assembled below, in the brief. review it, then hit generate.": "assets/rod-lines/done-brief.mp3",
   "watch this!": "assets/rod-lines/act.mp3",
-  "showing the screen": "assets/rod-lines/eye-screen.mp3",
-  "showing the room": "assets/rod-lines/eye-room.mp3",
+  /* ux88_: the five pack slots that still held RODRIGO'S OWN
+     recorded voice (a-def, a-free, done-brief, eye-screen,
+     eye-room) are REMOVED — files deleted, lines unmapped. Those
+     lines now route like every generated line: Charlie via
+     ez-tts, else text. Nothing in the pack is his voice anymore;
+     every remaining file is a Charlie recording. */
 };
 function vp1Norm(s) {
   return String(s || "")
@@ -53845,7 +53770,9 @@ function vp1SetLine() {
   window.__vp1LastLane = "pack";
   try {
     const el = document.getElementById("ez-voice-line");
-    if (el) el.textContent = "Rod's voice: your own voice (Rod lines pack — free)";
+    /* ux88_: the pack is CHARLIE's recordings — the line names the
+       one voice, through the string table, never "your own voice". */
+    if (el) el.textContent = t("ux32_voice_pack");
   } catch { /* the line is a label, not load-bearing */ }
 }
 function vp1SpeakPack(file, text, after) {
@@ -57034,7 +56961,7 @@ function ux25WatchMinMount() {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "ux25-wfs";
-    b.setAttribute("aria-label", "Fullscreen");
+    b.setAttribute("aria-label", t("ux88_fullscreen"));
     b.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg>`;
     b.addEventListener("click", (e) => { e.stopPropagation(); ux25FsOpen(); });
     wrap.appendChild(b);
@@ -92828,3 +92755,415 @@ try {
   }, 1000);
   window.__ux86.addX = ux86AddX;
 } catch { /* screens keep their existing exits */ }
+
+/* =====================================================================
+   ux88_ — THE PERMANENT SETUP LOCK + ONE VOICE (Rodrigo's orders,
+   2026-12-28 23:36–23:39 EST; the lock text lives at
+   ~/workspace/command-locks/PERMANENT-SETUP.md). Four pieces:
+
+   1 · KEYS FOLLOW THE ACCOUNT — the ux25 user_settings sync scope
+       grows from 6 keys to every provider badge the Settings screen
+       saves (ad_last4_<provider> for the whole PROVIDERS list, plus
+       the direct-lane / Mac-lane / Meta badges). Key VALUES never
+       sync — they live in the server vault by design; what follows
+       the account is the saved-state, so a key saved on any device
+       shows saved on every device of the same account, and the
+       vault serves the value when a lane runs. On top of the sync
+       sits a SELF-HEALING spine: on open, on return to the app, on
+       reconnect, after every keeper token refresh, and on a slow
+       timer while anything reads offline, the app re-runs the full
+       pull (keeper session → sync2 settings → ux25 keys → server
+       key badges) without asking him anything. With a stored
+       session, "offline" repairs itself; with none, ONE sign-in
+       restores everything — nothing to re-type. The Machine Room
+       panel now shows the signed-in account next to the sync line
+       and counts the keys the ACCOUNT holds (local badges ∪ the
+       server's saved list), never a bare device count again.
+   2 · DESKTOP NEVER STRANDS — part B below: opening the Desktop
+       door with a saved connection auto-starts the Watch session;
+       a phone-side stop ends only that viewing; a genuine failure
+       paints the honest reason + ONE Reconnect button.
+   3 · ONE VOICE — Rod speaks ONLY in Charlie (ElevenLabs
+       IKne3meq5aSn9XLyUdCD), the voice he picked. The own-voice
+       greeting files and the five own-voice pack lines are deleted
+       (see the EZ / vp1 in-place edits); the dormant clone lanes
+       (vc2 HeyGen pick, vc3 Mac clone) are refused at the door;
+       the session lane resolver can no longer pick the clone lane;
+       the ElevenLabs registry's active voice is re-pointed to
+       Charlie, which covers every ez-tts path (theater40's ezSpeak
+       wrap and rod6's el lane both read elActiveId()).
+   4 · DECK FIT + DUO SPLIT — part B below + the ux88 CSS at the end
+       of styles.css (deck re-measure on open, the Watch still-pop
+       click gate, laptop-split seat rules, compact landscape deck).
+   ===================================================================== */
+const UX88_STR = {
+  en: {
+    ux88_reconnect: "Reconnect",
+    ux88_desk_failed: "The Mac didn't answer. Check it's awake, then reconnect.",
+    ux88_desk_noaddr: "No Mac connection saved yet — save it once in Settings; after that it follows your account.",
+    ux88_desk_starting: "Starting your Mac session…",
+    ux88_sync_connected: "Connected · {email}",
+    ux88_sync_account: "Connected to your account",
+    ux88_sync_out: "Sign in once — keys, connection and settings return by themselves.",
+    ux88_sync_retry: "Offline for now — the app keeps retrying by itself.",
+    ux88_zoom: "Zoom",
+    ux88_fullscreen: "Fullscreen",
+    ez_voice_note: "Rod's voice: Charlie (ElevenLabs). One voice, everywhere.",
+    ez_voice_clone_note: "Rod's voice: Charlie (ElevenLabs). One voice, everywhere.",
+    ux32_voice_mac: "Voice: Charlie",
+  },
+  es: {
+    ux88_reconnect: "Reconectar",
+    ux88_desk_failed: "La Mac no respondió. Revisa que esté despierta y reconecta.",
+    ux88_desk_noaddr: "Aún no hay conexión con la Mac guardada — guárdala una vez en Ajustes; después sigue tu cuenta.",
+    ux88_desk_starting: "Iniciando tu sesión de Mac…",
+    ux88_sync_connected: "Conectado · {email}",
+    ux88_sync_account: "Conectado a tu cuenta",
+    ux88_sync_out: "Inicia sesión una vez — las claves, la conexión y los ajustes vuelven solos.",
+    ux88_sync_retry: "Sin conexión por ahora — la app sigue reintentando sola.",
+    ux88_zoom: "Zoom",
+    ux88_fullscreen: "Pantalla completa",
+    ez_voice_note: "La voz de Rod: Charlie (ElevenLabs). Una sola voz, en todas partes.",
+    ez_voice_clone_note: "La voz de Rod: Charlie (ElevenLabs). Una sola voz, en todas partes.",
+    ux32_voice_mac: "Voz: Charlie",
+  },
+  pt: {
+    ux88_reconnect: "Reconectar",
+    ux88_desk_failed: "O Mac não respondeu. Confira se ele está acordado e reconecte.",
+    ux88_desk_noaddr: "Ainda não há conexão com o Mac salva — salve uma vez nos Ajustes; depois ela segue a sua conta.",
+    ux88_desk_starting: "Iniciando sua sessão do Mac…",
+    ux88_sync_connected: "Conectado · {email}",
+    ux88_sync_account: "Conectado à sua conta",
+    ux88_sync_out: "Entre uma vez — as chaves, a conexão e os ajustes voltam sozinhos.",
+    ux88_sync_retry: "Offline por agora — o app continua tentando sozinho.",
+    ux88_zoom: "Zoom",
+    ux88_fullscreen: "Tela cheia",
+    ez_voice_note: "A voz do Rod: Charlie (ElevenLabs). Uma só voz, em todo lugar.",
+    ez_voice_clone_note: "A voz do Rod: Charlie (ElevenLabs). Uma só voz, em todo lugar.",
+    ux32_voice_mac: "Voz: Charlie",
+  },
+};
+for (const ux88l of ["en", "es", "pt"]) { try { I18N[ux88l] = Object.assign(I18N[ux88l] || {}, UX88_STR[ux88l]); } catch { /* table is a bonus */ } }
+/* the theater31 zoom buttons are created during script evaluation,
+   BEFORE this end-of-file merge runs — repaint their aria-label
+   now that the key exists (it briefly held the raw key). */
+try { document.querySelectorAll("[data-t31zoom]").forEach(b => b.setAttribute("aria-label", t("ux88_zoom"))); } catch { /* label is a bonus */ }
+
+/* ---------- 3 · ONE VOICE ---------------------------------------- */
+const UX88_CHARLIE_ID = "IKne3meq5aSn9XLyUdCD";
+/* the registry: Charlie joins the saved-voices list if missing and
+   becomes the ACTIVE voice — his pick, so every ez-tts read of
+   elActiveId() (theater40's chain wrap, rod6's el lane) resolves
+   to Charlie. */
+try {
+  const list = (typeof elVoices === "function") ? elVoices().slice() : [];
+  if (Array.isArray(list) && !list.some(v => v && v.voiceId === UX88_CHARLIE_ID)) {
+    list.unshift({ name: "Charlie", voiceId: UX88_CHARLIE_ID, langs: ["en", "es", "pt"], female: false, builtin: true });
+    try { localStorage.setItem("ad_el_voices", JSON.stringify(list)); } catch { /* pointer below still set */ }
+  }
+  try { localStorage.setItem("ad_el_active", UX88_CHARLIE_ID); } catch { /* storage denied */ }
+} catch { /* the forced id below still pins the ux12 lane */ }
+try { UX12_JOEY_VOICE_ID = UX88_CHARLIE_ID; if (window.__ux12 && __ux12.setJoeyId) __ux12.setJoeyId(UX88_CHARLIE_ID); } catch { /* already Charlie */ }
+try { if (window.__ux34) window.__ux34.chainOrder = ["pack-charlie", "eztts-charlie", "text"]; } catch { /* chain still delegates inward */ }
+/* the clone lanes are refused at the door: a lane that settles
+   instantly as "no line" falls through to Charlie/text inside the
+   chains, exactly like a lane that was never armed — but it can
+   never play his recorded voice, whatever an old pick says. */
+try {
+  if (typeof vc2SpeakLine === "function") vc2SpeakLine = function (text, after) { if (after) { try { after(); } catch { /* settle */ } } };
+} catch { /* lane stays dormant by default */ }
+try {
+  if (typeof vc3SpeakLine === "function") vc3SpeakLine = function (text, after) { if (after) { try { after(); } catch { /* settle */ } } };
+} catch { /* lane stays dormant by default */ }
+/* the Big Rod session resolver can no longer pin the clone lane —
+   a "rod" resolution becomes the ElevenLabs lane (Charlie). */
+try {
+  if (typeof rod6ResolveLane === "function") {
+    const ux88ResolveLane = rod6ResolveLane;
+    rod6ResolveLane = function () {
+      const lane = ux88ResolveLane();
+      if (lane === "rod") { try { rod6State.lane = "el"; rod6PaintLane(); } catch { /* paint is a bonus */ } return "el"; }
+      return lane;
+    };
+  }
+} catch { /* resolver keeps its other lanes */ }
+
+/* ---------- 1 · KEYS FOLLOW THE ACCOUNT --------------------------- */
+/* the sync scope grows to every provider badge + the lane badges.
+   The ux25 watcher iterates this same array, so saves AND deletes
+   of any badge now push; the pull applies them newest-wins and an
+   empty value never overwrites a saved badge. */
+try {
+  const ux88Extra = [];
+  if (typeof PROVIDERS !== "undefined" && Array.isArray(PROVIDERS)) {
+    for (const p of PROVIDERS) { const k = "ad_last4_" + p.id; if (UX25_SYNC_KEYS.indexOf(k) < 0) ux88Extra.push(k); }
+  }
+  for (const k of ["ad_last4_dl1", "ad_last4_vc3", "ad_last4_meta"]) if (UX25_SYNC_KEYS.indexOf(k) < 0) ux88Extra.push(k);
+  for (const k of ux88Extra) UX25_SYNC_KEYS.push(k);
+} catch { /* the original six still sync */ }
+
+/* the truthful sync line for the panel: account shown, states in
+   plain words — connected (with the account), signed out (one
+   sign-in restores), or offline-but-self-repairing. */
+function ux88SyncLine() {
+  let stored = null;
+  try { stored = (typeof adSessionRead === "function") ? adSessionRead() : null; } catch { stored = null; }
+  if (!stored || !stored.access_token) return { st: "out", note: t("ux88_sync_out") };
+  let synced = false;
+  try { synced = (typeof sync2State === "function" && sync2State() === "synced") || (typeof ux25Sync !== "undefined" && ux25Sync.status === "synced"); } catch { synced = false; }
+  if (synced) {
+    let email = "";
+    try { email = (stored.user && stored.user.email) || ""; } catch { email = ""; }
+    if (!email) { try { const s = session(); email = (s && s.user && s.user.email) || ""; } catch { email = ""; } }
+    return { st: "ok", note: email ? t("ux88_sync_connected").replace("{email}", email) : t("ux88_sync_account") };
+  }
+  return { st: "warn", note: t("ux88_sync_retry") };
+}
+function ux88PanelSync() {
+  try {
+    if (document.getElementById("ux39-room") && typeof ux39RenderRoom === "function") ux39RenderRoom();
+  } catch { /* the room re-renders on its own doors too */ }
+}
+/* the panel's wires, told the truth: the sync wire carries the
+   account line; the keys wire counts what the ACCOUNT holds —
+   local badges union the server's saved-key list. */
+try {
+  const ux88Wires0 = ux39ComputeWires;
+  ux39ComputeWires = function () {
+    const wires = ux88Wires0();
+    try {
+      const line = ux88SyncLine();
+      for (const w of wires) if (w.id === "sync") { w.state = line.st === "ok" ? "ok" : "unknown"; w.note = line.note; }
+      if (typeof PROVIDERS !== "undefined" && Array.isArray(PROVIDERS)) {
+        let saved = 0;
+        for (const p of PROVIDERS) {
+          let has = false;
+          try { has = !!localStorage.getItem("ad_last4_" + p.id); } catch { has = false; }
+          if (!has) { try { has = !!(typeof serverKeyLast4 !== "undefined" && serverKeyLast4 && serverKeyLast4[p.id]); } catch { has = false; } }
+          if (has) saved++;
+        }
+        for (const w of wires) if (w.id === "keys") {
+          w.value = saved + " / " + PROVIDERS.length;
+          w.note = t("ux39_note_keys").replace("{a}", String(saved)).replace("{b}", String(PROVIDERS.length));
+          if (saved > 0) w.state = "ok";
+        }
+      }
+    } catch { /* the original wires stand */ }
+    return wires;
+  };
+} catch { /* panel keeps its ux39 wires */ }
+
+/* the self-healing spine */
+const ux88HealS = { running: false, last: 0 };
+async function ux88Heal(force) {
+  const now = Date.now();
+  if (ux88HealS.running) return "busy";
+  if (!force && now - ux88HealS.last < 20000) return "recent";
+  let stored = null;
+  try { stored = (typeof adSessionRead === "function") ? adSessionRead() : null; } catch { stored = null; }
+  if (!stored || !stored.access_token) { ux88PanelSync(); return "signed_out"; }
+  ux88HealS.running = true; ux88HealS.last = now;
+  try {
+    let s = null;
+    try { s = await sync1EnsureSession(); } catch { s = null; }
+    if (s) {
+      try { await sync2SyncNow(); } catch { /* each lane keeps its own status */ }
+      try { await ux25SyncNow(); } catch { /* ditto */ }
+      try { refreshKeyStatus(); } catch { /* badges repaint on their own doors too */ }
+    }
+    return s ? "healed" : "no_session";
+  } finally { ux88HealS.running = false; ux88PanelSync(); }
+}
+setTimeout(() => { ux88Heal(true); }, 3600);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) ux88Heal(); });
+window.addEventListener("pageshow", () => { ux88Heal(); });
+window.addEventListener("online", () => { ux88Heal(true); });
+setInterval(() => {
+  let stored = null;
+  try { stored = (typeof adSessionRead === "function") ? adSessionRead() : null; } catch { stored = null; }
+  if (!stored || !stored.access_token) return;
+  let ok = false;
+  try { ok = (typeof sync2State === "function" && sync2State() === "synced") && (typeof ux25Sync !== "undefined" && ux25Sync.status === "synced"); } catch { ok = false; }
+  if (!ok) ux88Heal();
+}, 45000);
+/* every successful keeper refresh re-runs the pull — a session that
+   expired mid-visit heals its sync with it, silently. */
+try {
+  const ux88Refresh0 = sync1RefreshNow;
+  sync1RefreshNow = async function () {
+    const r = await ux88Refresh0();
+    if (r) setTimeout(() => { ux88Heal(); }, 500);
+    return r;
+  };
+} catch { /* the keeper's own ticks still run */ }
+
+/* ---------- ux88 part B · DESKTOP NEVER STRANDS + DECK FIT -------- */
+const ux88DeskS = { triedAt: 0, wasOn: false, chipKind: "", poll: null, deckWas: false };
+function ux88DeskChipEl() {
+  let chip = document.getElementById("ux88-desk-chip");
+  if (chip) return chip;
+  chip = document.createElement("div");
+  chip.id = "ux88-desk-chip";
+  chip.innerHTML = "<span class=\"ux88-chip-msg\"></span><button type=\"button\" class=\"ux88-chip-btn\"></button>";
+  chip.querySelector(".ux88-chip-btn").addEventListener("click", (e) => {
+    e.stopPropagation();
+    ux88DeskAttempt(true);
+  });
+  return chip;
+}
+function ux88DeskChipShow(kind, msg) {
+  const ov = document.getElementById("wt1-overlay");
+  if (!ov) return;
+  const chip = ux88DeskChipEl();
+  if (chip.parentNode !== ov) ov.appendChild(chip);
+  const text = msg || (kind === "noaddr" ? t("ux88_desk_noaddr") : kind === "starting" ? t("ux88_desk_starting") : t("ux88_desk_failed"));
+  chip.querySelector(".ux88-chip-msg").textContent = text;
+  chip.querySelector(".ux88-chip-btn").textContent = t("ux88_reconnect");
+  chip.querySelector(".ux88-chip-btn").style.display = kind === "starting" ? "none" : "";
+  chip.classList.add("on");
+  ux88DeskS.chipKind = kind;
+  ux88DeskS.chipMsg = text;
+}
+function ux88DeskChipHide() {
+  const chip = document.getElementById("ux88-desk-chip");
+  if (chip) chip.classList.remove("on");
+  ux88DeskS.chipKind = "";
+}
+function ux88DeskLive() {
+  /* a session object alone is NOT live — Rodrigo's strand was an
+     open session with no picture. Live means frames have flowed
+     (or the view itself reports live). */
+  try {
+    if (typeof wt1S === "undefined" || !wt1S || !wt1S.active) return false;
+    if (wt1S.frames > 0) return true;
+    return (typeof wt1View !== "undefined" && wt1View && wt1View.state === "live");
+  } catch { return false; }
+}
+function ux88DeskOn() {
+  try { return !!(window.__ux77 && __ux77.on()); } catch { return false; }
+}
+function ux88DeskAttempt(manual) {
+  if (!ux88DeskOn()) return "not_desktop";
+  if (ux88DeskLive()) { ux88DeskChipHide(); return "live"; }
+  const st = (typeof wt1View !== "undefined" && wt1View) ? wt1View.state : "";
+  /* a start already in flight gets its grace window — but a
+     session stuck on "waiting" past that window is the strand
+     itself: a fresh attempt (and RECONNECT always) ends the
+     frameless session and starts over. */
+  const fresh = Date.now() - (ux88DeskS.triedAt || 0) < 12000;
+  if ((st === "opening" || st === "waiting") && fresh && !manual) return "starting";
+  if (typeof wt1S !== "undefined" && wt1S && wt1S.active && !(wt1S.frames > 0)) {
+    try { wt1EndWatch("ux88-retry"); } catch { /* the start below replaces it */ }
+  }
+  let addr = "";
+  try { addr = wt1Tailnet(); } catch { addr = ""; }
+  if (!addr) { ux88DeskChipShow("noaddr"); return "noaddr"; }
+  ux88DeskS.triedAt = Date.now();
+  ux88DeskChipShow("starting");
+  try { wt1StartWatch(); } catch { /* the poll below reads the landing state */ }
+  if (ux88DeskS.poll) clearInterval(ux88DeskS.poll);
+  let n = 0;
+  ux88DeskS.poll = setInterval(() => {
+    n++;
+    if (!ux88DeskOn()) { clearInterval(ux88DeskS.poll); ux88DeskChipHide(); return; }
+    if (ux88DeskLive()) { clearInterval(ux88DeskS.poll); ux88DeskChipHide(); return; }
+    const s2 = (typeof wt1View !== "undefined" && wt1View) ? wt1View.state : "";
+    if (n > 14 || s2 === "ready" || s2 === "ended" || s2 === "notconn") {
+      clearInterval(ux88DeskS.poll);
+      const reason = (typeof wt1View !== "undefined" && wt1View && wt1View.msg) ? wt1View.msg : "";
+      ux88DeskChipShow("failed", reason || undefined);
+    }
+  }, 800);
+  return "attempted";
+}
+/* opening the Desktop door through the public seam starts at once;
+   the watchdog below covers every other door (the chrome's own
+   Enter button calls the closure directly). */
+try {
+  if (window.__ux77 && typeof __ux77.open === "function") {
+    const ux88Open0 = __ux77.open;
+    __ux77.open = function () { const r = ux88Open0(); setTimeout(() => ux88DeskAttempt(), 120); return r; };
+  }
+} catch { /* the watchdog still covers the open */ }
+
+/* deck re-measure (queued defect #1): the moment the deck opens,
+   drop the stored Watch rect/pin and the framewrap's inline size,
+   then let every owner re-fit from the live viewport — the dock
+   can no longer land below the screen until a resize. */
+function ux88Remeasure() {
+  try {
+    const st = window.__ux74 && __ux74.state;
+    if (st) {
+      if (st.rects) delete st.rects.watch;
+      if (st.pinned) st.pinned.watch = false;
+    }
+  } catch { /* pin state is a bonus */ }
+  try {
+    const fw = document.querySelector("#wt1-overlay .wt1-framewrap");
+    if (fw) { fw.style.height = ""; fw.style.flex = ""; fw.style.width = ""; }
+  } catch { /* ditto */ }
+  try { if (window.__ux78 && __ux78.state && __ux78.state.laptop && __ux78.fit) __ux78.fit(); } catch { /* pose fit is a bonus */ }
+  try { if (window.__ux75 && __ux75.sync) __ux75.sync(); } catch { /* ditto */ }
+  try { window.dispatchEvent(new Event("resize")); } catch { /* ditto */ }
+}
+/* the watchdog: Desktop rising edge → auto-start; a session that
+   lands stopped under an open Desktop → the honest chip (never a
+   silent black CONNECTING); deck rising edge → re-measure. */
+setInterval(() => {
+  try {
+    const on = ux88DeskOn();
+    if (on && !ux88DeskS.wasOn) { ux88DeskS.triedAt = 0; setTimeout(() => ux88DeskAttempt(), 150); }
+    if (!on && ux88DeskS.wasOn) { ux88DeskChipHide(); if (ux88DeskS.poll) clearInterval(ux88DeskS.poll); }
+    ux88DeskS.wasOn = !!on;
+    if (on && !ux88DeskLive() && !ux88DeskS.chipKind) {
+      const st = (typeof wt1View !== "undefined" && wt1View) ? wt1View.state : "";
+      if ((st === "ready" || st === "ended" || st === "notconn") && Date.now() - ux88DeskS.triedAt > 4000) {
+        let addr = ""; try { addr = wt1Tailnet(); } catch { addr = ""; }
+        if (!addr) ux88DeskChipShow("noaddr");
+        else ux88DeskChipShow("failed", (wt1View && wt1View.msg) || undefined);
+      }
+    }
+    const dock = document.getElementById("ux79-dock");
+    const deckVis = !!(dock && dock.offsetParent !== null && dock.getBoundingClientRect().height > 0);
+    if (deckVis && !ux88DeskS.deckWas) setTimeout(ux88Remeasure, 30);
+    ux88DeskS.deckWas = deckVis;
+    /* keep the chip seated through the overlay's re-renders —
+       wt1RenderWatch rebuilds the overlay's innerHTML, which can
+       destroy the node outright; re-show it from the stored state */
+    if (ux88DeskS.chipKind) {
+      const ov = document.getElementById("wt1-overlay");
+      const chip = document.getElementById("ux88-desk-chip");
+      if (ov && !chip) ux88DeskChipShow(ux88DeskS.chipKind, ux88DeskS.chipMsg);
+      else if (ov && chip && chip.parentNode !== ov) ov.appendChild(chip);
+    }
+  } catch { /* the watchdog never breaks the room */ }
+}, 900);
+
+/* queued defect #2: in Watch mode (not Desktop), a tap or drag on
+   the live picture ends in a browser click on the framewrap — the
+   ux25 listener turned that click into the fullscreen still, over
+   the live picture. The still's own door (the ⛶ button) stays;
+   bare picture clicks are Mac input now, never a still pop. */
+document.addEventListener("click", (e) => {
+  try {
+    const ov = document.getElementById("wt1-overlay");
+    if (!ov || ov.classList.contains("hidden")) return;
+    if (ov.classList.contains("ux77-on")) return; /* Desktop: the ux79 guard owns it */
+    if (typeof ux25WatchLive !== "function" || !ux25WatchLive()) return;
+    if (!e.target || !e.target.closest) return;
+    if (!e.target.closest(".wt1-framewrap")) return;
+    if (e.target.closest("button, a, input, select, textarea, [role='button']")) return;
+    e.stopPropagation();
+  } catch { /* a click is never fatal */ }
+}, true);
+
+window.__ux88 = {
+  version: "ux88",
+  heal: ux88Heal,
+  syncLine: ux88SyncLine,
+  remeasure: ux88Remeasure,
+  deskAttempt: ux88DeskAttempt,
+  deskState: ux88DeskS,
+  charlieId: UX88_CHARLIE_ID,
+  syncKeyCount: () => { try { return UX25_SYNC_KEYS.length; } catch { return 0; } },
+};
