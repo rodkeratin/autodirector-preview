@@ -39824,6 +39824,7 @@ async function wt1StartWatch() {
     active: true, sessionId: sid, token,
     startedAt: Date.now(), lastOkAt: Date.now(), capAt: Date.now() + WT1_CAP_MS,
     frames: 0, frameTimes: [], frameTimer: null, tickTimer: null,
+    screenOkAt: 0, screenFrames: 0,   /* ux90: the SCREEN lane's own frame clock — fed ONLY by the screen painters below, so the ux89 dot can follow the lane actually on screen */
   };
   wt1View = { state: "waiting", msg: "", msgKind: "" }; wt1RenderWatch();
   wt1S.tickTimer = setInterval(wt1Tick, 1000);
@@ -39854,6 +39855,7 @@ async function wt1StartWatch() {
       wt1S.lastOkAt = Date.now();
       wt1S.frames += 1;
       wt1S.frameTimes.push(Date.now());
+      wt1S.screenOkAt = Date.now(); wt1S.screenFrames = (wt1S.screenFrames || 0) + 1;   /* ux90: screen lane painted a frame */
     },
     onFallback: () => { /* the module already drives pollFrame */ },
   });
@@ -39987,6 +39989,7 @@ async function wt1FetchFrame() {
     wt1S.lastOkAt = Date.now();
     wt1S.frames += 1;
     wt1S.frameTimes.push(Date.now());
+    wt1S.screenOkAt = Date.now(); wt1S.screenFrames = (wt1S.screenFrames || 0) + 1;   /* ux90: screen lane painted a frame */
     wt1FetchCursor(base);
   });
 }
@@ -62506,6 +62509,7 @@ function ux32Heartbeat() {
           && typeof w._agentWriteAgeS === "number" && w._agentWriteAgeS < 2.5
           && (w._statsFails || 0) === 0) {
         s.lastOkAt = Date.now();
+        s.screenOkAt = Date.now(); if (!s.screenFrames) s.screenFrames = 1;   /* ux90: the agent writing screen frames IS the screen lane moving (the hash may sit still on a static screen) */
       }
     } catch { /* liveness is a courtesy */ }
     /* ---- G2: zero frames + the agent answering = name the
@@ -89140,19 +89144,24 @@ window.__ux76 = {
     const deck = document.createElement("div");
     deck.id = "ux77-deck";
     deck.className = "ux73-ch ux73-ch-b";
+    /* ux90: the strip carries ONLY the two pills that switch a
+       real surface — TRACKPAD and KEYS. The TYPE and VOICE pills
+       are REMOVED: their sheets can never show on the live
+       surface (the min-mode blanket hides every overlay child
+       that is not the framewrap / bottom bar / eye pill), so the
+       pills were dead controls — house law: no dead controls.
+       The type/keys SHEETS stay in the build (the laptop strip
+       and the voice verbs still reach them programmatically);
+       the TYPE DOOR itself remains in the build queue. */
     deck.innerHTML =
       '<div class="ux77-strip" role="group">'
       + '<button type="button" class="ux77-stripbtn on" data-ux77-strip="trackpad"></button>'
-      + '<button type="button" class="ux77-stripbtn" data-ux77-strip="type"></button>'
       + '<button type="button" class="ux77-stripbtn" data-ux77-strip="keys"></button>'
-      + '<button type="button" class="ux77-stripbtn" data-ux77-strip="voice"></button>'
       + '</div>'
       + '<div class="ux77-pad" id="ux77-pad"><span class="ux77-pad-dot" data-ux77-paddot></span><span class="ux77-pad-hint" data-ux77-padhint></span></div>'
       + '<p class="ux77-line" data-ux77-line></p>';
     deck.querySelector('[data-ux77-strip="trackpad"]').textContent = ux77T("trackpad");
-    deck.querySelector('[data-ux77-strip="type"]').textContent = ux77T("type");
     deck.querySelector('[data-ux77-strip="keys"]').textContent = ux77T("keys");
-    deck.querySelector('[data-ux77-strip="voice"]').textContent = ux77T("voice");
     deck.querySelector("[data-ux77-padhint]").textContent = ux77T("padHint");
     deck.querySelectorAll("[data-ux77-strip]").forEach(b => b.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -89213,10 +89222,22 @@ window.__ux76 = {
   }
 
   /* ---------------- the strip ---------------- */
+  /* ux90: the two surviving pills are DECK MODES, not sheet
+     toggles — TRACKPAD seats the dock's real PAD surface and
+     KEYS seats the keyboard, both through ux79's own seam (the
+     PAD key on the keyboard and the pad's KEYS return ride the
+     same seam; the ux90 tick keeps these pills painted from the
+     seam's truth). The "type"/"voice" cases stay for their
+     programmatic callers (the laptop keyboard door, the voice
+     verbs) — only their PILLS are gone. */
+  function ux77SetPad(on) {
+    try { if (window.__ux79 && window.__ux79.setPadMode) window.__ux79.setPadMode(!!on); } catch { /* the deck stands */ }
+    ux77PaintStrip();
+  }
   function ux77Strip(which) {
-    if (which === "trackpad") { ux77CloseSheets(); }
+    if (which === "trackpad") { ux77CloseSheets(); ux77SetPad(true); }
+    else if (which === "keys") { ux77CloseSheets(); ux77SetPad(false); }
     else if (which === "type") { ux77OpenSheet(ux77SheetOpen("type") ? null : "type"); }
-    else if (which === "keys") { ux77OpenSheet(ux77SheetOpen("keys") ? null : "keys"); }
     else if (which === "voice") {
       /* Rod stays live over the desktop: the strip's VOICE
          switch makes the same call Rod's own tap makes */
@@ -89228,9 +89249,11 @@ window.__ux76 = {
     const d = ux77S.dom;
     if (!d.deck) return;
     const t = ux77SheetOpen("type"), k = ux77SheetOpen("keys");
+    let pad = false;
+    try { pad = !!(window.__ux79 && window.__ux79.padMode && window.__ux79.padMode()); } catch { /* the keyboard is the floor */ }
     d.deck.querySelectorAll("[data-ux77-strip]").forEach(b => {
       const w = b.dataset.ux77Strip;
-      b.classList.toggle("on", w === "trackpad" ? (!t && !k) : w === "type" ? t : w === "keys" ? k : false);
+      b.classList.toggle("on", w === "trackpad" ? (pad && !t && !k) : w === "keys" ? (!pad && !t && !k) : w === "type" ? t : false);
     });
   }
 
@@ -89688,10 +89711,12 @@ window.__ux76 = {
         }
         if (d.enter) d.enter.textContent = ux77T("enter");
         if (d.deck) {
-          d.deck.querySelector('[data-ux77-strip="trackpad"]').textContent = ux77T("trackpad");
-          d.deck.querySelector('[data-ux77-strip="type"]').textContent = ux77T("type");
-          d.deck.querySelector('[data-ux77-strip="keys"]').textContent = ux77T("keys");
-          d.deck.querySelector('[data-ux77-strip="voice"]').textContent = ux77T("voice");
+          /* ux90: only the trackpad + keys pills exist now —
+             every label write is guarded (an unguarded write on
+             a removed pill would throw mid-wrap) */
+          const sb = (n) => d.deck.querySelector('[data-ux77-strip="' + n + '"]');
+          const bPad = sb("trackpad"); if (bPad) bPad.textContent = ux77T("trackpad");
+          const bKeys = sb("keys"); if (bKeys) bKeys.textContent = ux77T("keys");
           d.deck.querySelector("[data-ux77-padhint]").textContent = ux77T("padHint");
         }
       } catch { /* additive */ }
@@ -90066,7 +90091,36 @@ window.__ux76 = {
     let topH = Math.round(window.innerHeight / 2);          /* the manual split: half and half */
     const segs = ux78Segments();
     if (segs && segs.length >= 2 && ux78S.detected === "laptop") topH = Math.round(segs[0].top + segs[0].height);
-    const picH = Math.max(110, Math.round(topH - padTop - tbH - 8));
+    let picH = Math.max(110, Math.round(topH - padTop - tbH - 8));
+    /* ux90 — THE MEASURED SPLIT (Rodrigo, 2026-12-29 02:12: at
+       ~120° the function row's labels were cut at the top — the
+       split was segment math only, with no aspect cap and no
+       deck floor). Two caps now bind the picture, both measured
+       live by the ux90 block:
+         1. the top segment holds the PICTURE only — never taller
+            than the picture itself at the framewrap's width, so
+            no black bars live inside the segment;
+         2. the split always leaves the bottom segment its deck —
+            the deck floor is the strip + cluster + tab + the
+            dock's label-safe minimum, measured off the live DOM.
+       The floor wins ties: a label is never clipped to buy
+       picture height. */
+    try {
+      const ux90 = window.__ux90;
+      if (ux90) {
+        const asp = ux90.aspect ? ux90.aspect() : 0;
+        const fwW = fw.getBoundingClientRect().width || 0;
+        if (asp > 0 && fwW > 0) picH = Math.min(picH, Math.round(fwW / asp));
+        const fl = ux90.deckFloor ? ux90.deckFloor(ov) : 0;
+        if (fl > 0) {
+          const ovH = ov.getBoundingClientRect().height || window.innerHeight;
+          const padB = parseFloat(getComputedStyle(ov).paddingBottom) || 0;
+          const room = Math.round(ovH - padTop - padB - tbH - 8 - fl);
+          if (room > 0) picH = Math.min(picH, room);
+        }
+        picH = Math.max(110, picH);
+      }
+    } catch { /* the standing split stands */ }
     fw.style.height = picH + "px";
     ux78S.picH = picH; ux78S.topH = topH;
   }
@@ -93494,4 +93548,315 @@ window.__ux89 = {
   detailText: ux89DetailText,
   grow: ux89Grow,
   growSync: ux89GrowSync,
+};
+
+
+/* =====================================================================
+   ux90_ — THE PORTRAIT HUG + THE MEASURED SPLIT + THE HONEST DOT +
+   THE HONEST MODE BAR (Rodrigo's orders from his 2026-12-29 02:12
+   phone photos — four defects, four fixes; everything ux88/ux89
+   built stays standing underneath):
+
+   1. PORTRAIT FILL — in portrait the picture sat small with a
+      dead half-screen under it (the ux74 pin held a flex-measured
+      height: ~674px of stage for a ~232px picture — the dead
+      area was black bars INSIDE the frame). Now, in portrait
+      only, the stage HUGS the picture: the framewrap keeps the
+      full stage width and its height follows the SHOWN picture's
+      aspect, applied through the same ux74 seam ux89's Grow uses
+      (correct the stored rect, re-apply the pin), on signature
+      change only — a transition, never mid-touch; the Grow law
+      holds. Landscape is byte-unchanged: ux89's grow owns it,
+      and this block's wrap of ux89GrowSync stands the grow down
+      whenever the hug owns the stage, so the two never fight.
+
+   2. THE MEASURED SPLIT — ux78Fit (edited in place in the ux78
+      block) now caps the Duo laptop picture by the picture's own
+      aspect AND by the deck's floor; the floor is measured HERE,
+      off the live deck (strip + hand cluster + mode tab + the
+      dock's label-safe minimum — the ux90 CSS floors the dock's
+      rows at frow 33 + 5 rows x 40 + gaps 25 + padding 16 = 274).
+      A genuinely short dock drops through two shrink tiers
+      (TIGHT, then MICRO — the type shrinks, floors release)
+      instead of clipping a label. And in FLAT portrait the freed
+      height goes to the deck: ux88's shrunken dock var is sized
+      back up from the live column budget (ux90DockSizeSync), so
+      the flat keyboard is never crushed under a hugged picture.
+
+   3. DOT HONESTY — ux89's dot read wt1S.lastOkAt, a clock SHARED
+      by three painters (screen stills, the river, the room
+      camera): a stalled shown picture could sit under a green
+      dot fed by a background lane, and a live photo-lane picture
+      could sit under a red one. wt1S now carries a SCREEN-ONLY
+      clock (screenOkAt / screenFrames — fed only by the two
+      screen painters and the agent-writing heartbeat), and
+      ux89FramesFresh is wrapped below: the dot follows the lane
+      ACTUALLY on screen — room eye = the room frame clock,
+      river / WT surface = the river clocks, otherwise the photo
+      lane's screen clock. Green only when the SHOWN lane's
+      frames moved within 4 s. (ux89's session-live law and the
+      Watch-details line are untouched.)
+
+   4. MODE-BAR HONESTY — handled in the ux77 block above: the
+      strip's TRACKPAD / KEYS pills now switch the deck's real
+      surfaces through ux79's seam, and the TYPE / VOICE pills
+      are REMOVED — their sheets can never show on the live
+      surface (the min-mode blanket hides them), so the pills
+      were dead controls. House law: no dead controls. The type
+      door itself stays in the build queue — NOT built here.
+
+   No new visible strings — the trilingual table is untouched.
+   ===================================================================== */
+const ux90S = { log: [], lane: "", tight: false, micro: false };
+function ux90Log(m) { try { ux90S.log.push(new Date().toISOString().slice(11, 19) + " " + m); if (ux90S.log.length > 60) ux90S.log.shift(); } catch { /* the log stands */ } }
+
+/* ---------------- the shown lane + its own clock ---------------- */
+const ux90VidClock = { t: -1, at: 0 };
+function ux90ShownLane() {
+  try {
+    if (typeof eye1State !== "undefined" && eye1State && eye1State.eye === "room" && eye1State.roomSince) return "room";
+    const fw = document.querySelector("#wt1-overlay .wt1-framewrap");
+    if (fw) {
+      const wt = fw.querySelector("#ux80-wt");
+      if (wt && !wt.classList.contains("hidden")) return "river";
+      const vid = fw.querySelector("#ux50-video");
+      if (vid && !vid.classList.contains("hidden")) return "river";
+    }
+  } catch { /* the photo lane is the floor */ }
+  return "photo";
+}
+function ux90LaneFresh() {
+  const lane = ux90ShownLane();
+  ux90S.lane = lane;
+  const now = Date.now();
+  try {
+    if (lane === "room") {
+      return !!((typeof eye1State !== "undefined" && eye1State) && eye1State.lastFrameAt && (now - eye1State.lastFrameAt) < 4000);
+    }
+    if (lane === "river") {
+      try {
+        const w = window.__ux80 && window.__ux80.wt;
+        if (w && w.state === "live" && w.lastFrameAt && (now - w.lastFrameAt) < 4000) return true;
+      } catch { /* fall to the video clock */ }
+      const vid = document.querySelector("#wt1-overlay .wt1-framewrap #ux50-video");
+      if (vid && vid.readyState >= 2) {
+        const ct = vid.currentTime || 0;
+        if (ct !== ux90VidClock.t) { ux90VidClock.t = ct; ux90VidClock.at = now; }
+        if (ux90VidClock.at && (now - ux90VidClock.at) < 4000) return true;
+      }
+      return false;
+    }
+    const s = (typeof wt1S !== "undefined") ? wt1S : null;
+    if (!s || !s.active) return false;
+    return !!((s.screenFrames || 0) > 0 && s.screenOkAt && (now - s.screenOkAt) < 4000);
+  } catch { return false; }
+}
+/* the dot's freshness now reads the SHOWN lane only */
+if (typeof ux89FramesFresh === "function" && !ux89FramesFresh.__ux90) {
+  const _ux90Fresh89 = ux89FramesFresh;
+  const wf90 = function () { try { return ux90LaneFresh(); } catch { return _ux90Fresh89(); } };
+  wf90.__ux90 = true;
+  ux89FramesFresh = wf90;
+  try { if (window.__ux89) window.__ux89.fresh = wf90; } catch { /* the seam stands */ }
+}
+
+/* ---------------- the shown picture's aspect ---------------- */
+function ux90Aspect() {
+  try {
+    if (ux90ShownLane() === "room") {
+      const cv = (typeof eye1State !== "undefined" && eye1State) ? eye1State.roomCv : null;
+      if (cv && cv.width > 0 && cv.height > 0) return cv.width / cv.height;
+    }
+    const a = (typeof ux57S !== "undefined" && ux57S && ux57S.agent) ? ux57S.agent : null;
+    if (a && a.dw > 0 && a.dh > 0) return a.dw / a.dh;
+    const c = document.getElementById("wt1-canvas");
+    if (c && c.width > 0 && c.height > 0) return c.width / c.height;
+    const vid = document.querySelector("#wt1-overlay .wt1-framewrap #ux50-video");
+    if (vid && vid.videoWidth > 0 && vid.videoHeight > 0) return vid.videoWidth / vid.videoHeight;
+  } catch { /* the standing frame shape is the floor */ }
+  return 1280 / 828;
+}
+
+/* ---------------- the deck's measured floor ---------------- */
+const UX90_DOCK_FLOOR = 274;   /* dock padding 16 + row gaps 25 + frow 33 + 5 rows x 40 — matches the label floor in the ux90 CSS section */
+function ux90DeckFloor(ov) {
+  try {
+    ov = ov || document.getElementById("wt1-overlay");
+    if (!ov || !ov.classList.contains("ux77-on")) return 0;
+    const deck = document.getElementById("ux77-deck");
+    if (!deck) return 0;
+    let fl = UX90_DOCK_FLOOR;
+    const strip = deck.querySelector(".ux77-strip");
+    if (strip) fl += strip.offsetHeight + 10;                    /* the strip + the deck's top margin */
+    const bv = document.getElementById("ux79-bv");
+    if (bv && ov.classList.contains("ux78-laptop")) fl += bv.offsetHeight + 8;
+    const mtab = document.getElementById("ux79-mtab");
+    if (mtab) fl += mtab.offsetHeight + 6;
+    if (ov.classList.contains("ux78-laptop")) {
+      const ls = document.getElementById("ux78-strip");
+      if (ls) fl += ls.offsetHeight + 8;
+    }
+    return fl;
+  } catch { return 0; }
+}
+
+/* ---------------- the portrait hug ---------------- */
+const ux90Hug = { sig: "", h: 0, applied: false, inline: false };
+function ux90HugSurface() {
+  try {
+    const ov = document.getElementById("wt1-overlay");
+    if (!ov || ov.classList.contains("hidden")) return null;
+    if (ov.classList.contains("ux78-laptop") || ov.classList.contains("ux63-fs") || ov.classList.contains("ux79-mouse")) return null;
+    if (!(window.innerHeight > window.innerWidth)) return null;      /* portrait only — landscape is ux89's */
+    const desk = ov.classList.contains("ux77-on");
+    const min = ov.classList.contains("ux25-min") && !ov.classList.contains("ux25-more");
+    if (!desk && !min) return null;
+    if (desk && ov.classList.contains("ux83-dash")) return null;     /* the dashboard face keeps its geometry */
+    const fw = ov.querySelector(".wt1-framewrap");
+    return fw ? { ov, fw } : null;
+  } catch { return null; }
+}
+function ux90HugHandBack() {
+  /* the hug's conditions ended (landscape / laptop / fullscreen /
+     mouse mode / dashboard): if the stored rect is still the
+     hug's own height, hand the geometry back to the standing
+     machinery — delete the rect and the freeze re-measures fresh
+     (the same pattern ux79's mouse mode uses) */
+  try {
+    const fw = document.querySelector("#wt1-overlay .wt1-framewrap");
+    if (typeof ux74S !== "undefined" && ux74S && ux74S.rects && ux74S.rects.watch
+        && ux90Hug.h && Math.abs((ux74S.rects.watch.h || 0) - ux90Hug.h) <= 2) {
+      delete ux74S.rects.watch;
+      if (fw && ux74S.pinned && ux74S.pinned.watch === fw) {
+        fw.style.width = ""; fw.style.height = ""; fw.style.flex = "";
+        delete ux74S.pinned.watch;
+      }
+      ux90Log("hug handed back (conditions ended)");
+    } else if (ux90Hug.inline && fw) {
+      fw.style.height = "";
+    }
+  } catch { /* courtesy */ }
+  ux90Hug.applied = false; ux90Hug.sig = ""; ux90Hug.h = 0; ux90Hug.inline = false;
+}
+function ux90HugSync() {
+  try {
+    if (typeof ux74S !== "undefined" && ux74S && ux74S.finger) return;   /* never mid-touch — the Grow law */
+    const s = ux90HugSurface();
+    if (!s) { if (ux90Hug.applied) ux90HugHandBack(); return; }
+    const fw = s.fw;
+    const w = Math.round(fw.getBoundingClientRect().width);
+    if (!(w > 40)) return;
+    const asp = ux90Aspect();
+    const target = Math.max(104, Math.round(w / asp));
+    const sig = [w, Math.round(asp * 1000), s.ov.className, document.body.classList.contains("ux73-chrome-hidden") ? "m" : "s"].join("|");
+    if (sig === ux90Hug.sig && ux90Hug.h === target) return;
+    ux90Hug.sig = sig;
+    if (typeof ux74S !== "undefined" && ux74S && ux74S.rects && ux74S.rects.watch) {
+      if (Math.abs((ux74S.rects.watch.h || 0) - target) > 2) {
+        fw.classList.add("ux75-anim");
+        ux74S.rects.watch = { w, h: target };
+        if (typeof ux74PinApply === "function") ux74PinApply(false);
+        setTimeout(() => { try { fw.classList.remove("ux75-anim"); } catch { /* courtesy */ } }, 420);
+        ux90Log("hug: watch stage -> " + target + "px (portrait, aspect " + asp.toFixed(3) + ", w " + w + ")");
+      }
+      ux90Hug.inline = false;
+    } else if (fw.style.height !== target + "px") {
+      fw.style.height = target + "px";
+      ux90Hug.inline = true;
+      ux90Log("hug: inline height -> " + target + "px (no pin seated)");
+    }
+    ux90Hug.h = target; ux90Hug.applied = true;
+  } catch { /* the hug must never break the stage */ }
+}
+/* while the hug owns the stage (portrait), ux89's grow stands
+   down — the two geometry laws never fight over the rect */
+if (typeof ux89GrowSync === "function" && !ux89GrowSync.__ux90) {
+  const _ux90Grow89 = ux89GrowSync;
+  const wg90 = function () {
+    if (ux90HugSurface()) { ux90HugSync(); return; }
+    return _ux90Grow89.apply(this, arguments);
+  };
+  wg90.__ux90 = true;
+  ux89GrowSync = wg90;
+  try { if (window.__ux89) window.__ux89.growSync = wg90; } catch { /* the seam stands */ }
+}
+
+/* ---------------- the freed height goes to the deck ----------------
+   ux88 shrank the flat dock (--ux79-dockh: clamp(150px,18dvh,190px))
+   to protect the old flex-huge picture's 55%. The hug makes that
+   trade obsolete in portrait: the picture is exact now, so the
+   deck takes what the hug freed. The dock's var is sized HERE,
+   from the live column budget (overlay height minus topbar,
+   picture, the deck's other children and the overlay padding),
+   clamped to the standing var's own range — measured, never a
+   magic dvh. Off the hug's surfaces the var is handed back. */
+const ux90DockVar = { px: 0 };
+function ux90DockSizeSync() {
+  const dock = document.getElementById("ux79-dock");
+  if (!dock) return;
+  const s = ux90HugSurface();
+  if (!s || !s.ov.classList.contains("ux77-on")) {
+    if (ux90DockVar.px) { try { dock.style.removeProperty("--ux79-dockh"); } catch { /* courtesy */ } ux90DockVar.px = 0; ux90Log("dock size handed back"); }
+    return;
+  }
+  try {
+    const deck = document.getElementById("ux77-deck");
+    if (!deck) return;
+    const cs = getComputedStyle(s.ov);
+    const padTop = parseFloat(cs.paddingTop) || 0, padB = parseFloat(cs.paddingBottom) || 0;
+    const tb = document.getElementById("ux77-topbar");
+    const tbH = (tb && tb.offsetParent !== null) ? tb.getBoundingClientRect().height : 0;
+    const fwH = s.fw.getBoundingClientRect().height;
+    const deckRest = deck.getBoundingClientRect().height - dock.getBoundingClientRect().height;
+    const avail = Math.round(s.ov.clientHeight - padTop - padB - tbH - fwH - deckRest - 12);
+    const target = Math.max(150, Math.min(470, avail));
+    if (Math.abs(target - ux90DockVar.px) > 2) {
+      ux90DockVar.px = target;
+      dock.style.setProperty("--ux79-dockh", target + "px");
+      ux90Log("dock sized to the freed stage: " + target + "px");
+    }
+  } catch { /* courtesy */ }
+}
+
+/* ---------------- the tick: hug + tight dock + strip truth ---------------- */
+function ux90Tick() {
+  ux90HugSync();
+  ux90DockSizeSync();
+  try {
+    const dock = document.getElementById("ux79-dock");
+    if (dock) {
+      const dh = dock.getBoundingClientRect().height;
+      const tight = dh < 300, micro = dh < 210;
+      if (tight !== ux90S.tight) { ux90S.tight = tight; dock.classList.toggle("ux90-tight", tight); if (tight) ux90Log("dock tight tier on (" + Math.round(dh) + "px)"); }
+      if (micro !== ux90S.micro) { ux90S.micro = micro; dock.classList.toggle("ux90-micro", micro); if (micro) ux90Log("dock micro tier on (" + Math.round(dh) + "px)"); }
+    }
+  } catch { /* courtesy */ }
+  try {
+    /* the mode pills follow the deck's real surface, whichever
+       door changed it (a strip tap, the PAD key, the pad's KEYS
+       return, MOUSE mode) — unless a sheet is up, which
+       ux77PaintStrip already paints */
+    if (window.__ux79 && window.__ux79.padMode && !document.querySelector(".ux77-sheet.open")) {
+      const pad = !!window.__ux79.padMode();
+      document.querySelectorAll("[data-ux77-strip]").forEach(b => {
+        const wn = b.dataset.ux77Strip;
+        if (wn === "trackpad") b.classList.toggle("on", pad);
+        else if (wn === "keys") b.classList.toggle("on", !pad);
+      });
+    }
+  } catch { /* courtesy */ }
+}
+setInterval(ux90Tick, 600);
+window.addEventListener("resize", () => { try { ux90HugSync(); } catch { /* courtesy */ } });
+ux90Log("ux90 armed: portrait hug + measured split + honest dot + honest mode bar");
+window.__ux90 = {
+  version: "ux90",
+  state: ux90S,
+  lane: ux90ShownLane,
+  fresh: ux90LaneFresh,
+  aspect: ux90Aspect,
+  deckFloor: ux90DeckFloor,
+  hugSync: ux90HugSync,
+  hug: ux90Hug,
+  log: ux90S.log,
 };

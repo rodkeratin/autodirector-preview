@@ -6259,3 +6259,32 @@ body.ux73-chrome-hidden #wt1-overlay.ux25-min:not(.ux25-more):not(.ux63-fs) .ux2
 .wt1-framewrap > #eye1-panel.ux89-melted{opacity:0;pointer-events:none}
 /* the fps / time / road detail, inside Watch details */
 #ux89-detail{font-size:12.5px;font-weight:600;color:var(--muted);padding:2px 2px 6px;min-height:16px}
+
+
+/* ================= ux90 — THE DECK LABEL FLOOR + THE SHRINK TIERS =======
+   The measured split (ux78Fit + the ux90 block) budgets the dock
+   at this floor: a key row never shrinks under its words —
+   frow 33 + five rows of 40 + gaps 25 + dock padding 16 = 274px
+   of dock (UX90_DOCK_FLOOR in app.js reads the same number).
+   A genuinely short dock drops through two shrink tiers the
+   ux90 tick toggles by MEASURED dock height — the type shrinks,
+   never the geometry, and a label is shrunk, never clipped:
+     TIGHT (dock < 300px): floors release, caps step down,
+       function-row sub-labels step aside;
+     MICRO (dock < 210px): every sub-label steps aside, caps
+       step down again, gaps + padding tighten, the function
+       row takes a fairer flex share. */
+.ux79-krow{min-height:40px}
+.ux79-krow.frow{min-height:33px}
+#ux79-dock.ux90-tight .ux79-krow{min-height:0}
+#ux79-dock.ux90-tight .ux79-key .cap{font-size:clamp(11px,1.9dvh,16px)}
+#ux79-dock.ux90-tight .ux79-key .sub{font-size:7.5px}
+#ux79-dock.ux90-tight .ux79-key.fkey .cap{font-size:clamp(10px,1.5dvh,13px)}
+#ux79-dock.ux90-tight .ux79-key.fkey .sub{display:none}
+#ux79-dock.ux90-micro .ux79-krow{min-height:0}
+#ux79-dock.ux90-micro .ux79-krow.frow{flex:.75 1 0}
+#ux79-dock.ux90-micro #ux79-keys{gap:3px}
+#ux79-dock.ux90-micro .ux79-key{padding:0 1px}
+#ux79-dock.ux90-micro .ux79-key .cap{font-size:clamp(10px,1.9dvh,14px)}
+#ux79-dock.ux90-micro .ux79-key .sub{display:none}
+#ux79-dock.ux90-micro .ux79-key.fkey .cap{font-size:clamp(8px,1.3dvh,11px)}
