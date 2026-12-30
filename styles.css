@@ -6233,9 +6233,9 @@ body.ux86-board-pinned #screen-prep .board-changebar{
    One honest dot at the top of the picture; no status words on
    the picture; the fix on the side; the bottom bar leaves the
    layout when it melts and the picture grows into the space. */
-/* the dot — green only while frames truly move, red otherwise */
-#ux89-dot{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:13px;height:13px;border-radius:50%;background:#ff5252;box-shadow:0 0 0 2px rgba(0,0,0,.38),0 0 10px rgba(0,0,0,.3);z-index:6;pointer-events:none}
-#ux89-dot.ok{background:#2ee66b;box-shadow:0 0 0 2px rgba(0,0,0,.38),0 0 12px rgba(46,230,107,.75)}
+/* ux95: the dot is GONE (Rodrigo: an unlabelled dot he could not
+   read) — no dot rules remain; the melt, the STOP chip, the
+   detail line and the labelled FIX button are the surface now. */
 /* the fix — a side button on the picture's right edge */
 #ux89-fix{position:absolute;right:calc(10px + env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);z-index:6;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:54px;min-height:58px;padding:9px 7px;border-radius:14px;border:1px solid rgba(255,120,120,.6);background:rgba(16,6,34,.78);color:#fff;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 #ux89-fix.on{display:flex}
@@ -6434,7 +6434,6 @@ body.ux91-forced #screen-prep .board-changebar{width:min(760px,calc(100% - 24px)
 #wt1-overlay.ux78-laptop.ux92-on > #ux91-viewbar,
 #wt1-overlay.ux78-laptop.ux92-on > #ux77-deck,
 #wt1-overlay.ux78-laptop.ux92-on > #ux78-strip{display:none!important}
-#wt1-overlay.ux78-laptop.ux92-on .wt1-framewrap #ux89-dot,
 #wt1-overlay.ux78-laptop.ux92-on .wt1-framewrap #ux89-fix,
 #wt1-overlay.ux78-laptop.ux92-on .wt1-framewrap #ux89-stop{display:none!important}
 /* the touch-lock pill re-seats to the deck's top-right corner,
@@ -6578,3 +6577,10 @@ body.ux91-forced #screen-prep .board-changebar{width:min(760px,calc(100% - 24px)
 .ux92-vstat{font-size:12.5px;color:var(--muted);margin:0;line-height:1.45}
 /* the reserved corner seat (ux93's mic home): inert in ux92 */
 #ux92-micseat{display:none}
+
+/* ================= ux95_ — ROD EDGE DOCK =================
+   Docked = a ~24px peek at the edge he was pushed to, until a
+   tap calls him back. The render itself is inline (app.js
+   ux95_ wraps rod1Place); these rules only keep the peek
+   tappable-looking — no plate, no shadow box (silhouette law). */
+#rod1-big.ux95-docked-l,#rod1-big.ux95-docked-r{cursor:pointer}

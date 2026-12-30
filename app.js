@@ -93422,7 +93422,7 @@ window.__ux88 = {
       is outside the overlay and never melts, as always.
 
    2. THE DOT LAW. The watching surface's connection status is
-      ONE dot at the top centre of the picture (#ux89-dot):
+      ONE dot at the top centre of the picture (the ux89 dot):
       · frames actually moved in the last 4 s -> GREEN, and NO
         TEXT anywhere on the picture: the ● LIVE · fps · timer
         line is cleared off the slim bar every tick (the standing
@@ -93479,13 +93479,11 @@ window.__ux88 = {
    ================================================================ */
 const UX89_STR = {
   fix:    { en: "Reconnect",     es: "Reconectar",   pt: "Reconectar" },
-  dotOk:  { en: "Connected",     es: "Conectado",    pt: "Conectado" },
-  dotBad: { en: "Not connected", es: "Sin conexión", pt: "Sem conexão" },
   dRiver: { en: "River",         es: "Río",          pt: "Rio" },
   dPhotos:{ en: "Photos",        es: "Fotos",        pt: "Fotos" },
 };
 function ux89T(k) { const e = UX89_STR[k]; if (!e) return k; const l = (typeof vc3Lang === "function") ? vc3Lang() : "en"; return e[l] || e.en; }
-const ux89S = { dot: null, fix: null, stopChip: null, detail: null, fresh: false, live: false, log: [] };
+const ux89S = { fix: null, stopChip: null, detail: null, fresh: false, live: false, log: [] };
 function ux89Log(what) { try { ux89S.log.push({ at: Date.now(), what: String(what) }); if (ux89S.log.length > 40) ux89S.log.shift(); } catch { /* log is a courtesy */ } }
 
 const ux89VidClock = { t: -1, at: 0 };
@@ -93557,10 +93555,6 @@ function ux89Ensure() {
     const fw = ov.querySelector(".wt1-framewrap");
     if (!fw) return;
     try { const st = (typeof wt1View !== "undefined" && wt1View) ? wt1View.state : ""; if (st && ov.dataset.ux89State !== st) ov.dataset.ux89State = st; } catch { /* the gate retries */ }
-    let dot = document.getElementById("ux89-dot");
-    if (!dot) { dot = document.createElement("div"); dot.id = "ux89-dot"; dot.setAttribute("role", "status"); }
-    if (dot.parentElement !== fw) fw.appendChild(dot);
-    ux89S.dot = dot;
     let fix = document.getElementById("ux89-fix");
     if (!fix) {
       fix = document.createElement("button");
@@ -93597,19 +93591,59 @@ function ux89Ensure() {
     ux89EyeSeat(ov, fw);
   } catch { /* the dot law retries on the tick */ }
 }
+/* =====================================================================
+   ux95_ — THE STALL WATCHDOG (Rodrigo's 2026-12-29 freeze: "the
+   movement is stuck. Everything is stuck. It's frozen."). The
+   session's own numbers: frames flowed, then the phone stopped
+   asking for ~15 s and the agent ended the session by the book —
+   the app died QUIETLY: the ux89 fresh-frame window (4 s) turned
+   the dot red, wt1Tick's stale clock (~15 s) ended the session,
+   and nothing in between tried to recover. Now: while a session
+   that HAS had frames is live but no fresh frame has landed past
+   the ux89 window, the app RE-ASKS on its own — the same honest
+   restart the FIX button runs (ux89Reconnect) — up to 3 tries,
+   spaced ~2 s. Only when the tries are spent and the lane is
+   still silent does the labelled FIX button take the stage.
+   Fresh frames reset the count; closing Watch resets it; a
+   watchdog-fired restart does NOT reset it (the episode is one,
+   however many re-asks it takes — a session id the watchdog did
+   not start is a new episode). ux95 also removes the ux89 dot
+   itself (Rodrigo: an unlabelled dot he could not read) — the
+   melt, the STOP chip, the detail line and this FIX button are
+   the surface now.
+   ===================================================================== */
+const ux95Wd = { tries: 0, lastTryAt: 0, hadFrames: false, sid: null, reconnectingUntil: 0 };
+function ux95WdReset() { ux95Wd.tries = 0; ux95Wd.lastTryAt = 0; ux95Wd.hadFrames = false; ux95Wd.sid = null; ux95Wd.reconnectingUntil = 0; }
+function ux95WdStep(live, fresh) {
+  try {
+    const s = (typeof wt1S !== "undefined") ? wt1S : null;
+    const now = Date.now();
+    if (fresh) { if (ux95Wd.tries || ux95Wd.hadFrames) ux95WdReset(); return false; }
+    if (s && s.active && (s.frames || 0) > 0) ux95Wd.hadFrames = true;
+    if (s && s.sessionId && ux95Wd.sid !== s.sessionId) {
+      /* a session the watchdog did not restart is a new episode */
+      if (now > ux95Wd.reconnectingUntil) { ux95Wd.tries = 0; ux95Wd.lastTryAt = 0; ux95Wd.hadFrames = (s.frames || 0) > 0; }
+      ux95Wd.sid = s.sessionId;
+    }
+    if (!live || !ux95Wd.hadFrames) return false;
+    if (ux95Wd.tries < 3 && now - ux95Wd.lastTryAt >= 2000) {
+      ux95Wd.tries++; ux95Wd.lastTryAt = now; ux95Wd.reconnectingUntil = now + 3000;
+      ux89Log("ux95 watchdog: stall re-ask " + ux95Wd.tries + "/3");
+      ux89Reconnect();
+      return false;
+    }
+    return ux95Wd.tries >= 3 && (now - ux95Wd.lastTryAt) >= 2000;
+  } catch { return false; }
+}
 function ux89Tick() {
   try {
     const ov = document.getElementById("wt1-overlay");
-    if (!ov || ov.classList.contains("hidden")) return;
+    if (!ov || ov.classList.contains("hidden")) { ux95WdReset(); return; }
     ux89Ensure();
     const fresh = ux89FramesFresh();
     const live = ux89SessionLive();
     ux89S.fresh = fresh; ux89S.live = live;
-    if (ux89S.dot) {
-      ux89S.dot.classList.toggle("ok", fresh);
-      ux89S.dot.setAttribute("aria-label", ux89T(fresh ? "dotOk" : "dotBad"));
-    }
-    let showFix = live && !fresh;
+    let showFix = ux95WdStep(live, fresh);
     try { const chip = document.getElementById("ux88-desk-chip"); if (chip && !chip.classList.contains("hidden")) showFix = false; } catch { /* one door */ }
     if (ux89S.fix) ux89S.fix.classList.toggle("on", !!showFix);
     if (ux89S.stopChip) ux89S.stopChip.classList.toggle("on", !!live);
@@ -95851,4 +95885,96 @@ ux91Log("ux91 view toggle armed (mode " + ux91View.mode + ")");
     log: ux92S.log,
   };
   ux92Log("ux92 seated");
+})();
+
+/* =====================================================================
+   ux95_ — ROD STAYS DOCKED (Rodrigo, 2026-12-29 defect pack: "the
+   little circle of my face — if I push it to the side, it needs
+   to stay on the side. It doesn't stay on the side hidden").
+   Root cause in the standing code: Big Rod (#rod1-big) has NO
+   edge dock at all — rod2_'s clamp pulls the whole figure fully
+   inside on every place, so a drop at the edge is re-seated fully
+   visible; and rod5_'s voice park is memory-only (a reload
+   forgets it), so he never STAYS at the side. ux95 adds the
+   missing state on top of the standing machinery, render-only
+   like theater27's park:
+   · a drag that ENDS with the figure within ~24 px of a side
+     edge DOCKS him to that edge — only a ~24 px peek shows;
+   · rod1Pos underneath keeps the restore spot untouched; the
+     dock is a render state applied after every standing
+     rod1Place (ux95 wraps it last), so drags, resizes, shows
+     and the rod2 clamp all keep the dock;
+   · the side persists in localStorage (ad_ux95_dock) and is
+     restored on load — still docked after a reopen;
+   · a tap (or a grab) on the peek un-docks: he returns to his
+     restore spot, and the tap still reaches Rod's own handlers
+     (talk / sleep untouched — this layer never eats an event).
+   The 12 s melt never touches Rod (standing law) and neither
+   does this block: no timers, no re-seating off the place chain.
+   Seams: window.__ux95 (the stall watchdog's state rides it too).
+   ===================================================================== */
+(function () {
+  "use strict";
+  const UX95_DOCK_KEY = "ad_ux95_dock";
+  const UX95_PEEK = 24, UX95_EDGE = 24;
+  const ux95Dock = { side: null, downX: 0, downY: 0, moved: false };
+  try { const sv = localStorage.getItem(UX95_DOCK_KEY); if (sv === "left" || sv === "right") ux95Dock.side = sv; } catch { /* no storage, no dock memory */ }
+  function ux95DockSave() {
+    try { if (ux95Dock.side) localStorage.setItem(UX95_DOCK_KEY, ux95Dock.side); else localStorage.removeItem(UX95_DOCK_KEY); } catch { /* private mode */ }
+  }
+  function ux95DockRender(el) {
+    el.classList.toggle("ux95-docked-l", ux95Dock.side === "left");
+    el.classList.toggle("ux95-docked-r", ux95Dock.side === "right");
+    if (!ux95Dock.side) return;
+    const w = el.offsetWidth || 108;
+    el.style.left = (ux95Dock.side === "left" ? -(w - UX95_PEEK) : window.innerWidth - UX95_PEEK) + "px";
+  }
+  if (typeof rod1Place === "function" && !rod1Place.__ux95) {
+    const _ux95Place = rod1Place;
+    const w = function () {
+      const r = _ux95Place.apply(this, arguments);
+      try { const el = rod1El(); if (el && ux95Dock.side) ux95DockRender(el); } catch { /* the standing place stands */ }
+      return r;
+    };
+    w.__ux95 = true;
+    rod1Place = w;
+    try { window.rod1Place = w; } catch { /* binding stands */ }
+  }
+  function ux95SetDock(side) {
+    ux95Dock.side = side || null;
+    ux95DockSave();
+    const el = rod1El(); if (!el) return;
+    el.classList.add("rod2-snap");
+    try { rod1Place(); } catch { /* place retries on the next standing call */ }
+    if (!ux95Dock.side) ux95DockRender(el); /* clear the dock classes when un-docking */
+    setTimeout(() => el.classList.remove("rod2-snap"), 240);
+  }
+  function ux95WireDock() {
+    const el = rod1El();
+    if (!el || el.__ux95DockWired) return;
+    el.__ux95DockWired = true;
+    el.addEventListener("pointerdown", (e) => {
+      if (e.target && e.target.closest && e.target.closest("#rod1-big-x")) return;
+      ux95Dock.downX = e.clientX; ux95Dock.downY = e.clientY; ux95Dock.moved = false;
+      if (ux95Dock.side) ux95SetDock(null); /* a grab or a tap on the peek un-docks */
+    });
+    el.addEventListener("pointermove", (e) => {
+      if (Math.hypot(e.clientX - ux95Dock.downX, e.clientY - ux95Dock.downY) > 10) ux95Dock.moved = true;
+    });
+    el.addEventListener("pointerup", () => {
+      if (!ux95Dock.moved) return; /* a tap never docks */
+      const r = el.getBoundingClientRect();
+      if (r.left <= UX95_EDGE) ux95SetDock("left");
+      else if (r.right >= window.innerWidth - UX95_EDGE) ux95SetDock("right");
+    });
+    if (ux95Dock.side) { try { rod1Place(); } catch { /* the next place applies it */ } }
+  }
+  ux95WireDock();
+  window.__ux95 = {
+    version: "ux95",
+    dock: ux95Dock,
+    setDock: ux95SetDock,
+    wireDock: ux95WireDock,
+    wd: (typeof ux95Wd !== "undefined") ? ux95Wd : null,
+  };
 })();
