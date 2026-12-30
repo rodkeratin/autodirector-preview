@@ -5766,6 +5766,14 @@ body.ux73-chrome-hidden #wt1-overlay.ux77-on > #ux77-deck{opacity:1;pointer-even
   background:rgba(10,4,28,.72);box-shadow:0 0 14px rgba(124,58,237,.25);
 }
 #wt1-overlay:not(.hidden) > #ux79-lock{display:flex}
+/* ux94: the ux79 wiring re-parents this pill INTO the framewrap
+   (app.js: fw.appendChild(pill)), where the 56px overlay seat
+   resolves against the picture box's frozen rect and could drop
+   the pill onto the deck's mode row (Rodrigo's 2026-12-29 photo:
+   BLOQUEAR covering Atrás). As the framewrap's child it rides the
+   picture's own top-right corner — the picture never overlaps the
+   deck, so the pill can never cover a deck control. */
+.wt1-framewrap > #ux79-lock{top:10px}
 #wt1-overlay.ux25-min:not(.ux25-more).ux79-on:not(.ux79-never) > #ux79-lock{display:flex!important}
 #ux79-lock .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--accent);opacity:.55}
 #ux79-lock.holding .fill{width:100%;transition:width .6s linear}

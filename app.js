@@ -91271,6 +91271,31 @@ window.__ux76 = {
       if (pad && ux79S.dom.dock) ux79S.dom.dock.appendChild(pad);
     }
     ux79PaintLock();
+    /* ux94: self-healing lock-pill seat. The CSS seat (top:56px of
+       the overlay) assumes the deck stays far below the top band;
+       in Rodrigo's 2026-12-29 photo the pill landed ON the deck's
+       mode row, covering Atrás. If the pill's rect intersects any
+       deck control, pin it (measured) to the picture's top-right
+       corner — a seat that can never intersect the deck, so this
+       settles in one pass and never oscillates. */
+    try {
+      const pill94 = ux79S.dom.lock, fw94 = ux79Fw();
+      if (pill94 && fw94 && deck) {
+        const pr = pill94.getBoundingClientRect();
+        let hit = false;
+        if (pr.width > 0) {
+          for (const b of deck.querySelectorAll("button")) {
+            const br = b.getBoundingClientRect();
+            if (br.width > 0 && pr.left < br.right - 2 && pr.right > br.left + 2 && pr.top < br.bottom - 2 && pr.bottom > br.top + 2) { hit = true; break; }
+          }
+        }
+        if (hit) {
+          const ovR = ov.getBoundingClientRect(), fwR = fw94.getBoundingClientRect();
+          pill94.style.top = Math.max(0, Math.round(fwR.top - ovR.top + 10)) + "px";
+          pill94.style.right = "10px";
+        } else if (pill94.style.top) { pill94.style.top = ""; pill94.style.right = ""; }
+      }
+    } catch { /* the CSS seat stands */ }
     ux79TabSync(false);
     ux79SaySync();
   }
