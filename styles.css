@@ -6584,3 +6584,33 @@ body.ux91-forced #screen-prep .board-changebar{width:min(760px,calc(100% - 24px)
    ux95_ wraps rod1Place); these rules only keep the peek
    tappable-looking — no plate, no shadow box (silhouette law). */
 #rod1-big.ux95-docked-l,#rod1-big.ux95-docked-r{cursor:pointer}
+
+/* ================================================================
+   ux96_ — WAVE 2: the fast cursor sprite · the type door · the
+   voice-pair card. The jitter kill + the race are logic-only
+   (no new visible chrome — the ux89 dot stays gone).
+   ================================================================ */
+/* the 60 Hz channel sprite — ux80's sprite seat, one arrow law:
+   while #ux96-cursor is up, the standing sprite + the poll dot
+   stand down under .ux96-suppressed */
+.ux96-cursor{position:absolute;left:0;top:0;width:26px;height:26px;z-index:7;pointer-events:none;will-change:transform;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+.ux96-cursor svg{display:block;width:100%;height:100%}
+.ux96-cursor.hidden{display:none}
+#ux80-cursor.ux96-suppressed{display:none!important}
+#wt1-cursor.ux96-suppressed{display:none!important}
+/* the type door's button, seated on Big Rod beside the × */
+#ux96-type-btn{position:absolute;left:2px;bottom:6px;width:38px;height:38px;border-radius:50%;border:1px solid rgba(167,139,250,.65);background:rgba(8,12,18,.88);color:#f1eafd;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;z-index:10;touch-action:manipulation}
+/* the type door's sheet — a bottom sheet, never over 55% */
+.ux96-type-sheet{position:fixed;inset:0;background:rgba(6,8,12,.22);z-index:120;display:flex;align-items:flex-end;justify-content:center}
+.ux96-type-sheet.hidden{display:none!important}
+.ux96-type-panel{background:var(--surface,#12121c);color:var(--text,#f1eafd);width:100%;max-width:760px;max-height:55dvh;overflow-y:auto;border-radius:26px 26px 0 0;border:1px solid var(--border,rgba(167,139,250,.35));border-bottom:none;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.ux96-type-head{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:17px;margin-bottom:12px}
+.ux96-type-x{width:40px;height:40px;border-radius:50%;border:1px solid rgba(167,139,250,.65);background:rgba(8,12,18,.88);color:#f1eafd;font-size:20px;line-height:1;cursor:pointer;padding:0}
+.ux96-type-row{display:flex;gap:10px}
+.ux96-type-row input{flex:1 1 auto;min-width:0;font-size:16px;padding:12px 14px;border-radius:14px;border:1px solid var(--border,rgba(167,139,250,.35));background:rgba(8,12,18,.55);color:var(--text,#f1eafd)}
+.ux96-type-row button{flex:none;font-size:16px;font-weight:700;padding:12px 20px;border-radius:14px;border:1px solid rgba(167,139,250,.65);background:rgba(88,60,180,.85);color:#fff;cursor:pointer}
+/* the voice-pair card in Settings */
+.ux96-vpair-card{margin-top:14px;padding:14px;border:1px solid var(--border,rgba(167,139,250,.35));border-radius:16px}
+.ux96-vpair-row{display:flex;align-items:center;gap:10px;margin-top:10px}
+.ux96-vpair-row span{flex:0 0 108px;font-size:14px}
+.ux96-vpair-row select{flex:1 1 auto;min-width:0;font-size:15px;padding:9px 10px;border-radius:10px;border:1px solid var(--border,rgba(167,139,250,.35));background:rgba(8,12,18,.55);color:var(--text,#f1eafd)}

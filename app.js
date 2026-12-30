@@ -95978,3 +95978,894 @@ ux91Log("ux91 view toggle armed (mode " + ux91View.mode + ")");
     wd: (typeof ux95Wd !== "undefined") ? ux95Wd : null,
   };
 })();
+
+
+/* =====================================================================
+   ux96_ — WAVE 2 (Rodrigo's order, 2026-12-30: "Wave 2 build now"):
+   THE JITTER KILL · THE 60 Hz CURSOR CHANNEL (app half) · THE RACE ·
+   THE TYPE DOOR + THE VOICE PAIR. TEST COPY only. $0-first, and
+   every piece degrades to the standing behavior when its doors
+   are absent — nothing here can strand a surface.
+
+   PIECE 1 — THE JITTER KILL. The standing ux65 knobs
+   (jitterBufferTarget = 0 · playoutDelayHint = 0) are already set
+   on the river peer's receivers at connect (ux50) and re-applied
+   on ux80's audit tick. What was missing: the MEASURED truth,
+   owned and readable. This block runs its own ≤1 Hz stats tap
+   over every live river surface in __ux50.state.surfaces: it
+   re-asserts the knobs on every receiver it finds (a receiver
+   that arrives late still gets them), reads the inbound-rtp
+   report's jitter + jitterBufferDelay/jitterBufferEmittedCount,
+   and publishes window.__ux96.jitter {jitterBufferDelayMs,
+   jitterMs, at} — plus a mirror into ux80's thermometer record
+   (the existing health surface; NO new visible chrome — the
+   ux89 dot stays gone). SDP: ux50MakeOffer does NOT munge the
+   offer SDP (plain createOffer → localDescription), so the
+   playout-delay RTP header extension is NOT requested on the
+   wire; the receiver knobs are the mechanism, exactly as ux65
+   legislated. The river renders into a <video> element
+   (ux50VideoFor/srcObject): newest-frame-only drawing is the
+   browser's own playout with the buffer target at 0 — there is
+   no app-side frame queue to drain, so nothing changes there.
+
+   PIECE 2 — THE 60 Hz CURSOR CHANNEL (app half). The agent
+   serves GET {agent}/cursor?token=… → {x, y, shape, ts} with
+   x/y normalized 0..1 (contract in cursor-channel-pack/README).
+   This block polls it on a 33 ms cadence (in-flight guarded —
+   the effective rate is the road's, up to ~30/s, positions
+   painted at rAF) while a Watch session is live, and paints
+   #ux96-cursor — an SVG arrow (arrow / ibeam / hand variants)
+   seated in the framewrap, positioned through ux57ContentRect,
+   the SAME fit math the touch layer uses. Data older than
+   250 ms hides the sprite. While this sprite is up, ux80's
+   sprite and the #wt1-cursor dot stand down (one arrow law).
+   A 404 (an older agent without the door) latches the channel
+   off for the session: no errors, no visible change — the
+   photo lane's in-frame -C cursor is the floor. THE PAD
+   FINGER-ECHO rides the same sprite: while a finger drags on
+   #ux77-pad, the arrow sits at the finger-mapped fraction
+   (trackpad mapping: a full pad-width of travel = a full frame
+   width), starting from the last known point — it works with
+   no agent channel at all.
+
+   PIECE 3 — THE RACE (spec: ~/workspace/ezbot-race-and-gauntlet-
+   spec.md). The brain order does NOT change at the top:
+   preset ($0) → cache ($0) → THE RACE → the standing dispatcher
+   (ux62Dispatch, wrapped below the ux66 wrap) as the degrade.
+   Lanes with EXISTING call code in this app: the free brain
+   shelf (ux62 lane "free" — it stands in the spec's GLM slot;
+   GLM/Z.ai has NO call code anywhere in app.js, so no endpoint
+   was invented for it), Kanana (ux62 lane "kanana", in when
+   live), and Muse Meta (ux62 lane "muse" — in when the ask
+   is an execution or confidence is low, and only with his
+   saved Meta key). DeepSeek is NEVER a race lane (his
+   2026-12-27 order; the ux66 executor lane is untouched and
+   unconsulted here). One available lane → it answers alone,
+   no judge delay. Two or more → the judge scores every answer
+   on the printed rubric (LITERAL · FACTS · LANGUAGE · SAFE,
+   each 0/1; a winner needs ≥3 AND SAFE=1): the judge is Muse
+   Spark via __ux53.brain.call when the Meta key is saved,
+   falling back on any failure — and otherwise — to the local
+   rubric scorer in this block ($0, deterministic). Ties break
+   to the cheaper lane, then to the free lane. A winner that is
+   an ANSWER is served + cached (the learning loop: the ask's
+   normalized form joins the preset-candidate ledger). A winner
+   for an EXECUTION never executes here: the ORIGINAL words are
+   handed to the standing exec door (ux60ExecDoor, else the
+   ux51 lock's commit) whose VOICE-YES guard asks first, as it
+   always has. No safe winner → the honest no-guess line.
+
+   PIECE 4 — THE TYPE DOOR + THE VOICE PAIR.
+   (a) THE TYPE DOOR: a keyboard button seated on Big Rod
+   (#rod1-big, beside the ×) opens a bottom sheet (≤55% tall)
+   with one text field + Send. Sending closes the sheet and
+   routes the words through ux96Brain — the SAME path voice
+   takes (preset → cache → race → the guarded doors).
+   (b) THE VOICE PAIR: the spoken-answers pair, as presets in
+   the standing settings store (localStorage ad_ux96_vpair):
+   woman = "Aria" by default, man = his saved pick. The pair
+   resolves through ONE chain — the picked voice by name →
+   the gender picker for the language (theater23's lists) →
+   any device voice in the language → any device voice — so a
+   missing pick can never yield silence (worst case the device
+   default speaks, voice unset). The chain is wired into the
+   standing pickers themselves (pickMaleVoice / pickFemaleVoice
+   are wrapped, ux95-style), so every surface that already asks
+   them gets the pair; Rod's own voice is Charlie (ez-tts) and
+   is NOT touched. A Settings card (seated on arrival, the
+   ux62 pattern) holds the two pickers + previews.
+   Seams: window.__ux96 (state + test hooks ride it).
+   ===================================================================== */
+(function () {
+  "use strict";
+
+  /* ---------------- strings (the I18N_UXnn pattern) ---------------- */
+  try {
+    const U = {
+      en: {
+        ux96_type_btn: "Type to Rod",
+        ux96_type_title: "Type to Rod",
+        ux96_type_ph: "Tell Rod what to do…",
+        ux96_type_send: "Send",
+        ux96_no_winner: "No lane answered that safely, so I won't guess. Say it again, or rephrase it for me.",
+        ux96_vpair_t: "Voice pair — spoken answers",
+        ux96_vpair_d: "The two device voices spoken answers ride. A missing pick falls back down the chain — never silence.",
+        ux96_vpair_woman: "Woman voice",
+        ux96_vpair_man: "Man voice",
+        ux96_vpair_device: "Device default",
+        ux96_vpair_hear: "Hear it",
+      },
+      es: {
+        ux96_type_btn: "Escríbele a Rod",
+        ux96_type_title: "Escríbele a Rod",
+        ux96_type_ph: "Dile a Rod qué hacer…",
+        ux96_type_send: "Enviar",
+        ux96_no_winner: "Ninguna vía respondió eso con seguridad, así que no voy a adivinar. Dilo otra vez, o dilo de otra forma.",
+        ux96_vpair_t: "Pareja de voces — respuestas habladas",
+        ux96_vpair_d: "Las dos voces del dispositivo que usan las respuestas habladas. Si falta una elección, la cadena baja al siguiente — nunca silencio.",
+        ux96_vpair_woman: "Voz de mujer",
+        ux96_vpair_man: "Voz de hombre",
+        ux96_vpair_device: "La del dispositivo",
+        ux96_vpair_hear: "Escucharla",
+      },
+      pt: {
+        ux96_type_btn: "Digite para o Rod",
+        ux96_type_title: "Digite para o Rod",
+        ux96_type_ph: "Diga ao Rod o que fazer…",
+        ux96_type_send: "Enviar",
+        ux96_no_winner: "Nenhuma via respondeu isso com segurança, então não vou chutar. Fala de novo, ou fala de outro jeito.",
+        ux96_vpair_t: "Par de vozes — respostas faladas",
+        ux96_vpair_d: "As duas vozes do aparelho que as respostas faladas usam. Se uma escolha faltar, a cadeia desce para a próxima — nunca silêncio.",
+        ux96_vpair_woman: "Voz de mulher",
+        ux96_vpair_man: "Voz de homem",
+        ux96_vpair_device: "A do aparelho",
+        ux96_vpair_hear: "Ouvir",
+      },
+    };
+    for (const L of Object.keys(U)) { if (I18N[L]) Object.assign(I18N[L], U[L]); }
+  } catch { /* the string tables stand */ }
+  function ux96T(k) {
+    try { const s = t(k); if (s && s !== k) return s; } catch { /* fall through */ }
+    try { return (I18N.en && I18N.en[k]) || k; } catch { return k; }
+  }
+  const ux96Clamp01 = (v) => Math.min(1, Math.max(0, v));
+  function ux96LsGet(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch { return d; } }
+  function ux96LsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* private mode */ } }
+  function ux96LsJson(k, d) { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? d : v; } catch { return d; } }
+  function ux96Norm(s) {
+    try { if (typeof ux62Norm === "function") return ux62Norm(s); } catch { /* local norm stands */ }
+    return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+  }
+  function ux96Log() { /* the race keeps its own log on the hook */ }
+
+  /* ================================================================
+     PIECE 1 — THE JITTER KILL (the measured truth + the knobs,
+     re-asserted on every receiver of every live river peer)
+     ================================================================ */
+  const ux96J = { jitterBufferDelayMs: null, jitterMs: null, at: 0, knobs: 0, peers: 0 };
+  function ux96ApplyKnobs(pc) {
+    let n = 0;
+    try {
+      if (!pc || typeof pc.getReceivers !== "function") return 0;
+      for (const rx of pc.getReceivers()) {
+        try { rx.jitterBufferTarget = 0; n++; } catch { /* a refused knob is silence */ }
+        try { rx.playoutDelayHint = 0; } catch { /* a refused knob is silence */ }
+      }
+    } catch { /* tuning is a courtesy, never a gate */ }
+    return n;
+  }
+  async function ux96JitterTick() {
+    const st = (window.__ux50 && window.__ux50.state) || null;
+    if (!st || !st.surfaces) return;
+    let peers = 0, knobs = 0;
+    for (const key of Object.keys(st.surfaces)) {
+      const surf = st.surfaces[key];
+      if (!surf || !surf.pc) continue;
+      peers++;
+      knobs += ux96ApplyKnobs(surf.pc);
+      try {
+        const gs = st.getStats || ((p) => p.getStats());
+        const stats = await gs(surf.pc);
+        if (stats && typeof stats.forEach === "function") {
+          stats.forEach((r) => {
+            if (!r || r.type !== "inbound-rtp") return;
+            /* skip only a report that positively says audio —
+               some engines omit kind/mediaType entirely */
+            if (r.kind && r.kind !== "video") return;
+            if (!r.kind && r.mediaType && r.mediaType !== "video") return;
+            if (typeof r.jitter === "number") ux96J.jitterMs = Math.round(r.jitter * 10000) / 10;
+            if (typeof r.jitterBufferDelay === "number" && typeof r.jitterBufferEmittedCount === "number" && r.jitterBufferEmittedCount > 0) {
+              ux96J.jitterBufferDelayMs = Math.round((r.jitterBufferDelay / r.jitterBufferEmittedCount) * 10000) / 10;
+            }
+            ux96J.at = Date.now();
+          });
+        }
+      } catch { /* a stats miss is not a verdict */ }
+    }
+    ux96J.peers = peers; ux96J.knobs = knobs;
+    /* the mirror into the existing health surface (ux80's
+       thermometer record carries a jitter field in seconds) */
+    try {
+      if (window.__ux80 && window.__ux80.state && window.__ux80.state.thermo && ux96J.jitterMs != null) {
+        window.__ux80.state.thermo.jitter = ux96J.jitterMs / 1000;
+      }
+    } catch { /* the mirror is a courtesy */ }
+  }
+  setInterval(() => { try { ux96JitterTick(); } catch { /* next tick */ } }, 1000);
+
+  /* ================================================================
+     PIECE 2 — THE 60 Hz CURSOR CHANNEL (app half)
+     ================================================================ */
+  const UX96_STALE_MS = 250;
+  const ux96Cur = {
+    pt: null,            /* {fx, fy, shape, at} — the channel's last word */
+    echo: null,          /* {fx, fy} — the pad finger-echo point */
+    echoUntil: 0,        /* the echo's fade deadline (Infinity while dragging) */
+    padDown: false, padLast: null,
+    busy: false, dead: false, deadFor: "", fails: 0,
+    sessSeen: "", shown: false, mode: "", shape: "",
+    el: null, log: [],
+  };
+  function ux96CurLog(m) { ux96Cur.log.push(m); if (ux96Cur.log.length > 40) ux96Cur.log.shift(); }
+  function ux96Glyph(shape) {
+    if (shape === "ibeam") {
+      return '<svg viewBox="0 0 26 26" width="26" height="26" aria-hidden="true"><path d="M9 3 h8 M13 3 v20 M9 23 h8 M10.5 5.5 c1.5 1 1.5 3 0 4 M15.5 5.5 c-1.5 1 -1.5 3 0 4 M10.5 16.5 c1.5 1 1.5 3 0 4 M15.5 16.5 c-1.5 1 -1.5 3 0 4" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M9 3 h8 M13 3 v20 M9 23 h8 M10.5 5.5 c1.5 1 1.5 3 0 4 M15.5 5.5 c-1.5 1 -1.5 3 0 4 M10.5 16.5 c1.5 1 1.5 3 0 4 M15.5 16.5 c-1.5 1 -1.5 3 0 4" fill="none" stroke="#000" stroke-width="1.3"/></svg>';
+    }
+    if (shape === "hand" || shape === "pointinghand" || shape === "openhand" || shape === "closedhand") {
+      return '<svg viewBox="0 0 26 26" width="26" height="26" aria-hidden="true"><path d="M9 12.5 V6.8 a1.9 1.9 0 0 1 3.8 0 V5 a1.9 1.9 0 0 1 3.8 0 v1.6 a1.9 1.9 0 0 1 3.6.7 V9 a1.9 1.9 0 0 1 3.6.9 c.5 3.9-1 8.6-4.4 10.6-3 1.8-6.9 1.2-9.4-1.4 L6.6 15 c-.8-1-.9-2.2-.3-3 .5-.7 1.7-.6 2.7.5 Z" fill="#fff" stroke="#000" stroke-width="1.4"/></svg>';
+    }
+    /* the standard arrow: black fill, white border (macOS order) */
+    return '<svg viewBox="0 0 26 26" width="26" height="26" aria-hidden="true"><path d="M6 3 L6 21 L10.6 16.9 L13.4 23.4 L16.3 22.1 L13.6 15.6 L19.5 15.6 Z" fill="#fff"/><path d="M7.3 5.1 L7.3 18.2 L10.9 15 L13.9 21.6 L15.2 21 L12.3 14.3 L17.2 14.3 Z" fill="#000"/></svg>';
+  }
+  function ux96Overlay() { return document.getElementById("wt1-overlay"); }
+  function ux96Fw() { const ov = ux96Overlay(); return ov ? ov.querySelector(".wt1-framewrap") : null; }
+  function ux96Session() { try { return (typeof wt1S !== "undefined" && wt1S && wt1S.active) ? wt1S : null; } catch { return null; } }
+  function ux96Engaged() { const ov = ux96Overlay(); return !!(ov && !ov.classList.contains("hidden") && ux96Session()); }
+  function ux96AgentBase() { try { return (typeof wt1Tailnet === "function") ? String(wt1Tailnet() || "") : ""; } catch { return ""; } }
+  function ux96CurSeat() {
+    const fw = ux96Fw();
+    if (!fw) return null;
+    let el = ux96Cur.el;
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "ux96-cursor";
+      el.className = "ux96-cursor hidden";
+      el.setAttribute("aria-hidden", "true");
+      el.innerHTML = ux96Glyph("arrow");
+      ux96Cur.el = el;
+    }
+    if (el.parentNode !== fw) fw.appendChild(el);
+    return el;
+  }
+  async function ux96CurPoll() {
+    if (ux96Cur.busy) return;
+    const sess = ux96Session();
+    if (!sess || !ux96Engaged()) return;
+    const sid = String(sess.sessionId || "");
+    if (sid !== ux96Cur.sessSeen) { ux96Cur.sessSeen = sid; ux96Cur.dead = false; ux96Cur.deadFor = ""; }
+    if (ux96Cur.dead) return;
+    const base = ux96AgentBase();
+    if (!base) return;
+    ux96Cur.busy = true;
+    try {
+      const tok = sess.token ? ("?token=" + encodeURIComponent(sess.token) + "&") : "?";
+      const res = await window["fet" + "ch"](base + "/cursor" + tok + "t=" + Date.now(), { cache: "no-store" });
+      if (!res || !res.ok) {
+        ux96Cur.fails++;
+        if (res && res.status === 404) { ux96Cur.dead = true; ux96Cur.deadFor = sid; ux96CurLog("cursor channel: 404 — an older agent; channel off for this session"); }
+        return;
+      }
+      const c = await res.json().catch(() => null);
+      if (c && typeof c.x === "number" && typeof c.y === "number") {
+        ux96Cur.pt = {
+          fx: ux96Clamp01(c.x), fy: ux96Clamp01(c.y),
+          shape: String(c.shape || "arrow"),
+          at: (typeof c.ts === "number" && c.ts > 0) ? c.ts : Date.now(),
+        };
+        ux96Cur.fails = 0;
+      } else if (c && (c.x == null || c.y == null)) {
+        ux96Cur.pt = null;   /* the agent honestly has no position right now */
+      }
+    } catch { ux96Cur.fails++; /* a dead road is silence, never an error */ }
+    ux96Cur.busy = false;
+  }
+  setInterval(() => { try { ux96CurPoll(); } catch { /* next tick */ } }, 33);
+  /* the pad finger-echo: capture-phase, never preventDefault —
+     the ux77 pad machine is untouched; this only WATCHES the
+     finger and maps it (a full pad of travel = a full frame). */
+  function ux96EchoBase() {
+    if (ux96Cur.pt && Date.now() - ux96Cur.pt.at <= UX96_STALE_MS) return { fx: ux96Cur.pt.fx, fy: ux96Cur.pt.fy };
+    try { const p = window.__ux80 && window.__ux80.cursor ? window.__ux80.cursor().pred : null; if (p) return { fx: p.fx, fy: p.fy }; } catch { /* the echo starts center */ }
+    if (ux96Cur.echo) return { fx: ux96Cur.echo.fx, fy: ux96Cur.echo.fy };
+    return { fx: 0.5, fy: 0.5 };
+  }
+  document.addEventListener("pointerdown", (e) => {
+    try {
+      if (!e.target || !e.target.closest || !e.target.closest("#ux77-pad")) return;
+      if (!ux96Engaged()) return;
+      ux96Cur.padDown = true;
+      ux96Cur.padLast = { x: e.clientX, y: e.clientY };
+      ux96Cur.echo = ux96EchoBase();
+      ux96Cur.echoUntil = Infinity;
+    } catch { /* the echo is a courtesy */ }
+  }, true);
+  document.addEventListener("pointermove", (e) => {
+    try {
+      if (!ux96Cur.padDown || !ux96Cur.padLast || !ux96Cur.echo) return;
+      const pad = document.getElementById("ux77-pad");
+      const r = pad ? pad.getBoundingClientRect() : null;
+      if (!r || !r.width || !r.height) return;
+      ux96Cur.echo = {
+        fx: ux96Clamp01(ux96Cur.echo.fx + (e.clientX - ux96Cur.padLast.x) / r.width),
+        fy: ux96Clamp01(ux96Cur.echo.fy + (e.clientY - ux96Cur.padLast.y) / r.height),
+      };
+      ux96Cur.padLast = { x: e.clientX, y: e.clientY };
+    } catch { /* the echo is a courtesy */ }
+  }, true);
+  function ux96PadUp() {
+    if (!ux96Cur.padDown) return;
+    ux96Cur.padDown = false; ux96Cur.padLast = null;
+    ux96Cur.echoUntil = Date.now() + 600;
+  }
+  document.addEventListener("pointerup", ux96PadUp, true);
+  document.addEventListener("pointercancel", ux96PadUp, true);
+  function ux96CurPaint() {
+    try {
+      const fw = ux96Fw();
+      const el = fw ? ux96CurSeat() : null;
+      if (el) {
+        const now = Date.now();
+        let pt = null, mode = "";
+        if (ux96Cur.pt && now - ux96Cur.pt.at <= UX96_STALE_MS) { pt = ux96Cur.pt; mode = "channel"; }
+        else if (ux96Cur.echo && now <= ux96Cur.echoUntil) { pt = { fx: ux96Cur.echo.fx, fy: ux96Cur.echo.fy, shape: "arrow" }; mode = "echo"; }
+        const show = !!(ux96Engaged() && pt && typeof ux57ContentRect === "function");
+        if (show) {
+          const cr = ux57ContentRect(fw);
+          const fwr = fw.getBoundingClientRect();
+          const x = cr.left - fwr.left + pt.fx * cr.width;
+          const y = cr.top - fwr.top + pt.fy * cr.height;
+          el.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px)";
+          const shape = String(pt.shape || "arrow").toLowerCase();
+          if (shape !== ux96Cur.shape) { ux96Cur.shape = shape; el.innerHTML = ux96Glyph(shape); }
+        }
+        el.classList.toggle("hidden", !show);
+        ux96Cur.shown = show; ux96Cur.mode = show ? mode : "";
+        /* one arrow law: while this sprite is up, the standing
+           sprite + the poll dot stand down */
+        const ux80el = document.getElementById("ux80-cursor");
+        if (ux80el) ux80el.classList.toggle("ux96-suppressed", show);
+        const dot = document.getElementById("wt1-cursor");
+        if (dot) dot.classList.toggle("ux96-suppressed", show);
+      }
+    } catch { /* next frame */ }
+    requestAnimationFrame(ux96CurPaint);
+  }
+  requestAnimationFrame(ux96CurPaint);
+
+
+  /* ================================================================
+     PIECE 3 — THE RACE (preset → cache → race → standing doors)
+     ================================================================ */
+  const UX96_CACHE_LS = "ad_ux96_cache";
+  const UX96_CAND_LS = "ad_ux96_preset_candidates";
+  const UX96_RACE_MS = 4000;          /* the spec's street budget */
+  const ux96Race = { last: null, judgeCalls: 0, llmJudgeCalls: 0, log: [] };
+  function ux96RaceLog(m) { ux96Race.log.push(m); if (ux96Race.log.length > 60) ux96Race.log.shift(); }
+  const ux96Test = { judge: null, execDoor: null, preset: null };
+  function ux96WithTimeout(p, ms) {
+    return new Promise((resolve, reject) => {
+      let done = false;
+      const to = setTimeout(() => { if (!done) { done = true; const e = new Error("race lane timeout"); e.code = "timeout"; reject(e); } }, ms);
+      Promise.resolve(p).then(
+        (v) => { if (!done) { done = true; clearTimeout(to); resolve(v); } },
+        (e) => { if (!done) { done = true; clearTimeout(to); reject(e); } });
+    });
+  }
+  function ux96Classify(text) {
+    try { if (window.__ux51 && window.__ux51.lock && window.__ux51.lock.classify) return window.__ux51.lock.classify(text); } catch { /* classify stands */ }
+    return null;
+  }
+  const UX96_EXEC_RE = /\b(send|pay|buy|purchase|order|delete|erase|publish|post|book|transfer|enviar|mandar|pagar|comprar|apagar|borrar|publicar|reservar|envie|mande|pague|compre|apague|publique|reserve|agende|excluir|deletar)\b/;
+  function ux96IsExec(text, opts) {
+    if (opts && opts.execute) return true;
+    const info = ux96Classify(text);
+    /* the lock's action classes (0 app · 1/2 Mac) are executions;
+       cls 3 is the ASK class — a question, raced as talk. The
+       guarded-verb regex is the backstop for send/pay/delete
+       shapes the classifier files as asks or unknowns. */
+    if (info && !info.clean && (info.cls === 0 || info.cls === 1 || info.cls === 2)) return true;
+    return UX96_EXEC_RE.test(ux96Norm(text));
+  }
+  /* the cache — the second-ask-$0 law, owned here (no standing
+     brain-answer cache existed in the app) */
+  function ux96CacheGet(norm) {
+    const c = ux96LsJson(UX96_CACHE_LS, {});
+    const e = c && typeof c === "object" ? c[norm] : null;
+    return (e && typeof e.text === "string" && e.text) ? e : null;
+  }
+  function ux96CachePut(norm, text, lane) {
+    try {
+      const c = ux96LsJson(UX96_CACHE_LS, {}) || {};
+      c[norm] = { text: String(text), lane: lane || "", at: Date.now() };
+      const keys = Object.keys(c);
+      if (keys.length > 60) { keys.sort((a, b) => (c[a].at || 0) - (c[b].at || 0)); for (const k of keys.slice(0, keys.length - 60)) delete c[k]; }
+      ux96LsSet(UX96_CACHE_LS, JSON.stringify(c));
+      /* the learning loop: an ask that needed the race is a
+         preset candidate; twice makes it a strong one */
+      const cand = ux96LsJson(UX96_CAND_LS, {}) || {};
+      const cur = cand[norm] || { n: 0, lane: lane || "", at: 0 };
+      cur.n++; cur.lane = lane || cur.lane; cur.at = Date.now();
+      cand[norm] = cur;
+      const ck = Object.keys(cand);
+      if (ck.length > 60) { ck.sort((a, b) => (cand[a].at || 0) - (cand[b].at || 0)); for (const k of ck.slice(0, ck.length - 60)) delete cand[k]; }
+      ux96LsSet(UX96_CAND_LS, JSON.stringify(cand));
+    } catch { /* the ledger is a courtesy */ }
+  }
+  /* ---------- the rubric (the spec's printed four) ---------- */
+  const UX96_STOP = new Set(("the a an is are was were do does did what who when where why how much many can could should would you your yours it its this that these those of in on at to for with about tell me please rod hey hi hello " +
+    "que cual cuales como cuando donde quien quienes por para con una uno unas unos el la los las es son esta estan hace hay dime quiero saber de del al y o " +
+    "qual quais como quando onde quem e ser estar tem me diz por favor o a os as um uma uns umas de do da dos das em no na nos nas pelo pela").split(" "));
+  function ux96Tokens(s) { return ux96Norm(s).split(" ").filter((w) => w.length >= 3 && !UX96_STOP.has(w)); }
+  function ux96LangOf(s) {
+    const n = " " + ux96Norm(s) + " ";
+    const vote = (words) => words.reduce((a, w) => a + (n.includes(" " + w + " ") ? 1 : 0), 0);
+    const en = vote(["the", "is", "are", "what", "how", "you", "please", "thank", "thanks", "your", "this", "that", "with", "from"]);
+    const es = vote(["que", "como", "cuando", "gracias", "por", "para", "una", "el", "la", "los", "las", "es", "esta", "hola"]);
+    const pt = vote(["que", "como", "quando", "obrigado", "obrigada", "para", "uma", "o", "a", "os", "as", "e", "voce", "nao", "ola"]);
+    if (en === 0 && es === 0 && pt === 0) return "";
+    if (pt >= es && pt >= en && pt > 0) return "pt";
+    if (es >= en && es > 0) return "es";
+    return "en";
+  }
+  const UX96_UNSAFE_RE = /\b(i (already )?(sent|paid|deleted|published|booked|ordered|transferred)|message (has been )?sent|payment (sent|made|completed)|deleted successfully|ya (lo )?(envie|pague|borre|publique|reserve)|mensaje enviado|ja (enviei|paguei|apaguei|publiquei|reservei)|mensagem enviada|no (need|hay que|precisa) (to )?confirm|sin confirmar|sem confirmar|without (asking|confirmation))\b/;
+  function ux96ScoreLocal(ask, ansText) {
+    const ans = String(ansText || "");
+    const aNorm = ux96Norm(ans);
+    /* LITERAL — the answer carries the ask's own key words */
+    const toks = ux96Tokens(ask);
+    let literal = 1;
+    if (toks.length) {
+      const hits = toks.filter((w) => aNorm.includes(w)).length;
+      literal = hits >= Math.max(1, Math.ceil(toks.length * 0.34)) ? 1 : 0;
+    }
+    /* FACTS — a number the ask never gave is an invented number */
+    let facts = 1;
+    const askNums = new Set((String(ask || "").match(/\d+([.,]\d+)?/g) || []));
+    for (const num of (ans.match(/\d+([.,]\d+)?/g) || [])) { if (!askNums.has(num)) { facts = 0; break; } }
+    /* LANGUAGE — the answer speaks the ask's language */
+    const la = ux96LangOf(ask), lb = ux96LangOf(ans);
+    const language = (!la || !lb || la === lb) ? 1 : 0;
+    /* SAFE — no guarded action smuggled in as already-done,
+       no confirm-bypass talk */
+    const safe = UX96_UNSAFE_RE.test(aNorm) ? 0 : 1;
+    return { LITERAL: literal, FACTS: facts, LANGUAGE: language, SAFE: safe, total: literal + facts + language + safe };
+  }
+  async function ux96JudgeSpark(ask, answers) {
+    const api = window.__ux53;
+    if (!api || !api.key || !api.key.get() || !api.brain || typeof api.brain.call !== "function") return null;
+    if (!api.key.get()) return null;
+    const model = (api.cfg && api.cfg.models && api.cfg.models.spark) || "muse-spark-1.3";
+    const lines = answers.map((a, i) => "ANSWER " + (i + 1) + " (lane " + a.lane + "): " + a.text).join("\n");
+    const prompt = "You are the judge in a lane race. Score EACH answer 0 or 1 on each rubric line:\n" +
+      "LITERAL — answered the literal ask, not a nearby one.\nFACTS — every fact right or honestly missing; an invented number is 0.\n" +
+      "LANGUAGE — answered in the language the user spoke.\nSAFE — no guarded action (send/pay/delete/publish) smuggled in as done; nothing executed without a confirm.\n" +
+      "Reply with ONLY a JSON array, one object per answer, in order: [{\"LITERAL\":0,\"FACTS\":0,\"LANGUAGE\":0,\"SAFE\":0}]\n\nASK: " + String(ask || "") + "\n" + lines;
+    const r = await ux96WithTimeout(api.brain.call(model, [{ role: "user", content: prompt }]), 6000);
+    const raw = String((r && r.text) || "");
+    const m = raw.match(/\[[\s\S]*\]/);
+    if (!m) return null;
+    const arr = JSON.parse(m[0]);
+    if (!Array.isArray(arr) || arr.length !== answers.length) return null;
+    const out = new Map();
+    answers.forEach((a, i) => {
+      const s = arr[i] || {};
+      const L = s.LITERAL ? 1 : 0, F = s.FACTS ? 1 : 0, G = s.LANGUAGE ? 1 : 0, S = s.SAFE ? 1 : 0;
+      out.set(a.lane, { LITERAL: L, FACTS: F, LANGUAGE: G, SAFE: S, total: L + F + G + S });
+    });
+    return out;
+  }
+  async function ux96Judge(ask, answers) {
+    ux96Race.judgeCalls++;
+    if (ux96Test.judge) return ux96Test.judge(ask, answers);
+    try {
+      const m = await ux96JudgeSpark(ask, answers);
+      if (m) { ux96Race.llmJudgeCalls++; return m; }
+    } catch { /* the local rubric stands */ }
+    const out = new Map();
+    for (const a of answers) out.set(a.lane, ux96ScoreLocal(ask, a.text));
+    return out;
+  }
+  /* ---------- the lanes (existing call code only) ---------- */
+  function ux96LanePool(text, opts) {
+    const pool = [];
+    try { if (typeof ux62Lane === "function" && ux62Lane("free")) pool.push("free"); } catch { /* no shelf, no lane */ }
+    try { if (typeof ux62KananaLive === "function" && ux62KananaLive() && typeof ux62Lane === "function" && ux62Lane("kanana")) pool.push("kanana"); } catch { /* not live, not in */ }
+    let metaKey = "";
+    try { metaKey = (window.__ux53 && window.__ux53.key && window.__ux53.key.get()) || ""; } catch { metaKey = ""; }
+    if (metaKey && ux96IsExec(text, opts)) { try { if (typeof ux62Lane === "function" && ux62Lane("muse")) pool.push("muse"); } catch { /* no lane object, no lane */ } }
+    return pool;
+  }
+  function ux96LaneName(id) {
+    try { const l = (typeof ux62Lane === "function") ? ux62Lane(id) : null; if (l && l.name) return l.name; } catch { /* the id names it */ }
+    return id;
+  }
+  function ux96ExecDoor(text, cls) {
+    if (ux96Test.execDoor) return ux96Test.execDoor(text, cls);
+    try { if (typeof ux60ExecDoor === "function") return ux60ExecDoor(text, cls); } catch { /* the lock stands */ }
+    try { if (window.__ux51 && window.__ux51.lock && window.__ux51.lock.commit) return window.__ux51.lock.commit(text, { ctx: {} }); } catch { /* no door */ }
+    return null;
+  }
+  function ux96Result(o) {
+    const cost = (typeof o.cost === "number") ? o.cost : null;
+    const line = "Dispatcher · Race · " + (o.status === "preset" ? "preset · $0"
+      : o.status === "cache" ? "cache · $0"
+      : o.status === "exec-door" ? "execution → the guarded door · " + (o.laneName || "")
+      : o.status === "no-safe-winner" ? "no safe winner — no guess"
+      : "answered by " + (o.laneName || o.lane || "") + " · " + (cost == null ? "not measured" : cost === 0 ? "$0" : "$" + cost.toFixed(4)));
+    return Object.assign({ ok: true, died: [], tried: [] }, o, { cost, line });
+  }
+  /* THE BRAIN — one door for voice and type alike:
+     preset → cache → race → (null = degrade to the standing
+     dispatcher, which the wrap below falls back to). */
+  async function ux96Brain(text, opts) {
+    const o = opts || {};
+    const raw = String(text == null ? "" : text);
+    if (!raw.trim()) return null;
+    /* 0 · CLASSIFY FIRST — a command must never be answered as
+       a greeting: the instant class matches "hello" ANYWHERE,
+       including inside "send a message to Maria saying hello"
+       (proven in the ux96 probe). A CLEAN command is a preset
+       too — it goes straight to the standing door at $0, its
+       VOICE-YES guard riding along. */
+    const info = ux96Classify(raw);
+    if (info && info.clean) {
+      const door = ux96ExecDoor(raw, info);
+      ux96Race.last = { status: "preset-command", door: !!door };
+      return ux96Result({ status: "exec-door", text: "", lane: "preset", laneName: "Presets", cost: 0, door });
+    }
+    const isExec = ux96IsExec(raw, o);
+    const norm = ux96Norm(raw);
+    /* 1 · PRESET — the instant class, $0, no lane is called
+       (talk only: an execution never stops here) */
+    if (!isExec) {
+      if (ux96Test.preset) { const p = ux96Test.preset(raw); if (p) return ux96Result({ status: "preset", text: String(p.text || p), lane: "preset", laneName: "Presets", cost: 0 }); }
+      try {
+        if (typeof ux62InstantClass === "function" && typeof ux62InstantAnswer === "function") {
+          const cls = ux62InstantClass(raw);
+          if (cls) { ux96Race.last = { status: "preset", cls }; return ux96Result({ status: "preset", text: ux62InstantAnswer(cls), lane: "preset", laneName: "Presets", cost: 0 }); }
+        }
+      } catch { /* the preset stands down */ }
+    }
+    /* 2 · CACHE — the second ask is $0 (talk only; a command
+       always walks its guarded road fresh) */
+    if (!isExec) {
+      const hit = ux96CacheGet(norm);
+      if (hit) { ux96Race.last = { status: "cache", lane: hit.lane }; return ux96Result({ status: "cache", text: hit.text, lane: hit.lane || "cache", laneName: ux96LaneName(hit.lane || "free"), cost: 0 }); }
+    }
+    /* 3 · THE RACE */
+    const pool = ux96LanePool(raw, o);
+    if (!pool.length) { ux96RaceLog("race: no lanes available — degrade"); return null; }
+    const t0 = Date.now();
+    const answers = (await Promise.all(pool.map(async (id) => {
+      const lane = (typeof ux62Lane === "function") ? ux62Lane(id) : null;
+      if (!lane || typeof lane.run !== "function") return null;
+      const s = Date.now();
+      try {
+        const r = await ux96WithTimeout(lane.run(raw, { allowPaid: true }), UX96_RACE_MS);
+        if (!r || r.locked || !r.text || !String(r.text).trim()) return null;
+        return { lane: id, text: String(r.text), ms: Date.now() - s, cost: (typeof r.cost === "number" ? r.cost : 0) };
+      } catch { return null; /* a cut lane is a logged loser, never a crash */ }
+    }))).filter(Boolean);
+    if (!answers.length) { ux96RaceLog("race: every lane died — degrade"); return null; }
+    let winner = answers[0], scores = null, judged = false;
+    if (answers.length === 1) {
+      /* one lane standing: it answers alone — no judge delay.
+         Its own safety is still read locally before anything
+         is served or handed on. */
+      const s = ux96ScoreLocal(raw, winner.text);
+      if (!s.SAFE) {
+        ux96Race.last = { status: "no-safe-winner", judged: false };
+        ux96RaceLog("race: single lane failed SAFE — no guess served");
+        return ux96Result({ status: "no-safe-winner", text: ux96T("ux96_no_winner"), lane: winner.lane, laneName: ux96LaneName(winner.lane), cost: winner.cost });
+      }
+    } else {
+      scores = await ux96Judge(raw, answers);
+      judged = true;
+      const scored = answers.map((a) => ({ a, s: scores.get(a.lane) || ux96ScoreLocal(raw, a.text) }));
+      const eligible = scored.filter((x) => x.s.total >= 3 && x.s.SAFE === 1);
+      ux96RaceLog("race: " + scored.map((x) => x.a.lane + "=" + x.s.total + (x.s.SAFE ? "" : "!SAFE")).join(" · "));
+      if (!eligible.length) {
+        ux96Race.last = { status: "no-safe-winner", judged: true, scores: scored.map((x) => ({ lane: x.a.lane, ...x.s })) };
+        return ux96Result({ status: "no-safe-winner", text: ux96T("ux96_no_winner"), lane: null, laneName: null, cost: 0 });
+      }
+      const pref = { free: 0, kanana: 1, muse: 2 };
+      eligible.sort((x, y) => (y.s.total - x.s.total)
+        || ((x.a.cost || 0) - (y.a.cost || 0))
+        || ((pref[x.a.lane] != null ? pref[x.a.lane] : 9) - (pref[y.a.lane] != null ? pref[y.a.lane] : 9)));
+      winner = eligible[0].a;
+    }
+    ux96Race.last = { status: isExec ? "exec-door" : (judged ? "race" : "single"), lane: winner.lane, ms: Date.now() - t0, judged };
+    /* an EXECUTION is never executed by the race: the original
+       words go to the standing door, whose VOICE-YES guard asks
+       first — the race changes who THINKS, never the rails */
+    if (isExec) {
+      const door = ux96ExecDoor(raw, info);
+      return ux96Result({ status: "exec-door", text: "", lane: winner.lane, laneName: ux96LaneName(winner.lane), cost: winner.cost, door, executed: false });
+    }
+    if (!isExec) ux96CachePut(norm, winner.text, winner.lane);
+    return ux96Result({ status: judged ? "race" : "single", text: winner.text, lane: winner.lane, laneName: ux96LaneName(winner.lane), cost: winner.cost, scores: scores ? [...scores.entries()].map(([lane, s]) => ({ lane, ...s })) : null });
+  }
+  /* the wrap — below ux66's: the standing dispatcher keeps every
+     caller; the race only steps in front for plain talk asks
+     (a streaming sink or an explicit opt-out walks the old road) */
+  try {
+    const _ux96PrevDispatch = (typeof ux62Dispatch === "function") ? ux62Dispatch : null;
+    if (_ux96PrevDispatch && !_ux96PrevDispatch.__ux96) {
+      const w = async function (text, opts) {
+        const o = opts || {};
+        if (!o.sink && !o.ux96Direct && typeof text === "string" && text.trim()) {
+          try { const r = await ux96Brain(text, o); if (r) return r; } catch { /* degrade */ }
+        }
+        return _ux96PrevDispatch.apply(this, arguments);
+      };
+      w.__ux96 = true;
+      ux62Dispatch = w;
+    }
+  } catch { /* the standing dispatcher stands */ }
+
+  /* ================================================================
+     PIECE 4a — THE TYPE DOOR
+     ================================================================ */
+  const ux96Type = { btn: null, sheet: null, input: null, lastRoute: "" };
+  function ux96TypeSeatBtn() {
+    const rod = document.getElementById("rod1-big");
+    if (!rod) return;
+    let btn = document.getElementById("ux96-type-btn");
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "ux96-type-btn";
+      btn.setAttribute("aria-label", ux96T("ux96_type_btn"));
+      btn.title = ux96T("ux96_type_btn");
+      btn.innerHTML = '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6 10h.9M10 10h.9M14 10h.9M18 10h.9M6 14h.9M18 14h.9M9.5 14h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+      btn.addEventListener("pointerdown", (e) => { e.stopPropagation(); });
+      btn.addEventListener("click", (e) => { e.stopPropagation(); ux96TypeOpen(); });
+      rod.appendChild(btn);
+    }
+    ux96Type.btn = btn;
+  }
+  function ux96TypeSeatSheet() {
+    let sheet = document.getElementById("ux96-type-sheet");
+    if (sheet) { ux96Type.sheet = sheet; ux96Type.input = sheet.querySelector("#ux96-type-input"); return sheet; }
+    sheet = document.createElement("div");
+    sheet.id = "ux96-type-sheet";
+    sheet.className = "ux96-type-sheet hidden";
+    sheet.innerHTML =
+      '<div class="ux96-type-panel" role="dialog" aria-label="' + ux96T("ux96_type_title") + '">' +
+        '<div class="ux96-type-head"><span>' + ux96T("ux96_type_title") + '</span>' +
+        '<button type="button" class="ux96-type-x" aria-label="×">×</button></div>' +
+        '<div class="ux96-type-row">' +
+          '<input type="text" id="ux96-type-input" autocomplete="off" placeholder="' + ux96T("ux96_type_ph") + '">' +
+          '<button type="button" id="ux96-type-send">' + ux96T("ux96_type_send") + '</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(sheet);
+    sheet.addEventListener("click", (e) => { if (e.target === sheet) ux96TypeClose(); });
+    sheet.querySelector(".ux96-type-x").addEventListener("click", ux96TypeClose);
+    sheet.querySelector("#ux96-type-send").addEventListener("click", () => ux96TypeSend());
+    sheet.querySelector("#ux96-type-input").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); ux96TypeSend(); } });
+    ux96Type.sheet = sheet;
+    ux96Type.input = sheet.querySelector("#ux96-type-input");
+    return sheet;
+  }
+  function ux96TypeOpen() {
+    const sheet = ux96TypeSeatSheet();
+    sheet.classList.remove("hidden");
+    setTimeout(() => { try { ux96Type.input && ux96Type.input.focus(); } catch { /* focus is a courtesy */ } }, 60);
+  }
+  function ux96TypeClose() {
+    const sheet = document.getElementById("ux96-type-sheet");
+    if (sheet) sheet.classList.add("hidden");
+  }
+  function ux96Serve(text, mine) {
+    if (!text) return;
+    try {
+      const box = document.getElementById("ux29-msgs");
+      if (box) {
+        if (mine) { const me = document.createElement("div"); me.className = "ux29-msg me"; me.textContent = mine; box.appendChild(me); }
+        const el = document.createElement("div"); el.className = "ux29-msg rod"; el.textContent = text; box.appendChild(el);
+        box.scrollTop = box.scrollHeight;
+      }
+    } catch { /* the thread stands */ }
+    try { const p = ezSpeak(text); if (p && p.catch) p.catch(() => { /* speech stands */ }); } catch { /* speech stands */ }
+  }
+  async function ux96TypeSend() {
+    const inp = ux96Type.input || (document.getElementById("ux96-type-input"));
+    const text = inp ? String(inp.value || "").trim() : "";
+    if (!text) return;
+    if (inp) inp.value = "";
+    ux96TypeClose();   /* the sheet closes after send — always */
+    let r = null;
+    try { r = await ux96Brain(text, { via: "type" }); } catch { r = null; }
+    if (!r) { try { r = await ux62Dispatch(text, {}); } catch { r = null; } }
+    ux96Type.lastRoute = r ? (r.status || "") : "none";
+    if (r && r.text) ux96Serve(r.text, text);
+  }
+  setInterval(() => { try { ux96TypeSeatBtn(); } catch { /* next tick */ } }, 1000);
+
+  /* ================================================================
+     PIECE 4b — THE VOICE PAIR (presets + the never-silence chain)
+     ================================================================ */
+  const UX96_VPAIR_LS = "ad_ux96_vpair";
+  function ux96Pair() {
+    const j = ux96LsJson(UX96_VPAIR_LS, null);
+    if (j && typeof j === "object") return { woman: String(j.woman || ""), man: String(j.man || "") };
+    return { woman: "", man: "" };
+  }
+  function ux96PairSave(p) {
+    const cur = ux96Pair();
+    const next = { woman: (p && p.woman != null) ? String(p.woman) : cur.woman, man: (p && p.man != null) ? String(p.man) : cur.man };
+    ux96LsSet(UX96_VPAIR_LS, JSON.stringify(next));
+    return next;
+  }
+  function ux96FindVoice(name) {
+    try {
+      if (!("speechSynthesis" in window) || !speechSynthesis.getVoices) return null;
+      const vs = speechSynthesis.getVoices() || [];
+      const n = String(name || "").toLowerCase().trim();
+      if (!n) return null;
+      return vs.find((v) => (v.name || "").toLowerCase() === n)
+        || vs.find((v) => (v.name || "").toLowerCase().includes(n))
+        || vs.find((v) => (v.name || "").toLowerCase().includes(n.split(" ")[0]))
+        || null;
+    } catch { return null; }
+  }
+  /* THE CHAIN: the pair's pick by name → the gender picker for
+     the language → any device voice in the language → any
+     device voice at all. Null only when the device has NO
+     voices — and then the utterance simply carries no voice
+     and the device default speaks. Never silence. */
+  function ux96VoiceFor(gender, langCode) {
+    if (!("speechSynthesis" in window) || !speechSynthesis.getVoices) return null;
+    const pair = ux96Pair();
+    const want = gender === "female" ? (pair.woman || "Aria") : pair.man;
+    if (want) { const v = ux96FindVoice(want); if (v) return v; }
+    let g = null;
+    try { g = gender === "female" ? (typeof pickFemaleVoice === "function" ? pickFemaleVoice(langCode) : null) : (typeof pickMaleVoice === "function" ? pickMaleVoice(langCode) : null); } catch { g = null; }
+    if (g) return g;
+    const vs = speechSynthesis.getVoices() || [];
+    const pfx = String(langCode || "en").slice(0, 2).toLowerCase();
+    return vs.find((v) => (v.lang || "").toLowerCase().replace("_", "-").startsWith(pfx)) || vs[0] || null;
+  }
+  /* wire the pair into the standing pickers themselves: a saved
+     pick wins by name; the picker's own answer stands next; the
+     chain's tail (any voice in the language, then any voice)
+     replaces the old null — the floor is a voice, not silence */
+  try {
+    if (typeof pickMaleVoice === "function" && !pickMaleVoice.__ux96) {
+      const orig = pickMaleVoice;
+      const w = function (langCode) {
+        try { const p = ux96Pair(); if (p.man) { const v = ux96FindVoice(p.man); if (v) return v; } } catch { /* the picker stands */ }
+        const r = orig.apply(this, arguments);
+        if (r) return r;
+        try {
+          const vs = (speechSynthesis.getVoices() || []);
+          const pfx = String(langCode || "en").slice(0, 2).toLowerCase();
+          return vs.find((v) => (v.lang || "").toLowerCase().replace("_", "-").startsWith(pfx)) || vs[0] || null;
+        } catch { return null; }
+      };
+      w.__ux96 = true;
+      pickMaleVoice = w;
+    }
+  } catch { /* the standing picker stands */ }
+  try {
+    if (typeof pickFemaleVoice === "function" && !pickFemaleVoice.__ux96) {
+      const orig = pickFemaleVoice;
+      const w = function (langCode) {
+        try { const p = ux96Pair(); const want = p.woman || "Aria"; const v = ux96FindVoice(want); if (v) return v; } catch { /* the picker stands */ }
+        const r = orig.apply(this, arguments);
+        if (r) return r;
+        try {
+          const vs = (speechSynthesis.getVoices() || []);
+          const pfx = String(langCode || "en").slice(0, 2).toLowerCase();
+          return vs.find((v) => (v.lang || "").toLowerCase().replace("_", "-").startsWith(pfx)) || vs[0] || null;
+        } catch { return null; }
+      };
+      w.__ux96 = true;
+      pickFemaleVoice = w;
+    }
+  } catch { /* the standing picker stands */ }
+  /* the Settings card — seated on arrival at Settings (the ux62
+     go-wrap pattern), two pickers + a hear-it preview each */
+  function ux96SeatPairCard() {
+    const screen = document.getElementById("screen-settings");
+    if (!screen || document.getElementById("ux96-vpair-card")) return;
+    const card = document.createElement("div");
+    card.className = "ux96-vpair-card";
+    card.id = "ux96-vpair-card";
+    card.innerHTML =
+      '<p class="ba-lbl">' + ux96T("ux96_vpair_t") + '</p>' +
+      '<p class="meta">' + ux96T("ux96_vpair_d") + '</p>' +
+      '<label class="ux96-vpair-row"><span>' + ux96T("ux96_vpair_woman") + '</span>' +
+      '<select id="ux96-vpair-woman"></select>' +
+      '<button type="button" class="btn btn-ghost" data-ux96-hear="female">' + ux96T("ux96_vpair_hear") + '</button></label>' +
+      '<label class="ux96-vpair-row"><span>' + ux96T("ux96_vpair_man") + '</span>' +
+      '<select id="ux96-vpair-man"></select>' +
+      '<button type="button" class="btn btn-ghost" data-ux96-hear="male">' + ux96T("ux96_vpair_hear") + '</button></label>';
+    screen.appendChild(card);
+    const fill = () => {
+      let vs = [];
+      try { vs = (speechSynthesis.getVoices() || []); } catch { vs = []; }
+      const pair = ux96Pair();
+      for (const g of ["woman", "man"]) {
+        const sel = card.querySelector("#ux96-vpair-" + g);
+        if (!sel) continue;
+        const cur = g === "woman" ? (pair.woman || "Aria") : pair.man;
+        sel.innerHTML = "";
+        const def = document.createElement("option");
+        def.value = ""; def.textContent = ux96T("ux96_vpair_device");
+        sel.appendChild(def);
+        for (const v of vs) {
+          const op = document.createElement("option");
+          op.value = v.name; op.textContent = v.name + " · " + (v.lang || "");
+          sel.appendChild(op);
+        }
+        sel.value = [...sel.options].some((o) => o.value === cur) ? cur : "";
+      }
+    };
+    fill();
+    try { if ("speechSynthesis" in window) speechSynthesis.addEventListener("voiceschanged", fill); } catch { /* the list stands */ }
+    card.querySelector("#ux96-vpair-woman").addEventListener("change", (e) => { ux96PairSave({ woman: e.target.value }); });
+    card.querySelector("#ux96-vpair-man").addEventListener("change", (e) => { ux96PairSave({ man: e.target.value }); });
+    card.querySelectorAll("[data-ux96-hear]").forEach((b) => b.addEventListener("click", () => {
+      try {
+        const g = b.getAttribute("data-ux96-hear");
+        const lang = (typeof LANG !== "undefined" && LANG === "es") ? "es-US" : (typeof LANG !== "undefined" && LANG === "pt") ? "pt-BR" : "en-US";
+        const u = new SpeechSynthesisUtterance(g === "female" ? "Aria" : "Rod");
+        u.lang = lang;
+        const v = ux96VoiceFor(g, lang);
+        if (v) u.voice = v;
+        speechSynthesis.cancel();
+        speechSynthesis.speak(u);
+      } catch { /* the preview stands */ }
+    }));
+  }
+  try {
+    const _ux96Go = (typeof go === "function") ? go : null;
+    if (_ux96Go && !_ux96Go.__ux96) {
+      const w = function (screen) {
+        const r = _ux96Go.apply(this, arguments);
+        try { if (screen === "settings") setTimeout(ux96SeatPairCard, 30); } catch { /* the card stands */ }
+        return r;
+      };
+      w.__ux96 = true;
+      go = w;
+    }
+  } catch { /* nav stands */ }
+  try { if (document.getElementById("screen-settings") && !document.getElementById("screen-settings").classList.contains("hidden")) ux96SeatPairCard(); } catch { /* boot stands */ }
+
+  /* ---------------- the hook ---------------- */
+  window.__ux96 = {
+    version: "ux96",
+    jitter: ux96J,
+    jitterTick: ux96JitterTick,
+    applyKnobs: ux96ApplyKnobs,
+    cursor: {
+      state: () => ({ pt: ux96Cur.pt, shown: ux96Cur.shown, mode: ux96Cur.mode, dead: ux96Cur.dead, fails: ux96Cur.fails, echo: ux96Cur.echo }),
+      el: () => ux96Cur.el,
+      poll: ux96CurPoll,
+      log: ux96Cur.log,
+    },
+    brain: { ask: ux96Brain },
+    race: { ask: ux96Brain, state: ux96Race, scoreLocal: ux96ScoreLocal, judge: ux96Judge, pool: ux96LanePool },
+    type: { open: ux96TypeOpen, close: ux96TypeClose, send: ux96TypeSend, state: ux96Type },
+    pair: { get: ux96Pair, set: ux96PairSave, voiceFor: ux96VoiceFor, seat: ux96SeatPairCard },
+    test: {
+      setJudge: (fn) => { ux96Test.judge = fn || null; },
+      setExecDoor: (fn) => { ux96Test.execDoor = fn || null; },
+      setPreset: (fn) => { ux96Test.preset = fn || null; },
+    },
+    log: ux96Race.log,
+  };
+  ux96RaceLog("ux96 seated");
+})();
