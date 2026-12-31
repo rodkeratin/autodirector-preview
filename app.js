@@ -96640,6 +96640,37 @@ ux91Log("ux91 view toggle armed (mode " + ux91View.mode + ")");
   }
   document.addEventListener("pointerup", ux96PadUp, true);
   document.addEventListener("pointercancel", ux96PadUp, true);
+  /* ux103 — ONE MOUSE PER LANE (Rodrigo's hand verdict on
+     ux102, 2026-12-31 13:45 EST: "Sometimes it was showing
+     two mouses — the mouse from the phone and the mouse from
+     the computer moving at the same time"). The river's
+     ezriver-capture composites the REAL Mac cursor into the
+     WebRTC picture; this block's overlay (the channel glide
+     + the pad finger-echo) is a second mouse chasing it.
+     The photo lane's stills are cursorless — there the
+     overlay is the only mouse and stays. So: while the
+     river flows, the overlay stands down; the moment it
+     stalls, the overlay returns — he is never cursorless.
+     The witness is the ux50 screen surface itself, read
+     through its published seam: state "live" (its stats
+     loop flips that on the first decoded frame, and
+     ux50Paint shows the <video> on exactly that word) AND
+     lastFrameAt — stamped by the same loop on every
+     framesDecoded advance — fresher than
+     UX103_FLOW_FRESH_MS (2.5 of its 1 s stats ticks; the
+     surface's own stall verdict lands at 5 s, so a dead
+     river hands the mouse back well before the picture
+     lane admits it). */
+  const UX103_FLOW_FRESH_MS = 2500;
+  function ux103RiverFlowing() {
+    try {
+      const surf = (window.__ux50 && window.__ux50.surface) ? window.__ux50.surface("ov") : null;
+      if (!surf || surf.path !== "screen" || surf.state !== "live") return false;
+      if (!surf.lastFrameAt) return false;
+      return (Date.now() - surf.lastFrameAt) <= UX103_FLOW_FRESH_MS;
+    } catch { return false; }
+  }
+  try { window.__ux103 = { riverFlowing: ux103RiverFlowing, freshMs: UX103_FLOW_FRESH_MS }; } catch { /* the seam is a courtesy */ }
   function ux96CurPaint() {
     try {
       const fw = ux96Fw();
@@ -96661,7 +96692,13 @@ ux91Log("ux91 view toggle armed (mode " + ux91View.mode + ")");
         if (ux96Cur.padDown && ux96Cur.echo) { pt = { fx: ux96Cur.echo.fx, fy: ux96Cur.echo.fy, shape: (ux96Cur.pt && now - ux96Cur.pt.at <= UX96_STALE_MS) ? ux96Cur.pt.shape : "arrow" }; mode = "echo"; }
         else if (ux96Cur.pt && now - ux96Cur.pt.at <= UX96_STALE_MS) { pt = ux96Cur.pt; mode = "channel"; }
         else if (ux96Cur.echo && now <= ux96Cur.echoUntil) { pt = { fx: ux96Cur.echo.fx, fy: ux96Cur.echo.fy, shape: "arrow" }; mode = "echo"; }
-        const show = !!(ux96Engaged() && pt && typeof ux57ContentRect === "function");
+        /* ux103: while the river flows, the in-frame
+           cursor is the one mouse — this overlay (glide
+           arrow and drag echo alike; both ride `show`)
+           stands down. Photo lane or stalled river: the
+           overlay returns, exactly as ux102. */
+        const riverFlow = ux103RiverFlowing();
+        const show = !!(ux96Engaged() && pt && typeof ux57ContentRect === "function") && !riverFlow;
         if (show) {
           /* ux99: THE GLIDE — the rendered point eases toward
              the target (channel sample or finger-echo) on every
@@ -96686,11 +96723,14 @@ ux91Log("ux91 view toggle armed (mode " + ux91View.mode + ")");
         el.classList.toggle("hidden", !show);
         ux96Cur.shown = show; ux96Cur.mode = show ? mode : "";
         /* one arrow law: while this sprite is up, the standing
-           sprite + the poll dot stand down */
+           sprite + the poll dot stand down — and ux103: while
+           the river flows they stand down too (the in-frame
+           cursor is the one mouse; no app cursor chases it) */
+        const standDown = show || riverFlow;
         const ux80el = document.getElementById("ux80-cursor");
-        if (ux80el) ux80el.classList.toggle("ux96-suppressed", show);
+        if (ux80el) ux80el.classList.toggle("ux96-suppressed", standDown);
         const dot = document.getElementById("wt1-cursor");
-        if (dot) dot.classList.toggle("ux96-suppressed", show);
+        if (dot) dot.classList.toggle("ux96-suppressed", standDown);
       }
     } catch { /* next frame */ }
     requestAnimationFrame(ux96CurPaint);
