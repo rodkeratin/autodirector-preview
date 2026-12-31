@@ -95209,6 +95209,7 @@ ux91Log("ux91 view toggle armed (mode " + ux91View.mode + ")");
       pad: "Pad", keys: "Keyboard", voice: "Voice", mouse: "Mouse",
       stop: "Stop", home: "Home", back: "Back", fix: "Reconnect",
       subToOnly: "Keys only", subToPad: "Keys + Pad",
+      fold: "Fold", unfold: "Unfold",
       padHint: "Slide to move · hold to drag · two fingers scroll",
       vHint: "Tap the mic and talk. Commands run on the Mac — anything else you say is typed there.",
       vListening: "Listening…",
@@ -95225,6 +95226,7 @@ ux91Log("ux91 view toggle armed (mode " + ux91View.mode + ")");
       pad: "Panel", keys: "Teclado", voice: "Voz", mouse: "Ratón",
       stop: "Detener", home: "Inicio", back: "Atrás", fix: "Reconectar",
       subToOnly: "Solo teclas", subToPad: "Teclas + Panel",
+      fold: "Plegar", unfold: "Desplegar",
       padHint: "Desliza para mover · mantén para arrastrar · dos dedos desplazan",
       vHint: "Toca el micrófono y habla. Los comandos se ejecutan en el Mac — todo lo demás que digas se escribe allí.",
       vListening: "Escuchando…",
@@ -95241,6 +95243,7 @@ ux91Log("ux91 view toggle armed (mode " + ux91View.mode + ")");
       pad: "Painel", keys: "Teclado", voice: "Voz", mouse: "Mouse",
       stop: "Parar", home: "Início", back: "Voltar", fix: "Reconectar",
       subToOnly: "Só teclas", subToPad: "Teclas + Painel",
+      fold: "Dobrar", unfold: "Desdobrar",
       padHint: "Deslize para mover · segure para arrastar · dois dedos rolam",
       vHint: "Toque no microfone e fale. Os comandos rodam no Mac — tudo o mais que você disser é digitado lá.",
       vListening: "Ouvindo…",
@@ -95267,6 +95270,7 @@ ux91Log("ux91 view toggle armed (mode " + ux91View.mode + ")");
     laptop: false,           /* ux78's pose, mirrored for edge detection */
     mode: "keys",            /* pad | keys | voice (mouse is ux79's state) */
     sub: "kp",               /* kp = keys+pad strip · ko = keys only */
+    folded: false,           /* ux102: the deck folded down to its slim row */
     segH: 0, deckH: 0, panelH: 0, fitSig: "",
     reported: null,          /* the last laptop_shape report {on,w,h,at} */
     vd: null,                /* the agent's vdisplay ack, from caps */
@@ -95276,10 +95280,14 @@ ux91Log("ux91 view toggle armed (mode " + ux91View.mode + ")");
   try {
     const saved = JSON.parse(localStorage.getItem("ux92_deck") || "null");
     if (saved && ["pad", "keys", "voice"].includes(saved.mode)) ux92S.mode = saved.mode;
-    if (saved && (saved.sub === "kp" || saved.sub === "ko")) ux92S.sub = saved.sub;
+    /* ux102 — Rodrigo's order (2026-12-31): keys+pad is retired;
+       the keys panel is keys-only, so the sub-mode pins to "ko"
+       whatever an older build saved. */
+    ux92S.sub = "ko";
+    if (saved && saved.folded) ux92S.folded = true;
   } catch { /* the defaults stand */ }
   function ux92SaveDeck() {
-    try { localStorage.setItem("ux92_deck", JSON.stringify({ mode: ux92S.mode, sub: ux92S.sub })); } catch { /* courtesy */ }
+    try { localStorage.setItem("ux92_deck", JSON.stringify({ mode: ux92S.mode, sub: ux92S.sub, folded: !!ux92S.folded })); } catch { /* courtesy */ }
   }
   function ux92Log(m) { ux92S.log.push(m); if (ux92S.log.length > 60) ux92S.log.shift(); }
   /* the test seam (the house pattern): a suite may stand in for
@@ -95372,13 +95380,13 @@ ux91Log("ux91 view toggle armed (mode " + ux91View.mode + ")");
   const K = (name, cap, grow) => ({ t: "key", name, cap, grow: grow || 0 });
   const M = (mod, cap, grow) => ({ t: "mod", mod, cap, grow: grow || 0 });
   const UX92_ROWS_KP = [
+    ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"].map(C),
     ["q", "w", "e", "r", "t", "y", "u", "i", "o", "p"].map(C),
     ["a", "s", "d", "f", "g", "h", "j", "k", "l"].map(C),
     [M("shift", "⇧", 1.4), ...["z", "x", "c", "v", "b", "n", "m"].map(C), K("delete", "⌫", 1.4)],
     [K("tab", "Tab", 1.4), C(","), K("space", "", 5.2), C("."), K("return", "⏎", 1.9)],
   ];
   const UX92_ROWS_KO = [
-    ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"].map(C),
     ...UX92_ROWS_KP,
   ];
   /* the slim row's shortcut cluster (keys panel only) */
@@ -95493,6 +95501,7 @@ ux91Log("ux91 view toggle armed (mode " + ux91View.mode + ")");
     sub.type = "button";
     sub.className = "ux92-scut ux92-subbtn";
     sub.dataset.ux92Sub = "1";
+    sub.style.display = "none";   /* ux102: the sub-mode toggle retired with keys+pad */
     sub.addEventListener("click", (e) => { e.stopPropagation(); ux92SubToggle(); });
     scuts.appendChild(sub);
     scuts.addEventListener("click", (e) => {
@@ -95525,6 +95534,15 @@ ux91Log("ux91 view toggle armed (mode " + ux91View.mode + ")");
       b.addEventListener("click", (e) => { e.stopPropagation(); ux92Struct(a); });
       struct.appendChild(b);
     }
+    /* ux102 — the fold button: the deck's own close control,
+       seated in the slim row's structural cluster */
+    const foldBtn = document.createElement("button");
+    foldBtn.type = "button";
+    foldBtn.className = "ux92-sbtn ux102-foldbtn";
+    foldBtn.dataset.ux92Act = "fold";
+    foldBtn.textContent = ux92T("fold");
+    foldBtn.addEventListener("click", (e) => { e.stopPropagation(); ux102FoldToggle(); });
+    struct.appendChild(foldBtn);
     row.appendChild(struct);
     deck.appendChild(row);
 
@@ -95585,7 +95603,7 @@ ux91Log("ux91 view toggle armed (mode " + ux91View.mode + ")");
     micSeat.setAttribute("aria-hidden", "true");
     deck.appendChild(micSeat);
 
-    ux92S.dom = { deck, row, modes, scuts, sub, fix, krows, strip, pad, panels };
+    ux92S.dom = { deck, row, modes, scuts, sub, fix, foldBtn, krows, strip, pad, panels };
     ux92PaintDeck();
     return deck;
   }
@@ -95625,6 +95643,7 @@ ux91Log("ux91 view toggle armed (mode " + ux91View.mode + ")");
       return;
     }
     ux92S.mode = m;
+    if (ux92S.folded) ux92S.folded = false;   /* ux102: picking a surface reopens the folded deck */
     ux92SaveDeck();
     if (m !== "voice" && ux92V.listening) ux92VoiceStop();
     ux92PaintDeck();
@@ -95632,12 +95651,27 @@ ux91Log("ux91 view toggle armed (mode " + ux91View.mode + ")");
     ux92Log("mode -> " + m);
   }
   function ux92SubToggle() {
-    ux92S.sub = ux92S.sub === "kp" ? "ko" : "kp";
+    /* ux102 — keys+pad is retired (Rodrigo's order, 2026-12-31):
+       the keys panel is keys-only, so the toggle can no longer
+       leave "ko". The seam stays for its standing callers. */
+    ux92S.sub = "ko";
     ux92SaveDeck();
     if (ux92S.dom.krows) ux92BuildRows(ux92S.dom.krows);
     ux92PaintDeck();
     ux92Fit(true);
     ux92Log("keys sub-mode -> " + ux92S.sub);
+  }
+  /* ux102 — THE DECK FOLD (Rodrigo's "close it", 2026-12-31):
+     collapse the whole deck (keys + pad) down to the slim pill
+     bar so the Mac picture takes the full stage; the same bar
+     reopens it — the fold button, or any mode pill (ux92ModeTap
+     unfolds when a surface is picked). */
+  function ux102FoldToggle() {
+    ux92S.folded = !ux92S.folded;
+    ux92SaveDeck();
+    ux92PaintDeck();
+    ux92Fit(true);
+    ux92Log("deck " + (ux92S.folded ? "folded to the slim row" : "reopened"));
   }
   function ux92PaintDeck() {
     const d = ux92S.dom;
@@ -95653,6 +95687,11 @@ ux91Log("ux91 view toggle armed (mode " + ux91View.mode + ")");
       p.style.display = p.dataset.ux92Panel === ux92S.mode ? "" : "none";
     });
     if (d.strip) d.strip.style.display = (ux92S.mode === "keys" && ux92S.sub === "kp") ? "" : "none";
+    /* ux102 — the fold owns the panels area: folded, nothing
+       renders below the slim row */
+    if (d.panels) d.panels.style.display = ux92S.folded ? "none" : "";
+    if (d.deck) d.deck.classList.toggle("ux102-folded", !!ux92S.folded);
+    if (d.foldBtn) { d.foldBtn.textContent = ux92S.folded ? ux92T("unfold") : ux92T("fold"); d.foldBtn.classList.toggle("on", !!ux92S.folded); }
     ux92PaintKeys();
   }
 
@@ -95669,7 +95708,16 @@ ux91Log("ux91 view toggle armed (mode " + ux91View.mode + ")");
     const d = ux92S.dom;
     if (!ov || !d.deck || !ux92S.on) return;
     const segH = ux92SegH();
-    if (segH > 0) ov.style.setProperty("--ux92-toph", segH + "px");
+    /* ux102 — the top's two roads off the segment: FOLDED, the
+       picture takes the full stage (the top rides the overlay's
+       whole height minus the folded deck — the slim row alone).
+       In LANDSCAPE the deck is a SHEET over the picture (the
+       ux102 CSS section), out of the flow — so the top rides
+       the full height minus the sheet's current height, folded
+       or not, and the stage stays visible above the sheet. */
+    const sheet = ov.clientWidth > ov.clientHeight;
+    const topH = ((ux92S.folded || sheet) && ov.clientHeight > segH) ? Math.max(segH, ov.clientHeight - d.deck.clientHeight) : segH;
+    if (topH > 0) ov.style.setProperty("--ux92-toph", topH + "px");
     const deckH = d.deck.clientHeight;
     if (!(deckH > 40)) return;
     const rowEl = d.deck.querySelector(".ux92-row");
@@ -96134,6 +96182,8 @@ ux91Log("ux91 view toggle armed (mode " + ux91View.mode + ")");
     report: ux92Report,
     setMode: ux92ModeTap,
     subToggle: ux92SubToggle,
+    foldToggle: ux102FoldToggle,
+    folded: () => !!ux92S.folded,
     fit: ux92Fit,
     keyTap: ux92KeyTap,
     voice: { state: ux92V, hear: ux92VoiceHeard, dispatch: ux92VoiceDispatch, start: ux92VoiceStart, stop: ux92VoiceStop },

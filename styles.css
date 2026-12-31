@@ -6725,3 +6725,59 @@ body:not(.ux75-big) #wt1-overlay:has(> .wt1-framewrap):not(.ux78-laptop):not(.ux
   background:rgba(124,58,237,.18); border:1px solid rgba(167,139,250,.45);
   border-radius:999px; cursor:pointer; }
 .ux101-speedbtn:active{ background:rgba(124,58,237,.38); }
+
+/* ================================================================
+   ux102 · THE DECK FOLD (Rodrigo's "close it", 2026-12-31). The
+   ux92 deck folded to its slim row: the panels leave (the paint
+   sets their inline display, this class backs it), the deck
+   shrinks to the 44px row + its top border, and the ux92 fit
+   grows --ux92-toph so the Mac picture takes the full stage.
+   The fold button wears the slim row's own button language.
+   ================================================================ */
+#wt1-overlay.ux78-laptop.ux92-on > #ux92-deck.ux102-folded{flex:none;height:45px}
+#wt1-overlay.ux78-laptop.ux92-on > #ux92-deck.ux102-folded .ux92-panels{display:none}
+.ux102-foldbtn.on{
+  background:linear-gradient(180deg, rgba(124,58,237,.6), rgba(76,29,149,.7));
+  border-color:rgba(196,181,253,.85);color:#fff;
+}
+
+/* ================================================================
+   ux102 · LANDSCAPE, EXTENDED (Rodrigo's landscape photo,
+   2026-12-31 12:05: the phone turned horizontal and the
+   picture sat squeezed in the top half, black bars at the
+   sides). Three laws join the fold here:
+   (1) THE FILL LAW LEAVES ITS WIDTH GATE — ux99's landscape
+       rule spoke only at min-width:900px, so a phone in
+       landscape kept the portrait-era geometry. The same law,
+       same selector, same declarations, restated for ANY
+       landscape width: the stage fills the screen edge to
+       edge, the media contain-fitted inside it (bars only
+       where the frame's own aspect leaves them).
+   (2) IN THE LAPTOP POSE, LANDSCAPE MAKES THE DECK A SHEET —
+       the ux92 deck leaves the flow and floats over the
+       picture's bottom half as translucent glass; the ux92
+       fit grows the top to the full height minus the sheet,
+       so the stage stays visible above it. The fold is the
+       same ux102 fold in both orientations: collapsed, the
+       sheet is the 45px pill bar alone (the folded rule in
+       the section above out-ranks this one).
+   (3) THE PAD IS A STRIP, NOT A SLAB — the pad panel's
+       surface is capped at a quarter of its panel and seated
+       at the panel's foot, in both orientations (in Keyboard
+       mode exclusivity already keeps it off the deck).
+   ================================================================ */
+@media (orientation:landscape){
+  body:not(.ux75-big) #wt1-overlay:not(.ux78-laptop):not(.ux63-fs):not(.ux83-dash):not(.ux69-open) > .wt1-framewrap{
+    flex:1 1 auto!important;min-height:104px;height:auto!important;aspect-ratio:auto!important;
+    width:auto!important;max-width:none!important;
+    margin-top:calc(-20px - env(safe-area-inset-top,0px));margin-left:-16px;margin-right:-16px;
+    border-left:none;border-right:none;border-radius:0;
+  }
+  #wt1-overlay.ux78-laptop.ux92-on > #ux92-deck{
+    position:absolute;left:0;right:0;bottom:0;height:50%;
+    background:linear-gradient(180deg, rgba(26,12,54,.82), rgba(10,4,28,.88));
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  }
+}
+#ux92-deck .ux92-panel[data-ux92-panel="pad"]{justify-content:flex-end}
+#ux92-deck .ux92-panel[data-ux92-panel="pad"] > .ux92-pad{flex:none;height:25%}
