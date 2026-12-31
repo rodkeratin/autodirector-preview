@@ -97138,3 +97138,299 @@ ux91Log("ux91 view toggle armed (mode " + ux91View.mode + ")");
   };
   ux96RaceLog("ux96 seated");
 })();
+/* ================= ux100 · POWER VERBS (wake / lock / pause / unlock) =================
+   Rodrigo's order (Crazy Ideas, 2026-12-31): "Build a wake up pause
+   unlock into EZBot." Rod gains four computer-power verbs, riding
+   the SAME roads ux99 already proved:
+
+   - the ROW road: each verb writes ONE mac_commands row (the
+     wt1StartWatch POST shape, Prefer return=representation) with a
+     new action kind — power_wake / power_lock / power_sleep /
+     power_unlock. The Watch agent's poller (0.5 s) is the hands;
+     the wake-unlock pack teaches it these four row kinds.
+   - the VERB road: the four verbs register in the ux75 preset
+     registry (ctx "*": Rod may say them from any surface), EN/ES/PT
+     phrases, matched by the standing ux75 matcher.
+   - the CONFIRM road: WAKE / LOCK / SLEEP fire at once with a
+     spoken confirmation. UNLOCK is Tier-2: its run() only ARMS the
+     standing spoken-YES slot (ux75S.confirm — the same slot the
+     guarded end-watch verb uses, consumed by ux39YesNo). NO
+     power_unlock row exists before the completed YES; a NO speaks
+     the standing act1_cancelled line; silence lets the 15 s window
+     lapse. The arm speaks the unlock question itself (the standing
+     arm line belongs to end-watch).
+
+   WAKE is the spoken undo for SLEEP and SLEEP for WAKE — the two
+   confirmation lines say so, in all three languages.
+
+   The desktop power-state chip rides the agent status the app
+   already polls: the agent's /cursor.json gains a `power` field
+   (asleep | awake-locked | awake-unlocked | unknown); eye1PollCaps
+   already stores that payload whole (eye1State.caps) and this
+   module polls the same endpoint while a Watch session is live.
+   The freshest note under 12 s old paints the chip; anything
+   older — or an unreachable agent — paints "unknown", never a
+   guessed state. The chip is a plain div floated inside the
+   frame wrap: no new door, no layout change, stage untouched.
+
+   Deep links: ?power=wake|lock|sleep fire the Tier-1 verb once
+   after boot (the Scriptable widget's Wake tap rides this).
+   ?power=unlock DOES NOT EXIST on purpose: an unlock may never
+   fire from a link — the phone approval happens in the app.
+
+   Nothing here touches the keyboard, the TYPE door, the deck, or
+   cam1: the ux96/ux77 slices stay byte-identical (suite K-series).
+   =================================================================== */
+try {
+  I18N.en.ux100_wake_fired = "Waking your computer. Say 'pause my computer' to put it back to sleep.";
+  I18N.es.ux100_wake_fired = "Despertando tu computadora. Di 'duerme mi computadora' para volver a dormirla.";
+  I18N.pt.ux100_wake_fired = "Acordando seu computador. Diga 'pausa meu computador' para colocá-lo para dormir de novo.";
+  I18N.en.ux100_lock_fired = "Locking your computer.";
+  I18N.es.ux100_lock_fired = "Bloqueando tu computadora.";
+  I18N.pt.ux100_lock_fired = "Bloqueando seu computador.";
+  I18N.en.ux100_sleep_fired = "Putting your computer to sleep. Say 'wake my computer' to bring it back.";
+  I18N.es.ux100_sleep_fired = "Poniendo tu computadora a dormir. Di 'despierta mi computadora' para despertarla.";
+  I18N.pt.ux100_sleep_fired = "Colocando seu computador para dormir. Diga 'acorda meu computador' para acordá-lo.";
+  I18N.en.ux100_unlock_ask = "Unlock your computer? I will type your Mac password at the login window. Say yes or no.";
+  I18N.es.ux100_unlock_ask = "¿Desbloquear tu computadora? Escribiré la contraseña de tu Mac en la ventana de acceso. Di sí o no.";
+  I18N.pt.ux100_unlock_ask = "Desbloquear seu computador? Vou digitar a senha do seu Mac na janela de acesso. Diga sim ou não.";
+  I18N.en.ux100_unlock_fired = "Unlock sent. Watch the Mac — it is unlocking.";
+  I18N.es.ux100_unlock_fired = "Desbloqueo enviado. Mira la Mac: se está desbloqueando.";
+  I18N.pt.ux100_unlock_fired = "Desbloqueio enviado. Olhe o Mac — ele está desbloqueando.";
+  I18N.en.ux100_unlock_unarmed = "The unlock door is not armed on your Mac yet — no password is saved there for me. Nothing was typed.";
+  I18N.es.ux100_unlock_unarmed = "La puerta de desbloqueo aún no está armada en tu Mac: no hay una contraseña guardada ahí para mí. No se escribió nada.";
+  I18N.pt.ux100_unlock_unarmed = "A porta de desbloqueio ainda não está armada no seu Mac — não há senha salva lá para mim. Nada foi digitado.";
+  I18N.en.ux100_unlock_already = "Your computer is already unlocked — nothing was typed.";
+  I18N.es.ux100_unlock_already = "Tu computadora ya está desbloqueada: no se escribió nada.";
+  I18N.pt.ux100_unlock_already = "Seu computador já está desbloqueado — nada foi digitado.";
+  I18N.en.ux100_unlock_unknown = "I could not confirm the Mac is locked, so nothing was typed.";
+  I18N.es.ux100_unlock_unknown = "No pude confirmar que la Mac esté bloqueada, así que no se escribió nada.";
+  I18N.pt.ux100_unlock_unknown = "Não consegui confirmar que o Mac está bloqueado, então nada foi digitado.";
+  I18N.en.ux100_send_fail = "That command did not reach your Mac's mailbox. Nothing happened.";
+  I18N.es.ux100_send_fail = "Esa orden no llegó al buzón de tu Mac. No pasó nada.";
+  I18N.pt.ux100_send_fail = "Esse comando não chegou à caixa do seu Mac. Nada aconteceu.";
+  I18N.en.ux100_signin = "Sign in first — the power commands ride your account.";
+  I18N.es.ux100_signin = "Inicia sesión primero: las órdenes de energía viajan con tu cuenta.";
+  I18N.pt.ux100_signin = "Entre primeiro — os comandos de energia viajam com a sua conta.";
+  I18N.en.ux100_pw_asleep = "Mac asleep";
+  I18N.es.ux100_pw_asleep = "Mac dormida";
+  I18N.pt.ux100_pw_asleep = "Mac dormindo";
+  I18N.en.ux100_pw_locked = "Awake · locked";
+  I18N.es.ux100_pw_locked = "Despierta · bloqueada";
+  I18N.pt.ux100_pw_locked = "Acordado · bloqueado";
+  I18N.en.ux100_pw_unlocked = "Awake · unlocked";
+  I18N.es.ux100_pw_unlocked = "Despierta · desbloqueada";
+  I18N.pt.ux100_pw_unlocked = "Acordado · desbloqueado";
+  I18N.en.ux100_pw_unknown = "Power: unknown";
+  I18N.es.ux100_pw_unknown = "Energía: sin datos";
+  I18N.pt.ux100_pw_unknown = "Energia: sem dados";
+} catch { /* I18N not ready — the verbs still register below */ }
+
+const ux100State = { rows: [], lastUnlockResult: "" };
+
+function ux100Say(key, line) {
+  try { ux39Speak(t(key)); } catch { /* voice is a courtesy */ }
+  if (line) { try { ux39ModeLine(t(key)); } catch { /* the line too */ } }
+}
+
+/* ONE row on the standing mailbox road — the wt1StartWatch POST,
+   verbatim in shape. Returns {ok, id}; speaks the honest failure
+   lines itself so every caller stays one line long. */
+async function ux100WriteRow(action) {
+  try {
+    if (typeof backendReady !== "function" || !backendReady() ||
+        typeof session !== "function" || !session()) {
+      ux100Say("ux100_signin", true);
+      return { ok: false, id: null };
+    }
+    const res = await fetch(`${CONFIG.SUPABASE_URL}/rest/v1/mac_commands`, {
+      method: "POST",
+      headers: { ...pc1Headers(), Prefer: "return=representation" },
+      body: JSON.stringify({ created_by: session().user.id, action, params: { v: "ux100" } }),
+    });
+    if (!res.ok) { ux100Say("ux100_send_fail", true); return { ok: false, id: null }; }
+    const rows = await res.json().catch(() => []);
+    const id = rows && rows[0] && rows[0].id != null ? rows[0].id : null;
+    ux100State.rows.push({ action, id, at: Date.now() });
+    return { ok: true, id };
+  } catch { ux100Say("ux100_send_fail", true); return { ok: false, id: null }; }
+}
+
+/* Tier-1: fire at once, speak the confirmation (the wake/sleep
+   lines name each other as the spoken undo). */
+async function ux100Fire(kind) {
+  const r = await ux100WriteRow("power_" + kind);
+  if (r.ok) ux100Say("ux100_" + kind + "_fired");
+  return r.ok;
+}
+
+/* Tier-2 UNLOCK: arm ONLY. The row is written by
+   ux100UnlockConfirmed, which runs solely from the standing
+   confirm slot after a spoken YES. */
+function ux100UnlockArm() {
+  try {
+    ux75S.confirm = { run: () => { ux100UnlockConfirmed(); }, until: Date.now() + 15000 };
+  } catch { return false; }
+  ux100Say("ux100_unlock_ask", true);
+  return true;
+}
+
+async function ux100UnlockConfirmed() {
+  const r = await ux100WriteRow("power_unlock");
+  if (!r.ok) return;
+  ux100Say("ux100_unlock_fired");
+  if (r.id != null) ux100PollUnlock(r.id, 0);
+}
+
+/* The agent's verdict on the unlock row decides the second line:
+   not armed / already unlocked / state unknown are spoken as the
+   honest waiting states; a plain unlock needs no second line. */
+async function ux100PollUnlock(id, n) {
+  if (n > 10) return;
+  try {
+    const res = await fetch(
+      `${CONFIG.SUPABASE_URL}/rest/v1/mac_commands?id=eq.${id}&select=status,result,exit_code`,
+      { headers: pc1Headers() });
+    if (res.ok) {
+      const rows = await res.json().catch(() => []);
+      const result = rows && rows[0] && typeof rows[0].result === "string" ? rows[0].result : "";
+      if (result) {
+        ux100State.lastUnlockResult = result;
+        if (/not armed/i.test(result)) ux100Say("ux100_unlock_unarmed", true);
+        else if (/already unlocked/i.test(result)) ux100Say("ux100_unlock_already", true);
+        else if (/lock state unknown/i.test(result)) ux100Say("ux100_unlock_unknown", true);
+        return;
+      }
+    }
+  } catch { /* the mailbox blips — keep polling a little */ }
+  setTimeout(() => { ux100PollUnlock(id, n + 1); }, 900);
+}
+
+/* ---- the four verbs, in the standing ux75 registry shape ---- */
+function ux100Verb(id, icon, word, phrases, run) {
+  const v = { id, ctx: "*", icon, word, phrases, sel: () => null, run };
+  try { v._norm = Object.values(phrases).flat().map(ux75Norm); } catch { v._norm = []; }
+  UX75_VERBS.push(v);
+  return v;
+}
+ux100Verb("power-wake", "⏰",
+  { en: "Wake", es: "Despertar", pt: "Acordar" },
+  { en: ["wake my computer", "wake up my computer", "wake the computer", "wake my mac", "wake up my mac"],
+    es: ["despierta mi computadora", "despertar mi computadora", "despierta mi mac", "despierta la computadora"],
+    pt: ["acorda meu computador", "acordar meu computador", "acorda meu mac", "desperta meu computador", "acorda o computador"] },
+  () => ux100Fire("wake"));
+ux100Verb("power-lock", "🔒",
+  { en: "Lock", es: "Bloquear", pt: "Bloquear" },
+  { en: ["lock my computer", "lock the computer", "lock my mac"],
+    es: ["bloquea mi computadora", "bloquear mi computadora", "bloquea mi mac", "bloquea la computadora"],
+    pt: ["bloqueia meu computador", "bloquear meu computador", "bloqueia meu mac", "bloqueia o computador"] },
+  () => ux100Fire("lock"));
+ux100Verb("power-sleep", "⏸",
+  { en: "Pause", es: "Dormir", pt: "Dormir" },
+  { en: ["pause my computer", "put my computer to sleep", "sleep my computer", "put my mac to sleep", "pause my mac"],
+    es: ["duerme mi computadora", "pon mi computadora a dormir", "pausa mi computadora", "duerme mi mac", "pon a dormir mi computadora"],
+    pt: ["coloca meu computador para dormir", "ponha meu computador para dormir", "pausa meu computador", "coloca meu mac para dormir", "poe meu computador para dormir"] },
+  () => ux100Fire("sleep"));
+ux100Verb("power-unlock", "🔓",
+  { en: "Unlock", es: "Desbloquear", pt: "Desbloquear" },
+  { en: ["unlock my computer", "unlock my mac", "unlock the computer"],
+    es: ["desbloquea mi computadora", "desbloquear mi computadora", "desbloquea mi mac"],
+    pt: ["desbloqueia meu computador", "desbloquear meu computador", "desbloqueia meu mac"] },
+  () => { ux100UnlockArm(); });
+
+/* ---- the power-state chip on the Watch/Desktop surface ---- */
+const ux100Pw = { note: null, at: 0 };
+function ux100FreshNote() {
+  let best = null, bestAt = 0;
+  if (ux100Pw.note && Date.now() - ux100Pw.at < 12000) { best = ux100Pw.note; bestAt = ux100Pw.at; }
+  try {
+    const caps = typeof eye1State !== "undefined" && eye1State ? eye1State.caps : null;
+    const at = typeof eye1State !== "undefined" && eye1State ? (eye1State.capsAt || 0) : 0;
+    if (caps && caps.power && typeof caps.power.state === "string" &&
+        Date.now() - at < 12000 && at >= bestAt) best = caps.power;
+  } catch { /* the eye road is a bonus, never a dependency */ }
+  return best;
+}
+function ux100ChipState() {
+  const p = ux100FreshNote();
+  const s = p && typeof p.state === "string" ? p.state : "";
+  if (s === "asleep") return "asleep";
+  if (s === "awake-locked") return "locked";
+  if (s === "awake-unlocked") return "unlocked";
+  return "unknown";
+}
+function ux100PaintChip() {
+  const ov = document.getElementById("wt1-overlay");
+  if (!ov || ov.hidden) return;
+  const wrap = ov.querySelector(".wt1-framewrap");
+  if (!wrap) return;
+  let chip = document.getElementById("ux100-pw-chip");
+  if (!chip) {
+    chip = document.createElement("div");
+    chip.id = "ux100-pw-chip";
+    chip.innerHTML = '<span class="ux100-pw-dot"></span><span class="ux100-pw-txt"></span>';
+  }
+  if (chip.parentElement !== wrap) wrap.appendChild(chip);
+  const st = ux100ChipState();
+  chip.dataset.state = st;
+  const txt = chip.querySelector(".ux100-pw-txt");
+  if (txt) txt.textContent = t("ux100_pw_" + st);
+}
+async function ux100PwPoll() {
+  try {
+    if (typeof ux75WatchOpen !== "function" || !ux75WatchOpen()) return;
+    if (typeof wt1S === "undefined" || !wt1S || !wt1S.active || !wt1S.token) return;
+    const base = typeof wt1Tailnet === "function" ? wt1Tailnet() : null;
+    if (!base) return;
+    const res = await fetch(`${base}/cursor.json?token=${encodeURIComponent(wt1S.token)}&t=${Date.now()}`,
+      { cache: "no-store" });
+    if (!res.ok) return;
+    const c = await res.json().catch(() => null);
+    if (c && c.power && typeof c.power.state === "string") {
+      ux100Pw.note = c.power; ux100Pw.at = Date.now();
+    }
+  } catch { /* unreachable paints unknown by the freshness rule */ }
+}
+try {
+  let ux100TickN = 0;
+  setInterval(() => {
+    ux100TickN++;
+    try { ux100PaintChip(); } catch { /* the chip never breaks the room */ }
+    if (ux100TickN % 2 === 0) { try { ux100PwPoll(); } catch { /* same */ } }
+  }, 1000);
+} catch { /* no timers, no chip — the verbs still stand */ }
+try {
+  if (typeof wt1RenderWatch === "function" && !wt1RenderWatch.__ux100) {
+    const ux100PrevRender = wt1RenderWatch;
+    const ux100RenderWrap = function () {
+      const r = ux100PrevRender.apply(this, arguments);
+      try { ux100PaintChip(); } catch { /* paint is a courtesy */ }
+      return r;
+    };
+    ux100RenderWrap.__ux100 = true;
+    wt1RenderWatch = ux100RenderWrap;
+  }
+} catch { /* the 1 s tick still seats the chip */ }
+
+/* ---- deep links: Tier-1 only. ?power=unlock does not exist. ---- */
+try {
+  const ux100PwParam = new URLSearchParams(location.search || "").get("power");
+  if (ux100PwParam === "wake" || ux100PwParam === "lock" || ux100PwParam === "sleep") {
+    setTimeout(() => {
+      try { ux100Fire(ux100PwParam); } catch { /* a link never breaks boot */ }
+      try { history.replaceState(null, "", location.pathname); } catch { /* the param stays, harmless */ }
+    }, 1200);
+  }
+} catch { /* no params — a normal boot */ }
+
+window.__ux100 = {
+  version: "ux100",
+  fire: ux100Fire,
+  unlockArm: ux100UnlockArm,
+  unlockConfirmed: ux100UnlockConfirmed,
+  match: (text) => { try { const v = ux75MatchVerb(text); return v ? v.id : null; } catch { return null; } },
+  state: ux100State,
+  chipState: ux100ChipState,
+  notePower: (p) => { ux100Pw.note = p; ux100Pw.at = Date.now(); try { ux100PaintChip(); } catch { /* paint is a courtesy */ } },
+  ageNote: (ms) => { ux100Pw.at -= (ms || 60000); },
+};

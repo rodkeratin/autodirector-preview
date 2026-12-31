@@ -6699,3 +6699,19 @@ body:not(.ux75-big) #wt1-overlay:has(> .wt1-framewrap):not(.ux78-laptop):not(.ux
     border-left:none;border-right:none;border-radius:0;
   }
 }
+
+/* ================= ux100 · the power-state chip (Watch/Desktop) =================
+   A small glass pill floated bottom-left INSIDE the frame wrap —
+   it never resizes the stage, takes no taps (pointer-events:none),
+   and only ever says what the agent last reported (asleep /
+   awake-locked / awake-unlocked), or "unknown". */
+#ux100-pw-chip{position:absolute;left:10px;bottom:10px;z-index:65;pointer-events:none;
+  display:flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;
+  background:rgba(24,16,48,.72);border:1px solid rgba(196,181,253,.35);
+  color:#ede9fe;font:600 12px/1.2 -apple-system,system-ui,sans-serif;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#ux100-pw-chip .ux100-pw-dot{width:9px;height:9px;border-radius:50%;background:#8e8ea3;flex:none}
+#ux100-pw-chip[data-state="asleep"] .ux100-pw-dot{background:#8e8ea3}
+#ux100-pw-chip[data-state="locked"] .ux100-pw-dot{background:#f5c542}
+#ux100-pw-chip[data-state="unlocked"] .ux100-pw-dot{background:#3ddc84}
+#ux100-pw-chip[data-state="unknown"] .ux100-pw-dot{background:#55556a}
