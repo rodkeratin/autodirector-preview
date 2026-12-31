@@ -72073,7 +72073,7 @@ window.__ux49 = {
   const UX50_WHEP_MS = 4000;          /* the WHEP POST budget */
   const UX50_ICE_MS = 1200;           /* ICE-gather cap (the eye1 Room Talk shape) */
   const UX50_NO_FRAMES_MS = 7000;     /* connected but no frame decoded by now = down */
-  const UX50_STILL_MS = 7000;         /* ux97: the poster may say "connecting…" only this long with no frame witness — then the badge tells the photo-rhythm truth and the still floor engages (the same window as the river's no-frames law, mirrored for the still/MJPEG lane) */
+  const UX50_STILL_MS = 7000;         /* ux97→ux98: the poster may say "connecting…" only this long with no NEW paint — the window is measured from the last painted image change (ux98's paint clock), not from the poster's birth; then the badge tells the photo-rhythm truth and the still floor (re)engages (the same window as the river's no-frames law, mirrored for the still/MJPEG lane) */
   const UX50_STILL_POLL_MS = 800;     /* ux97: the photo-rhythm floor's still cadence */
 
   const ux50State = {
@@ -72243,6 +72243,9 @@ window.__ux49 = {
         statsTimer: null, sessionKey: "",
         posterAt: 0, posterFrames: 0, posterShownFor: "",
         stillTimer: null,                /* ux97: the photo-rhythm floor's poll, when engaged */
+        lastLiveAt: 0, lastStillAt: 0,   /* ux98: the paint clocks — the last LIVE-lane paint and the last floor-still paint on this surface */
+        wantAt: 0, floorSinceLive: 0,    /* ux98: this want's birth; the live clock's value at the moment the floor engaged */
+        _seenFrames: -1,                 /* ux98: the screen lane counter's last folded value */
       };
     }
     return ux50State.surfaces[key];
@@ -72419,6 +72422,7 @@ window.__ux49 = {
     }
     surf.state = "idle";
     surf.fps = 0; surf.behindS = null; surf.framesDecoded = 0; surf.lastFrameAt = 0;
+    surf.lastLiveAt = 0; surf.lastStillAt = 0; surf.wantAt = 0; surf.floorSinceLive = 0; surf._seenFrames = -1;   /* ux98: the paint clocks die with the surface */
     ux50PosterHide(surf, true);
   }
 
@@ -72475,32 +72479,55 @@ window.__ux49 = {
         if (surf._posterUrl) { try { URL.revokeObjectURL(surf._posterUrl); } catch { /* old url */ } }
         surf._posterUrl = url;
         els.img.src = url;
+        surf.lastStillAt = Date.now();   /* ux98: a still actually painted — the paint clock hears it */
         els.wrap.classList.remove("hidden", "fade");
       })
       .catch(() => { /* no still, no poster — the lane paints as today */ });
   }
 
-  /* ================= ux97 · THE HONEST BADGE + THE PHOTO-RHYTHM FLOOR =================
-     One mechanism, two halves. THE WITNESS: has a live lane
-     painted PAST this surface's poster? — the river's own live
-     state, or the standing frame counters the poster tick has
-     always retired by (screen: wt1S.frames past the poster's
-     baseline; room: eye1State.lastFrameAt past the poster's
-     birth). THE BADGE: the poster may call itself "connecting…"
-     for UX50_STILL_MS only; past that window with no witness
-     it tells the photo-rhythm truth (ux50_noriver) — a surface
-     never claims a connection that isn't arriving. THE FLOOR:
-     on that same window the surface starts re-fetching its
-     still endpoint at UX50_STILL_POLL_MS and repaints each new
-     still, so a browser whose live lanes stall (the in-app
-     browser that froze on ONE still, 2026-12-30) still shows a
-     moving photo rhythm. The floor stops the moment a real
-     frame paints (the witness speaks), and the moment the
-     surface is unwanted or torn down — it polls ONLY while
-     the surface is open, wanted and its session is live (the
-     demand law: no background polling, no warming). A surface
-     still may call itself LIVE only under the standing
-     frame-witness rules — the floor changes no LIVE claim. */
+  /* ================= ux98 · THE HONEST BADGE + THE PHOTO-RHYTHM FLOOR =================
+     (ux97 built this floor; ux98 replaces its witness — the
+     owner's phone verdict, 2026-12-30 20:10 EST: the camera
+     "works" but "the delay is 10 minutes". Root cause, proven
+     in the ux97 code: its witness was a LATCH. Once any lane
+     painted past the poster, ux50LanePainted stayed true
+     forever, so ux50StillStale could never turn true again and
+     the floor never re-engaged when the lane later stalled
+     MID-SESSION; the surface sat on one frozen image whose age
+     grew without bound while the agent captured fresh stills
+     on every ask. The ux95 watchdog only re-issues stream
+     reconnects — it never repaints stills — so nothing covered
+     the stall.)
+     THE WITNESS, NOW — THE PAINT CLOCK: per surface, the time
+     of the last PAINTED IMAGE CHANGE. ux50LivePaintAt folds
+     the standing live witnesses into surf.lastLiveAt (the
+     river's stats clock surf.lastFrameAt; the screen lane's
+     own ux90 clock wt1S.screenOkAt/screenFrames; the room
+     lane's eye1State.lastFrameAt), and ux50StillFetch stamps
+     surf.lastStillAt on every still it actually paints.
+     ux50LanePainted keeps its one standing job — retiring the
+     poster once the lane first paints past it.
+     THE BADGE: the poster may call itself "connecting…" only
+     while the last live paint (or this want's birth) is
+     younger than UX50_STILL_MS; past that window it tells the
+     photo-rhythm truth (ux50_noriver) — a surface never claims
+     a connection that isn't arriving.
+     THE FLOOR: while the surface is open + wanted + its
+     session is live, whenever the last painted image is older
+     than UX50_STILL_MS the floor (re)engages — BEFORE the
+     first frame and MID-SESSION alike — re-fetching the still
+     endpoint at UX50_STILL_POLL_MS (cache-busted) and
+     repainting each arrival, so a browser whose live lanes
+     stall (the in-app browser that froze on ONE still,
+     2026-12-30) still shows a moving photo rhythm. It stands
+     down the moment a real stream frame paints (lastLiveAt
+     passes the value it held when the floor engaged), and the
+     moment the surface is unwanted or torn down — it polls
+     ONLY while the surface is open, wanted and its session is
+     live (the demand law: no background polling, no warming).
+     A surface still may call itself LIVE only under the
+     standing frame-witness rules — the floor changes no LIVE
+     claim. */
   function ux50LanePainted(surf) {
     if (surf.state === "live") return true;
     try {
@@ -72512,17 +72539,53 @@ window.__ux49 = {
       return n > surf.posterFrames;
     } catch { return false; }
   }
+  /* ux98: fold the standing live witnesses into the surface's
+     own last-live-paint clock. Monotonic — a witness is only
+     ever folded forward, so a stale read never unpaints a
+     frame that already landed. */
+  function ux50LivePaintAt(surf) {
+    try {
+      if (surf.path === "room") {
+        const lf = (typeof eye1State !== "undefined" && eye1State) ? (eye1State.lastFrameAt || 0) : 0;
+        if (lf > surf.lastLiveAt) surf.lastLiveAt = lf;
+      } else {
+        if (surf.state === "live" && surf.lastFrameAt > surf.lastLiveAt) surf.lastLiveAt = surf.lastFrameAt;
+        const so = (typeof wt1S !== "undefined" && wt1S) ? (wt1S.screenOkAt || 0) : 0;
+        if (so > surf.lastLiveAt) surf.lastLiveAt = so;
+        const n = (typeof wt1S !== "undefined" && wt1S && wt1S.screenFrames) || 0;
+        if (surf._seenFrames < 0) surf._seenFrames = n;
+        else if (n > surf._seenFrames) { surf._seenFrames = n; if (Date.now() > surf.lastLiveAt) surf.lastLiveAt = Date.now(); }
+      }
+    } catch { /* the witness is a courtesy */ }
+    return surf.lastLiveAt;
+  }
+  /* ux98: the last time ANY new image painted on this surface —
+     this want's birth (the wait's zero), a live frame, or a
+     floor still, whichever is freshest */
+  function ux50LastPaintAt(surf) {
+    return Math.max(surf.posterAt || 0, surf.wantAt || 0, surf.lastLiveAt || 0, surf.lastStillAt || 0);
+  }
   function ux50StillStale(surf) {
-    return !!(surf.posterAt && (Date.now() - surf.posterAt >= UX50_STILL_MS) && !ux50LanePainted(surf));
+    /* ux98: staleness is TIME SINCE THE LAST LIVE PAINT (this
+       want's birth stands in until the first one lands) — never
+       an ever-painted latch, so a mid-session stall goes stale
+       exactly UX50_STILL_MS after the last real frame */
+    ux50LivePaintAt(surf);
+    const anchor = Math.max(surf.posterAt || 0, surf.wantAt || 0, surf.lastLiveAt || 0);
+    if (!anchor) return false;
+    return (Date.now() - anchor >= UX50_STILL_MS);
   }
   function ux50StillText(surf) {
     return ux50StillStale(surf) ? ux50T("ux50_noriver") : ux50T("ux50_still");
   }
   function ux50StillFloorStart(surf) {
     if (surf.stillTimer) return;
+    surf.floorSinceLive = surf.lastLiveAt;   /* ux98: the live clock's value at engagement — any later live paint stands the floor down */
     surf.stillTimer = setInterval(() => {
       try {
-        if (!ux50Wanted(surf) || ux50LanePainted(surf)) { ux50StillFloorStop(surf); return; }
+        if (!ux50Wanted(surf)) { ux50StillFloorStop(surf); return; }
+        ux50LivePaintAt(surf);
+        if (surf.lastLiveAt > surf.floorSinceLive) { ux50StillFloorStop(surf); return; }   /* ux98: a real stream frame painted — the floor's job is done */
         ux50StillFetch(surf);
       } catch { /* the floor never breaks the page */ }
     }, UX50_STILL_POLL_MS);
@@ -72531,6 +72594,7 @@ window.__ux49 = {
     if (surf.stillTimer) { clearInterval(surf.stillTimer); surf.stillTimer = null; }
   }
   function ux50StillFloor(surf) {
+    if (surf.stillTimer) return;            /* ux98: engaged — its own tick owns the stand-down; the manage tick never kills it for painting (its stills keep the paint clock fresh by design) */
     if (ux50StillStale(surf)) ux50StillFloorStart(surf);
     else ux50StillFloorStop(surf);
   }
@@ -72549,8 +72613,8 @@ window.__ux49 = {
     setTimeout(() => { w.classList.add("hidden"); w.classList.remove("fade"); }, 420);
   }
   /* the poster retires when the lane underneath paints past it
-     (ux97: the one witness — ux50LanePainted — speaks for the
-     tick, the badge and the floor alike) */
+     (ux50LanePainted speaks for this tick alone; ux98: the badge
+     and the floor answer to the paint clock instead) */
   function ux50PosterTick(surf) {
     const els = surf.key === "tile" ? ux50State.dom.tilePoster : ux50State.dom.poster;
     if (!els || els.classList.contains("hidden") || !surf.posterAt) return;
@@ -72817,10 +72881,11 @@ window.__ux49 = {
     const key = surf.sessionKeyWanted || "";
     if (surf.posterShownFor !== key) {
       surf.posterShownFor = key;
+      surf.wantAt = Date.now();          /* ux98: this want's birth — the paint clock's zero when no frame has landed yet */
       if (surf.state !== "live" && !ux50LaneFlowed(surf)) ux50PosterShow(surf);
     }
     ux50PosterTick(surf);
-    ux50StillFloor(surf);                /* ux97: the floor engages on the badge's own window — before the river check, because the floor exists exactly for when no river flows */
+    ux50StillFloor(surf);                /* ux98: the floor (re)engages on the paint clock's window — before the river check, because the floor exists exactly for when no river flows */
     if (!ux50State.base) return;
     if (surf.state === "idle") ux50Connect(surf);
     else if (surf.state === "down" && Date.now() - surf.downAt > ux50State.retryMs) ux50Connect(surf);
@@ -72895,6 +72960,8 @@ window.__ux49 = {
     lanePainted: ux50LanePainted,      /* ux97 seams */
     stillStale: ux50StillStale,
     stillText: ux50StillText,
+    livePaintAt: ux50LivePaintAt,      /* ux98 seams */
+    lastPaintAt: ux50LastPaintAt,
   };
 })();
 
