@@ -6715,3 +6715,13 @@ body:not(.ux75-big) #wt1-overlay:has(> .wt1-framewrap):not(.ux78-laptop):not(.ux
 #ux100-pw-chip[data-state="locked"] .ux100-pw-dot{background:#f5c542}
 #ux100-pw-chip[data-state="unlocked"] .ux100-pw-dot{background:#3ddc84}
 #ux100-pw-chip[data-state="unknown"] .ux100-pw-dot{background:#55556a}
+
+/* ux101 — the pad speed step button (seated by the ux101 module
+   into the standing deck; the deck's own rules are untouched):
+   one small glass pill under the pad's line, in normal flow —
+   it floats over nothing and covers nothing. */
+.ux101-speedbtn{ align-self:center; margin:2px auto 6px; padding:3px 12px;
+  font-size:11px; letter-spacing:.06em; color:var(--ink, #e8e4f5);
+  background:rgba(124,58,237,.18); border:1px solid rgba(167,139,250,.45);
+  border-radius:999px; cursor:pointer; }
+.ux101-speedbtn:active{ background:rgba(124,58,237,.38); }

@@ -89377,14 +89377,38 @@ window.__ux76 = {
   const UX99_PAD_GAIN_MIN = 0.9;      /* the precision floor (rest / creep) */
   const UX99_PAD_GAIN_MAX = 2.8;      /* the travel ceiling (a full flick) */
   const UX99_PAD_KNEE_PX = 18;        /* px/event where the gain passes its midpoint (1.85) */
+  /* ux101 — THE REGULAR-MOUSE RE-TUNE (Rodrigo's defect order,
+     2026-12-31 10:55 EST: the mouse "doesn't feel smooth as a
+     regular mouse" — the ux99 curve above stands as the
+     before-record; it is no longer the live curve). The lag
+     rig (measure-lag.mjs) proved the queue owned the huge
+     delay, but the curve owned the SURPRISE: a 0.9 floor made
+     creeping SLOWER than the finger (the pad shrank his hand),
+     and the 18 px knee put the gain's steep rise exactly at
+     aiming speeds, so the arrow sped up just as he tried to
+     land it. A regular mouse is 1:1 where the hand works and
+     only helps on a true flick. The live curve is therefore
+     nearly flat where aiming happens — 1.04 at 1 px, 1.20 at
+     6 px, 1.60 at the 30 px knee — and tops out at 2.2 on a
+     full flick. On top rides HIS speed step (the ux101
+     module's pad button): 0.8 / 1.0 / 1.25, persisted, one
+     multiplier over the whole curve, so the feel is his to
+     set and it never changes shape under him. */
+  const UX101_PAD_GAIN_MIN = 1.0;     /* 1:1 at rest — the pad never shrinks the hand */
+  const UX101_PAD_GAIN_MAX = 2.2;     /* the flick ceiling (ux99: 2.8) */
+  const UX101_PAD_KNEE_PX = 30;       /* the midpoint moves past aiming speeds (ux99: 18) */
+  const UX101_PAD_SPEEDS = [0.8, 1.0, 1.25];
+  const ux101PadSpeed = { i: 1 };
+  try { const s = parseFloat(localStorage.getItem("ad_ux101_padspeed") || ""); const j = UX101_PAD_SPEEDS.indexOf(s); if (j >= 0) ux101PadSpeed.i = j; } catch { /* the default stands */ }
+  function ux101PadSpeedMul() { return UX101_PAD_SPEEDS[ux101PadSpeed.i] || 1.0; }
   function ux99PadGain(px) {
     const v = Math.max(0, px || 0);
-    return UX99_PAD_GAIN_MIN + (UX99_PAD_GAIN_MAX - UX99_PAD_GAIN_MIN) * (v / (v + UX99_PAD_KNEE_PX));
+    return (UX101_PAD_GAIN_MIN + (UX101_PAD_GAIN_MAX - UX101_PAD_GAIN_MIN) * (v / (v + UX101_PAD_KNEE_PX))) * ux101PadSpeedMul();
   }
   /* the curve is published for the ux96 finger-echo (it must
      mirror the pad's own mapping or the arrow would lie about
      where the click lands) and for the suites */
-  try { window.__ux99 = window.__ux99 || {}; window.__ux99.padGain = ux99PadGain; window.__ux99.pad = { min: UX99_PAD_GAIN_MIN, max: UX99_PAD_GAIN_MAX, knee: UX99_PAD_KNEE_PX, before: UX77_GAIN }; } catch { /* the seam is a courtesy */ }
+  try { window.__ux99 = window.__ux99 || {}; window.__ux99.padGain = ux99PadGain; window.__ux99.pad = { min: UX101_PAD_GAIN_MIN, max: UX101_PAD_GAIN_MAX, knee: UX101_PAD_KNEE_PX, speed: ux101PadSpeedMul(), ux99: { min: UX99_PAD_GAIN_MIN, max: UX99_PAD_GAIN_MAX, knee: UX99_PAD_KNEE_PX }, before: UX77_GAIN }; window.__ux101speed = { mul: ux101PadSpeedMul, cycle: function () { ux101PadSpeed.i = (ux101PadSpeed.i + 1) % UX101_PAD_SPEEDS.length; try { localStorage.setItem("ad_ux101_padspeed", String(ux101PadSpeedMul())); } catch { /* session-only */ } try { if (window.__ux99 && window.__ux99.pad) window.__ux99.pad.speed = ux101PadSpeedMul(); } catch { /* the seam is a courtesy */ } return ux101PadSpeedMul(); } }; } catch { /* the seam is a courtesy */ }
   const ux77S = {
     on: false,
     cursor: { fx: 0.5, fy: 0.5 },
@@ -96441,7 +96465,7 @@ ux91Log("ux91 view toggle armed (mode " + ux91View.mode + ")");
      third of the frame between two samples — a window
      switch, a flick no 33 ms sample train could follow)
      lands instantly instead of gliding. */
-  const UX99_GLIDE_TAU_MS = 60;       /* the glide's time constant: ~63% of the remaining distance closes per 60 ms */
+  const UX99_GLIDE_TAU_MS = 35;       /* ux101: 60 -> 35 — the lag rig measured the 60 ms tau's ~138 ms 90%-convergence as a real slice of the arrow's trail; 35 ms converges in ~81 ms and still smooths the channel's 20-30 Hz samples (was: ~63% of the remaining distance closes per 60 ms) */
   const UX99_GLIDE_SNAP = 0.35;       /* fraction-of-frame jump that snaps (teleport) instead of gliding */
   const ux96Cur = {
     pt: null,            /* {fx, fy, shape, at} — the channel's last word */
@@ -96573,7 +96597,19 @@ ux91Log("ux91 view toggle armed (mode " + ux91View.mode + ")");
       if (el) {
         const now = Date.now();
         let pt = null, mode = "";
-        if (ux96Cur.pt && now - ux96Cur.pt.at <= UX96_STALE_MS) { pt = ux96Cur.pt; mode = "channel"; }
+        /* ux101: while the pad finger is DOWN, the finger-echo
+           LEADS and the channel confirms. The echo is the pad's
+           own cursor fraction — the exact point the next tap or
+           dragto carries — mapped by the same gain the pad
+           itself applies, so the arrow under the finger is
+           honest, and it moves at finger speed instead of
+           trailing the Mac's (queue-delayed) true position
+           through the whole drag. On release the channel takes
+           the arrow back and re-anchors it (the pad's cursor
+           already re-anchors from the agent's caps when idle),
+           so any drift the echo collected dies with the gesture. */
+        if (ux96Cur.padDown && ux96Cur.echo) { pt = { fx: ux96Cur.echo.fx, fy: ux96Cur.echo.fy, shape: (ux96Cur.pt && now - ux96Cur.pt.at <= UX96_STALE_MS) ? ux96Cur.pt.shape : "arrow" }; mode = "echo"; }
+        else if (ux96Cur.pt && now - ux96Cur.pt.at <= UX96_STALE_MS) { pt = ux96Cur.pt; mode = "channel"; }
         else if (ux96Cur.echo && now <= ux96Cur.echoUntil) { pt = { fx: ux96Cur.echo.fx, fy: ux96Cur.echo.fy, shape: "arrow" }; mode = "echo"; }
         const show = !!(ux96Engaged() && pt && typeof ux57ContentRect === "function");
         if (show) {
@@ -97434,3 +97470,123 @@ window.__ux100 = {
   notePower: (p) => { ux100Pw.note = p; ux100Pw.at = Date.now(); try { ux100PaintChip(); } catch { /* paint is a courtesy */ } },
   ageNote: (ms) => { ux100Pw.at -= (ms || 60000); },
 };
+
+/* ================= ux101 · THE LAG BUILD (Rodrigo's defect
+   order, 2026-12-31 10:55 EST: "When I put the keyboard the
+   mouse it has a delay. a huge delay... it doesn't feel smooth
+   as a regular mouse. Check it. analyze it and fix it.")
+
+   THE ANALYSIS (measure-lag.mjs, the ux101 test folder — every
+   number sourced from the code): the input road itself is
+   direct HTTP POST /input per event, coalesced at 16 ms in the
+   app — sound. The huge lag lives in the AGENT's bridge queue
+   (one worker thread, one `hs -c` subprocess spawn of 20-60 ms
+   per event, and DRAGTO NEVER COALESCED — a 2 s drag queues
+   ~126 events that execute in order for ~3 s after the finger
+   lifts; a key pressed mid-drag waits ~1.5 s behind them) and
+   in the CONFIRMATION lane (the photo lane paints a new still
+   every ~340-470 ms, and its stills carry no cursor at all).
+   The agent half of the cure rides the lag-fix pack section
+   (dragto coalesces, keys jump the pointer backlog, staleness
+   is re-checked at execution, per-segment counters).
+
+   THIS MODULE is the app half of the queue cure, applied at
+   the one wire every gesture funnels through (ux57SendInput,
+   wrapped last — the ux63/ux80 pattern — so the pad, the
+   picture touch, the deck and the voice surface all inherit
+   it without a byte of their code changing; the keyboard's
+   own code is untouched by law):
+
+   · POINTER STREAMS (move / dragto) ride a SINGLE-FLIGHT,
+     LATEST-WINS channel: at most one stream fetch is ever in
+     flight; a newer position replaces the held one (counted,
+     never queued); when the flight settles, the held position
+     — always the freshest — leaves at once. A drag can no
+     longer pile fetches up behind the browser's per-host
+     connection limit, and the agent is never fed a position
+     the finger has already left behind.
+   · DISCRETE EVENTS (tap / rtap / down / up / scroll / key /
+     type) are NEVER held, batched or delayed by this module:
+     they pass straight through, exactly as before. If a stream
+     position is being held when a discrete event fires, the
+     held position is initiated FIRST (the standing
+     flush-before-up order), then the event.
+   · THE PAD SPEED button: seated by this module into the
+     standing deck (the deck's own code is frozen) — one small
+     button under the pad's line, cycling his speed step
+     0.8× -> 1.0× -> 1.25×, persisted (ad_ux101_padspeed);
+     the ux77 ballistics read the multiplier on every delta,
+     and the ux96 finger-echo rides the same published curve,
+     so the arrow and the click never disagree. ================ */
+try {
+  const _ux101Send = ux57SendInput;
+  const ux101Stream = { inFlight: false, held: null, sent: 0, coalesced: 0, discrete: 0 };
+  const UX101_STREAM_KINDS = { move: 1, dragto: 1 };
+  const w101 = function (body) {
+    if (body && UX101_STREAM_KINDS[body.kind]) {
+      if (ux101Stream.inFlight) {
+        ux101Stream.held = body;   /* the newest position replaces the held one — the finger's history is never queued */
+        ux101Stream.coalesced++;
+        return Promise.resolve({ ok: true, held: true, ux101: "coalesced" });
+      }
+      ux101Stream.inFlight = true;
+      ux101Stream.sent++;
+      let p = null;
+      try { p = _ux101Send.apply(this, arguments); } catch { p = Promise.resolve(null); }
+      return Promise.resolve(p).then((j) => {
+        ux101Stream.inFlight = false;
+        const h = ux101Stream.held;
+        ux101Stream.held = null;
+        if (h) { try { w101(h); } catch { /* the channel stands */ } }
+        return j;
+      });
+    }
+    /* discrete: a held stream position leaves first (the
+       flush-before-up order the pad has always kept), then the
+       event itself — neither is delayed by the other */
+    if (ux101Stream.held) {
+      const h = ux101Stream.held;
+      ux101Stream.held = null;
+      try { w101(h); } catch { /* the event still fires */ }
+    }
+    ux101Stream.discrete++;
+    return _ux101Send.apply(this, arguments);
+  };
+  w101.__ux101 = true;
+  ux57SendInput = w101;
+  try { window.ux57SendInput = w101; } catch { /* the binding stands */ }
+  try { if (window.__ux57) window.__ux57.sendInput = w101; } catch { /* the export stands */ }
+
+  /* ---- the pad speed button (seated, never built into the
+     frozen deck): re-seated on a slow tick, the ux100 chip's
+     pattern — the deck node is persistent, so the button,
+     once appended, rides it through re-renders ---- */
+  function ux101SpeedLabel() { return "PAD ×" + ((window.__ux101speed ? window.__ux101speed.mul() : 1)).toFixed(2).replace(/0$/, ""); }
+  function ux101SeatSpeed() {
+    const deck = document.getElementById("ux77-deck");
+    if (!deck) return;
+    let b = document.getElementById("ux101-speed");
+    if (!b) {
+      b = document.createElement("button");
+      b.type = "button";
+      b.id = "ux101-speed";
+      b.className = "ux101-speedbtn";
+      b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        try { if (window.__ux101speed) window.__ux101speed.cycle(); } catch { /* the step stands */ }
+        b.textContent = ux101SpeedLabel();
+      });
+      deck.appendChild(b);
+    }
+    if (b.textContent !== ux101SpeedLabel()) b.textContent = ux101SpeedLabel();
+  }
+  setInterval(() => { try { ux101SeatSpeed(); } catch { /* the next tick stands */ } }, 1000);
+
+  window.__ux101 = {
+    version: "ux101",
+    stream: ux101Stream,
+    padSpeed: () => (window.__ux101speed ? window.__ux101speed.mul() : 1),
+    cyclePadSpeed: () => (window.__ux101speed ? window.__ux101speed.cycle() : 1),
+    gain: (px) => (window.__ux99 && window.__ux99.padGain ? window.__ux99.padGain(px) : 1),
+  };
+} catch { /* the wire stands exactly as ux100 left it */ }
