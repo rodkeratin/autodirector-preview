@@ -72074,7 +72074,9 @@ window.__ux49 = {
   const UX50_ICE_MS = 1200;           /* ICE-gather cap (the eye1 Room Talk shape) */
   const UX50_NO_FRAMES_MS = 7000;     /* connected but no frame decoded by now = down */
   const UX50_STILL_MS = 7000;         /* ux97→ux98: the poster may say "connecting…" only this long with no NEW paint — the window is measured from the last painted image change (ux98's paint clock), not from the poster's birth; then the badge tells the photo-rhythm truth and the still floor (re)engages (the same window as the river's no-frames law, mirrored for the still/MJPEG lane) */
-  const UX50_STILL_POLL_MS = 800;     /* ux97: the photo-rhythm floor's still cadence */
+  const UX50_STILL_POLL_MS = 800;     /* ux97: the photo-rhythm floor's still cadence — ux99: retired as the floor's metronome (the floor self-clocks now, below); the constant stands as the historical cadence */
+  const UX99_STILL_GAP_MS = 120;      /* ux99: the self-clocking floor's breath — the next still is fetched this long after the previous one PAINTED, so the lane itself sets the rhythm (a fast lane flows fast, a slow lane is never chased) */
+  const UX99_STILL_MAX_MS = 2400;     /* ux99: the safety cap — a hung or lost still re-beats the floor within this window, so the rhythm can stall but never die */
 
   const ux50State = {
     base: "",                          /* the resolved river base ("" = no river offered) */
@@ -72245,6 +72247,7 @@ window.__ux49 = {
         stillTimer: null,                /* ux97: the photo-rhythm floor's poll, when engaged */
         lastLiveAt: 0, lastStillAt: 0,   /* ux98: the paint clocks — the last LIVE-lane paint and the last floor-still paint on this surface */
         wantAt: 0, floorSinceLive: 0,    /* ux98: this want's birth; the live clock's value at the moment the floor engaged */
+        stillGen: 0,                     /* ux99: the floor's generation stamp — a stopped floor's in-flight beats retire against it */
         _seenFrames: -1,                 /* ux98: the screen lane counter's last folded value */
       };
     }
@@ -72460,8 +72463,12 @@ window.__ux49 = {
     ux50StillFetch(surf);
   }
   /* one still fetch + paint — the poster's first paint and
-     every photo-rhythm floor repaint ride this same wire */
-  function ux50StillFetch(surf) {
+     every photo-rhythm floor repaint ride this same wire.
+     ux99: an optional onSettled fires when the fetch SETTLES
+     (painted, refused or failed) — the self-clocking floor
+     chains its next beat off it; a caller that passes none
+     gets the standing fire-and-forget shape */
+  function ux50StillFetch(surf, onSettled) {
     const base = ux50Base();
     const tok = ux50Tok();
     if (!base || !tok) return;
@@ -72482,7 +72489,8 @@ window.__ux49 = {
         surf.lastStillAt = Date.now();   /* ux98: a still actually painted — the paint clock hears it */
         els.wrap.classList.remove("hidden", "fade");
       })
-      .catch(() => { /* no still, no poster — the lane paints as today */ });
+      .catch(() => { /* no still, no poster — the lane paints as today */ })
+      .then(() => { if (onSettled) { try { onSettled(); } catch { /* the caller's beat is its own */ } } });
   }
 
   /* ================= ux98 · THE HONEST BADGE + THE PHOTO-RHYTHM FLOOR =================
@@ -72578,20 +72586,51 @@ window.__ux49 = {
   function ux50StillText(surf) {
     return ux50StillStale(surf) ? ux50T("ux50_noriver") : ux50T("ux50_still");
   }
+  /* ux99 — THE FLOOR SELF-CLOCKS (Rodrigo's order, 2026-12-30
+     20:34 EST: "fix the delay, the speediness, a little bit
+     more"). ux98's floor fetched on a fixed 800 ms metronome
+     (UX50_STILL_POLL_MS): on a fast lane that left most of the
+     road unused — the picture updated at the metronome's pace,
+     not the lane's. The beat now chains off the PAINT: a beat
+     fetches one still; when that still settles (painted or
+     not), the next beat is scheduled UX99_STILL_GAP_MS later —
+     so stills flow as fast as the lane actually allows. A
+     safety cap (UX99_STILL_MAX_MS) re-beats the floor even if
+     a fetch hangs or never settles, so the rhythm can stall
+     but never die. The engagement law is ux98's, untouched:
+     the paint clock decides WHEN the floor runs (open +
+     wanted + session live, stale past UX50_STILL_MS), a real
+     stream frame stands it down, close/teardown kills it —
+     surf.stillTimer stays the engaged witness (it now holds
+     the pending beat's timeout id), and surf.stillGen is the
+     generation stamp that retires a stopped floor's in-flight
+     callbacks. */
   function ux50StillFloorStart(surf) {
     if (surf.stillTimer) return;
     surf.floorSinceLive = surf.lastLiveAt;   /* ux98: the live clock's value at engagement — any later live paint stands the floor down */
-    surf.stillTimer = setInterval(() => {
-      try {
-        if (!ux50Wanted(surf)) { ux50StillFloorStop(surf); return; }
-        ux50LivePaintAt(surf);
-        if (surf.lastLiveAt > surf.floorSinceLive) { ux50StillFloorStop(surf); return; }   /* ux98: a real stream frame painted — the floor's job is done */
-        ux50StillFetch(surf);
-      } catch { /* the floor never breaks the page */ }
-    }, UX50_STILL_POLL_MS);
+    surf.stillGen = (surf.stillGen || 0) + 1;
+    ux50StillFloorBeat(surf, surf.stillGen);
+  }
+  function ux50StillFloorBeat(surf, gen) {
+    if (gen !== surf.stillGen) return;   /* a stopped or replaced floor's beat is dead */
+    try {
+      if (!ux50Wanted(surf)) { ux50StillFloorStop(surf); return; }
+      ux50LivePaintAt(surf);
+      if (surf.lastLiveAt > surf.floorSinceLive) { ux50StillFloorStop(surf); return; }   /* ux98: a real stream frame painted — the floor's job is done */
+    } catch { /* the floor never breaks the page */ }
+    let settled = false;
+    surf.stillTimer = setTimeout(() => { ux50StillFloorBeat(surf, gen); }, UX99_STILL_MAX_MS);   /* the safety cap, armed before the fetch */
+    ux50StillFetch(surf, () => {
+      if (settled) return;
+      settled = true;
+      if (gen !== surf.stillGen || !surf.stillTimer) return;   /* the floor moved on while this still flew */
+      clearTimeout(surf.stillTimer);
+      surf.stillTimer = setTimeout(() => { ux50StillFloorBeat(surf, gen); }, UX99_STILL_GAP_MS);   /* paint + a breath — the lane set this beat */
+    });
   }
   function ux50StillFloorStop(surf) {
-    if (surf.stillTimer) { clearInterval(surf.stillTimer); surf.stillTimer = null; }
+    surf.stillGen = (surf.stillGen || 0) + 1;   /* ux99: retire any in-flight beat callbacks */
+    if (surf.stillTimer) { clearTimeout(surf.stillTimer); surf.stillTimer = null; }
   }
   function ux50StillFloor(surf) {
     if (surf.stillTimer) return;            /* ux98: engaged — its own tick owns the stand-down; the manage tick never kills it for painting (its stills keep the paint clock fresh by design) */
@@ -72617,7 +72656,14 @@ window.__ux49 = {
      and the floor answer to the paint clock instead) */
   function ux50PosterTick(surf) {
     const els = surf.key === "tile" ? ux50State.dom.tilePoster : ux50State.dom.poster;
-    if (!els || els.classList.contains("hidden") || !surf.posterAt) return;
+    if (!els || els.classList.contains("hidden")) return;
+    /* ux99: the floor can be the poster's only painter — when
+       the lane flowed before the first manage tick of a want,
+       ux50PosterShow is skipped and posterAt stays 0, yet the
+       floor's stills still unhide the wrap. Such a poster must
+       be able to retire too (its stills stamped lastStillAt),
+       or it would sit over the healed lane forever */
+    if (!surf.posterAt && !surf.lastStillAt) return;
     if (ux50LanePainted(surf)) ux50PosterHide(surf);
   }
 
@@ -89311,8 +89357,34 @@ window.__ux76 = {
   const clamp01 = (v) => Math.min(1, Math.max(0, v));
 
   /* ---------------- state ---------------- */
-  const UX77_GAIN = 1.4;              /* trackpad travel multiplier */
+  const UX77_GAIN = 1.4;              /* trackpad travel multiplier — ux99: superseded in the delta path by the ballistics curve below (the constant stands as the before-value) */
   const UX77_MELT_MS = 12000;         /* ux87_: 12 s — Rodrigo's ALL-APPS number (2026-12-28 13:16), supersedes the ux81 5 s */
+  /* ux99 — POINTER BALLISTICS (Rodrigo's phone verdict,
+     2026-12-30 20:34 EST: the mouse is "very slow" AND "not
+     accurate — too fast when it moves"). One flat gain was
+     both faults at once: 1.4× is too hot to aim with and too
+     cold to cross the screen with. The pad now reads the
+     finger's SPEED like a real mouse (the standard saturating
+     acceleration curve): gain(v) = MIN + (MAX − MIN) ·
+     v/(v + KNEE), v = px of travel in one pointer event.
+     Slow finger → precision: ≈1.00 at 1 px, 1.09 at 2 px —
+     the ~1:1 pad-width mapping, a breath under. Fast finger
+     → travel: 1.85 at the knee (18 px), 2.42 at 72 px, 2.80
+     at the ceiling — one flick crosses the display. The curve
+     is smooth and monotonic: no steps, no jumps, the gain
+     never changes mid-gesture by more than the finger's own
+     speed changed. Before: flat 1.40 at every speed. */
+  const UX99_PAD_GAIN_MIN = 0.9;      /* the precision floor (rest / creep) */
+  const UX99_PAD_GAIN_MAX = 2.8;      /* the travel ceiling (a full flick) */
+  const UX99_PAD_KNEE_PX = 18;        /* px/event where the gain passes its midpoint (1.85) */
+  function ux99PadGain(px) {
+    const v = Math.max(0, px || 0);
+    return UX99_PAD_GAIN_MIN + (UX99_PAD_GAIN_MAX - UX99_PAD_GAIN_MIN) * (v / (v + UX99_PAD_KNEE_PX));
+  }
+  /* the curve is published for the ux96 finger-echo (it must
+     mirror the pad's own mapping or the arrow would lie about
+     where the click lands) and for the suites */
+  try { window.__ux99 = window.__ux99 || {}; window.__ux99.padGain = ux99PadGain; window.__ux99.pad = { min: UX99_PAD_GAIN_MIN, max: UX99_PAD_GAIN_MAX, knee: UX99_PAD_KNEE_PX, before: UX77_GAIN }; } catch { /* the seam is a courtesy */ }
   const ux77S = {
     on: false,
     cursor: { fx: 0.5, fy: 0.5 },
@@ -89708,8 +89780,9 @@ window.__ux76 = {
     if (!dw || !dh) return;
     const r = pad.getBoundingClientRect();
     const ptsPerPx = dw / Math.max(1, r.width);
-    ux77S.cursor.fx = clamp01(ux77S.cursor.fx + (dxPx * UX77_GAIN * ptsPerPx) / dw);
-    ux77S.cursor.fy = clamp01(ux77S.cursor.fy + (dyPx * UX77_GAIN * ptsPerPx) / dh);
+    const g = ux99PadGain(Math.hypot(dxPx, dyPx));   /* ux99: ballistics — the finger's speed sets the gain (was the flat UX77_GAIN at every speed) */
+    ux77S.cursor.fx = clamp01(ux77S.cursor.fx + (dxPx * g * ptsPerPx) / dw);
+    ux77S.cursor.fy = clamp01(ux77S.cursor.fy + (dyPx * g * ptsPerPx) / dh);
     ux77PadQueueMove();
   }
   function ux77PadFlushScroll() {
@@ -96356,15 +96429,34 @@ ux91Log("ux91 view toggle armed (mode " + ux91View.mode + ")");
      PIECE 2 — THE 60 Hz CURSOR CHANNEL (app half)
      ================================================================ */
   const UX96_STALE_MS = 250;
+  /* ux99 — THE GLIDE (Rodrigo's phone verdict, 2026-12-30
+     20:34 EST: the arrow must move "just like a regular
+     mouse" — smooth, gliding). The channel still polls at
+     33 ms, but the paint no longer STEPS sample to sample:
+     a rendered point (disp) eases toward the newest sample
+     on every rAF frame — exponential approach, time constant
+     UX99_GLIDE_TAU_MS — so the arrow flows continuously
+     between samples the way a real mouse does. Only a jump
+     past UX99_GLIDE_SNAP (a teleport: the pointer leaps a
+     third of the frame between two samples — a window
+     switch, a flick no 33 ms sample train could follow)
+     lands instantly instead of gliding. */
+  const UX99_GLIDE_TAU_MS = 60;       /* the glide's time constant: ~63% of the remaining distance closes per 60 ms */
+  const UX99_GLIDE_SNAP = 0.35;       /* fraction-of-frame jump that snaps (teleport) instead of gliding */
   const ux96Cur = {
     pt: null,            /* {fx, fy, shape, at} — the channel's last word */
     echo: null,          /* {fx, fy} — the pad finger-echo point */
     echoUntil: 0,        /* the echo's fade deadline (Infinity while dragging) */
+    disp: null,          /* ux99: {fx, fy} — the RENDERED point, eased toward pt/echo by the glide */
+    dispAt: 0,           /* ux99: the glide's last-frame timestamp */
     padDown: false, padLast: null,
     busy: false, dead: false, deadFor: "", fails: 0,
     sessSeen: "", shown: false, mode: "", shape: "",
     el: null, log: [],
   };
+  /* the glide's seam for the suites (the pad curve rides
+     window.__ux99 too, published by the ux77 module) */
+  try { window.__ux99 = window.__ux99 || {}; window.__ux99.glide = { tau: UX99_GLIDE_TAU_MS, snap: UX99_GLIDE_SNAP, disp: () => ux96Cur.disp }; } catch { /* the seam is a courtesy */ }
   function ux96CurLog(m) { ux96Cur.log.push(m); if (ux96Cur.log.length > 40) ux96Cur.log.shift(); }
   function ux96Glyph(shape) {
     if (shape === "ibeam") {
@@ -96454,9 +96546,15 @@ ux91Log("ux91 view toggle armed (mode " + ux91View.mode + ")");
       const pad = document.getElementById("ux77-pad");
       const r = pad ? pad.getBoundingClientRect() : null;
       if (!r || !r.width || !r.height) return;
+      /* ux99: the echo rides the pad's own ballistics (the
+         ux77 curve, published on window.__ux99) — the arrow
+         mirrors where the Mac cursor actually goes, slow =
+         precise, fast = travel, never a second mapping */
+      const dxm = e.clientX - ux96Cur.padLast.x, dym = e.clientY - ux96Cur.padLast.y;
+      const g = (window.__ux99 && typeof window.__ux99.padGain === "function") ? window.__ux99.padGain(Math.hypot(dxm, dym)) : 1;
       ux96Cur.echo = {
-        fx: ux96Clamp01(ux96Cur.echo.fx + (e.clientX - ux96Cur.padLast.x) / r.width),
-        fy: ux96Clamp01(ux96Cur.echo.fy + (e.clientY - ux96Cur.padLast.y) / r.height),
+        fx: ux96Clamp01(ux96Cur.echo.fx + (dxm * g) / r.width),
+        fy: ux96Clamp01(ux96Cur.echo.fy + (dym * g) / r.height),
       };
       ux96Cur.padLast = { x: e.clientX, y: e.clientY };
     } catch { /* the echo is a courtesy */ }
@@ -96479,14 +96577,26 @@ ux91Log("ux91 view toggle armed (mode " + ux91View.mode + ")");
         else if (ux96Cur.echo && now <= ux96Cur.echoUntil) { pt = { fx: ux96Cur.echo.fx, fy: ux96Cur.echo.fy, shape: "arrow" }; mode = "echo"; }
         const show = !!(ux96Engaged() && pt && typeof ux57ContentRect === "function");
         if (show) {
+          /* ux99: THE GLIDE — the rendered point eases toward
+             the target (channel sample or finger-echo) on every
+             frame; a teleport-sized jump snaps. The sprite
+             never steps sample-to-sample again. */
+          if (!ux96Cur.disp) { ux96Cur.disp = { fx: pt.fx, fy: pt.fy }; ux96Cur.dispAt = now; }
+          else {
+            const dt = Math.min(100, Math.max(1, now - (ux96Cur.dispAt || now)));
+            const dx = pt.fx - ux96Cur.disp.fx, dy = pt.fy - ux96Cur.disp.fy;
+            if (Math.hypot(dx, dy) > UX99_GLIDE_SNAP) { ux96Cur.disp.fx = pt.fx; ux96Cur.disp.fy = pt.fy; }
+            else { const k = 1 - Math.exp(-dt / UX99_GLIDE_TAU_MS); ux96Cur.disp.fx += dx * k; ux96Cur.disp.fy += dy * k; }
+            ux96Cur.dispAt = now;
+          }
           const cr = ux57ContentRect(fw);
           const fwr = fw.getBoundingClientRect();
-          const x = cr.left - fwr.left + pt.fx * cr.width;
-          const y = cr.top - fwr.top + pt.fy * cr.height;
+          const x = cr.left - fwr.left + ux96Cur.disp.fx * cr.width;
+          const y = cr.top - fwr.top + ux96Cur.disp.fy * cr.height;
           el.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px)";
           const shape = String(pt.shape || "arrow").toLowerCase();
           if (shape !== ux96Cur.shape) { ux96Cur.shape = shape; el.innerHTML = ux96Glyph(shape); }
-        }
+        } else { ux96Cur.disp = null; }   /* ux99: hidden means the next show starts at the true point — no glide across the screen from a stale seat */
         el.classList.toggle("hidden", !show);
         ux96Cur.shown = show; ux96Cur.mode = show ? mode : "";
         /* one arrow law: while this sprite is up, the standing

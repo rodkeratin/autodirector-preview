@@ -6665,3 +6665,37 @@ body:not(.ux75-big) #wt1-overlay:has(> .wt1-framewrap):not(.ux78-laptop):not(.ux
    restructure of cam1 was tried and REGRESSED its stage (its tall
    scrolling card column starved the stage to its 210px floor), so
    cam1 keeps its ux96 sizing law byte-for-byte. */
+
+/* ================================================================
+   ux99 · LANDSCAPE FILL (Rodrigo's order, 2026-12-30 20:34 EST:
+   rotated to horizontal, "the screen looks too small — it
+   should be more enlarged to the sides... make it fit"). In a
+   landscape, wide viewport (the Duo unfolded horizontal
+   class) the Watch stage takes the FULL screen: the ux97 fill
+   law restated with the WIDTH under !important too. That one
+   word is the fix: ux97's trio retired the inline height and
+   flex of the standing geometry pins (the ux74 freeze pin
+   measures the framewrap and pins width/height/flex inline),
+   but its width:auto carried no !important — so an inline
+   width pin, measured in a portrait moment, could hold the
+   stage narrow after the phone rotated, a portrait column
+   stranded in the middle of a landscape screen. Here the
+   whole law is !important, so no pin can keep the stage off
+   the sides in landscape. The media inside stays contain-
+   fitted (the standing canvas / video / poster fits) — the
+   desktop is never cropped. Portrait, the folded laptop
+   pose, the fs pin, the dash face and the ux69 sheet keep
+   ux98's geometry exactly: this block speaks only in
+   landscape, and only in the faces ux97 already owns. The
+   ux91 view column and its forced-mode safe areas (the Duo
+   84pt deck reserve included) are untouched — the stage
+   fills the column it is given, edge to edge.
+   ================================================================ */
+@media (orientation:landscape) and (min-width:900px){
+  body:not(.ux75-big) #wt1-overlay:not(.ux78-laptop):not(.ux63-fs):not(.ux83-dash):not(.ux69-open) > .wt1-framewrap{
+    flex:1 1 auto!important;min-height:104px;height:auto!important;aspect-ratio:auto!important;
+    width:auto!important;max-width:none!important;
+    margin-top:calc(-20px - env(safe-area-inset-top,0px));margin-left:-16px;margin-right:-16px;
+    border-left:none;border-right:none;border-radius:0;
+  }
+}
