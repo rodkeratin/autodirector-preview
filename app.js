@@ -33030,6 +33030,26 @@ try {
     }, 700);
   }
 } catch { /* no params — normal boot */ }
+/* ux97 · cold-start door links: /?watch=1 opens the Watch
+   viewer, /?cam=1 opens the camera window (PERSONAL's sheets
+   point here — the bare agent status page can mint nothing).
+   The route only performs the tap he would: the session mint
+   stays inside wt1OpenWatch / cam1Open, token and all. Params
+   are stripped after routing, ah1-style; a missing door fails
+   silently into a normal boot. */
+try {
+  const q97 = new URLSearchParams(location.search || "");
+  const want97 = q97.get("watch") === "1" ? "watch" : (q97.get("cam") === "1" ? "cam" : "");
+  if (want97) {
+    setTimeout(() => {
+      try {
+        if (want97 === "watch") { if (typeof window.wt1OpenWatch === "function") window.wt1OpenWatch(); }
+        else if (typeof window.cam1Open === "function") window.cam1Open();
+      } catch { /* a missing door is a normal boot */ }
+      try { history.replaceState(null, "", location.pathname); } catch { /* params may stay on file:// */ }
+    }, 1200);
+  }
+} catch { /* no params — normal boot */ }
 /* The static door labels paint at boot BEFORE this block merges its
    strings — repaint now that ah1_ strings exist. */
 try { applyLang(); } catch { /* labels paint on the next language pass */ }
@@ -72053,6 +72073,8 @@ window.__ux49 = {
   const UX50_WHEP_MS = 4000;          /* the WHEP POST budget */
   const UX50_ICE_MS = 1200;           /* ICE-gather cap (the eye1 Room Talk shape) */
   const UX50_NO_FRAMES_MS = 7000;     /* connected but no frame decoded by now = down */
+  const UX50_STILL_MS = 7000;         /* ux97: the poster may say "connecting…" only this long with no frame witness — then the badge tells the photo-rhythm truth and the still floor engages (the same window as the river's no-frames law, mirrored for the still/MJPEG lane) */
+  const UX50_STILL_POLL_MS = 800;     /* ux97: the photo-rhythm floor's still cadence */
 
   const ux50State = {
     base: "",                          /* the resolved river base ("" = no river offered) */
@@ -72220,6 +72242,7 @@ window.__ux49 = {
         framesDecoded: 0, lastFrameAt: 0, fps: 0, behindS: null,
         statsTimer: null, sessionKey: "",
         posterAt: 0, posterFrames: 0, posterShownFor: "",
+        stillTimer: null,                /* ux97: the photo-rhythm floor's poll, when engaged */
       };
     }
     return ux50State.surfaces[key];
@@ -72382,6 +72405,7 @@ window.__ux49 = {
     ux50Paint();
   }
   function ux50Teardown(surf) {
+    ux50StillFloorStop(surf);            /* ux97: the floor dies with the surface */
     ux50StatsStop(surf);
     if (surf.pc) { try { surf.pc.close(); } catch { /* already closed */ } surf.pc = null; }
     const video = ux50VideoFor(surf);
@@ -72429,6 +72453,18 @@ window.__ux49 = {
     if (!els.wrap || !els.img) return;
     surf.posterAt = Date.now();
     try { surf.posterFrames = (typeof wt1S !== "undefined" && wt1S && wt1S.frames) || 0; } catch { surf.posterFrames = 0; }
+    ux50StillFetch(surf);
+  }
+  /* one still fetch + paint — the poster's first paint and
+     every photo-rhythm floor repaint ride this same wire */
+  function ux50StillFetch(surf) {
+    const base = ux50Base();
+    const tok = ux50Tok();
+    if (!base || !tok) return;
+    const els = surf.key === "tile"
+      ? { wrap: ux50State.dom.tilePoster, img: ux50State.dom.tilePosterImg }
+      : { wrap: ux50State.dom.poster, img: ux50State.dom.posterImg };
+    if (!els.wrap || !els.img) return;
     const path = surf.path === "room" ? "/camframe.jpg" : "/frame.webp";
     ux50Fetch(base + path + "?token=" + encodeURIComponent(tok) + "&t=" + Date.now(), { cache: "no-store" })
       .then(r => { if (!r || !r.ok) throw new Error("still"); return r.blob(); })
@@ -72442,6 +72478,61 @@ window.__ux49 = {
         els.wrap.classList.remove("hidden", "fade");
       })
       .catch(() => { /* no still, no poster — the lane paints as today */ });
+  }
+
+  /* ================= ux97 · THE HONEST BADGE + THE PHOTO-RHYTHM FLOOR =================
+     One mechanism, two halves. THE WITNESS: has a live lane
+     painted PAST this surface's poster? — the river's own live
+     state, or the standing frame counters the poster tick has
+     always retired by (screen: wt1S.frames past the poster's
+     baseline; room: eye1State.lastFrameAt past the poster's
+     birth). THE BADGE: the poster may call itself "connecting…"
+     for UX50_STILL_MS only; past that window with no witness
+     it tells the photo-rhythm truth (ux50_noriver) — a surface
+     never claims a connection that isn't arriving. THE FLOOR:
+     on that same window the surface starts re-fetching its
+     still endpoint at UX50_STILL_POLL_MS and repaints each new
+     still, so a browser whose live lanes stall (the in-app
+     browser that froze on ONE still, 2026-12-30) still shows a
+     moving photo rhythm. The floor stops the moment a real
+     frame paints (the witness speaks), and the moment the
+     surface is unwanted or torn down — it polls ONLY while
+     the surface is open, wanted and its session is live (the
+     demand law: no background polling, no warming). A surface
+     still may call itself LIVE only under the standing
+     frame-witness rules — the floor changes no LIVE claim. */
+  function ux50LanePainted(surf) {
+    if (surf.state === "live") return true;
+    try {
+      if (surf.path === "room") {
+        const lf = (typeof eye1State !== "undefined" && eye1State) ? eye1State.lastFrameAt : 0;
+        return !!(surf.posterAt && lf > surf.posterAt);
+      }
+      const n = (typeof wt1S !== "undefined" && wt1S && wt1S.frames) || 0;
+      return n > surf.posterFrames;
+    } catch { return false; }
+  }
+  function ux50StillStale(surf) {
+    return !!(surf.posterAt && (Date.now() - surf.posterAt >= UX50_STILL_MS) && !ux50LanePainted(surf));
+  }
+  function ux50StillText(surf) {
+    return ux50StillStale(surf) ? ux50T("ux50_noriver") : ux50T("ux50_still");
+  }
+  function ux50StillFloorStart(surf) {
+    if (surf.stillTimer) return;
+    surf.stillTimer = setInterval(() => {
+      try {
+        if (!ux50Wanted(surf) || ux50LanePainted(surf)) { ux50StillFloorStop(surf); return; }
+        ux50StillFetch(surf);
+      } catch { /* the floor never breaks the page */ }
+    }, UX50_STILL_POLL_MS);
+  }
+  function ux50StillFloorStop(surf) {
+    if (surf.stillTimer) { clearInterval(surf.stillTimer); surf.stillTimer = null; }
+  }
+  function ux50StillFloor(surf) {
+    if (ux50StillStale(surf)) ux50StillFloorStart(surf);
+    else ux50StillFloorStop(surf);
   }
   function ux50PosterHide(surf, hard) {
     const els = surf.key === "tile"
@@ -72457,20 +72548,13 @@ window.__ux49 = {
     const w = els.wrap;
     setTimeout(() => { w.classList.add("hidden"); w.classList.remove("fade"); }, 420);
   }
-  /* the poster retires when the lane underneath paints past it */
+  /* the poster retires when the lane underneath paints past it
+     (ux97: the one witness — ux50LanePainted — speaks for the
+     tick, the badge and the floor alike) */
   function ux50PosterTick(surf) {
     const els = surf.key === "tile" ? ux50State.dom.tilePoster : ux50State.dom.poster;
     if (!els || els.classList.contains("hidden") || !surf.posterAt) return;
-    if (surf.state === "live") { ux50PosterHide(surf); return; }
-    try {
-      if (surf.path === "room") {
-        const lf = (typeof eye1State !== "undefined" && eye1State) ? eye1State.lastFrameAt : 0;
-        if (lf > surf.posterAt) ux50PosterHide(surf);
-      } else {
-        const n = (typeof wt1S !== "undefined" && wt1S && wt1S.frames) || 0;
-        if (n > surf.posterFrames) ux50PosterHide(surf);
-      }
-    } catch { /* the poster stands until a witness speaks */ }
+    if (ux50LanePainted(surf)) ux50PosterHide(surf);
   }
 
   /* ================= DOM SEATING =================
@@ -72643,8 +72727,11 @@ window.__ux49 = {
         else if (ov.state === "connecting") txt = ux50T("ux50_connecting");
         else if (!ux50State.base) txt = ux50T("ux50_noriver");
         ux50SetText(line, txt);
-        const stillEls = document.querySelectorAll("[data-ux50-still]");
-        stillEls.forEach(el => ux50SetText(el, ux50T("ux50_still")));
+        /* ux97: each poster's badge speaks for ITS surface —
+           "connecting…" inside the window, the photo-rhythm
+           truth past it (ux50StillText) */
+        if (d.poster) { const b = d.poster.querySelector("[data-ux50-still]"); if (b) ux50SetText(b, ux50StillText(ov)); }
+        if (d.tilePoster) { const b = d.tilePoster.querySelector("[data-ux50-still]"); if (b) ux50SetText(b, ux50StillText(tile)); }
         const spk = d.bar.querySelector("[data-ux50-spk]");
         const pip = d.bar.querySelector("[data-ux50-pip]");
         if (spk) {
@@ -72719,6 +72806,7 @@ window.__ux49 = {
   function ux50Manage(surf) {
     const want = ux50Wanted(surf);
     if (!want) {
+      ux50StillFloorStop(surf);          /* ux97: no want, no floor — the demand law */
       if (surf.state !== "idle") ux50Teardown(surf);
       surf.posterShownFor = "";
       return;
@@ -72732,6 +72820,7 @@ window.__ux49 = {
       if (surf.state !== "live" && !ux50LaneFlowed(surf)) ux50PosterShow(surf);
     }
     ux50PosterTick(surf);
+    ux50StillFloor(surf);                /* ux97: the floor engages on the badge's own window — before the river check, because the floor exists exactly for when no river flows */
     if (!ux50State.base) return;
     if (surf.state === "idle") ux50Connect(surf);
     else if (surf.state === "down" && Date.now() - surf.downAt > ux50State.retryMs) ux50Connect(surf);
@@ -72803,6 +72892,9 @@ window.__ux49 = {
     toggleSpk: ux50ToggleSpk,
     badgeText: ux50BadgeText,
     tick: ux50Tick,
+    lanePainted: ux50LanePainted,      /* ux97 seams */
+    stillStale: ux50StillStale,
+    stillText: ux50StillText,
   };
 })();
 

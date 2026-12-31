@@ -6614,3 +6614,54 @@ body.ux91-forced #screen-prep .board-changebar{width:min(760px,calc(100% - 24px)
 .ux96-vpair-row{display:flex;align-items:center;gap:10px;margin-top:10px}
 .ux96-vpair-row span{flex:0 0 108px;font-size:14px}
 .ux96-vpair-row select{flex:1 1 auto;min-width:0;font-size:15px;padding:9px 10px;border-radius:10px;border:1px solid var(--border,rgba(167,139,250,.35));background:rgba(8,12,18,.55);color:var(--text,#f1eafd)}
+
+/* ================================================================
+   ux97 · THE STAGE IS THE SCREEN (Rodrigo's order, 2026-12-30
+   night — his Duo photo: the desktop and the room camera sat
+   in a small letterbox band with the black bars around the
+   surface itself). The sizing law changes, not the layout: in
+   the standing Watch faces the framewrap becomes the flex-
+   filling stage — width 100%, every pixel of height the
+   overlay leaves it — and it breaks out of the overlay's page
+   padding exactly (the negative margins eat the standing
+   calc(20px + safe-area-top) and 16px sides, so the stage
+   touches the screen edges and lands flush under whatever
+   chrome precedes it). The media inside stays contain-fitted
+   (the standing canvas / video / poster fits) — the desktop
+   is never cropped. The laptop pose (ux78/ux92 measured
+   segments), the ux63 full-screen pin, the ux69 sheet state,
+   the ux83 dashboard face and the ux75 big-stage redistribution
+   keep their own geometry; this block never speaks there. The
+   !important trio (flex / height / aspect-ratio) retires the
+   aspect-hug writers inside these faces only (ux57's inline
+   aspect, ux90's hug, ux91's zone pin, ux74's freeze pin) —
+   their content-rect math reads the live box, so touch and
+   the pad stay exact; pinch zoom (ux91's transforms ride the
+   surfaces inside the wrap) and the mode bars are untouched.
+   The ux91 view column and its forced-mode safe areas (the
+   Duo 84pt deck reserve included) are not touched — the
+   stage fills the column it is given. The 104px floor is the
+   house's own collapse belt, kept.
+   ================================================================ */
+body:not(.ux75-big) #wt1-overlay:not(.ux78-laptop):not(.ux63-fs):not(.ux83-dash):not(.ux69-open) > .wt1-framewrap{
+  flex:1 1 auto!important;min-height:104px;height:auto!important;aspect-ratio:auto!important;
+  width:auto;max-width:none;
+  margin-top:calc(-20px - env(safe-area-inset-top,0px));margin-left:-16px;margin-right:-16px;
+  border-left:none;border-right:none;border-radius:0;
+}
+/* with the stage flexing, the fold spacer no longer eats the
+   leftover — it keeps its 6px minimum as a gap (only while a
+   stage exists; the notconn card face keeps its standing
+   spacer) */
+body:not(.ux75-big) #wt1-overlay:has(> .wt1-framewrap):not(.ux78-laptop):not(.ux63-fs):not(.ux83-dash):not(.ux69-open) > .ux72-flex-spacer{flex:0 0 auto}
+/* the ux50 tile surfaces stop cropping the desktop (the
+   overlay surfaces were always contain) */
+.ux50-tile-poster img{object-fit:contain}
+.ux47-media .ux50-tile-video{object-fit:contain}
+[data-ux47-tile="computer"] .ux47-media canvas{object-fit:contain}
+/* SCOPE NOTE (ux97, corrected during verification): the cam1 phone-
+   camera window is NOT one of this change's surfaces — the brief's
+   camera surface is the ROOM camera (ux50 above). A flex-column
+   restructure of cam1 was tried and REGRESSED its stage (its tall
+   scrolling card column starved the stage to its 210px floor), so
+   cam1 keeps its ux96 sizing law byte-for-byte. */
